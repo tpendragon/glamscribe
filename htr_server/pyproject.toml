@@ -1,0 +1,14 @@
+[project]
+name = "htr-server"
+version = "0.1.0"
+description = "OpenAI-chat-compatible HTTP wrapper around Kraken (baseline segmentation + CATMuS medieval HTR models)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "kraken==7.1.1",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "pillow>=11",
+]
+
+[tool.uv]
+package = false

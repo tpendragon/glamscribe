@@ -18,7 +18,9 @@ import base64
 import html
 import io
 import os
+import platform
 import re
+import sys
 import tempfile
 import threading
 import time
@@ -30,6 +32,8 @@ from fastapi.concurrency import run_in_threadpool
 from PIL import Image, ImageOps
 
 ENGINE = os.environ.get("DOCPIPE_ENGINE", "mineru").strip().lower()
+# Apple Silicon -> MLX / Apple Vision; elsewhere (Docker/Linux) -> transformers / RapidOCR.
+IS_APPLE = sys.platform == "darwin" and platform.machine() == "arm64"
 MODELS_BY_ENGINE = {
     "mineru": ["mineru-vlm"],
     "docling": ["docling-standard", "docling-granite"],
@@ -97,8 +101,9 @@ class MinerUEngine:
         from huggingface_hub import snapshot_download
         from mineru_vl_utils import MinerUClient
 
+        backend = os.environ.get("MINERU_BACKEND", "mlx-engine" if IS_APPLE else "transformers")
         path = snapshot_download(self.REPO)
-        self.client = MinerUClient(backend="mlx-engine", model_path=path, use_tqdm=False, debug=False)
+        self.client = MinerUClient(backend=backend, model_path=path, use_tqdm=False, debug=False)
 
     def ready(self) -> bool:
         return self.client is not None
@@ -131,21 +136,35 @@ class DoclingEngine:
     def _build(self, model: str):
         from docling.datamodel import vlm_model_specs
         from docling.datamodel.base_models import InputFormat
-        from docling.datamodel.pipeline_options import OcrMacOptions, PdfPipelineOptions, VlmPipelineOptions
+        from docling.datamodel.pipeline_options import (
+            OcrMacOptions,
+            PdfPipelineOptions,
+            RapidOcrOptions,
+            VlmPipelineOptions,
+        )
         from docling.document_converter import DocumentConverter, ImageFormatOption
 
         if model == "docling-standard":
             # lang=[] lets Apple Vision auto-detect the language (needed for ja/ru/ar pages).
+            ocr = os.environ.get("DOCLING_OCR", "ocrmac" if IS_APPLE else "rapidocr")
+            ocr_options = (
+                OcrMacOptions(lang=[], force_full_page_ocr=True)
+                if ocr == "ocrmac"
+                else RapidOcrOptions(force_full_page_ocr=True)
+            )
             po = PdfPipelineOptions(
                 do_ocr=True,
-                ocr_options=OcrMacOptions(lang=[], force_full_page_ocr=True),
+                ocr_options=ocr_options,
                 do_table_structure=True,
             )
             return DocumentConverter(format_options={InputFormat.IMAGE: ImageFormatOption(pipeline_options=po)})
         if model == "docling-granite":
             from docling.pipeline.vlm_pipeline import VlmPipeline
 
-            po = VlmPipelineOptions(vlm_options=vlm_model_specs.GRANITEDOCLING_MLX)
+            po = VlmPipelineOptions(vlm_options=(
+                    vlm_model_specs.GRANITEDOCLING_MLX if IS_APPLE else vlm_model_specs.GRANITEDOCLING_TRANSFORMERS
+                )
+            )
             return DocumentConverter(
                 format_options={InputFormat.IMAGE: ImageFormatOption(pipeline_cls=VlmPipeline, pipeline_options=po)}
             )

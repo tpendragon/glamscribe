@@ -28,8 +28,18 @@ defmodule OcrRunner.Evals do
   end
 
   @doc "Language hints derived from the eval category prefix."
+  def hints("med_" <> lang), do: hints(med_lang(lang))
+
   def hints(category) do
     case String.split(category, "_") |> hd() do
+      "el" -> %{expected_scripts: [:greek], direction: "ltr"}
+      "greek" -> %{expected_scripts: [:greek], direction: "ltr"}
+      "he" -> %{expected_scripts: [:hebrew], direction: "rtl"}
+      "yi" -> %{expected_scripts: [:hebrew], direction: "rtl"}
+      "hebrew" -> %{expected_scripts: [:hebrew], direction: "rtl"}
+      "latin" -> %{expected_scripts: [:latin], direction: "ltr"}
+      "zh" -> %{expected_scripts: [:han], direction: "ltr"}
+      "table" -> %{}
       "en" -> %{expected_scripts: [:latin], direction: "ltr"}
       "ru" -> %{expected_scripts: [:cyrillic], direction: "ltr"}
       "ja" -> %{expected_scripts: [:han, :kana], direction: "vertical_rtl"}
@@ -37,6 +47,15 @@ defmodule OcrRunner.Evals do
       "ur" -> %{expected_scripts: [:arabic], direction: "rtl"}
       "es" -> %{expected_scripts: [:latin], direction: "ltr"}
       _ -> %{}
+    end
+  end
+
+  defp med_lang(lang) do
+    cond do
+      String.starts_with?(lang, "greek") -> "greek"
+      String.starts_with?(lang, "hebrew") -> "hebrew"
+      String.starts_with?(lang, "arabic") -> "ar"
+      true -> "latin"
     end
   end
 

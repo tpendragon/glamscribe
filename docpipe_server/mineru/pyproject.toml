@@ -5,7 +5,9 @@ description = "OpenAI-compatible page parsing server wrapping MinerU"
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "mineru>=4.2.3",
-  "mineru-vl-utils[mlx]>=2.0.9",
+  # Apple Silicon: MinerU2.5-Pro via mlx-vlm ("mlx-engine"); elsewhere: transformers backend.
+  "mineru-vl-utils[mlx]>=2.0.9; sys_platform == 'darwin'",
+  "mineru[torch]>=4.2.3; sys_platform != 'darwin'",
   "fastapi",
   "uvicorn",
 ]
