@@ -61,7 +61,10 @@ COLLECTIONS = [
     "Comic Art Collections",
     "Alchemy and the Ripley Scrolls 1400-1700",
     "Jewish Underground Ephemera from Late British Mandate Palestine",
+    "Industrial Relations Ephemera",
 ]
+# Per-cell minimum page allocations (overrides the default min).
+MIN_PAGES = {"coll:Industrial Relations Ephemera": 60}
 # Extra language-only cells for scripts not covered by top-20 languages.
 EXTRA_LANGS = ["Chinese", "Japanese", "Geez", "Sinhala", "Nepali", "Telugu",
                "Tamil", "Ottoman Turkish", "Italian"]
@@ -224,8 +227,8 @@ def allocate(cells, total, min_pages=10, cap_frac=0.04):
         changed = False
         for c in rest:
             a = budget * w[c["cell"]] / sw
-            lo = min(min_pages, c["avail"])
-            hi = min(cap, c["avail"])
+            lo = min(MIN_PAGES.get(c["cell"], min_pages), c["avail"])
+            hi = min(max(cap, lo), c["avail"])
             if a < lo or a > hi:
                 fixed[c["cell"]] = lo if a < lo else hi
                 changed = True
@@ -373,6 +376,10 @@ def main():
         json.dump([{k: c[k] for k in ("cell", "count", "alloc")} |
                    {"pages": sum(1 for p in ok if p["cell"] == c["cell"])}
                    for c in live], f, ensure_ascii=False, indent=1)
+    keep = {os.path.basename(p["image"]) for p in ok}
+    for fn in os.listdir(IMAGES):
+        if fn.endswith(".jpg") and fn not in keep:
+            os.remove(os.path.join(IMAGES, fn))
     stats(ok)
 
 

@@ -1,6 +1,7 @@
 defmodule OcrRunner.Workers.RunEval do
   @moduledoc "Runs one eval (pipeline over the eval set) on the :evals queue."
-  use Oban.Worker, queue: :evals, max_attempts: 1
+  # retries cover transient failures (model server restarts, dev code reloads)
+  use Oban.Worker, queue: :evals, max_attempts: 3
 
   @impl Oban.Worker
   def perform(%Oban.Job{args: args}) do
@@ -14,4 +15,7 @@ defmodule OcrRunner.Workers.RunEval do
 
   @impl Oban.Worker
   def timeout(_job), do: :timer.hours(6)
+
+  @impl Oban.Worker
+  def backoff(%Oban.Job{attempt: attempt}), do: 30 * attempt
 end
