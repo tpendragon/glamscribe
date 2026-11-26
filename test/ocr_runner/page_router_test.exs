@@ -15,18 +15,24 @@ defmodule OcrRunner.PageRouterTest do
     assert {"genizah-v21b", _} =
              PageRouter.choose(a(%{scripts: [:hebrew], material: "manuscript_premodern"}))
 
-    assert {"genizah-v22a", _} = PageRouter.choose(a(%{scripts: [:hebrew]}))
+    assert {"tesseract", _} = PageRouter.choose(a(%{scripts: [:hebrew]}))
+    assert {"chandra-page", _} = PageRouter.choose(a(%{scripts: [:hebrew]}), :accurate)
     assert {"ovis", _} = PageRouter.choose(a(%{scripts: [:han, :kana], material: "woodblock"}))
 
     assert {"lighton4b", _} =
              PageRouter.choose(a(%{scripts: [:arabic], material: "manuscript_premodern"}))
 
     assert {"qwen35-4b>chandra", _} = PageRouter.choose(a(%{scripts: [:arabic]}))
+    # typewritten / modern handwriting Arabic script is not a manuscript
+    assert {"qwen35-4b>chandra", _} =
+             PageRouter.choose(a(%{scripts: [:arabic], material: "handwritten_modern"}))
   end
 
   test "Latin-script material and layout routes" do
     assert {"nemotron-page", _} = PageRouter.choose(a(%{}))
-    assert {"nemotron", _} = PageRouter.choose(a(%{layout: "complex"}))
+    # printed pages go to Nemotron whole-page regardless of the (noisy) layout label
+    assert {"nemotron-page", _} = PageRouter.choose(a(%{layout: "complex"}))
+    assert {"chandra-page", _} = PageRouter.choose(a(%{}), :accurate)
     assert {"lighton4b", _} = PageRouter.choose(a(%{layout: "table_or_toc"}))
 
     for m <- ~w(typewritten handwritten_modern mixed_form manuscript_premodern),

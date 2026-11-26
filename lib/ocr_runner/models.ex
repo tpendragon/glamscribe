@@ -321,6 +321,19 @@ defmodule OcrRunner.Models do
         max_tokens: 4096,
         logprobs: false
       },
+      "chandra2-page" => %{
+        name: "chandra2-page",
+        backend: :openai,
+        url: System.get_env("CHANDRA_URL", "http://localhost:8080"),
+        model: "jefflaporte/chandra-ocr-2-MLX-8bit",
+        mode: :page,
+        params_b: 5,
+        prompt: @chandra_prompt,
+        postprocess: :html,
+        max_tokens: 8192,
+        crop_max: 2000,
+        logprobs: false
+      },
       "glm-ocr" => %{
         name: "glm-ocr",
         backend: :ollama,
@@ -345,6 +358,7 @@ defmodule OcrRunner.Models do
   @pipelines %{
     # routed per page by OcrRunner.PageRouter (handled in PageProcessor)
     "auto" => [],
+    "auto-accurate" => [],
     # layout/segmentation only, no OCR
     "none" => [],
     "glm" => ["glm-ocr"],
@@ -360,6 +374,7 @@ defmodule OcrRunner.Models do
     "gemma4-e4b" => ["gemma4-e4b"],
     "glm>qwen38" => ["glm-ocr", "qwen38-27b"],
     "chandra" => ["chandra2"],
+    "chandra-page" => ["chandra2-page"],
     "paddlevl" => ["paddleocr-vl"],
     "ovis" => ["ovisocr3"],
     "lighton4b" => ["lightonocr3-4b"],

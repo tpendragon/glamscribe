@@ -30,27 +30,8 @@ defmodule OcrRunner.PageProcessor do
   # orientation via IIIF rotation, then run that pipeline.
   def process(page, pipeline_name, opts \\ [])
 
-  def process(page, "auto", opts) do
-    case OcrRunner.PageRouter.route(page) do
-      {:ok, route} ->
-        # rotate (clockwise) by what the page is off from upright
-        fix = rem(360 - (route.rotate || 0), 360)
-
-        {page, opts} =
-          if fix == 0,
-            do: {page, opts},
-            else: {Map.put(page, :rotation, fix), Keyword.put(opts, :layout, false)}
-
-        with {:ok, r} <- process(page, route.pipeline, opts) do
-          {:ok,
-           Map.put(r, :route, Map.drop(route, [:scripts]) |> Map.put(:scripts, route.scripts))}
-        end
-
-      {:error, e} ->
-        Logger.warning("router failed (#{inspect(e)}), falling back to lighton4b")
-        process(page, "lighton4b", opts)
-    end
-  end
+  def process(page, "auto", opts), do: process_routed(page, :fast, opts)
+  def process(page, "auto-accurate", opts), do: process_routed(page, :accurate, opts)
 
   # "none": segmentation only (no text expected).
   def process(page, "none", opts) do
@@ -217,6 +198,28 @@ defmodule OcrRunner.PageProcessor do
       elapsed_ms: 0,
       regions: [%{bbox: [0, 0, w, h], label: "text", score: 1.0, order: 0}]
     }
+  end
+
+  defp process_routed(page, profile, opts) do
+    case OcrRunner.PageRouter.route(page, profile) do
+      {:ok, route} ->
+        # rotate (clockwise) by what the page is off from upright
+        fix = rem(360 - (route.rotate || 0), 360)
+
+        {page, opts} =
+          if fix == 0,
+            do: {page, opts},
+            else: {Map.put(page, :rotation, fix), Keyword.put(opts, :layout, false)}
+
+        with {:ok, r} <- process(page, route.pipeline, opts) do
+          {:ok,
+           Map.put(r, :route, Map.drop(route, [:scripts]) |> Map.put(:scripts, route.scripts))}
+        end
+
+      {:error, e} ->
+        Logger.warning("router failed (#{inspect(e)}), falling back to lighton4b")
+        process(page, "lighton4b", opts)
+    end
   end
 
   defp clamp([x1, y1, x2, y2], page) do

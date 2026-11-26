@@ -32,7 +32,7 @@ defmodule OcrRunner.PageRouter do
   `expected_scripts` hint from catalog language). Returns
   `{:ok, %{pipeline, rotate, scripts, material, layout, has_text, reason}}`.
   """
-  def route(page) do
+  def route(page, profile \\ :fast) do
     with {:ok, img} <- IIIF.fetch_image(IIIF.image_url(page.image_service, 512)),
          {:ok, c} <- classify(img) do
       scripts = resolve_scripts(page[:expected_scripts], c["scripts"])
@@ -47,7 +47,7 @@ defmodule OcrRunner.PageRouter do
         rotate: if(:hebrew in scripts, do: 0, else: c["rotate"] || 0)
       }
 
-      {pipeline, reason} = choose(attrs)
+      {pipeline, reason} = choose(attrs, profile)
       {:ok, Map.merge(attrs, %{pipeline: pipeline, reason: reason})}
     end
   end
@@ -62,29 +62,59 @@ defmodule OcrRunner.PageRouter do
     |> Enum.map(&String.to_existing_atom/1)
   end
 
-  @handwritten ~w(handwritten_modern mixed_form manuscript_premodern)
-
   @doc """
-  Routing table. Returns `{pipeline, reason}`. Evidence (cer_w, eval set):
-  nemotron page mode best on print (0.004–0.07, ~5 s/page); LightOnOCR-3-4B
-  best on typescript/handwriting/manuscripts/tables; OvisOCR3 best on CJK;
-  qwen4b→chandra best on Urdu/Arabic print; Genizah Qwen best on Hebrew mss.
-  """
-  def choose(%{has_text: false}), do: {"none", "no text detected"}
-  def choose(%{layout: "image_only"}), do: {"none", "image only"}
+  Routing table. Returns `{pipeline, reason}`. Evidence: per-category cer_w
+  on the eval set (docs/FINDINGS.md, 2026-11-26).
 
-  def choose(%{scripts: s} = a) when is_list(s) do
+  * `:fast` — smallest/fastest near-best pipeline per page type
+    (Nemotron whole-page for print ~5 s; LightOnOCR-3-4B for handwriting,
+    typescript, tables, manuscripts; OvisOCR3 for CJK; Tesseract for Hebrew print).
+  * `:accurate` — Chandra-2 whole page wherever it is best (most categories,
+    12–33 s/page), keeping specialists where they win.
+  """
+  def choose(attrs, profile \\ :fast)
+  def choose(%{has_text: false}, _), do: {"none", "no text detected"}
+  def choose(%{layout: "image_only"}, _), do: {"none", "image only"}
+
+  def choose(%{scripts: s} = a, profile) when is_list(s) do
+    acc = profile == :accurate
+    hw = a.material in ["handwritten_modern", "mixed_form"]
+    ms = a.material == "manuscript_premodern"
+
     cond do
-      :hebrew in s and a.material in @handwritten -> {"genizah-v21b", "Hebrew manuscript"}
-      :hebrew in s -> {"genizah-v22a", "Hebrew print/documentary"}
-      :han in s or :kana in s -> {"ovis", "CJK"}
-      :arabic in s and a.material in @handwritten -> {"lighton4b", "Arabic-script manuscript"}
-      :arabic in s -> {"qwen35-4b>chandra", "Arabic-script print"}
-      a.layout == "table_or_toc" -> {"lighton4b", "table/TOC"}
-      a.material in ["typewritten" | @handwritten] -> {"lighton4b", "#{a.material}"}
-      a.material == "printed" and a.layout == "complex" -> {"nemotron", "printed, complex layout"}
-      a.material == "printed" -> {"nemotron-page", "printed"}
-      true -> {"lighton4b", "fallback"}
+      :hebrew in s and (ms or hw) ->
+        {"genizah-v21b", "Hebrew manuscript"}
+
+      :hebrew in s ->
+        if acc, do: {"chandra-page", "Hebrew print"}, else: {"tesseract", "Hebrew print"}
+
+      :han in s or :kana in s ->
+        {"ovis", "CJK"}
+
+      :arabic in s and ms ->
+        if acc,
+          do: {"chandra-page", "Arabic-script manuscript"},
+          else: {"lighton4b", "Arabic-script manuscript"}
+
+      :arabic in s ->
+        if acc,
+          do: {"chandra-page", "Arabic-script print/typescript"},
+          else: {"qwen35-4b>chandra", "Arabic-script print/typescript"}
+
+      a.layout == "table_or_toc" ->
+        {"lighton4b", "table/TOC"}
+
+      a.material == "typewritten" ->
+        {"lighton4b", "typewritten"}
+
+      hw or ms ->
+        if acc, do: {"chandra-page", a.material}, else: {"lighton4b", a.material}
+
+      a.material == "printed" ->
+        if acc, do: {"chandra-page", "printed"}, else: {"nemotron-page", "printed"}
+
+      true ->
+        if acc, do: {"chandra-page", "fallback"}, else: {"lighton4b", "fallback"}
     end
   end
 end
