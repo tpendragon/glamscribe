@@ -10,7 +10,7 @@ Venía a festejar el Día del Comite de Base.
 
 Nunca hubo tanta gente con empleo en nuestro país.
 
-El mundo destaca la revoluci en u
+El mundo destaca la revoluci en a u
 
 La autogestión recupera decenas de empresas.
 

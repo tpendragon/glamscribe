@@ -5,3 +5,5 @@ Verification: every column's Subtotal and Total reproduce the sums of the transc
 Confidence: very high.
 
 Revised 2026-11-25: the spread holds two physical tables, so the GT now follows the page layout: the shared title block, the left-page table (País + 1970–1989), the page number 188, then the right-page table (1990–1994 + Country). table.json has two tables. Models transcribe the image this way. Previously each row was joined across the gutter (13 columns), which scored correct output at CER 0.60.
+
+Adjudicated 2026-11-25 vs Gemini 4 Argon: no changes ('Caribbean,1995.' without space confirmed).

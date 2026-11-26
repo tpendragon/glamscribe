@@ -1,7 +1,3 @@
-Carl Van Doren
-41 Central Park West
-New York
-
 # A Recently Discovered Letter of the American Revolution.
 
 INTRODUCTION BY CARL VAN DOREN
