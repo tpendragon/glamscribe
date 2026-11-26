@@ -33,7 +33,7 @@ defmodule OcrRunner.ModelsTest do
   test "every model spec is well formed" do
     for {key, spec} <- Models.all() do
       assert spec.name == key
-      assert spec.backend in [:ollama, :openai], key
+      assert spec.backend in [:ollama, :openai, :gemini], key
       assert spec.mode in [:page, :region], key
       assert is_binary(spec.model), key
       assert is_binary(spec.prompt), key

@@ -1,0 +1,169 @@
+defmodule OcrRunner.Gemini do
+  @moduledoc """
+  Gemini on Vertex AI (`generateContent`), with a hard spend guard.
+
+  Every response's `usageMetadata` is converted to an estimated cost and
+  appended to a ledger (`tmp/gemini_ledger.jsonl`). Before each call the
+  ledger total is checked against `:gemini_budget_usd`; once it is reached,
+  calls return `{:error, :budget_exceeded}` instead of hitting the API.
+
+  Auth uses a short-lived token from `gcloud auth print-access-token`
+  (cached ~45 min), so the user's normal gcloud login is all that's needed.
+  """
+
+  require Logger
+
+  # USD per 1M tokens, conservative (Pro-tier list prices; thinking billed as output)
+  @default_prices %{input: 2.5, output: 15.0}
+
+  def config do
+    Application.get_env(:ocr_runner, :gemini, [])
+    |> Keyword.merge(
+      project: System.get_env("GEMINI_PROJECT", "pulibrary-figgy-storage-1"),
+      location: System.get_env("GEMINI_LOCATION", "global")
+    )
+  end
+
+  def budget_usd, do: Application.get_env(:ocr_runner, :gemini_budget_usd, 18.0)
+
+  def ledger_path,
+    do:
+      Application.get_env(
+        :ocr_runner,
+        :gemini_ledger,
+        Path.expand("../../tmp/gemini_ledger.jsonl", __DIR__)
+      )
+
+  @doc "Total estimated spend recorded in the ledger (USD)."
+  def spent do
+    case File.read(ledger_path()) do
+      {:ok, body} ->
+        body
+        |> String.split("\n", trim: true)
+        |> Enum.map(&Jason.decode!/1)
+        |> Enum.map(& &1["usd"])
+        |> Enum.sum()
+
+      {:error, _} ->
+        0.0
+    end
+  end
+
+  @doc "Estimated cost of one call from Vertex usageMetadata."
+  def cost(usage, prices \\ @default_prices) do
+    input = usage["promptTokenCount"] || 0
+    output = (usage["candidatesTokenCount"] || 0) + (usage["thoughtsTokenCount"] || 0)
+    (input * prices.input + output * prices.output) / 1_000_000
+  end
+
+  @doc """
+  Transcribe `image` (jpeg binary) with `prompt`. Options: `:model`,
+  `:max_tokens`, `:thinking_budget`, `:prices`.
+  Returns `{:ok, %{text, tokens, truncated, usd}}` or `{:error, reason}`.
+  """
+  def generate(image, prompt, opts) do
+    if spent() >= budget_usd() do
+      {:error, :budget_exceeded}
+    else
+      do_generate(image, prompt, opts)
+    end
+  end
+
+  defp do_generate(image, prompt, opts) do
+    cfg = config()
+    model = Keyword.fetch!(opts, :model)
+
+    url =
+      "https://aiplatform.googleapis.com/v1beta1/projects/#{cfg[:project]}/locations/#{cfg[:location]}" <>
+        "/publishers/google/models/#{model}:generateContent"
+
+    body = %{
+      contents: [
+        %{
+          role: "user",
+          parts: [
+            %{inlineData: %{mimeType: "image/jpeg", data: Base.encode64(image)}},
+            %{text: prompt}
+          ]
+        }
+      ],
+      generationConfig:
+        %{temperature: 0, maxOutputTokens: Keyword.get(opts, :max_tokens, 8192)}
+        |> maybe_thinking(Keyword.get(opts, :thinking_budget))
+    }
+
+    with {:ok, token} <- access_token(),
+         {:ok, %{status: 200, body: resp}} <-
+           Req.post(url,
+             json: body,
+             headers: [{"authorization", "Bearer " <> token}],
+             receive_timeout: 600_000,
+             retry: :transient
+           ) do
+      usage = resp["usageMetadata"] || %{}
+      usd = cost(usage, Keyword.get(opts, :prices, @default_prices))
+      record(model, usage, usd)
+      cand = resp |> Map.get("candidates", []) |> List.first() || %{}
+
+      text =
+        cand
+        |> get_in(["content", "parts"])
+        |> List.wrap()
+        |> Enum.reject(&(&1["thought"] == true))
+        |> Enum.map_join("", &(&1["text"] || ""))
+
+      {:ok,
+       %{
+         text: text,
+         tokens: usage["candidatesTokenCount"],
+         truncated: cand["finishReason"] == "MAX_TOKENS",
+         usd: usd
+       }}
+    else
+      {:ok, %{status: s, body: b}} -> {:error, {:http, s, b}}
+      {:error, e} -> {:error, e}
+    end
+  end
+
+  defp maybe_thinking(gc, nil), do: gc
+  defp maybe_thinking(gc, budget), do: Map.put(gc, :thinkingConfig, %{thinkingBudget: budget})
+
+  defp record(model, usage, usd) do
+    File.mkdir_p!(Path.dirname(ledger_path()))
+
+    line =
+      Jason.encode!(%{
+        at: DateTime.utc_now(),
+        model: model,
+        input: usage["promptTokenCount"],
+        output: usage["candidatesTokenCount"],
+        thoughts: usage["thoughtsTokenCount"],
+        usd: Float.round(usd, 6)
+      })
+
+    File.write!(ledger_path(), line <> "\n", [:append])
+  end
+
+  # gcloud tokens last ~60 min; cache for 45
+  defp access_token do
+    case :persistent_term.get({__MODULE__, :token}, nil) do
+      {tok, at} when is_binary(tok) ->
+        if System.monotonic_time(:second) - at < 45 * 60, do: {:ok, tok}, else: fetch_token()
+
+      _ ->
+        fetch_token()
+    end
+  end
+
+  defp fetch_token do
+    case System.cmd("gcloud", ["auth", "print-access-token"], stderr_to_stdout: true) do
+      {out, 0} ->
+        tok = String.trim(out)
+        :persistent_term.put({__MODULE__, :token}, {tok, System.monotonic_time(:second)})
+        {:ok, tok}
+
+      {out, _} ->
+        {:error, {:gcloud_auth, String.slice(out, 0, 300)}}
+    end
+  end
+end

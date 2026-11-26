@@ -29,8 +29,18 @@ defmodule OcrRunner.Recognizer do
 
     result =
       case spec.backend do
-        :ollama -> ollama(spec, image, prompt, max_tokens)
-        :openai -> openai(spec, image, prompt, max_tokens)
+        :ollama ->
+          ollama(spec, image, prompt, max_tokens)
+
+        :openai ->
+          openai(spec, image, prompt, max_tokens)
+
+        :gemini ->
+          OcrRunner.Gemini.generate(image, prompt,
+            model: spec.model,
+            max_tokens: max_tokens,
+            thinking_budget: spec[:thinking_budget]
+          )
       end
 
     elapsed = System.monotonic_time(:millisecond) - t0

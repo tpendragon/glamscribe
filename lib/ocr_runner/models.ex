@@ -27,6 +27,16 @@ defmodule OcrRunner.Models do
                        __DIR__
                      )
 
+  @frontier_prompt """
+  Transcribe all of the text on this page image exactly as written, in natural human reading \
+  order (columns, then captions; marginal notes, rotated or vertical annotations and signatures \
+  where a reader would meet them). Be diplomatic: keep original spelling, punctuation, \
+  capitalization, abbreviations and character forms; do not correct, modernize, translate, \
+  restore or complete anything from memory. Omit struck-through text; include insertions in \
+  place. Mark illegible characters or words with [?]. Separate blocks with a blank line. Skip \
+  seals, stamps' decorative text and library marks. Output only the transcription.\
+  """
+
   defp generic_vlm(name, model, params_b, extra \\ %{}) do
     Map.merge(base_vlm(name, model, params_b), extra)
   end
@@ -191,6 +201,18 @@ defmodule OcrRunner.Models do
         max_tokens: 8192,
         logprobs: false
       },
+      # Frontier reference reader (Vertex AI, billed; spend-guarded in OcrRunner.Gemini)
+      "gemini-argon" => %{
+        name: "gemini-argon",
+        backend: :gemini,
+        model: "gemini-4-argon",
+        mode: :page,
+        params_b: nil,
+        prompt: @frontier_prompt,
+        max_tokens: 16_384,
+        logprobs: false,
+        timeout: 900_000
+      },
       "ovisocr3" => %{
         name: "ovisocr3",
         backend: :openai,
@@ -273,6 +295,7 @@ defmodule OcrRunner.Models do
     "ovis>lighton4b" => ["ovisocr3", "lightonocr3-4b"],
     "rapidocr" => ["rapidocr"],
     "tesseract" => ["tesseract"],
+    "gemini-argon" => ["gemini-argon"],
     "rapidocr>qwen35-4b>chandra" => ["rapidocr", "qwen35-4b", "chandra2"],
     "ovis>chandra" => ["ovisocr3", "chandra2"],
     "kotenocr" => ["kotenocr"],

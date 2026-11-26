@@ -1,0 +1,47 @@
+defmodule OcrRunner.GeminiTest do
+  use ExUnit.Case, async: false
+  alias OcrRunner.Gemini
+
+  setup do
+    path =
+      Path.join(System.tmp_dir!(), "gemini_ledger_#{System.unique_integer([:positive])}.jsonl")
+
+    Application.put_env(:ocr_runner, :gemini_ledger, path)
+
+    on_exit(fn ->
+      File.rm(path)
+      Application.delete_env(:ocr_runner, :gemini_ledger)
+      Application.delete_env(:ocr_runner, :gemini_budget_usd)
+    end)
+
+    %{path: path}
+  end
+
+  test "cost counts thinking tokens as output" do
+    usage = %{
+      "promptTokenCount" => 1_000_000,
+      "candidatesTokenCount" => 500_000,
+      "thoughtsTokenCount" => 500_000
+    }
+
+    assert_in_delta Gemini.cost(usage, %{input: 2.0, output: 10.0}), 12.0, 1.0e-9
+    assert Gemini.cost(%{}) == 0.0
+  end
+
+  test "spent sums the ledger; empty when missing", %{path: path} do
+    assert Gemini.spent() == 0.0
+    File.write!(path, ~s({"usd":1.25}\n{"usd":0.5}\n))
+    assert_in_delta Gemini.spent(), 1.75, 1.0e-9
+  end
+
+  test "refuses to call the API once the budget is reached", %{path: path} do
+    Application.put_env(:ocr_runner, :gemini_budget_usd, 1.0)
+    File.write!(path, ~s({"usd":1.0}\n))
+    assert {:error, :budget_exceeded} = Gemini.generate("img", "prompt", model: "gemini-4-argon")
+  end
+
+  test "gemini-argon model is registered as a page-mode frontier reader" do
+    spec = OcrRunner.Models.get("gemini-argon")
+    assert spec.backend == :gemini and spec.mode == :page
+  end
+end
