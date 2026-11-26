@@ -155,7 +155,7 @@ defmodule OcrRunner.Models do
         params_b: 4,
         # transcription mode: image only, no text prompt
         prompt: "",
-        postprocess: :html,
+        postprocess: :lighton,
         max_tokens: 4096,
         logprobs: false
       },

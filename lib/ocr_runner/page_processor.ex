@@ -340,6 +340,9 @@ defmodule OcrRunner.PageProcessor do
 
   defp postprocess(:html, t), do: OcrRunner.HtmlText.to_text(t)
 
+  defp postprocess(:lighton, t),
+    do: t |> OcrRunner.HtmlText.to_text() |> OcrRunner.HtmlText.strip_figure_descriptions()
+
   # Nemotron Parse: <x_..><y_..>text<x_..><y_..><class_..> blocks
   defp postprocess(:nemotron, t) do
     t

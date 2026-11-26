@@ -34,4 +34,42 @@ defmodule OcrRunner.HtmlText do
     |> String.replace("&apos;", "'")
     |> String.replace("&amp;", "&")
   end
+
+  @figure ~r/^\s*#+\s*Figure\b/u
+
+  @doc """
+  Remove LightOnOCR-style image descriptions: a `### Figure – title` heading,
+  an optional `*Type: …*` line, and up to two following description
+  paragraphs (stopping at the next heading). Text before the heading in the
+  same block is kept.
+  """
+  def strip_figure_descriptions(text) do
+    {kept, _skip} =
+      text
+      |> String.split(~r/\n\s*\n/u)
+      |> Enum.reduce({[], 0}, fn block, {acc, skip} ->
+        lines = String.split(block, "\n")
+
+        case Enum.find_index(lines, &Regex.match?(@figure, &1)) do
+          nil ->
+            if skip > 0 and not String.starts_with?(String.trim_leading(block), "#"),
+              do: {acc, skip - 1},
+              else: {[block | acc], 0}
+
+          i ->
+            before = lines |> Enum.take(i) |> Enum.join("\n") |> String.trim()
+
+            after_heading =
+              lines
+              |> Enum.drop(i + 1)
+              |> Enum.reject(&Regex.match?(~r/^\s*\*Type:.*\*\s*$/u, &1))
+
+            # description text in the same block as the heading counts as one paragraph
+            skip = if Enum.any?(after_heading, &(String.trim(&1) != "")), do: 1, else: 2
+            {if(before == "", do: acc, else: [before | acc]), skip}
+        end
+      end)
+
+    kept |> Enum.reverse() |> Enum.join("\n\n") |> String.trim()
+  end
 end

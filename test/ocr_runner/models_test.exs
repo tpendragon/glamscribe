@@ -38,7 +38,7 @@ defmodule OcrRunner.ModelsTest do
       assert spec.mode in [:page, :region], key
       assert is_binary(spec.model), key
       assert is_binary(spec.prompt), key
-      assert spec[:postprocess] in [nil, :html, :nemotron], key
+      assert spec[:postprocess] in [nil, :html, :nemotron, :lighton], key
 
       if spec[:model_for], do: assert(Map.has_key?(spec.model_for, :default), key)
 
