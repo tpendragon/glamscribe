@@ -16,7 +16,11 @@ defmodule OcrRunner.Models do
   stamps. Output only the transcription.\
   """
 
-  defp generic_vlm(name, model, params_b) do
+  defp generic_vlm(name, model, params_b, extra \\ %{}) do
+    Map.merge(base_vlm(name, model, params_b), extra)
+  end
+
+  defp base_vlm(name, model, params_b) do
     %{
       name: name,
       backend: :ollama,
@@ -89,7 +93,9 @@ defmodule OcrRunner.Models do
       "qwen35-4b" => generic_vlm("qwen35-4b", "qwen3.5:4b", 4),
       "qwen35-9b" => generic_vlm("qwen35-9b", "qwen3.5:9b", 9),
       "qwen38-27b" => generic_vlm("qwen38-27b", "qwen3.8:27b", 27),
-      "gemma3-27b" => generic_vlm("gemma3-27b", "gemma3:27b", 27)
+      "gemma3-27b" => generic_vlm("gemma3-27b", "gemma3:27b", 27, %{confidence_threshold: nil}),
+      "gemma4-e2b" => generic_vlm("gemma4-e2b", "gemma4:e2b", 2.3, %{confidence_threshold: nil}),
+      "gemma4-e4b" => generic_vlm("gemma4-e4b", "gemma4:e4b", 4.5, %{confidence_threshold: nil})
     }
   end
 
@@ -103,6 +109,8 @@ defmodule OcrRunner.Models do
     "qwen35-9b" => ["qwen35-9b"],
     "qwen38" => ["qwen38-27b"],
     "gemma27" => ["gemma3-27b"],
+    "gemma4-e2b" => ["gemma4-e2b"],
+    "gemma4-e4b" => ["gemma4-e4b"],
     "glm>qwen38" => ["glm-ocr", "qwen38-27b"],
     "chandra" => ["chandra2"],
     "paddlevl" => ["paddleocr-vl"],

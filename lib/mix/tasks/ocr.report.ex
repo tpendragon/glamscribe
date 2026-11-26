@@ -31,16 +31,26 @@ defmodule Mix.Tasks.Ocr.Report do
       |> Enum.sort()
 
     short = fn c -> c |> String.replace("_print", "") |> String.slice(0, 12) end
-    header = String.pad_trailing("pipeline (run)", 30) <> Enum.map_join(cats, "", &String.pad_leading(short.(&1), 13)) <> String.pad_leading("s/page", 9)
+
+    header =
+      String.pad_trailing("pipeline (run)", 30) <>
+        Enum.map_join(cats, "", &String.pad_leading(short.(&1), 13)) <>
+        String.pad_leading("s/page", 9)
+
     Mix.shell().info(header)
 
     for r <- runs do
-      name = "#{r.pipeline}#{if Map.get(r.config, "layout", true) == false, do: " [page]", else: ""} (#{r.id})"
+      name =
+        "#{r.pipeline}#{if Map.get(r.config, "layout", true) == false, do: " [page]", else: ""} (#{r.id})"
 
       cells =
         Enum.map_join(cats, "", fn c ->
           v = get_in(r.summary, ["by_category", c, metric])
-          String.pad_leading(if(is_number(v), do: :erlang.float_to_binary(v / 1, decimals: 3), else: "-"), 13)
+
+          String.pad_leading(
+            if(is_number(v), do: :erlang.float_to_binary(v / 1, decimals: 3), else: "-"),
+            13
+          )
         end)
 
       spp = get_in(r.summary, ["overall", "sec_per_page"])

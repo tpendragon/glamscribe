@@ -86,7 +86,8 @@ defmodule OcrRunner.Tables do
     p = if hyp == [], do: 0.0, else: total / length(hyp)
     r = if gt == [], do: 0.0, else: total / length(gt)
 
-    toc_gt = gt |> Enum.with_index() |> Enum.filter(fn {row, _} -> match?(["entry", _, _], row) end)
+    toc_gt =
+      gt |> Enum.with_index() |> Enum.filter(fn {row, _} -> match?(["entry", _, _], row) end)
 
     page_ok =
       Enum.count(toc_gt, fn {["entry", _, page], gi} ->

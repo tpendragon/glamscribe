@@ -104,7 +104,9 @@ defmodule OcrRunner.Recognizer do
         },
         spec[:extra_body] || %{}
       )
-      |> then(fn b -> if Map.get(spec, :logprobs, true), do: Map.put(b, :logprobs, true), else: b end)
+      |> then(fn b ->
+        if Map.get(spec, :logprobs, true), do: Map.put(b, :logprobs, true), else: b
+      end)
 
     headers =
       case spec[:api_key] do
