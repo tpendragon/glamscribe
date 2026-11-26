@@ -131,3 +131,12 @@ Source: https://cairogenizah.ai/blog/transcribing-the-cairo-genizah-with-multimo
   manuscripts) and a "union" strategy: layout regions ∪ uncovered text-detector boxes.
 * Nemotron region-mode zeros were a serving bug (mlx-vlm batching mixed-size images → HTTP 500),
   not model quality; fixed with per-model concurrency 1. Runs 41/43 invalidated.
+
+## Backlog: dense text (user, 2026-11-25)
+* Thomas's Massachusetts Spy (Worcester), 1781 newspaper (Omega Project; Figgy d96b43d2-b802-4ca6-bf1c-41690bb5cbc3):
+  dense multi-column 18th-c. letterpress (long s, ligatures, tiny type). Newspapers ≈ 1.8k items.
+* Issues to test: column segmentation + reading order across 3–4 columns, crop resolution
+  (1600 px crop cap may be too small for tiny type — consider 2400+ or tiling), long-s
+  normalization policy in GT (keep ſ diplomatic vs modernize), throughput on ~5–10k chars/page.
+* Eval approach: transcribing a full page is very expensive; GT one or two full columns and
+  score with a column-restricted variant (region-limited eval) or a crop-page entry.
