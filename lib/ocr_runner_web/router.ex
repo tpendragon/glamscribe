@@ -21,6 +21,7 @@ defmodule OcrRunnerWeb.Router do
     live "/items/:id", ItemLive, :show
     get "/items/:id/text.txt", ItemTextController, :show
     live "/evals", EvalsLive, :index
+    live "/evals/queue", EvalQueueLive, :index
     live "/evals/runs/:id", EvalRunLive, :show
     live "/evals/pages/:key", EvalPageLive, :show
   end

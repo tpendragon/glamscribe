@@ -236,6 +236,44 @@ defmodule OcrRunner.Evals do
 
   def json_safe(term), do: term |> Jason.encode!() |> Jason.decode!()
 
+  @doc "Queue an eval run on Oban (:evals queue, one at a time)."
+  def enqueue(pipeline, opts \\ []) do
+    _ = OcrRunner.Models.pipeline(pipeline)
+
+    %{
+      pipeline: pipeline,
+      notes: Keyword.get(opts, :notes),
+      layout: Keyword.get(opts, :layout, true),
+      categories: Keyword.get(opts, :categories)
+    }
+    |> OcrRunner.Workers.RunEval.new()
+    |> Oban.insert()
+  end
+
+  @doc "Eval jobs that are waiting or executing, oldest first."
+  def queued_jobs do
+    Repo.all(
+      from j in Oban.Job,
+        where:
+          j.queue == "evals" and j.state in ["available", "scheduled", "executing", "retryable"],
+        order_by: [asc: j.id]
+    )
+  end
+
+  @doc "Runs still in progress, with how many pages they've scored."
+  def running_runs do
+    Repo.all(
+      from r in Run,
+        left_join: e in assoc(r, :results),
+        where: r.status == "running",
+        group_by: r.id,
+        order_by: [desc: r.id],
+        select: {r, count(e.id)}
+    )
+  end
+
+  def total_pages, do: pages() |> Enum.count(& &1.ground_truth)
+
   # ---- queries for the UI ----------------------------------------------------
 
   def list_runs do

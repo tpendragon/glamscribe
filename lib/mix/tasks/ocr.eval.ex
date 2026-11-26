@@ -6,10 +6,38 @@ defmodule Mix.Tasks.Ocr.Eval do
   def run(args) do
     {opts, [pipeline], _} =
       OptionParser.parse(args,
-        strict: [only: :string, layout: :boolean, notes: :string, concurrency: :integer]
+        strict: [
+          only: :string,
+          layout: :boolean,
+          notes: :string,
+          concurrency: :integer,
+          enqueue: :boolean
+        ]
       )
 
     Logger.configure(level: :info)
+
+    if opts[:enqueue] do
+      Mix.Task.run("app.config")
+      {:ok, _} = Application.ensure_all_started([:ecto_sql, :ecto_sqlite3, :oban])
+      {:ok, _} = OcrRunner.Repo.start_link()
+
+      {:ok, _} =
+        Oban.start_link(
+          Keyword.merge(Application.fetch_env!(:ocr_runner, Oban), queues: false, plugins: false)
+        )
+
+      {:ok, job} =
+        OcrRunner.Evals.enqueue(pipeline,
+          notes: opts[:notes],
+          layout: Keyword.get(opts, :layout, true),
+          categories: opts[:only] && String.split(opts[:only], ",")
+        )
+
+      Mix.shell().info("queued eval job #{job.id} (#{pipeline}); watch at /evals/queue")
+      exit(:normal)
+    end
+
     Mix.Task.run("app.start")
 
     eval_opts =

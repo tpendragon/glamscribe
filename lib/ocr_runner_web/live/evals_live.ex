@@ -38,7 +38,7 @@ defmodule OcrRunnerWeb.EvalsLive do
         by_category: run.summary["by_category"] || %{}
       }
     end)
-    |> Enum.sort_by(&{&1.overall["cer"] || 99, &1.label})
+    |> Enum.sort_by(&{&1.overall["cer_w"] || &1.overall["cer"] || 99, &1.label})
     |> Enum.with_index()
     |> Enum.map(fn {row, i} ->
       Map.put(row, :color, Enum.at(@series, rem(i, length(@series))))
@@ -56,7 +56,15 @@ defmodule OcrRunnerWeb.EvalsLive do
       <div class="flex flex-col gap-8">
         <section>
           <div class="mb-2 flex items-baseline justify-between">
-            <h1 class="text-lg font-semibold tracking-tight">Pipeline × category</h1>
+            <h1 class="text-lg font-semibold tracking-tight">
+              Pipeline × category
+              <.link
+                navigate={~p"/evals/queue"}
+                class="ml-3 text-sm font-normal text-stone-600 hover:underline"
+              >
+                queue &amp; progress →
+              </.link>
+            </h1>
             <span class="text-xs text-stone-500">
               CER (lower is better) of the latest run per pipeline & layout mode · sec/page beneath
             </span>
