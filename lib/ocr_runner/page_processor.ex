@@ -190,6 +190,8 @@ defmodule OcrRunner.PageProcessor do
   end
 
   defp run_tier(spec, tier, region, page, task, ctx) do
+    spec = resolve_model(spec, page)
+
     with {:ok, crop} <-
            IIIF.fetch_image(IIIF.region_url(page.image_service, region.bbox, @crop_max)),
          {:ok, res} <- Recognizer.recognize(spec, crop, prompt: Models.prompt(spec, task)) do
@@ -229,6 +231,21 @@ defmodule OcrRunner.PageProcessor do
       attempts |> Enum.reverse() |> Enum.find(&(&1.text != "")) ||
       List.last(attempts)
   end
+
+  # Script-specific engines (e.g. RapidOCR) pick a model id from the page's
+  # expected scripts via `model_for: %{latin: "rapidocr:es", ...}`.
+  defp resolve_model(%{model_for: map} = spec, page) do
+    key =
+      case page[:expected_scripts] do
+        [:han, :kana | _] -> :japanese
+        [s | _] -> s
+        _ -> :default
+      end
+
+    %{spec | model: Map.get(map, key) || Map.fetch!(map, :default)}
+  end
+
+  defp resolve_model(spec, _page), do: spec
 
   @doc "Token-weighted page confidence from the attempts that were kept."
   def page_confidence(regions) do

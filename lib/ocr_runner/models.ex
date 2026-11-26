@@ -56,6 +56,28 @@ defmodule OcrRunner.Models do
         max_tokens: 4096,
         logprobs: false
       },
+      # Classic det+rec line OCR on CPU (PP-OCRv6 / v5 script recognizers on
+      # ONNX Runtime). Page mode: it has its own text detector.
+      "rapidocr" => %{
+        name: "rapidocr",
+        backend: :openai,
+        url: System.get_env("CLASSIC_URL", "http://localhost:8771"),
+        model: "rapidocr:en",
+        model_for: %{
+          latin: "rapidocr:es",
+          cyrillic: "rapidocr:ru",
+          arabic: "rapidocr:ar",
+          japanese: "rapidocr:japan",
+          han: "rapidocr:chinese_cht",
+          greek: "rapidocr:el",
+          default: "rapidocr:en"
+        },
+        mode: :page,
+        params_b: 0.02,
+        prompt: "OCR",
+        max_tokens: 4096,
+        logprobs: false
+      },
       "ovisocr3" => %{
         name: "ovisocr3",
         backend: :openai,
@@ -129,6 +151,8 @@ defmodule OcrRunner.Models do
     "chandra" => ["chandra2"],
     "paddlevl" => ["paddleocr-vl"],
     "ovis" => ["ovisocr3"],
+    "rapidocr" => ["rapidocr"],
+    "rapidocr>qwen35-4b>chandra" => ["rapidocr", "qwen35-4b", "chandra2"],
     "ovis>chandra" => ["ovisocr3", "chandra2"],
     "kotenocr" => ["kotenocr"],
     "kotenocr>qwen35-4b" => ["kotenocr", "qwen35-4b"],

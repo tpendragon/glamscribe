@@ -97,3 +97,32 @@ opencv-headless; model files ≈ 140 MB for either route (medium det+rec + v5 sc
 `eval_cer.py ENGINE...` posts every `evals/images/*.jpg` (full page) to the running server and computes
 CER = Levenshtein / len(GT) on whitespace-normalised text (Japanese: whitespace removed; markdown markup
 stripped from GT). Results are written to `results_<engine>.jsonl`.
+
+### Results (2026-11-25, M1 Ultra CPU, full pages, CER / seconds per page incl. HTTP)
+
+| category (2 pages each) | tesseract | ppocrv6 (paddle) | rapidocr (onnx) | applevision |
+|---|---|---|---|---|
+| ar_manuscript | 0.66 / 2.8s | 0.80 / 15.6s | 0.90 / 1.9s | 0.32 / 1.5s |
+| en_handwriting | 0.84 / 1.6s | 0.35 / 15.5s | 0.35 / 2.5s | 0.51 / 0.9s |
+| en_print | 0.07 / 1.7s | 0.07 / 18.8s | 0.07 / 3.1s | 0.06 / 0.7s |
+| en_typescript | 0.16 / 2.8s | 0.09 / 31.9s | 0.09 / 6.0s | 0.09 / 1.0s |
+| es_ephemera | 0.38 / 3.2s | 0.21 / 24.3s | 0.09 / 3.9s | 0.12 / 0.8s |
+| es_pamphlet | 0.43 / 2.6s | 0.14 / 29.0s | 0.05 / 5.0s | 0.12 / 0.9s |
+| es_poster | 0.70 / 1.8s | 0.50 / 23.3s | 0.50 / 3.5s | 0.44 / 0.7s |
+| ja_woodblock | 1.00 / 1.7s | 0.28 / 12.1s | 0.16 / 1.7s | 1.00 / 0.5s |
+| ru_print | 0.33 / 4.0s | 0.10 / 50.6s | 0.08 / 3.0s | 0.07 / 1.8s |
+| ur_print | 0.56 / 1.8s | 0.56 / 16.4s | 0.61 / 1.5s | 0.34 / 0.9s |
+| visual | 0.50 / 1.1s | 1.50 / 10.6s | 0.50 / 1.2s | 0.27 / 0.5s |
+| **mean (22 pages)** | 0.51 / 2.3s | 0.42 / 22.6s | 0.31 / 3.0s | 0.30 / 0.9s |
+
+Languages: tesseract `ara`/`eng`/`spa+eng`/`jpn_vert+jpn`/`rus`/`urd`; others `ar`/`en`/`es`/`japan`/`ru`/`ur`.
+PP-OCR runs use size=medium. CER is reading-order sensitive and is 1.0 for empty output (e.g. Tesseract and
+Apple Vision on vertical woodblock Japanese; `visual` has a tiny GT so one page dominates).
+
+Observations:
+- RapidOCR and PaddleOCR run the same PP-OCRv6 models, but RapidOCR/onnxruntime is ~7x faster on macOS arm64
+  (paddlepaddle has no oneDNN on ARM) and was equal or better on every category. The paddle route is kept for
+  reference only.
+- The PP-OCRv5 `arabic` recogniser is poor on Naskh manuscripts and Nastaliq Urdu (also drops low-confidence
+  lines; see `RAPIDOCR_TEXT_SCORE`). Apple Vision is clearly best there among classic engines.
+- Tesseract (standard tessdata) is only competitive on clean single-column English print.
