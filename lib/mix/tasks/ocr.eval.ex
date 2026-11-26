@@ -11,7 +11,8 @@ defmodule Mix.Tasks.Ocr.Eval do
           layout: :boolean,
           notes: :string,
           concurrency: :integer,
-          enqueue: :boolean
+          enqueue: :boolean,
+          priority: :integer
         ]
       )
 
