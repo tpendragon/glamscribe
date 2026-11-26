@@ -73,6 +73,14 @@ mix ocr.volunteer --server https://coordinator.example --token $TOKEN [--once]
 curl https://coordinator.example/api/v1/items/<item_id>/pages.jsonl
 ```
 
+Browser worker (prototype, `browser_worker/`): in dev, Phoenix serves it at
+`/volunteer/index.html`; it leases pages, runs GLM-OCR on WebGPU
+(transformers.js) and posts results. Start the web node with
+`OCR_VOLUNTEER_TOKENS="<token>:<name>"` (and `OCR_VOLUNTEER_GOLD_RATE=0.1` to
+mix in hidden gold pages from `OcrRunner.Volunteer.import_gold/0`; per-worker
+accuracy: `OcrRunner.Volunteer.worker_stats/0`). Model files: see
+`browser_worker/FINDINGS.md`.
+
 With `replication: 2`, two workers OCR the same page; if their texts differ
 by more than 5% CER the page is marked `disputed` for a trusted re-run.
 
