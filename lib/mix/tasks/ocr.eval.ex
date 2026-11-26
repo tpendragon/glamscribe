@@ -31,7 +31,8 @@ defmodule Mix.Tasks.Ocr.Eval do
         OcrRunner.Evals.enqueue(pipeline,
           notes: opts[:notes],
           layout: Keyword.get(opts, :layout, true),
-          categories: opts[:only] && String.split(opts[:only], ",")
+          categories: opts[:only] && String.split(opts[:only], ","),
+          priority: opts[:priority] || 0
         )
 
       Mix.shell().info("queued eval job #{job.id} (#{pipeline}); watch at /evals/queue")

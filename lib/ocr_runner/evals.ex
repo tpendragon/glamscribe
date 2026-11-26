@@ -309,7 +309,7 @@ defmodule OcrRunner.Evals do
       layout: Keyword.get(opts, :layout, true),
       categories: Keyword.get(opts, :categories)
     }
-    |> OcrRunner.Workers.RunEval.new()
+    |> OcrRunner.Workers.RunEval.new(priority: Keyword.get(opts, :priority, 0))
     |> Oban.insert()
   end
 
