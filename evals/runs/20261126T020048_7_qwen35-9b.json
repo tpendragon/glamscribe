@@ -1,0 +1,204 @@
+{
+  "id": 7,
+  "at": "2026-11-26T02:00:48",
+  "config": {
+    "layout": true,
+    "categories": [
+      "en_handwriting",
+      "ja",
+      "ar",
+      "ru"
+    ],
+    "tiers": [
+      {
+        "name": "qwen35-9b",
+        "backend": "ollama",
+        "model": "qwen3.5:9b"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "tiers_used": {
+          "1": 7
+        },
+        "ref_chars": 1403,
+        "flagged": 0,
+        "layout_ms": 116.9,
+        "hyp_chars": 1122
+      },
+      "cer": 0.2373,
+      "wer": 0.2963,
+      "bow_f1": 0.8421,
+      "elapsed_ms": 22678,
+      "page": "en_handwriting__4acf44fc_000"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "tiers_used": {
+          "1": 1
+        },
+        "ref_chars": 27,
+        "flagged": 0,
+        "layout_ms": 0,
+        "hyp_chars": 25
+      },
+      "cer": 0.2963,
+      "wer": 0.6,
+      "bow_f1": 0.4444,
+      "elapsed_ms": 5252,
+      "page": "en_handwriting__4acf44fc_001"
+    },
+    {
+      "category": "ru_print",
+      "stats": {
+        "tiers_used": {
+          "1": 15
+        },
+        "ref_chars": 3921,
+        "flagged": 0,
+        "layout_ms": 121.8,
+        "hyp_chars": 3563
+      },
+      "cer": 0.1074,
+      "wer": 0.2309,
+      "bow_f1": 0.8776,
+      "elapsed_ms": 42889,
+      "page": "ru_print__acc0fabb_005"
+    },
+    {
+      "category": "ru_print",
+      "stats": {
+        "tiers_used": {
+          "1": 15
+        },
+        "ref_chars": 3612,
+        "flagged": 0,
+        "layout_ms": 196.9,
+        "hyp_chars": 3585
+      },
+      "cer": 0.0274,
+      "wer": 0.0707,
+      "bow_f1": 0.9631,
+      "elapsed_ms": 28721,
+      "page": "ru_print__acc0fabb_017"
+    },
+    {
+      "category": "ja_woodblock",
+      "stats": {
+        "tiers_used": {
+          "1": 2
+        },
+        "ref_chars": 37,
+        "flagged": 0,
+        "layout_ms": 115.1,
+        "hyp_chars": 32
+      },
+      "cer": 0.2432,
+      "wer": 0.8571,
+      "bow_f1": 0.2222,
+      "elapsed_ms": 4513,
+      "page": "ja_woodblock__c4a336ce_015"
+    },
+    {
+      "category": "ja_woodblock",
+      "stats": {
+        "tiers_used": {
+          "1": 6
+        },
+        "ref_chars": 42,
+        "flagged": 0,
+        "layout_ms": 103.9,
+        "hyp_chars": 45
+      },
+      "cer": 0.4048,
+      "wer": 0.7143,
+      "bow_f1": 0.3077,
+      "elapsed_ms": 6588,
+      "page": "ja_woodblock__c4a336ce_030"
+    },
+    {
+      "category": "ar_manuscript",
+      "stats": {
+        "tiers_used": {
+          "1": 4
+        },
+        "ref_chars": 1686,
+        "flagged": 0,
+        "layout_ms": 102.8,
+        "hyp_chars": 1387
+      },
+      "cer": 0.3998,
+      "wer": 0.7657,
+      "bow_f1": 0.3487,
+      "elapsed_ms": 14506,
+      "page": "ar_manuscript__f28edcde_005"
+    },
+    {
+      "category": "ar_manuscript",
+      "stats": {
+        "tiers_used": {
+          "1": 4
+        },
+        "ref_chars": 1749,
+        "flagged": 0,
+        "layout_ms": 116.9,
+        "hyp_chars": 1571
+      },
+      "cer": 0.2836,
+      "wer": 0.5858,
+      "bow_f1": 0.5096,
+      "elapsed_ms": 13016,
+      "page": "ar_manuscript__f28edcde_357"
+    }
+  ],
+  "pipeline": "qwen35-9b",
+  "summary": {
+    "by_category": {
+      "ar_manuscript": {
+        "bow_f1": 0.4292,
+        "cer": 0.3417,
+        "cer_w": 0.3406,
+        "pages": 2,
+        "sec_per_page": 13.8,
+        "wer": 0.6758
+      },
+      "en_handwriting": {
+        "bow_f1": 0.6432,
+        "cer": 0.2668,
+        "cer_w": 0.2384,
+        "pages": 2,
+        "sec_per_page": 14.0,
+        "wer": 0.4481
+      },
+      "ja_woodblock": {
+        "bow_f1": 0.265,
+        "cer": 0.324,
+        "cer_w": 0.3291,
+        "pages": 2,
+        "sec_per_page": 5.6,
+        "wer": 0.7857
+      },
+      "ru_print": {
+        "bow_f1": 0.9204,
+        "cer": 0.0674,
+        "cer_w": 0.069,
+        "pages": 2,
+        "sec_per_page": 35.8,
+        "wer": 0.1508
+      }
+    },
+    "overall": {
+      "bow_f1": 0.5644,
+      "cer": 0.25,
+      "cer_w": 0.1649,
+      "pages": 8,
+      "sec_per_page": 17.3,
+      "wer": 0.5151
+    }
+  },
+  "notes": "layout regions"
+}

@@ -224,7 +224,12 @@ defmodule OcrRunner.Library do
 
   @doc "Page metadata (no text/regions) for an item, in canvas order."
   def list_page_summaries(item_id) do
-    Repo.all(from p in Page, where: p.item_id == ^item_id, order_by: p.canvas_index, select: ^page_summary_fields())
+    Repo.all(
+      from p in Page,
+        where: p.item_id == ^item_id,
+        order_by: p.canvas_index,
+        select: ^page_summary_fields()
+    )
   end
 
   @doc "Page metadata (no text/regions) for a single page id."
@@ -233,7 +238,17 @@ defmodule OcrRunner.Library do
   end
 
   defp page_summary_fields,
-    do: [:id, :item_id, :canvas_index, :label, :image_service, :width, :height, :status, :pipeline]
+    do: [
+      :id,
+      :item_id,
+      :canvas_index,
+      :label,
+      :image_service,
+      :width,
+      :height,
+      :status,
+      :pipeline
+    ]
 
   def get_page_by_id!(page_id), do: Repo.get!(Page, page_id)
 end

@@ -46,15 +46,16 @@ defmodule OcrRunnerWeb.EvalRunLive do
             </div>
           </div>
           <dl class="grid grid-cols-4 gap-px overflow-hidden rounded-lg border border-stone-200 bg-stone-200 text-center shadow-sm">
-            <div :for={
-                   {label, val} <- [
-                     {"CER", pct(@run.summary["overall"]["cer"])},
-                     {"WER", pct(@run.summary["overall"]["wer"])},
-                     {"BoW F1", num(@run.summary["overall"]["bow_f1"], 3)},
-                     {"s / page", num(@run.summary["overall"]["sec_per_page"], 1)}
-                   ]
-                 }
-                 class="bg-white px-4 py-2"
+            <div
+              :for={
+                {label, val} <- [
+                  {"CER", pct(@run.summary["overall"]["cer"])},
+                  {"WER", pct(@run.summary["overall"]["wer"])},
+                  {"BoW F1", num(@run.summary["overall"]["bow_f1"], 3)},
+                  {"s / page", num(@run.summary["overall"]["sec_per_page"], 1)}
+                ]
+              }
+              class="bg-white px-4 py-2"
             >
               <dt class="text-[10px] uppercase tracking-wide text-stone-500">{label}</dt>
               <dd class="font-mono text-lg tabular-nums">{val}</dd>
@@ -93,7 +94,7 @@ defmodule OcrRunnerWeb.EvalRunLive do
               </tr>
             </thead>
             <tbody id="results" phx-update="stream" class="divide-y divide-stone-100">
-              <tr class="hidden only:table-row">
+              <tr id="results-empty" class="hidden only:table-row">
                 <td colspan="9" class="px-3 py-8 text-center text-stone-400">No results.</td>
               </tr>
               <tr
@@ -113,12 +114,18 @@ defmodule OcrRunnerWeb.EvalRunLive do
                 <td class="px-3 py-1.5 text-xs text-stone-600">{r.category}</td>
                 <td class="px-3 py-1.5 text-right"><.cer_cell cer={r.cer} /></td>
                 <td class="px-3 py-1.5 text-right font-mono text-xs tabular-nums">{pct(r.wer)}</td>
-                <td class="px-3 py-1.5 text-right font-mono text-xs tabular-nums">{num(r.bow_f1, 3)}</td>
-                <td class="px-3 py-1.5 text-right font-mono text-xs tabular-nums">{secs(r.elapsed_ms)}</td>
+                <td class="px-3 py-1.5 text-right font-mono text-xs tabular-nums">
+                  {num(r.bow_f1, 3)}
+                </td>
+                <td class="px-3 py-1.5 text-right font-mono text-xs tabular-nums">
+                  {secs(r.elapsed_ms)}
+                </td>
                 <td class="px-3 py-1.5 text-right font-mono text-xs tabular-nums text-stone-500">
                   {r.stats["hyp_chars"]}/{r.stats["ref_chars"]}
                 </td>
-                <td class="px-3 py-1.5 text-right font-mono text-xs tabular-nums">{length(r.regions || [])}</td>
+                <td class="px-3 py-1.5 text-right font-mono text-xs tabular-nums">
+                  {length(r.regions || [])}
+                </td>
                 <td class="px-3 py-1.5 text-xs">
                   <span :if={r.stats["error"]} class="text-red-700" title={r.stats["error"]}>error</span>
                   <span :if={(r.stats["flagged"] || 0) > 0} class="text-red-700">

@@ -40,7 +40,9 @@ defmodule OcrRunnerWeb.EvalsLive do
     end)
     |> Enum.sort_by(&{&1.overall["cer"] || 99, &1.label})
     |> Enum.with_index()
-    |> Enum.map(fn {row, i} -> Map.put(row, :color, Enum.at(@series, rem(i, length(@series)))) end)
+    |> Enum.map(fn {row, i} ->
+      Map.put(row, :color, Enum.at(@series, rem(i, length(@series))))
+    end)
   end
 
   defp layout?(run), do: Map.get(run.config || %{}, "layout", true) != false
@@ -124,7 +126,7 @@ defmodule OcrRunnerWeb.EvalsLive do
                 </tr>
               </thead>
               <tbody id="runs" phx-update="stream" class="divide-y divide-stone-100">
-                <tr class="hidden only:table-row">
+                <tr id="runs-empty" class="hidden only:table-row">
                   <td colspan="10" class="px-3 py-8 text-center text-stone-400">No runs yet.</td>
                 </tr>
                 <tr
@@ -149,8 +151,12 @@ defmodule OcrRunnerWeb.EvalsLive do
                     {date(run.inserted_at)}
                     <.status_pill :if={run.status != "done"} status={run.status} />
                   </td>
-                  <td class="px-3 py-1.5 text-right text-xs tabular-nums">{run.summary["overall"]["pages"]}</td>
-                  <td class="px-3 py-1.5 text-right"><.cer_cell cer={run.summary["overall"]["cer"]} /></td>
+                  <td class="px-3 py-1.5 text-right text-xs tabular-nums">
+                    {run.summary["overall"]["pages"]}
+                  </td>
+                  <td class="px-3 py-1.5 text-right">
+                    <.cer_cell cer={run.summary["overall"]["cer"]} />
+                  </td>
                   <td class="px-3 py-1.5 text-right font-mono text-xs tabular-nums">
                     {pct(run.summary["overall"]["wer"])}
                   </td>
@@ -175,7 +181,10 @@ defmodule OcrRunnerWeb.EvalsLive do
   defp metric_cell(assigns) do
     ~H"""
     <%= if @m && @m["cer"] do %>
-      <div class="flex flex-col items-center gap-0.5" title={"WER #{pct(@m["wer"])} · BoW F1 #{num(@m["bow_f1"], 3)} · #{@m["pages"]} pages"}>
+      <div
+        class="flex flex-col items-center gap-0.5"
+        title={"WER #{pct(@m["wer"])} · BoW F1 #{num(@m["bow_f1"], 3)} · #{@m["pages"]} pages"}
+      >
         <.cer_cell cer={@m["cer"]} class="min-w-14" />
         <span class="font-mono text-[10px] tabular-nums text-stone-400">{num(@m["sec_per_page"], 1)} s/p</span>
       </div>
@@ -194,7 +203,10 @@ defmodule OcrRunnerWeb.EvalsLive do
     bar_h = 9
     gap = 2
     group_h = n * (bar_h + gap) + 14
-    max_cer = assigns.rows |> Enum.flat_map(fn r -> Enum.map(Map.values(r.by_category), & &1["cer"]) end)
+
+    max_cer =
+      assigns.rows |> Enum.flat_map(fn r -> Enum.map(Map.values(r.by_category), & &1["cer"]) end)
+
     max_cer = max_cer |> Enum.reject(&is_nil/1) |> Enum.max(fn -> 0.1 end)
     # clip at 100% so one runaway run doesn't flatten the rest
     scale_max = min(max(max_cer, 0.1), 1.0)
@@ -246,8 +258,17 @@ defmodule OcrRunnerWeb.EvalsLive do
             {round(t * 100)}%
           </text>
         </g>
-        <g :for={{c, ci} <- Enum.with_index(@categories)} transform={"translate(0 #{ci * @group_h + 4})"}>
-          <text x={@label_w - 8} y={(@group_h - 14) / 2 + 4} font-size="11" text-anchor="end" fill="#44403c">
+        <g
+          :for={{c, ci} <- Enum.with_index(@categories)}
+          transform={"translate(0 #{ci * @group_h + 4})"}
+        >
+          <text
+            x={@label_w - 8}
+            y={(@group_h - 14) / 2 + 4}
+            font-size="11"
+            text-anchor="end"
+            fill="#44403c"
+          >
             {short_cat(c)}
           </text>
           <g :for={{row, ri} <- Enum.with_index(@rows)}>
@@ -262,7 +283,9 @@ defmodule OcrRunnerWeb.EvalsLive do
               rx="2"
               fill={row.color}
             >
-              <title>{"#{row.label} · #{short_cat(c)}: CER #{pct(cer)}, #{num(m["sec_per_page"], 1)} s/page"}</title>
+              <title>
+                {"#{row.label} · #{short_cat(c)}: CER #{pct(cer)}, #{num(m["sec_per_page"], 1)} s/page"}
+              </title>
             </rect>
             <text
               :if={cer && cer > @scale_max}

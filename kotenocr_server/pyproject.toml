@@ -1,0 +1,20 @@
+[project]
+name = "kotenocr-server"
+version = "0.1.0"
+description = "OpenAI-chat-compatible HTTP wrapper around NDL Kotenseki OCR-Lite (CPU, ONNX)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    # Runtime deps of vendor/ndlkotenocr-lite/src (subset of its requirements.txt; GUI/PDF deps omitted)
+    "onnxruntime==1.23.2",
+    "numpy==2.2.2",
+    "pillow>=11",
+    "lxml>=5",
+    "networkx==3.3",
+    "PyYAML>=6.0.1",
+    "tqdm>=4.66",
+]
+
+[tool.uv]
+package = false

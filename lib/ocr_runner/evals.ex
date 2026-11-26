@@ -71,8 +71,12 @@ defmodule OcrRunner.Evals do
           case PageProcessor.process(page, pipeline, Keyword.take(opts, [:layout, :concurrency])) do
             {:ok, r} ->
               {r.text, json_safe(r.regions),
-               %{tiers_used: r.tiers_used, flagged: r.flagged, layout_ms: r.layout_ms},
-               r.elapsed_ms}
+               %{
+                 tiers_used: r.tiers_used,
+                 flagged: r.flagged,
+                 layout_ms: r.layout_ms,
+                 confidence: r.confidence
+               }, r.elapsed_ms}
 
             {:error, e} ->
               {"", [], %{error: inspect(e)}, 0}

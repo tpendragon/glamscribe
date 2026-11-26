@@ -145,7 +145,7 @@ defmodule OcrRunner.TextDiff do
 
     prev_x = Map.get(v, prev_k, 0)
     prev_y = prev_x - prev_k
-    {x, y, acc} = walk(x, y, prev_x, prev_y, at, acc)
+    {x, _y, acc} = walk(x, y, prev_x, prev_y, at, acc)
 
     acc =
       cond do

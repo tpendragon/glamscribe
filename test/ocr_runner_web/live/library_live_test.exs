@@ -1,0 +1,138 @@
+defmodule OcrRunnerWeb.LibraryLiveTest do
+  use OcrRunnerWeb.ConnCase
+
+  import Phoenix.LiveViewTest
+
+  alias OcrRunner.Library
+  alias OcrRunner.Library.{Item, Page}
+  alias OcrRunner.Repo
+
+  @item_id "11111111-2222-3333-4444-555555555555"
+
+  defp seed_item(_) do
+    item =
+      Repo.insert!(%Item{
+        id: @item_id,
+        label: "Test Book",
+        manifest_url: "https://example.org/manifest",
+        pipeline: "glm",
+        status: "processing",
+        page_count: 2
+      })
+
+    for {status, i} <- Enum.with_index(["done", "queued"]) do
+      Repo.insert!(%Page{
+        item_id: item.id,
+        canvas_index: i,
+        label: "p#{i + 1}",
+        image_service: "https://iiif.example.org/iiif/2/img#{i}",
+        width: 1000,
+        height: 1500,
+        status: status,
+        text: if(status == "done", do: "Hello page", else: nil),
+        regions:
+          if(status == "done",
+            do: [
+              %{
+                "bbox" => [10, 10, 900, 200],
+                "label" => "title",
+                "order" => 0,
+                "text" => "Hello",
+                "model" => "glm-ocr",
+                "tier" => 1,
+                "flags" => []
+              },
+              %{
+                "bbox" => [10, 220, 900, 1200],
+                "label" => "text",
+                "order" => 1,
+                "text" => "page",
+                "model" => "glm-ocr",
+                "tier" => 1,
+                "flags" => ["repetition"]
+              }
+            ],
+            else: []
+          )
+      })
+    end
+
+    %{item: item}
+  end
+
+  describe "library index" do
+    setup :seed_item
+
+    test "lists items with progress", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/")
+      assert has_element?(view, "#ingest-form")
+      assert has_element?(view, "#items-#{@item_id}", "Test Book")
+      assert has_element?(view, "#items-#{@item_id}", "1/2")
+    end
+
+    test "updates live when an item changes", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/")
+      Repo.update_all(Item, set: [label: "Renamed Book"])
+      Library.broadcast(@item_id, {:item_updated, @item_id})
+      assert has_element?(view, "#items-#{@item_id}", "Renamed Book")
+    end
+
+    test "rejects empty and unparseable input without fetching", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/")
+
+      view |> form("#ingest-form", ingest: %{input: ""}) |> render_submit()
+      assert has_element?(view, "#ingest-form", "enter a manifest URL")
+
+      view |> form("#ingest-form", ingest: %{input: "not a manifest"}) |> render_submit()
+      render_async(view)
+      assert has_element?(view, "#flash-error", "Ingest failed")
+    end
+  end
+
+  describe "item viewer" do
+    setup :seed_item
+
+    test "shows the page image, region overlay and text blocks", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/items/#{@item_id}")
+      assert has_element?(view, "#page-image svg rect.region-box[data-region='1']")
+      assert has_element?(view, "#block-0", "Hello")
+      assert has_element?(view, "#block-1", "repetition")
+      assert has_element?(view, "#next-page")
+    end
+
+    test "navigates pages with ?page and the nav event", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/items/#{@item_id}")
+      render_hook(view, "nav", %{"dir" => 1})
+      assert_patch(view, ~p"/items/#{@item_id}?page=2")
+      assert has_element?(view, "#prev-page")
+      refute has_element?(view, "#next-page")
+    end
+
+    test "live-updates the current page when it finishes", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/items/#{@item_id}?page=2")
+      page = Library.get_page!(@item_id, 1)
+
+      page
+      |> Page.changeset(%{
+        status: "done",
+        regions: [
+          %{"bbox" => [0, 0, 10, 10], "label" => "text", "order" => 0, "text" => "Fresh text"}
+        ]
+      })
+      |> Repo.update!()
+
+      Library.broadcast(@item_id, {:page_updated, @item_id, page.id})
+      assert has_element?(view, "#block-0", "Fresh text")
+    end
+
+    test "full text toggle and download", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/items/#{@item_id}")
+      view |> element("#toggle-full-text") |> render_click()
+      assert has_element?(view, "#full-text", "Hello page")
+
+      conn = get(conn, ~p"/items/#{@item_id}/text.txt")
+      assert response(conn, 200) =~ "Hello page"
+      assert response_content_type(conn, :text) =~ "text/plain"
+    end
+  end
+end

@@ -17,13 +17,18 @@ defmodule OcrRunnerWeb.LibraryLive do
   end
 
   defp pipeline_options do
-    [{"auto (router decides)", "auto"} | Models.pipelines() |> Map.keys() |> Enum.sort() |> Enum.map(&{&1, &1})]
+    [
+      {"auto (router decides)", "auto"}
+      | Models.pipelines() |> Map.keys() |> Enum.sort() |> Enum.map(&{&1, &1})
+    ]
   end
 
   defp load_items(socket) do
     rows =
       Library.list_items()
-      |> Enum.map(fn {item, done, total} -> %{id: item.id, item: item, done: done || 0, total: total || 0} end)
+      |> Enum.map(fn {item, done, total} ->
+        %{id: item.id, item: item, done: done || 0, total: total || 0}
+      end)
 
     socket
     |> assign(:item_count, length(rows))
@@ -40,7 +45,11 @@ defmodule OcrRunnerWeb.LibraryLive do
 
     if input == "" do
       {:noreply,
-       assign(socket, :form, to_form(params, as: :ingest, errors: [input: {"enter a manifest URL or Figgy id", []}]))}
+       assign(
+         socket,
+         :form,
+         to_form(params, as: :ingest, errors: [input: {"enter a manifest URL or Figgy id", []}])
+       )}
     else
       pipeline = if params["pipeline"] in [nil, "", "auto"], do: nil, else: params["pipeline"]
 
@@ -122,18 +131,20 @@ defmodule OcrRunnerWeb.LibraryLive do
                 class="w-full rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm shadow-xs focus:border-stone-500 focus:outline-none"
               />
             </div>
-            <button
-              type="submit"
-              id="ingest-submit"
-              disabled={@ingesting != nil}
-              class="inline-flex items-center gap-1.5 rounded-md bg-stone-900 px-3 py-1.5 text-sm font-medium text-white shadow-sm transition hover:bg-stone-700 disabled:cursor-wait disabled:opacity-60"
-            >
-              <.icon
-                name={if(@ingesting, do: "hero-arrow-path", else: "hero-plus")}
-                class={["size-4", @ingesting && "animate-spin"]}
-              />
-              {if @ingesting, do: "Fetching manifest…", else: "Ingest & queue OCR"}
-            </button>
+            <div class="fieldset mb-2">
+              <button
+                type="submit"
+                id="ingest-submit"
+                disabled={@ingesting != nil}
+                class="inline-flex items-center gap-1.5 rounded-md bg-stone-900 px-3 py-1.5 text-sm font-medium text-white shadow-sm transition hover:bg-stone-700 disabled:cursor-wait disabled:opacity-60"
+              >
+                <.icon
+                  name={if(@ingesting, do: "hero-arrow-path", else: "hero-plus")}
+                  class={["size-4", @ingesting && "animate-spin"]}
+                />
+                {if @ingesting, do: "Fetching manifest…", else: "Ingest & queue OCR"}
+              </button>
+            </div>
           </.form>
         </section>
 
@@ -154,7 +165,7 @@ defmodule OcrRunnerWeb.LibraryLive do
                 </tr>
               </thead>
               <tbody id="items" phx-update="stream" class="divide-y divide-stone-100">
-                <tr class="hidden only:table-row">
+                <tr id="items-empty" class="hidden only:table-row">
                   <td colspan="5" class="px-3 py-10 text-center text-stone-400">
                     No items yet — ingest a manifest above.
                   </td>
@@ -175,10 +186,14 @@ defmodule OcrRunnerWeb.LibraryLive do
                     </.link>
                     <div class="font-mono text-[11px] text-stone-400">{row.id}</div>
                   </td>
-                  <td class="px-3 py-2"><.chip>{row.item.pipeline || "—"}</.chip></td>
+                  <td class="px-3 py-2">
+                    <.chip>{row.item.pipeline || "—"}</.chip>
+                  </td>
                   <td class="px-3 py-2"><.status_pill status={row.item.status} /></td>
                   <td class="px-3 py-2"><.progress done={row.done} total={row.total} /></td>
-                  <td class="px-3 py-2 text-xs tabular-nums text-stone-500">{date(row.item.updated_at)}</td>
+                  <td class="px-3 py-2 text-xs tabular-nums text-stone-500">
+                    {date(row.item.updated_at)}
+                  </td>
                 </tr>
               </tbody>
             </table>

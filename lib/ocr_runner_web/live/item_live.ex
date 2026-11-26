@@ -40,11 +40,13 @@ defmodule OcrRunnerWeb.ItemLive do
 
     # re-render the old and new thumbnails so the "current" ring moves
     socket =
-      if old != index do
+      if old != nil and old != index do
         [old, index]
         |> Enum.map(&Map.get(socket.assigns.ids_by_index, &1))
         |> Enum.reject(&is_nil/1)
-        |> Enum.reduce(socket, fn id, s -> stream_insert(s, :pages, Library.get_page_summary!(id)) end)
+        |> Enum.reduce(socket, fn id, s ->
+          stream_insert(s, :pages, Library.get_page_summary!(id))
+        end)
       else
         socket
       end
@@ -78,7 +80,10 @@ defmodule OcrRunnerWeb.ItemLive do
   def handle_event("toggle_mode", _, socket) do
     case socket.assigns.mode do
       :regions ->
-        {:noreply, socket |> assign(:mode, :full) |> assign(:full_text, Library.item_text(socket.assigns.item.id))}
+        {:noreply,
+         socket
+         |> assign(:mode, :full)
+         |> assign(:full_text, Library.item_text(socket.assigns.item.id))}
 
       :full ->
         {:noreply, socket |> assign(:mode, :regions) |> assign(:full_text, nil)}
@@ -168,7 +173,10 @@ defmodule OcrRunnerWeb.ItemLive do
               />
               <div class="mt-0.5 flex items-center justify-between gap-1 text-[10px] text-stone-500">
                 <span class="truncate">{p.canvas_index + 1} · {p.label}</span>
-                <span class={["size-1.5 shrink-0 rounded-full", thumb_dot(p.status)]} title={p.status} />
+                <span
+                  class={["size-1.5 shrink-0 rounded-full", thumb_dot(p.status)]}
+                  title={p.status}
+                />
               </div>
             </.link>
           </div>
@@ -270,7 +278,10 @@ defmodule OcrRunnerWeb.ItemLive do
                 id="reprocess-pipeline"
                 class="rounded border border-stone-300 bg-white px-1.5 py-0.5 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-stone-200"
               >
-                {Phoenix.HTML.Form.options_for_select(@pipeline_options, @reprocess_form[:pipeline].value)}
+                {Phoenix.HTML.Form.options_for_select(
+                  @pipeline_options,
+                  @reprocess_form[:pipeline].value
+                )}
               </select>
               <button
                 type="submit"
@@ -296,6 +307,7 @@ defmodule OcrRunnerWeb.ItemLive do
               <% @mode == :full -> %>
                 <pre
                   id="full-text"
+                  phx-no-format
                   dir="auto"
                   class="ocr-text whitespace-pre-wrap break-words p-4 text-[15px] text-stone-800"
                 >{@full_text}</pre>
@@ -308,12 +320,17 @@ defmodule OcrRunnerWeb.ItemLive do
               <% (@current.regions || []) == [] and @current.text in [nil, ""] -> %>
                 <div class="flex flex-col items-center gap-2 py-16 text-sm text-stone-400">
                   <.icon
-                    name={if(@current.status in ~w(queued processing), do: "hero-arrow-path", else: "hero-document")}
+                    name={
+                      if(@current.status in ~w(queued processing),
+                        do: "hero-arrow-path",
+                        else: "hero-document"
+                      )
+                    }
                     class={["size-6", @current.status in ~w(queued processing) && "animate-spin"]}
                   /> No text yet ({@current.status})
                 </div>
               <% (@current.regions || []) == [] -> %>
-                <div dir="auto" class="ocr-text whitespace-pre-wrap p-4 text-[15px]">{@current.text}</div>
+                <div dir="auto" class="ocr-text whitespace-pre-wrap p-4 text-[15px]" phx-no-format>{@current.text}</div>
               <% true -> %>
                 <ol id="region-blocks" class="divide-y divide-stone-100">
                   <li
@@ -350,6 +367,7 @@ defmodule OcrRunnerWeb.ItemLive do
                           label_group(r["label"]) == :title && "font-semibold",
                           label_group(r["label"]) == :furniture && "text-sm text-stone-500"
                         ]}
+                        phx-no-format
                       >{r["text"]}</div>
                     <% end %>
                   </li>
@@ -420,6 +438,7 @@ defmodule OcrRunnerWeb.ItemLive do
     |> List.wrap()
     |> Enum.map(fn a ->
       flags = a |> Map.get("flags", []) |> List.wrap() |> Enum.join(",")
+
       "t#{a["tier"]} #{a["model"]}: #{if a["ok"], do: "ok", else: "rejected"} #{a["ms"]}ms #{a["tokens"]}tok #{flags}"
     end)
     |> Enum.join("\n")

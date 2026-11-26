@@ -47,6 +47,7 @@ defmodule OcrRunner.Recognizer do
       stream: false,
       keep_alive: "30m",
       think: Map.get(spec, :think, false),
+      logprobs: Map.get(spec, :logprobs, true),
       options:
         Map.merge(
           %{temperature: 0, num_predict: max_tokens, num_ctx: spec[:num_ctx] || 16_384},
@@ -65,7 +66,8 @@ defmodule OcrRunner.Recognizer do
          %{
            text: text,
            tokens: b["eval_count"],
-           truncated: b["done_reason"] == "length"
+           truncated: b["done_reason"] == "length",
+           confidence: confidence(b["logprobs"])
          }}
 
       # Ollama aborts runaway generations itself; treat as a degenerate result.
@@ -87,6 +89,7 @@ defmodule OcrRunner.Recognizer do
           model: spec.model,
           temperature: 0,
           max_tokens: max_tokens,
+          logprobs: Map.get(spec, :logprobs, true),
           messages: [
             %{
               role: "user",
@@ -120,7 +123,8 @@ defmodule OcrRunner.Recognizer do
          %{
            text: get_in(c, ["message", "content"]) || "",
            tokens: get_in(b, ["usage", "completion_tokens"]),
-           truncated: c["finish_reason"] == "length"
+           truncated: c["finish_reason"] == "length",
+           confidence: confidence(get_in(c, ["logprobs", "content"]))
          }}
 
       {:ok, %{status: s, body: b}} ->
@@ -137,5 +141,35 @@ defmodule OcrRunner.Recognizer do
         :ollama -> Application.get_env(:ocr_runner, :ollama_url, "http://localhost:11434")
         :openai -> Application.get_env(:ocr_runner, :openai_url, "http://localhost:8080")
       end
+  end
+
+  @doc """
+  Summarize token logprobs: mean logprob, and the share of tokens the model
+  was unsure about (p < 0.5). Whitespace/markup tokens are ignored.
+  """
+  def confidence(nil), do: nil
+  def confidence([]), do: nil
+
+  def confidence(lps) when is_list(lps) do
+    vals =
+      for %{"logprob" => lp} = t <- lps,
+          is_number(lp),
+          String.trim(t["token"] || "") != "",
+          do: lp
+
+    case vals do
+      [] ->
+        nil
+
+      _ ->
+        n = length(vals)
+
+        %{
+          mean_logprob: Float.round(Enum.sum(vals) / n, 4),
+          low_rate: Float.round(Enum.count(vals, &(&1 < :math.log(0.5))) / n, 4),
+          min_logprob: Float.round(Enum.min(vals), 3),
+          n: n
+        }
+    end
   end
 end

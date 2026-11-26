@@ -73,7 +73,8 @@ defmodule OcrRunner.PageProcessor do
          elapsed_ms: System.monotonic_time(:millisecond) - t0,
          tiers_used:
            ocr_regions |> Enum.map(& &1.tier) |> Enum.reject(&is_nil/1) |> Enum.frequencies(),
-         flagged: Enum.count(ocr_regions, &(&1.flags != []))
+         flagged: Enum.count(ocr_regions, &(&1.flags != [])),
+         confidence: page_confidence(ocr_regions)
        }}
     end
   end
@@ -159,7 +160,8 @@ defmodule OcrRunner.PageProcessor do
         ok: q.ok,
         flags: q.flags,
         ms: res.elapsed_ms,
-        tokens: res.tokens
+        tokens: res.tokens,
+        confidence: res[:confidence]
       }
     else
       {:error, e} ->
@@ -173,6 +175,29 @@ defmodule OcrRunner.PageProcessor do
     Enum.find(attempts, & &1.ok) ||
       attempts |> Enum.reverse() |> Enum.find(&(&1.text != "")) ||
       List.last(attempts)
+  end
+
+  @doc "Token-weighted page confidence from the attempts that were kept."
+  def page_confidence(regions) do
+    confs =
+      for r <- regions,
+          r[:attempts] not in [nil, []],
+          a = Enum.find(r.attempts, &(&1.tier == r.tier)),
+          c = a && a[:confidence],
+          c != nil,
+          do: c
+
+    n = confs |> Enum.map(& &1.n) |> Enum.sum()
+
+    if n == 0 do
+      nil
+    else
+      %{
+        mean_logprob: Float.round(Enum.sum(Enum.map(confs, &(&1.mean_logprob * &1.n))) / n, 4),
+        low_rate: Float.round(Enum.sum(Enum.map(confs, &(&1.low_rate * &1.n))) / n, 4),
+        n: n
+      }
+    end
   end
 
   @doc "Strip wrappers models like to add."

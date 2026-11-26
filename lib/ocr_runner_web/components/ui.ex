@@ -29,6 +29,7 @@ defmodule OcrRunnerWeb.UI do
   def cer_style(cer) do
     t = min(max(cer / 0.4, 0.0), 1.0)
     hue = round(145 - 120 * t)
+
     "background-color: oklch(93% #{num(0.05 + 0.06 * t, 3)} #{hue}); color: oklch(32% 0.09 #{hue})"
   end
 
@@ -99,12 +100,16 @@ defmodule OcrRunnerWeb.UI do
   attr :total, :integer, default: 0
 
   def progress(assigns) do
-    assigns = assign(assigns, :w, if(assigns.total > 0, do: assigns.done / assigns.total * 100, else: 0))
+    assigns =
+      assign(assigns, :w, if(assigns.total > 0, do: assigns.done / assigns.total * 100, else: 0))
 
     ~H"""
     <div class="flex items-center gap-2">
       <div class="h-1.5 w-28 overflow-hidden rounded-full bg-stone-200">
-        <div class="h-full rounded-full bg-emerald-500 transition-[width] duration-500" style={"width: #{@w}%"} />
+        <div
+          class="h-full rounded-full bg-emerald-500 transition-[width] duration-500"
+          style={"width: #{@w}%"}
+        />
       </div>
       <span class="text-xs tabular-nums text-stone-500">{@done}/{@total}</span>
     </div>
