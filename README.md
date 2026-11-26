@@ -35,6 +35,47 @@ Any model is reachable through either Ollama's API or an OpenAI-compatible
 `/v1/chat/completions` endpoint (mlx_vlm.server locally; vLLM / Cloud Run in
 production — override `url:` per model via `config :ocr_runner, :models`).
 
+## Simple setup (GGUF + llama.cpp) — in progress
+
+The goal is that everything runs from **one Elixir app + one `llama-server`
+binary**, with no Python services. Status (see `docs/PORTABILITY.md`):
+
+| piece | runs as | status |
+|---|---|---|
+| page router (which model per page) | ONNX in Elixir via Ortex (`OcrRunner.RouterModel`) | done; matches the Python service on 50/50 eval pages |
+| Chandra 2, LightOnOCR-3-4B, GLM-OCR | GGUF via `llama-server` (`llama/models.ini`) | parity evals running |
+| layout detection (PP-DocLayoutV3) | ONNX in Elixir (planned) | in progress |
+| OvisOCR3 (CJK), Genizah Qwen3-VL, Tesseract, Nemotron | still mlx-vlm / Python | GGUF exists for Ovis; Genizah needs our own conversion; Nemotron has no llama.cpp support |
+
+```sh
+brew install llama.cpp                 # or: devbox add llama-cpp
+mix ocr.fetch_models chandra2-q8       # sha256-verified download into gguf/
+llama-server --models-preset llama/models.ini --port 8090   # serves every preset
+mix ocr.eval chandra-page-gguf-q8 --only en
+```
+
+## Distributed processing (volunteers)
+
+A coordinator offers pages; authorized workers lease them, OCR locally and
+post results with provenance (`OcrRunner.Volunteer`). Anyone can read
+finished pages as JSON Lines (dataset format `ocr_runner.page/1`).
+
+```elixir
+# coordinator: config/runtime.exs
+config :ocr_runner, OcrRunner.Volunteer, tokens: %{"long-random-token" => "alice"}
+# then, in iex:  OcrRunner.Volunteer.offer_item(item_id, 1)   # 2 = double-check with a second worker
+```
+
+```sh
+# worker (any machine with the models running)
+mix ocr.volunteer --server https://coordinator.example --token $TOKEN [--once]
+# public results
+curl https://coordinator.example/api/v1/items/<item_id>/pages.jsonl
+```
+
+With `replication: 2`, two workers OCR the same page; if their texts differ
+by more than 5% CER the page is marked `disputed` for a trusted re-run.
+
 ## Services
 
 | service | what | start |

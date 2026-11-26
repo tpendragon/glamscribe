@@ -116,10 +116,13 @@ defmodule OcrRunner.Models do
   # prompts/postprocessing as the original; only the runtime differs.
   @gguf [
     {"glm-ocr", "glm-ocr", "glm-ocr-gguf"},
+    {"chandra2", "chandra2-q8", "chandra2-gguf-q8"},
     {"chandra2-page", "chandra2-q8", "chandra2-page-gguf-q8"},
     {"chandra2-page", "chandra2-q4", "chandra2-page-gguf-q4"},
     {"lightonocr3-4b", "lightonocr3-4b-q8", "lightonocr3-4b-gguf-q8"},
-    {"lightonocr3-4b", "lightonocr3-4b-q4", "lightonocr3-4b-gguf-q4"}
+    {"lightonocr3-4b", "lightonocr3-4b-q4", "lightonocr3-4b-gguf-q4"},
+    {"ovisocr3", "ovisocr3-f16", "ovisocr3-gguf"},
+    {"qwen35-4b", "qwen35-4b-q8", "qwen35-4b-gguf"}
   ]
 
   @doc "llama.cpp server URL for GGUF models."
@@ -134,13 +137,26 @@ defmodule OcrRunner.Models do
           m
           |> Map.fetch!(from)
           |> Map.merge(%{name: name, backend: :openai, url: llama_url(), model: preset})
-          |> Map.put(:logprobs, false)
+          # llama-server returns OpenAI-style token logprobs; keep them where
+          # escalation depends on confidence
+          |> Map.put(:logprobs, is_number(m[from][:confidence_threshold]))
+          |> Map.update(:extra_body, nil, &llama_sampling/1)
           |> Map.put(:gguf_of, from)
 
         {name, spec}
       end)
 
     Map.merge(m, gguf)
+  end
+
+  # llama-server's name for the repetition penalty
+  defp llama_sampling(nil), do: nil
+
+  defp llama_sampling(body) do
+    case Map.pop(body, :repetition_penalty) do
+      {nil, b} -> b
+      {v, b} -> Map.put(b, :repeat_penalty, v)
+    end
   end
 
   defp native_models do
@@ -399,6 +415,9 @@ defmodule OcrRunner.Models do
     "chandra-page-gguf-q4" => ["chandra2-page-gguf-q4"],
     "lighton4b-gguf-q8" => ["lightonocr3-4b-gguf-q8"],
     "lighton4b-gguf-q4" => ["lightonocr3-4b-gguf-q4"],
+    "ovis-gguf" => ["ovisocr3-gguf"],
+    "qwen35-4b-gguf" => ["qwen35-4b-gguf"],
+    "qwen35-4b-gguf>chandra-gguf" => ["qwen35-4b-gguf", "chandra2-gguf-q8"],
     "qwen35-0.8b" => ["qwen35-0.8b"],
     "qwen35-2b" => ["qwen35-2b"],
     "qwen35-4b" => ["qwen35-4b"],

@@ -127,6 +127,17 @@ defmodule OcrRunner.ModelsTest do
            ]
   end
 
+  test "GGUF variants keep logprobs only where confidence drives escalation" do
+    assert Models.get("qwen35-4b-gguf").logprobs
+    assert Models.get("qwen35-4b-gguf").confidence_threshold == 0.08
+    refute Models.get("chandra2-page-gguf-q8").logprobs
+  end
+
+  test "repetition penalty is renamed for llama-server" do
+    assert Models.get("ovisocr3").extra_body == %{repetition_penalty: 1.05}
+    assert Models.get("ovisocr3-gguf").extra_body == %{repeat_penalty: 1.05}
+  end
+
   test "every GGUF preset is declared in llama/models.ini" do
     ini = File.read!(Path.expand("../../llama/models.ini", __DIR__))
 
