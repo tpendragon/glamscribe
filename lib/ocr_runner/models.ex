@@ -91,6 +91,18 @@ defmodule OcrRunner.Models do
         max_tokens: 4096,
         logprobs: false
       },
+      "nemotron-parse" => %{
+        name: "nemotron-parse",
+        backend: :openai,
+        url: System.get_env("NEMOTRON_URL", "http://localhost:8083"),
+        model: "geoHeil/Nemotron-3.5-Parse-MLX-bf16",
+        mode: :region,
+        params_b: 0.63,
+        prompt: "</s><s><predict_bbox><predict_classes><output_markdown><predict_text_in_pic>",
+        postprocess: :nemotron,
+        max_tokens: 4096,
+        logprobs: false
+      },
       "ovisocr3" => %{
         name: "ovisocr3",
         backend: :openai,
@@ -165,6 +177,7 @@ defmodule OcrRunner.Models do
     "paddlevl" => ["paddleocr-vl"],
     "ovis" => ["ovisocr3"],
     "lighton4b" => ["lightonocr3-4b"],
+    "nemotron" => ["nemotron-parse"],
     "ovis>lighton4b" => ["ovisocr3", "lightonocr3-4b"],
     "rapidocr" => ["rapidocr"],
     "rapidocr>qwen35-4b>chandra" => ["rapidocr", "qwen35-4b", "chandra2"],

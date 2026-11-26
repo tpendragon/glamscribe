@@ -2,6 +2,10 @@
 import collections, glob, json, os, sys
 out = sys.argv[1] if len(sys.argv) > 1 else "eval_out"
 rows = [json.loads(l) for f in sorted(glob.glob(f"{out}/*.jsonl")) for l in open(f)]
+# Score only pages every pipeline saw (the eval set grew while runs were in progress).
+common = set.intersection(*[{r["id"] for r in rows if r["model"] == m} for m in {r["model"] for r in rows}])
+rows = [r for r in rows if r["id"] in common]
+print(f"{len(common)} pages\n")
 models = sorted({r["model"] for r in rows}, key=["mineru-vlm", "docling-standard", "docling-granite"].index)
 cats = sorted({r["id"].split("__")[0] for r in rows})
 agg = collections.defaultdict(list)

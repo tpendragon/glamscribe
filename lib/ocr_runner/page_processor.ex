@@ -196,9 +196,7 @@ defmodule OcrRunner.PageProcessor do
            IIIF.fetch_image(IIIF.region_url(page.image_service, region.bbox, @crop_max)),
          {:ok, res} <- Recognizer.recognize(spec, crop, prompt: Models.prompt(spec, task)) do
       text =
-        if spec[:postprocess] == :html,
-          do: OcrRunner.HtmlText.to_text(res.text),
-          else: clean(res.text)
+        postprocess(spec[:postprocess], res.text)
 
       q =
         Quality.assess(
@@ -269,6 +267,21 @@ defmodule OcrRunner.PageProcessor do
       }
     end
   end
+
+  defp postprocess(:html, t), do: OcrRunner.HtmlText.to_text(t)
+
+  # Nemotron Parse: <x_..><y_..>text<x_..><y_..><class_..> blocks
+  defp postprocess(:nemotron, t) do
+    t
+    |> String.split(~r/\n\s*\n/u)
+    |> Enum.reject(&String.contains?(&1, "<class_Picture>"))
+    |> Enum.map(&String.replace(&1, ~r/<(x|y)_[0-9.]+>|<class_[A-Za-z_-]+>/u, ""))
+    |> Enum.join("\n\n")
+    |> String.replace(~r/\\([*_#\[\]()`~>|-])/u, "\\1")
+    |> OcrRunner.HtmlText.to_text()
+  end
+
+  defp postprocess(_, t), do: clean(t)
 
   @doc "Strip wrappers models like to add."
   def clean(text) do
