@@ -103,6 +103,18 @@ defmodule OcrRunner.Models do
         max_tokens: 4096,
         logprobs: false
       },
+      "mineru" => %{
+        name: "mineru",
+        backend: :openai,
+        url: System.get_env("MINERU_URL", "http://localhost:8772"),
+        model: "mineru-vlm",
+        mode: :page,
+        params_b: 1.2,
+        prompt: "OCR",
+        max_tokens: 8192,
+        logprobs: false,
+        timeout: 900_000
+      },
       "ovisocr3" => %{
         name: "ovisocr3",
         backend: :openai,
@@ -178,6 +190,7 @@ defmodule OcrRunner.Models do
     "ovis" => ["ovisocr3"],
     "lighton4b" => ["lightonocr3-4b"],
     "nemotron" => ["nemotron-parse"],
+    "mineru" => ["mineru"],
     "ovis>lighton4b" => ["ovisocr3", "lightonocr3-4b"],
     "rapidocr" => ["rapidocr"],
     "rapidocr>qwen35-4b>chandra" => ["rapidocr", "qwen35-4b", "chandra2"],
