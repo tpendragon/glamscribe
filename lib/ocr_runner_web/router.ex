@@ -29,10 +29,24 @@ defmodule OcrRunnerWeb.Router do
     live "/evals/pages/:key", EvalPageLive, :show
   end
 
-  # Other scopes may use custom stacks.
-  # scope "/api", OcrRunnerWeb do
-  #   pipe_through :api
-  # end
+  pipeline :worker_auth do
+    plug OcrRunnerWeb.Plugs.WorkerAuth
+  end
+
+  # Distributed OCR: authorized volunteer workers lease pages and post results
+  scope "/api/v1", OcrRunnerWeb.Api do
+    pipe_through [:api, :worker_auth]
+
+    post "/leases", WorkController, :lease
+    post "/leases/:page_id", WorkController, :submit
+  end
+
+  # Public dataset access
+  scope "/api/v1", OcrRunnerWeb.Api do
+    pipe_through :api
+
+    get "/items/:id/pages.jsonl", DatasetController, :pages
+  end
 
   # Enable LiveDashboard in development
   if Application.compile_env(:ocr_runner, :dev_routes) do

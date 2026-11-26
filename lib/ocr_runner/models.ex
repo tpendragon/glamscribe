@@ -111,7 +111,39 @@ defmodule OcrRunner.Models do
   @chandra_prompt File.read!(Path.expand("../../vlm_server/prompts/chandra_ocr.txt", __DIR__))
   @external_resource Path.expand("../../vlm_server/prompts/chandra_ocr.txt", __DIR__)
 
+  # GGUF variants served by one llama.cpp `llama-server` (bin/llama,
+  # llama/models.ini): {spec to copy, llama preset id, new name}. Same
+  # prompts/postprocessing as the original; only the runtime differs.
+  @gguf [
+    {"glm-ocr", "glm-ocr", "glm-ocr-gguf"},
+    {"chandra2-page", "chandra2-q8", "chandra2-page-gguf-q8"},
+    {"chandra2-page", "chandra2-q4", "chandra2-page-gguf-q4"},
+    {"lightonocr3-4b", "lightonocr3-4b-q8", "lightonocr3-4b-gguf-q8"},
+    {"lightonocr3-4b", "lightonocr3-4b-q4", "lightonocr3-4b-gguf-q4"}
+  ]
+
+  @doc "llama.cpp server URL for GGUF models."
+  def llama_url, do: System.get_env("LLAMA_URL", "http://localhost:8090")
+
   defp base_models do
+    m = native_models()
+
+    gguf =
+      Map.new(@gguf, fn {from, preset, name} ->
+        spec =
+          m
+          |> Map.fetch!(from)
+          |> Map.merge(%{name: name, backend: :openai, url: llama_url(), model: preset})
+          |> Map.put(:logprobs, false)
+          |> Map.put(:gguf_of, from)
+
+        {name, spec}
+      end)
+
+    Map.merge(m, gguf)
+  end
+
+  defp native_models do
     %{
       "kotenocr" => %{
         name: "kotenocr",
@@ -344,21 +376,6 @@ defmodule OcrRunner.Models do
         prompts: %{table: "Table Recognition:", formula: "Formula Recognition:"},
         max_tokens: 2048
       },
-      # Same GGUF weights as glm-ocr (Ollama blob), served by llama.cpp's
-      # single-binary `llama-server` (bin/llama-glm): portability baseline.
-      "glm-ocr-llamacpp" => %{
-        name: "glm-ocr-llamacpp",
-        backend: :openai,
-        url: System.get_env("LLAMACPP_GLM_URL", "http://localhost:8090"),
-        model: "glm-ocr",
-        mode: :region,
-        params_b: 0.9,
-        prompt: "Text Recognition:",
-        prompts: %{table: "Table Recognition:", formula: "Formula Recognition:"},
-        max_tokens: 2048,
-        concurrency: 2,
-        logprobs: false
-      },
       "qwen35-0.8b" => generic_vlm("qwen35-0.8b", "qwen3.5:0.8b", 0.8),
       "qwen35-2b" => generic_vlm("qwen35-2b", "qwen3.5:2b", 2),
       "qwen35-4b" => generic_vlm("qwen35-4b", "qwen3.5:4b", 4),
@@ -377,7 +394,11 @@ defmodule OcrRunner.Models do
     # layout/segmentation only, no OCR
     "none" => [],
     "glm" => ["glm-ocr"],
-    "glm-llamacpp" => ["glm-ocr-llamacpp"],
+    "glm-gguf" => ["glm-ocr-gguf"],
+    "chandra-page-gguf-q8" => ["chandra2-page-gguf-q8"],
+    "chandra-page-gguf-q4" => ["chandra2-page-gguf-q4"],
+    "lighton4b-gguf-q8" => ["lightonocr3-4b-gguf-q8"],
+    "lighton4b-gguf-q4" => ["lightonocr3-4b-gguf-q4"],
     "qwen35-0.8b" => ["qwen35-0.8b"],
     "qwen35-2b" => ["qwen35-2b"],
     "qwen35-4b" => ["qwen35-4b"],

@@ -167,10 +167,20 @@ defmodule OcrRunner.Library do
 
     status =
       cond do
-        Map.get(counts, "processing", 0) + Map.get(counts, "queued", 0) > 0 -> "processing"
-        Map.get(counts, "error", 0) > 0 -> "errors"
-        Map.get(counts, "done", 0) > 0 -> "done"
-        true -> "pending"
+        Enum.any?(~w(processing queued offered leased), &(Map.get(counts, &1, 0) > 0)) ->
+          "processing"
+
+        Map.get(counts, "disputed", 0) > 0 ->
+          "disputed"
+
+        Map.get(counts, "error", 0) > 0 ->
+          "errors"
+
+        Map.get(counts, "done", 0) > 0 ->
+          "done"
+
+        true ->
+          "pending"
       end
 
     Repo.update_all(from(i in Item, where: i.id == ^item_id), set: [status: status])

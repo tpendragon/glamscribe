@@ -16,6 +16,10 @@ defmodule OcrRunner.Library.Page do
     field :regions, {:array, :map}, default: []
     field :stats, :map, default: %{}
     field :error, :string
+    field :leased_by, :string
+    field :lease_expires_at, :utc_datetime
+    field :replication, :integer, default: 1
+    has_many :contributions, OcrRunner.Volunteer.Contribution
     timestamps()
   end
 
@@ -34,7 +38,8 @@ defmodule OcrRunner.Library.Page do
       :text,
       :regions,
       :stats,
-      :error
+      :error,
+      :replication
     ])
     |> validate_required([:item_id, :canvas_index])
   end

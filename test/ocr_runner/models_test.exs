@@ -112,11 +112,26 @@ defmodule OcrRunner.ModelsTest do
     assert_raise ArgumentError, ~r/unknown model missing/, fn -> Models.pipeline("broken") end
   end
 
-  test "llama.cpp GLM-OCR mirrors the Ollama spec over the OpenAI-compatible backend" do
-    a = Models.get("glm-ocr")
-    b = Models.get("glm-ocr-llamacpp")
-    assert b.backend == :openai and b.mode == a.mode
-    assert b.prompt == a.prompt and b.prompts == a.prompts
-    assert Enum.map(Models.pipeline("glm-llamacpp"), & &1.name) == ["glm-ocr-llamacpp"]
+  test "GGUF variants copy their source spec and only change the runtime" do
+    for {name, spec} <- Models.all(), from = spec[:gguf_of] do
+      src = Models.get(from)
+      assert spec.backend == :openai and spec.url == Models.llama_url(), name
+      assert spec.prompt == src.prompt and spec.mode == src.mode, name
+      assert spec[:postprocess] == src[:postprocess], name
+      assert spec[:prompts] == src[:prompts], name
+      refute spec.model == src.model, name
+    end
+
+    assert Enum.map(Models.pipeline("chandra-page-gguf-q8"), & &1.name) == [
+             "chandra2-page-gguf-q8"
+           ]
+  end
+
+  test "every GGUF preset is declared in llama/models.ini" do
+    ini = File.read!(Path.expand("../../llama/models.ini", __DIR__))
+
+    for {_, spec} <- Models.all(), spec[:gguf_of] do
+      assert ini =~ "[#{spec.model}]", "missing preset #{spec.model}"
+    end
   end
 end

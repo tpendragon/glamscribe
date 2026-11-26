@@ -109,6 +109,21 @@ defmodule OcrRunner.RecognizerHTTPTest do
       assert txt == %{"type" => "text", "text" => "OCR this"}
     end
 
+    test "output that landed in reasoning_content is an error, not an empty page" do
+      HTTPStub.stub(fn conn ->
+        Req.Test.json(conn, %{
+          "choices" => [
+            %{
+              "message" => %{"content" => "", "reasoning_content" => "<p>text</p>"},
+              "finish_reason" => "stop"
+            }
+          ]
+        })
+      end)
+
+      assert {:error, :output_in_reasoning} = Recognizer.recognize(@openai, "IMG")
+    end
+
     test "empty prompt sends the image alone; opts override prompt/max_tokens; extra_body merged" do
       test_pid = self()
 

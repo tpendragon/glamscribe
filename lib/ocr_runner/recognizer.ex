@@ -135,13 +135,22 @@ defmodule OcrRunner.Recognizer do
            retry: false
          ) do
       {:ok, %{status: 200, body: %{"choices" => [c | _]} = b}} ->
-        {:ok,
-         %{
-           text: get_in(c, ["message", "content"]) || "",
-           tokens: get_in(b, ["usage", "completion_tokens"]),
-           truncated: c["finish_reason"] == "length",
-           confidence: confidence(get_in(c, ["logprobs", "content"]))
-         }}
+        text = get_in(c, ["message", "content"]) || ""
+
+        # A chat template that opened a <think> block (Qwen3.5 family on
+        # llama-server) puts the whole transcription in reasoning_content.
+        # Fail loudly rather than score an empty page.
+        if text == "" and get_in(c, ["message", "reasoning_content"]) not in [nil, ""] do
+          {:error, :output_in_reasoning}
+        else
+          {:ok,
+           %{
+             text: text,
+             tokens: get_in(b, ["usage", "completion_tokens"]),
+             truncated: c["finish_reason"] == "length",
+             confidence: confidence(get_in(c, ["logprobs", "content"]))
+           }}
+        end
 
       {:ok, %{status: s, body: b}} ->
         {:error, {:http, s, b}}
