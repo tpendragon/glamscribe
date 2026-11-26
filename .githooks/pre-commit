@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Refuse commits that contain credential-looking strings.
+# (Pattern assembled from pieces so this file doesn't match itself.)
+k="KEY"; p="PRIVATE"
+pattern="ya29\.[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*${p} ${k}-----|AIza[0-9A-Za-z_-]{35}|\"private_key_id\"|Bearer [A-Za-z0-9._-]{40,}"
+hits=$(git diff --cached -U0 --no-color | grep -E '^\+' | grep -E "$pattern")
+if [ -n "$hits" ]; then
+  echo "pre-commit: refusing to commit — staged changes contain something that looks like a credential:" >&2
+  echo "$hits" | sed -E 's/(ya29\.|AIza|Bearer )[A-Za-z0-9._-]+/\1<redacted>/g' | cut -c1-100 >&2
+  exit 1
+fi
