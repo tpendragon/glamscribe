@@ -1,0 +1,71 @@
+{
+  "model": "onnx-community/GLM-OCR-ONNX",
+  "device": "webgpu",
+  "dtype": "q4f16",
+  "maxSide": 1024,
+  "load_ms": 4528.555000007153,
+  "results": [
+    {
+      "spec": "en_typescript__e7b4db01_001@0,0,1,0.5",
+      "text": "Washington's crossing the Delaware and deflecting the Hessians at Trenton on the day after Christmas seems to us so memorable an event that we now assume everybody in the neighborhood then must have seen how important it was. But Mrs. Fields of Whitehill near Bordentown, a letter that has just come to light, barely referred to the battle and instead wrote to her sister about the domestic happenings at Whitehill from December 8 to January 12, particularly about the British and Hessian officers who called on her, and about the Hessian captain who was filleted at her house. \"He gave me no trouble as he found his own Prvision and Brought a Cook with him. I had no Soldiers Quarter'd in the house but his Attendance which",
+      "image_size": [
+        1024,
+        657
+      ],
+      "prompt_tokens": 863,
+      "new_tokens": 171,
+      "preprocess_ms": 190.68000000715256,
+      "first_token_ms": 3627.5399999916553,
+      "decode_ms": 9067.354999989271,
+      "tok_per_s": 18.748576624627706,
+      "elapsed_ms": 12885.574999988079
+    },
+    {
+      "spec": "en_typescript__e7b4db01_001@0,0.5,1,0.5",
+      "text": "consisted of a Cook, a Footman, a Waiting Man, a Butler, & a Hosseler. He kept eight horses, and is the sweetest little Dutchman you ever see, the Politiest Obliging Creature in the World.\"\n\nWriting on the day General Hugh Mercer died at Princeton, Mrs. Fields had heard he was wounded but recovering. She furnishes some interesting information about Joseph A Galloway and Jonathan Odell, who came with others to tea at her house almost every day through on the night of the 26-27th left to follow Christmas, and then the British Army in \"a percipitate night at about one O'Clock.\"\n\nShe seems to have been on the side of the Americans in sentiment, but to have taken it for granted that as a noncombatant she was not to be molested. There was no total war in Bordentown. This is a valuable and fascinating document on the daily life of a household where the Revolution passed by its very door.\n\nCarl Van Doren\n\nC.V.D.",
+      "image_size": [
+        1024,
+        657
+      ],
+      "prompt_tokens": 863,
+      "new_tokens": 232,
+      "preprocess_ms": 301.2150000035763,
+      "first_token_ms": 4362.055000007153,
+      "decode_ms": 13353.084999978542,
+      "tok_per_s": 17.299373141140883,
+      "elapsed_ms": 18016.35499998927
+    },
+    {
+      "spec": "en_print__df64d289_017@0,0,1,0.5",
+      "text": "BLACK OPALS\n\nVOLUME 1 SPRING 1927 NUMBER 1\n\nEmnui\nLONGINGS\nNellie R. Bright\n\nI want to slay all the things just things\nThat they tell me I must do.\nI would drown them all in the tears I weep\nWhen each breathless day is through.\nI want to flee to a cool sand dune\nOn a wind-swept beach where the humming tune\nOf the wind, and the waves, and the heart of me",
+      "image_size": [
+        1024,
+        765
+      ],
+      "prompt_tokens": 1011,
+      "new_tokens": 118,
+      "preprocess_ms": 284.42500001192093,
+      "first_token_ms": 5642.120000004768,
+      "decode_ms": 4949.25,
+      "tok_per_s": 23.63994544627974,
+      "elapsed_ms": 10875.79500001669
+    },
+    {
+      "spec": "en_print__df64d289_017@0,0.5,1,0.5",
+      "text": "Drums in my ears, and my lips are wet with the tang of the sea.\n\nI want to feel the rain on my cheek.\n\nThe thrill that comes from a lark's long note.\n\nI want to see the sky at dawn thru the lacy green of a willow tree.\n\nI want to look deep in a pool at night, and see the stars\n\nFlash flame like the fire in black opals.",
+      "image_size": [
+        1024,
+        765
+      ],
+      "prompt_tokens": 1011,
+      "new_tokens": 91,
+      "preprocess_ms": 313.0300000011921,
+      "first_token_ms": 5389.3499999940395,
+      "decode_ms": 6609.629999995232,
+      "tok_per_s": 13.616495930946956,
+      "elapsed_ms": 12312.009999990463
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "peak_rss_mb": 3233
+}

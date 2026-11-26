@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>VLM OCR bench</title>
+<pre id="log"></pre>
+<script type="module">
+  // glm.html?model=onnx-community/GLM-OCR-ONNX&device=webgpu&dtype=q4f16&maxSide=1024&pages=a,b
+  // A page may be "page_id@x,y,w,h" (fractions of the image) to OCR a crop.
+  import { loadOcr } from "./ocr.js";
+  const q = new URLSearchParams(location.search);
+  const log = (s) => (document.getElementById("log").textContent += s + "\n", console.log(s));
+  const opts = { model: q.get("model") || "onnx-community/GLM-OCR-ONNX", device: q.get("device") || "webgpu",
+                 dtype: q.get("dtype") || "q4f16" };
+  // dtype may be per-module JSON, e.g. {"embed_tokens":"quantized","vision_encoder":"q4",...}
+  if (opts.dtype.startsWith("{")) opts.dtype = JSON.parse(opts.dtype);
+  const maxSide = Number(q.get("maxSide") || 1024), maxNewTokens = Number(q.get("maxNewTokens") || 2048);
+
+  async function loadBlob(spec) {
+    const [page, crop] = spec.split("@");
+    const blob = await (await fetch(`/evals/images/${page}.jpg`)).blob();
+    if (!crop) return blob;
+    const [x, y, w, h] = crop.split(",").map(Number);
+    const bmp = await createImageBitmap(blob);
+    const c = new OffscreenCanvas(Math.round(w * bmp.width), Math.round(h * bmp.height));
+    c.getContext("2d").drawImage(bmp, -x * bmp.width, -y * bmp.height);
+    return c.convertToBlob({ type: "image/png" });
+  }
+
+  try {
+    const ocr = await loadOcr(opts);
+    log(`loaded ${opts.model} ${opts.device}/${opts.dtype} in ${ocr.load_ms.toFixed(0)} ms`);
+    const results = [];
+    // split on "," except the commas inside a crop's numbers
+    for (const spec of q.get("pages").split(/,(?![0-9.])/)) {
+      const r = await ocr.recognize(await loadBlob(spec), { maxSide, maxNewTokens });
+      results.push({ spec, ...r });
+      log(`${spec}: ${(r.elapsed_ms / 1000).toFixed(1)} s, ${r.new_tokens} tok, ${r.tok_per_s?.toFixed(1)} tok/s, first ${r.first_token_ms.toFixed(0)} ms`);
+      window.__progress = results;
+    }
+    window.__done = { ...opts, maxSide, load_ms: ocr.load_ms, results, ua: navigator.userAgent };
+  } catch (e) {
+    log("ERROR " + (e?.stack || e));
+    window.__done = { ...opts, maxSide, error: String(e?.stack || e), results: window.__progress || [] };
+  }
+</script>

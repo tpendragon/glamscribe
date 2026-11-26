@@ -1,0 +1,29 @@
+{
+  "model": "onnx-community/GLM-OCR-ONNX",
+  "device": "wasm",
+  "dtype": {
+    "embed_tokens": "fp32",
+    "vision_encoder": "q4",
+    "decoder_model_merged": "q4"
+  },
+  "maxSide": 1024,
+  "error": "Error: failed to call OrtRun(). ERROR_CODE: 1, ERROR_MESSAGE: /mnt/azure_nvme_temp/_work/1/s/onnxruntime/core/common/safeint.h:17 static void SafeIntExceptionHandler<onnxruntime::OnnxRuntimeException>::SafeIntOnOverflow() Integer overflow\n\n    at V (http://127.0.0.1:8642/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:11167:13)\n    at nr (http://127.0.0.1:8642/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:12152:124)\n    at async gr.run (http://127.0.0.1:8642/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:12424:168)\n    at async a.run (http://127.0.0.1:8642/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:9012:15)\n    at async sessionRun (http://127.0.0.1:8642/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:24629:20)\n    at async closure.encode_image (http://127.0.0.1:8642/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:29874:23)\n    at async generic_text_to_text_forward (http://127.0.0.1:8642/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:27202:35)\n    at async closure.image_text_to_text_forward [as _forward] (http://127.0.0.1:8642/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:27276:10)\n    at async closure.forward (http://127.0.0.1:8642/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:26563:12)\n    at async closure.generate (http://127.0.0.1:8642/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:26927:17)",
+  "results": [
+    {
+      "spec": "en_print__df64d289_017",
+      "text": "BLACK OPALS\n\nVOLUME 1 SPRING 1927 NUMBER 1\n\nEmmai\nLONGINGS\nNellie R. Bright\n\nI want to slay all the things just things\nThat they tell me I must do.\nI would drown them all in the tears I weep\nWhen each breathless day is through.\nI want to flee to a cool sand dune\nOn a wind-swept beach where the humming tune\nOf the wind, and the waves, and the heart of me\nDrums in my ears, and my lips are wet with the tang\nof the sea.\nI want to feel the rain on my cheek,\nThe thrill that comes from a lark's long note,\nI want to see the sky at dawn thru the lacy green of\na willow tree.\nI want to look deep in a pool at night, and see the\nstars\nFlash flame like the fire in black opals.",
+      "image_size": [
+        686,
+        1024
+      ],
+      "prompt_tokens": 937,
+      "new_tokens": 213,
+      "preprocess_ms": 198.34999999403954,
+      "first_token_ms": 52451.84999999404,
+      "decode_ms": 107300.31000000238,
+      "tok_per_s": 1.9757631641511129,
+      "elapsed_ms": 159950.50999999046
+    }
+  ],
+  "peak_rss_mb": 5587
+}

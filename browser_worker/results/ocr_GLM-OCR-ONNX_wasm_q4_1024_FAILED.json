@@ -1,0 +1,9 @@
+{
+  "model": "onnx-community/GLM-OCR-ONNX",
+  "device": "wasm",
+  "dtype": "q4",
+  "maxSide": 1024,
+  "error": "Error: Can't create a session. ERROR_CODE: 9, ERROR_MESSAGE: Could not find an implementation for GatherBlockQuantized(1) node with name '/model/embed_tokens/Gather_Quant'\n    at V (http://127.0.0.1:8642/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:11167:13)\n    at tr (http://127.0.0.1:8642/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:12032:88)\n    at async gr.loadModel (http://127.0.0.1:8642/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:12405:182)\n    at async yr.createInferenceSessionHandler (http://127.0.0.1:8642/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:12459:14)\n    at async a.create (http://127.0.0.1:8642/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:9046:37)\n    at async createInferenceSession (http://127.0.0.1:8642/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:13453:19)\n    at async http://127.0.0.1:8642/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:24596:25\n    at async Promise.all (index 0)\n    at async constructSessions (http://127.0.0.1:8642/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:24586:5)\n    at async Promise.all (index 0)",
+  "results": [],
+  "peak_rss_mb": 1285
+}

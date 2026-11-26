@@ -1,0 +1,67 @@
+// A stand-in for the Phoenix volunteer API (OcrRunnerWeb.Api.WorkController),
+// just enough to exercise index.html end to end:
+//
+//   POST /stub/api/v1/leases            -> 200 work unit | 204 no work
+//   POST /stub/api/v1/leases/:page_id   -> 201 {id, status}
+//   GET  /stub/iiif/:page/full/...      -> the eval image (a fake IIIF service;
+//                                          ignores the size and returns the original)
+//
+// Pages offered = STUB_PAGES env (comma separated eval page ids). Submissions
+// are appended to results/stub_submissions.json.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const TOKEN = "spike-token";
+const pages = (process.env.STUB_PAGES || "en_typescript__e7b4db01_001").split(",");
+const leased = new Set();
+const done = new Set();
+
+const json = (res, code, body) => {
+  res.writeHead(code, { "Content-Type": "application/json" });
+  res.end(body === undefined ? "" : JSON.stringify(body));
+};
+
+export function handleStub(req, res, url, port) {
+  const p = url.pathname.replace(/^\/stub/, "");
+
+  const iiif = p.match(/^\/iiif\/([^/]+)\//);
+  if (iiif) {
+    const file = path.join(HERE, "..", "evals", "images", path.basename(iiif[1]) + ".jpg");
+    if (!fs.existsSync(file)) return json(res, 404, { error: "not_found" });
+    res.writeHead(200, { "Content-Type": "image/jpeg" });
+    return fs.createReadStream(file).pipe(res);
+  }
+
+  if (req.headers.authorization !== `Bearer ${TOKEN}`) return json(res, 401, { error: "unauthorized" });
+
+  if (req.method === "POST" && p === "/api/v1/leases") {
+    const i = pages.findIndex((pg) => !leased.has(pg) && !done.has(pg));
+    if (i < 0) return json(res, 204);
+    leased.add(pages[i]);
+    return json(res, 200, {
+      page_id: i + 1, item_id: 1, canvas_index: i, canvas_id: pages[i],
+      image_service: `http://127.0.0.1:${port}/stub/iiif/${pages[i]}`,
+      expected_scripts: ["latin"], direction: "ltr", pipeline: "auto",
+    });
+  }
+
+  const submit = p.match(/^\/api\/v1\/leases\/(\d+)$/);
+  if (req.method === "POST" && submit) {
+    let body = "";
+    req.on("data", (c) => (body += c));
+    req.on("end", () => {
+      const page = pages[Number(submit[1]) - 1];
+      if (!page || !leased.has(page)) return json(res, 409, { error: "not_leased" });
+      leased.delete(page); done.add(page);
+      const out = path.join(HERE, "results", "stub_submissions.json");
+      const all = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out, "utf8")) : [];
+      all.push({ page, received_at: new Date().toISOString(), ...JSON.parse(body) });
+      fs.writeFileSync(out, JSON.stringify(all, null, 2));
+      json(res, 201, { id: all.length, status: "accepted" });
+    });
+    return;
+  }
+  json(res, 404, { error: "not_found" });
+}

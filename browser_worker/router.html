@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Router bench</title>
+<pre id="log"></pre>
+<script type="module">
+  // Bench page: router.html?device=wasm|webgpu&quality=low|high&pages=a,b,c
+  import { loadRouter, classify } from "./router.js";
+  const q = new URLSearchParams(location.search);
+  const device = q.get("device") || "wasm", quality = q.get("quality") || "high";
+  const pages = q.get("pages").split(",");
+  const log = (s) => (document.getElementById("log").textContent += s + "\n");
+  try {
+    const t0 = performance.now();
+    await loadRouter(device);
+    const load_ms = performance.now() - t0;
+    const results = [];
+    for (const page of pages) {
+      const blob = await (await fetch(`/evals/images/${page}.jpg`)).blob();
+      const bmp = await createImageBitmap(blob);
+      const r = await classify(bmp, quality);
+      results.push({ page, ...r });
+      log(`${page} ${r.scripts} ${r.material} ${r.layout} ${r.elapsed_ms.toFixed(1)}ms`);
+    }
+    window.__done = { device, quality, load_ms, results, ua: navigator.userAgent };
+  } catch (e) {
+    window.__done = { error: String(e && e.stack || e) };
+  }
+</script>
