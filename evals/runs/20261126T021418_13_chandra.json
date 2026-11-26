@@ -1,0 +1,295 @@
+{
+  "id": 13,
+  "at": "2026-11-26T02:14:18",
+  "config": {
+    "layout": true,
+    "categories": null,
+    "tiers": [
+      {
+        "name": "chandra2",
+        "backend": "openai",
+        "model": "jefflaporte/chandra-ocr-2-MLX-8bit"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "category": "en_typescript",
+      "stats": {
+        "tiers_used": {
+          "1": 4
+        },
+        "ref_chars": 1801,
+        "flagged": 4,
+        "layout_ms": 139.1,
+        "confidence": null,
+        "hyp_chars": 0
+      },
+      "cer": 1.0,
+      "wer": 1.0,
+      "bow_f1": 0.0,
+      "elapsed_ms": 382,
+      "page": "en_typescript__e7b4db01_001"
+    },
+    {
+      "category": "en_typescript",
+      "stats": {
+        "tiers_used": {
+          "1": 5
+        },
+        "ref_chars": 1996,
+        "flagged": 5,
+        "layout_ms": 101.4,
+        "confidence": null,
+        "hyp_chars": 0
+      },
+      "cer": 1.0,
+      "wer": 1.0,
+      "bow_f1": 0.0,
+      "elapsed_ms": 289,
+      "page": "en_typescript__e7b4db01_002"
+    },
+    {
+      "category": "en_print",
+      "stats": {
+        "tiers_used": {
+          "1": 18
+        },
+        "ref_chars": 1232,
+        "flagged": 18,
+        "layout_ms": 95.7,
+        "confidence": null,
+        "hyp_chars": 0
+      },
+      "cer": 1.0,
+      "wer": 1.0,
+      "bow_f1": 0.0,
+      "elapsed_ms": 717,
+      "page": "en_print__df64d289_008"
+    },
+    {
+      "category": "en_print",
+      "stats": {
+        "tiers_used": {
+          "1": 19
+        },
+        "ref_chars": 752,
+        "flagged": 19,
+        "layout_ms": 97.9,
+        "confidence": null,
+        "hyp_chars": 0
+      },
+      "cer": 1.0,
+      "wer": 1.0,
+      "bow_f1": 0.0,
+      "elapsed_ms": 777,
+      "page": "en_print__df64d289_017"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "tiers_used": {
+          "1": 7
+        },
+        "ref_chars": 1403,
+        "flagged": 7,
+        "layout_ms": 98.1,
+        "confidence": null,
+        "hyp_chars": 0
+      },
+      "cer": 1.0,
+      "wer": 1.0,
+      "bow_f1": 0.0,
+      "elapsed_ms": 345,
+      "page": "en_handwriting__4acf44fc_000"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "tiers_used": {
+          "1": 1
+        },
+        "ref_chars": 27,
+        "flagged": 1,
+        "layout_ms": 0,
+        "confidence": null,
+        "hyp_chars": 0
+      },
+      "cer": 1.0,
+      "wer": 1.0,
+      "bow_f1": 0.0,
+      "elapsed_ms": 135,
+      "page": "en_handwriting__4acf44fc_001"
+    },
+    {
+      "category": "ru_print",
+      "stats": {
+        "tiers_used": {
+          "1": 15
+        },
+        "ref_chars": 3921,
+        "flagged": 15,
+        "layout_ms": 89.7,
+        "confidence": null,
+        "hyp_chars": 0
+      },
+      "cer": 1.0,
+      "wer": 1.0,
+      "bow_f1": 0.0,
+      "elapsed_ms": 599,
+      "page": "ru_print__acc0fabb_005"
+    },
+    {
+      "category": "ru_print",
+      "stats": {
+        "tiers_used": {
+          "1": 15
+        },
+        "ref_chars": 3612,
+        "flagged": 15,
+        "layout_ms": 96.1,
+        "confidence": null,
+        "hyp_chars": 0
+      },
+      "cer": 1.0,
+      "wer": 1.0,
+      "bow_f1": 0.0,
+      "elapsed_ms": 626,
+      "page": "ru_print__acc0fabb_017"
+    },
+    {
+      "category": "ja_woodblock",
+      "stats": {
+        "tiers_used": {
+          "1": 2
+        },
+        "ref_chars": 31,
+        "flagged": 2,
+        "layout_ms": 88.7,
+        "confidence": null,
+        "hyp_chars": 0
+      },
+      "cer": 1.0,
+      "wer": 1.0,
+      "bow_f1": 0.0,
+      "elapsed_ms": 172,
+      "page": "ja_woodblock__c4a336ce_015"
+    },
+    {
+      "category": "ja_woodblock",
+      "stats": {
+        "tiers_used": {
+          "1": 6
+        },
+        "ref_chars": 36,
+        "flagged": 6,
+        "layout_ms": 94.0,
+        "confidence": null,
+        "hyp_chars": 0
+      },
+      "cer": 1.0,
+      "wer": 1.0,
+      "bow_f1": 0.0,
+      "elapsed_ms": 304,
+      "page": "ja_woodblock__c4a336ce_030"
+    },
+    {
+      "category": "ar_manuscript",
+      "stats": {
+        "tiers_used": {
+          "1": 4
+        },
+        "ref_chars": 1686,
+        "flagged": 4,
+        "layout_ms": 97.3,
+        "confidence": null,
+        "hyp_chars": 0
+      },
+      "cer": 1.0,
+      "wer": 1.0,
+      "bow_f1": 0.0,
+      "elapsed_ms": 240,
+      "page": "ar_manuscript__f28edcde_005"
+    },
+    {
+      "category": "ar_manuscript",
+      "stats": {
+        "tiers_used": {
+          "1": 4
+        },
+        "ref_chars": 1749,
+        "flagged": 4,
+        "layout_ms": 96.4,
+        "confidence": null,
+        "hyp_chars": 0
+      },
+      "cer": 1.0,
+      "wer": 1.0,
+      "bow_f1": 0.0,
+      "elapsed_ms": 241,
+      "page": "ar_manuscript__f28edcde_357"
+    }
+  ],
+  "pipeline": "chandra",
+  "summary": {
+    "by_category": {
+      "ar_manuscript": {
+        "bow_f1": 0.0,
+        "cer": 1.0,
+        "cer_w": 1.0,
+        "pages": 2,
+        "sec_per_page": 0.2,
+        "wer": 1.0
+      },
+      "en_handwriting": {
+        "bow_f1": 0.0,
+        "cer": 1.0,
+        "cer_w": 1.0,
+        "pages": 2,
+        "sec_per_page": 0.2,
+        "wer": 1.0
+      },
+      "en_print": {
+        "bow_f1": 0.0,
+        "cer": 1.0,
+        "cer_w": 1.0,
+        "pages": 2,
+        "sec_per_page": 0.7,
+        "wer": 1.0
+      },
+      "en_typescript": {
+        "bow_f1": 0.0,
+        "cer": 1.0,
+        "cer_w": 1.0,
+        "pages": 2,
+        "sec_per_page": 0.3,
+        "wer": 1.0
+      },
+      "ja_woodblock": {
+        "bow_f1": 0.0,
+        "cer": 1.0,
+        "cer_w": 1.0,
+        "pages": 2,
+        "sec_per_page": 0.2,
+        "wer": 1.0
+      },
+      "ru_print": {
+        "bow_f1": 0.0,
+        "cer": 1.0,
+        "cer_w": 1.0,
+        "pages": 2,
+        "sec_per_page": 0.6,
+        "wer": 1.0
+      }
+    },
+    "overall": {
+      "bow_f1": 0.0,
+      "cer": 1.0,
+      "cer_w": 1.0,
+      "pages": 12,
+      "sec_per_page": 0.4,
+      "wer": 1.0
+    }
+  },
+  "notes": "chandra 2 per region"
+}

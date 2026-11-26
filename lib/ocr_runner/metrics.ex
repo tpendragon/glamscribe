@@ -48,7 +48,8 @@ defmodule OcrRunner.Metrics do
     rw = tokenize.(r)
 
     %{
-      cer: rate(levenshtein(hc, rc), length(rc)),
+      # empty reference (image-only page): any output is a hallucination
+      cer: if(rc == [], do: if(hc == [], do: 0.0, else: 1.0), else: rate(levenshtein(hc, rc), length(rc))),
       wer: rate(levenshtein(hw, rw), length(rw)),
       bow_f1: bow_f1(hw, rw),
       ref_chars: length(rc),

@@ -1,0 +1,17 @@
+[project]
+name = "classic-ocr-server"
+version = "0.1.0"
+description = "OpenAI-chat-compatible HTTP wrapper around classic OCR engines (Tesseract 5, PaddleOCR PP-OCRv6, optional Apple Vision)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "pillow>=11",
+    "numpy>=1.26",
+    "paddlepaddle==3.3.1",
+    "paddleocr==3.7.0",
+    "ocrmac>=1.0; sys_platform == 'darwin'",
+]
+
+[tool.uv]
+package = false

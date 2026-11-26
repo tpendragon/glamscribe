@@ -50,6 +50,18 @@ defmodule OcrRunner.Models do
         max_tokens: 4096,
         logprobs: false
       },
+      "paddleocr-vl" => %{
+        name: "paddleocr-vl",
+        backend: :openai,
+        url: System.get_env("PADDLEVL_URL", "http://localhost:8081"),
+        model: "OpenGryd/PaddleOCR-VL-1.6-MLX-16bit",
+        mode: :region,
+        params_b: 0.9,
+        prompt: "OCR:",
+        prompts: %{table: "Table Recognition:", formula: "Formula Recognition:"},
+        max_tokens: 2048,
+        logprobs: false
+      },
       "chandra2" => %{
         name: "chandra2",
         backend: :openai,
@@ -93,6 +105,7 @@ defmodule OcrRunner.Models do
     "gemma27" => ["gemma3-27b"],
     "glm>qwen38" => ["glm-ocr", "qwen38-27b"],
     "chandra" => ["chandra2"],
+    "paddlevl" => ["paddleocr-vl"],
     "kotenocr" => ["kotenocr"],
     "kotenocr>qwen35-4b" => ["kotenocr", "qwen35-4b"],
     "glm>chandra" => ["glm-ocr", "chandra2"],

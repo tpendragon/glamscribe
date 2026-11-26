@@ -1,0 +1,10 @@
+[project]
+name = "docpipe-docling"
+version = "0.1.0"
+description = "OpenAI-compatible page parsing server wrapping Docling"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "docling[vlm,ocrmac,rapidocr]>=2.153.0",
+  "fastapi",
+  "uvicorn",
+]

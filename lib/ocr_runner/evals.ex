@@ -13,9 +13,8 @@ defmodule OcrRunner.Evals do
   def eval_dir, do: Application.get_env(:ocr_runner, :eval_dir, "evals")
 
   def pages do
-    Path.join(eval_dir(), "pages.json")
-    |> File.read!()
-    |> Jason.decode!(keys: :atoms)
+    Path.wildcard(Path.join(eval_dir(), "pages*.json"))
+    |> Enum.flat_map(&(&1 |> File.read!() |> Jason.decode!(keys: :atoms)))
     |> Enum.map(fn p ->
       gt = Path.join([eval_dir(), "ground_truth", p.id <> ".md"])
       Map.put(p, :ground_truth, if(File.exists?(gt), do: File.read!(gt)))
@@ -29,6 +28,8 @@ defmodule OcrRunner.Evals do
       "ru" -> %{expected_scripts: [:cyrillic], direction: "ltr"}
       "ja" -> %{expected_scripts: [:han, :kana], direction: "vertical_rtl"}
       "ar" -> %{expected_scripts: [:arabic], direction: "rtl"}
+      "ur" -> %{expected_scripts: [:arabic], direction: "rtl"}
+      "es" -> %{expected_scripts: [:latin], direction: "ltr"}
       _ -> %{}
     end
   end
