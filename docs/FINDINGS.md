@@ -120,3 +120,14 @@ Source: https://cairogenizah.ai/blog/transcribing-the-cairo-genizah-with-multimo
   hallucinate), aligned P/R/F1 (order-aware) — parallels our cer_ro / order_tau.
 * Best fine-tuned model still ~16% CER on Genizah; data mixtures matter (Judeo-Arabic helps
   documents, hurts religious texts) → they route fragment types to different checkpoints.
+
+## Layout/text-detection limits (backlog: try other segmenters)
+* es_ephemera__42d901a6_000 (anarchist flyer): PP-DocLayoutV3 misses the big stylized headline
+  "BASTA de MENTIRA ELECTORAL" → every region model scores exactly CER 0.299 (the missing
+  headline); RapidOCR's own text detector (page mode) does best (0.195).
+* Same class as the license endorsement: decorative/stylized or rotated text.
+* To try: other segmenters/detectors (Surya layout + det, DocLayout-YOLO, PP-OCRv6 det as a
+  region-proposal union with layout boxes, dots.mocr / MinerU layout, Kraken BLLA for
+  manuscripts) and a "union" strategy: layout regions ∪ uncovered text-detector boxes.
+* Nemotron region-mode zeros were a serving bug (mlx-vlm batching mixed-size images → HTTP 500),
+  not model quality; fixed with per-model concurrency 1. Runs 41/43 invalidated.
