@@ -32,9 +32,9 @@ class ProbRouter(nn.Module):
         self.r = router
 
     def forward(self, x):
-        s, m, l, h, r = self.r(x)
+        s, m, l, h, r, o = self.r(x)
         return (torch.sigmoid(s), torch.softmax(m, -1), torch.softmax(l, -1),
-                torch.sigmoid(h), torch.sigmoid(r))
+                torch.sigmoid(h), torch.sigmoid(r), torch.softmax(o, -1))
 
 
 def labels_json(ck, metrics):
@@ -76,11 +76,16 @@ def labels_json(ck, metrics):
              "shape": ["N", 1], "threshold": thr["has_text"]},
             {"name": "rotated_text", "type": "binary", "activation": "sigmoid (applied in graph)",
              "shape": ["N", 1], "threshold": thr["rotated_text"]},
+            {"name": "orientation", "type": "single_label", "activation": "softmax (applied in graph)",
+             "classes": [0, 90, 180, 270],
+             "meaning": "degrees the input image is rotated CLOCKWISE from upright; to fix, rotate it "
+                        "counter-clockwise by that amount (e.g. 90 -> rotate 90 ccw / 270 cw)"},
         ],
         "decoding_rules": [
             "scripts = classes (excluding 'none') with p >= threshold",
             "has_text = p(has_text) >= threshold; if false -> scripts = ['none'] (material/layout argmax still reported)",
             "if has_text and no script passes the threshold -> scripts = [argmax over classes excluding 'none']",
+            "orientation = argmax; if != 0 with p >= 0.8, rotate the page upright before OCR (and optionally re-run the router)",
             "material, layout = argmax; consider falling back to a generic pipeline when max prob < 0.5",
         ],
         "metrics": metrics,
@@ -123,8 +128,8 @@ def main():
     maxdiff = max(float(np.abs(r - g).max()) for r, g in zip(ref, got))
     print(f"max |torch - onnx| over 10 images, all heads: {maxdiff:.2e}")
     assert maxdiff < 1e-3, "ONNX mismatch"
-    agree = all((np.argmax(r, -1) == np.argmax(g, -1)).all() for r, g in zip(ref[1:3], got[1:3]))
-    print("argmax agreement material/layout:", agree)
+    agree = all((np.argmax(r, -1) == np.argmax(g, -1)).all() for r, g in zip(ref[1:3] + ref[5:], got[1:3] + got[5:]))
+    print("argmax agreement material/layout/orientation:", agree)
 
     # ---- CPU latency
     for threads in (1, 4):

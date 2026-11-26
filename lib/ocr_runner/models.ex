@@ -100,6 +100,7 @@ defmodule OcrRunner.Models do
         params_b: 0.63,
         prompt: "</s><s><predict_bbox><predict_classes><output_markdown><predict_text_in_pic>",
         postprocess: :nemotron,
+        concurrency: 1,
         max_tokens: 4096,
         logprobs: false
       },

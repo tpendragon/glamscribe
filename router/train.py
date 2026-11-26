@@ -38,7 +38,9 @@ MEAN = (0.485, 0.456, 0.406)
 STD = (0.229, 0.224, 0.225)
 PAD_RGB = (255, 255, 255)
 HEADS = {"scripts": len(SCRIPTS), "material": len(MATERIALS), "layout": len(LAYOUTS),
-         "has_text": 1, "rotated_text": 1}
+         "has_text": 1, "rotated_text": 1, "orientation": 4}
+ORIENTATIONS = [0, 90, 180, 270]  # degrees the stored image is rotated CLOCKWISE from upright
+P_UPRIGHT = 0.4  # training: probability of leaving a sample upright; else k in {1,2,3} uniformly
 ARCHS = {
     "mobilenetv4_conv_small": "mobilenetv4_conv_small.e2400_r224_in1k",
     "mobilenetv3_small_100": "mobilenetv3_small_100.lamb_in1k",
@@ -74,6 +76,11 @@ def load_thumb(path, max_side=512):
     return im
 
 
+def rotate_cw(im, k):
+    """Rotate a PIL image clockwise by k*90 degrees (k=1 -> 90 cw)."""
+    return im if k % 4 == 0 else im.transpose([None, Image.ROTATE_270, Image.ROTATE_180, Image.ROTATE_90][k % 4])
+
+
 class Aug:
     """Mild augmentation: no flips (text direction matters)."""
 
@@ -98,13 +105,14 @@ class Aug:
 
 
 # ------------------------------------------------------------------ data
-def targets(r):
+def targets(r, k=0):
     s = torch.zeros(len(SCRIPTS))
     for x in r["scripts"]:
         s[SCRIPTS.index(x)] = 1
     return {"scripts": s, "material": torch.tensor(MATERIALS.index(r["material"])),
             "layout": torch.tensor(LAYOUTS.index(r["layout"])),
-            "has_text": torch.tensor(float(r["has_text"])), "rotated_text": torch.tensor(float(r["rotated_text"]))}
+            "has_text": torch.tensor(float(r["has_text"])), "rotated_text": torch.tensor(float(r["rotated_text"])),
+            "orientation": torch.tensor(k)}  # self-supervised; other heads keep their labels under rotation
 
 
 def split_of(item_id, val_frac=0.15):
@@ -113,8 +121,8 @@ def split_of(item_id, val_frac=0.15):
 
 
 class DS(torch.utils.data.Dataset):
-    def __init__(self, recs, size, train):
-        self.recs, self.size, self.train = recs, size, train
+    def __init__(self, recs, size, train, k=0):
+        self.recs, self.size, self.train, self.k = recs, size, train, k
         self.imgs = [load_thumb(os.path.join(ROOT, r["image"])) for r in recs]
         self.aug = Aug(size)
 
@@ -123,8 +131,34 @@ class DS(torch.utils.data.Dataset):
 
     def __getitem__(self, i):
         im = self.imgs[i]
-        im = self.aug(im) if self.train else letterbox(im, self.size)
-        return to_tensor(im), targets(self.recs[i])
+        if self.train:
+            k = 0 if random.random() < P_UPRIGHT else random.randint(1, 3)
+            im = self.aug(rotate_cw(im, k))
+        else:
+            k = self.k
+            im = letterbox(rotate_cw(im, k), self.size)
+        return to_tensor(im), targets(self.recs[i], k)
+
+
+def _with_k(ds, k):
+    """Shallow copy of a non-train DS that renders every image rotated cw by k*90."""
+    c = object.__new__(DS)
+    c.__dict__.update(ds.__dict__)
+    c.k = k
+    return c
+
+
+def orientation_acc(model, va_ds, dev):
+    hits, n, conf = 0, 0, collections.Counter()
+    for k in range(4):
+        dk = _with_k(va_ds, k)
+        tensors = [dk[i][0] for i in range(len(dk))]
+        pred = np.argmax(predict_logits(model, tensors, dev)[list(HEADS).index("orientation")], -1)
+        hits += int((pred == k).sum()); n += len(pred)
+        for p in pred:
+            if p != k:
+                conf[f"{ORIENTATIONS[k]}->{ORIENTATIONS[p]}"] += 1
+    return hits / max(n, 1), dict(conf.most_common(6))
 
 
 def load_labels(path=os.path.join(DATA, "labels.jsonl")):
@@ -165,6 +199,7 @@ def losses(out, y, cw):
         "has_text": F.binary_cross_entropy_with_logits(o["has_text"][:, 0], y["has_text"]),
         "rotated_text": F.binary_cross_entropy_with_logits(o["rotated_text"][:, 0], y["rotated_text"],
                                                            pos_weight=cw["rotated_pos"]),
+        "orientation": F.cross_entropy(o["orientation"], y["orientation"]),
     }
     return sum(l.values()), l
 
@@ -198,6 +233,8 @@ def decode(logits_tuple, thr):
         res.append({"scripts": scripts, "material": MATERIALS[int(np.argmax(o["material"][i]))],
                     "layout": LAYOUTS[int(np.argmax(o["layout"][i]))], "has_text": has_text,
                     "rotated_text": bool(rt[i] >= thr["rotated_text"])})
+        if "orientation" in o:
+            res[-1]["orientation"] = ORIENTATIONS[int(np.argmax(o["orientation"][i]))]
     return res
 
 
@@ -361,6 +398,8 @@ def main():
                                      num_workers=4, persistent_workers=True, drop_last=True)
     va_ds = DS(val_recs, a.size, False)
     va_t = [va_ds[i][0] for i in range(len(va_ds))]
+    # orientation eval: every val image at all four synthetic rotations
+    va_rot = va_ds  # rendered lazily at k=0..3 in orientation_acc (saves memory)
     pages, ev_t = eval_pages_tensors(a.size)
     cw = class_weights(train_recs, dev)
     bb_params = list(model.backbone.parameters())
@@ -387,19 +426,33 @@ def main():
             sched.step()
             tot += loss.item()
         mv = metrics(decode(predict_logits(model, va_t, dev), thr), val_recs)
-        score = mv["scripts_exact"] + mv["material_acc"] + mv["layout_acc"] + 0.5 * mv["material_macro_f1"]
-        print(f"ep {ep+1:2d} loss {tot/len(tr):.3f} {time.time()-t0:.0f}s | {summary_line(mv)}", flush=True)
+        oacc, _ = orientation_acc(model, va_rot, dev)
+        score = mv["scripts_exact"] + mv["material_acc"] + mv["layout_acc"] + 0.5 * mv["material_macro_f1"] + 0.5 * oacc
+        print(f"ep {ep+1:2d} loss {tot/len(tr):.3f} {time.time()-t0:.0f}s | {summary_line(mv)} | orient {oacc:.3f}",
+              flush=True)
         if a.all_data or score > best_score:
             best_score = score
             best = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
             best_ep = ep + 1
     model.load_state_dict(best)
     mv = metrics(decode(predict_logits(model, va_t, dev), thr), val_recs)
-    print(f"\nBEST (epoch {best_ep}) held-out: {summary_line(mv)}")
+    oacc, oconf = orientation_acc(model, va_rot, dev)
+    mv["orientation_acc_synthetic"] = round(oacc, 4)
+    mv["orientation_confusions"] = oconf
+    print(f"\nBEST (epoch {best_ep}) held-out: {summary_line(mv)} | orientation (4 synthetic rotations) {oacc:.3f}")
     print(json.dumps({k: v for k, v in mv.items() if "conf" in k or "per_class" in k}, indent=1))
     print("eval pages:")
     ev_pred = decode(predict_logits(model, ev_t, dev), thr)
     ev = score_eval({p["id"]: d for p, d in zip(pages, ev_pred)})
+    # orientation on real eval pages: all stored upright except geniza__99b5065d_001 (stored upside down)
+    exp = {p["id"]: (180 if p["id"] == "geniza__99b5065d_001" else 0) for p in pages}
+    owrong = {p["id"]: d["orientation"] for p, d in zip(pages, ev_pred) if d["orientation"] != exp[p["id"]]}
+    ev["orientation_acc"] = round(1 - len(owrong) / len(pages), 4)
+    ev["orientation_wrong"] = owrong
+    ev["geniza__99b5065d_001_orientation"] = next(d["orientation"] for p, d in zip(pages, ev_pred)
+                                                  if p["id"] == "geniza__99b5065d_001")
+    print(f"  orientation on {len(pages)} real eval pages: acc {ev['orientation_acc']:.3f}; wrong: {owrong}; "
+          f"geniza__99b5065d_001 -> {ev['geniza__99b5065d_001_orientation']}")
     result.update({"params": nparams, "best_epoch": best_ep, "heldout": mv, "eval_pages": ev,
                    "eval_preds": {p["id"]: d for p, d in zip(pages, ev_pred)}, "thresholds": thr})
     torch.save({"state_dict": best, "arch": a.arch, "size": a.size, "thresholds": thr,

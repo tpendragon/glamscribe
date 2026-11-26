@@ -112,7 +112,9 @@ defmodule OcrRunner.PageProcessor do
           do: recognize_region(r, page, tiers),
           else: Map.merge(r, %{text: nil, model: nil, tier: nil, flags: [], attempts: []})
       end,
-      max_concurrency: Keyword.get(opts, :concurrency, 4),
+      # some model servers can't batch differently sized images (mlx-vlm +
+      # Nemotron Parse returns 500s), so a model spec may cap concurrency
+      max_concurrency: min(Keyword.get(opts, :concurrency, 4), hd(tiers)[:concurrency] || 4),
       timeout: :infinity,
       ordered: true
     )
