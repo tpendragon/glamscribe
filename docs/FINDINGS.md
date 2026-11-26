@@ -77,3 +77,29 @@ share of tokens with p < 0.5 ("low_rate"):
 5. Per-scribe adaptation — LoRA self-training on an item's own high-confidence pages (or a few hand-corrected ones) for long single-hand manuscripts.
 6. Template reuse — forms/ledgers/statistical series share layout; reuse column structure (helps tables).
 7. TOC validation — cross-check extracted TOC entries/page numbers against headings actually found in the item.
+
+## Coverage gap on forms/marginalia (2026-11-25)
+* Frontier-model transcription of the 1865 license (adjudicated) scores CER 0.044 vs our
+  ~0.23 for every local model → the loss is mostly **layout coverage** (PP-DocLayoutV3 misses
+  the vertical purple transfer endorsement, "No. 318", "Depty"), not recognition.
+* Adjudication also showed the frontier model confabulates (Sept. vs October, "Illawara" vs
+  Wilsons Point, wrong stamp type) — frontier output is not ground truth without review.
+  Our GT had 2 errors too (348→318, Nelsons→Wilsons Point); fixed.
+* Tried a detector-based coverage pass (RapidOCR/PP-OCRv6 det on 0°/90°/270° renditions via
+  IIIF rotation): it does not find light purple ink written over print. Next: page-mode VLM
+  residual pass ("transcribe text not in this list") or whole-page Chandra for form-like pages.
+
+## More engines (subagent evals, full pages, 22–32 pages)
+| engine | notes |
+|---|---|
+| RapidOCR (PP-OCRv6 det + v6/v5 rec, ONNX, CPU) | ~3 s/page; mean CER .31; es pamphlet .05, es ephemera .09, ru .08, ja woodblock .16; weak on handwriting/Arabic; ~80 MB runtime (vs ~1 GB paddle) |
+| PP-OCRv6 via paddle | same models, ~7× slower on Mac |
+| Tesseract 5 | only competitive on clean English print |
+| Apple Vision (Mac only) | fast, decent Arabic/Urdu page CER (.32/.34); not deployable in containers |
+| MinerU2.5-Pro-2605 1.2B | best page engine of the pipelines: es pamphlet .007, mean .31, ~22 s/page; needed repetition guards on Russian |
+| Docling standard | ~4 s/page, Latin/Cyrillic print ok; uses Apple Vision OCR on Mac |
+| granite-docling-258M | loops/hallucinates on dense or non-Latin pages — dropped |
+| OvisOCR3 0.8B (Oct 2026) | crops excellent (en handwriting crop .043, poster crop .000); loops on some full pages → rep. penalty 1.05 |
+| LightOnOCR-3-4B (Oct 2026) | strongest single model: ar .149, ru .028, zh TOC .017 (13/13 entries, clean HTML table) |
+| Nemotron 3.5 Parse 0.63B (Oct 2026) | ~3× faster than LightOn, good boxes; weak handwriting/Arabic/CJK; never emits TOC tables |
+| Gemma 4 E2B/E4B (Apr 2026) | queued |
