@@ -31,10 +31,21 @@ defmodule OcrRunner.Metrics do
   def score(hyp, ref) do
     h = normalize(hyp || "")
     r = normalize(ref || "")
+
+    # CJK text has no word spaces and line breaks fall anywhere: compare
+    # characters with whitespace removed, and use characters as "words".
+    {h, r, tokenize} =
+      if cjk?(r) do
+        strip = &String.replace(&1, ~r/\s+/u, "")
+        {strip.(h), strip.(r), &String.graphemes/1}
+      else
+        {h, r, &String.split(&1, " ", trim: true)}
+      end
+
     hc = String.graphemes(h)
     rc = String.graphemes(r)
-    hw = String.split(h, " ", trim: true)
-    rw = String.split(r, " ", trim: true)
+    hw = tokenize.(h)
+    rw = tokenize.(r)
 
     %{
       cer: rate(levenshtein(hc, rc), length(rc)),
@@ -43,6 +54,13 @@ defmodule OcrRunner.Metrics do
       ref_chars: length(rc),
       hyp_chars: length(hc)
     }
+  end
+
+  def cjk?(text) do
+    hist = OcrRunner.Quality.script_histogram(text)
+    total = hist |> Map.values() |> Enum.sum()
+    cjk = Map.get(hist, :han, 0) + Map.get(hist, :kana, 0) + Map.get(hist, :hangul, 0)
+    total > 0 and cjk / total > 0.5
   end
 
   defp rate(_d, 0), do: 0.0

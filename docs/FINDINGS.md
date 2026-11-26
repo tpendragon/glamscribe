@@ -1,0 +1,70 @@
+# Findings log
+
+Eval set: 12 pages, 2 each of en_typescript, en_print, en_handwriting,
+ru_print, ja_woodblock, ar_manuscript (`evals/`). Headline metric: `cer_w`
+(character-weighted CER). Timings on an M1 Ultra are noisy because several
+experiments shared the GPU.
+
+## 2026-11-25
+
+### Whole page vs layout regions (GLM-OCR 0.9B)
+| category | whole page | layout regions |
+|---|---|---|
+| en_print | 0.093 | 0.043 |
+| en_typescript | 0.105 | 0.044 |
+| en_handwriting | 0.39 | 0.27 |
+
+* Whole-page decoding with small models **loops** on typewriter strike-outs
+  ("xxxx…", 12k tokens). Region crops + token caps + repetition detection
+  contain the damage to a single block.
+* Whole page also **drops** mastheads and marginal autographs.
+* PP-DocLayoutV3 emits **container boxes** around lists *and* the items →
+  text transcribed twice (CER 0.99 with bag-of-words F1 0.67). Fixed with
+  `OcrRunner.Regions.dedupe/1`.
+* The layout model misses some faint/diagonal handwriting (license transfer
+  note, "No. 318") and sometimes labels illustrations as `text` (ja 030).
+
+### Model comparison, layout regions (cer_w)
+| category | GLM-OCR 0.9B | Qwen3.5 4B | Qwen3.5 9B |
+|---|---|---|---|
+| en_print | 0.043 | 0.044 | – |
+| en_typescript | 0.044 | 0.049 | – |
+| en_handwriting | 0.27 | 0.25 | 0.24 |
+| ru_print | 0.098 | 0.078 | 0.069 |
+| ja_woodblock | 0.47 | 0.34 | 0.33 |
+| ar_manuscript | 0.98 | 0.37 | 0.34 |
+
+Qwen2.5-VL (7B/32B) was tried whole-page early on and dropped (old; the 32B
+hallucinated a paragraph on a near-blank page).
+
+### Confidence as an escalation signal
+Token logprobs are available from Ollama (`logprobs: true`). Per page,
+share of tokens with p < 0.5 ("low_rate"):
+* **GLM-OCR is miscalibrated**: confidently wrong on Arabic (low_rate 0.005,
+  CER 0.98) and on Japanese; least confident on Russian, which it reads well.
+* **Qwen3.5-4B is well calibrated**: all good pages (CER ≤ 0.13) have
+  low_rate ≤ 0.035; all bad pages ≥ 0.13. → `confidence_threshold: 0.08`
+  on Qwen models; `:low_confidence` flag escalates a region.
+* Model-free flags still matter for GLM: `:repetition`, `:truncated`,
+  `:wrong_script`, `:sparse` (big text block, almost no output).
+
+### Bigger tiers (mlx-vlm, whole page, eyeballed by subagent)
+* **Chandra OCR 2** (8-bit MLX): best quality overall — very good
+  handwriting, good Russian/Japanese, fair–good Arabic; ~20 s/page; HTML
+  output with 0–1000 bboxes. License: OpenRAIL-M variant — needs review
+  before production use at a large institution.
+* **dots.mocr**: decent English, poor Arabic, **loops on Russian** dot
+  leaders; slow at full resolution.
+* **PaddleOCR-VL 1.6**: fast, fine on crops of print, weak on handwriting /
+  Russian / Arabic whole pages.
+
+### Japanese woodblock (kanshi in running script)
+* Qwen converts traditional → simplified (咏/绍/关) and reads seals; prompt
+  now asks to keep original forms and skip seals.
+* NDL Kotenseki OCR-Lite: very fast (CPU, ~0.5 s/page), good character
+  reading, but reads seals/illustration noise as text and modernizes some
+  forms. Works only in **page mode** (its own line detector) — on layout
+  crops it read the illustration as text (CER 0.96).
+* Ground-truth convention fixed: title and author share column 1, so
+  reading order is title / author / poem / signature.
+* CER for CJK now ignores whitespace (line breaks fall anywhere).

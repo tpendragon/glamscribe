@@ -44,25 +44,50 @@ defmodule OcrRunner.PageProcessor do
         end)
         |> OcrRunner.Regions.dedupe()
 
-      ocr_regions =
-        regions
-        |> Task.async_stream(
-          fn r ->
-            if Layout.text_label?(r.label),
-              do: recognize_region(r, page, tiers),
-              else: Map.merge(r, %{text: nil, model: nil, tier: nil, flags: [], attempts: []})
-          end,
-          max_concurrency: Keyword.get(opts, :concurrency, 4),
-          timeout: :infinity,
-          ordered: true
-        )
-        |> Enum.map(fn {:ok, r} -> r end)
+      {page_text, ocr_regions} =
+        case tiers do
+          # A page-mode first tier (a model with its own detector) reads the
+          # whole page; layout regions are kept for segmentation. If its output
+          # is flagged, fall back to region-level recognition with the rest.
+          [%{mode: :page} = spec | rest] ->
+            whole = %{bbox: [0, 0, page.width, page.height], label: "text", area: 1.0}
+            attempt = run_tier(spec, 1, whole, page, :text, page_ctx(page, whole))
+
+            if attempt.ok or rest == [] do
+              regions =
+                Enum.map(
+                  regions,
+                  &Map.merge(&1, %{text: nil, model: spec.name, tier: 1, flags: [], attempts: []})
+                )
+
+              {attempt.text,
+               [
+                 Map.merge(whole, %{
+                   order: -1,
+                   label: "page",
+                   score: 1.0,
+                   text: nil,
+                   model: spec.name,
+                   tier: 1,
+                   flags: attempt.flags,
+                   attempts: [Map.drop(attempt, [:text])]
+                 })
+                 | regions
+               ]}
+            else
+              {nil, recognize_regions(regions, page, rest, opts)}
+            end
+
+          _ ->
+            {nil, recognize_regions(regions, page, tiers, opts)}
+        end
 
       text =
-        ocr_regions
-        |> Enum.map(& &1.text)
-        |> Enum.reject(&(&1 in [nil, ""]))
-        |> Enum.join("\n\n")
+        page_text ||
+          ocr_regions
+          |> Enum.map(& &1.text)
+          |> Enum.reject(&(&1 in [nil, ""]))
+          |> Enum.join("\n\n")
 
       {:ok,
        %{
@@ -77,6 +102,25 @@ defmodule OcrRunner.PageProcessor do
          confidence: page_confidence(ocr_regions)
        }}
     end
+  end
+
+  defp recognize_regions(regions, page, tiers, opts) do
+    regions
+    |> Task.async_stream(
+      fn r ->
+        if Layout.text_label?(r.label),
+          do: recognize_region(r, page, tiers),
+          else: Map.merge(r, %{text: nil, model: nil, tier: nil, flags: [], attempts: []})
+      end,
+      max_concurrency: Keyword.get(opts, :concurrency, 4),
+      timeout: :infinity,
+      ordered: true
+    )
+    |> Enum.map(fn {:ok, r} -> r end)
+  end
+
+  defp page_ctx(page, region) do
+    %{expected_scripts: page[:expected_scripts], region_area: region.area, label: region.label}
   end
 
   defp layout(img, page, opts) do

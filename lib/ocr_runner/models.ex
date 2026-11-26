@@ -10,8 +10,10 @@ defmodule OcrRunner.Models do
 
   @generic_prompt """
   Transcribe all of the text in this image exactly as written, in natural reading order. \
-  Preserve the original spelling, punctuation and line breaks. Do not translate, summarize, \
-  correct or describe anything. Output only the transcription.\
+  Preserve the original spelling, punctuation and line breaks, and the original character \
+  forms (keep traditional characters traditional; do not modernize or simplify). Do not \
+  translate, summarize, correct or describe anything, and skip seal impressions and \
+  stamps. Output only the transcription.\
   """
 
   defp generic_vlm(name, model, params_b) do
@@ -37,6 +39,17 @@ defmodule OcrRunner.Models do
 
   defp base_models do
     %{
+      "kotenocr" => %{
+        name: "kotenocr",
+        backend: :openai,
+        url: System.get_env("KOTENOCR_URL", "http://localhost:8770"),
+        model: "ndlkotenocr-lite",
+        mode: :page,
+        params_b: 0.05,
+        prompt: "OCR",
+        max_tokens: 4096,
+        logprobs: false
+      },
       "chandra2" => %{
         name: "chandra2",
         backend: :openai,
@@ -80,6 +93,8 @@ defmodule OcrRunner.Models do
     "gemma27" => ["gemma3-27b"],
     "glm>qwen38" => ["glm-ocr", "qwen38-27b"],
     "chandra" => ["chandra2"],
+    "kotenocr" => ["kotenocr"],
+    "kotenocr>qwen35-4b" => ["kotenocr", "qwen35-4b"],
     "glm>chandra" => ["glm-ocr", "chandra2"],
     "glm>qwen35-4b>chandra" => ["glm-ocr", "qwen35-4b", "chandra2"]
   }

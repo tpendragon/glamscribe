@@ -1,0 +1,77 @@
+{
+  "id": 11,
+  "at": "2026-11-26T02:08:51",
+  "config": {
+    "layout": true,
+    "categories": [
+      "ja"
+    ],
+    "tiers": [
+      {
+        "name": "kotenocr",
+        "backend": "openai",
+        "model": "ndlkotenocr-lite"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "category": "ja_woodblock",
+      "stats": {
+        "tiers_used": {
+          "1": 2
+        },
+        "ref_chars": 37,
+        "flagged": 0,
+        "layout_ms": 357.1,
+        "confidence": null,
+        "hyp_chars": 42
+      },
+      "cer": 0.6216,
+      "wer": 1.0,
+      "bow_f1": 0.1429,
+      "elapsed_ms": 1144,
+      "page": "ja_woodblock__c4a336ce_015"
+    },
+    {
+      "category": "ja_woodblock",
+      "stats": {
+        "tiers_used": {
+          "1": 6
+        },
+        "ref_chars": 42,
+        "flagged": 0,
+        "layout_ms": 350.9,
+        "confidence": null,
+        "hyp_chars": 82
+      },
+      "cer": 1.2619,
+      "wer": 2.7143,
+      "bow_f1": 0.1429,
+      "elapsed_ms": 2259,
+      "page": "ja_woodblock__c4a336ce_030"
+    }
+  ],
+  "pipeline": "kotenocr",
+  "summary": {
+    "by_category": {
+      "ja_woodblock": {
+        "bow_f1": 0.1429,
+        "cer": 0.9418,
+        "cer_w": 0.962,
+        "pages": 2,
+        "sec_per_page": 1.7,
+        "wer": 1.8572
+      }
+    },
+    "overall": {
+      "bow_f1": 0.1429,
+      "cer": 0.9418,
+      "cer_w": 0.962,
+      "pages": 2,
+      "sec_per_page": 1.7,
+      "wer": 1.8572
+    }
+  },
+  "notes": "NDL kotenseki lite per layout region"
+}
