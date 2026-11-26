@@ -6,6 +6,16 @@ Bulk OCR + layout segmentation for IIIF items from
 behind HTTP services so the same code drives local Apple-Silicon dev and
 container / GPU deployments.
 
+## Routing (default `auto`)
+
+Each page's 512 px thumbnail goes to a tiny ONNX classifier (model_server `/route`,
+~30 ms): material, layout, has-text, orientation (+ a weak script guess; catalog
+language wins). `OcrRunner.PageRouter` maps that to a pipeline:
+`auto` = fastest near-best per page type, `auto-accurate` = Chandra-2 whole page
+where it is best. Text-free pages get layout only (`none`); upside-down pages are
+rotated via IIIF. Eval: auto 0.120 cer_w @14 s/page, auto-accurate 0.084 @23 s/page
+(best single local model 0.104).
+
 ## How a page is processed
 
 ```

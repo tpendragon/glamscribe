@@ -158,3 +158,24 @@ tokens/page — default media resolution; high-res run is a cheap follow-up). ce
   our GT the prime suspect → structured adjudication (evals/adjudication/*.md) with the image as
   the only authority.
 * Weak on Cairo Geniza documentary hands — general frontier models don't transfer there.
+
+## Router (2026-11-26)
+Classifier: MobileNetV4-small (2.5M params, 10 MB ONNX, 12–35 ms/page CPU), distilled from
+qwen3.5:9b teacher labels on 1,825 stratified collection pages (router/README.md). Eval-page
+accuracy: has_text .97, material .90, layout .90, orientation .86, **script .725 (weak)** →
+script comes from catalog language first; classifier only as fallback. Orientation not trusted
+for Hebrew (upright Hebrew predicted 180°).
+
+End-to-end, all 50 eval pages (cer_w; excl. Geniza in parentheses):
+| pipeline | cer_w | s/page |
+|---|---|---|
+| Gemini 4 Argon ultra-high (frontier, cloud) | 0.065 (0.034) | 17 |
+| **auto-accurate** (routed, local) | **0.084 (0.055)** | 22.6 |
+| chandra whole page (best single local) | 0.104 (0.070) | 26.4 |
+| **auto** (routed, fast) | **0.120 (0.094)** | 14.4 |
+| auto v1 (first routing table) | 0.184 | 42.8 |
+v1→v2 fixes: noisy "complex" layout no longer sends print to region-mode Nemotron; Arabic-script
+non-manuscripts → qwen4b>chandra; Hebrew print → Tesseract (was 600+ s/page via 8B swap);
+LightOnOCR figure descriptions stripped.
+Open: upside-down Hebrew pages (rotation disabled for Hebrew), stylized/rotated text coverage,
+Geniza still 0.6+ for everything local; Kraken medieval run incomplete.
