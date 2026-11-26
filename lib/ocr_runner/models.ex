@@ -255,6 +255,20 @@ defmodule OcrRunner.Models do
         logprobs: false,
         timeout: 900_000
       },
+      "gemini-neon-hires" => %{
+        name: "gemini-neon-hires",
+        backend: :gemini,
+        model: "gemini-4-neon",
+        mode: :page,
+        params_b: nil,
+        prompt: @precise_prompt,
+        media_resolution: :ultra_high,
+        crop_max: 3000,
+        max_tokens: 32_768,
+        prices: %{input: 3.0, output: 15.0},
+        logprobs: false,
+        timeout: 900_000
+      },
       "ovisocr3" => %{
         name: "ovisocr3",
         backend: :openai,
@@ -339,6 +353,7 @@ defmodule OcrRunner.Models do
     "tesseract" => ["tesseract"],
     "gemini-argon" => ["gemini-argon"],
     "gemini-argon-hires" => ["gemini-argon-hires"],
+    "gemini-neon-hires" => ["gemini-neon-hires"],
     "rapidocr>qwen35-4b>chandra" => ["rapidocr", "qwen35-4b", "chandra2"],
     "ovis>chandra" => ["ovisocr3", "chandra2"],
     "kotenocr" => ["kotenocr"],

@@ -58,4 +58,8 @@ defmodule OcrRunner.GeminiTest do
     assert spec.media_resolution == :ultra_high and spec.crop_max == 3000
     assert spec.prompt =~ "Do NOT convert traditional Chinese"
   end
+
+  test "neon spec carries its own (higher) prices for the spend guard" do
+    assert OcrRunner.Models.get("gemini-neon-hires").prices == %{input: 3.0, output: 15.0}
+  end
 end
