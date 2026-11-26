@@ -110,6 +110,13 @@ if config_env() == :prod do
   # Check `Plug.SSL` for all available options in `force_ssl`.
 end
 
+# OCR_LAYOUT_BACKEND=ortex|http overrides the layout backend.
+case System.get_env("OCR_LAYOUT_BACKEND") do
+  "ortex" -> config :ocr_runner, layout_backend: :ortex
+  "http" -> config :ocr_runner, layout_backend: :http
+  _ -> :ok
+end
+
 # Node roles. Only a node that asks for it runs Oban queues, so ad-hoc
 # `mix run` / `mix ocr.*` commands never pick up (and then orphan) jobs.
 #   OCR_ROLE unset or web — UI/tasks; enqueues jobs but runs no queues
