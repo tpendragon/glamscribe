@@ -55,6 +55,9 @@ _TABLE_ROW_END = re.compile(r"(?i)</tr\s*>")
 _TABLE_CELL_END = re.compile(r"(?i)</t[dh]\s*>")
 _BR = re.compile(r"(?i)<br\s*/?>")
 _TAG = re.compile(r"<[^>]+>")
+# Degenerate decoding loops ("ческ ческ ческ ..."): a 2-60 char unit repeated 8+ times in a row
+# is collapsed to two copies. Single-char runs (dot leaders, rules) are left alone.
+_LOOP = re.compile(r"(.{2,60}?)\1{7,}", re.DOTALL)
 
 
 def clean_text(text: str | None) -> str:
@@ -68,6 +71,7 @@ def clean_text(text: str | None) -> str:
     t = _TABLE_CELL_END.sub(" ", t)
     t = _TAG.sub("", t)
     t = html.unescape(t)
+    t = _LOOP.sub(r"\1\1", t)
     lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in t.splitlines()]
     return "\n".join(ln for ln in lines if ln)
 
@@ -103,7 +107,24 @@ class MinerUEngine:
 
         backend = os.environ.get("MINERU_BACKEND", "mlx-engine" if IS_APPLE else "transformers")
         path = snapshot_download(self.REPO)
-        self.client = MinerUClient(backend=backend, model_path=path, use_tqdm=False, debug=False)
+        sampling = None
+        if backend == "mlx-engine":
+            # The mlx client ignores no_repeat_ngram_size, and MinerU2.5 falls into repetition
+            # loops on dense Cyrillic / Arabic pages (17k chars, 200 s/page). A mild repetition
+            # penalty (what MinerU uses for lmdeploy) plus a token cap per block bounds that.
+            from dataclasses import replace
+
+            from mineru_vl_utils.mineru_client import DEFAULT_SAMPLING_PARAMS
+
+            rp = float(os.environ.get("MINERU_REPETITION_PENALTY", "1.05"))
+            cap = int(os.environ.get("MINERU_MAX_BLOCK_TOKENS", "2048"))
+            sampling = {
+                k: (v if k == "[layout]" else replace(v, repetition_penalty=rp, max_new_tokens=cap))
+                for k, v in DEFAULT_SAMPLING_PARAMS.items()
+            }
+        self.client = MinerUClient(
+            backend=backend, model_path=path, use_tqdm=False, debug=False, sampling_params=sampling
+        )
 
     def ready(self) -> bool:
         return self.client is not None

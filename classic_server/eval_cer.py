@@ -55,7 +55,7 @@ def main() -> None:
                 cat = pid.split("__")[0]
                 lang_cat = cat.split("_")[0]
                 gt_path = ROOT / "ground_truth" / f"{pid}.md"
-                if not gt_path.exists():
+                if not gt_path.exists() or lang_cat not in LANG:
                     continue
                 eng, _, opt = engine.partition(":")
                 lang = LANG[lang_cat].get(eng, LANG[lang_cat]["default"])

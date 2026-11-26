@@ -222,3 +222,54 @@ Quality on the five eval pages, judged by eye against `evals/ground_truth`:
   - Arabic manuscript: poor.
   - Japanese woodblock: good.
   - Spotting gives clean per-line quadrilaterals.
+
+## OvisOCR3 (ATH-MaaS/OvisOCR3, 0.8B, Apache-2.0)
+
+Fine-tune of Qwen3.5-0.8B (`qwen3_5`, native in mlx-vlm). No trusted MLX build on the Hub, so it
+was converted locally (bf16, no quantization, 1.7 GB) from HF revision `5b25238`:
+
+```sh
+cd /Users/tpendragon/Projects/ocr_runner
+vlm_server/uv.sh run --frozen python -m mlx_vlm convert --hf-path ATH-MaaS/OvisOCR3 \
+  --revision 5b252386ba615bd464a5a26597560eaba87dae5c \
+  --mlx-path vlm_server/models/OvisOCR3-mlx-bf16 --dtype bfloat16
+PORT=8084 vlm_server/run.sh "$PWD/vlm_server/models/OvisOCR3-mlx-bf16"
+```
+
+Send the absolute model path as `model`. The chat template defaults to non-thinking
+(`<think>\n\n</think>`), matching the card's `enable_thinking=False`. The card's settings are
+`temperature 0`, `min_pixels 448²`, `max_pixels 2880²`; our ≤2000 px pages fit, so the server
+default (native resolution) is fine.
+
+Prompts, copied verbatim from the repo's `prompts/` (no trailing newline):
+
+| File | Output |
+|---|---|
+| `ovisocr3_plain_ocr.txt` | Plain text, no markup/bboxes |
+| `ovisocr3_document_markdown.txt` | Markdown in reading order; tables as HTML `<table>`, formulas LaTeX, figures as `<img src="images/bbox_l_t_r_b.jpg" />` |
+| `ovisocr3_document_structured.txt` | JSON array of `{bbox, category, content}` (24 categories, e.g. `text`, `doc_title`, `table`, `header`) |
+| `ovisocr3_document_layout.txt` | JSON array of `{bbox, category}` only |
+| `ovisocr3_region_ocr.txt` | Text inside `{target_region}` (replace literally with compact JSON `[x1,y1,x2,y2]`) |
+| `ovisocr3_word_spotting.txt` | JSON array of `{bbox, text}` per word |
+
+All bboxes are `[left, top, right, bottom]` integers **normalized 0–1000** to the supplied image
+(crop-relative for crops). The card's Markdown post-processing: strip, drop
+`<img src="images/bbox_` blocks, then trim repeated tails (`_clean_truncated_repeats`).
+
+Measured 2026-11-25 (M1 Ultra, shared GPU), 6 eval pages + one crop each (IIIF region
+x 3–97 %, y 15–50 %, `!1600,1600`). CER is whitespace-normalized after stripping markup; crop CER is
+measured against the best-matching GT substring. Script and outputs:
+`/private/tmp/claude-501/-Users-tpendragon-Projects-ocr-runner/a10ed61d-a017-41b6-9437-7ff67e2bd8b8/scratchpad/ovis_eval.py` (temporary scratch dir).
+
+| Page | plain page | plain crop | markdown page | markdown crop |
+|---|---|---|---|---|
+| en_typescript | 0.079 | 0.036 | 0.090 | 0.033 |
+| en_handwriting | 0.255 | 0.043 | 0.229 | 0.051 |
+| ru_print | loop (0.012 with `repetition_penalty: 1.05`) | 0.093 | 0.014 | 0.104 |
+| ar_manuscript | 0.233 | loop (rp 1.05 does not fix it) | 0.773 (adds harakat) | 0.265 |
+| es_poster | 0.130 | 0.000 | 0.139 | 0.025 |
+| zh_toc | 0.035 | 0.105 | 0.322 (dot leaders kept) | 0.373 |
+
+Speed: prefill 0.2–0.8 s (~3k image tokens for a whole page), decode 80–125 tok/s, 1–13 s per
+page when it does not loop. Like dots.mocr, it can loop on dot leaders or on Arabic crops, so
+send `max_tokens` and `repetition_penalty: 1.05`, and check `finish_reason`.

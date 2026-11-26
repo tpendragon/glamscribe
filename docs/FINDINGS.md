@@ -68,3 +68,12 @@ share of tokens with p < 0.5 ("low_rate"):
 * Ground-truth convention fixed: title and author share column 1, so
   reading order is title / author / poem / signature.
 * CER for CJK now ignores whitespace (line breaks fall anywhere).
+
+## Future work: cross-page strategies (user interest, 2026-11-25)
+1. Item-level routing — classify a sample of pages, pick one pipeline per item; override outliers (blank, plates).
+2. Repeated furniture — running heads/footers/page numbers recur; tag as furniture; use expected page-number sequences to fix misreads.
+3. Item vocabulary — high-confidence pages' names/places/terms guide correction of low-confidence pages (lexicon-constrained pass or LLM post-correction with item context).
+4. Continuity context — feed the previous page's last lines to the VLM (cross-page hyphenation, continued articles).
+5. Per-scribe adaptation — LoRA self-training on an item's own high-confidence pages (or a few hand-corrected ones) for long single-hand manuscripts.
+6. Template reuse — forms/ledgers/statistical series share layout; reuse column structure (helps tables).
+7. TOC validation — cross-check extracted TOC entries/page numbers against headings actually found in the item.

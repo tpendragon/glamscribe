@@ -41,6 +41,7 @@ TESSERACT = os.environ.get("TESSERACT_CMD", "tesseract")
 # Optional tessdata dir (e.g. tessdata_best files in ./tessdata). Falls back to tesseract's built-in path.
 TESSDATA = os.environ.get("TESSDATA_PREFIX") or (str(HERE / "tessdata") if (HERE / "tessdata").is_dir() else None)
 DEFAULT_SIZE = os.environ.get("PPOCR_SIZE", "medium")
+MERGE_GAP = float(os.environ.get("FRAGMENT_MERGE_GAP", "0.8"))  # x line-height
 PADDLE_THREADS = int(os.environ.get("PADDLE_CPU_THREADS", "10"))
 
 app = FastAPI(title="classic-ocr-server")
@@ -212,6 +213,33 @@ def _merge_small_blocks(blocks: list[list[int]], boxes: np.ndarray, vertical: bo
     return out
 
 
+def _merge_fragments(lines: list[dict[str, Any]], rtl: bool, joiner: str) -> list[dict[str, Any]]:
+    """Join same-line fragments (e.g. Apple Vision splits a line at wide word gaps) so XY-cut doesn't
+    mistake the gap for a column gutter. Horizontal text only."""
+    lines = sorted(lines, key=lambda l: (l["bbox"][0]))
+    out: list[dict[str, Any]] = []
+    for l in lines:
+        x0, y0, x1, y1 = l["bbox"]
+        h = y1 - y0
+        best = None
+        for m in out:
+            a0, b0, a1, b1 = m["bbox"]
+            mh = b1 - b0
+            ov = min(y1, b1) - max(y0, b0)
+            gap = x0 - a1
+            if ov > 0.6 * min(h, mh) and -0.2 * h < gap < MERGE_GAP * min(h, mh) and max(h, mh) < 1.6 * min(h, mh):
+                best = m
+                break
+        if best is None:
+            out.append(dict(l))
+            continue
+        a0, b0, a1, b1 = best["bbox"]
+        best["text"] = (l["text"] + joiner + best["text"]) if rtl else (best["text"] + joiner + l["text"])
+        best["bbox"] = [min(a0, x0), min(b0, y0), max(a1, x1), max(b1, y1)]
+        best["conf"] = round(min(best["conf"], l["conf"]), 4)
+    return out
+
+
 def _assemble(lines: list[dict[str, Any]], rtl: bool, vertical_hint: bool) -> tuple[str, list[dict[str, Any]]]:
     """Order engine line results (bbox x0,y0,x1,y1) and join into text."""
     lines = [l for l in lines if l["text"].strip()]
@@ -223,6 +251,9 @@ def _assemble(lines: list[dict[str, Any]], rtl: bool, vertical_hint: bool) -> tu
         w = boxes[:, 2] - boxes[:, 0]
         h = boxes[:, 3] - boxes[:, 1]
         vertical = float(np.mean(h > 1.5 * w)) > 0.5
+    if not vertical:
+        lines = _merge_fragments(lines, rtl, "" if vertical_hint else " ")
+        boxes = np.array([l["bbox"] for l in lines], dtype=float)
     blocks = _merge_small_blocks(reading_order(boxes, rtl=rtl, vertical=vertical), boxes, vertical)
     ordered, paras = [], []
     for b in blocks:
