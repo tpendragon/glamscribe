@@ -128,10 +128,13 @@ defmodule OcrRunnerWeb.LibraryLiveTest do
     test "full text toggle and download", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/items/#{@item_id}")
       view |> element("#toggle-full-text") |> render_click()
-      assert has_element?(view, "#full-text", "Hello page")
+      # full text is built from regions in reading order, one section per page
+      assert has_element?(view, "#ft-page-0", "Hello")
+      assert has_element?(view, "#ft-page-0", "page")
+      assert has_element?(view, "#ft-page-1")
 
       conn = get(conn, ~p"/items/#{@item_id}/text.txt")
-      assert response(conn, 200) =~ "Hello page"
+      assert response(conn, 200) =~ "Hello\n\npage"
       assert response_content_type(conn, :text) =~ "text/plain"
     end
   end

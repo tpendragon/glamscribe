@@ -77,13 +77,23 @@ defmodule OcrRunnerWeb.ItemLive do
     end
   end
 
+  # Full-text scroll-spy: the reader scrolled another page's text into view.
+  # Replace the URL (no history entry); the client won't re-scroll.
+  def handle_event("spy_page", %{"index" => index}, socket) when is_integer(index) do
+    if index != socket.assigns.index and index >= 0 and index < socket.assigns.page_count do
+      {:noreply, push_patch(socket, to: page_path(socket.assigns.item, index), replace: true)}
+    else
+      {:noreply, socket}
+    end
+  end
+
   def handle_event("toggle_mode", _, socket) do
     case socket.assigns.mode do
       :regions ->
         {:noreply,
          socket
          |> assign(:mode, :full)
-         |> assign(:full_text, Library.item_text(socket.assigns.item.id))}
+         |> assign(:full_text, Library.reading_pages(socket.assigns.item.id))}
 
       :full ->
         {:noreply, socket |> assign(:mode, :regions) |> assign(:full_text, nil)}
@@ -120,7 +130,7 @@ defmodule OcrRunnerWeb.ItemLive do
 
     socket =
       if socket.assigns.mode == :full,
-        do: assign(socket, :full_text, Library.item_text(socket.assigns.item.id)),
+        do: assign(socket, :full_text, Library.reading_pages(socket.assigns.item.id)),
         else: socket
 
     {:noreply, socket}
@@ -305,12 +315,33 @@ defmodule OcrRunnerWeb.ItemLive do
           <div id="text-panel" class="flex-1 overflow-y-auto">
             <%= cond do %>
               <% @mode == :full -> %>
-                <pre
-                  id="full-text"
-                  phx-no-format
-                  dir="auto"
-                  class="ocr-text whitespace-pre-wrap break-words p-4 text-[15px] text-stone-800"
-                >{@full_text}</pre>
+                <div id="full-text" data-current={@index} class="flex flex-col pb-[60vh]">
+                  <section
+                    :for={p <- @full_text}
+                    id={"ft-page-#{p.index}"}
+                    data-page={p.index}
+                    class={[
+                      "border-l-2 px-4 py-3",
+                      if(p.index == @index,
+                        do: "border-stone-800 bg-white",
+                        else: "border-transparent"
+                      )
+                    ]}
+                  >
+                    <.link
+                      patch={page_path(@item, p.index)}
+                      class="mb-1 block text-[11px] font-medium uppercase tracking-wide text-stone-400 hover:text-stone-700"
+                    >
+                      {p.label || "page #{p.index + 1}"}
+                      <span :if={p.status != "done"} class="normal-case">· {p.status}</span>
+                    </.link>
+                    <pre
+                      phx-no-format
+                      dir="auto"
+                      class="ocr-text whitespace-pre-wrap break-words text-[15px] text-stone-800"
+                    >{p.text}</pre>
+                  </section>
+                </div>
               <% @current == nil -> %>
                 <div></div>
               <% @current.status == "error" -> %>
@@ -413,13 +444,40 @@ defmodule OcrRunnerWeb.ItemLive do
               if (block) block.scrollIntoView({block: "center", behavior: "smooth"})
             })
             this.scrollThumb()
+            this.syncFullText()
           },
-          updated() { this.hot = null; this.scrollThumb() },
+          updated() { this.hot = null; this.scrollThumb(); this.syncFullText() },
+          // Full-text mode: keep the text pane and the page image in sync.
+          syncFullText() {
+            const ft = this.el.querySelector("#full-text")
+            if (!ft) { if (this.spy) { this.spy.disconnect(); this.spy = null; this.ftEl = null }; return }
+            const panel = this.el.querySelector("#text-panel")
+            const cur = ft.dataset.current
+            // page changed by nav/thumbnail/arrow keys (not by our own scrolling): jump to it
+            if (cur !== this.lastSpied && cur !== this.lastShown) {
+              const sec = ft.querySelector(`#ft-page-${cur}`)
+              if (sec) { this.programmatic = true; sec.scrollIntoView({block: "start"}); setTimeout(() => this.programmatic = false, 150) }
+            }
+            this.lastShown = cur
+            if (this.ftEl === ft) return
+            if (this.spy) this.spy.disconnect()
+            this.ftEl = ft
+            // the section crossing the top third of the panel is the "current" page
+            this.spy = new IntersectionObserver((entries) => {
+              if (this.programmatic) return
+              const vis = entries.filter(e => e.isIntersecting)
+              if (!vis.length) return
+              const top = vis.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
+              const idx = top.target.dataset.page
+              if (idx !== this.lastShown) { this.lastSpied = idx; this.lastShown = idx; this.pushEvent("spy_page", {index: parseInt(idx, 10)}) }
+            }, {root: panel, rootMargin: "0px 0px -66% 0px", threshold: 0})
+            ft.querySelectorAll("section[data-page]").forEach(s => this.spy.observe(s))
+          },
           scrollThumb() {
             const cur = this.el.querySelector('#thumbs [data-current="true"]')
             if (cur) cur.scrollIntoView({block: "nearest"})
           },
-          destroyed() { window.removeEventListener("keydown", this.onKey) }
+          destroyed() { window.removeEventListener("keydown", this.onKey); if (this.spy) this.spy.disconnect() }
         }
       </script>
     </Layouts.app>

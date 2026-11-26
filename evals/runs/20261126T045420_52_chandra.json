@@ -1,0 +1,211 @@
+{
+  "id": 52,
+  "at": "2026-11-26T04:54:20",
+  "config": {
+    "layout": true,
+    "categories": [
+      "en_handwriting"
+    ],
+    "tiers": [
+      {
+        "name": "chandra2",
+        "backend": "openai",
+        "model": "jefflaporte/chandra-ocr-2-MLX-8bit"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "cer_ro": 0.2331,
+        "order_tau": 1.0,
+        "ref_chars": 1403,
+        "tiers_used": {
+          "1": 7
+        },
+        "flagged": 1,
+        "layout_ms": 506.6,
+        "confidence": null,
+        "hyp_chars": 1124
+      },
+      "cer": 0.2331,
+      "wer": 0.2551,
+      "bow_f1": 0.8539,
+      "elapsed_ms": 52149,
+      "page": "en_handwriting__4acf44fc_000"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "cer_ro": 0.2593,
+        "order_tau": 1.0,
+        "ref_chars": 27,
+        "tiers_used": {
+          "1": 1
+        },
+        "flagged": 1,
+        "layout_ms": 0,
+        "confidence": null,
+        "hyp_chars": 25
+      },
+      "cer": 0.2593,
+      "wer": 0.6,
+      "bow_f1": 0.6,
+      "elapsed_ms": 17853,
+      "page": "en_handwriting__4acf44fc_001"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "cer_ro": 0.0186,
+        "order_tau": 1.0,
+        "ref_chars": 861,
+        "tiers_used": {
+          "1": 2
+        },
+        "flagged": 1,
+        "layout_ms": 380.9,
+        "confidence": null,
+        "hyp_chars": 857
+      },
+      "cer": 0.0186,
+      "wer": 0.0658,
+      "bow_f1": 0.9669,
+      "elapsed_ms": 39008,
+      "page": "en_handwriting__733a7f43_000"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "cer_ro": 0.1032,
+        "order_tau": 1.0,
+        "ref_chars": 475,
+        "tiers_used": {
+          "1": 5
+        },
+        "flagged": 1,
+        "layout_ms": 656.2,
+        "confidence": null,
+        "hyp_chars": 503
+      },
+      "cer": 0.1032,
+      "wer": 0.2022,
+      "bow_f1": 0.871,
+      "elapsed_ms": 38864,
+      "page": "en_handwriting__10306b62_000"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "cer_ro": 0.0548,
+        "order_tau": 1.0,
+        "ref_chars": 675,
+        "tiers_used": {
+          "1": 5
+        },
+        "flagged": 3,
+        "layout_ms": 390.0,
+        "confidence": null,
+        "hyp_chars": 668
+      },
+      "cer": 0.0548,
+      "wer": 0.1716,
+      "bow_f1": 0.8794,
+      "elapsed_ms": 41984,
+      "page": "en_handwriting__87f0c4ea_000"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "cer_ro": 0.0333,
+        "order_tau": 1.0,
+        "ref_chars": 1201,
+        "tiers_used": {
+          "1": 3
+        },
+        "flagged": 0,
+        "layout_ms": 538.1,
+        "confidence": null,
+        "hyp_chars": 1199
+      },
+      "cer": 0.0333,
+      "wer": 0.0944,
+      "bow_f1": 0.9115,
+      "elapsed_ms": 41983,
+      "page": "en_handwriting__b3bb0747_000"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "cer_ro": 0.056,
+        "order_tau": 1.0,
+        "ref_chars": 1090,
+        "tiers_used": {
+          "1": 4
+        },
+        "flagged": 0,
+        "layout_ms": 1184.2,
+        "confidence": null,
+        "hyp_chars": 1080
+      },
+      "cer": 0.056,
+      "wer": 0.1256,
+      "bow_f1": 0.8866,
+      "elapsed_ms": 48984,
+      "page": "en_handwriting__93d86c64_000"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "cer_ro": 0.0406,
+        "order_tau": 1.0,
+        "ref_chars": 2070,
+        "tiers_used": {
+          "1": 2
+        },
+        "flagged": 1,
+        "layout_ms": 373.0,
+        "confidence": null,
+        "hyp_chars": 2067
+      },
+      "cer": 0.0406,
+      "wer": 0.1154,
+      "bow_f1": 0.9211,
+      "elapsed_ms": 54921,
+      "page": "en_handwriting__e63847cc_002"
+    }
+  ],
+  "pipeline": "chandra",
+  "summary": {
+    "by_category": {
+      "en_handwriting": {
+        "bow_f1": 0.8613,
+        "cer": 0.0999,
+        "cer_dipl": null,
+        "cer_ro": 0.0999,
+        "cer_w": 0.0796,
+        "order_tau": 1.0,
+        "pages": 8,
+        "sec_per_page": 42.0,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.2038
+      }
+    },
+    "overall": {
+      "bow_f1": 0.8613,
+      "cer": 0.0999,
+      "cer_dipl": null,
+      "cer_ro": 0.0999,
+      "cer_w": 0.0796,
+      "order_tau": 1.0,
+      "pages": 8,
+      "sec_per_page": 42.0,
+      "table_row_f1": null,
+      "toc_page_acc": null,
+      "wer": 0.2038
+    }
+  },
+  "notes": "handwriting set (8 pages)"
+}

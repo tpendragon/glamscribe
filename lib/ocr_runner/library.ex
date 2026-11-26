@@ -205,15 +205,66 @@ defmodule OcrRunner.Library do
     Repo.get_by!(Page, item_id: item_id, canvas_index: index)
   end
 
-  @doc "Full text of an item, pages separated by form feeds, as plain text."
-  def item_text(item_id) do
-    Repo.all(
-      from p in Page,
-        where: p.item_id == ^item_id,
-        order_by: p.canvas_index,
-        select: {p.label, p.text}
+  # Layout labels that are page furniture, not reading text.
+  @furniture ~w(page_number number)
+
+  @doc """
+  Reading text of a page: region texts in reading order, minus page
+  furniture (page numbers). Pages read in page mode (no per-region text)
+  fall back to `page.text` with a lone leading/trailing page-number line
+  removed.
+  """
+  def reading_text(%Page{} = page) do
+    regions = page.regions || []
+
+    if Enum.any?(regions, &(&1["text"] not in [nil, ""])) do
+      regions
+      |> Enum.sort_by(&(&1["order"] || 0))
+      |> Enum.reject(&(&1["label"] in @furniture))
+      |> Enum.map(& &1["text"])
+      |> Enum.reject(&(&1 in [nil, ""]))
+      |> Enum.join("\n\n")
+    else
+      strip_page_number_lines(page.text || "")
+    end
+  end
+
+  @page_num_line ~r/^\s*[-–—(\[]?\s*(\d{1,4}|[ivxlcdm]{1,7})\s*[-–—)\]]?\s*$/iu
+
+  defp strip_page_number_lines(text) do
+    lines = String.split(text, "\n")
+
+    lines =
+      case lines do
+        [first | rest] -> if Regex.match?(@page_num_line, first), do: rest, else: lines
+        [] -> []
+      end
+
+    lines =
+      case Enum.reverse(lines) do
+        [last | rest] ->
+          if Regex.match?(@page_num_line, last), do: Enum.reverse(rest), else: lines
+
+        [] ->
+          []
+      end
+
+    lines |> Enum.join("\n") |> String.trim()
+  end
+
+  @doc "Per-page reading text for an item: [%{index, label, text, status}]."
+  def reading_pages(item_id) do
+    Repo.all(from p in Page, where: p.item_id == ^item_id, order_by: p.canvas_index)
+    |> Enum.map(
+      &%{index: &1.canvas_index, label: &1.label, status: &1.status, text: reading_text(&1)}
     )
-    |> Enum.map(fn {label, text} -> "--- #{label} ---\n\n#{text}" end)
+  end
+
+  @doc "Full plain text of an item (page furniture removed), pages separated by labels."
+  def item_text(item_id) do
+    item_id
+    |> reading_pages()
+    |> Enum.map(fn p -> "--- #{p.label} ---\n\n#{p.text}" end)
     |> Enum.join("\n\n")
   end
 

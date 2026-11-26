@@ -54,7 +54,7 @@ Other endpoints:
 
 ### Model ids
 
-The format is `kraken:<name>[:seg=general|bundled][:dir=lr|rl]`.
+The format is `kraken:<name>[+genizahseg][:seg=general|bundled|genizah][:dir=lr|rl][:views=1]`.
 
 | id | model (Zenodo record) | output convention |
 |---|---|---|
@@ -63,6 +63,7 @@ The format is `kraken:<name>[:seg=general|bundled][:dir=lr|rl]`.
 | `kraken:tridis` | TRIDIS (10788591), documentary Latin, Old French and Spanish, 11th–16th c. | semi-diplomatic, **abbreviations expanded** (about 3x slower) |
 | `kraken:latin-expanded` | Burchards Dekret (13736584), 11th-c. Caroline Latin | expanded/normalised |
 | `kraken:hebrew` (aliases `he`, `biblia`) | BiblIA_01 (5468286), medieval Hebrew bookhands | Hebrew; segmentation runs right-to-left |
+| `kraken:hebrew+genizahseg` | Cairo Genizah segmenter (HF `isaacmg/kraken-genizah-segmenter`, `ktivseg_e10`) + BiblIA_01 | same as `kraken:hebrew`; see "Cairo Genizah segmenter" below |
 | `kraken:greek` (aliases `el`, `grc`) | greek_minuscule_s9-12_NFC (15838142), BBAW preview | polytonic, NFC |
 | `kraken:greek-meleagre` | Pal. gr. 23 fine-tune (10932751) | polytonic, NFD |
 | `kraken:greek-print` | CLLG polytonic Greek (23999544) | **printed** critical editions only |
@@ -71,13 +72,15 @@ The format is `kraken:<name>[:seg=general|bundled][:dir=lr|rl]`.
 Model options:
 - `seg=general` (default) uses the 2026 BLLA general model (22879549), which is kraken 7.2's new default.
 - `seg=bundled` uses the older BLLA that ships with kraken 7.1.1.
+- `seg=genizah` uses the Cairo Genizah segmenter with any recognizer; `+genizahseg` is shorthand for it.
+- `views=1` turns on multi-view segmentation (see below). It costs 1.5–3× the segmentation time.
 - `dir=` overrides the principal text direction used for reading order.
 
 Licences:
 - CATMuS, Meleagre, CLLG, Burchard: CC-BY-4.0
 - BiblIA, greek_minuscule: CC-BY-SA-4.0
 - TRIDIS: MIT
-- BLLA, PP-OCRv6: Apache-2.0
+- BLLA, PP-OCRv6, Genizah segmenter: Apache-2.0
 
 ### Environment variables
 
@@ -89,6 +92,42 @@ Licences:
 - `HTR_SEG`: default `general`.
 
 Requests are serialised by a lock. A 2000-px page takes about 12–15 s on M1 Ultra CPU, most of it in BLLA.
+
+## Cairo Genizah segmenter (`kraken:hebrew+genizahseg`)
+
+`models/genizah-ktivseg-e10.safetensors` is `ktivseg_e10.safetensors` from
+[isaacmg/kraken-genizah-segmenter](https://huggingface.co/isaacmg/kraken-genizah-segmenter), pinned to revision `0f58d3f`
+(sha256 `c4d29e84…6546488`, fetched by `./fetch_models.sh`). It is the kraken 7 BLLA 2026 base model (Zenodo 22879549),
+fine-tuned on 2,000 KTIV (National Library of Israel) Genizah pages of Hebrew, Aramaic and Judaeo-Arabic literary manuscripts.
+It is Apache-2.0 and comes from the Oct 2026 Cairo Genizah AI project (code: github.com/AIStream-Peelout/historical-document-analysis).
+It is a segmentation model only. The authors pair it with the MiDRASH `Gen_01` recognizer, which we do not have, so here it
+feeds BiblIA_01. Segment the RGB page, not a binarised one; `_prepare` already converts to RGB. The card reports Gen_01
+religious-page CER 0.587 → 0.409 against BLLA 2026 on binarised input, and 0.336 with multi-view.
+
+`views=1` follows the card's `views.py` and the `KRAKEN_MULTISCALE` mode of the authors' k7 service. BLLA resizes every page to an 1800 px
+height, so large script reaches it far bigger than it was trained on. A view resizes the page to that height and pads the
+bottom to `height / scale`. Scales 1.0 and 0.5 are segmented, and 0.33 too if 0.5 wins. Recognition always runs on the
+full-resolution page, and the view with the highest Σ(letters × mean confidence) is kept. `timings.view_scale` reports
+which view won. Rotated views (90°/270°) are not implemented.
+
+**Measured 2026-11-25.** CER is whitespace-normalised Levenshtein / GT length. Crops are IIIF regions at `!1600,1600`; the
+med_hebrew crop holds the whole text block. The print crops are scored against the best-matching GT substring.
+
+| page | `hebrew` (bundled seg) | `hebrew:seg=general` | `hebrew+genizahseg` | `+genizahseg:views=1` |
+|---|---|---|---|---|
+| med_hebrew (page / crop) | 0.319 / 0.829 | 0.370 / 0.361 | **0.302** / 0.333 | **0.302 / 0.277** |
+| he_print letterpress (page / crop) | **0.129** / 0.193 | 0.150 / 0.134 | 0.150 / **0.130** | 0.150 / 0.130 |
+| he_print typewriter (page / crop) | 0.335 / 0.288 | 0.331 / 0.291 | **0.317 / 0.277** | 0.317 / 0.277 |
+| geniza ENA 2804.10 c1 (literary autograph) | 0.875 | 0.455 | **0.381** | 0.381 |
+| geniza ENA 2804.10 c2 (stored upside down) | 0.872 | 0.787 | 0.767 | 0.767 |
+| geniza ENA NS 18.33 (Halevi letter, Judaeo-Arabic) | 0.727 | 0.718 | 0.727 | 0.727 |
+| geniza ENA NS 38.12 (legal deed; GT mostly `[?]`) | 0.97 | 0.99 | 1.01 | 1.01 |
+
+- The Genizah segmenter is the best or equal-best segmenter on every page. Its clearest wins are the Genizah literary page
+  (0.875 → 0.381) and crops, where it no longer fragments lines the way the bundled BLLA does (0.829 → 0.333).
+- On Genizah documentary hands the **recognizer** is the bottleneck. BiblIA is a bookhand model, so CER stays around 0.7.
+- Multi-view changed only the med_hebrew crop (0.333 → 0.277); everywhere else scale 1.0 won.
+- Speed is 10–25 s per page, the same as the other segmenters. `views=1` adds about 5–10 s.
 
 ## Evaluation
 

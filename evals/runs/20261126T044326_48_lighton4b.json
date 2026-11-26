@@ -1,0 +1,148 @@
+{
+  "id": 48,
+  "at": "2026-11-26T04:43:26",
+  "config": {
+    "layout": true,
+    "categories": [
+      "geniza"
+    ],
+    "tiers": [
+      {
+        "name": "lightonocr3-4b",
+        "backend": "openai",
+        "model": "/Users/tpendragon/Projects/ocr_runner/vlm_server/models/LightOnOCR-3-4B-mlx-8bit"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "category": "geniza_partial",
+      "stats": {
+        "cer_diplomatic": 10.2749,
+        "cer_ro": 10.2749,
+        "order_tau": 1.0,
+        "ref_chars": 633,
+        "tiers_used": {
+          "1": 3
+        },
+        "flagged": 1,
+        "layout_ms": 1133.5,
+        "confidence": null,
+        "hyp_chars": 7009
+      },
+      "cer": 10.2749,
+      "wer": 11.9134,
+      "bow_f1": 0.0194,
+      "elapsed_ms": 199172,
+      "page": "geniza__4828355f_000"
+    },
+    {
+      "category": "geniza",
+      "stats": {
+        "cer_diplomatic": 0.9513,
+        "cer_ro": 0.949,
+        "order_tau": 1.0,
+        "ref_chars": 1137,
+        "tiers_used": {
+          "1": 3
+        },
+        "flagged": 2,
+        "layout_ms": 304.6,
+        "confidence": null,
+        "hyp_chars": 339
+      },
+      "cer": 0.949,
+      "wer": 1.0,
+      "bow_f1": 0.0,
+      "elapsed_ms": 16242,
+      "page": "geniza__b72e881c_002"
+    },
+    {
+      "category": "geniza",
+      "stats": {
+        "cer_diplomatic": 1.4153,
+        "cer_ro": 1.5774,
+        "order_tau": 1.0,
+        "ref_chars": 336,
+        "tiers_used": {
+          "1": 5
+        },
+        "flagged": 2,
+        "layout_ms": 233.0,
+        "confidence": null,
+        "hyp_chars": 670
+      },
+      "cer": 1.5774,
+      "wer": 1.6912,
+      "bow_f1": 0.0645,
+      "elapsed_ms": 42505,
+      "page": "geniza__99b5065d_000"
+    },
+    {
+      "category": "geniza",
+      "stats": {
+        "cer_diplomatic": 1.0,
+        "cer_ro": 1.0,
+        "order_tau": 1.0,
+        "ref_chars": 541,
+        "tiers_used": {
+          "1": 1
+        },
+        "flagged": 0,
+        "layout_ms": 335.0,
+        "confidence": null,
+        "hyp_chars": 10
+      },
+      "cer": 1.0,
+      "wer": 1.0,
+      "bow_f1": 0.0,
+      "elapsed_ms": 3662,
+      "page": "geniza__99b5065d_001"
+    }
+  ],
+  "pipeline": "lighton4b",
+  "summary": {
+    "by_category": {
+      "geniza": {
+        "bow_f1": 0.0215,
+        "cer": 1.1755,
+        "cer_dipl": 1.1222,
+        "cer_ro": 1.1755,
+        "cer_w": 1.0675,
+        "order_tau": 1.0,
+        "pages": 3,
+        "sec_per_page": 20.8,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 1.2304
+      },
+      "geniza_partial": {
+        "bow_f1": 0.0194,
+        "cer": 10.2749,
+        "cer_dipl": 10.2749,
+        "cer_ro": 10.2749,
+        "cer_w": 10.2749,
+        "order_tau": 1.0,
+        "pages": 1,
+        "sec_per_page": 199.2,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 11.9134
+      }
+    },
+    "overall": {
+      "bow_f1": 0.021,
+      "cer": 3.4503,
+      "cer_dipl": 3.4104,
+      "cer_ro": 3.4503,
+      "cer_w": 3.2694,
+      "order_tau": 1.0,
+      "pages": 4,
+      "sec_per_page": 65.4,
+      "table_row_f1": null,
+      "toc_page_acc": null,
+      "wer": 3.9011
+    }
+  },
+  "notes": "geniza fragments"
+}
