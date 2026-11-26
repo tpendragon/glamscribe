@@ -179,3 +179,46 @@ non-manuscripts → qwen4b>chandra; Hebrew print → Tesseract (was 600+ s/page 
 LightOnOCR figure descriptions stripped.
 Open: upside-down Hebrew pages (rotation disabled for Hebrew), stylized/rotated text coverage,
 Geniza still 0.6+ for everything local; Kraken medieval run incomplete.
+
+## Portability: GGUF/llama.cpp and ONNX (2026-11-26)
+
+Goal: one Elixir app + one `llama-server` binary, no Python services, and a
+path to volunteer browsers. Details: `docs/PORTABILITY.md`, `browser_worker/FINDINGS.md`.
+
+**llama.cpp GGUF vs native (MLX) on the 50-page set** (cer_w; GPU shared with
+the worker queue, so s/page is noisy). `geniza_partial` is one near-empty page
+where any runaway output dominates the weighted mean, so it's shown separately.
+
+| pipeline (run) | cer_w all | excl. geniza_partial | excl. all Genizah | s/page |
+|---|---|---|---|---|
+| chandra page, MLX 8-bit (73) | 0.104 | 0.095 | 0.070 | 26.4 |
+| **chandra page, GGUF Q8_0 + f16 mmproj (87)** | 0.116 | **0.083** | **0.058** | 28.8 |
+| lighton4b, MLX 8-bit (72) | 0.246 | 0.148 | 0.122 | 17.9 |
+| lighton4b, GGUF Q8_0 + bf16 mmproj (90, ONNX layout) | 0.150 | 0.142 | 0.116 | 27.6 |
+| auto-accurate (76) | 0.084 | 0.073 | 0.056 | 22.6 |
+
+GGUF Q8 is as good as or better than MLX on nearly every category (Chandra:
+ar_manuscript .123 vs .171, med_greek .468 vs .608, table_es .026 vs .090).
+Likely cause: the MLX conversions quantize the vision tower; the GGUF keeps
+the projector at f16/bf16. Run 90 also used the new in-process ONNX layout,
+so that path is validated end to end.
+
+Gotchas: Qwen3.5-family chat templates open a `<think>` block, so llama-server
+returns the transcription as `reasoning_content` (run 85, all pages empty).
+Fixed with `chat-template-kwargs = {"enable_thinking": false}` in
+`llama/models.ini`; the recognizer now errors on this instead of scoring
+blank pages. llama-server returns OpenAI-style token logprobs, so Qwen's
+confidence escalation carries over.
+
+**ONNX in Elixir (Ortex)**: router 50/50 decisions identical to the Python
+service (~24 ms/page); PP-DocLayoutV3 426/426 regions matched, labels 425/426,
+≤8 px drift, ~0.8 s/page CPU vs 0.26 s MPS.
+
+**Browser (WebGPU, transformers.js 4.3.2)**: router identical on 50/50 pages.
+GLM-OCR q4f16 (653 MB) ran as a real volunteer against the Phoenix coordinator:
+12 hidden gold pages, mean CER 0.131 (median ~0.06), ~15 s/page; the worst
+page (es_pamphlet two-column, 0.76) dominates the mean. WASM-only browsers
+are too slow to be useful.
+
+**Classic ONNX**: RapidOCR (PP-OCR ONNX, CPU) 3.5 s/page with en .043,
+en_pamphlet .006, es_ephemera .020 — a candidate fully-ONNX print route.
