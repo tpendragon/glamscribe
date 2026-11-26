@@ -108,7 +108,7 @@ class MinerUEngine:
         w, h = img.size
         result = self.client.two_step_extract(img)
         blocks = []
-        for b in result.blocks:
+        for b in result:  # ExtractResult is a list of ContentBlock
             if b.get("type") in self.SKIP_TYPES:
                 continue
             text = clean_text(b.get("content"))

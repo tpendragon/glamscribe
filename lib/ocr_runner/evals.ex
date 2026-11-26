@@ -18,9 +18,11 @@ defmodule OcrRunner.Evals do
     |> Enum.map(fn p ->
       gt = Path.join([eval_dir(), "ground_truth", p.id <> ".md"])
       tbl = Path.join([eval_dir(), "ground_truth", p.id <> ".table.json"])
+      dip = Path.join([eval_dir(), "ground_truth", p.id <> ".diplomatic.md"])
 
       p
       |> Map.put(:ground_truth, if(File.exists?(gt), do: File.read!(gt)))
+      |> Map.put(:diplomatic_truth, if(File.exists?(dip), do: File.read!(dip)))
       |> Map.put(:table_truth, if(File.exists?(tbl), do: tbl |> File.read!() |> Jason.decode!()))
     end)
   end
@@ -88,6 +90,13 @@ defmodule OcrRunner.Evals do
           end
 
         m = Metrics.score(output, p.ground_truth)
+
+        # medieval pages: also score against the unexpanded (graphemic)
+        # transcription; HTR models trained on CATMuS emit abbreviations as-is
+        stats =
+          if p[:diplomatic_truth],
+            do: Map.put(stats, :cer_diplomatic, Metrics.score(output, p.diplomatic_truth).cer),
+            else: stats
 
         stats =
           if p[:table_truth],

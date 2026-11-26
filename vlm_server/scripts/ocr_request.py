@@ -28,6 +28,9 @@ def main() -> int:
     ap.add_argument("--max-pixels", type=int, default=None)
     ap.add_argument("--min-pixels", type=int, default=None)
     ap.add_argument("--repetition-penalty", type=float, default=None)
+    ap.add_argument("--repetition-context-size", type=int, default=None)
+    ap.add_argument("--top-k", type=int, default=None)
+    ap.add_argument("--enable-thinking", choices=["true", "false"], default=None)
     args = ap.parse_args()
 
     prompt = pathlib.Path(args.prompt_file).read_text()
@@ -38,24 +41,21 @@ def main() -> int:
         p = pathlib.Path(img)
         mime = mimetypes.guess_type(p.name)[0] or "image/jpeg"
         data_url = f"data:{mime};base64," + base64.b64encode(p.read_bytes()).decode()
+        content = [{"type": "image_url", "image_url": {"url": data_url}}]
+        if prompt:  # an empty prompt file means "image only" (LightOnOCR transcription mode)
+            content.append({"type": "text", "text": prompt})
         body = {
             "model": args.model,
-            "messages": [
-                {
-                    "role": "user",
-                    "content": [
-                        {"type": "image_url", "image_url": {"url": data_url}},
-                        {"type": "text", "text": prompt},
-                    ],
-                }
-            ],
+            "messages": [{"role": "user", "content": content}],
             "temperature": 0,
             "max_tokens": args.max_tokens,
             "stream": False,
         }
-        for k in ("max_pixels", "min_pixels", "repetition_penalty"):
+        for k in ("max_pixels", "min_pixels", "repetition_penalty", "repetition_context_size", "top_k"):
             if getattr(args, k) is not None:
                 body[k] = getattr(args, k)
+        if args.enable_thinking is not None:
+            body["enable_thinking"] = args.enable_thinking == "true"
         req = urllib.request.Request(
             args.url,
             data=json.dumps(body).encode(),

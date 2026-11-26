@@ -11,7 +11,7 @@ UV=${UV:-/nix/store/ipknqjd32qvnp3jj1yn85kqw2sfdqyfa-uv-0.13.9/bin/uv}
 start() {
   local engine=$1
   cd "$ROOT/$engine"
-  DOCPIPE_ENGINE=$engine UV_PROJECT_ENVIRONMENT="$ROOT/$engine/.venv" \
+  LOGURU_LEVEL=${LOGURU_LEVEL:-INFO} DOCPIPE_ENGINE=$engine UV_PROJECT_ENVIRONMENT="$ROOT/$engine/.venv" \
     exec "$UV" run --frozen --managed-python --python 3.12 python "$ROOT/app.py"
 }
 

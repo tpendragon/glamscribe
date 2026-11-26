@@ -41,6 +41,7 @@ TESSERACT = os.environ.get("TESSERACT_CMD", "tesseract")
 # Optional tessdata dir (e.g. tessdata_best files in ./tessdata). Falls back to tesseract's built-in path.
 TESSDATA = os.environ.get("TESSDATA_PREFIX") or (str(HERE / "tessdata") if (HERE / "tessdata").is_dir() else None)
 DEFAULT_SIZE = os.environ.get("PPOCR_SIZE", "medium")
+PADDLE_THREADS = int(os.environ.get("PADDLE_CPU_THREADS", "10"))
 
 app = FastAPI(title="classic-ocr-server")
 
@@ -72,6 +73,10 @@ _V5_REC_SCRIPT = {
     "hi": "devanagari", "mr": "devanagari", "ne": "devanagari",
     "korean": "korean", "ko": "korean", "th": "th", "el": "el", "ta": "ta", "te": "te",
 }
+# PP-OCRv6 Latin-script languages (paddleocr._utils.langs.LATIN_LANGS minus "pi", PaddleOCR 3.7).
+_V6_LATIN = frozenset("""af az bs ca cs cy da de es et eu fi fr french ga german gl hr hu id is it ku la lb lt lv mi ms
+mt nl no oc pl pt qu rm ro rs_latin sk sl sq sv sw tl tr uz vi""".split())
+_V6_LANGS = frozenset({"ch", "chinese_cht", "en", "japan"}) | _V6_LATIN
 _RTL = {"ar", "fa", "ur", "ug", "ps", "ku", "he"}
 _VERTICAL_HINT = {"japan", "chinese_cht"}  # columns may be vertical; detected per page from box shapes
 
@@ -305,10 +310,8 @@ _paddle_lock = threading.Lock()
 
 
 def _paddle_models(lang: str, size: str) -> tuple[str, str]:
-    from paddleocr._utils.langs import LATIN_LANGS  # type: ignore
-
     det = f"PP-OCRv6_{size}_det"
-    if lang in {"ch", "chinese_cht", "en", "japan"} or (lang in LATIN_LANGS and lang != "pi"):
+    if lang in _V6_LANGS:
         return det, f"PP-OCRv6_{size}_rec"
     script = _V5_REC_SCRIPT.get(lang)
     if script is None:
@@ -321,7 +324,10 @@ def run_paddle(img: Image.Image, lang: str, opts: dict[str, str]) -> tuple[str, 
     det, rec = _paddle_models(lang, size)
     with _paddle_lock:
         if (det, rec) not in _paddle_cache:
-            from paddleocr import PaddleOCR  # heavy import, lazy
+            try:
+                from paddleocr import PaddleOCR  # heavy import, lazy
+            except ImportError as e:
+                raise HTTPException(400, "ppocrv6 engine not installed (uv sync --group paddle); use rapidocr:*") from e
 
             _paddle_cache[(det, rec)] = PaddleOCR(
                 text_detection_model_name=det,
@@ -330,6 +336,7 @@ def run_paddle(img: Image.Image, lang: str, opts: dict[str, str]) -> tuple[str, 
                 use_doc_unwarping=False,
                 use_textline_orientation=False,
                 device="cpu",
+                cpu_threads=PADDLE_THREADS,
             )
         ocr = _paddle_cache[(det, rec)]
         res = ocr.predict(np.asarray(img)[:, :, ::-1].copy())[0]
@@ -362,11 +369,9 @@ def _rapid_params(lang: str, size: str) -> dict[str, Any]:
         "Det.lang_type": LangDet.CH,  # v6 det is multilingual; routing only accepts a v6 lang key
         "Rec.engine_type": EngineType.ONNXRUNTIME,
     }
-    v6 = {"ch", "chinese_cht", "en", "japan"}
-    from paddleocr._utils.langs import LATIN_LANGS  # type: ignore  # (only a lang list; no paddle import)
-
-    if lang in v6 or lang in LATIN_LANGS:
-        params.update({"Rec.ocr_version": OCRVersion.PPOCRV6, "Rec.model_type": sz, "Rec.lang_type": LangRec(lang) if lang in v6 else lang})
+    if lang in _V6_LANGS:
+        rec_lang = LangRec(lang) if lang in {"ch", "chinese_cht", "en", "japan"} else lang
+        params.update({"Rec.ocr_version": OCRVersion.PPOCRV6, "Rec.model_type": sz, "Rec.lang_type": rec_lang})
     elif lang in _V5_REC_SCRIPT:
         params.update({"Rec.ocr_version": OCRVersion.PPOCRV5, "Rec.model_type": ModelType.MOBILE,
                        "Rec.lang_type": LangRec(_V5_REC_SCRIPT[lang])})
