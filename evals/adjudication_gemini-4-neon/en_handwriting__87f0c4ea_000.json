@@ -1,0 +1,74 @@
+{
+  "run": 64,
+  "judge": "gemini-4-neon",
+  "disputes": [
+    {
+      "id": 1,
+      "gt": "29th.",
+      "after": "1835 My dear Son",
+      "kind": "punctuation",
+      "before": "Litchfield Jany.",
+      "candidate": "29th",
+      "id": 1,
+      "reason": "There is a clear period/dot after '29th' before '1835'.",
+      "ruling": "GT_RIGHT"
+    },
+    {
+      "id": 2,
+      "gt": "26th.",
+      "after": "instant; & by the",
+      "kind": "punctuation",
+      "before": "obliging favor of the",
+      "candidate": "26th",
+      "id": 2,
+      "reason": "There is a clear period/dot underneath the superscript 'th' in '26th.'.",
+      "ruling": "GT_RIGHT"
+    },
+    {
+      "id": 3,
+      "gt": "New",
+      "after": "Haven I recd. a",
+      "kind": "punctuation",
+      "before": "the same Stage from",
+      "candidate": "New-",
+      "id": 3,
+      "reason": "There is a small hyphen mark immediately after 'New' at the right margin.",
+      "ruling": "CANDIDATE_RIGHT"
+    },
+    {
+      "id": 4,
+      "gt": "You",
+      "after": "containing a Camblet Coat",
+      "kind": "punctuation",
+      "before": "recd. a box from",
+      "candidate": "you",
+      "id": 4,
+      "reason": "'You' is written with a distinct, tall capital 'Y', unlike the lowercase 'y' in 'your' elsewhere on the page.",
+      "ruling": "GT_RIGHT"
+    },
+    {
+      "id": 5,
+      "gt": "—",
+      "after": "I have been down",
+      "kind": "punctuation",
+      "before": "a first rate Article",
+      "candidate": "",
+      "id": 5,
+      "reason": "There is a long horizontal dash/flourish immediately following 'Article'.",
+      "ruling": "GT_RIGHT"
+    },
+    {
+      "id": 6,
+      "gt": "payment",
+      "after": "of your Children's Po.",
+      "kind": "punctuation",
+      "before": "satisfied as to the",
+      "candidate": "pay- ment",
+      "id": 6,
+      "reason": "The word is visibly hyphenated across the line break as 'pay-' followed by 'ment' on the next line.",
+      "ruling": "CANDIDATE_RIGHT"
+    }
+  ],
+  "page": "en_handwriting__87f0c4ea_000",
+  "usd": 0.032553
+}

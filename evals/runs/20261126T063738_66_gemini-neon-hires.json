@@ -1,0 +1,237 @@
+{
+  "id": 66,
+  "at": "2026-11-26T06:37:38",
+  "config": {
+    "layout": true,
+    "categories": [
+      "geniza",
+      "med_hebrew",
+      "he"
+    ],
+    "tiers": [
+      {
+        "name": "gemini-neon-hires",
+        "backend": "gemini",
+        "model": "gemini-4-neon"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "category": "he_print",
+      "stats": {
+        "tiers_used": {
+          "1": 13
+        },
+        "cer_ro": 0.0082,
+        "order_tau": 1.0,
+        "ref_chars": 1577,
+        "flagged": 0,
+        "layout_ms": 152.2,
+        "confidence": null,
+        "hyp_chars": 1578
+      },
+      "cer": 0.0082,
+      "wer": 0.0468,
+      "bow_f1": 0.9891,
+      "elapsed_ms": 42319,
+      "page": "he_print__a27f1dd8_000"
+    },
+    {
+      "category": "he_print",
+      "stats": {
+        "tiers_used": {
+          "1": 26
+        },
+        "cer_ro": 0.0141,
+        "order_tau": 0.922,
+        "ref_chars": 2491,
+        "flagged": 0,
+        "layout_ms": 176.3,
+        "confidence": null,
+        "hyp_chars": 2491
+      },
+      "cer": 0.002,
+      "wer": 0.0115,
+      "bow_f1": 0.9883,
+      "elapsed_ms": 53086,
+      "page": "he_print__4a88cd39_000"
+    },
+    {
+      "category": "geniza_partial",
+      "stats": {
+        "tiers_used": {
+          "1": 4
+        },
+        "cer_diplomatic": 1.0616,
+        "cer_ro": 1.0616,
+        "order_tau": 1.0,
+        "ref_chars": 633,
+        "flagged": 0,
+        "layout_ms": 137.3,
+        "confidence": null,
+        "hyp_chars": 1058
+      },
+      "cer": 1.0616,
+      "wer": 1.4567,
+      "bow_f1": 0.2775,
+      "elapsed_ms": 263919,
+      "page": "geniza__4828355f_000"
+    },
+    {
+      "category": "geniza",
+      "stats": {
+        "tiers_used": {
+          "1": 4
+        },
+        "cer_diplomatic": 0.7725,
+        "cer_ro": 0.7449,
+        "order_tau": 1.0,
+        "ref_chars": 1137,
+        "flagged": 0,
+        "layout_ms": 248.5,
+        "confidence": null,
+        "hyp_chars": 386
+      },
+      "cer": 0.7449,
+      "wer": 0.9507,
+      "bow_f1": 0.1656,
+      "elapsed_ms": 82151,
+      "page": "geniza__b72e881c_002"
+    },
+    {
+      "category": "geniza",
+      "stats": {
+        "tiers_used": {
+          "1": 6
+        },
+        "cer_diplomatic": 0.306,
+        "cer_ro": 0.2649,
+        "order_tau": 1.0,
+        "ref_chars": 336,
+        "flagged": 0,
+        "layout_ms": 211.2,
+        "confidence": null,
+        "hyp_chars": 303
+      },
+      "cer": 0.2649,
+      "wer": 0.5588,
+      "bow_f1": 0.5758,
+      "elapsed_ms": 173764,
+      "page": "geniza__99b5065d_000"
+    },
+    {
+      "category": "geniza",
+      "stats": {
+        "tiers_used": {
+          "1": 3
+        },
+        "cer_diplomatic": 0.7129,
+        "cer_ro": 0.7098,
+        "order_tau": 1.0,
+        "ref_chars": 541,
+        "flagged": 0,
+        "layout_ms": 153.6,
+        "confidence": null,
+        "hyp_chars": 418
+      },
+      "cer": 0.7098,
+      "wer": 1.0,
+      "bow_f1": 0.0622,
+      "elapsed_ms": 182331,
+      "page": "geniza__99b5065d_001"
+    },
+    {
+      "category": "med_hebrew",
+      "stats": {
+        "tiers_used": {
+          "1": 5
+        },
+        "cer_diplomatic": 0.0797,
+        "cer_ro": 0.0859,
+        "order_tau": 1.0,
+        "ref_chars": 454,
+        "flagged": 0,
+        "layout_ms": 245.9,
+        "confidence": null,
+        "hyp_chars": 442
+      },
+      "cer": 0.0859,
+      "wer": 0.2674,
+      "bow_f1": 0.7811,
+      "elapsed_ms": 217986,
+      "page": "med_hebrew__e472e46e_154"
+    }
+  ],
+  "pipeline": "gemini-neon-hires",
+  "summary": {
+    "by_category": {
+      "geniza": {
+        "bow_f1": 0.2679,
+        "cer": 0.5732,
+        "cer_dipl": 0.5971,
+        "cer_ro": 0.5732,
+        "cer_w": 0.6554,
+        "order_tau": 1.0,
+        "pages": 3,
+        "sec_per_page": 146.1,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.8365
+      },
+      "geniza_partial": {
+        "bow_f1": 0.2775,
+        "cer": 1.0616,
+        "cer_dipl": 1.0616,
+        "cer_ro": 1.0616,
+        "cer_w": 1.0616,
+        "order_tau": 1.0,
+        "pages": 1,
+        "sec_per_page": 263.9,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 1.4567
+      },
+      "he_print": {
+        "bow_f1": 0.9887,
+        "cer": 0.0051,
+        "cer_dipl": null,
+        "cer_ro": 0.0112,
+        "cer_w": 0.0044,
+        "order_tau": 0.961,
+        "pages": 2,
+        "sec_per_page": 47.7,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.0292
+      },
+      "med_hebrew": {
+        "bow_f1": 0.7811,
+        "cer": 0.0859,
+        "cer_dipl": 0.0797,
+        "cer_ro": 0.0859,
+        "cer_w": 0.0859,
+        "order_tau": 1.0,
+        "pages": 1,
+        "sec_per_page": 218.0,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.2674
+      }
+    },
+    "overall": {
+      "bow_f1": 0.5485,
+      "cer": 0.411,
+      "cer_dipl": 0.5865,
+      "cer_ro": 0.4128,
+      "cer_w": 0.2858,
+      "order_tau": 0.9889,
+      "pages": 7,
+      "sec_per_page": 145.1,
+      "table_row_f1": null,
+      "toc_page_acc": null,
+      "wer": 0.6131
+    }
+  },
+  "notes": "Gemini 4 Neon ultra-high res, strict prompt, thinking MEDIUM — Hebrew-script pages"
+}

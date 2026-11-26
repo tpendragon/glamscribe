@@ -83,6 +83,24 @@ async def _read_image(request: Request) -> Image.Image:
     raise HTTPException(415, "send multipart/form-data (field 'image'), application/json {'url'}, or image/* body")
 
 
+_router = {"model": None}
+
+
+def _get_router():
+    if _router["model"] is None:
+        from router_infer import Router
+        _router["model"] = Router()
+    return _router["model"]
+
+
+@app.post("/route")
+async def route(request: Request):
+    """Page-type router: scripts, material, layout, has_text, orientation (see router/README.md)."""
+    img = await _read_image(request)
+    r = await run_in_threadpool(_get_router)
+    return await run_in_threadpool(r.predict, img)
+
+
 @app.post("/layout")
 async def layout(
     request: Request,

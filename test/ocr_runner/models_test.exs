@@ -20,7 +20,8 @@ defmodule OcrRunner.ModelsTest do
 
   test "every pipeline references existing models" do
     for {name, tiers} <- Models.pipelines() do
-      assert tiers != [], "pipeline #{name} is empty"
+      # "auto" (routed) and "none" (layout only) are handled by PageProcessor
+      if name not in ["auto", "none"], do: assert(tiers != [], "pipeline #{name} is empty")
 
       for t <- tiers do
         assert Map.has_key?(Models.all(), t), "pipeline #{name} references unknown model #{t}"

@@ -1,0 +1,85 @@
+{
+  "run": 64,
+  "judge": "gemini-4-neon",
+  "disputes": [
+    {
+      "id": 1,
+      "gt": "",
+      "after": "Ottawa, Canada, 6th May",
+      "kind": "words",
+      "before": "115 First Avenue",
+      "candidate": "500-",
+      "id": 1,
+      "reason": "The pencil notation '500-' is clearly visible at the top right of the page on the same line as '115 First Avenue'.",
+      "ruling": "CANDIDATE_RIGHT"
+    },
+    {
+      "id": 2,
+      "gt": "1901,",
+      "after": "Dear Sir, Yours of",
+      "kind": "punctuation",
+      "before": "Ottawa, Canada, 6th May",
+      "candidate": "1901.",
+      "id": 2,
+      "reason": "The punctuation mark after '1901' has a clear downward tail, making it a comma rather than a period.",
+      "ruling": "GT_RIGHT"
+    },
+    {
+      "id": 3,
+      "gt": "ultimo.",
+      "after": "to hand and in",
+      "kind": "punctuation",
+      "before": "Sir, Yours of 29th",
+      "candidate": "ultimo,",
+      "id": 3,
+      "reason": "The mark after 'ultimo' is a simple dot/period, not a comma.",
+      "ruling": "GT_RIGHT"
+    },
+    {
+      "id": 4,
+      "gt": "\"Onkweonwe\"",
+      "after": "is 50¢. The",
+      "kind": "words",
+      "before": "per annum of the",
+      "candidate": "\"Onkw- onwe\"",
+      "id": 4,
+      "reason": "The image clearly shows the letter 'e' at the end of 'Onkwe' before the line break, which candidate B omits.",
+      "ruling": "GT_RIGHT"
+    },
+    {
+      "id": 5,
+      "gt": "publication",
+      "after": "of which is at",
+      "kind": "punctuation",
+      "before": "is 50¢. The",
+      "candidate": "publica- tion",
+      "id": 5,
+      "reason": "The word is visibly hyphenated across the line break as 'publica-' and 'tion', which candidate B preserves diplomatically.",
+      "ruling": "CANDIDATE_RIGHT"
+    },
+    {
+      "id": 6,
+      "gt": "continuance",
+      "after": "I will mail you",
+      "kind": "punctuation",
+      "before": "suspended and on its",
+      "candidate": "con- tinuance",
+      "id": 6,
+      "reason": "The word is visibly hyphenated across the line break as 'con-' and 'tinuance', which candidate B preserves diplomatically.",
+      "ruling": "CANDIDATE_RIGHT"
+    },
+    {
+      "id": 7,
+      "gt": "sendg",
+      "after": "you a copy of",
+      "kind": "words",
+      "before": "a copy. I am",
+      "candidate": "sending",
+      "id": 7,
+      "reason": "The word is written in abbreviated form without the 'in' strokes of 'sending', matching 'sendg'.",
+      "ruling": "GT_RIGHT"
+    }
+  ],
+  "page": "en_handwriting__10306b62_000",
+  "usd": 0.042675
+}

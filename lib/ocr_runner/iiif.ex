@@ -151,13 +151,16 @@ defmodule OcrRunner.IIIF do
   URL for a region given in full-resolution pixel coords [x1,y1,x2,y2],
   scaled so the longest side is at most `max` px (never upscaled).
   """
-  def region_url(service, [x1, y1, x2, y2], max \\ 1600) do
+  def region_url(service, bbox, max \\ 1600, rotation \\ 0)
+
+  def region_url(service, [x1, y1, x2, y2], max, rotation) do
     x = round(x1)
     y = round(y1)
     w = max(round(x2 - x1), 1)
     h = max(round(y2 - y1), 1)
     size = if max(w, h) > max, do: "!#{max},#{max}", else: "full"
-    "#{service}/#{x},#{y},#{w},#{h}/#{size}/0/default.jpg"
+    # IIIF crops first, then rotates (clockwise degrees)
+    "#{service}/#{x},#{y},#{w},#{h}/#{size}/#{rotation}/default.jpg"
   end
 
   @doc "Download (with a disk cache) and return binary jpg data."

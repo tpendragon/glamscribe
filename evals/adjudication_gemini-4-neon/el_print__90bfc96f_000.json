@@ -1,0 +1,30 @@
+{
+  "run": 64,
+  "judge": "gemini-4-neon",
+  "disputes": [
+    {
+      "id": 1,
+      "gt": "ΤούρκικηΠρεσβεία",
+      "after": "πού ὀργανώνει ἡ Ε.Φ.Ε.Ε.",
+      "kind": "punctuation",
+      "before": "καί στήν πορεία στή",
+      "candidate": "Τούρκικη Πρεσβεία",
+      "id": 1,
+      "reason": "In the image, 'ΤούρκικηΠρεσβεία' is printed without a space between 'η' and 'Π', matching reading A diplomatically.",
+      "ruling": "GT_RIGHT"
+    },
+    {
+      "id": 2,
+      "gt": "ΓΕΝΟΠ-ΔΕΗ,Σωμ.",
+      "after": "Ἐργ. Φίλιπς, Ὁμ. Λογιστῶν",
+      "kind": "punctuation",
+      "before": "Σωμ. Ὁμ. Ἐργ. ΟΤΕ,",
+      "candidate": "ΓΕΝΟΠ-ΔΕΗ, Σωμ.",
+      "id": 2,
+      "reason": "In the image, 'ΓΕΝΟΠ-ΔΕΗ,Σωμ.' is printed with no space after the comma before 'Σωμ.', unlike the clear space after 'ΟΤΕ,', matching reading A diplomatically.",
+      "ruling": "GT_RIGHT"
+    }
+  ],
+  "page": "el_print__90bfc96f_000",
+  "usd": 0.018135
+}

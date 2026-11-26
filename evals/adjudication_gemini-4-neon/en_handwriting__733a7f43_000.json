@@ -1,0 +1,52 @@
+{
+  "run": 64,
+  "judge": "gemini-4-neon",
+  "disputes": [
+    {
+      "id": 1,
+      "gt": "Connecticut,",
+      "after": "The History of Henri",
+      "kind": "punctuation",
+      "before": "James Terry of Hartford,",
+      "candidate": "Connecticut.",
+      "id": 1,
+      "reason": "The punctuation mark after 'Connecticut' has a distinct descending tail, clearly making it a comma rather than a period.",
+      "ruling": "GT_RIGHT"
+    },
+    {
+      "id": 2,
+      "gt": "Vicount",
+      "after": "de Turenne, Marshal-general of",
+      "kind": "words",
+      "before": "de la Tour d'Auvergne,",
+      "candidate": "Viscount",
+      "id": 2,
+      "reason": "There is a clearly written 's' between the dotted 'i' and the 'c', spelling 'Viscount'.",
+      "ruling": "CANDIDATE_RIGHT"
+    },
+    {
+      "id": 3,
+      "gt": "xxx",
+      "after": "MDCCXXXV bearing the Autograph",
+      "kind": "punctuation",
+      "before": "Printed by James Bettenham",
+      "candidate": "x x x",
+      "id": 3,
+      "reason": "The three lowercase 'x' characters are written separately with clear spaces between them ('x x x').",
+      "ruling": "CANDIDATE_RIGHT"
+    },
+    {
+      "id": 4,
+      "gt": "($250.00)",
+      "after": "the receipt of which",
+      "kind": "punctuation",
+      "before": "hundred and fifty dollars",
+      "candidate": "($250 00)",
+      "id": 4,
+      "reason": "The amount is written as '$250' followed by a space and superscripted underlined '00', with no decimal point present.",
+      "ruling": "CANDIDATE_RIGHT"
+    }
+  ],
+  "page": "en_handwriting__733a7f43_000",
+  "usd": 0.020385
+}

@@ -71,7 +71,9 @@ defmodule OcrRunner.MixProject do
       {:dns_cluster, "~> 0.2.0"},
       {:bandit, "~> 1.5"},
       {:req, "~> 0.5"},
-      {:oban, "~> 2.20"}
+      {:oban, "~> 2.20"},
+      {:oban_web, "~> 2.11"},
+      {:igniter, "~> 0.5", only: [:dev]}
     ]
   end
 

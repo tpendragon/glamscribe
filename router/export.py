@@ -85,7 +85,9 @@ def labels_json(ck, metrics):
             "scripts = classes (excluding 'none') with p >= threshold",
             "has_text = p(has_text) >= threshold; if false -> scripts = ['none'] (material/layout argmax still reported)",
             "if has_text and no script passes the threshold -> scripts = [argmax over classes excluding 'none']",
-            "orientation = argmax; if != 0 with p >= 0.8, rotate the page upright before OCR (and optionally re-run the router)",
+            "orientation = argmax; if != 0 with p >= 0.9, rotate the page upright before OCR (and optionally re-run the router)",
+            "CAVEAT: orientation is unreliable for Hebrew (few training pages): upright Hebrew pages are often predicted 180 "
+            "with high confidence. Do not auto-rotate when 'hebrew' is among the predicted scripts.",
             "material, layout = argmax; consider falling back to a generic pipeline when max prob < 0.5",
         ],
         "metrics": metrics,

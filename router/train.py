@@ -161,6 +161,18 @@ def orientation_acc(model, va_ds, dev):
     return hits / max(n, 1), dict(conf.most_common(6))
 
 
+def sample_weights(recs):
+    """Oversample pages with rare scripts / materials: w = max over the page's rare labels of (N/count)^0.5, capped."""
+    cs = collections.Counter(s for r in recs for s in r["scripts"])
+    cm = collections.Counter(r["material"] for r in recs)
+    n = len(recs)
+    w = []
+    for r in recs:
+        x = max([(n / cs[s]) ** 0.5 for s in r["scripts"]] + [(n / cm[r["material"]]) ** 0.5])
+        w.append(min(x, 8.0))
+    return w
+
+
 def load_labels(path=os.path.join(DATA, "labels.jsonl")):
     recs = [json.loads(l) for l in open(path)]
     recs = [r for r in recs if r["material"] in MATERIALS and r["layout"] in LAYOUTS]
@@ -193,13 +205,13 @@ class Router(nn.Module):
 def losses(out, y, cw):
     o = dict(zip(HEADS, out))
     l = {
-        "scripts": F.binary_cross_entropy_with_logits(o["scripts"], y["scripts"]),
+        "scripts": F.binary_cross_entropy_with_logits(o["scripts"], y["scripts"], pos_weight=cw["scripts_pos"]),
         "material": F.cross_entropy(o["material"], y["material"], weight=cw["material"], label_smoothing=0.05),
         "layout": F.cross_entropy(o["layout"], y["layout"], weight=cw["layout"], label_smoothing=0.05),
         "has_text": F.binary_cross_entropy_with_logits(o["has_text"][:, 0], y["has_text"]),
         "rotated_text": F.binary_cross_entropy_with_logits(o["rotated_text"][:, 0], y["rotated_text"],
                                                            pos_weight=cw["rotated_pos"]),
-        "orientation": F.cross_entropy(o["orientation"], y["orientation"]),
+        "orientation": 0.5 * F.cross_entropy(o["orientation"], y["orientation"]),
     }
     return sum(l.values()), l
 
@@ -210,6 +222,8 @@ def class_weights(recs, dev):
         c = collections.Counter(r[head] for r in recs)
         w = torch.tensor([1.0 / math.sqrt(max(c[k], 3)) for k in classes])
         cw[head] = (w / w.mean()).to(dev)
+    sp = torch.tensor([sum(s in r["scripts"] for r in recs) for s in SCRIPTS], dtype=torch.float32)
+    cw["scripts_pos"] = torch.clamp(torch.sqrt((len(recs) - sp) / sp.clamp(min=1)), 1.0, 10.0).to(dev)
     pos = sum(r["rotated_text"] for r in recs)
     cw["rotated_pos"] = torch.tensor(min(5.0, math.sqrt((len(recs) - pos) / max(pos, 1)))).to(dev)
     return cw
@@ -394,7 +408,8 @@ def main():
     model = Router(a.arch).to(dev)
     nparams = sum(p.numel() for p in model.parameters())
     print(f"model {a.arch}: {nparams/1e6:.2f}M params")
-    tr = torch.utils.data.DataLoader(DS(train_recs, a.size, True), batch_size=a.bs, shuffle=True,
+    sampler = torch.utils.data.WeightedRandomSampler(sample_weights(train_recs), len(train_recs), replacement=True)
+    tr = torch.utils.data.DataLoader(DS(train_recs, a.size, True), batch_size=a.bs, sampler=sampler,
                                      num_workers=4, persistent_workers=True, drop_last=True)
     va_ds = DS(val_recs, a.size, False)
     va_t = [va_ds[i][0] for i in range(len(va_ds))]

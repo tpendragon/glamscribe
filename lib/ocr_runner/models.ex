@@ -270,6 +270,21 @@ defmodule OcrRunner.Models do
         logprobs: false,
         timeout: 900_000
       },
+      # Nemotron reading the whole page with its own layout (best on print)
+      "nemotron-page" => %{
+        name: "nemotron-page",
+        backend: :openai,
+        url: System.get_env("NEMOTRON_URL", "http://localhost:8083"),
+        model: "geoHeil/Nemotron-3.5-Parse-MLX-bf16",
+        mode: :page,
+        params_b: 0.63,
+        prompt: "</s><s><predict_bbox><predict_classes><output_markdown><predict_text_in_pic>",
+        postprocess: :nemotron,
+        concurrency: 1,
+        crop_max: 2000,
+        max_tokens: 8192,
+        logprobs: false
+      },
       "ovisocr3" => %{
         name: "ovisocr3",
         backend: :openai,
@@ -328,6 +343,10 @@ defmodule OcrRunner.Models do
   end
 
   @pipelines %{
+    # routed per page by OcrRunner.PageRouter (handled in PageProcessor)
+    "auto" => [],
+    # layout/segmentation only, no OCR
+    "none" => [],
     "glm" => ["glm-ocr"],
     "qwen35-0.8b" => ["qwen35-0.8b"],
     "qwen35-2b" => ["qwen35-2b"],
@@ -345,6 +364,7 @@ defmodule OcrRunner.Models do
     "ovis" => ["ovisocr3"],
     "lighton4b" => ["lightonocr3-4b"],
     "nemotron" => ["nemotron-parse"],
+    "nemotron-page" => ["nemotron-page"],
     "mineru" => ["mineru"],
     "kraken" => ["kraken"],
     "genizah-v21b" => ["genizah-v21b"],

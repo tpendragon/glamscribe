@@ -8,7 +8,8 @@ defmodule OcrRunner.Router do
 
   alias OcrRunner.Quality
 
-  @default "glm"
+  # per-page routing (OcrRunner.PageRouter) unless a rule picks a fixed pipeline
+  @default "auto"
 
   def route_item(manifest) do
     md = manifest.metadata || %{}

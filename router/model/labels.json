@@ -8,8 +8,8 @@
   "shape": [
    "N",
    3,
-   384,
-   384
+   512,
+   512
   ],
   "channel_order": "RGB"
  },
@@ -17,11 +17,11 @@
   "steps": [
    "decode image, convert to 8-bit RGB (drop alpha, expand grayscale)",
    "optional: if max(w,h) > 512, downscale so max(w,h) == 512 (training thumbnails are IIIF !512,512; the model was trained on <=512px images, so feed it the same 512px thumbnail if available)",
-   "letterbox to 384x384: s = 384/max(w,h); nw = round(w*s), nh = round(h*s) (min 1); bilinear resize to (nw, nh); paste onto a canvas filled with pad_rgb at x = floor((384-nw)/2), y = floor((384-nh)/2). No center-crop: the whole page is kept.",
+   "letterbox to 512x512: s = 512/max(w,h); nw = round(w*s), nh = round(h*s) (min 1); bilinear resize to (nw, nh); paste onto a canvas filled with pad_rgb at x = floor((512-nw)/2), y = floor((512-nh)/2). No center-crop: the whole page is kept.",
    "x = pixel/255.0; x = (x - mean) / std per channel; HWC -> CHW; stack to NCHW"
   ],
   "resize_policy": "letterbox",
-  "size": 384,
+  "size": 512,
   "interpolation": "bilinear",
   "pad_rgb": [
    255,
@@ -126,8 +126,122 @@
   "scripts = classes (excluding 'none') with p >= threshold",
   "has_text = p(has_text) >= threshold; if false -> scripts = ['none'] (material/layout argmax still reported)",
   "if has_text and no script passes the threshold -> scripts = [argmax over classes excluding 'none']",
-  "orientation = argmax; if != 0 with p >= 0.8, rotate the page upright before OCR (and optionally re-run the router)",
+  "orientation = argmax; if != 0 with p >= 0.9, rotate the page upright before OCR (and optionally re-run the router)",
+  "CAVEAT: orientation is unreliable for Hebrew (few training pages): upright Hebrew pages are often predicted 180 with high confidence. Do not auto-rotate when 'hebrew' is among the predicted scripts.",
   "material, layout = argmax; consider falling back to a generic pipeline when max prob < 0.5"
  ],
- "metrics": {}
+ "metrics": {
+  "heldout": {
+   "scripts_exact": 0.6848,
+   "scripts_macro_f1": 0.4289,
+   "scripts_per_class": {
+    "latin": {
+     "f1": 0.822,
+     "support": 143
+    },
+    "cyrillic": {
+     "f1": 0.564,
+     "support": 32
+    },
+    "arabic": {
+     "f1": 0.824,
+     "support": 50
+    },
+    "han": {
+     "f1": 0.286,
+     "support": 3
+    },
+    "kana": {
+     "f1": 0.5,
+     "support": 3
+    },
+    "greek": {
+     "f1": 0.0,
+     "support": 2
+    },
+    "devanagari": {
+     "f1": 0.435,
+     "support": 9
+    },
+    "bengali": {
+     "f1": 0.4,
+     "support": 2
+    },
+    "gurmukhi": {
+     "f1": 0.0,
+     "support": 1
+    },
+    "ethiopic": {
+     "f1": 0.0,
+     "support": 2
+    },
+    "other": {
+     "f1": 0.444,
+     "support": 4
+    },
+    "none": {
+     "f1": 0.872,
+     "support": 21
+    }
+   },
+   "material_acc": 0.8599,
+   "material_macro_f1": 0.5717,
+   "material_confusions": {
+    "mixed_form->printed": 5,
+    "typewritten->printed": 5,
+    "manuscript_premodern->printed": 3,
+    "manuscript_premodern->handwritten_modern": 2,
+    "printed->none": 2,
+    "printed->typewritten": 2,
+    "none->handwritten_modern": 2,
+    "printed->handwritten_modern": 2
+   },
+   "layout_acc": 0.8444,
+   "layout_macro_f1": 0.7693,
+   "layout_confusions": {
+    "simple->complex": 9,
+    "complex->multi_column": 6,
+    "complex->simple": 6,
+    "simple->multi_column": 5,
+    "multi_column->simple": 4,
+    "multi_column->complex": 3,
+    "image_only->simple": 2,
+    "image_only->complex": 2
+   },
+   "has_text_acc": 0.9805,
+   "has_text_f1": 0.9895,
+   "has_text_support": 236,
+   "rotated_text_acc": 0.9728,
+   "rotated_text_f1": 0.0,
+   "rotated_text_support": 6,
+   "orientation_acc_synthetic": 0.8424,
+   "orientation_confusions": {
+    "90->270": 37,
+    "180->0": 37,
+    "270->90": 33,
+    "0->180": 28,
+    "90->0": 6,
+    "180->90": 4
+   }
+  },
+  "eval_pages": {
+   "script": 0.725,
+   "material": 0.9,
+   "layout": 0.9,
+   "has_text": 0.9743589743589743,
+   "rotated_text": 1.0,
+   "orientation_acc": 0.86,
+   "orientation_wrong": {
+    "ja_woodblock__c4a336ce_030": 90,
+    "he_print__a27f1dd8_000": 180,
+    "he_print__4a88cd39_000": 180,
+    "geniza__b72e881c_002": 180,
+    "geniza__99b5065d_000": 180,
+    "table_es__c6513aac_000": 180,
+    "visual__76dcfd66_027": 180
+   },
+   "geniza__99b5065d_001_orientation": 180
+  },
+  "params": 2534016
+ }
 }

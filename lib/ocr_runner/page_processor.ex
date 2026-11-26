@@ -26,7 +26,67 @@ defmodule OcrRunner.PageProcessor do
           optional(:direction) => String.t() | nil
         }
 
-  def process(page, pipeline_name, opts \\ []) do
+  # "auto": classify the page, pick a pipeline (OcrRunner.PageRouter), fix
+  # orientation via IIIF rotation, then run that pipeline.
+  def process(page, pipeline_name, opts \\ [])
+
+  def process(page, "auto", opts) do
+    case OcrRunner.PageRouter.route(page) do
+      {:ok, route} ->
+        # rotate (clockwise) by what the page is off from upright
+        fix = rem(360 - (route.rotate || 0), 360)
+
+        {page, opts} =
+          if fix == 0,
+            do: {page, opts},
+            else: {Map.put(page, :rotation, fix), Keyword.put(opts, :layout, false)}
+
+        with {:ok, r} <- process(page, route.pipeline, opts) do
+          {:ok,
+           Map.put(r, :route, Map.drop(route, [:scripts]) |> Map.put(:scripts, route.scripts))}
+        end
+
+      {:error, e} ->
+        Logger.warning("router failed (#{inspect(e)}), falling back to lighton4b")
+        process(page, "lighton4b", opts)
+    end
+  end
+
+  # "none": segmentation only (no text expected).
+  def process(page, "none", opts) do
+    t0 = System.monotonic_time(:millisecond)
+
+    with {:ok, img} <- IIIF.fetch_image(IIIF.image_url(page.image_service, @working_size)),
+         {:ok, layout} <- layout(img, page, opts) do
+      scale = page.width / layout.width
+
+      regions =
+        Enum.map(layout.regions, fn r ->
+          Map.merge(r, %{
+            bbox: Enum.map(r.bbox, &(&1 * scale)) |> clamp(page),
+            text: nil,
+            model: nil,
+            tier: nil,
+            flags: [],
+            attempts: []
+          })
+        end)
+
+      {:ok,
+       %{
+         text: "",
+         regions: regions,
+         layout_model: layout.model,
+         layout_ms: layout.elapsed_ms,
+         elapsed_ms: System.monotonic_time(:millisecond) - t0,
+         tiers_used: %{},
+         flagged: 0,
+         confidence: nil
+       }}
+    end
+  end
+
+  def process(page, pipeline_name, opts) do
     tiers = Models.pipeline(pipeline_name)
     t0 = System.monotonic_time(:millisecond)
 
@@ -197,7 +257,12 @@ defmodule OcrRunner.PageProcessor do
 
     with {:ok, crop} <-
            IIIF.fetch_image(
-             IIIF.region_url(page.image_service, region.bbox, spec[:crop_max] || @crop_max)
+             IIIF.region_url(
+               page.image_service,
+               region.bbox,
+               spec[:crop_max] || @crop_max,
+               page[:rotation] || 0
+             )
            ),
          {:ok, res} <- Recognizer.recognize(spec, crop, prompt: Models.prompt(spec, task)) do
       text =

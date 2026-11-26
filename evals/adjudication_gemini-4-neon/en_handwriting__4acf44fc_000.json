@@ -1,0 +1,151 @@
+{
+  "run": 64,
+  "judge": "gemini-4-neon",
+  "disputes": [
+    {
+      "id": 1,
+      "gt": "2d,",
+      "after": "1865. Expires May 1st,",
+      "kind": "words",
+      "before": "REVENUE. LICENSE. Granted Augt",
+      "candidate": "2,",
+      "id": 1,
+      "reason": "The date is clearly written as '2d,' with a superscript 'd' after the '2'.",
+      "ruling": "GT_RIGHT"
+    },
+    {
+      "id": 2,
+      "gt": "—",
+      "after": "of Skipwiths Landing in",
+      "kind": "punctuation",
+      "before": "O. Simmons, of the",
+      "candidate": "–––",
+      "id": 2,
+      "reason": "A single horizontal pen stroke fills the blank, matching the single em-dash in A.",
+      "ruling": "GT_RIGHT"
+    },
+    {
+      "id": 3,
+      "gt": "⟦Street,",
+      "after": "in the aforementioned Landing,",
+      "kind": "words",
+      "before": "Supply Store at No.",
+      "candidate": "–––,",
+      "id": 3,
+      "reason": "The printed word 'Street' is struck through and should be omitted per convention; A includes it with an unclosed bracket, while B represents the wavy line filling the blank.",
+      "ruling": "CANDIDATE_RIGHT"
+    },
+    {
+      "id": 4,
+      "gt": "$25,000.-",
+      "after": "for the year This",
+      "kind": "punctuation",
+      "before": "an amount not exceeding",
+      "candidate": "$25,000-",
+      "id": 4,
+      "reason": "There is no period before the dash in '$25,000-'; the dots belong to the printed form line.",
+      "ruling": "CANDIDATE_RIGHT"
+    },
+    {
+      "id": 5,
+      "gt": "Vicksburg",
+      "after": "Miss, this Second day",
+      "kind": "punctuation",
+      "before": "hand and seal at",
+      "candidate": "Vicksburg,",
+      "id": 5,
+      "reason": "A comma is clearly visible after 'Vicksburg' before 'Miss,'.",
+      "ruling": "CANDIDATE_RIGHT"
+    },
+    {
+      "id": 6,
+      "gt": "A. D.",
+      "after": "1865. Geo. L. Little,",
+      "kind": "punctuation",
+      "before": "Second day of August",
+      "candidate": "A.D.",
+      "id": 6,
+      "reason": "The printed form has a clear space between 'A.' and 'D.'.",
+      "ruling": "GT_RIGHT"
+    },
+    {
+      "id": 7,
+      "gt": "⟦the⟧",
+      "after": "Customs Collection District,",
+      "kind": "words",
+      "before": "& acting Collector of",
+      "candidate": "",
+      "id": 7,
+      "reason": "The printed word 'the' is struck through, so under the convention 'struck text omitted' it should be omitted as in B.",
+      "ruling": "CANDIDATE_RIGHT"
+    },
+    {
+      "id": 8,
+      "gt": "⟦in the⟧",
+      "after": "of Vicksburg by Theo.",
+      "kind": "words",
+      "before": "Customs Collection District,",
+      "candidate": "",
+      "id": 8,
+      "reason": "The printed words 'in the' are struck through, so under the convention 'struck text omitted' they should be omitted as in B.",
+      "ruling": "CANDIDATE_RIGHT"
+    },
+    {
+      "id": 9,
+      "gt": "Miss,",
+      "after": "October 27\" 1865 This",
+      "kind": "words",
+      "before": "Theo. Borden Depty Vicksburg,",
+      "candidate": "",
+      "id": 9,
+      "reason": "'Miss,' is clearly written in red ink between 'Vicksburg,' and 'October 27\" 1865'.",
+      "ruling": "GT_RIGHT"
+    },
+    {
+      "id": 10,
+      "gt": "hereby",
+      "after": "transferred from",
+      "kind": "words",
+      "before": "1865 This License is",
+      "candidate": "",
+      "id": 10,
+      "reason": "'hereby' is clearly written in red ink between 'is' and 'transferred'.",
+      "ruling": "GT_RIGHT"
+    },
+    {
+      "id": 11,
+      "gt": "Skipwiths",
+      "after": "Landing, Miss, to",
+      "kind": "punctuation",
+      "before": "transferred from",
+      "candidate": "Skipwith's",
+      "id": 11,
+      "reason": "There is no apostrophe in 'Skipwiths' in the red-ink endorsement.",
+      "ruling": "GT_RIGHT"
+    },
+    {
+      "id": 12,
+      "gt": "Wilsons",
+      "after": "Point, Carroll Parish, La,",
+      "kind": "punctuation",
+      "before": "Landing, Miss, to",
+      "candidate": "Wilson's",
+      "id": 12,
+      "reason": "There is no apostrophe in 'Wilsons' in the red-ink endorsement.",
+      "ruling": "GT_RIGHT"
+    },
+    {
+      "id": 13,
+      "gt": "Asst. Spl. Agt. Try. Dept. Per T.",
+      "after": "Borden Deputy.",
+      "kind": "words",
+      "before": "within. Geo. L. Little,",
+      "candidate": "Asst Spl Agt Trea. Dept, &c by Theo.",
+      "id": 13,
+      "reason": "The red-ink endorsement clearly reads 'Try. Dept.' rather than 'Trea. Dept, &c', matching A.",
+      "ruling": "GT_RIGHT"
+    }
+  ],
+  "page": "en_handwriting__4acf44fc_000",
+  "usd": 0.056148
+}
