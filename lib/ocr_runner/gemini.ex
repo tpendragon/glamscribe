@@ -90,6 +90,7 @@ defmodule OcrRunner.Gemini do
       generationConfig:
         %{temperature: 0, maxOutputTokens: Keyword.get(opts, :max_tokens, 8192)}
         |> maybe_thinking(Keyword.get(opts, :thinking_budget))
+        |> maybe_media_resolution(Keyword.get(opts, :media_resolution))
     }
 
     with {:ok, token} <- access_token(),
@@ -124,6 +125,15 @@ defmodule OcrRunner.Gemini do
       {:error, e} -> {:error, e}
     end
   end
+
+  @doc false
+  def maybe_media_resolution(gc, nil), do: gc
+
+  def maybe_media_resolution(gc, :high),
+    do: Map.put(gc, :mediaResolution, "MEDIA_RESOLUTION_HIGH")
+
+  def maybe_media_resolution(gc, :medium),
+    do: Map.put(gc, :mediaResolution, "MEDIA_RESOLUTION_MEDIUM")
 
   defp maybe_thinking(gc, nil), do: gc
   defp maybe_thinking(gc, budget), do: Map.put(gc, :thinkingConfig, %{thinkingBudget: budget})

@@ -37,6 +37,35 @@ defmodule OcrRunner.Models do
   seals, stamps' decorative text and library marks. Output only the transcription.\
   """
 
+  # Strict diplomatic rules, written from the GT-vs-Gemini adjudication
+  # (2026-11-25): frontier models normalize, modernize, add diacritics,
+  # correct misprints, and fill formulas from memory.
+  @precise_prompt """
+  You are producing a strict diplomatic transcription of this page image for a scholarly \
+  ground-truth dataset. Transcribe exactly what is written, character by character.
+
+  Rules:
+  1. Reading order: natural human order — headings, then columns (left→right for left-to-right \
+  scripts, right→left for Arabic/Hebrew; vertical CJK columns right→left), then captions; \
+  marginal notes, rotated or vertical annotations and signatures as separate blocks where a \
+  reader meets them. Separate blocks with one blank line; within a paragraph join wrapped lines \
+  and rejoin words hyphenated at line ends. For manuscripts and verse, keep one written line per line.
+  2. Character forms: keep exactly the forms on the page. Do NOT convert traditional Chinese to \
+  simplified or vice versa; do NOT modernize spelling, orthography or typewriter conventions \
+  (e.g. keep Urdu ن where the typist wrote it, keep long s ſ, keep archaic spellings).
+  3. Do NOT add anything absent from the page: no vowel points, harakat, hamza, accents or \
+  punctuation that are not written; do not correct misprints or misspellings — reproduce them.
+  4. Never complete, restore or substitute text from memory — not formulas, quotations, \
+  scripture, poems, names or standard phrases. Transcribe only what is visible.
+  5. If letters are cut off, faded or illegible, write what is visible and mark the uncertain \
+  part with [?]. Do not guess.
+  6. Omit struck-through text; include insertions at their place. Keep abbreviations as written.
+  7. Skip lettering that is part of a picture, photograph or illustration, seals, stamps, and \
+  library/catalog marks. Include printed page numbers and running heads where they appear.
+  8. If the page has no text, output nothing.
+  Output only the transcription, with no commentary or markup.\
+  """
+
   defp generic_vlm(name, model, params_b, extra \\ %{}) do
     Map.merge(base_vlm(name, model, params_b), extra)
   end
@@ -213,6 +242,19 @@ defmodule OcrRunner.Models do
         logprobs: false,
         timeout: 900_000
       },
+      "gemini-argon-hires" => %{
+        name: "gemini-argon-hires",
+        backend: :gemini,
+        model: "gemini-4-argon",
+        mode: :page,
+        params_b: nil,
+        prompt: @precise_prompt,
+        media_resolution: :high,
+        crop_max: 3000,
+        max_tokens: 16_384,
+        logprobs: false,
+        timeout: 900_000
+      },
       "ovisocr3" => %{
         name: "ovisocr3",
         backend: :openai,
@@ -296,6 +338,7 @@ defmodule OcrRunner.Models do
     "rapidocr" => ["rapidocr"],
     "tesseract" => ["tesseract"],
     "gemini-argon" => ["gemini-argon"],
+    "gemini-argon-hires" => ["gemini-argon-hires"],
     "rapidocr>qwen35-4b>chandra" => ["rapidocr", "qwen35-4b", "chandra2"],
     "ovis>chandra" => ["ovisocr3", "chandra2"],
     "kotenocr" => ["kotenocr"],

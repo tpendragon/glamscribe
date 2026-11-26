@@ -196,7 +196,9 @@ defmodule OcrRunner.PageProcessor do
     spec = resolve_model(spec, page)
 
     with {:ok, crop} <-
-           IIIF.fetch_image(IIIF.region_url(page.image_service, region.bbox, @crop_max)),
+           IIIF.fetch_image(
+             IIIF.region_url(page.image_service, region.bbox, spec[:crop_max] || @crop_max)
+           ),
          {:ok, res} <- Recognizer.recognize(spec, crop, prompt: Models.prompt(spec, task)) do
       text =
         postprocess(spec[:postprocess], res.text)

@@ -39,7 +39,8 @@ defmodule OcrRunner.Recognizer do
           OcrRunner.Gemini.generate(image, prompt,
             model: spec.model,
             max_tokens: max_tokens,
-            thinking_budget: spec[:thinking_budget]
+            thinking_budget: spec[:thinking_budget],
+            media_resolution: spec[:media_resolution]
           )
       end
 
