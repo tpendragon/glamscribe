@@ -158,7 +158,7 @@ defmodule OcrRunner.Recognizer do
       for %{"logprob" => lp} = t <- lps,
           is_number(lp),
           String.trim(t["token"] || "") != "",
-          do: lp
+          do: lp * 1.0
 
     case vals do
       [] ->
