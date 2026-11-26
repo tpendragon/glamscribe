@@ -90,6 +90,7 @@ defmodule OcrRunner.Gemini do
       generationConfig:
         %{temperature: 0, maxOutputTokens: Keyword.get(opts, :max_tokens, 8192)}
         |> maybe_thinking(Keyword.get(opts, :thinking_budget))
+        |> maybe_schema(Keyword.get(opts, :response_schema))
     }
 
     with {:ok, token} <- access_token(),
@@ -139,6 +140,11 @@ defmodule OcrRunner.Gemini do
       :ultra_high -> Map.put(part, :mediaResolution, %{level: "MEDIA_RESOLUTION_ULTRA_HIGH"})
     end
   end
+
+  defp maybe_schema(gc, nil), do: gc
+
+  defp maybe_schema(gc, schema),
+    do: Map.merge(gc, %{responseMimeType: "application/json", responseSchema: schema})
 
   defp maybe_thinking(gc, nil), do: gc
   defp maybe_thinking(gc, budget), do: Map.put(gc, :thinkingConfig, %{thinkingBudget: budget})
