@@ -45,17 +45,17 @@ defmodule OcrRunner.GeminiTest do
     assert spec.backend == :gemini and spec.mode == :page
   end
 
-  test "media resolution option maps to the Vertex enum" do
-    assert Gemini.maybe_media_resolution(%{}, :high) == %{
-             mediaResolution: "MEDIA_RESOLUTION_HIGH"
+  test "media resolution is set on the image part (the only form Gemini 4 honors)" do
+    assert Gemini.image_part("x", :ultra_high).mediaResolution == %{
+             level: "MEDIA_RESOLUTION_ULTRA_HIGH"
            }
 
-    assert Gemini.maybe_media_resolution(%{a: 1}, nil) == %{a: 1}
+    refute Map.has_key?(Gemini.image_part("x", nil), :mediaResolution)
   end
 
   test "hi-res frontier spec sends large page images with the precise prompt" do
     spec = OcrRunner.Models.get("gemini-argon-hires")
-    assert spec.media_resolution == :high and spec.crop_max == 3000
+    assert spec.media_resolution == :ultra_high and spec.crop_max == 3000
     assert spec.prompt =~ "Do NOT convert traditional Chinese"
   end
 end

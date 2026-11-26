@@ -249,7 +249,7 @@ defmodule OcrRunner.Models do
         mode: :page,
         params_b: nil,
         prompt: @precise_prompt,
-        media_resolution: :high,
+        media_resolution: :ultra_high,
         crop_max: 3000,
         max_tokens: 16_384,
         logprobs: false,

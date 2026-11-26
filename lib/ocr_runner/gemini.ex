@@ -82,7 +82,7 @@ defmodule OcrRunner.Gemini do
         %{
           role: "user",
           parts: [
-            %{inlineData: %{mimeType: "image/jpeg", data: Base.encode64(image)}},
+            image_part(image, Keyword.get(opts, :media_resolution)),
             %{text: prompt}
           ]
         }
@@ -90,7 +90,6 @@ defmodule OcrRunner.Gemini do
       generationConfig:
         %{temperature: 0, maxOutputTokens: Keyword.get(opts, :max_tokens, 8192)}
         |> maybe_thinking(Keyword.get(opts, :thinking_budget))
-        |> maybe_media_resolution(Keyword.get(opts, :media_resolution))
     }
 
     with {:ok, token} <- access_token(),
@@ -126,14 +125,20 @@ defmodule OcrRunner.Gemini do
     end
   end
 
-  @doc false
-  def maybe_media_resolution(gc, nil), do: gc
+  @doc """
+  Image part with optional per-part media resolution. On Gemini 3+/4 only the
+  part-level field is honored, and only ULTRA_HIGH raises the image token budget
+  above the default (~1.1k → ~2.2k tokens for a page; measured 2026-11-25).
+  """
+  def image_part(image, res) do
+    part = %{inlineData: %{mimeType: "image/jpeg", data: Base.encode64(image)}}
 
-  def maybe_media_resolution(gc, :high),
-    do: Map.put(gc, :mediaResolution, "MEDIA_RESOLUTION_HIGH")
-
-  def maybe_media_resolution(gc, :medium),
-    do: Map.put(gc, :mediaResolution, "MEDIA_RESOLUTION_MEDIUM")
+    case res do
+      nil -> part
+      :high -> Map.put(part, :mediaResolution, %{level: "MEDIA_RESOLUTION_HIGH"})
+      :ultra_high -> Map.put(part, :mediaResolution, %{level: "MEDIA_RESOLUTION_ULTRA_HIGH"})
+    end
+  end
 
   defp maybe_thinking(gc, nil), do: gc
   defp maybe_thinking(gc, budget), do: Map.put(gc, :thinkingConfig, %{thinkingBudget: budget})
