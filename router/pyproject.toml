@@ -1,0 +1,19 @@
+[project]
+name = "ocr-router"
+version = "0.1.0"
+description = "Tiny page-type router classifier for the OCR pipeline"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch>=2.4",
+    "torchvision",
+    "timm>=1.0",
+    "pillow",
+    "numpy",
+    "scikit-learn",
+    "onnx",
+    "onnxruntime",
+    "onnxscript",
+]
+
+[tool.uv]
+package = false

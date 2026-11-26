@@ -65,8 +65,11 @@ defmodule OcrRunner.Tables do
   exact page number.
   """
   def score(text, %{"tables" => tables}) do
-    gt = Enum.flat_map(tables, & &1["rows"])
-    hyp = extract_rows(text || "")
+    # header rows count as rows: models emit them as table lines too
+    gt = Enum.flat_map(tables, fn t -> List.wrap(t["header"] && [t["header"]]) ++ t["rows"] end)
+    text = text || ""
+    text = if Regex.match?(~r/<t(able|r|d)\b/iu, text), do: OcrRunner.HtmlText.to_text(text), else: text
+    hyp = extract_rows(text)
 
     pairs =
       for {g, gi} <- Enum.with_index(gt), {h, hi} <- Enum.with_index(hyp) do

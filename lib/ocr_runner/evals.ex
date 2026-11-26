@@ -151,6 +151,59 @@ defmodule OcrRunner.Evals do
     {:ok, run, results}
   end
 
+  @doc """
+  Recompute metrics for every stored result from its saved output against
+  the *current* ground truth and metric code, then re-summarize each run.
+  Use after fixing ground truth or changing normalization.
+  """
+  def rescore_all do
+    by_key = pages() |> Map.new(&{&1.id, &1})
+
+    for run <- Repo.all(from r in Run, where: r.status == "done", preload: :results) do
+      results =
+        for res <- run.results do
+          case by_key[res.page_key] do
+            %{ground_truth: gt} = p when is_binary(gt) ->
+              m = Metrics.score(res.output, gt)
+
+              stats =
+                (res.stats || %{})
+                |> Map.merge(%{"ref_chars" => m.ref_chars, "hyp_chars" => m.hyp_chars})
+                |> then(fn st ->
+                  if p[:diplomatic_truth],
+                    do:
+                      Map.put(
+                        st,
+                        "cer_diplomatic",
+                        Metrics.score(res.output, p.diplomatic_truth).cer
+                      ),
+                    else: st
+                end)
+                |> then(fn st ->
+                  if p[:table_truth],
+                    do:
+                      Map.put(
+                        st,
+                        "table",
+                        json_safe(OcrRunner.Tables.score(res.output, p.table_truth))
+                      ),
+                    else: st
+                end)
+
+              res
+              |> Ecto.Changeset.change(cer: m.cer, wer: m.wer, bow_f1: m.bow_f1, stats: stats)
+              |> Repo.update!()
+
+            _ ->
+              res
+          end
+        end
+
+      run |> Ecto.Changeset.change(summary: summarize(results)) |> Repo.update!()
+    end
+    |> length()
+  end
+
   def summarize(results) do
     by_cat =
       results

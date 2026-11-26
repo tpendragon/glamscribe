@@ -39,4 +39,13 @@ defmodule OcrRunner.TextDiffTest do
     end)
     |> List.last()
   end
+
+  test "CJK text is diffed per character" do
+    toks = OcrRunner.TextDiff.tokenize("一、阶级成份档案 (49)") |> Enum.map(& &1.text)
+    assert toks == ["一", "、", "阶", "级", "成", "份", "档", "案", "(49)"]
+  end
+
+  test "Latin words stay whole" do
+    assert OcrRunner.TextDiff.tokenize("Hello world") |> Enum.map(& &1.text) == ["Hello", "world"]
+  end
 end

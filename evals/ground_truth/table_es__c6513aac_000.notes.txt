@@ -3,3 +3,5 @@ Structure: one logical table split across the gutter — left page has País + 1
 Numbers use a thin space as thousands separator (rendered as a normal space, e.g. "88 247.2"). Country names as printed (Haití/Haiti, México/Mexico, Trinidad y Tabago/Trinidad and Tobago, Brasil/Brazil). Category table_es although headers are bilingual.
 Verification: every column's Subtotal and Total reproduce the sums of the transcribed rows within ±0.2 (rounding), so digit errors are very unlikely.
 Confidence: very high.
+
+Revised 2026-11-25: the spread holds two physical tables, so the GT now follows the page layout: the shared title block, the left-page table (País + 1970–1989), the page number 188, then the right-page table (1990–1994 + Country). table.json has two tables. Models transcribe the image this way. Previously each row was joined across the gutter (13 columns), which scored correct output at CER 0.60.

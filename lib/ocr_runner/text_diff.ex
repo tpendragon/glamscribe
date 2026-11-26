@@ -40,6 +40,8 @@ defmodule OcrRunner.TextDiff do
     end)
   end
 
+  @token_re ~r/[\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}]|[^\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}]+/u
+
   @doc false
   def tokenize(nil), do: []
 
@@ -48,7 +50,14 @@ defmodule OcrRunner.TextDiff do
     text
     |> String.split(~r/\n\s*\n/u, trim: true)
     |> Enum.flat_map(fn para ->
-      words = String.split(para, ~r/\s+/u, trim: true)
+      # CJK has no word spaces: each Han/kana/Hangul character is its own
+      # token; runs of other characters (Latin words, digits) stay whole.
+      words =
+        para
+        |> String.split(~r/\s+/u, trim: true)
+        |> Enum.flat_map(&Regex.scan(@token_re, &1))
+        |> List.flatten()
+
       last = length(words) - 1
 
       words

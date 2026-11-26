@@ -281,7 +281,11 @@ defmodule OcrRunner.PageProcessor do
     |> OcrRunner.HtmlText.to_text()
   end
 
-  defp postprocess(_, t), do: clean(t)
+  # Any model may emit HTML tables (GLM-OCR does for table regions).
+  defp postprocess(_, t) do
+    t = clean(t)
+    if Regex.match?(~r/<t(able|r|d)\b/iu, t), do: OcrRunner.HtmlText.to_text(t), else: t
+  end
 
   @doc "Strip wrappers models like to add."
   def clean(text) do
