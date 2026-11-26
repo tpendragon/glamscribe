@@ -1,0 +1,41 @@
+defmodule OcrRunner.Library.Page do
+  use Ecto.Schema
+  import Ecto.Changeset
+
+  schema "pages" do
+    belongs_to :item, OcrRunner.Library.Item, type: :string
+    field :canvas_index, :integer
+    field :canvas_id, :string
+    field :label, :string
+    field :image_service, :string
+    field :width, :integer
+    field :height, :integer
+    field :status, :string, default: "pending"
+    field :pipeline, :string
+    field :text, :string
+    field :regions, {:array, :map}, default: []
+    field :stats, :map, default: %{}
+    field :error, :string
+    timestamps()
+  end
+
+  def changeset(page, attrs) do
+    page
+    |> cast(attrs, [
+      :item_id,
+      :canvas_index,
+      :canvas_id,
+      :label,
+      :image_service,
+      :width,
+      :height,
+      :status,
+      :pipeline,
+      :text,
+      :regions,
+      :stats,
+      :error
+    ])
+    |> validate_required([:item_id, :canvas_index])
+  end
+end

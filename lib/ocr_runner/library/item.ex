@@ -1,0 +1,34 @@
+defmodule OcrRunner.Library.Item do
+  use Ecto.Schema
+  import Ecto.Changeset
+
+  @primary_key {:id, :string, autogenerate: false}
+  schema "items" do
+    field :label, :string
+    field :manifest_url, :string
+    field :metadata, :map, default: %{}
+    field :viewing_direction, :string
+    field :pipeline, :string
+    field :status, :string, default: "pending"
+    field :page_count, :integer, default: 0
+    field :route, :map, default: %{}
+    has_many :pages, OcrRunner.Library.Page
+    timestamps()
+  end
+
+  def changeset(item, attrs) do
+    item
+    |> cast(attrs, [
+      :id,
+      :label,
+      :manifest_url,
+      :metadata,
+      :viewing_direction,
+      :pipeline,
+      :status,
+      :page_count,
+      :route
+    ])
+    |> validate_required([:id, :manifest_url])
+  end
+end

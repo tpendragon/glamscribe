@@ -1,0 +1,201 @@
+defmodule OcrRunner.Evals do
+  @moduledoc """
+  Runs a pipeline over the hand-transcribed eval set in `evals/` and records
+  results in the database (for the dashboard) and as JSON in `evals/runs/`
+  (durable, diffable history).
+  """
+
+  import Ecto.Query
+  require Logger
+  alias OcrRunner.{Metrics, PageProcessor, Repo}
+  alias OcrRunner.Evals.{Result, Run}
+
+  def eval_dir, do: Application.get_env(:ocr_runner, :eval_dir, "evals")
+
+  def pages do
+    Path.join(eval_dir(), "pages.json")
+    |> File.read!()
+    |> Jason.decode!(keys: :atoms)
+    |> Enum.map(fn p ->
+      gt = Path.join([eval_dir(), "ground_truth", p.id <> ".md"])
+      Map.put(p, :ground_truth, if(File.exists?(gt), do: File.read!(gt)))
+    end)
+  end
+
+  @doc "Language hints derived from the eval category prefix."
+  def hints(category) do
+    case String.split(category, "_") |> hd() do
+      "en" -> %{expected_scripts: [:latin], direction: "ltr"}
+      "ru" -> %{expected_scripts: [:cyrillic], direction: "ltr"}
+      "ja" -> %{expected_scripts: [:han, :kana], direction: "vertical_rtl"}
+      "ar" -> %{expected_scripts: [:arabic], direction: "rtl"}
+      _ -> %{}
+    end
+  end
+
+  @doc """
+  Options: `:categories` (list of prefixes/categories to include),
+  `:notes`, `:layout` (false = whole-page recognition), `:concurrency`.
+  """
+  def run(pipeline, opts \\ []) do
+    cats = Keyword.get(opts, :categories)
+
+    pages =
+      pages()
+      |> Enum.filter(& &1.ground_truth)
+      |> Enum.filter(fn p ->
+        cats == nil or Enum.any?(cats, &String.starts_with?(p.category, &1))
+      end)
+
+    config = %{
+      layout: Keyword.get(opts, :layout, true),
+      categories: cats,
+      tiers:
+        OcrRunner.Models.pipeline(pipeline) |> Enum.map(&Map.take(&1, [:name, :model, :backend]))
+    }
+
+    run =
+      Repo.insert!(%Run{pipeline: pipeline, notes: Keyword.get(opts, :notes), config: config})
+
+    results =
+      for p <- pages do
+        Logger.info("eval #{pipeline}: #{p.id}")
+
+        page =
+          Map.merge(
+            %{image_service: p.image_service, width: p.width, height: p.height},
+            hints(p.category)
+          )
+
+        {output, regions, stats, ms} =
+          case PageProcessor.process(page, pipeline, Keyword.take(opts, [:layout, :concurrency])) do
+            {:ok, r} ->
+              {r.text, json_safe(r.regions),
+               %{tiers_used: r.tiers_used, flagged: r.flagged, layout_ms: r.layout_ms},
+               r.elapsed_ms}
+
+            {:error, e} ->
+              {"", [], %{error: inspect(e)}, 0}
+          end
+
+        m = Metrics.score(output, p.ground_truth)
+
+        res =
+          Repo.insert!(%Result{
+            eval_run_id: run.id,
+            page_key: p.id,
+            category: p.category,
+            cer: m.cer,
+            wer: m.wer,
+            bow_f1: m.bow_f1,
+            elapsed_ms: ms,
+            output: output,
+            regions: regions,
+            stats: Map.merge(stats, Map.take(m, [:ref_chars, :hyp_chars]))
+          })
+
+        Logger.info("  cer=#{m.cer} wer=#{m.wer} bow_f1=#{m.bow_f1} #{ms}ms")
+        res
+      end
+
+    summary = summarize(results)
+
+    run =
+      run
+      |> Ecto.Changeset.change(summary: summary, status: "done")
+      |> Repo.update!()
+
+    write_json(run, results)
+    {:ok, run, results}
+  end
+
+  def summarize(results) do
+    by_cat =
+      results
+      |> Enum.group_by(& &1.category)
+      |> Map.new(fn {c, rs} -> {c, agg(rs)} end)
+
+    %{"overall" => agg(results), "by_category" => by_cat}
+  end
+
+  defp agg([]), do: %{}
+
+  defp agg(rs) do
+    n = length(rs)
+    mean = fn f -> Float.round(Enum.sum(Enum.map(rs, f)) / n, 4) end
+
+    %{
+      "pages" => n,
+      "cer" => mean.(& &1.cer),
+      "wer" => mean.(& &1.wer),
+      "bow_f1" => mean.(& &1.bow_f1),
+      # character-weighted CER: total edits / total reference chars, so tiny
+      # pages (a two-word note) don't dominate the average
+      "cer_w" => weighted_cer(rs),
+      "sec_per_page" => Float.round(Enum.sum(Enum.map(rs, & &1.elapsed_ms)) / n / 1000, 1)
+    }
+  end
+
+  defp weighted_cer(rs) do
+    {edits, chars} =
+      Enum.reduce(rs, {0, 0}, fn r, {e, c} ->
+        n = r.stats[:ref_chars] || r.stats["ref_chars"] || 0
+        {e + r.cer * n, c + n}
+      end)
+
+    if chars == 0, do: 0.0, else: Float.round(edits / chars, 4)
+  end
+
+  defp write_json(run, results) do
+    dir = Path.join(eval_dir(), "runs")
+    File.mkdir_p!(dir)
+    ts = Calendar.strftime(run.inserted_at, "%Y%m%dT%H%M%S")
+
+    data = %{
+      id: run.id,
+      pipeline: run.pipeline,
+      notes: run.notes,
+      config: run.config,
+      summary: run.summary,
+      at: run.inserted_at,
+      pages:
+        Enum.map(results, fn r ->
+          %{
+            page: r.page_key,
+            category: r.category,
+            cer: r.cer,
+            wer: r.wer,
+            bow_f1: r.bow_f1,
+            elapsed_ms: r.elapsed_ms,
+            stats: r.stats
+          }
+        end)
+    }
+
+    File.write!(
+      Path.join(dir, "#{ts}_#{run.id}_#{run.pipeline}.json"),
+      Jason.encode!(data, pretty: true)
+    )
+  end
+
+  def json_safe(term), do: term |> Jason.encode!() |> Jason.decode!()
+
+  # ---- queries for the UI ----------------------------------------------------
+
+  def list_runs do
+    Repo.all(from r in Run, order_by: [desc: r.id])
+  end
+
+  def get_run!(id),
+    do: Repo.get!(Run, id) |> Repo.preload(results: from(r in Result, order_by: r.page_key))
+
+  def results_for_page(key) do
+    Repo.all(
+      from r in Result,
+        join: run in assoc(r, :eval_run),
+        where: r.page_key == ^key,
+        order_by: [desc: r.id],
+        preload: [eval_run: run]
+    )
+  end
+end

@@ -1,0 +1,141 @@
+defmodule OcrRunner.Recognizer do
+  @moduledoc """
+  Calls a vision-language OCR model over HTTP.
+
+  Two wire formats are supported so the same pipeline runs locally and in
+  the cloud:
+
+    * `:ollama`  – Ollama's native /api/chat (local dev on a Mac)
+    * `:openai`  – OpenAI-compatible /v1/chat/completions (mlx_vlm.server,
+                   vLLM, llama.cpp server, Cloud Run / Vertex endpoints)
+
+  A model spec is a map, see `OcrRunner.Models`.
+  """
+
+  require Logger
+
+  @type result :: %{
+          text: String.t(),
+          tokens: non_neg_integer() | nil,
+          truncated: boolean(),
+          elapsed_ms: non_neg_integer()
+        }
+
+  @spec recognize(map(), binary(), keyword()) :: {:ok, result} | {:error, term()}
+  def recognize(spec, image, opts \\ []) do
+    prompt = Keyword.get(opts, :prompt, spec.prompt)
+    max_tokens = Keyword.get(opts, :max_tokens, spec[:max_tokens] || 4096)
+    t0 = System.monotonic_time(:millisecond)
+
+    result =
+      case spec.backend do
+        :ollama -> ollama(spec, image, prompt, max_tokens)
+        :openai -> openai(spec, image, prompt, max_tokens)
+      end
+
+    elapsed = System.monotonic_time(:millisecond) - t0
+
+    case result do
+      {:ok, r} -> {:ok, Map.put(r, :elapsed_ms, elapsed)}
+      err -> err
+    end
+  end
+
+  defp ollama(spec, image, prompt, max_tokens) do
+    body = %{
+      model: spec.model,
+      stream: false,
+      keep_alive: "30m",
+      think: Map.get(spec, :think, false),
+      options:
+        Map.merge(
+          %{temperature: 0, num_predict: max_tokens, num_ctx: spec[:num_ctx] || 16_384},
+          spec[:options] || %{}
+        ),
+      messages: [%{role: "user", content: prompt, images: [Base.encode64(image)]}]
+    }
+
+    case Req.post(base_url(spec) <> "/api/chat",
+           json: body,
+           receive_timeout: spec[:timeout] || 600_000,
+           retry: false
+         ) do
+      {:ok, %{status: 200, body: %{"message" => %{"content" => text}} = b}} ->
+        {:ok,
+         %{
+           text: text,
+           tokens: b["eval_count"],
+           truncated: b["done_reason"] == "length"
+         }}
+
+      # Ollama aborts runaway generations itself; treat as a degenerate result.
+      {:ok, %{status: 500, body: %{"error" => "prediction aborted, token repeat limit reached"}}} ->
+        {:ok, %{text: "", tokens: nil, truncated: true, aborted: :repeat_limit}}
+
+      {:ok, %{status: s, body: b}} ->
+        {:error, {:http, s, b}}
+
+      {:error, e} ->
+        {:error, e}
+    end
+  end
+
+  defp openai(spec, image, prompt, max_tokens) do
+    body =
+      Map.merge(
+        %{
+          model: spec.model,
+          temperature: 0,
+          max_tokens: max_tokens,
+          messages: [
+            %{
+              role: "user",
+              content: [
+                %{
+                  type: "image_url",
+                  image_url: %{url: "data:image/jpeg;base64," <> Base.encode64(image)}
+                },
+                %{type: "text", text: prompt}
+              ]
+            }
+          ]
+        },
+        spec[:extra_body] || %{}
+      )
+
+    headers =
+      case spec[:api_key] do
+        nil -> []
+        k -> [{"authorization", "Bearer " <> k}]
+      end
+
+    case Req.post(base_url(spec) <> "/v1/chat/completions",
+           json: body,
+           headers: headers,
+           receive_timeout: spec[:timeout] || 600_000,
+           retry: false
+         ) do
+      {:ok, %{status: 200, body: %{"choices" => [c | _]} = b}} ->
+        {:ok,
+         %{
+           text: get_in(c, ["message", "content"]) || "",
+           tokens: get_in(b, ["usage", "completion_tokens"]),
+           truncated: c["finish_reason"] == "length"
+         }}
+
+      {:ok, %{status: s, body: b}} ->
+        {:error, {:http, s, b}}
+
+      {:error, e} ->
+        {:error, e}
+    end
+  end
+
+  defp base_url(spec) do
+    spec[:url] ||
+      case spec.backend do
+        :ollama -> Application.get_env(:ocr_runner, :ollama_url, "http://localhost:11434")
+        :openai -> Application.get_env(:ocr_runner, :openai_url, "http://localhost:8080")
+      end
+  end
+end

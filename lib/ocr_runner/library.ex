@@ -1,0 +1,239 @@
+defmodule OcrRunner.Library do
+  @moduledoc """
+  Items (IIIF manifests) and their pages, plus bulk processing via Oban.
+
+      Library.ingest("https://digital-collections.princeton.edu/i/.../item/<uuid>")
+      # => fetches manifest, creates item + pages, enqueues one job per page
+  """
+
+  import Ecto.Query
+  alias OcrRunner.{IIIF, Repo, Router}
+  alias OcrRunner.Library.{Item, Page}
+  alias OcrRunner.Workers.ProcessPage
+
+  @topic "library"
+  def subscribe, do: Phoenix.PubSub.subscribe(OcrRunner.PubSub, @topic)
+  def subscribe(item_id), do: Phoenix.PubSub.subscribe(OcrRunner.PubSub, @topic <> ":" <> item_id)
+
+  def broadcast(item_id, msg) do
+    Phoenix.PubSub.broadcast(OcrRunner.PubSub, @topic, msg)
+    Phoenix.PubSub.broadcast(OcrRunner.PubSub, @topic <> ":" <> item_id, msg)
+  end
+
+  @doc """
+  Ingest an item and enqueue OCR for every page.
+
+  Options: `:pipeline` (default: chosen by `OcrRunner.Router`), `:pages`
+  (a range/list of canvas indexes to limit processing), `:enqueue` (default true).
+  """
+  def ingest(input, opts \\ []) do
+    url = IIIF.manifest_url(input)
+
+    with {:ok, m} <- IIIF.fetch_manifest(url) do
+      route = Router.route_item(m)
+      pipeline = Keyword.get(opts, :pipeline) || route.pipeline
+
+      {:ok, item} =
+        %Item{}
+        |> Item.changeset(%{
+          id: m.id,
+          label: m.label,
+          manifest_url: url,
+          metadata: m.metadata,
+          viewing_direction: m.viewing_direction,
+          pipeline: pipeline,
+          status: "queued",
+          page_count: length(m.canvases),
+          route: Map.new(route, fn {k, v} -> {to_string(k), json(v)} end)
+        })
+        |> Repo.insert(
+          on_conflict:
+            {:replace, [:label, :metadata, :pipeline, :status, :page_count, :route, :updated_at]},
+          conflict_target: :id
+        )
+
+      selected =
+        case Keyword.get(opts, :pages) do
+          nil -> m.canvases
+          sel -> Enum.filter(m.canvases, &(&1.index in sel))
+        end
+
+      pages =
+        for c <- m.canvases do
+          {:ok, p} =
+            %Page{}
+            |> Page.changeset(%{
+              item_id: item.id,
+              canvas_index: c.index,
+              canvas_id: c.canvas_id,
+              label: c.label,
+              image_service: c.image_service,
+              width: c.width,
+              height: c.height
+            })
+            |> Repo.insert(
+              on_conflict:
+                {:replace, [:canvas_id, :label, :image_service, :width, :height, :updated_at]},
+              conflict_target: [:item_id, :canvas_index],
+              returning: true
+            )
+
+          p
+        end
+
+      if Keyword.get(opts, :enqueue, true) do
+        sel_idx = MapSet.new(selected, & &1.index)
+
+        pages
+        |> Enum.filter(&(&1.canvas_index in sel_idx))
+        |> Enum.each(&enqueue_page(&1, pipeline))
+      end
+
+      broadcast(item.id, {:item_updated, item.id})
+      {:ok, item}
+    end
+  end
+
+  defp json(v) when is_atom(v) and not is_boolean(v) and not is_nil(v), do: to_string(v)
+  defp json(v) when is_list(v), do: Enum.map(v, &json/1)
+  defp json(v), do: v
+
+  def enqueue_page(%Page{} = page, pipeline) do
+    page |> Page.changeset(%{status: "queued", pipeline: pipeline}) |> Repo.update!()
+    %{page_id: page.id, pipeline: pipeline} |> ProcessPage.new() |> Oban.insert!()
+  end
+
+  def reprocess_item(item_id, pipeline) do
+    item = get_item!(item_id)
+    item |> Item.changeset(%{pipeline: pipeline, status: "queued"}) |> Repo.update!()
+    Enum.each(item.pages, &enqueue_page(&1, pipeline))
+  end
+
+  @doc "Run the pipeline for one page and persist results."
+  def process_page(page_id, pipeline) do
+    page = Repo.get!(Page, page_id) |> Repo.preload(:item)
+    page |> Page.changeset(%{status: "processing"}) |> Repo.update!()
+    broadcast(page.item_id, {:page_updated, page.item_id, page.id})
+
+    hints = Router.page_hints(page.item)
+
+    input =
+      Map.merge(
+        %{image_service: page.image_service, width: page.width, height: page.height},
+        hints
+      )
+
+    result =
+      case OcrRunner.PageProcessor.process(input, pipeline) do
+        {:ok, r} ->
+          page
+          |> Page.changeset(%{
+            status: "done",
+            pipeline: pipeline,
+            text: r.text,
+            regions: OcrRunner.Evals.json_safe(r.regions),
+            error: nil,
+            stats: %{
+              "elapsed_ms" => r.elapsed_ms,
+              "layout_ms" => r.layout_ms,
+              "layout_model" => r.layout_model,
+              "tiers_used" => r.tiers_used,
+              "flagged" => r.flagged
+            }
+          })
+          |> Repo.update!()
+
+          :ok
+
+        {:error, e} ->
+          page |> Page.changeset(%{status: "error", error: inspect(e)}) |> Repo.update!()
+          {:error, e}
+      end
+
+    refresh_item_status(page.item_id)
+    broadcast(page.item_id, {:page_updated, page.item_id, page.id})
+    result
+  end
+
+  def refresh_item_status(item_id) do
+    counts =
+      Repo.all(
+        from p in Page,
+          where: p.item_id == ^item_id,
+          group_by: p.status,
+          select: {p.status, count(p.id)}
+      )
+      |> Map.new()
+
+    status =
+      cond do
+        Map.get(counts, "processing", 0) + Map.get(counts, "queued", 0) > 0 -> "processing"
+        Map.get(counts, "error", 0) > 0 -> "errors"
+        Map.get(counts, "done", 0) > 0 -> "done"
+        true -> "pending"
+      end
+
+    Repo.update_all(from(i in Item, where: i.id == ^item_id), set: [status: status])
+    broadcast(item_id, {:item_updated, item_id})
+  end
+
+  # ---- queries ---------------------------------------------------------------
+
+  def list_items do
+    page_counts =
+      from p in Page,
+        group_by: p.item_id,
+        select: %{
+          item_id: p.item_id,
+          done: filter(count(p.id), p.status == "done"),
+          total: count(p.id)
+        }
+
+    Repo.all(
+      from i in Item,
+        left_join: c in subquery(page_counts),
+        on: c.item_id == i.id,
+        order_by: [desc: i.updated_at],
+        select: {i, c.done, c.total}
+    )
+  end
+
+  def get_item!(id),
+    do: Repo.get!(Item, id) |> Repo.preload(pages: from(p in Page, order_by: p.canvas_index))
+
+  def get_page!(item_id, index) do
+    Repo.get_by!(Page, item_id: item_id, canvas_index: index)
+  end
+
+  @doc "Full text of an item, pages separated by form feeds, as plain text."
+  def item_text(item_id) do
+    Repo.all(
+      from p in Page,
+        where: p.item_id == ^item_id,
+        order_by: p.canvas_index,
+        select: {p.label, p.text}
+    )
+    |> Enum.map(fn {label, text} -> "--- #{label} ---\n\n#{text}" end)
+    |> Enum.join("\n\n")
+  end
+
+  # ---- lightweight queries for the web UI --------------------------------------
+
+  @doc "An item without its pages preloaded."
+  def get_item_summary!(id), do: Repo.get!(Item, id)
+
+  @doc "Page metadata (no text/regions) for an item, in canvas order."
+  def list_page_summaries(item_id) do
+    Repo.all(from p in Page, where: p.item_id == ^item_id, order_by: p.canvas_index, select: ^page_summary_fields())
+  end
+
+  @doc "Page metadata (no text/regions) for a single page id."
+  def get_page_summary!(page_id) do
+    Repo.one!(from p in Page, where: p.id == ^page_id, select: ^page_summary_fields())
+  end
+
+  defp page_summary_fields,
+    do: [:id, :item_id, :canvas_index, :label, :image_service, :width, :height, :status, :pipeline]
+
+  def get_page_by_id!(page_id), do: Repo.get!(Page, page_id)
+end

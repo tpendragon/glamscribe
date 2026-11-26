@@ -1,0 +1,155 @@
+{
+  "id": 2,
+  "at": "2026-11-26T01:44:45",
+  "config": {
+    "layout": false,
+    "categories": [
+      "en"
+    ],
+    "tiers": [
+      {
+        "name": "qwen25vl-7b",
+        "backend": "ollama",
+        "model": "qwen2.5vl:7b"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "category": "en_typescript",
+      "stats": {
+        "tiers_used": {
+          "1": 1
+        },
+        "flagged": 0,
+        "layout_ms": 0,
+        "ref_chars": 1801,
+        "hyp_chars": 1801
+      },
+      "cer": 0.0794,
+      "wer": 0.1388,
+      "bow_f1": 0.9002,
+      "elapsed_ms": 21601,
+      "page": "en_typescript__e7b4db01_001"
+    },
+    {
+      "category": "en_typescript",
+      "stats": {
+        "tiers_used": {
+          "1": 1
+        },
+        "flagged": 0,
+        "layout_ms": 0,
+        "ref_chars": 1996,
+        "hyp_chars": 1934
+      },
+      "cer": 0.0316,
+      "wer": 0.0429,
+      "bow_f1": 0.97,
+      "elapsed_ms": 13896,
+      "page": "en_typescript__e7b4db01_002"
+    },
+    {
+      "category": "en_print",
+      "stats": {
+        "tiers_used": {
+          "1": 1
+        },
+        "flagged": 0,
+        "layout_ms": 0,
+        "ref_chars": 1232,
+        "hyp_chars": 1232
+      },
+      "cer": 0.0,
+      "wer": 0.0,
+      "bow_f1": 1.0,
+      "elapsed_ms": 10572,
+      "page": "en_print__df64d289_008"
+    },
+    {
+      "category": "en_print",
+      "stats": {
+        "tiers_used": {
+          "1": 1
+        },
+        "flagged": 0,
+        "layout_ms": 0,
+        "ref_chars": 752,
+        "hyp_chars": 668
+      },
+      "cer": 0.1117,
+      "wer": 0.0886,
+      "bow_f1": 0.9536,
+      "elapsed_ms": 9071,
+      "page": "en_print__df64d289_017"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "tiers_used": {
+          "1": 1
+        },
+        "flagged": 0,
+        "layout_ms": 0,
+        "ref_chars": 1403,
+        "hyp_chars": 1112
+      },
+      "cer": 0.2573,
+      "wer": 0.3128,
+      "bow_f1": 0.8184,
+      "elapsed_ms": 11980,
+      "page": "en_handwriting__4acf44fc_000"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "tiers_used": {
+          "1": 1
+        },
+        "flagged": 0,
+        "layout_ms": 0,
+        "ref_chars": 27,
+        "hyp_chars": 26
+      },
+      "cer": 0.3333,
+      "wer": 0.4,
+      "bow_f1": 0.6,
+      "elapsed_ms": 8171,
+      "page": "en_handwriting__4acf44fc_001"
+    }
+  ],
+  "pipeline": "qwen7",
+  "summary": {
+    "by_category": {
+      "en_handwriting": {
+        "bow_f1": 0.7092,
+        "cer": 0.2953,
+        "pages": 2,
+        "sec_per_page": 10.1,
+        "wer": 0.3564
+      },
+      "en_print": {
+        "bow_f1": 0.9768,
+        "cer": 0.0558,
+        "pages": 2,
+        "sec_per_page": 9.8,
+        "wer": 0.0443
+      },
+      "en_typescript": {
+        "bow_f1": 0.9351,
+        "cer": 0.0555,
+        "pages": 2,
+        "sec_per_page": 17.7,
+        "wer": 0.0909
+      }
+    },
+    "overall": {
+      "bow_f1": 0.8737,
+      "cer": 0.1355,
+      "pages": 6,
+      "sec_per_page": 12.5,
+      "wer": 0.1638
+    }
+  },
+  "notes": "whole page, no layout"
+}

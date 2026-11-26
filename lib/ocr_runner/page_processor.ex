@@ -1,0 +1,190 @@
+defmodule OcrRunner.PageProcessor do
+  @moduledoc """
+  OCR + segmentation for one page.
+
+      layout (working-size image)  ->  regions in reading order
+      for each text region:
+        crop at full resolution from the IIIF server
+        recognize with tier 1; if Quality flags it, retry with tier 2, ...
+      assemble text in reading order
+
+  Pure with respect to the database: returns a result map that callers
+  persist (`OcrRunner.Library`) or score (`OcrRunner.Evals`).
+  """
+
+  require Logger
+  alias OcrRunner.{IIIF, Layout, Models, Quality, Recognizer}
+
+  @working_size 2000
+  @crop_max 1600
+
+  @type page :: %{
+          required(:image_service) => String.t(),
+          required(:width) => pos_integer(),
+          required(:height) => pos_integer(),
+          optional(:expected_scripts) => [atom()] | nil,
+          optional(:direction) => String.t() | nil
+        }
+
+  def process(page, pipeline_name, opts \\ []) do
+    tiers = Models.pipeline(pipeline_name)
+    t0 = System.monotonic_time(:millisecond)
+
+    with {:ok, img} <- IIIF.fetch_image(IIIF.image_url(page.image_service, @working_size)),
+         {:ok, layout} <- layout(img, page, opts) do
+      scale = page.width / layout.width
+      page_area = layout.width * layout.height
+
+      regions =
+        layout.regions
+        |> Enum.map(fn r ->
+          bbox = Enum.map(r.bbox, &(&1 * scale)) |> clamp(page)
+          [x1, y1, x2, y2] = r.bbox
+          Map.merge(r, %{bbox: bbox, area: (x2 - x1) * (y2 - y1) / page_area})
+        end)
+        |> OcrRunner.Regions.dedupe()
+
+      ocr_regions =
+        regions
+        |> Task.async_stream(
+          fn r ->
+            if Layout.text_label?(r.label),
+              do: recognize_region(r, page, tiers),
+              else: Map.merge(r, %{text: nil, model: nil, tier: nil, flags: [], attempts: []})
+          end,
+          max_concurrency: Keyword.get(opts, :concurrency, 4),
+          timeout: :infinity,
+          ordered: true
+        )
+        |> Enum.map(fn {:ok, r} -> r end)
+
+      text =
+        ocr_regions
+        |> Enum.map(& &1.text)
+        |> Enum.reject(&(&1 in [nil, ""]))
+        |> Enum.join("\n\n")
+
+      {:ok,
+       %{
+         text: text,
+         regions: ocr_regions,
+         layout_model: layout.model,
+         layout_ms: layout.elapsed_ms,
+         elapsed_ms: System.monotonic_time(:millisecond) - t0,
+         tiers_used:
+           ocr_regions |> Enum.map(& &1.tier) |> Enum.reject(&is_nil/1) |> Enum.frequencies(),
+         flagged: Enum.count(ocr_regions, &(&1.flags != []))
+       }}
+    end
+  end
+
+  defp layout(img, page, opts) do
+    if Keyword.get(opts, :layout, true) do
+      case Layout.detect(img, direction: page[:direction] || "ltr") do
+        {:ok, %{regions: [_ | _]} = l} ->
+          {:ok, l}
+
+        {:ok, l} ->
+          {:ok, whole_page(l.width, l.height, l.model)}
+
+        {:error, e} ->
+          Logger.warning("layout failed (#{inspect(e)}), using whole page")
+          {:ok, whole_page_from_page(page)}
+      end
+    else
+      {:ok, whole_page_from_page(page)}
+    end
+  end
+
+  defp whole_page_from_page(page) do
+    s = @working_size / max(page.width, page.height)
+    whole_page(round(page.width * s), round(page.height * s), "none")
+  end
+
+  defp whole_page(w, h, model) do
+    %{
+      width: w,
+      height: h,
+      model: model,
+      elapsed_ms: 0,
+      regions: [%{bbox: [0, 0, w, h], label: "text", score: 1.0, order: 0}]
+    }
+  end
+
+  defp clamp([x1, y1, x2, y2], page) do
+    [max(x1, 0), max(y1, 0), min(x2, page.width), min(y2, page.height)]
+  end
+
+  defp recognize_region(region, page, tiers) do
+    task = Layout.task_for(region.label)
+
+    ctx = %{
+      expected_scripts: page[:expected_scripts],
+      region_area: region.area,
+      label: region.label
+    }
+
+    {final, attempts} =
+      Enum.reduce_while(Enum.with_index(tiers, 1), {nil, []}, fn {spec, tier},
+                                                                 {_best, attempts} ->
+        attempt = run_tier(spec, tier, region, page, task, ctx)
+        attempts = attempts ++ [attempt]
+
+        if attempt.ok or tier == length(tiers),
+          do: {:halt, {pick_best(attempts), attempts}},
+          else: {:cont, {attempt, attempts}}
+      end)
+
+    Map.merge(region, %{
+      text: final.text,
+      model: final.model,
+      tier: final.tier,
+      flags: final.flags,
+      attempts: Enum.map(attempts, &Map.drop(&1, [:text]))
+    })
+  end
+
+  defp run_tier(spec, tier, region, page, task, ctx) do
+    with {:ok, crop} <-
+           IIIF.fetch_image(IIIF.region_url(page.image_service, region.bbox, @crop_max)),
+         {:ok, res} <- Recognizer.recognize(spec, crop, prompt: Models.prompt(spec, task)) do
+      text = clean(res.text)
+      q = Quality.assess(%{res | text: text}, ctx)
+      text = if :repetition in q.flags, do: trim_repetition(text), else: text
+
+      %{
+        model: spec.name,
+        tier: tier,
+        text: text,
+        ok: q.ok,
+        flags: q.flags,
+        ms: res.elapsed_ms,
+        tokens: res.tokens
+      }
+    else
+      {:error, e} ->
+        Logger.warning("tier #{tier} #{spec.name} failed: #{inspect(e) |> String.slice(0, 300)}")
+        %{model: spec.name, tier: tier, text: "", ok: false, flags: [:error], ms: 0, tokens: 0}
+    end
+  end
+
+  # Prefer the first clean attempt; otherwise the last attempt that produced text.
+  defp pick_best(attempts) do
+    Enum.find(attempts, & &1.ok) ||
+      attempts |> Enum.reverse() |> Enum.find(&(&1.text != "")) ||
+      List.last(attempts)
+  end
+
+  @doc "Strip wrappers models like to add."
+  def clean(text) do
+    text
+    |> String.replace(~r/\A\s*```[a-z]*\s*\n?/u, "")
+    |> String.replace(~r/\n?```\s*\z/u, "")
+    |> String.trim()
+  end
+
+  @doc "Cut a runaway repetition down to its first occurrence."
+  def trim_repetition(text) do
+    String.replace(text, ~r/(.{1,60}?)\1{7,}/us, "\\1")
+  end
+end

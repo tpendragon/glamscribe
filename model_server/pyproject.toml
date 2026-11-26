@@ -1,0 +1,31 @@
+[project]
+name = "model-server"
+version = "0.1.0"
+description = "Layout-detection HTTP service (PP-DocLayoutV3) for the ocr_runner pipeline"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.165.0",
+    "httpx>=0.28.1",
+    "numpy>=2.5.5",
+    "opencv-python-headless>=5.1.0.95",
+    "pillow>=13.0.0",
+    "python-multipart>=0.0.34",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
+    "transformers>=5.24.1",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[tool.uv]
+package = false
+
+# On Linux (containers) pull CPU-only torch wheels instead of the multi-GB CUDA
+# build. For a GPU deployment, point this at e.g. https://download.pytorch.org/whl/cu128.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+torchvision = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

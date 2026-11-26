@@ -1,0 +1,101 @@
+defmodule OcrRunner.Metrics do
+  @moduledoc """
+  Text accuracy metrics for evals.
+
+    * `cer`  – character error rate (Levenshtein / reference length) on
+               normalized text. Order-sensitive, so reading-order mistakes
+               show up here.
+    * `wer`  – word error rate, order-sensitive.
+    * `bow_f1` – bag-of-words F1, order-*insensitive*. A high bow_f1 with a
+               high cer points at reading-order problems rather than
+               recognition problems.
+  """
+
+  def normalize(text) do
+    text
+    |> String.normalize(:nfc)
+    # strip markdown/HTML formatting that models add but transcribers don't
+    |> String.replace(~r/<[^>]+>/u, " ")
+    |> String.replace(~r/^\s{0,3}#+\s*/mu, "")
+    |> String.replace(~r/\*\*|__|`/u, "")
+    |> String.replace(~r/^\s*[-*]\s+/mu, "")
+    |> String.replace(~r/\[\?\]/u, "")
+    # unify quotes/dashes
+    |> String.replace(~r/[“”„«»]/u, "\"")
+    |> String.replace(~r/[‘’‚]/u, "'")
+    |> String.replace(~r/[–—]/u, "-")
+    |> String.replace(~r/\s+/u, " ")
+    |> String.trim()
+  end
+
+  def score(hyp, ref) do
+    h = normalize(hyp || "")
+    r = normalize(ref || "")
+    hc = String.graphemes(h)
+    rc = String.graphemes(r)
+    hw = String.split(h, " ", trim: true)
+    rw = String.split(r, " ", trim: true)
+
+    %{
+      cer: rate(levenshtein(hc, rc), length(rc)),
+      wer: rate(levenshtein(hw, rw), length(rw)),
+      bow_f1: bow_f1(hw, rw),
+      ref_chars: length(rc),
+      hyp_chars: length(hc)
+    }
+  end
+
+  defp rate(_d, 0), do: 0.0
+  defp rate(d, n), do: Float.round(d / n, 4)
+
+  def bow_f1(hw, rw) do
+    strip = fn ws ->
+      Enum.map(ws, &String.replace(&1, ~r/[[:punct:]]/u, "")) |> Enum.reject(&(&1 == ""))
+    end
+
+    h = strip.(hw) |> Enum.frequencies()
+    r = strip.(rw) |> Enum.frequencies()
+    overlap = Enum.reduce(h, 0, fn {w, c}, acc -> acc + min(c, Map.get(r, w, 0)) end)
+    hn = h |> Map.values() |> Enum.sum()
+    rn = r |> Map.values() |> Enum.sum()
+
+    cond do
+      hn == 0 or rn == 0 ->
+        0.0
+
+      overlap == 0 ->
+        0.0
+
+      true ->
+        p = overlap / hn
+        rc = overlap / rn
+        Float.round(2 * p * rc / (p + rc), 4)
+    end
+  end
+
+  @doc "Levenshtein distance over two lists (two-row DP)."
+  def levenshtein(a, b) when length(a) < length(b), do: levenshtein(b, a)
+  def levenshtein(a, []), do: length(a)
+
+  def levenshtein(a, b) do
+    bt = List.to_tuple(b)
+    n = tuple_size(bt)
+    first = Enum.to_list(0..n)
+
+    a
+    |> Enum.with_index(1)
+    |> Enum.reduce(first, fn {ca, i}, prev ->
+      row_step(prev, ca, bt, 0, n, [i], i)
+    end)
+    |> List.last()
+  end
+
+  # prev is the previous row as a list starting at column j; we walk it.
+  defp row_step([_diag], _ca, _bt, _j, _n, acc, _left), do: Enum.reverse(acc)
+
+  defp row_step([diag, up | rest], ca, bt, j, n, acc, left) do
+    cost = if elem(bt, j) == ca, do: 0, else: 1
+    v = min(min(up + 1, left + 1), diag + cost)
+    row_step([up | rest], ca, bt, j + 1, n, [v | acc], v)
+  end
+end

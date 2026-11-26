@@ -1,0 +1,283 @@
+{
+  "id": 4,
+  "at": "2026-11-26T01:54:00",
+  "config": {
+    "layout": true,
+    "categories": null,
+    "tiers": [
+      {
+        "name": "glm-ocr",
+        "backend": "ollama",
+        "model": "glm-ocr:latest"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "category": "en_typescript",
+      "stats": {
+        "tiers_used": {
+          "1": 4
+        },
+        "ref_chars": 1801,
+        "flagged": 0,
+        "layout_ms": 745.8,
+        "hyp_chars": 1774
+      },
+      "page": "en_typescript__e7b4db01_001",
+      "cer": 0.0639,
+      "wer": 0.082,
+      "bow_f1": 0.9507,
+      "elapsed_ms": 25100
+    },
+    {
+      "category": "en_typescript",
+      "stats": {
+        "tiers_used": {
+          "1": 5
+        },
+        "ref_chars": 1996,
+        "flagged": 0,
+        "layout_ms": 120.3,
+        "hyp_chars": 2000
+      },
+      "page": "en_typescript__e7b4db01_002",
+      "cer": 0.0251,
+      "wer": 0.0505,
+      "bow_f1": 0.9807,
+      "elapsed_ms": 20323
+    },
+    {
+      "category": "en_print",
+      "stats": {
+        "tiers_used": {
+          "1": 19
+        },
+        "ref_chars": 1232,
+        "flagged": 0,
+        "layout_ms": 786.2,
+        "hyp_chars": 2451
+      },
+      "page": "en_print__df64d289_008",
+      "cer": 0.9894,
+      "wer": 0.995,
+      "bow_f1": 0.6655,
+      "elapsed_ms": 21362
+    },
+    {
+      "category": "en_print",
+      "stats": {
+        "tiers_used": {
+          "1": 19
+        },
+        "ref_chars": 752,
+        "flagged": 0,
+        "layout_ms": 716.9,
+        "hyp_chars": 668
+      },
+      "page": "en_print__df64d289_017",
+      "cer": 0.1117,
+      "wer": 0.0886,
+      "bow_f1": 0.9536,
+      "elapsed_ms": 10724
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "tiers_used": {
+          "1": 7
+        },
+        "ref_chars": 1403,
+        "flagged": 0,
+        "layout_ms": 918.4,
+        "hyp_chars": 1085
+      },
+      "page": "en_handwriting__4acf44fc_000",
+      "cer": 0.2673,
+      "wer": 0.3539,
+      "bow_f1": 0.8019,
+      "elapsed_ms": 9825
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "tiers_used": {
+          "1": 1
+        },
+        "ref_chars": 27,
+        "flagged": 0,
+        "layout_ms": 0,
+        "hyp_chars": 27
+      },
+      "page": "en_handwriting__4acf44fc_001",
+      "cer": 0.4815,
+      "wer": 0.8,
+      "bow_f1": 0.2,
+      "elapsed_ms": 4103
+    },
+    {
+      "category": "ru_print",
+      "stats": {
+        "tiers_used": {
+          "1": 15
+        },
+        "ref_chars": 3921,
+        "flagged": 0,
+        "layout_ms": 120.5,
+        "hyp_chars": 3563
+      },
+      "page": "ru_print__acc0fabb_005",
+      "cer": 0.1362,
+      "wer": 0.3321,
+      "bow_f1": 0.7552,
+      "elapsed_ms": 17669
+    },
+    {
+      "category": "ru_print",
+      "stats": {
+        "tiers_used": {
+          "1": 16
+        },
+        "ref_chars": 3612,
+        "flagged": 0,
+        "layout_ms": 719.7,
+        "hyp_chars": 3565
+      },
+      "page": "ru_print__acc0fabb_017",
+      "cer": 0.0576,
+      "wer": 0.2121,
+      "bow_f1": 0.8241,
+      "elapsed_ms": 26527
+    },
+    {
+      "category": "ja_woodblock",
+      "stats": {
+        "tiers_used": {
+          "1": 2
+        },
+        "ref_chars": 37,
+        "flagged": 0,
+        "layout_ms": 131.4,
+        "hyp_chars": 34
+      },
+      "page": "ja_woodblock__c4a336ce_015",
+      "cer": 0.4324,
+      "wer": 0.8571,
+      "bow_f1": 0.3077,
+      "elapsed_ms": 4931
+    },
+    {
+      "category": "ja_woodblock",
+      "stats": {
+        "tiers_used": {
+          "1": 6
+        },
+        "ref_chars": 42,
+        "flagged": 1,
+        "layout_ms": 121.1,
+        "hyp_chars": 43
+      },
+      "page": "ja_woodblock__c4a336ce_030",
+      "cer": 0.5,
+      "wer": 1.2857,
+      "bow_f1": 0.0,
+      "elapsed_ms": 4961
+    },
+    {
+      "category": "ar_manuscript",
+      "stats": {
+        "tiers_used": {
+          "1": 4
+        },
+        "ref_chars": 1686,
+        "flagged": 3,
+        "layout_ms": 125.8,
+        "hyp_chars": 85
+      },
+      "page": "ar_manuscript__f28edcde_005",
+      "cer": 0.9668,
+      "wer": 0.9914,
+      "bow_f1": 0.0219,
+      "elapsed_ms": 39585
+    },
+    {
+      "category": "ar_manuscript",
+      "stats": {
+        "tiers_used": {
+          "1": 4
+        },
+        "ref_chars": 1749,
+        "flagged": 1,
+        "layout_ms": 122.3,
+        "hyp_chars": 26
+      },
+      "page": "ar_manuscript__f28edcde_357",
+      "cer": 0.9874,
+      "wer": 1.0,
+      "bow_f1": 0.0,
+      "elapsed_ms": 22226
+    }
+  ],
+  "pipeline": "glm",
+  "summary": {
+    "by_category": {
+      "ar_manuscript": {
+        "bow_f1": 0.0109,
+        "cer": 0.9771,
+        "cer_w": 0.9773,
+        "pages": 2,
+        "sec_per_page": 30.9,
+        "wer": 0.9957
+      },
+      "en_handwriting": {
+        "bow_f1": 0.501,
+        "cer": 0.3744,
+        "cer_w": 0.2713,
+        "pages": 2,
+        "sec_per_page": 7.0,
+        "wer": 0.577
+      },
+      "en_print": {
+        "bow_f1": 0.8095,
+        "cer": 0.5505,
+        "cer_w": 0.6567,
+        "pages": 2,
+        "sec_per_page": 16.0,
+        "wer": 0.5418
+      },
+      "en_typescript": {
+        "bow_f1": 0.9657,
+        "cer": 0.0445,
+        "cer_w": 0.0435,
+        "pages": 2,
+        "sec_per_page": 22.7,
+        "wer": 0.0663
+      },
+      "ja_woodblock": {
+        "bow_f1": 0.1538,
+        "cer": 0.4662,
+        "cer_w": 0.4683,
+        "pages": 2,
+        "sec_per_page": 4.9,
+        "wer": 1.0714
+      },
+      "ru_print": {
+        "bow_f1": 0.7896,
+        "cer": 0.0969,
+        "cer_w": 0.0985,
+        "pages": 2,
+        "sec_per_page": 22.1,
+        "wer": 0.2721
+      }
+    },
+    "overall": {
+      "bow_f1": 0.5384,
+      "cer": 0.4183,
+      "cer_w": 0.3282,
+      "pages": 12,
+      "sec_per_page": 17.3,
+      "wer": 0.5874
+    }
+  },
+  "notes": "glm-ocr per layout region (PP-DocLayoutV3)"
+}
