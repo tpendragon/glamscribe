@@ -1,0 +1,58 @@
+{
+  "@context": "http://iiif.io/api/presentation/2/context.json",
+  "@type": "sc:Manifest",
+  "@id": "https://figgy.princeton.edu/concern/scanned_resources/4828355f-f1c0-4247-b71d-91ff79ed5db2/manifest",
+  "label": ["  ENA NS 38.12  "],
+  "viewingDirection": "right-to-left",
+  "metadata": [
+    {"label": "Title", "value": ["ENA NS 38.12"]},
+    {"label": "Language", "value": [{"@value": "Hebrew"}, {"@value": "Judeo-Arabic"}]},
+    {"label": "Member Of Collections", "value": ["Cairo Geniza", "Coins"]}
+  ],
+  "sequences": [
+    {
+      "@type": "sc:Sequence",
+      "canvases": [
+        {
+          "@type": "sc:Canvas",
+          "@id": "https://example.org/canvas/1",
+          "label": "1",
+          "width": 4000,
+          "height": 6000,
+          "images": [
+            {
+              "resource": {
+                "@id": "https://iiif.example.org/iiif/2/abc/full/full/0/default.jpg",
+                "service": {
+                  "@context": "http://iiif.io/api/image/2/context.json",
+                  "@id": "https://iiif.example.org/iiif/2/abc"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "@type": "sc:Canvas",
+          "@id": "https://example.org/canvas/2",
+          "label": {"@value": "2v"},
+          "width": 3000,
+          "height": 5000,
+          "images": [
+            {
+              "resource": {
+                "service": [{"@id": "https://iiif.example.org/iiif/2/def"}]
+              }
+            }
+          ]
+        },
+        {
+          "@type": "sc:Canvas",
+          "@id": "https://example.org/canvas/3",
+          "label": "blank",
+          "width": 100,
+          "height": 100
+        }
+      ]
+    }
+  ]
+}

@@ -7,9 +7,39 @@ defmodule Mix.Tasks.Ocr.Ingest do
   """
   use Mix.Task
 
+  @switches [pipeline: :string, pages: :string]
+
+  @doc "Parse CLI args (pure). Raises Mix.Error on unknown flags or missing inputs."
+  def parse_args(args) do
+    case OptionParser.parse(args, strict: @switches) do
+      {_opts, _inputs, [_ | _] = invalid} ->
+        Mix.raise("unknown or invalid option(s): #{inspect(invalid)}")
+
+      {_opts, [], []} ->
+        Mix.raise("usage: mix ocr.ingest URL_OR_UUID... [--pipeline P] [--pages 0-9,12]")
+
+      {opts, inputs, []} ->
+        {Keyword.put(opts, :pages, parse_pages(opts[:pages])), inputs}
+    end
+  end
+
+  @doc ~S'Parse a page spec like "0-9,12" into a list of canvas indexes (nil passes through).'
+  def parse_pages(nil), do: nil
+
+  def parse_pages(spec) do
+    spec
+    |> String.split(",", trim: true)
+    |> Enum.flat_map(fn part ->
+      case part |> String.trim() |> String.split("-") do
+        [a, b] -> Enum.to_list(String.to_integer(a)..String.to_integer(b))
+        [a] -> [String.to_integer(a)]
+      end
+    end)
+  end
+
   @impl true
   def run(args) do
-    {opts, inputs, _} = OptionParser.parse(args, strict: [pipeline: :string, pages: :string])
+    {opts, inputs} = parse_args(args)
     Mix.Task.run("app.config")
     Logger.configure(level: :info)
 
@@ -24,21 +54,7 @@ defmodule Mix.Tasks.Ocr.Ingest do
         Keyword.merge(Application.fetch_env!(:ocr_runner, Oban), queues: false, plugins: false)
       )
 
-    pages =
-      case opts[:pages] do
-        nil ->
-          nil
-
-        spec ->
-          spec
-          |> String.split(",")
-          |> Enum.flat_map(fn part ->
-            case String.split(part, "-") do
-              [a, b] -> Enum.to_list(String.to_integer(a)..String.to_integer(b))
-              [a] -> [String.to_integer(a)]
-            end
-          end)
-      end
+    pages = opts[:pages]
 
     for input <- inputs do
       case OcrRunner.Library.ingest(input, pipeline: opts[:pipeline], pages: pages) do

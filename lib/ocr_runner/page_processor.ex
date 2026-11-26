@@ -50,7 +50,8 @@ defmodule OcrRunner.PageProcessor do
           # whole page; layout regions are kept for segmentation. If its output
           # is flagged, fall back to region-level recognition with the rest.
           [%{mode: :page} = spec | rest] ->
-            whole = %{bbox: [0, 0, page.width, page.height], label: "text", area: 1.0}
+            # label "page" (not "text"): region-density checks like :sparse don't apply
+            whole = %{bbox: [0, 0, page.width, page.height], label: "page", area: 1.0}
             attempt = run_tier(spec, 1, whole, page, :text, page_ctx(page, whole))
 
             if attempt.ok or rest == [] do

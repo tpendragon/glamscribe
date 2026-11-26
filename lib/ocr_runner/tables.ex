@@ -44,9 +44,13 @@ defmodule OcrRunner.Tables do
   end
 
   # A 2-cell row whose last cell is a number is a TOC entry in table form.
+  # A 2-cell row is a TOC entry only if its first cell is text (has letters)
+  # and the second a page number; "| 1990 | 45 |" stays a data row.
   defp toc_from_cells([text, page]) when text != "" do
-    case Regex.run(~r/^[\(（]?\s*(\d{1,4})\s*[\)）]?$/u, page) do
-      [_, n] -> ["entry", clean_entry(text), n]
+    with true <- Regex.match?(~r/\p{L}/u, text),
+         [_, n] <- Regex.run(~r/^[\(（]?\s*(\d{1,4})\s*[\)）]?$/u, page) do
+      ["entry", clean_entry(text), n]
+    else
       _ -> [text, page]
     end
   end

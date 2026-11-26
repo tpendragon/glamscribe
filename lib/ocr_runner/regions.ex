@@ -41,14 +41,21 @@ defmodule OcrRunner.Regions do
 
     text = Enum.reject(text, &MapSet.member?(containers, &1))
 
+    # rank: higher score, then larger area, then earlier position (so exact
+    # duplicates keep exactly one)
+    indexed = Enum.with_index(text)
+    rank = fn {r, i} -> {r.score, area(r.bbox), -i} end
+
     text =
-      Enum.reject(text, fn r ->
-        Enum.any?(text, fn o ->
-          o != r and
-            ((iou(r.bbox, o.bbox) > 0.6 and {o.score, area(o.bbox)} > {r.score, area(r.bbox)}) or
+      indexed
+      |> Enum.reject(fn {r, i} = ri ->
+        Enum.any?(indexed, fn {o, j} = oj ->
+          j != i and
+            ((iou(r.bbox, o.bbox) > 0.6 and rank.(oj) > rank.(ri)) or
                (covered(r.bbox, o.bbox) > 0.85 and area(o.bbox) > area(r.bbox)))
         end)
       end)
+      |> Enum.map(&elem(&1, 0))
 
     (text ++ other) |> Enum.sort_by(& &1.order)
   end

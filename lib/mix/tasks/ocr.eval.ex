@@ -1,20 +1,33 @@
 defmodule Mix.Tasks.Ocr.Eval do
-  @shortdoc "Run a pipeline over the eval set: mix ocr.eval PIPELINE [--only en,ru] [--no-layout] [--notes ...]"
+  @shortdoc "Eval a pipeline: mix ocr.eval PIPELINE [--only en,ru] [--no-layout] [--notes ..] [--enqueue [--priority N]] [--concurrency N]"
   use Mix.Task
+
+  @switches [
+    only: :string,
+    layout: :boolean,
+    notes: :string,
+    concurrency: :integer,
+    enqueue: :boolean,
+    priority: :integer
+  ]
+
+  @doc "Parse CLI args (pure). Raises Mix.Error on unknown flags or a missing/extra pipeline."
+  def parse_args(args) do
+    case OptionParser.parse(args, strict: @switches) do
+      {_opts, _rest, [_ | _] = invalid} ->
+        Mix.raise("unknown or invalid option(s): #{inspect(invalid)}")
+
+      {opts, [pipeline], []} ->
+        {opts, pipeline}
+
+      {_opts, rest, []} ->
+        Mix.raise("expected exactly one PIPELINE argument, got: #{inspect(rest)}")
+    end
+  end
 
   @impl true
   def run(args) do
-    {opts, [pipeline], _} =
-      OptionParser.parse(args,
-        strict: [
-          only: :string,
-          layout: :boolean,
-          notes: :string,
-          concurrency: :integer,
-          enqueue: :boolean,
-          priority: :integer
-        ]
-      )
+    {opts, pipeline} = parse_args(args)
 
     Logger.configure(level: :info)
 
