@@ -149,8 +149,17 @@ defmodule OcrRunner.PageProcessor do
     with {:ok, crop} <-
            IIIF.fetch_image(IIIF.region_url(page.image_service, region.bbox, @crop_max)),
          {:ok, res} <- Recognizer.recognize(spec, crop, prompt: Models.prompt(spec, task)) do
-      text = clean(res.text)
-      q = Quality.assess(%{res | text: text}, ctx)
+      text =
+        if spec[:postprocess] == :html,
+          do: OcrRunner.HtmlText.to_text(res.text),
+          else: clean(res.text)
+
+      q =
+        Quality.assess(
+          %{res | text: text},
+          Map.put(ctx, :confidence_threshold, spec[:confidence_threshold])
+        )
+
       text = if :repetition in q.flags, do: trim_repetition(text), else: text
 
       %{

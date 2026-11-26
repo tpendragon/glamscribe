@@ -20,10 +20,32 @@ defmodule OcrRunner.Quality do
     flags = if result[:truncated] || result[:aborted], do: [:truncated | flags], else: flags
     flags = if repetitive?(text), do: [:repetition | flags], else: flags
 
+    # Token-confidence check, only for models whose logprobs are calibrated
+    # (set `confidence_threshold` on the model spec; see evals).
+    flags =
+      case {ctx[:confidence_threshold], result[:confidence]} do
+        {t, %{low_rate: lr, n: n}} when is_number(t) and n >= 8 and lr > t ->
+          [:low_confidence | flags]
+
+        _ ->
+          flags
+      end
+
     flags =
       if len < 2 and text_label?(ctx[:label]) and (ctx[:region_area] || 0) > 0.01,
         do: [:empty | flags],
         else: flags
+
+    # Under-transcription: a big body-text block that came back nearly empty.
+    # (~12 chars per 1% of page area is far below any real text block.)
+    area = ctx[:region_area] || 0
+
+    flags =
+      if len >= 2 and ctx[:label] in ["text", nil] and area > 0.05 and
+           :han not in (ctx[:expected_scripts] || []) and
+           len < area * 100 * 12,
+         do: [:sparse | flags],
+         else: flags
 
     scripts = script_histogram(text)
 
@@ -91,14 +113,16 @@ defmodule OcrRunner.Quality do
 
   defp script(cp)
        when cp in 0x0600..0x06FF or cp in 0x0750..0x077F or cp in 0xFB50..0xFDFF or
-              cp in 0xFE70..0xFEFF, do: :arabic
+              cp in 0xFE70..0xFEFF,
+       do: :arabic
 
   defp script(cp) when cp in 0x0590..0x05FF, do: :hebrew
   defp script(cp) when cp in 0x3040..0x30FF, do: :kana
 
   defp script(cp)
        when cp in 0x4E00..0x9FFF or cp in 0x3400..0x4DBF or cp in 0xF900..0xFAFF or
-              cp in 0x20000..0x2FFFF, do: :han
+              cp in 0x20000..0x2FFFF,
+       do: :han
 
   defp script(cp) when cp in 0xAC00..0xD7AF, do: :hangul
   defp script(cp) when cp in 0x0370..0x03FF, do: :greek

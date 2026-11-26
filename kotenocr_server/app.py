@@ -48,6 +48,21 @@ REC_WORKERS = int(os.environ.get("KOTENOCR_REC_WORKERS", "4"))
 # background-coloured margin so the detector sees the text with some context
 # instead of touching the image edge (RTMDet pads to square with black otherwise).
 PAD_FRAC = float(os.environ.get("KOTENOCR_PAD_FRAC", "0.05"))
+# The detector rescales the (square-padded) image to 1280px, so a small crop would make
+# characters far larger than anything seen in training. Small inputs are therefore placed
+# on a paper-coloured canvas of at least this many pixels (no rescaling), which keeps the
+# character scale close to that of a full page scan. 0 disables.
+MIN_CANVAS = int(os.environ.get("KOTENOCR_MIN_CANVAS", "1300"))
+# The recogniser emits "□" for illustrations, borders and other non-text detections.
+# Lines that are mostly "□" are excluded from the returned text (kept in "lines" with dropped=true).
+DROP_UNKNOWN = os.environ.get("KOTENOCR_DROP_UNKNOWN", "1") != "0"
+UNKNOWN_CHAR = "□"
+
+
+def _is_junk(text: str) -> bool:
+    if not text:
+        return True
+    return DROP_UNKNOWN and text.count(UNKNOWN_CHAR) / len(text) >= 0.5
 
 detector = RTMDet(
     model_path=str(DET_WEIGHTS),
@@ -101,6 +116,7 @@ def _extract_image_url(body: dict[str, Any]) -> str:
 def _pad(img: np.ndarray) -> tuple[np.ndarray, int]:
     h, w = img.shape[:2]
     p = int(round(max(h, w) * PAD_FRAC))
+    p = max(p, (MIN_CANVAS - max(h, w)) // 2)
     if p <= 0:
         return img, 0
     # median border colour approximates the paper colour
@@ -159,14 +175,16 @@ def run_ocr(pil: Image.Image) -> dict[str, Any]:
                 "vertical": h > w,
                 "confidence": conf,
                 "text": text or "",
+                "dropped": _is_junk(text or ""),
             })
     elif max(oh, ow) >= 2 * min(oh, ow):
         # nothing detected but the input looks like a single text line: recognise it directly
         text = recognizer.read(orig) or ""
-        lines.append({"bbox": [0, 0, ow, oh], "vertical": oh > ow, "confidence": None, "text": text})
+        lines.append({"bbox": [0, 0, ow, oh], "vertical": oh > ow, "confidence": None, "text": text,
+                      "dropped": _is_junk(text)})
     t_end = time.perf_counter()
     return {
-        "text": "\n".join(l["text"] for l in lines if l["text"]),
+        "text": "\n".join(l["text"] for l in lines if not l["dropped"]),
         "lines": lines,
         "timing": {"detect_s": round(t_det - t0, 3), "recognize_s": round(t_end - t_det, 3),
                    "total_s": round(t_end - t0, 3)},

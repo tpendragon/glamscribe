@@ -25,12 +25,30 @@ defmodule OcrRunner.Models do
       prompts: %{table: @generic_prompt <> " Format tables as Markdown tables."},
       max_tokens: 3072,
       options: %{repeat_penalty: 1.05},
+      # share of tokens with p < 0.5 above which a region escalates;
+      # calibrated on the eval set (good pages <= 0.035, bad >= 0.13)
+      confidence_threshold: 0.08,
       think: false
     }
   end
 
+  @chandra_prompt File.read!(Path.expand("../../vlm_server/prompts/chandra_ocr.txt", __DIR__))
+  @external_resource Path.expand("../../vlm_server/prompts/chandra_ocr.txt", __DIR__)
+
   defp base_models do
     %{
+      "chandra2" => %{
+        name: "chandra2",
+        backend: :openai,
+        url: System.get_env("CHANDRA_URL", "http://localhost:8080"),
+        model: "jefflaporte/chandra-ocr-2-MLX-8bit",
+        mode: :region,
+        params_b: 5,
+        prompt: @chandra_prompt,
+        postprocess: :html,
+        max_tokens: 4096,
+        logprobs: false
+      },
       "glm-ocr" => %{
         name: "glm-ocr",
         backend: :ollama,
@@ -41,6 +59,8 @@ defmodule OcrRunner.Models do
         prompts: %{table: "Table Recognition:", formula: "Formula Recognition:"},
         max_tokens: 2048
       },
+      "qwen35-0.8b" => generic_vlm("qwen35-0.8b", "qwen3.5:0.8b", 0.8),
+      "qwen35-2b" => generic_vlm("qwen35-2b", "qwen3.5:2b", 2),
       "qwen35-4b" => generic_vlm("qwen35-4b", "qwen3.5:4b", 4),
       "qwen35-9b" => generic_vlm("qwen35-9b", "qwen3.5:9b", 9),
       "qwen38-27b" => generic_vlm("qwen38-27b", "qwen3.8:27b", 27),
@@ -50,11 +70,18 @@ defmodule OcrRunner.Models do
 
   @pipelines %{
     "glm" => ["glm-ocr"],
+    "qwen35-0.8b" => ["qwen35-0.8b"],
+    "qwen35-2b" => ["qwen35-2b"],
     "qwen35-4b" => ["qwen35-4b"],
+    "qwen35-4b>chandra" => ["qwen35-4b", "chandra2"],
+    "qwen35-2b>4b>chandra" => ["qwen35-2b", "qwen35-4b", "chandra2"],
     "qwen35-9b" => ["qwen35-9b"],
     "qwen38" => ["qwen38-27b"],
     "gemma27" => ["gemma3-27b"],
-    "glm>qwen38" => ["glm-ocr", "qwen38-27b"]
+    "glm>qwen38" => ["glm-ocr", "qwen38-27b"],
+    "chandra" => ["chandra2"],
+    "glm>chandra" => ["glm-ocr", "chandra2"],
+    "glm>qwen35-4b>chandra" => ["glm-ocr", "qwen35-4b", "chandra2"]
   }
 
   def get(name) do

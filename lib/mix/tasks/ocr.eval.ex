@@ -9,6 +9,7 @@ defmodule Mix.Tasks.Ocr.Eval do
         strict: [only: :string, layout: :boolean, notes: :string, concurrency: :integer]
       )
 
+    Logger.configure(level: :info)
     Mix.Task.run("app.start")
 
     eval_opts =
