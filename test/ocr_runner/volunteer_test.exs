@@ -205,7 +205,10 @@ defmodule OcrRunner.VolunteerTest do
       hidden = Repo.get!(Item, "4828355f-0000-4000-8000-000000000000")
       assert hidden.status == "gold"
       assert hidden.route["expected_scripts"] == ["latin"]
-      refute Enum.any?(OcrRunner.Library.list_items(), fn {i, _, _} -> i.id == "4828355f-0000-4000-8000-000000000000" end)
+
+      refute Enum.any?(OcrRunner.Library.list_items(), fn {i, _, _} ->
+               i.id == "4828355f-0000-4000-8000-000000000000"
+             end)
 
       reused = Repo.get_by!(Page, item_id: "item-1", canvas_index: 0)
       assert reused.gold_text == "Library page truth"

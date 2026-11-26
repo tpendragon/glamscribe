@@ -44,7 +44,7 @@ binary**, with no Python services. Status (see `docs/PORTABILITY.md`):
 |---|---|---|
 | page router (which model per page) | ONNX in Elixir via Ortex (`OcrRunner.RouterModel`) | done; matches the Python service on 50/50 eval pages |
 | Chandra 2, LightOnOCR-3-4B, GLM-OCR | GGUF via `llama-server` (`llama/models.ini`) | parity evals running |
-| layout detection (PP-DocLayoutV3) | ONNX in Elixir (planned) | in progress |
+| layout detection (PP-DocLayoutV3) | ONNX in Elixir via Ortex (`OcrRunner.LayoutModel`) | done; 426/426 regions match the Python service on 50 eval pages (≤8 px drift), ~0.8 s/page on CPU vs 0.26 s on MPS. The 134 MB ONNX is generated once by `model_server/scripts/export_layout_onnx.py` (not hosted yet); `layout_backend: :http` keeps the Python service |
 | OvisOCR3 (CJK), Genizah Qwen3-VL, Tesseract, Nemotron | still mlx-vlm / Python | GGUF exists for Ovis; Genizah needs our own conversion; Nemotron has no llama.cpp support |
 
 ```sh

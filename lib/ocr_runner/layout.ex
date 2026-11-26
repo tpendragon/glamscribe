@@ -1,16 +1,42 @@
 defmodule OcrRunner.Layout do
   @moduledoc """
-  Client for the layout service (`model_server/`), which returns regions
-  with bounding boxes and a predicted reading order.
+  Layout detection (PP-DocLayoutV3): regions with bounding boxes and a
+  predicted reading order.
+
+  Two backends return the same map:
+
+    * `:ortex` -- in-process ONNX (`OcrRunner.LayoutModel`); needs
+      `model_server/models/pp_doclayout_v3.onnx`
+      (`model_server/scripts/export_layout_onnx.py`)
+    * `:http` -- the Python layout service (`model_server/`, `/layout`)
+
+  Set `config :ocr_runner, layout_backend: :ortex | :http`. Unset, it uses
+  `:ortex` when the ONNX file exists and `:http` otherwise.
   """
 
   def url, do: Application.get_env(:ocr_runner, :layout_url, "http://localhost:8765")
 
+  def backend do
+    case Application.get_env(:ocr_runner, :layout_backend) do
+      nil -> if OcrRunner.LayoutModel.available?(), do: :ortex, else: :http
+      backend -> backend
+    end
+  end
+
   @doc """
-  Detect regions on a (working-size) image binary.
-  Returns `{:ok, %{width, height, regions: [%{bbox, label, score, order}]}}`.
+  Detect regions on a (working-size) image binary. Options: `:order`
+  ("model" | "xycut") and `:direction` (for xycut).
+  Returns `{:ok, %{width, height, model, elapsed_ms, regions: [%{bbox, label, score, order}]}}`.
   """
   def detect(image, opts \\ []) do
+    case backend() do
+      :ortex -> OcrRunner.LayoutModel.detect(image, Keyword.take(opts, [:order, :direction]))
+      :http -> detect_http(image, opts)
+    end
+  end
+
+  @doc false
+  def detect_http(image, opts \\ []) do
     params = Keyword.take(opts, [:order, :direction])
 
     case Req.post(url() <> "/layout",

@@ -32,3 +32,6 @@ config :phoenix,
   sort_verified_routes_query_params: true
 
 config :ocr_runner, Oban, testing: :manual
+
+# tests stub the layout service over HTTP; the ONNX backend has its own tests
+config :ocr_runner, layout_backend: :http
