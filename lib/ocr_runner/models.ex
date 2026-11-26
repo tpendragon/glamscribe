@@ -16,8 +16,37 @@ defmodule OcrRunner.Models do
   stamps. Output only the transcription.\
   """
 
+  @genizah_prompt File.read!(
+                    Path.expand(
+                      "../../vlm_server/prompts/genizah_qwen_fragment_transcribe.txt",
+                      __DIR__
+                    )
+                  )
+  @external_resource Path.expand(
+                       "../../vlm_server/prompts/genizah_qwen_fragment_transcribe.txt",
+                       __DIR__
+                     )
+
   defp generic_vlm(name, model, params_b, extra \\ %{}) do
     Map.merge(base_vlm(name, model, params_b), extra)
+  end
+
+  defp genizah(name, dir) do
+    %{
+      name: name,
+      backend: :openai,
+      url: System.get_env("GENIZAH_URL", "http://localhost:8085"),
+      model: Path.expand("../../vlm_server/models/#{dir}", __DIR__),
+      mode: :region,
+      params_b: 8,
+      prompt: @genizah_prompt,
+      max_tokens: 3072,
+      logprobs: false,
+      # mlx-vlm swaps models per request; don't send parallel requests
+      concurrency: 1,
+      timeout: 900_000,
+      extra_body: %{repetition_penalty: 1.05}
+    }
   end
 
   defp base_vlm(name, model, params_b) do
@@ -136,6 +165,10 @@ defmodule OcrRunner.Models do
         logprobs: false,
         timeout: 900_000
       },
+      # Cairo Genizah AI fine-tunes of Qwen3-VL-8B (LoRA on LM + vision tower,
+      # merged + 8-bit MLX). v21b: religious/literary; v22a: documentary + print.
+      "genizah-v21b" => genizah("genizah-v21b", "qwen3-vl-8b-hebrew-v21b-step1200-mlx-8bit"),
+      "genizah-v22a" => genizah("genizah-v22a", "qwen3-vl-8b-hebrew-v22a-step1300-mlx-8bit"),
       "ovisocr3" => %{
         name: "ovisocr3",
         backend: :openai,
@@ -213,6 +246,8 @@ defmodule OcrRunner.Models do
     "nemotron" => ["nemotron-parse"],
     "mineru" => ["mineru"],
     "kraken" => ["kraken"],
+    "genizah-v21b" => ["genizah-v21b"],
+    "genizah-v22a" => ["genizah-v22a"],
     "ovis>lighton4b" => ["ovisocr3", "lightonocr3-4b"],
     "rapidocr" => ["rapidocr"],
     "rapidocr>qwen35-4b>chandra" => ["rapidocr", "qwen35-4b", "chandra2"],

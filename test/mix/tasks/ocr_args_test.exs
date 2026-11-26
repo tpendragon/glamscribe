@@ -6,7 +6,9 @@ defmodule Mix.Tasks.OcrArgsTest do
   describe "ocr.eval parse_args/1" do
     test "accepts documented flags" do
       {opts, "glm"} =
-        Eval.parse_args(~w(glm --only en,ru --no-layout --notes hi --enqueue --priority 3 --concurrency 2))
+        Eval.parse_args(
+          ~w(glm --only en,ru --no-layout --notes hi --enqueue --priority 3 --concurrency 2)
+        )
 
       assert opts[:only] == "en,ru"
       assert opts[:layout] == false
@@ -16,7 +18,9 @@ defmodule Mix.Tasks.OcrArgsTest do
     end
 
     test "rejects unknown flags instead of silently ignoring them" do
-      assert_raise Mix.Error, ~r/unknown or invalid/, fn -> Eval.parse_args(~w(glm --priorty 3)) end
+      assert_raise Mix.Error, ~r/unknown or invalid/, fn ->
+        Eval.parse_args(~w(glm --priorty 3))
+      end
     end
 
     test "rejects bad integer values" do

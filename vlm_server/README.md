@@ -399,3 +399,92 @@ page number and text (CER ≤ 0.15) were both recovered.
   prefill 5–11 s. bf16 decodes at 23 tok/s. The 1B (bf16) and the 0.8B (8-bit) take 7–25 s/page and decode at about 90 tok/s.
 - The 0.8B looped on the Arabic page in grounding mode. As with the other small models, send `max_tokens`
   and check `finish_reason`.
+
+## Cairo Genizah Hebrew Qwen3-VL-8B (isaacmg, Apache-2.0 adapters)
+
+These checkpoints come from the Cairo Genizah AI project (Oct 2026; write-up at medium.com/deep-data-science,
+"Transcribing the Cairo Genizah with multi-modal AI"; code at github.com/AIStream-Peelout/historical-document-analysis,
+with the cairogenizah.ai site in github.com/AIStream-Peelout/genizah_search). They read handwritten Hebrew-script manuscripts
+in Hebrew, Aramaic and Judaeo-Arabic. The HF repos hold **PEFT LoRA adapters, not merged weights**: QLoRA, r16/α16, on
+every language-model and vision-tower block, with the merger frozen, on `Qwen/Qwen3-VL-8B-Instruct` (trained against the
+unsloth bnb-4bit build). Each repo's root holds the *latest* step, so pin the card's canonical revision:
+
+| ckpt | revision (step) | profile (card) |
+|---|---|---|
+| `isaacmg/qwen3-vl-8b-hebrew-v21b-ckpt` | `6724c32cd0f6296223978ae69635fc782d2dbb03` (1200, flagship; root is step 1700) | religious/literary best, CER\* 0.165; PGP documentary 0.177 |
+| `isaacmg/qwen3-vl-8b-hebrew-v22a-ckpt` | `f1ad6300b7941641aeb84b4f249e197cc0c56d7e` (1300 = root) | pilot: documentary/Judaeo-Arabic best, 0.164; religious 0.186 |
+
+License: Apache-2.0 for the adapters. The cards add that training images and transcriptions belong to NLI KTIV, the Princeton
+Geniza Project and the holding institutions, ask you to credit KTIV and PGP, and describe the release as "for research
+on HTR". The authors' Space calls the models experimental: "invents plausible words where the page is damaged, sometimes
+repeats itself".
+
+**Build** (the same recipe as the authors' `eval_harness/merge_ckpt_generic.py` + `hard_eval_ckpt.sh`). Merge in a separate
+venv (torch 2.15, transformers 4.57.6, peft 0.22) with `PeftModel.from_pretrained(...).merge_and_unload()` into bf16, save
+the base processor, and copy the adapter's `preprocessor_config.json` (`min_pixels 6_500_000`, `max_pixels 7_000_000`).
+Then run `python -m mlx_vlm convert --hf-path <merged> --mlx-path vlm_server/models/qwen3-vl-8b-hebrew-<v>-mlx-8bit -q --q-bits 8`.
+That gives 9.2 GB per ckpt in `vlm_server/models/`, which is git-ignored. The authors evaluate exactly this 8-bit MLX conversion.
+The merge script is `scripts/merge_genizah_lora.py <adapter_dir> <out_dir>`. Run it with the merge venv's python, not this project's. It needs the 17 GB base in the HF cache and about 35 GB RAM:
+
+```sh
+hf download isaacmg/qwen3-vl-8b-hebrew-v21b-ckpt --revision 6724c32cd0f6296223978ae69635fc782d2dbb03 --exclude 'last-checkpoint/*' --local-dir /tmp/v21b
+<merge-venv>/bin/python -I vlm_server/scripts/merge_genizah_lora.py /tmp/v21b /tmp/v21b-bf16
+```
+
+```sh
+PORT=8085 vlm_server/run.sh /Users/tpendragon/Projects/ocr_runner/vlm_server/models/qwen3-vl-8b-hebrew-v21b-step1200-mlx-8bit
+# model field: that absolute path, or .../qwen3-vl-8b-hebrew-v22a-step1300-mlx-8bit (the server swaps models per request)
+```
+
+**Input.** Send one whole page image (full page or a crop; training also had section and line crops with the same prompt).
+The processor **upscales every image to 6.5–7 MP**, which gives about 6,500 image tokens no matter what you send. A 2000 px
+page and a 1600 px crop cost the same.
+
+**Prompts** (verbatim, no trailing newline; copied from `src/finetuning/qwen_hebrew/prompts.py` and `spaces/genizah_reader/reader_core.py`):
+
+| File | Use |
+|---|---|
+| `genizah_qwen_fragment_transcribe.txt` | `FRAGMENT_TRANSCRIBE_PROMPT`: the prompt every transcription training row (page, section, line) was built with, and the Space's "transcribe" task. **Use this one.** |
+| `genizah_qwen_script_neutral.txt` | `SCRIPT_NEUTRAL_PROMPT`: production reader since 2026-10-25 (same text with the script clause neutralised) |
+| `genizah_qwen_lines_bbox.txt` | `_GROUNDED_PROMPT`: JSON array `[{"text", "bbox_2d": [x1,y1,x2,y2]}]`, boxes **normalised 0–1000** to the image |
+
+The output is plain text in reading order, usually one manuscript line per line. `[?]` marks unclear characters and `[...]` marks damage.
+There are no bboxes unless you use the lines prompt. The authors decode at T=0.1/top_p 0.95 with a loop-stopper; production
+uses `max_tokens 1200` and one retry at T=0 when the read fails. We used T=0 and `max_tokens 4096`.
+
+**Measured 2026-11-25** (M1 Ultra, GPU shared with other evals). CER is whitespace-normalised Levenshtein / GT length, with `[?]`/`[...]` and markdown
+stripped. Niqqud-stripped CER was identical (±0.001) because no output or GT is vocalised. Crops are IIIF `!1600,1600`: the med_hebrew
+crop holds the whole text block, and the print crops (y 15–50 %) are scored against the best-matching GT substring. Kraken numbers are from `htr_server`.
+
+| page | v21b page / crop | v22a page / crop | best Kraken (page) |
+|---|---|---|---|
+| med_hebrew (15th-c. semi-cursive) | **0.204** / 0.213 | 0.224 / 0.220 | 0.302 (`hebrew+genizahseg`) |
+| he_print letterpress | 0.065 / 0.067 | **0.039** / 0.066 | 0.129 |
+| he_print typewriter | 0.081 / 0.083 | **0.071** / 0.086 | 0.317 |
+| geniza ENA 2804.10 c1 (literary autograph, 1051) | 0.211 | **0.205** | 0.381 |
+| geniza ENA 2804.10 c2 (image stored upside down) | loop (7.3) → **0.218** rotated 180° | loop, loops rotated too | 0.767 |
+| geniza ENA NS 18.33 (Halevi letter, Judaeo-Arabic) | 0.506 | **0.468** | 0.718 |
+| geniza ENA NS 38.12 (deed; GT is mostly `[?]`, so not scorable) | 0.997 | loop (9.4) | 0.97 |
+
+**Speed:** 40–135 s per page. Prefill of about 6.5k tokens takes 14–49 s, decode runs at 15–25 tok/s on the contended GPU, and loops run to 290–380 s.
+**Memory:** peak 11.8 GB (MLX `peak_memory`); the server process RSS is about 11 GB.
+
+**Failure modes:**
+- **Loops.** Both ckpts loop at T=0 on upside-down images: one short line repeated until `max_tokens`. v22a also looped on
+  the faint deed and on the rotated page; v21b did not. `repetition_penalty: 1.05` stopped v22a's deed loop
+  (it finished normally) but not the rotated-page loop. Send `max_tokens` of about 1200, check `finish_reason`, and truncate
+  repeated tails (the authors' `looping()`: a 24-char tail occurring 6 or more times). Rotate pages upright before sending.
+- **Glyph confusions.** On the Italian semi-cursive page both ckpts read alef as mem throughout (מויב, ברושיה ברמ אלהים מה השמים)
+  and drop abbreviation marks.
+- **No canonical interpolation seen.** Genesis 1:1 and Deut 34:12 were transcribed literally, misreadings included, not
+  restored. On damaged documentary pages the models still emit plausible words (deed: fluent formulae where the GT has `[?]`),
+  so treat unconfirmed text as a guess.
+- Lines prompt (v22a, med_hebrew page): valid JSON with one element per line and boxes on the right lines (text block at
+  x 403–878/1000). CER was 0.224, the same as plain transcription, at 110 s.
+- Print pages: v22a keeps headings, item letters and quotes better. Both join or split lines differently from the GT's
+  paragraph convention, which costs nothing because CER is whitespace-normalised.
+
+**Recommendation:** use v21b as the default Hebrew-manuscript reader (literary and bookhands, fewer loops). Use v22a for
+documentary and Judaeo-Arabic letters and Hebrew print, but only with a loop guard. Both clearly beat Kraken+BiblIA on every
+page. They are slow (≈1–2 min/page), so pair them with Kraken (`kraken:hebrew+genizahseg`) when you need line geometry, or
+use the lines prompt.
