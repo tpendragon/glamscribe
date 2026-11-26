@@ -22,7 +22,11 @@ config :ocr_runner, Oban,
   engine: Oban.Engines.Lite,
   repo: OcrRunner.Repo,
   queues: [pages: 2, items: 1, evals: 1],
-  plugins: [{Oban.Plugins.Pruner, max_age: 7 * 24 * 3600}]
+  plugins: [
+    {Oban.Plugins.Pruner, max_age: 7 * 24 * 3600},
+    # rescue jobs orphaned by a killed node (evals can take hours)
+    {Oban.Plugins.Lifeline, rescue_after: :timer.hours(7)}
+  ]
 
 # Configure the endpoint
 config :ocr_runner, OcrRunnerWeb.Endpoint,

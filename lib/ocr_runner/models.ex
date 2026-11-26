@@ -78,6 +78,19 @@ defmodule OcrRunner.Models do
         max_tokens: 4096,
         logprobs: false
       },
+      "lightonocr3-4b" => %{
+        name: "lightonocr3-4b",
+        backend: :openai,
+        url: System.get_env("LIGHTON_URL", "http://localhost:8082"),
+        model: Path.expand("../../vlm_server/models/LightOnOCR-3-4B-mlx-8bit", __DIR__),
+        mode: :region,
+        params_b: 4,
+        # transcription mode: image only, no text prompt
+        prompt: "",
+        postprocess: :html,
+        max_tokens: 4096,
+        logprobs: false
+      },
       "ovisocr3" => %{
         name: "ovisocr3",
         backend: :openai,
@@ -151,6 +164,8 @@ defmodule OcrRunner.Models do
     "chandra" => ["chandra2"],
     "paddlevl" => ["paddleocr-vl"],
     "ovis" => ["ovisocr3"],
+    "lighton4b" => ["lightonocr3-4b"],
+    "ovis>lighton4b" => ["ovisocr3", "lightonocr3-4b"],
     "rapidocr" => ["rapidocr"],
     "rapidocr>qwen35-4b>chandra" => ["rapidocr", "qwen35-4b", "chandra2"],
     "ovis>chandra" => ["ovisocr3", "chandra2"],

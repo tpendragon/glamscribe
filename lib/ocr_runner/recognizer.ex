@@ -92,13 +92,14 @@ defmodule OcrRunner.Recognizer do
           messages: [
             %{
               role: "user",
-              content: [
-                %{
-                  type: "image_url",
-                  image_url: %{url: "data:image/jpeg;base64," <> Base.encode64(image)}
-                },
-                %{type: "text", text: prompt}
-              ]
+              # some models (LightOnOCR) are prompted with the image alone
+              content:
+                [
+                  %{
+                    type: "image_url",
+                    image_url: %{url: "data:image/jpeg;base64," <> Base.encode64(image)}
+                  }
+                ] ++ if(prompt in [nil, ""], do: [], else: [%{type: "text", text: prompt}])
             }
           ]
         },

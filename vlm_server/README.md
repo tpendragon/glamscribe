@@ -85,7 +85,7 @@ POST http://127.0.0.1:8080/v1/chat/completions
 - Do not send a system message.
 - The optional per-request fields `max_pixels`, `min_pixels`, `resize_shape` and `repetition_penalty` are mlx-vlm extensions.
 - The response is standard OpenAI: `choices[0].message.content` and `usage.{prompt_tokens,completion_tokens}`. It also carries an mlx-vlm `timings` object with `prompt_ms`, `predicted_per_second` and `peak_memory`.
-- `scripts/ocr_request.py` is a stdlib-only client that sends this request for a list of images and saves the outputs and timings.
+- `scripts/ocr_request.py` is a stdlib-only client that sends this request for a list of images and saves the outputs and timings. An empty prompt file sends the image only. `--top-k`, `--repetition-context-size` and `--enable-thinking` pass the corresponding fields.
 
 ## Prompts (`prompts/*.txt`, verbatim)
 
@@ -273,3 +273,129 @@ measured against the best-matching GT substring. Script and outputs:
 Speed: prefill 0.2–0.8 s (~3k image tokens for a whole page), decode 80–125 tok/s, 1–13 s per
 page when it does not loop. Like dots.mocr, it can loop on dot leaders or on Arabic crops, so
 send `max_tokens` and `repetition_penalty: 1.05`, and check `finish_reason`.
+
+## LightOnOCR-3 (lightonai, Apache-2.0)
+
+The newest LightOnOCR is version 3, released 2026-10-06/07 in three sizes:
+`lightonai/LightOnOCR-3-4B` and `-0.8B` (Qwen3.5 architecture, `qwen3_5` in mlx-vlm), and
+`lightonai/LightOnOCR-3-1B` (the LightOnOCR-2 Pixtral + Qwen3 architecture, `mistral3` in
+mlx-vlm). All three run natively in mlx-vlm 0.8.1 and need no remote code. The card recommends the 4B "for most OCR tasks",
+and it was the best of the three on our pages. The Hub's MLX builds are third-party, and
+`mlx-community/LightOnOCR-3-1B-mlx-8bit` is a broken 7 GB upload, so the script converts the official
+weights locally to 8-bit, keeping the vision tower in bf16, under `vlm_server/models/`, which is git-ignored:
+
+```sh
+cd /Users/tpendragon/Projects/ocr_runner
+devbox run -- vlm_server/run_lightonocr.sh          # 4B, converts on first run (9 GB download → 4.9 GB), port 8082
+devbox run -- vlm_server/run_lightonocr.sh 0.8B     # 0.8B (1.7 GB → 1.0 GB)
+PORT=8082 devbox run -- vlm_server/run.sh lightonai/LightOnOCR-3-1B   # 1B, raw bf16 (2 GB)
+```
+
+Send the absolute model path as `model`, for example `/Users/tpendragon/Projects/ocr_runner/vlm_server/models/LightOnOCR-3-4B-mlx-8bit`.
+The chat template defaults to non-thinking, which matches the card. You can also send `"enable_thinking": false`.
+
+**Prompts.** The card defines only two prompts and says other instructions are out of distribution:
+
+| File | Mode | How to send |
+|---|---|---|
+| `lightonocr_transcribe.txt` (empty) | transcription: full page as Markdown, tables as HTML | **image only**. Omit the text part. `scripts/ocr_request.py` does this when the prompt file is empty |
+| `lightonocr_grounding.txt` (`grounding`) | grounding: blocks with label and bbox | image part, then the text part `grounding` |
+
+The card's settings are `temperature 0.2, top_p 0.9` for the 4B and greedy for the 1B, with pages at a
+**2048 px longest edge**. We used `temperature 0`. The processor feeds native resolution
+(patch 16, merge 2), so a 2000 px page becomes about 3k image tokens and a 1600 px crop becomes 0.6–2k.
+
+**Output format.** Transcription returns Markdown with HTML `<table>` for tables. Grounding
+puts a placeholder before each block:
+
+```
+![title](227,64,890,127) *A Recently Discovered Letter of the American Revolution.*
+
+![text](150,166,949,581) Washington's crossing the Delaware ...
+![image](98,727,168,831) stamp "U.S. INTERNAL REVENUE 25 CENTS"
+![table](0,0,999,998) <table><tr><td>一、阶级成份档案</td><td>……</td><td>(49)</td></tr>...</table>
+```
+
+The bbox is `x1,y1,x2,y2`, **normalized 0–1000 to the image you sent** (crop-relative for crops).
+I spot-checked it against the page images. Labels are `text title list header footer page_number footnote caption formula code
+table image chart header_image footer_image aside_text`. A trailing `+` marks a continuation
+block. The card shows a newline after the placeholder, but under mlx-vlm the text usually follows
+on the **same line** after a space, so parse with `^!\[([a-z_]+\+?)\]\((\d+),(\d+),(\d+),(\d+)\)\s*`.
+`image` blocks contain a description and `chart` blocks contain a data table. Drop both for plain OCR.
+Grounding keeps dot leaders in TOCs.
+
+## Nemotron 3.5 Parse (nvidia, OpenMDW-1.1)
+
+`nvidia/Nemotron-3.5-Parse` was released on HF on 2026-10-17. It is the newest NVIDIA document
+parser and supersedes `NVIDIA-Nemotron-Parse-2.0` and `-v1.2`. `nvidia/nemotron-ocr-v2` is a separate
+detector+recognizer pipeline, not a VLM. The model has 0.63B parameters: a C-RADIOv4 vision encoder and a 10-layer mBART causal-prefix
+decoder. **License: OpenMDW-1.1** (permissive, commercial use allowed). The tokenizer is MIT, and the license is
+not the NVIDIA Open Model License. NVIDIA lists only Linux/CUDA (Transformers, vLLM, NIM at
+build.nvidia.com), but mlx-vlm 0.8.1 implements the architecture natively (`nemotron_parse_v3_5`),
+so it runs on Mac with no CUDA and no remote code. We use the bf16 MLX conversion
+`geoHeil/Nemotron-3.5-Parse-MLX-bf16`. It is 1.3 GB and comes with a published parity report against Transformers.
+The 8-bit build shifts coordinates.
+
+```sh
+devbox run -- vlm_server/run_nemotron_parse.sh      # port 8083, model geoHeil/Nemotron-3.5-Parse-MLX-bf16
+```
+
+**Request.** Send the image part and then the task prompt as the text part, verbatim, with no newline.
+The chat template just concatenates the prompt; the server adds the image and no BOS. Use the card's decoding:
+
+```json
+{"model": "geoHeil/Nemotron-3.5-Parse-MLX-bf16", "temperature": 0, "top_k": 1,
+ "repetition_penalty": 1.1, "repetition_context_size": 0, "max_tokens": 8744, ...}
+```
+
+| File | Prompt (verbatim from the card) |
+|---|---|
+| `nemotron_parse_full.txt` | `</s><s><predict_bbox><predict_classes><output_markdown><predict_text_in_pic>` (the default; **use this one**) |
+| `nemotron_parse_text_only.txt` | `</s><s><no_bbox><no_classes><output_plain><predict_text_in_pic>` |
+| `nemotron_parse_layout_only.txt` | `</s><s><predict_bbox><predict_classes><output_no_text><predict_no_text_in_pic>` |
+
+The text-only prompt scrambled the reading order on the two-column Russian page: CER was 0.22, against 0.017 with the full
+prompt. Use the full prompt and strip the tags.
+
+**Output format.** Each block is `<x_X1><y_Y1>text<x_X2><y_Y2><class_C>`, with blocks separated by blank lines:
+
+```
+<x_0.1455><y_0.0297>Carl Van Doren 41 Central Park West New York<x_0.3906><y_0.0859><class_Page-header>
+<x_0.0928><y_0.7172><x_0.1992><y_0.8227><class_Picture>
+```
+
+Coordinates are floats in **0–1, normalized to the image content** ("content-normalized"). The
+image is downscaled to fit 2048×1664 (H×W), never upscaled, and padded at the bottom and right, but
+coordinates exclude the padding. Multiply x by the original W and y by the original H.
+The coordinate and class tokens are ordinary tokens, so they survive the server's
+`skip_special_tokens`. Classes are `Text Title Section-header List-item TOC Bibliography Footnote
+Page-header Page-footer Picture Formula Code Table Caption Chart`. Block text is Markdown, tables
+are LaTeX-ish or HTML, and `Picture` blocks may contain the text found inside the picture. NVIDIA's
+postprocessor (`nemotron_parse/` and `postprocessing.py` in the HF repo) converts output to Markdown, HTML, or JSON.
+The ParseBench "double/triple pass" re-parses Table and Chart crops, which is client-side logic.
+
+## LightOnOCR-3 vs Nemotron 3.5 Parse: measured 2026-11-25 (M1 Ultra, shared GPU)
+
+The test set was 4 eval pages plus `zh_toc__e762a83c_002`, the mimeographed Chinese TOC, and one 1600 px IIIF paragraph crop for each.
+CER is computed after stripping grounding tags and markup, using the normalization in `lib/ocr_runner/metrics.ex`; CJK text has whitespace removed.
+Crop CER is measured against the best-matching GT substring and divided by the hypothesis length. "TOC rows" counts the 13 GT entries whose
+page number and text (CER ≤ 0.15) were both recovered.
+
+| CER (page) | LO-3-4B text | LO-3-4B grounding | LO-3-1B text | LO-3-0.8B text | Nemotron full |
+|---|---|---|---|---|---|
+| en_typescript | 0.051 | 0.079 | 0.066 | 0.079 | 0.123 |
+| en_handwriting | 0.237 | 0.199 | 0.212 | 0.211 | 0.249 |
+| ru_print | 0.028 | 0.077 (adds image descriptions) | **0.009** | 0.014 | 0.017 |
+| ar_manuscript | 0.149 | 0.132 | **0.119** | 0.145 (grounding loops to `max_tokens`) | 0.392 |
+| zh_toc | **0.017** | dot leaders kept | 0.210 | leaders kept | 0.125 |
+| zh_toc rows | 12/13 | **13/13** | 0/13 | 11/13 | 5/13 |
+| crop CER (ts/hw/ru/ar) | .002/.037/.004/.180 | .005/.037/.004/.195 | .024/.037/.022/.178 | .027/.057/.001/.183 | .048/.124/.022/.571 |
+
+- **Tables.** Neither model emits a `<table>` for the whole TOC page; both treat it as text lines. On the
+  cropped TOC region, LightOnOCR-3-4B returns a clean HTML table with columns for entry, leaders, and page in both modes.
+  Nemotron returns one `Text` block with many character errors (废龙 for 照片, 宗引 for 索引).
+- **Speed.** Nemotron: 5–28 s/page (median ≈ 11), crops 1–6 s, decode 130–190 tok/s, prefill
+  2–12 s. LightOnOCR-3-4B 8-bit: 14–62 s/page (median ≈ 23), crops 5–22 s, decode 32–44 tok/s,
+  prefill 5–11 s. bf16 decodes at 23 tok/s. The 1B (bf16) and the 0.8B (8-bit) take 7–25 s/page and decode at about 90 tok/s.
+- The 0.8B looped on the Arabic page in grounding mode. As with the other small models, send `max_tokens`
+  and check `finish_reason`.
