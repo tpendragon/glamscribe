@@ -17,7 +17,11 @@ defmodule OcrRunner.Evals do
     |> Enum.flat_map(&(&1 |> File.read!() |> Jason.decode!(keys: :atoms)))
     |> Enum.map(fn p ->
       gt = Path.join([eval_dir(), "ground_truth", p.id <> ".md"])
-      Map.put(p, :ground_truth, if(File.exists?(gt), do: File.read!(gt)))
+      tbl = Path.join([eval_dir(), "ground_truth", p.id <> ".table.json"])
+
+      p
+      |> Map.put(:ground_truth, if(File.exists?(gt), do: File.read!(gt)))
+      |> Map.put(:table_truth, if(File.exists?(tbl), do: tbl |> File.read!() |> Jason.decode!()))
     end)
   end
 
@@ -85,6 +89,11 @@ defmodule OcrRunner.Evals do
 
         m = Metrics.score(output, p.ground_truth)
 
+        stats =
+          if p[:table_truth],
+            do: Map.put(stats, :table, OcrRunner.Tables.score(output, p.table_truth)),
+            else: stats
+
         res =
           Repo.insert!(%Result{
             eval_run_id: run.id,
@@ -137,8 +146,22 @@ defmodule OcrRunner.Evals do
       # character-weighted CER: total edits / total reference chars, so tiny
       # pages (a two-word note) don't dominate the average
       "cer_w" => weighted_cer(rs),
+      "table_row_f1" => table_mean(rs, :row_f1),
+      "toc_page_acc" => table_mean(rs, :page_acc),
       "sec_per_page" => Float.round(Enum.sum(Enum.map(rs, & &1.elapsed_ms)) / n / 1000, 1)
     }
+  end
+
+  defp table_mean(rs, key) do
+    vals =
+      for r <- rs,
+          t = r.stats[:table] || r.stats["table"],
+          t != nil,
+          v = t[key] || t[to_string(key)],
+          is_number(v),
+          do: v
+
+    if vals == [], do: nil, else: Float.round(Enum.sum(vals) / length(vals), 4)
   end
 
   defp weighted_cer(rs) do
