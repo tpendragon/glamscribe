@@ -40,6 +40,15 @@ defmodule OcrRunner.GeminiTest do
     assert {:error, :budget_exceeded} = Gemini.generate("img", "prompt", model: "gemini-4-argon")
   end
 
+  test "Gemini is disabled unless a budget is configured" do
+    Application.delete_env(:ocr_runner, :gemini_budget_usd)
+
+    if System.get_env("GEMINI_BUDGET_USD") in [nil, ""] do
+      assert Gemini.budget_usd() == 0.0
+      assert {:error, :budget_exceeded} = Gemini.generate("img", "p", model: "gemini-4-argon")
+    end
+  end
+
   test "gemini-argon model is registered as a page-mode frontier reader" do
     spec = OcrRunner.Models.get("gemini-argon")
     assert spec.backend == :gemini and spec.mode == :page

@@ -39,7 +39,7 @@ production — override `url:` per model via `config :ocr_runner, :models`).
 
 | service | what | start |
 |---|---|---|
-| Phoenix app | UI + Oban workers, :4000 | `mix phx.server` |
+| Phoenix app | UI :4000 + Oban worker node | `bin/web` + `bin/worker` (or `OCR_ROLE=all mix phx.server`) |
 | layout | PP-DocLayoutV3 (transformers, MPS) :8765 | `devbox run -- model_server/run.sh` |
 | Ollama | GLM-OCR, Qwen 3.5 / 3.8 | `ollama serve` (system) |
 | mlx-vlm | Chandra OCR 2 (8-bit MLX) :8080 | `devbox run -- vlm_server/run.sh` |
@@ -50,7 +50,9 @@ fails TLS to hex.pm); Python services via devbox + uv.
 
 ## Usage
 
-Single node (simple): `mix phx.server` serves the UI and runs all jobs.
+Only a node started with `OCR_ROLE=worker` (or `all`) runs jobs, so plain
+`mix run` / `mix ocr.*` commands never grab queued jobs.
+Single node: `OCR_ROLE=all mix phx.server`.
 Two nodes (recommended while developing — code reloads can't kill jobs):
 
 ```sh
@@ -63,7 +65,7 @@ queued at priority 9 so fast comparisons finish first. Progress: `/evals/queue`.
 
 ```sh
 mix ecto.migrate
-mix phx.server                                  # http://localhost:4000
+bin/web                                         # http://localhost:4000
 mix ocr.ingest <figgy-uuid | item URL | manifest URL> [--pipeline glm] [--pages 0-9]
 mix ocr.eval <pipeline> [--only en,ru] [--no-layout] [--notes "..."]
 ```

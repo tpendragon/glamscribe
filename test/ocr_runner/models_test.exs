@@ -111,4 +111,12 @@ defmodule OcrRunner.ModelsTest do
     Application.put_env(:ocr_runner, :pipelines, %{"broken" => ["missing"]})
     assert_raise ArgumentError, ~r/unknown model missing/, fn -> Models.pipeline("broken") end
   end
+
+  test "llama.cpp GLM-OCR mirrors the Ollama spec over the OpenAI-compatible backend" do
+    a = Models.get("glm-ocr")
+    b = Models.get("glm-ocr-llamacpp")
+    assert b.backend == :openai and b.mode == a.mode
+    assert b.prompt == a.prompt and b.prompts == a.prompts
+    assert Enum.map(Models.pipeline("glm-llamacpp"), & &1.name) == ["glm-ocr-llamacpp"]
+  end
 end

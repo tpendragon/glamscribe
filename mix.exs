@@ -72,6 +72,8 @@ defmodule OcrRunner.MixProject do
       {:bandit, "~> 1.5"},
       {:req, "~> 0.5"},
       {:oban, "~> 2.20"},
+      {:ortex, "~> 0.1.10"},
+      {:stb_image, "~> 0.6"},
       {:oban_web, "~> 2.11"},
       {:igniter, "~> 0.5", only: [:dev]}
     ]

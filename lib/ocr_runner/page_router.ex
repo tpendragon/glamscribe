@@ -2,8 +2,8 @@ defmodule OcrRunner.PageRouter do
   @moduledoc """
   Per-page model routing.
 
-  1. `classify/1` — the tiny ONNX page classifier (`router/`, served by
-     model_server `/route`, ~30 ms/page): material, layout, has_text,
+  1. `classify/1` — the tiny ONNX page classifier (`router/`, run in-process
+     via Ortex, ~25 ms/page): material, layout, has_text,
      orientation, and a (weak) script guess.
   2. Script is taken from the catalog language when known (strong, cheap);
      the classifier's script guess is only a fallback.
@@ -14,8 +14,20 @@ defmodule OcrRunner.PageRouter do
 
   alias OcrRunner.{IIIF, Layout}
 
-  @doc "Run the page classifier on an image binary."
+  @doc """
+  Run the page classifier on an image binary. In-process ONNX by default
+  (`OcrRunner.RouterModel`); set `config :ocr_runner, router_backend: :http`
+  to use the model server's `/route` instead.
+  """
   def classify(image) do
+    case Application.get_env(:ocr_runner, :router_backend, :ortex) do
+      :ortex -> OcrRunner.RouterModel.classify(image)
+      :http -> classify_http(image)
+    end
+  end
+
+  @doc false
+  def classify_http(image) do
     case Req.post(Layout.url() <> "/route",
            form_multipart: [image: {image, filename: "page.jpg", content_type: "image/jpeg"}],
            receive_timeout: 60_000,

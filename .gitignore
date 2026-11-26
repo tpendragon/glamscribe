@@ -59,3 +59,7 @@ npm-debug.log
 **/logs/
 /router/data/run.log
 /.expert/
+gguf/
+
+# the tiny page router ships with the repo (uint8-input export)
+!router/model/router_uint8.onnx

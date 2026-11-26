@@ -344,6 +344,21 @@ defmodule OcrRunner.Models do
         prompts: %{table: "Table Recognition:", formula: "Formula Recognition:"},
         max_tokens: 2048
       },
+      # Same GGUF weights as glm-ocr (Ollama blob), served by llama.cpp's
+      # single-binary `llama-server` (bin/llama-glm): portability baseline.
+      "glm-ocr-llamacpp" => %{
+        name: "glm-ocr-llamacpp",
+        backend: :openai,
+        url: System.get_env("LLAMACPP_GLM_URL", "http://localhost:8090"),
+        model: "glm-ocr",
+        mode: :region,
+        params_b: 0.9,
+        prompt: "Text Recognition:",
+        prompts: %{table: "Table Recognition:", formula: "Formula Recognition:"},
+        max_tokens: 2048,
+        concurrency: 2,
+        logprobs: false
+      },
       "qwen35-0.8b" => generic_vlm("qwen35-0.8b", "qwen3.5:0.8b", 0.8),
       "qwen35-2b" => generic_vlm("qwen35-2b", "qwen3.5:2b", 2),
       "qwen35-4b" => generic_vlm("qwen35-4b", "qwen3.5:4b", 4),
@@ -362,6 +377,7 @@ defmodule OcrRunner.Models do
     # layout/segmentation only, no OCR
     "none" => [],
     "glm" => ["glm-ocr"],
+    "glm-llamacpp" => ["glm-ocr-llamacpp"],
     "qwen35-0.8b" => ["qwen35-0.8b"],
     "qwen35-2b" => ["qwen35-2b"],
     "qwen35-4b" => ["qwen35-4b"],

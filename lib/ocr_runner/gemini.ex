@@ -24,7 +24,22 @@ defmodule OcrRunner.Gemini do
     )
   end
 
-  def budget_usd, do: Application.get_env(:ocr_runner, :gemini_budget_usd, 18.0)
+  @doc """
+  Spend cap (USD). Gemini is opt-in: the default is 0.0 (disabled) unless
+  `:gemini_budget_usd` is configured or `GEMINI_BUDGET_USD` is set.
+  """
+  def budget_usd do
+    case Application.get_env(:ocr_runner, :gemini_budget_usd) do
+      nil ->
+        case Float.parse(System.get_env("GEMINI_BUDGET_USD", "")) do
+          {v, _} -> v
+          :error -> 0.0
+        end
+
+      v ->
+        v
+    end
+  end
 
   def ledger_path,
     do:

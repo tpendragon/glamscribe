@@ -110,17 +110,16 @@ if config_env() == :prod do
   # Check `Plug.SSL` for all available options in `force_ssl`.
 end
 
-# Node roles. Default (unset): one node serves the UI and runs all jobs.
-#   OCR_ROLE=web    — UI only; enqueues jobs but runs no queues
-#   OCR_ROLE=worker — runs Oban queues; no HTTP endpoint (start with bin/worker)
+# Node roles. Only a node that asks for it runs Oban queues, so ad-hoc
+# `mix run` / `mix ocr.*` commands never pick up (and then orphan) jobs.
+#   OCR_ROLE unset or web — UI/tasks; enqueues jobs but runs no queues
+#   OCR_ROLE=worker       — runs Oban queues; no HTTP endpoint (bin/worker)
+#   OCR_ROLE=all          — single node: UI and queues
 # A separate worker node keeps long evals/OCR jobs safe from dev code reloads.
-case System.get_env("OCR_ROLE") do
-  "web" ->
-    config :ocr_runner, Oban, queues: false
-
-  "worker" ->
-    config :ocr_runner, OcrRunnerWeb.Endpoint, server: false
-
-  _ ->
-    :ok
+if config_env() != :test do
+  case System.get_env("OCR_ROLE") do
+    "worker" -> config :ocr_runner, OcrRunnerWeb.Endpoint, server: false
+    "all" -> :ok
+    _ -> config :ocr_runner, Oban, queues: false
+  end
 end

@@ -18,7 +18,8 @@ class Router:
         import onnxruntime as ort
 
         self.spec = json.loads((model_dir / "labels.json").read_text())
-        self.session = ort.InferenceSession(str(model_dir / self.spec["model"]), providers=["CPUExecutionProvider"])
+        # router_uint8.onnx (router/export_uint8.py) normalizes inside the graph
+        self.session = ort.InferenceSession(str(model_dir / "router_uint8.onnx"), providers=["CPUExecutionProvider"])
         pp = self.spec["preprocessing"]
         self.size = pp["size"]
         self.mean = np.array(pp["mean"], dtype=np.float32)
@@ -34,14 +35,12 @@ class Router:
         img = img.resize((nw, nh), Image.BILINEAR)
         canvas = Image.new("RGB", (self.size, self.size), self.pad)
         canvas.paste(img, (math.floor((self.size - nw) / 2), math.floor((self.size - nh) / 2)))
-        x = np.asarray(canvas, dtype=np.float32) / 255.0
-        x = (x - self.mean) / self.std
-        return x.transpose(2, 0, 1)[None, ...].astype(np.float32)
+        return np.asarray(canvas, dtype=np.uint8)[None, ...]
 
     def predict(self, img: Image.Image) -> dict:
         t0 = time.perf_counter()
         names = [o.name for o in self.session.get_outputs()]
-        vals = self.session.run(names, {self.spec["input"]["name"]: self.preprocess(img)})
+        vals = self.session.run(names, {"image_u8": self.preprocess(img)})
         raw = {n: v[0] for n, v in zip(names, vals)}
         out = {"elapsed_ms": round((time.perf_counter() - t0) * 1000, 1), "probs": {}}
 
