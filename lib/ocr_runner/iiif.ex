@@ -25,6 +25,31 @@ defmodule OcrRunner.IIIF do
     end
   end
 
+  @figgy_types ~w(scanned_resources ephemera_folders)
+
+  @doc """
+  Resolve any accepted input to a parsed manifest. Bare UUIDs / item URLs
+  are tried against each Figgy resource type (most of the collection is
+  EphemeraFolders, not ScannedResources).
+  """
+  def resolve(input) do
+    url = manifest_url(input)
+
+    if String.starts_with?(url, @figgy) do
+      id = url |> String.split("/") |> Enum.at(-2)
+
+      Enum.reduce_while(@figgy_types, {:error, :not_found}, fn type, acc ->
+        case fetch_manifest("https://figgy.princeton.edu/concern/#{type}/#{id}/manifest") do
+          {:ok, m} -> {:halt, {:ok, m}}
+          {:error, {:http, 404}} -> {:cont, acc}
+          err -> {:halt, err}
+        end
+      end)
+    else
+      fetch_manifest(url)
+    end
+  end
+
   def fetch_manifest(url) do
     case Req.get(url, receive_timeout: 60_000, retry: :transient) do
       {:ok, %{status: 200, body: body}} when is_map(body) -> {:ok, parse(body, url)}

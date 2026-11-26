@@ -27,9 +27,9 @@ defmodule OcrRunner.Library do
   (a range/list of canvas indexes to limit processing), `:enqueue` (default true).
   """
   def ingest(input, opts \\ []) do
-    url = IIIF.manifest_url(input)
+    with {:ok, m} <- IIIF.resolve(input) do
+      url = m.manifest_url
 
-    with {:ok, m} <- IIIF.fetch_manifest(url) do
       route = Router.route_item(m)
       pipeline = Keyword.get(opts, :pipeline) || route.pipeline
 
