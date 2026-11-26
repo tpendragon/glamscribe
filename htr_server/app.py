@@ -58,7 +58,7 @@ RECOGNIZERS: dict[str, dict[str, Any]] = {
                "notes": "TRIDIS (documentary Latin/Old French/Spanish 11th-16th c.), semi-diplomatic: abbreviations mostly EXPANDED"},
     "latin-expanded": {"file": "worms-latin-expanded.mlmodel", "dir": "lr",
                        "notes": "Burchards Dekret Digital, 11th-c. Caroline Latin, normalised/expanded output"},
-    "hebrew": {"file": "biblia-hebrew-01.mlmodel", "dir": "rl",
+    "hebrew": {"file": "biblia-hebrew-01.mlmodel", "dir": "rl", "seg": "bundled",  # fewer line fragments on our eval page
                "notes": "BiblIA_01 medieval Hebrew (Ashkenazi/Italian/Sephardi bookhands)"},
     "greek": {"file": "greek-minuscule-s9-12.mlmodel", "dir": "lr",
               "notes": "Greek minuscule 9th-12th c. (BBAW preview model), NFC"},
@@ -114,7 +114,7 @@ def _parse_model(model: str) -> tuple[str, str, str]:
     name = ALIASES.get(parts[0], parts[0]) if parts and parts[0] else "catmus-medieval"
     if name not in RECOGNIZERS:
         raise HTTPException(400, f"unknown model {model!r}; available: {['kraken:' + k for k in RECOGNIZERS]}")
-    seg, direction = DEFAULT_SEG, RECOGNIZERS[name]["dir"]
+    seg, direction = RECOGNIZERS[name].get("seg", DEFAULT_SEG), RECOGNIZERS[name]["dir"]
     for opt in parts[1:]:
         k, _, v = opt.partition("=")
         if k == "seg":

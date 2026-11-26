@@ -1,4 +1,4 @@
-No. 348 [?]
+No. 318
 
 UNITED STATES INTERNAL REVENUE.
 
@@ -18,6 +18,6 @@ Given under my hand and seal at Vicksburg Miss, this Second day of August A. D. 
 Geo. L. Little, Asst. Spl Agt & acting Collector of Customs Collection District, of Vicksburg by Theo. Borden Depty
 
 Vicksburg, Miss, October 27" 1865
-This License is hereby transferred from Skipwiths Landing, Miss, to Nelsons Point, Carroll Parish, La, on same terms and conditions named within.
+This License is hereby transferred from Skipwiths Landing, Miss, to Wilsons Point, Carroll Parish, La, on same terms and conditions named within.
 Geo. L. Little, Asst. Spl. Agt. Try. Dept.
 Per T. Borden Deputy.
