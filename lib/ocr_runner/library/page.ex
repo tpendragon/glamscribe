@@ -19,6 +19,7 @@ defmodule OcrRunner.Library.Page do
     field :leased_by, :string
     field :lease_expires_at, :utc_datetime
     field :replication, :integer, default: 1
+    field :gold_text, :string
     has_many :contributions, OcrRunner.Volunteer.Contribution
     timestamps()
   end

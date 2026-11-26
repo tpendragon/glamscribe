@@ -15,7 +15,7 @@ defmodule OcrRunner.Volunteer.Contribution do
     timestamps()
   end
 
-  @statuses ~w(submitted accepted rejected disputed)
+  @statuses ~w(submitted accepted rejected disputed gold)
 
   def changeset(c, attrs) do
     c

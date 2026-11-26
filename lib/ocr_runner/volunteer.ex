@@ -31,6 +31,8 @@ defmodule OcrRunner.Volunteer do
   def config, do: Application.get_env(:ocr_runner, __MODULE__, [])
   def lease_seconds, do: Keyword.get(config(), :lease_seconds, 15 * 60)
   def agree_cer, do: Keyword.get(config(), :agree_cer, 0.05)
+  @doc "Share of leases that are hidden gold pages (known answers), 0.0–1.0."
+  def gold_rate, do: Keyword.get(config(), :gold_rate, 0.0)
 
   @doc "Map a bearer token to a worker name (authorized collaborators)."
   def worker_for_token(token) when is_binary(token) and token != "" do
@@ -50,17 +52,26 @@ defmodule OcrRunner.Volunteer do
   def lease(worker, opts \\ []) do
     now = Keyword.get(opts, :now, DateTime.utc_now()) |> DateTime.truncate(:second)
 
+    gold? = Keyword.get_lazy(opts, :gold, fn -> :rand.uniform() < gold_rate() end)
+
     Repo.transaction(fn ->
-      case next_page(worker, now, opts[:item_id]) do
+      pick =
+        (gold? && is_nil(opts[:item_id]) && next_gold(worker)) ||
+          next_page(worker, now, opts[:item_id])
+
+      case pick do
         nil ->
           :none
 
         page ->
+          # gold pages keep their status; only the lease is recorded
+          status = if page.gold_text, do: page.status, else: "leased"
+
           {1, _} =
             from(p in Page, where: p.id == ^page.id)
             |> Repo.update_all(
               set: [
-                status: "leased",
+                status: status,
                 leased_by: worker,
                 lease_expires_at: DateTime.add(now, lease_seconds()),
                 updated_at: NaiveDateTime.utc_now()
@@ -93,6 +104,20 @@ defmodule OcrRunner.Volunteer do
       limit: 1
     )
     |> maybe_item(item_id)
+    |> Repo.one()
+  end
+
+  # a gold page this worker hasn't done yet (random, so order can't be learned)
+  defp next_gold(worker) do
+    done_by_worker = from(c in Contribution, where: c.worker == ^worker, select: c.page_id)
+
+    from(p in Page,
+      where: not is_nil(p.gold_text) and p.id not in subquery(done_by_worker),
+      # pages currently in normal volunteer work are never used as gold
+      where: p.status not in @workable,
+      order_by: fragment("RANDOM()"),
+      limit: 1
+    )
     |> Repo.one()
   end
 
@@ -130,6 +155,9 @@ defmodule OcrRunner.Volunteer do
       page = Repo.get(Page, page_id) || Repo.rollback(:not_found)
 
       cond do
+        page.gold_text && page.leased_by == worker && page.status not in @workable ->
+          score_gold(page, worker, attrs)
+
         page.leased_by != worker and
             not (is_nil(page.leased_by) or DateTime.compare(page.lease_expires_at, now) == :lt) ->
           Repo.rollback(:not_leased)
@@ -160,6 +188,91 @@ defmodule OcrRunner.Volunteer do
       {:ok, c} -> Library.refresh_item_status(Repo.get!(Page, c.page_id).item_id)
       _ -> :ok
     end)
+  end
+
+  # Score against the known text; never touches the page's own OCR.
+  defp score_gold(page, worker, attrs) do
+    attrs = Map.new(attrs, fn {k, v} -> {to_string(k), v} end)
+
+    cer =
+      case attrs["text"] do
+        t when is_binary(t) -> Metrics.score(page.gold_text, t).cer
+        _ -> nil
+      end
+
+    c =
+      %Contribution{page_id: page.id, worker: worker}
+      |> Contribution.changeset(Map.merge(attrs, %{"status" => "gold", "agreement_cer" => cer}))
+      |> Repo.insert()
+      |> case do
+        {:ok, c} -> c
+        {:error, cs} -> Repo.rollback(cs)
+      end
+
+    from(p in Page, where: p.id == ^page.id)
+    |> Repo.update_all(set: [leased_by: nil, lease_expires_at: nil])
+
+    c
+  end
+
+  @doc """
+  Per-worker accuracy on hidden gold pages:
+  `%{worker => %{gold_pages: n, mean_cer: x}}`. Use it to weight or
+  re-check a worker's results (e.g. require replication above a threshold).
+  """
+  def worker_stats do
+    from(c in Contribution,
+      where: c.status == "gold" and not is_nil(c.agreement_cer),
+      group_by: c.worker,
+      select: {c.worker, %{gold_pages: count(c.id), mean_cer: avg(c.agreement_cer)}}
+    )
+    |> Repo.all()
+    |> Map.new()
+  end
+
+  @doc """
+  Create hidden gold pages from eval pages with ground truth. Reuses the
+  real item/page when it's already in the library (so gold units look like
+  any other page); otherwise creates a hidden item (status "gold").
+  """
+  def import_gold(eval_pages \\ OcrRunner.Evals.pages()) do
+    for ep <- eval_pages, is_binary(ep[:ground_truth]) and ep.ground_truth != "", reduce: 0 do
+      n ->
+        item =
+          Repo.get(OcrRunner.Library.Item, ep.manifest_id) ||
+            Repo.insert!(%OcrRunner.Library.Item{
+              id: ep.manifest_id,
+              label: "gold",
+              manifest_url: OcrRunner.IIIF.manifest_url(ep.manifest_id),
+              status: "gold",
+              route: gold_route(ep)
+            })
+
+        page =
+          Repo.get_by(Page, item_id: item.id, canvas_index: ep.canvas_index) ||
+            %Page{item_id: item.id, canvas_index: ep.canvas_index, status: "gold"}
+
+        page
+        |> Ecto.Changeset.change(
+          gold_text: ep.ground_truth,
+          image_service: page.image_service || ep.image_service,
+          canvas_id: page.canvas_id || ep[:canvas_id],
+          width: page.width || ep[:width],
+          height: page.height || ep[:height]
+        )
+        |> Repo.insert_or_update!()
+
+        n + 1
+    end
+  end
+
+  defp gold_route(ep) do
+    hints = OcrRunner.Evals.hints(ep.category)
+
+    %{
+      "expected_scripts" => Enum.map(hints[:expected_scripts] || [], &to_string/1),
+      "direction" => to_string(hints[:direction] || "ltr")
+    }
   end
 
   @doc false
@@ -215,7 +328,7 @@ defmodule OcrRunner.Volunteer do
 
   @doc "Make pages of an item available to volunteers (`replication` copies each)."
   def offer_item(item_id, replication \\ 1) do
-    from(p in Page, where: p.item_id == ^item_id and p.status != "done")
+    from(p in Page, where: p.item_id == ^item_id and p.status not in ["done", "gold"])
     |> Repo.update_all(
       set: [status: "offered", replication: replication, leased_by: nil, lease_expires_at: nil]
     )

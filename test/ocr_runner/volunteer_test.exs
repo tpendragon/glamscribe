@@ -127,4 +127,89 @@ defmodule OcrRunner.VolunteerTest do
     assert Volunteer.worker_for_token("") == :error
     assert Volunteer.worker_for_token(nil) == :error
   end
+
+  describe "hidden gold pages" do
+    setup %{pages: [p0 | _]} do
+      gold =
+        Repo.insert!(%Page{
+          item_id: "item-1",
+          canvas_index: 99,
+          image_service: "https://iiif.example.org/gold",
+          status: "gold",
+          gold_text: "The quick brown fox"
+        })
+
+      %{gold: gold, p0: p0}
+    end
+
+    test "gold leases look like normal units and score the worker", %{gold: gold, item: item} do
+      Volunteer.offer_item(item.id)
+      {:ok, unit} = Volunteer.lease("alice", gold: true)
+      assert unit.page_id == gold.id
+      assert Map.keys(unit) == Map.keys(elem(Volunteer.lease("bob", gold: false), 1))
+
+      {:ok, c} = Volunteer.submit("alice", unit.page_id, result("The quick brown fax"))
+      assert c.status == "gold"
+      assert_in_delta c.agreement_cer, 1 / 19, 0.01
+
+      # the gold page itself is untouched
+      g = Repo.get!(Page, gold.id)
+      assert g.status == "gold" and is_nil(g.text) and is_nil(g.leased_by)
+
+      assert %{"alice" => %{gold_pages: 1, mean_cer: cer}} = Volunteer.worker_stats()
+      assert_in_delta cer, 1 / 19, 0.01
+
+      # each worker sees a gold page at most once; then real work
+      {:ok, next} = Volunteer.lease("alice", gold: true)
+      refute next.page_id == gold.id
+    end
+
+    test "pages in normal volunteer work are never handed out as gold", %{gold: gold} do
+      Repo.update_all(Page, set: [status: "offered"])
+      {:ok, unit} = Volunteer.lease("alice", gold: true)
+      refute unit.page_id == gold.id
+    end
+
+    test "gold_rate 0 never serves gold", %{item: item, gold: gold} do
+      Volunteer.offer_item(item.id)
+      ids = for w <- ~w(a b c), do: elem(Volunteer.lease(w), 1).page_id
+      refute gold.id in ids
+    end
+
+    test "import_gold creates hidden items and reuses library pages" do
+      eval_pages = [
+        %{
+          id: "en_print__new_000",
+          category: "en_print",
+          manifest_id: "4828355f-0000-4000-8000-000000000000",
+          canvas_index: 3,
+          image_service: "https://iiif.example.org/x",
+          ground_truth: "Gold text",
+          canvas_id: "c3",
+          width: 10,
+          height: 20
+        },
+        %{
+          id: "en_print__item-1_000",
+          category: "en_print",
+          manifest_id: "item-1",
+          canvas_index: 0,
+          image_service: "ignored",
+          ground_truth: "Library page truth"
+        },
+        %{id: "x", category: "en", manifest_id: "z", canvas_index: 0, ground_truth: nil}
+      ]
+
+      assert Volunteer.import_gold(eval_pages) == 2
+
+      hidden = Repo.get!(Item, "4828355f-0000-4000-8000-000000000000")
+      assert hidden.status == "gold"
+      assert hidden.route["expected_scripts"] == ["latin"]
+      refute Enum.any?(OcrRunner.Library.list_items(), fn {i, _, _} -> i.id == "4828355f-0000-4000-8000-000000000000" end)
+
+      reused = Repo.get_by!(Page, item_id: "item-1", canvas_index: 0)
+      assert reused.gold_text == "Library page truth"
+      assert reused.image_service == "https://iiif.example.org/p0"
+    end
+  end
 end

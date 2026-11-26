@@ -203,6 +203,8 @@ defmodule OcrRunner.Library do
       from i in Item,
         left_join: c in subquery(page_counts),
         on: c.item_id == i.id,
+        # items that exist only to hold hidden gold pages
+        where: i.status != "gold",
         order_by: [desc: i.updated_at],
         select: {i, c.done, c.total}
     )
