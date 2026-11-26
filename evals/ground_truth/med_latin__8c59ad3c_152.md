@@ -20,4 +20,4 @@ adiuuisti me et consolatus es me.
 Fundamenta eius in montibus sanctis. di
 ligit dominus portas syon super omnia ta
 bernacula iacob.
-Gloriosa dicta sunt de te ciuitas dei.
+Gloriosa dicta sunt de te. ciuitas dei.
