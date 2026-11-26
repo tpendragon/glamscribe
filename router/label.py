@@ -90,6 +90,18 @@ Old handwritten books (parchment, rubrics, decorated initials, Arabic/Ethiopic/H
 A painting or photograph without text has material none.
 """
 
+PROMPTS["v4"] = PROMPTS["v3"] + """
+First answer monospaced_typewriter: true if the main body text is set in a monospaced typewriter face (every letter the same
+width, like Courier; letters often slightly uneven in darkness or alignment), false for proportional print, handwriting or no text.
+"""
+# v4 adds an auxiliary field answered BEFORE material (field order matters for constrained decoding)
+SCHEMA_V4 = {"type": "object",
+             "properties": {"scripts": SCHEMA["properties"]["scripts"],
+                            "monospaced_typewriter": {"type": "boolean"},
+                            **{k: v for k, v in SCHEMA["properties"].items() if k != "scripts"}},
+             "required": ["scripts", "monospaced_typewriter"] + SCHEMA["required"][1:]}
+SCHEMAS = {"v4": SCHEMA_V4}
+
 PRINT_LOCK = threading.Lock()
 
 
@@ -106,11 +118,12 @@ def encode(path, max_side=512):
     return base64.b64encode(buf.getvalue()).decode()
 
 
-def ask(model, prompt, path, max_side=512, timeout=600):
+def ask(model, prompt_name, path, max_side=512, timeout=600):
+    prompt = PROMPTS[prompt_name]
     body = {
         "model": model,
         "messages": [{"role": "user", "content": prompt, "images": [encode(path, max_side)]}],
-        "format": SCHEMA,
+        "format": SCHEMAS.get(prompt_name, SCHEMA),
         "stream": False,
         "think": False,
         "keep_alive": "30m",
@@ -132,6 +145,8 @@ def normalize(o):
         s.remove("none")
     if not s:
         s = ["none"]
+    if o.get("monospaced_typewriter") and o.get("material") in ("printed", "handwritten_modern"):
+        o = {**o, "material": "typewritten"}
     r = {"scripts": s, "material": o.get("material"), "layout": o.get("layout"),
          "has_text": bool(o.get("has_text")), "rotated_text": bool(o.get("rotated_text"))}
     # consistency rules: no text -> no script / material; "none" script -> no text
@@ -217,11 +232,11 @@ def cmd_eval(a):
     preds, times = {}, []
 
     def one(p):
-        lab, dt = ask(a.model, PROMPTS[a.prompt], p["path"], a.max_side)
+        lab, dt = ask(a.model, a.prompt, p["path"], a.max_side)
         return p, lab, dt
 
     try:
-        ask(a.model, PROMPTS[a.prompt], pages[0]["path"], a.max_side)  # warm up / load model
+        ask(a.model, a.prompt, pages[0]["path"], a.max_side)  # warm up / load model
     except Exception as e:  # noqa
         log("warmup failed:", e)
     with cf.ThreadPoolExecutor(a.workers) as ex, open(out, "w") as fh:
@@ -264,7 +279,7 @@ def cmd_label(a):
     def one(p):
         for attempt in range(3):
             try:
-                return p, *ask(a.model, PROMPTS[a.prompt], os.path.join(ROOT, p["image"]), a.max_side)
+                return p, *ask(a.model, a.prompt, os.path.join(ROOT, p["image"]), a.max_side)
             except Exception as e:  # noqa
                 log(f"retry {p['id']}: {e}")
                 time.sleep(5 * (attempt + 1))

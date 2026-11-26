@@ -1,0 +1,10 @@
+With "the Merchant's" Desk before me
+Greenwood Valley, Sat, June 30th '55.
+
+Dear Sister,
+
+Excuse the "tip top" style of commencement as I am desirous to say a great deal in this letter. Yours of May 3d & 17th combined came safely this morning. I have written innumerable letters to you all since I left, and this is the second only that has made its appearance. Most assuredly it is welcome — and more — like "old Prof. Fergs" boquet bearers it is "thrice welcome." Why didnt you send Angeline's letter and tell me about the Docts school? Then there is something dark about little Yates is there? Tell Aunt Jane to take good care of him as I shall hold her responsible for all damages done in my absence — Since you have been to the Synagogue I suppose anything must be "a little more than considerable" to cause you to say "it beats the Jews". Tell "Suzie Secor" we are under obligation for her kind feelings and would return her kisses if we could —
+
+We are mightily accommodated by Aunt Sally Wilson's exports or love commodity. No doubt it came from the depths of her heart (?) Happy to hear that George has recovered from the "cramp", but lest he place himself in a very precarious situation I'll send him the history of an unfortunate Shanghai hoping he will avoid crowing or strutting while belonging to that race.
+
+Tell Betsey I hope she will always live there if Mother dont move, It gave me great pleasure to hear of the demise of Mrs. Col. B— I sent Ophelia a letter by the Steamer which sails to-day (I believe) also papers to you and Susan. I'm fearful you never will (or have) recd the very long letter I sent you descriptive of the whole journey, scenery &c — It was sent by a friend of Yates's. I think it very strange that De Los should have moved to Mr. Teed's [?] —. I presume his business must be something that calls him frequently from home thus rendering it disagreeable to Susan or he would not have moved there. Then gossip is afloat — Will tell the folks if we do not go to China from here and thence make a tour of Europe we shall return this Winter —
