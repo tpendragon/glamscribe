@@ -30,7 +30,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, ImageStat
 
 warnings.filterwarnings("ignore")  # coremltools/lightning are very chatty on import
 
@@ -164,22 +164,41 @@ def _whole_image_line(im: Image.Image) -> Segmentation:
                         script_detection=False, lines=[line])
 
 
+def _page_canvas(im: Image.Image) -> Image.Image:
+    """BLLA rescales every input to a fixed height (~1800 px). A wide, short crop (a few lines cut
+    from a page) would be blown up several times and segment into nothing, so paste it at the top
+    of a page-shaped canvas filled with the crop's background colour. Coordinates are unchanged."""
+    w, h = im.size
+    if h >= 1.2 * w:
+        return im
+    bg = tuple(int(v) for v in ImageStat.Stat(im.crop((0, 0, w, max(1, h // 20)))).median)
+    canvas = Image.new("RGB", (w, int(1.4 * w)), bg)
+    canvas.paste(im, (0, 0))
+    return canvas
+
+
 def _run(im: Image.Image, name: str, seg_name: str, direction: str) -> tuple[list[dict[str, Any]], dict[str, float]]:
     timings: dict[str, float] = {}
+    w, h = im.size
+    single_line = w >= 5 * h and h <= 300  # looks like one cropped text line: skip layout analysis
     with _lock:
-        seg_model = _segmenter(seg_name)
         rec_model = _recognizer(name)
         t = time.perf_counter()
-        # Pad small crops so BLLA has some context around the text.
-        pad = 0 if min(im.size) > 600 else 32
-        seg_cfg = SegmentationInferenceConfig(text_direction=f"horizontal-{direction}", input_padding=pad, **_cfg_common())
-        seg = seg_model.predict(im, seg_cfg)
-        if not seg.lines:
-            seg = _whole_image_line(im)
+        if single_line:
+            work, seg = im, _whole_image_line(im)
+        else:
+            seg_model = _segmenter(seg_name)
+            work = _page_canvas(im)
+            pad = 16 if work is not im or min(im.size) <= 600 else 0
+            seg_cfg = SegmentationInferenceConfig(text_direction=f"horizontal-{direction}", input_padding=pad,
+                                                  **_cfg_common())
+            seg = seg_model.predict(work, seg_cfg)
+            if not seg.lines:
+                work, seg = im, _whole_image_line(im)
         timings["segmentation_s"] = round(time.perf_counter() - t, 3)
         t = time.perf_counter()
         rec_cfg = RecognitionInferenceConfig(batch_size=BATCH, num_line_workers=0, **_cfg_common())
-        records = list(rec_model.predict(im, seg, rec_cfg))
+        records = list(rec_model.predict(work, seg, rec_cfg))
         timings["recognition_s"] = round(time.perf_counter() - t, 3)
     lines = []
     for r in records:
