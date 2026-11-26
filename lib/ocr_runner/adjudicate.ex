@@ -89,6 +89,10 @@ defmodule OcrRunner.Adjudicate do
     required: ["rulings"]
   }
 
+  @doc false
+  def strip_fences(t),
+    do: t |> String.replace(~r/\A\s*```[a-z]*\s*/u, "") |> String.replace(~r/\s*```\s*\z/u, "")
+
   @doc "Prompt listing the disputes for the judge model."
   def prompt(spans, conventions) do
     items =
@@ -132,9 +136,10 @@ defmodule OcrRunner.Adjudicate do
              max_tokens: 16_384,
              media_resolution: :ultra_high,
              response_schema: @schema,
+             thinking_level: Keyword.get(opts, :thinking_level, "LOW"),
              prices: Keyword.get(opts, :prices, %{input: 3.0, output: 15.0})
            ),
-         {:ok, %{"rulings" => rulings}} <- Jason.decode(res.text) do
+         {:ok, %{"rulings" => rulings}} <- Jason.decode(strip_fences(res.text)) do
       {:ok, rulings, res.usd}
     else
       {:ok, other} -> {:error, {:unexpected, other}}

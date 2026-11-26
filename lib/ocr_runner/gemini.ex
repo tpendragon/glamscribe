@@ -70,6 +70,14 @@ defmodule OcrRunner.Gemini do
   end
 
   defp do_generate(image, prompt, opts) do
+    try do
+      do_generate!(image, prompt, opts)
+    catch
+      {:gemini_error, reason} -> {:error, reason}
+    end
+  end
+
+  defp do_generate!(image, prompt, opts) do
     cfg = config()
     model = Keyword.fetch!(opts, :model)
 
@@ -90,17 +98,11 @@ defmodule OcrRunner.Gemini do
       generationConfig:
         %{temperature: 0, maxOutputTokens: Keyword.get(opts, :max_tokens, 8192)}
         |> maybe_thinking(Keyword.get(opts, :thinking_budget))
+        |> maybe_thinking_level(Keyword.get(opts, :thinking_level))
         |> maybe_schema(Keyword.get(opts, :response_schema))
     }
 
-    with {:ok, token} <- access_token(),
-         {:ok, %{status: 200, body: resp}} <-
-           Req.post(url,
-             json: body,
-             headers: [{"authorization", "Bearer " <> token}],
-             receive_timeout: 600_000,
-             retry: :transient
-           ) do
+    with {:ok, %{status: 200, body: resp}} <- post_with_auth(url, body) do
       usage = resp["usageMetadata"] || %{}
       usd = cost(usage, Keyword.get(opts, :prices, @default_prices))
       record(model, usage, usd)
@@ -112,6 +114,11 @@ defmodule OcrRunner.Gemini do
         |> List.wrap()
         |> Enum.reject(&(&1["thought"] == true))
         |> Enum.map_join("", &(&1["text"] || ""))
+
+      # all output spent on reasoning: an error, not an empty transcription
+      if text == "" and cand["finishReason"] == "MAX_TOKENS" do
+        throw({:gemini_error, :max_tokens_no_output})
+      end
 
       {:ok,
        %{
@@ -141,6 +148,11 @@ defmodule OcrRunner.Gemini do
     end
   end
 
+  # Gemini 4 models reject thinkingBudget; they take a level (LOW/MEDIUM/HIGH).
+  @doc false
+  def maybe_thinking_level(gc, nil), do: gc
+  def maybe_thinking_level(gc, level), do: Map.put(gc, :thinkingConfig, %{thinkingLevel: level})
+
   defp maybe_schema(gc, nil), do: gc
 
   defp maybe_schema(gc, schema),
@@ -165,11 +177,33 @@ defmodule OcrRunner.Gemini do
     File.write!(ledger_path(), line <> "\n", [:append])
   end
 
-  # gcloud tokens last ~60 min; cache for 45
+  # POST with a cached token; on 401 (expired token) fetch a fresh one and retry once.
+  defp post_with_auth(url, body) do
+    with {:ok, token} <- access_token() do
+      case do_post(url, body, token) do
+        {:ok, %{status: 401}} ->
+          with {:ok, fresh} <- fetch_token(), do: do_post(url, body, fresh)
+
+        other ->
+          other
+      end
+    end
+  end
+
+  defp do_post(url, body, token) do
+    Req.post(url,
+      json: body,
+      headers: [{"authorization", "Bearer " <> token}],
+      receive_timeout: 600_000,
+      retry: :transient
+    )
+  end
+
+  # gcloud may return a token issued earlier than our fetch, so keep the cache short
   defp access_token do
     case :persistent_term.get({__MODULE__, :token}, nil) do
       {tok, at} when is_binary(tok) ->
-        if System.monotonic_time(:second) - at < 45 * 60, do: {:ok, tok}, else: fetch_token()
+        if System.monotonic_time(:second) - at < 10 * 60, do: {:ok, tok}, else: fetch_token()
 
       _ ->
         fetch_token()

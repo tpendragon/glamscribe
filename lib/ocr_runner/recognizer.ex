@@ -41,7 +41,8 @@ defmodule OcrRunner.Recognizer do
             max_tokens: max_tokens,
             thinking_budget: spec[:thinking_budget],
             media_resolution: spec[:media_resolution],
-            prices: spec[:prices] || %{input: 2.5, output: 15.0}
+            prices: spec[:prices] || %{input: 2.5, output: 15.0},
+            thinking_level: spec[:thinking_level]
           )
       end
 

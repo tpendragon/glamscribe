@@ -266,6 +266,7 @@ defmodule OcrRunner.Models do
         crop_max: 3000,
         max_tokens: 32_768,
         prices: %{input: 3.0, output: 15.0},
+        thinking_level: "MEDIUM",
         logprobs: false,
         timeout: 900_000
       },

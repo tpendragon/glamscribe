@@ -36,4 +36,9 @@ defmodule OcrRunner.AdjudicateTest do
     assert p =~ ~s(1. …Miss. [A: "October" | B: "Nov"] 27…)
     assert p =~ "image is the only authority"
   end
+
+  test "strips markdown code fences around judge JSON" do
+    assert Adjudicate.strip_fences("```json\n{\"a\":1}\n```") == ~s({"a":1})
+    assert Adjudicate.strip_fences(~s({"a":1})) == ~s({"a":1})
+  end
 end

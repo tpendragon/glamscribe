@@ -62,4 +62,9 @@ defmodule OcrRunner.GeminiTest do
   test "neon spec carries its own (higher) prices for the spend guard" do
     assert OcrRunner.Models.get("gemini-neon-hires").prices == %{input: 3.0, output: 15.0}
   end
+
+  test "thinking level maps to thinkingConfig (Gemini 4 rejects budgets)" do
+    assert Gemini.maybe_thinking_level(%{}, "LOW") == %{thinkingConfig: %{thinkingLevel: "LOW"}}
+    assert Gemini.maybe_thinking_level(%{x: 1}, nil) == %{x: 1}
+  end
 end
