@@ -115,6 +115,26 @@ defmodule OcrRunner.Models do
         logprobs: false,
         timeout: 900_000
       },
+      # Kraken (BLLA line segmentation + script-specific HTR models). Page mode.
+      # CATMuS output is graphemic (abbreviations kept) — compare with cer_dipl.
+      "kraken" => %{
+        name: "kraken",
+        backend: :openai,
+        url: System.get_env("HTR_URL", "http://localhost:8774"),
+        model: "kraken:catmus-medieval",
+        model_for: %{
+          latin: "kraken:catmus-medieval",
+          greek: "kraken:greek",
+          hebrew: "kraken:hebrew",
+          default: "kraken:catmus-medieval"
+        },
+        mode: :page,
+        params_b: 0.01,
+        prompt: "OCR",
+        max_tokens: 8192,
+        logprobs: false,
+        timeout: 900_000
+      },
       "ovisocr3" => %{
         name: "ovisocr3",
         backend: :openai,
@@ -191,6 +211,7 @@ defmodule OcrRunner.Models do
     "lighton4b" => ["lightonocr3-4b"],
     "nemotron" => ["nemotron-parse"],
     "mineru" => ["mineru"],
+    "kraken" => ["kraken"],
     "ovis>lighton4b" => ["ovisocr3", "lightonocr3-4b"],
     "rapidocr" => ["rapidocr"],
     "rapidocr>qwen35-4b>chandra" => ["rapidocr", "qwen35-4b", "chandra2"],

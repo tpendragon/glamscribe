@@ -176,8 +176,14 @@ defmodule OcrRunner.Evals do
       "cer_w" => weighted_cer(rs),
       "table_row_f1" => table_mean(rs, :row_f1),
       "toc_page_acc" => table_mean(rs, :page_acc),
+      "cer_dipl" => stat_mean(rs, :cer_diplomatic),
       "sec_per_page" => Float.round(Enum.sum(Enum.map(rs, & &1.elapsed_ms)) / n / 1000, 1)
     }
+  end
+
+  defp stat_mean(rs, key) do
+    vals = for r <- rs, v = r.stats[key] || r.stats[to_string(key)], is_number(v), do: v
+    if vals == [], do: nil, else: Float.round(Enum.sum(vals) / length(vals), 4)
   end
 
   defp table_mean(rs, key) do

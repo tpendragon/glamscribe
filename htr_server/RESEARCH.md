@@ -158,7 +158,47 @@ These are BLLA-general + recognizer runs on the 5 `evals/images/med_*.jpg` pages
 - **"Loose"** additionally folds case, u/v, i/j, ſ, punctuation, & vs ⁊, and tilde/overline vs macron.
 - Script: `eval_cer.py`. Raw rows: `results_*.jsonl`.
 
-RESULTS_TABLE
+CER is shown as strict / loose. Each cell is scored against the diplomatic GT (`*.diplomatic.md`, unexpanded) and the expanded GT (`*.md`). Seconds are for CPU, 8 threads, measured when the server had no other requests queued.
+
+| page (script) | model | vs diplomatic | vs expanded | s/page |
+|---|---|---|---|---|
+| latin_90d (Caroline/Romanesque, 12th c.) | **catmus-medieval 1.6.2** | **9.2 / 6.7** | 15.5 / 14.0 | 12 |
+| | catmus-medieval 1.5.0 | 9.3 / 6.7 | 15.5 / 13.8 | 12 |
+| | catmus 1.6.2 + bundled 7.1.1 BLLA | 8.8 / 6.6 | 15.0 / 13.6 | 12 |
+| | ppocrv6-medium (kraken 7.1 base) | 8.7 / 5.8 | 14.2 / 12.4 | ~100 |
+| | tridis (expanding) | 16.6 / 11.5 | **10.1 / 4.8** | ~37 |
+| | latin-expanded (Burchard) | 33.8 / 33.8 | 29.4 / 28.9 | 12 |
+| latin_8c5 (Gothic textualis psalter, 13th c.) | **catmus-medieval 1.6.2** | **14.1 / 10.0** | 20.3 / 19.3 | 14 |
+| | catmus-medieval 1.5.0 | 15.1 / 11.2 | 21.4 / 20.4 | 14 |
+| | catmus 1.6.2 + bundled BLLA | 15.8 / 11.9 | 22.2 / 21.3 | 13 |
+| | ppocrv6-medium | 13.5 / 8.7 | 20.3 / 19.2 | ~100 |
+| | tridis | 21.8 / 18.1 | **15.4 / 11.8** | ~40 |
+| | latin-expanded | 60.3 / 60.3 | 57.7 / 57.5 | 14 |
+| enm (Middle English, Anglicana, c. 1400) | **catmus-medieval 1.6.2** | **17.0 / 15.4** | 18.3 / 17.4 | 16 |
+| | catmus-medieval 1.5.0 | 17.4 / 16.0 | 18.9 / 18.1 | 15 |
+| | ppocrv6-medium | 15.9 / 14.7 | 17.6 / 17.2 | ~100 |
+| | tridis | 38.2 / 34.2 | 36.2 / 32.3 | ~40 |
+| greek (Byzantine minuscule Gospels, 11th–13th c.) | **greek (BBAW minuscule s9–12)** | **15.3 / 14.5** | 15.8 / 14.8 | 17 |
+| | ppocrv6-medium | 19.7 / 19.2 | 20.1 / 19.7 | ~100+ |
+| | greek-meleagre | 41.3 / 41.1 | 41.5 / 41.3 | 9 |
+| | greek-print (CLLG) | 68.1 / 67.7 | 68.2 / 67.9 | slow |
+| | catmus-medieval (wrong script) | 90.0 | 89.9 | 16 |
+| hebrew (Italian/Ashkenazi semi-cursive, 1475–99) | **hebrew (BiblIA) + bundled BLLA** (service default) | **31.5 / 26.7** | 31.9 / 27.9 | 11 |
+| | hebrew + general BLLA | 36.8 / 34.3 | 37.0 / 34.8 | 12 |
+| | ppocrv6-medium + general BLLA | 28.8 / 26.7 | 29.3 / 27.5 | ~110 |
+
+**Observations:**
+- **CATMuS on Latin.** Diplomatic CER is 9–14% (7–10% loose) on the two Latin bookhands, which is about the usual out-of-domain figure for CATMuS. The remaining errors are of three kinds:
+  - c/t and l/i confusions and missing word separation.
+  - **Painted or decorated initials, which are almost always dropped.** The psalter has one at every verse.
+  - The GT using macron where the model outputs tilde. The loose score folds this.
+- **TRIDIS** is the best choice when *expanded* text is wanted: 10% and 15% strict, 4.8% loose on the Caroline page. It is about 3x slower and weak on Middle English.
+- **Kraken 7.1 PP-OCRv6 medium** is about 1–2 points better than CATMuS across the board, but about 8x slower on CPU, and its abbreviation behaviour is mixed. MPS was not tested. It is a good base for fine-tuning.
+- **Greek.** The BBAW minuscule preview model is usable at 15% CER. The printed-edition CLLG model is not.
+- **Hebrew.** BiblIA is weak on this late semi-cursive page (about 30%). It confuses נ/פ, א/מ and ר/כ, and the general BLLA fragments marginal and small-script lines. **Fine-tuning on target hands is needed.**
+- **Speed.** BLLA segmentation takes about 6–10 s per page on CPU and is the bulk of the time; CTC recognition takes about 1 s.
+- **Single-page caveat.** Each script has only 1–2 pages, so these numbers are indicative only.
+
 
 ## 7. Fine-tuning plan
 
