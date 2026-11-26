@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Download the Kraken models used by app.py into ./models (md5-verified, idempotent).
 # Usage: ./fetch_models.sh [all|core]   (core = segmenter + CATMuS + Hebrew + Greek; default: all)
+# Zenodo models are md5-checked; Hugging Face models (pinned revision) are sha256-checked.
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p models
@@ -31,5 +32,24 @@ for row in "${MODELS[@]}"; do
   curl -fL --retry 3 -o "$dest.part" "https://zenodo.org/records/$rec/files/$remote?download=1"
   got="$(md5of "$dest.part")"
   if [[ "$got" != "$sum" ]]; then echo "md5 mismatch for $name: $got" >&2; rm -f "$dest.part"; exit 1; fi
+  mv "$dest.part" "$dest"
+done
+
+# Hugging Face models: local_name  repo  revision  remote_file  sha256  tier
+HF_MODELS=(
+  "genizah-ktivseg-e10.safetensors isaacmg/kraken-genizah-segmenter 0f58d3f88bd0c5a17a493ebd1dde2ba3712952ae ktivseg_e10.safetensors c4d29e841c2f1dbf9f712031c6b8cb839d4bfe363fb473e82c0dca4e40546488 extra"
+)
+
+sha256of() { shasum -a 256 "$1" 2>/dev/null | cut -d' ' -f1 || sha256sum "$1" | cut -d' ' -f1; }
+
+for row in "${HF_MODELS[@]}"; do
+  read -r name repo rev remote sum tier <<<"$row"
+  [[ "$WHICH" == core && "$tier" != core ]] && continue
+  dest="models/$name"
+  if [[ -f "$dest" && "$(sha256of "$dest")" == "$sum" ]]; then echo "ok   $name"; continue; fi
+  echo "get  $name  (huggingface $repo@${rev:0:7})"
+  curl -fL --retry 3 -o "$dest.part" "https://huggingface.co/$repo/resolve/$rev/$remote"
+  got="$(sha256of "$dest.part")"
+  if [[ "$got" != "$sum" ]]; then echo "sha256 mismatch for $name: $got" >&2; rm -f "$dest.part"; exit 1; fi
   mv "$dest.part" "$dest"
 done

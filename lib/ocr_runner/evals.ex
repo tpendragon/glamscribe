@@ -37,6 +37,7 @@ defmodule OcrRunner.Evals do
       "he" -> %{expected_scripts: [:hebrew], direction: "rtl"}
       "yi" -> %{expected_scripts: [:hebrew], direction: "rtl"}
       "hebrew" -> %{expected_scripts: [:hebrew], direction: "rtl"}
+      "geniza" -> %{expected_scripts: [:hebrew], direction: "rtl"}
       "latin" -> %{expected_scripts: [:latin], direction: "ltr"}
       "zh" -> %{expected_scripts: [:han], direction: "ltr"}
       "table" -> %{}
