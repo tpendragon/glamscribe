@@ -86,17 +86,10 @@ defmodule OcrRunner.Volunteer.Client do
       direction: unit["direction"] || "ltr",
       expected_scripts:
         case unit["expected_scripts"] do
-          list when is_list(list) -> Enum.flat_map(list, &safe_atom/1)
+          list when is_list(list) -> OcrRunner.Scripts.parse(list)
           _ -> nil
         end
     }
-  end
-
-  # scripts come from a remote server: only accept atoms we already know
-  defp safe_atom(s) do
-    [String.to_existing_atom(s)]
-  rescue
-    ArgumentError -> []
   end
 
   defp process(unit, opts) do

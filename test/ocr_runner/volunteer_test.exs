@@ -37,6 +37,7 @@ defmodule OcrRunner.VolunteerTest do
     assert unit.expected_scripts == [:latin]
     assert unit.pipeline == "auto"
     assert unit.image_service == "https://iiif.example.org/p0"
+    assert DateTime.diff(unit.lease_expires_at, DateTime.utc_now()) > 60
   end
 
   test "leases go to different workers and expire", %{item: item} do

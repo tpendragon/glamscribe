@@ -38,7 +38,7 @@ defmodule OcrRunner.Router do
     %{
       expected_scripts:
         (r["expected_scripts"] || nil) &&
-          Enum.map(r["expected_scripts"], &String.to_existing_atom/1),
+          OcrRunner.Scripts.parse(r["expected_scripts"]),
       direction: r["direction"] || "ltr"
     }
   end

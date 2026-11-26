@@ -71,7 +71,7 @@ defmodule OcrRunner.PageRouter do
     classifier
     |> List.wrap()
     |> Enum.reject(&(&1 == "none"))
-    |> Enum.map(&String.to_existing_atom/1)
+    |> OcrRunner.Scripts.parse()
   end
 
   @doc """

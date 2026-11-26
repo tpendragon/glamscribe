@@ -66,6 +66,7 @@ defmodule OcrRunner.Volunteer do
         page ->
           # gold pages keep their status; only the lease is recorded
           status = if page.gold_text, do: page.status, else: "leased"
+          expires = DateTime.add(now, lease_seconds())
 
           {1, _} =
             from(p in Page, where: p.id == ^page.id)
@@ -73,12 +74,12 @@ defmodule OcrRunner.Volunteer do
               set: [
                 status: status,
                 leased_by: worker,
-                lease_expires_at: DateTime.add(now, lease_seconds()),
+                lease_expires_at: expires,
                 updated_at: NaiveDateTime.utc_now()
               ]
             )
 
-          {:ok, unit(Repo.preload(page, :item))}
+          {:ok, unit(%{Repo.preload(page, :item) | lease_expires_at: expires, leased_by: worker})}
       end
     end)
     |> case do

@@ -117,6 +117,24 @@ case System.get_env("OCR_LAYOUT_BACKEND") do
   _ -> :ok
 end
 
+# Volunteer coordinator: OCR_VOLUNTEER_TOKENS="token1:alice,token2:bob",
+# OCR_VOLUNTEER_GOLD_RATE=0.1 (share of leases that are hidden gold pages).
+if tokens = System.get_env("OCR_VOLUNTEER_TOKENS") do
+  tokens =
+    for pair <- String.split(tokens, ",", trim: true), into: %{} do
+      [t, name] = String.split(pair, ":", parts: 2)
+      {String.trim(t), String.trim(name)}
+    end
+
+  gold =
+    case Float.parse(System.get_env("OCR_VOLUNTEER_GOLD_RATE", "0")) do
+      {v, _} -> v
+      :error -> 0.0
+    end
+
+  config :ocr_runner, OcrRunner.Volunteer, tokens: tokens, gold_rate: gold
+end
+
 # Node roles. Only a node that asks for it runs Oban queues, so ad-hoc
 # `mix run` / `mix ocr.*` commands never pick up (and then orphan) jobs.
 #   OCR_ROLE unset or web — UI/tasks; enqueues jobs but runs no queues

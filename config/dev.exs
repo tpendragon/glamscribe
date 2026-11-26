@@ -74,3 +74,6 @@ config :phoenix_live_view,
 # evals run, so they differ from the native runs only in the OCR runtime.
 # Remove to use the in-process ONNX layout (OcrRunner.LayoutModel).
 config :ocr_runner, layout_backend: :http
+
+# serve browser_worker/ at /volunteer/index.html
+config :ocr_runner, serve_browser_worker: true
