@@ -83,7 +83,7 @@ UV_PROJECT_ENVIRONMENT=$PWD/.venv uv sync --managed-python --python 3.12   # pad
   `cv2` into the same place. Works here, but the slim (no-paddle) install avoids the clash.
 
 Env: `PORT`, `HOST`, `TESSERACT_CMD`, `TESSDATA_PREFIX`, `PPOCR_SIZE`, `PADDLE_CPU_THREADS` (10),
-`RAPIDOCR_MODEL_DIR`, `OMP_THREAD_LIMIT` (tesseract threads, 4).
+`RAPIDOCR_MODEL_DIR`, `RAPIDOCR_TEXT_SCORE` (0.5), `OMP_THREAD_LIMIT` (tesseract threads, 4).
 
 ## Container
 

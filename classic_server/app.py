@@ -362,6 +362,7 @@ def _rapid_params(lang: str, size: str) -> dict[str, Any]:
         "Global.log_level": "warning",
         "Global.model_root_dir": str(RAPID_MODEL_DIR),
         "Global.use_cls": False,
+        "Global.text_score": float(os.environ.get("RAPIDOCR_TEXT_SCORE", "0.5")),  # drop low-confidence lines
         "Global.max_side_len": 2400,
         "Det.engine_type": EngineType.ONNXRUNTIME,
         "Det.ocr_version": OCRVersion.PPOCRV6,
