@@ -38,6 +38,8 @@ defmodule OcrRunner.Models do
     }
   end
 
+  @ovis_prompt File.read!(Path.expand("../../vlm_server/prompts/ovisocr3_plain_ocr.txt", __DIR__))
+  @external_resource Path.expand("../../vlm_server/prompts/ovisocr3_plain_ocr.txt", __DIR__)
   @chandra_prompt File.read!(Path.expand("../../vlm_server/prompts/chandra_ocr.txt", __DIR__))
   @external_resource Path.expand("../../vlm_server/prompts/chandra_ocr.txt", __DIR__)
 
@@ -53,6 +55,18 @@ defmodule OcrRunner.Models do
         prompt: "OCR",
         max_tokens: 4096,
         logprobs: false
+      },
+      "ovisocr3" => %{
+        name: "ovisocr3",
+        backend: :openai,
+        url: System.get_env("OVIS_URL", "http://localhost:8084"),
+        model: Path.expand("../../vlm_server/models/OvisOCR3-mlx-bf16", __DIR__),
+        mode: :region,
+        params_b: 0.8,
+        prompt: @ovis_prompt,
+        max_tokens: 2048,
+        logprobs: false,
+        extra_body: %{repetition_penalty: 1.05}
       },
       "paddleocr-vl" => %{
         name: "paddleocr-vl",
@@ -114,6 +128,8 @@ defmodule OcrRunner.Models do
     "glm>qwen38" => ["glm-ocr", "qwen38-27b"],
     "chandra" => ["chandra2"],
     "paddlevl" => ["paddleocr-vl"],
+    "ovis" => ["ovisocr3"],
+    "ovis>chandra" => ["ovisocr3", "chandra2"],
     "kotenocr" => ["kotenocr"],
     "kotenocr>qwen35-4b" => ["kotenocr", "qwen35-4b"],
     "glm>chandra" => ["glm-ocr", "chandra2"],
