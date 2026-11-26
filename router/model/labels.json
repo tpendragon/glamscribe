@@ -1,0 +1,173 @@
+{
+ "model": "router.onnx",
+ "arch": "mobilenetv4_conv_small",
+ "input": {
+  "name": "image",
+  "dtype": "float32",
+  "layout": "NCHW",
+  "shape": [
+   "N",
+   3,
+   384,
+   384
+  ],
+  "channel_order": "RGB"
+ },
+ "preprocessing": {
+  "steps": [
+   "decode image, convert to 8-bit RGB (drop alpha, expand grayscale)",
+   "optional: if max(w,h) > 512, downscale so max(w,h) == 512 (training thumbnails are IIIF !512,512; the model was trained on <=512px images, so feed it the same 512px thumbnail if available)",
+   "letterbox to 384x384: s = 384/max(w,h); nw = round(w*s), nh = round(h*s) (min 1); bilinear resize to (nw, nh); paste onto a canvas filled with pad_rgb at x = floor((384-nw)/2), y = floor((384-nh)/2). No center-crop: the whole page is kept.",
+   "x = pixel/255.0; x = (x - mean) / std per channel; HWC -> CHW; stack to NCHW"
+  ],
+  "resize_policy": "letterbox",
+  "size": 384,
+  "interpolation": "bilinear",
+  "pad_rgb": [
+   255,
+   255,
+   255
+  ],
+  "mean": [
+   0.485,
+   0.456,
+   0.406
+  ],
+  "std": [
+   0.229,
+   0.224,
+   0.225
+  ],
+  "scale": 0.00392156862745098
+ },
+ "outputs": [
+  {
+   "name": "scripts",
+   "type": "multi_label",
+   "activation": "sigmoid (applied in graph)",
+   "classes": [
+    "latin",
+    "cyrillic",
+    "arabic",
+    "han",
+    "kana",
+    "hangul",
+    "greek",
+    "hebrew",
+    "devanagari",
+    "bengali",
+    "gurmukhi",
+    "ethiopic",
+    "other",
+    "none"
+   ],
+   "threshold": 0.5
+  },
+  {
+   "name": "material",
+   "type": "single_label",
+   "activation": "softmax (applied in graph)",
+   "classes": [
+    "printed",
+    "typewritten",
+    "handwritten_modern",
+    "manuscript_premodern",
+    "woodblock",
+    "mixed_form",
+    "none"
+   ]
+  },
+  {
+   "name": "layout",
+   "type": "single_label",
+   "activation": "softmax (applied in graph)",
+   "classes": [
+    "simple",
+    "multi_column",
+    "complex",
+    "table_or_toc",
+    "image_only"
+   ]
+  },
+  {
+   "name": "has_text",
+   "type": "binary",
+   "activation": "sigmoid (applied in graph)",
+   "shape": [
+    "N",
+    1
+   ],
+   "threshold": 0.5
+  },
+  {
+   "name": "rotated_text",
+   "type": "binary",
+   "activation": "sigmoid (applied in graph)",
+   "shape": [
+    "N",
+    1
+   ],
+   "threshold": 0.5
+  }
+ ],
+ "decoding_rules": [
+  "scripts = classes (excluding 'none') with p >= threshold",
+  "has_text = p(has_text) >= threshold; if false -> scripts = ['none'] (material/layout argmax still reported)",
+  "if has_text and no script passes the threshold -> scripts = [argmax over classes excluding 'none']",
+  "material, layout = argmax; consider falling back to a generic pipeline when max prob < 0.5"
+ ],
+ "metrics": {
+  "heldout": {
+   "scripts_exact": 0.45,
+   "scripts_macro_f1": 0.2045,
+   "scripts_per_class": {
+    "latin": {
+     "f1": 0.0,
+     "support": 6
+    },
+    "cyrillic": {
+     "f1": 0.0,
+     "support": 2
+    },
+    "arabic": {
+     "f1": 0.818,
+     "support": 9
+    },
+    "none": {
+     "f1": 0.0,
+     "support": 3
+    }
+   },
+   "material_acc": 0.55,
+   "material_macro_f1": 0.38,
+   "material_confusions": {
+    "handwritten_modern->manuscript_premodern": 3,
+    "handwritten_modern->printed": 2,
+    "manuscript_premodern->printed": 2,
+    "none->manuscript_premodern": 1,
+    "printed->manuscript_premodern": 1
+   },
+   "layout_acc": 0.6,
+   "layout_macro_f1": 0.25,
+   "layout_confusions": {
+    "image_only->simple": 3,
+    "simple->multi_column": 3,
+    "complex->simple": 2
+   },
+   "has_text_acc": 0.85,
+   "has_text_f1": 0.9189,
+   "has_text_support": 17,
+   "rotated_text_acc": 1.0,
+   "rotated_text_f1": 0.0,
+   "rotated_text_support": 0
+  },
+  "eval_pages": {
+   "script": 0.075,
+   "material": 0.4,
+   "layout": 0.275,
+   "has_text": 0.9743589743589743,
+   "rotated_text": 1.0
+  },
+  "params": 2528892
+ }
+}

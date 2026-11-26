@@ -1,0 +1,243 @@
+{
+  "id": 35,
+  "at": "2026-11-26T04:00:46",
+  "config": {
+    "layout": true,
+    "categories": [
+      "en_handwriting"
+    ],
+    "tiers": [
+      {
+        "name": "qwen35-4b",
+        "backend": "ollama",
+        "model": "qwen3.5:4b"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "cer_ro": 0.2559,
+        "order_tau": 1.0,
+        "ref_chars": 1403,
+        "tiers_used": {
+          "1": 7
+        },
+        "flagged": 4,
+        "layout_ms": 150.0,
+        "confidence": {
+          "n": 275,
+          "low_rate": 0.12,
+          "mean_logprob": -0.2731
+        },
+        "hyp_chars": 1107
+      },
+      "cer": 0.2559,
+      "wer": 0.3333,
+      "bow_f1": 0.7972,
+      "elapsed_ms": 14374,
+      "page": "en_handwriting__4acf44fc_000"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "cer_ro": 0.3333,
+        "order_tau": 1.0,
+        "ref_chars": 27,
+        "tiers_used": {
+          "1": 1
+        },
+        "flagged": 1,
+        "layout_ms": 0,
+        "confidence": {
+          "n": 8,
+          "low_rate": 0.375,
+          "mean_logprob": -0.4543
+        },
+        "hyp_chars": 25
+      },
+      "cer": 0.3333,
+      "wer": 0.8,
+      "bow_f1": 0.2,
+      "elapsed_ms": 4771,
+      "page": "en_handwriting__4acf44fc_001"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "cer_ro": 0.0348,
+        "order_tau": 1.0,
+        "ref_chars": 861,
+        "tiers_used": {
+          "1": 2
+        },
+        "flagged": 1,
+        "layout_ms": 194.4,
+        "confidence": {
+          "n": 205,
+          "low_rate": 0.0585,
+          "mean_logprob": -0.1239
+        },
+        "hyp_chars": 862
+      },
+      "cer": 0.0348,
+      "wer": 0.1053,
+      "bow_f1": 0.9272,
+      "elapsed_ms": 13319,
+      "page": "en_handwriting__733a7f43_000"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "cer_ro": 0.1642,
+        "order_tau": 1.0,
+        "ref_chars": 475,
+        "tiers_used": {
+          "1": 5
+        },
+        "flagged": 3,
+        "layout_ms": 168.0,
+        "confidence": {
+          "n": 129,
+          "low_rate": 0.1861,
+          "mean_logprob": -0.3095
+        },
+        "hyp_chars": 488
+      },
+      "cer": 0.1642,
+      "wer": 0.2472,
+      "bow_f1": 0.7889,
+      "elapsed_ms": 14210,
+      "page": "en_handwriting__10306b62_000"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "cer_ro": 0.0815,
+        "order_tau": 1.0,
+        "ref_chars": 675,
+        "tiers_used": {
+          "1": 5
+        },
+        "flagged": 3,
+        "layout_ms": 176.8,
+        "confidence": {
+          "n": 162,
+          "low_rate": 0.1049,
+          "mean_logprob": -0.2503
+        },
+        "hyp_chars": 662
+      },
+      "cer": 0.0815,
+      "wer": 0.2015,
+      "bow_f1": 0.8716,
+      "elapsed_ms": 13601,
+      "page": "en_handwriting__87f0c4ea_000"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "cer_ro": 0.0649,
+        "order_tau": 1.0,
+        "ref_chars": 1201,
+        "tiers_used": {
+          "1": 3
+        },
+        "flagged": 2,
+        "layout_ms": 231.8,
+        "confidence": {
+          "n": 288,
+          "low_rate": 0.125,
+          "mean_logprob": -0.2286
+        },
+        "hyp_chars": 1194
+      },
+      "cer": 0.0649,
+      "wer": 0.176,
+      "bow_f1": 0.8559,
+      "elapsed_ms": 14949,
+      "page": "en_handwriting__b3bb0747_000"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "cer_ro": 0.1817,
+        "order_tau": 1.0,
+        "ref_chars": 1090,
+        "tiers_used": {
+          "1": 4
+        },
+        "flagged": 3,
+        "layout_ms": 236.0,
+        "confidence": {
+          "n": 251,
+          "low_rate": 0.251,
+          "mean_logprob": -0.4797
+        },
+        "hyp_chars": 1050
+      },
+      "cer": 0.1817,
+      "wer": 0.3166,
+      "bow_f1": 0.7277,
+      "elapsed_ms": 15984,
+      "page": "en_handwriting__93d86c64_000"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "cer_ro": 0.0749,
+        "order_tau": 1.0,
+        "ref_chars": 2070,
+        "tiers_used": {
+          "1": 2
+        },
+        "flagged": 2,
+        "layout_ms": 162.1,
+        "confidence": {
+          "n": 486,
+          "low_rate": 0.1276,
+          "mean_logprob": -0.2421
+        },
+        "hyp_chars": 2071
+      },
+      "cer": 0.0749,
+      "wer": 0.1769,
+      "bow_f1": 0.8827,
+      "elapsed_ms": 22012,
+      "page": "en_handwriting__e63847cc_002"
+    }
+  ],
+  "pipeline": "qwen35-4b",
+  "summary": {
+    "by_category": {
+      "en_handwriting": {
+        "bow_f1": 0.7564,
+        "cer": 0.1489,
+        "cer_dipl": null,
+        "cer_ro": 0.1489,
+        "cer_w": 0.1233,
+        "order_tau": 1.0,
+        "pages": 8,
+        "sec_per_page": 14.2,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.2946
+      }
+    },
+    "overall": {
+      "bow_f1": 0.7564,
+      "cer": 0.1489,
+      "cer_dipl": null,
+      "cer_ro": 0.1489,
+      "cer_w": 0.1233,
+      "order_tau": 1.0,
+      "pages": 8,
+      "sec_per_page": 14.2,
+      "table_row_f1": null,
+      "toc_page_acc": null,
+      "wer": 0.2946
+    }
+  },
+  "notes": "handwriting set (8 pages)"
+}

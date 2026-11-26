@@ -102,8 +102,9 @@ def targets(r):
     s = torch.zeros(len(SCRIPTS))
     for x in r["scripts"]:
         s[SCRIPTS.index(x)] = 1
-    return {"scripts": s, "material": MATERIALS.index(r["material"]), "layout": LAYOUTS.index(r["layout"]),
-            "has_text": float(r["has_text"]), "rotated_text": float(r["rotated_text"])}
+    return {"scripts": s, "material": torch.tensor(MATERIALS.index(r["material"])),
+            "layout": torch.tensor(LAYOUTS.index(r["layout"])),
+            "has_text": torch.tensor(float(r["has_text"])), "rotated_text": torch.tensor(float(r["rotated_text"]))}
 
 
 def split_of(item_id, val_frac=0.15):
@@ -126,8 +127,8 @@ class DS(torch.utils.data.Dataset):
         return to_tensor(im), targets(self.recs[i])
 
 
-def load_labels():
-    recs = [json.loads(l) for l in open(os.path.join(DATA, "labels.jsonl"))]
+def load_labels(path=os.path.join(DATA, "labels.jsonl")):
+    recs = [json.loads(l) for l in open(path)]
     recs = [r for r in recs if r["material"] in MATERIALS and r["layout"] in LAYOUTS]
     seen = set()
     out = []
@@ -143,7 +144,10 @@ class Router(nn.Module):
     def __init__(self, arch, pretrained=True, drop=0.2):
         super().__init__()
         self.backbone = timm.create_model(ARCHS.get(arch, arch), pretrained=pretrained, num_classes=0)
-        d = self.backbone.num_features
+        self.backbone.eval()
+        with torch.no_grad():  # feature dim after timm's pre-logits (e.g. 1280 for mnv4 small, not num_features)
+            d = self.backbone(torch.zeros(1, 3, 64, 64)).shape[1]
+        self.backbone.train()
         self.drop = nn.Dropout(drop)
         self.heads = nn.ModuleDict({k: nn.Linear(d, n) for k, n in HEADS.items()})
 
@@ -328,11 +332,12 @@ def main():
     ap.add_argument("--no-baseline", action="store_true")
     ap.add_argument("--all-data", action="store_true", help="train on train+val (final model; val metrics then optimistic)")
     ap.add_argument("--name", default=None)
+    ap.add_argument("--labels", default=os.path.join(DATA, "labels.jsonl"))
     a = ap.parse_args()
 
     random.seed(a.seed); np.random.seed(a.seed); torch.manual_seed(a.seed)
     dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
-    recs = load_labels()
+    recs = load_labels(a.labels)
     train_recs = [r for r in recs if split_of(r["item_id"]) == "train"]
     val_recs = [r for r in recs if split_of(r["item_id"]) == "val"]
     if a.all_data:
@@ -374,8 +379,7 @@ def main():
         tot = 0.0
         for x, y in tr:
             x = x.to(dev)
-            y = {k: (v.to(dev) if torch.is_tensor(v) else torch.tensor(v).to(dev)) for k, v in y.items()}
-            y["has_text"] = y["has_text"].float(); y["rotated_text"] = y["rotated_text"].float()
+            y = {k: v.to(dev) for k, v in y.items()}
             loss, _ = losses(model(x), y, cw)
             opt.zero_grad()
             loss.backward()

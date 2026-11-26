@@ -102,6 +102,15 @@ SCHEMA_V4 = {"type": "object",
              "required": ["scripts", "monospaced_typewriter"] + SCHEMA["required"][1:]}
 SCHEMAS = {"v4": SCHEMA_V4}
 
+PROMPTS["v5"] = PROMPTS["v4"] + """
+More script hints: Ethiopic (Ge'ez/Amharic) is a syllabary: each character is a base consonant shape with small attached
+strokes, loops or feet, words separated by a two-dot colon (፡); typical of Ethiopian manuscripts in black and red ink.
+Never call Ethiopic 'other', 'hebrew' or 'greek'.
+Book covers, bindings, spines, blank or near-blank pages, and pages whose only writing is a small library shelf-mark label,
+sticker, stamp or pencilled call number: has_text false, scripts ["none"], material none, layout image_only.
+"""
+SCHEMAS["v5"] = SCHEMA_V4
+
 PRINT_LOCK = threading.Lock()
 
 
@@ -248,6 +257,17 @@ def cmd_eval(a):
     score_eval(preds)
 
 
+def cmd_probe(a):
+    """Label specific page ids (or a deterministic sample by language) and print vs metadata prior."""
+    pages = {p["id"]: p for p in (json.loads(l) for l in open(os.path.join(DATA, "pages.jsonl")))}
+    ids = [l.strip() for l in open(a.ids) if l.strip()]
+    for pid in ids:
+        p = pages[pid]
+        lab, dt = ask(a.model, a.prompt, os.path.join(ROOT, p["image"]), a.max_side)
+        print(f"{pid[:13]} {dt:4.1f}s prior={sorted(prior_scripts(p['languages']))} -> {lab['scripts']} "
+              f"{lab['material']} {lab['layout']} text={lab['has_text']} rot={lab['rotated_text']}", flush=True)
+
+
 def cmd_score(a):
     preds = {}
     for line in open(a.file):
@@ -315,10 +335,15 @@ def main():
         s.add_argument("--max-side", type=int, default=512)
         s.add_argument("--workers", type=int, default=1)
         s.add_argument("--limit", type=int, default=0)
+    s = sp.add_parser("probe")
+    s.add_argument("ids")
+    s.add_argument("--model", default="qwen3.5:9b")
+    s.add_argument("--prompt", default="v5")
+    s.add_argument("--max-side", type=int, default=512)
     s = sp.add_parser("score")
     s.add_argument("file")
     a = ap.parse_args()
-    {"eval": cmd_eval, "label": cmd_label, "score": cmd_score}[a.cmd](a)
+    {"eval": cmd_eval, "label": cmd_label, "score": cmd_score, "probe": cmd_probe}[a.cmd](a)
 
 
 if __name__ == "__main__":

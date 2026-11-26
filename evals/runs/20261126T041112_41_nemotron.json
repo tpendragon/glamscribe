@@ -1,0 +1,211 @@
+{
+  "id": 41,
+  "at": "2026-11-26T04:11:12",
+  "config": {
+    "layout": true,
+    "categories": [
+      "en_handwriting"
+    ],
+    "tiers": [
+      {
+        "name": "nemotron-parse",
+        "backend": "openai",
+        "model": "geoHeil/Nemotron-3.5-Parse-MLX-bf16"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "cer_ro": 1.0,
+        "order_tau": 1.0,
+        "ref_chars": 1403,
+        "tiers_used": {
+          "1": 7
+        },
+        "flagged": 7,
+        "layout_ms": 382.8,
+        "confidence": null,
+        "hyp_chars": 0
+      },
+      "cer": 1.0,
+      "wer": 1.0,
+      "bow_f1": 0.0,
+      "elapsed_ms": 1995,
+      "page": "en_handwriting__4acf44fc_000"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "cer_ro": 0.4815,
+        "order_tau": 1.0,
+        "ref_chars": 27,
+        "tiers_used": {
+          "1": 1
+        },
+        "flagged": 1,
+        "layout_ms": 0,
+        "confidence": null,
+        "hyp_chars": 23
+      },
+      "cer": 0.4815,
+      "wer": 0.8,
+      "bow_f1": 0.2,
+      "elapsed_ms": 4304,
+      "page": "en_handwriting__4acf44fc_001"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "cer_ro": 1.0,
+        "order_tau": 1.0,
+        "ref_chars": 861,
+        "tiers_used": {
+          "1": 2
+        },
+        "flagged": 2,
+        "layout_ms": 206.8,
+        "confidence": null,
+        "hyp_chars": 0
+      },
+      "cer": 1.0,
+      "wer": 1.0,
+      "bow_f1": 0.0,
+      "elapsed_ms": 5095,
+      "page": "en_handwriting__733a7f43_000"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "cer_ro": 1.0,
+        "order_tau": 1.0,
+        "ref_chars": 475,
+        "tiers_used": {
+          "1": 5
+        },
+        "flagged": 4,
+        "layout_ms": 332.1,
+        "confidence": null,
+        "hyp_chars": 0
+      },
+      "cer": 1.0,
+      "wer": 1.0,
+      "bow_f1": 0.0,
+      "elapsed_ms": 1121,
+      "page": "en_handwriting__10306b62_000"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "cer_ro": 0.683,
+        "order_tau": 1.0,
+        "ref_chars": 675,
+        "tiers_used": {
+          "1": 5
+        },
+        "flagged": 5,
+        "layout_ms": 124.8,
+        "confidence": null,
+        "hyp_chars": 235
+      },
+      "cer": 0.683,
+      "wer": 0.7388,
+      "bow_f1": 0.4162,
+      "elapsed_ms": 2116,
+      "page": "en_handwriting__87f0c4ea_000"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "cer_ro": 1.0,
+        "order_tau": 1.0,
+        "ref_chars": 1201,
+        "tiers_used": {
+          "1": 3
+        },
+        "flagged": 3,
+        "layout_ms": 356.5,
+        "confidence": null,
+        "hyp_chars": 0
+      },
+      "cer": 1.0,
+      "wer": 1.0,
+      "bow_f1": 0.0,
+      "elapsed_ms": 1039,
+      "page": "en_handwriting__b3bb0747_000"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "cer_ro": 1.0,
+        "order_tau": 1.0,
+        "ref_chars": 1090,
+        "tiers_used": {
+          "1": 4
+        },
+        "flagged": 4,
+        "layout_ms": 123.4,
+        "confidence": null,
+        "hyp_chars": 0
+      },
+      "cer": 1.0,
+      "wer": 1.0,
+      "bow_f1": 0.0,
+      "elapsed_ms": 732,
+      "page": "en_handwriting__93d86c64_000"
+    },
+    {
+      "category": "en_handwriting",
+      "stats": {
+        "cer_ro": 1.0,
+        "order_tau": 1.0,
+        "ref_chars": 2070,
+        "tiers_used": {
+          "1": 2
+        },
+        "flagged": 2,
+        "layout_ms": 172.6,
+        "confidence": null,
+        "hyp_chars": 0
+      },
+      "cer": 1.0,
+      "wer": 1.0,
+      "bow_f1": 0.0,
+      "elapsed_ms": 4631,
+      "page": "en_handwriting__e63847cc_002"
+    }
+  ],
+  "pipeline": "nemotron",
+  "summary": {
+    "by_category": {
+      "en_handwriting": {
+        "bow_f1": 0.077,
+        "cer": 0.8956,
+        "cer_dipl": null,
+        "cer_ro": 0.8956,
+        "cer_w": 0.9708,
+        "order_tau": 1.0,
+        "pages": 8,
+        "sec_per_page": 2.6,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.9424
+      }
+    },
+    "overall": {
+      "bow_f1": 0.077,
+      "cer": 0.8956,
+      "cer_dipl": null,
+      "cer_ro": 0.8956,
+      "cer_w": 0.9708,
+      "order_tau": 1.0,
+      "pages": 8,
+      "sec_per_page": 2.6,
+      "table_row_f1": null,
+      "toc_page_acc": null,
+      "wer": 0.9424
+    }
+  },
+  "notes": "handwriting set (8 pages)"
+}

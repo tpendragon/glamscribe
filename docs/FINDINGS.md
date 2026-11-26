@@ -103,3 +103,20 @@ share of tokens with p < 0.5 ("low_rate"):
 | LightOnOCR-3-4B (Oct 2026) | strongest single model: ar .149, ru .028, zh TOC .017 (13/13 entries, clean HTML table) |
 | Nemotron 3.5 Parse 0.63B (Oct 2026) | ~3× faster than LightOn, good boxes; weak handwriting/Arabic/CJK; never emits TOC tables |
 | Gemma 4 E2B/E4B (Apr 2026) | queued |
+
+## External: Cairo Genizah AI (Godfried, 5 Oct 2026; thanks to Princeton Geniza Project)
+Source: https://cairogenizah.ai/blog/transcribing-the-cairo-genizah-with-multimodal-ai
+* Released: Qwen3-VL 8B Hebrew fine-tunes (isaacmg/qwen3-vl-8b-hebrew-v21b-ckpt religious,
+  v22a-ckpt documentary pilot), Kraken Genizah segmenter, datasets, code (AIStream-Peelout/genizah_search).
+* LM-only LoRA sufficed for printed Talmud; damaged manuscripts needed **LoRA on the vision tower**
+  too (v19+) to beat Kraken. → our fine-tuning plan for medieval/Arabic should include the vision tower.
+* Failure taxonomy: abstention, loop collapse, defensive hallucination, **canonical interpolation**
+  (filling in the expected formula instead of what's written). Matches our frontier-model license errors.
+* **Two-reader consensus**: Kraken + VLM run independently; lines where both agree are trusted
+  (~16% of Genizah lines). → idea for us: agreement between two cheap independent readers (e.g.
+  RapidOCR + GLM/Qwen per region) as a confidence signal for escalation, independent of logprob
+  calibration (GLM's logprobs are miscalibrated).
+* Metrics: n-gram precision (order-free), substantive-reading rate (attempt vs abstain/loop/
+  hallucinate), aligned P/R/F1 (order-aware) — parallels our cer_ro / order_tau.
+* Best fine-tuned model still ~16% CER on Genizah; data mixtures matter (Judeo-Arabic helps
+  documents, hurts religious texts) → they route fragment types to different checkpoints.
