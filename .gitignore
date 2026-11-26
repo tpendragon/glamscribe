@@ -48,3 +48,13 @@ npm-debug.log
 /vlm_server/.venv/
 .devbox/
 /vlm_server/models/
+
+# model weights / caches (never commit)
+/vlm_server/models/
+/htr_server/models/
+*.mlmodel
+*.safetensors
+*.gguf
+*.onnx
+**/logs/
+/router/data/run.log
