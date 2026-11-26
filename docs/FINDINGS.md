@@ -140,3 +140,21 @@ Source: https://cairogenizah.ai/blog/transcribing-the-cairo-genizah-with-multimo
   normalization policy in GT (keep ſ diplomatic vs modernize), throughput on ~5–10k chars/page.
 * Eval approach: transcribing a full page is very expensive; GT one or two full columns and
   score with a column-restricted variant (region-limited eval) or a crop-page entry.
+
+## Frontier reference: Gemini 4 Argon (Vertex AI, 2026-11-25)
+Whole page, temperature 0, diplomatic prompt. 50 pages for **$0.51** (~$0.01/page, ~1.2k image
+tokens/page — default media resolution; high-res run is a cheap follow-up). cer_w **0.071** overall.
+| category | Gemini | best local |
+|---|---|---|
+| en_handwriting (8) | 0.026 | 0.091 LightOnOCR-3-4B |
+| ru_print | 0.009 | ~0.07 |
+| ja_woodblock | 0.030 | 0.13 Chandra |
+| ur_print | 0.034 | 0.052 qwen4b>chandra |
+| ar_manuscript | 0.128 | 0.23 |
+| med_latin (dipl.) | 0.091 | Kraken ~0.09–0.14 |
+| geniza | **0.70** | 0.21–0.47 Genizah-Qwen |
+| es_poster | 0.45 strict / 0.12 reordered | layout-order issue |
+* Many clean-print pages match GT character-for-character; disagreements on easy pages now make
+  our GT the prime suspect → structured adjudication (evals/adjudication/*.md) with the image as
+  the only authority.
+* Weak on Cairo Geniza documentary hands — general frontier models don't transfer there.
