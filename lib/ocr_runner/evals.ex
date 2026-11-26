@@ -283,6 +283,51 @@ defmodule OcrRunner.Evals do
   def get_run!(id),
     do: Repo.get!(Run, id) |> Repo.preload(results: from(r in Result, order_by: r.page_key))
 
+  @doc """
+  For a category: its eval pages, and the latest finished result per
+  {pipeline, layout?} for each page.
+  Returns `{pages, rows}` where rows are
+  `%{label, run_id, cer_w_by_page: %{page_key => {cer, result_id}}, mean}`.
+  """
+  def category_matrix(category) do
+    pages = pages() |> Enum.filter(&(&1.category == category))
+
+    results =
+      Repo.all(
+        from r in Result,
+          join: run in assoc(r, :eval_run),
+          where: r.category == ^category and run.status == "done",
+          order_by: [asc: run.id],
+          preload: [eval_run: run]
+      )
+
+    rows =
+      results
+      |> Enum.group_by(fn r ->
+        {r.eval_run.pipeline, Map.get(r.eval_run.config, "layout", true) != false}
+      end)
+      |> Enum.map(fn {{pipeline, layout}, rs} ->
+        latest_run = rs |> Enum.map(& &1.eval_run_id) |> Enum.max()
+        rs = Enum.filter(rs, &(&1.eval_run_id == latest_run))
+        by_page = Map.new(rs, &{&1.page_key, {&1.cer, &1.eval_run_id}})
+        cers = Enum.map(rs, & &1.cer)
+
+        %{
+          label: "#{pipeline}#{if layout, do: "", else: " (whole page)"}",
+          run_id: latest_run,
+          by_page: by_page,
+          mean: if(cers == [], do: nil, else: Float.round(Enum.sum(cers) / length(cers), 3))
+        }
+      end)
+      |> Enum.sort_by(&(&1.mean || 99))
+
+    {pages, rows}
+  end
+
+  def categories do
+    pages() |> Enum.map(& &1.category) |> Enum.frequencies() |> Enum.sort()
+  end
+
   def results_for_page(key) do
     Repo.all(
       from r in Result,

@@ -18,6 +18,7 @@ defmodule OcrRunnerWeb.EvalsLive do
      |> assign(:run_count, length(runs))
      |> assign(:rows, rows)
      |> assign(:categories, categories)
+     |> assign(:page_groups, Evals.pages() |> Enum.group_by(& &1.category) |> Enum.sort())
      |> stream(:runs, runs)}
   end
 
@@ -81,7 +82,12 @@ defmodule OcrRunnerWeb.EvalsLive do
                     <th class="px-3 py-2 text-left font-medium">Pipeline</th>
                     <th class="px-3 py-2 text-center font-medium">Overall</th>
                     <th :for={c <- @categories} class="px-3 py-2 text-center font-medium">
-                      {short_cat(c)}
+                      <.link
+                        navigate={~p"/evals/categories/#{c}"}
+                        class="hover:text-stone-900 hover:underline"
+                      >
+                        {short_cat(c)}
+                      </.link>
                     </th>
                   </tr>
                 </thead>
@@ -177,6 +183,31 @@ defmodule OcrRunnerWeb.EvalsLive do
                 </tr>
               </tbody>
             </table>
+          </div>
+        </section>
+
+        <section>
+          <h2 class="mb-2 text-sm font-semibold">Eval pages by category</h2>
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <.link
+              :for={{cat, pages} <- @page_groups}
+              navigate={~p"/evals/categories/#{cat}"}
+              class="group rounded-lg border border-stone-200 bg-white p-2 hover:border-stone-400"
+            >
+              <div class="mb-1 flex items-baseline justify-between text-xs">
+                <span class="font-medium text-stone-800">{short_cat(cat)}</span>
+                <span class="text-stone-500">{length(pages)} pages</span>
+              </div>
+              <div class="flex gap-1">
+                <img
+                  :for={p <- Enum.take(pages, 4)}
+                  src={"#{p.image_service}/full/!120,120/0/default.jpg"}
+                  alt={p.id}
+                  loading="lazy"
+                  class="h-16 w-auto rounded-sm border border-stone-100 object-cover"
+                />
+              </div>
+            </.link>
           </div>
         </section>
       </div>
