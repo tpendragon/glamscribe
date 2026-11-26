@@ -169,6 +169,28 @@ defmodule OcrRunner.Models do
       # merged + 8-bit MLX). v21b: religious/literary; v22a: documentary + print.
       "genizah-v21b" => genizah("genizah-v21b", "qwen3-vl-8b-hebrew-v21b-step1200-mlx-8bit"),
       "genizah-v22a" => genizah("genizah-v22a", "qwen3-vl-8b-hebrew-v22a-step1300-mlx-8bit"),
+      # Tesseract 5 (classic LSTM line OCR, CPU) via classic_server. Page mode.
+      "tesseract" => %{
+        name: "tesseract",
+        backend: :openai,
+        url: System.get_env("CLASSIC_URL", "http://localhost:8771"),
+        model: "tesseract:eng",
+        model_for: %{
+          latin: "tesseract:eng+spa+lat",
+          cyrillic: "tesseract:rus+ukr",
+          arabic: "tesseract:ara+urd+fas",
+          japanese: "tesseract:jpn_vert+jpn",
+          han: "tesseract:chi_tra_vert+chi_sim",
+          greek: "tesseract:ell+grc",
+          hebrew: "tesseract:heb",
+          default: "tesseract:eng"
+        },
+        mode: :page,
+        params_b: 0.01,
+        prompt: "OCR",
+        max_tokens: 8192,
+        logprobs: false
+      },
       "ovisocr3" => %{
         name: "ovisocr3",
         backend: :openai,
@@ -250,6 +272,7 @@ defmodule OcrRunner.Models do
     "genizah-v22a" => ["genizah-v22a"],
     "ovis>lighton4b" => ["ovisocr3", "lightonocr3-4b"],
     "rapidocr" => ["rapidocr"],
+    "tesseract" => ["tesseract"],
     "rapidocr>qwen35-4b>chandra" => ["rapidocr", "qwen35-4b", "chandra2"],
     "ovis>chandra" => ["ovisocr3", "chandra2"],
     "kotenocr" => ["kotenocr"],
