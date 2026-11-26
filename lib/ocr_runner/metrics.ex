@@ -22,6 +22,7 @@ defmodule OcrRunner.Metrics do
     |> String.replace(~r/\*\*|__|`/u, "")
     |> String.replace(~r/^\s*[-*]\s+/mu, "")
     |> String.replace(~r/\[\?\]/u, "")
+    |> String.replace(~r/[⟦⟧]/u, "")
     # dot leaders (TOCs) are typography, not text
     |> String.replace(~r/[.\x{2026}\x{00B7}\x{22EF}\x{30FB}_]{3,}/u, " ")
     # table cell delimiters (markdown pipes, separator rows) are not text
@@ -43,6 +44,19 @@ defmodule OcrRunner.Metrics do
   re-ordered order (1.0 = same order as the reference).
   """
   def score_reordered(hyp, ref) do
+    ref = ref || ""
+
+    if String.contains?(ref, "⟦") do
+      ref
+      |> optional_variants()
+      |> Enum.map(&do_score_reordered(hyp, &1))
+      |> Enum.min_by(& &1.cer_ro)
+    else
+      do_score_reordered(hyp, ref)
+    end
+  end
+
+  defp do_score_reordered(hyp, ref) do
     r = normalize(ref || "")
     cjk = cjk?(r)
     prep = fn t -> if cjk, do: String.replace(t, ~r/\s+/u, ""), else: t end
@@ -104,7 +118,31 @@ defmodule OcrRunner.Metrics do
     Float.round((2 * concordant - n) / n, 3)
   end
 
+  @doc """
+  Score `hyp` against `ref`. Ground truth may mark OPTIONAL text with ⟦…⟧
+  (e.g. legible text that was cancelled/struck through): the output is scored
+  against the reference both with and without the optional spans, and the
+  better result is returned — so including or omitting it is never penalized.
+  """
   def score(hyp, ref) do
+    ref = ref || ""
+
+    if String.contains?(ref, "⟦") do
+      ref |> optional_variants() |> Enum.map(&do_score(hyp, &1)) |> Enum.min_by(& &1.cer)
+    else
+      do_score(hyp, ref)
+    end
+  end
+
+  @doc "The two readings of a reference with ⟦optional⟧ spans: kept and removed."
+  def optional_variants(ref) do
+    [
+      String.replace(ref, ~r/[⟦⟧]/u, ""),
+      ref |> String.replace(~r/⟦.*?⟧/su, "") |> String.replace(~r/[ \t]{2,}/u, " ")
+    ]
+  end
+
+  defp do_score(hyp, ref) do
     h = normalize(hyp || "")
     r = normalize(ref || "")
 

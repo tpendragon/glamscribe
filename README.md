@@ -67,6 +67,9 @@ model/tier/flags, full text, `.txt` download), `/evals` dashboard,
 `evals/pages.json` lists the eval pages; `evals/ground_truth/*.md` are hand
 transcriptions (diplomatic, reading order; see `*.notes.txt`). Each run is
 stored in the DB and as `evals/runs/<ts>_<id>_<pipeline>.json`.
+Ground-truth markup: `[?]` = uncertain/illegible (ignored by the metric);
+`⟦…⟧` = optional text (e.g. legible but struck/cancelled) — outputs are scored
+with and without it and the better variant counts.
 Metrics (`OcrRunner.Metrics`): CER/WER (order-sensitive), bag-of-words F1
 (order-insensitive — high F1 + high CER ⇒ reading-order problem), and
 `cer_w` (character-weighted CER across pages, the headline number).
