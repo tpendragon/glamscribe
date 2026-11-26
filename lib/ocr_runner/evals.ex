@@ -109,6 +109,7 @@ defmodule OcrRunner.Evals do
           end
 
         m = Metrics.score(output, p.ground_truth)
+        stats = Map.merge(stats, Metrics.score_reordered(output, p.ground_truth))
 
         # medieval pages: also score against the unexpanded (graphemic)
         # transcription; HTR models trained on CATMuS emit abbreviations as-is
@@ -169,6 +170,7 @@ defmodule OcrRunner.Evals do
               stats =
                 (res.stats || %{})
                 |> Map.merge(%{"ref_chars" => m.ref_chars, "hyp_chars" => m.hyp_chars})
+                |> Map.merge(json_safe(Metrics.score_reordered(res.output, gt)))
                 |> then(fn st ->
                   if p[:diplomatic_truth],
                     do:
@@ -230,6 +232,8 @@ defmodule OcrRunner.Evals do
       "table_row_f1" => table_mean(rs, :row_f1),
       "toc_page_acc" => table_mean(rs, :page_acc),
       "cer_dipl" => stat_mean(rs, :cer_diplomatic),
+      "cer_ro" => stat_mean(rs, :cer_ro),
+      "order_tau" => stat_mean(rs, :order_tau),
       "sec_per_page" => Float.round(Enum.sum(Enum.map(rs, & &1.elapsed_ms)) / n / 1000, 1)
     }
   end

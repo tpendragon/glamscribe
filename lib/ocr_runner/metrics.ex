@@ -22,6 +22,8 @@ defmodule OcrRunner.Metrics do
     |> String.replace(~r/\*\*|__|`/u, "")
     |> String.replace(~r/^\s*[-*]\s+/mu, "")
     |> String.replace(~r/\[\?\]/u, "")
+    # dot leaders (TOCs) are typography, not text
+    |> String.replace(~r/[.\x{2026}\x{00B7}\x{22EF}\x{30FB}_]{3,}/u, " ")
     # table cell delimiters (markdown pipes, separator rows) are not text
     |> String.replace(~r/^\s*\|?\s*:?-{3,}.*$/mu, "")
     |> String.replace("|", " ")
@@ -31,6 +33,75 @@ defmodule OcrRunner.Metrics do
     |> String.replace(~r/[–—]/u, "-")
     |> String.replace(~r/\s+/u, " ")
     |> String.trim()
+  end
+
+  @doc """
+  Order-robust scoring. Output blocks (split on blank lines) are placed at
+  the position in the reference where they best anchor, then CER is
+  computed on the re-ordered text (`cer_ro`: recognition quality only).
+  `order_tau` is Kendall's tau between the output's block order and the
+  re-ordered order (1.0 = same order as the reference).
+  """
+  def score_reordered(hyp, ref) do
+    r = normalize(ref || "")
+    cjk = cjk?(r)
+    prep = fn t -> if cjk, do: String.replace(t, ~r/\s+/u, ""), else: t end
+    rp = prep.(r)
+
+    blocks =
+      (hyp || "")
+      |> String.split(~r/\n\s*\n/u, trim: true)
+      |> Enum.map(&prep.(normalize(&1)))
+      |> Enum.reject(&(&1 == ""))
+
+    {placed, _} =
+      blocks
+      |> Enum.with_index()
+      |> Enum.map_reduce(0, fn {b, i}, last ->
+        pos = anchor(b, rp) || last
+        {{pos, i, b}, pos}
+      end)
+
+    sorted = Enum.sort_by(placed, fn {pos, i, _} -> {pos, i} end)
+    joined = sorted |> Enum.map(&elem(&1, 2)) |> Enum.join(if(cjk, do: "", else: " "))
+    cer_ro = score(joined, ref).cer
+
+    %{cer_ro: cer_ro, order_tau: kendall(Enum.map(sorted, &elem(&1, 1)))}
+  end
+
+  # where in the reference does this block start? try exact substring of
+  # its first/last chars at decreasing lengths
+  defp anchor(block, ref) do
+    len = String.length(block)
+
+    [40, 20, 10]
+    |> Enum.filter(&(&1 <= len))
+    |> Enum.find_value(fn n ->
+      head = String.slice(block, 0, n)
+      tail = String.slice(block, -n, n)
+
+      case :binary.match(ref, head) do
+        {p, _} ->
+          p
+
+        :nomatch ->
+          case :binary.match(ref, tail) do
+            {p, _} -> max(p - byte_size(block) + byte_size(tail), 0)
+            :nomatch -> nil
+          end
+      end
+    end)
+  end
+
+  defp kendall(order) when length(order) < 2, do: 1.0
+
+  defp kendall(order) do
+    pairs =
+      for {a, i} <- Enum.with_index(order), {b, j} <- Enum.with_index(order), i < j, do: a < b
+
+    n = length(pairs)
+    concordant = Enum.count(pairs, & &1)
+    Float.round((2 * concordant - n) / n, 3)
   end
 
   def score(hyp, ref) do

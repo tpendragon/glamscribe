@@ -80,6 +80,16 @@ Cyrillic has letters like Д Ж И Л Я Ы; Greek has α β γ δ λ π σ Ω. 
 Monospaced evenly spaced letters on a plain page mean typewritten. A page from a bound handwritten book with decorated initials or rubrics is manuscript_premodern.
 """
 
+PROMPTS["v3"] = PROMPTS["v1"] + """
+Hints for material: decide by the MAIN body text. Typewritten pages (20th century typescripts, carbon copies, mimeographed
+reports, letters, news releases) have uniform monospaced letters in evenly spaced lines, often double-spaced, on a plain sheet,
+in any script (Latin, Arabic/Urdu, Hebrew, Cyrillic...); pencil corrections or a printed letterhead do not change this: still typewritten.
+Typeset print has proportional fonts, justified columns, bold/italic headings.
+Use mixed_form only for pre-printed forms, certificates or ledgers with handwritten entries.
+Old handwritten books (parchment, rubrics, decorated initials, Arabic/Ethiopic/Hebrew codices) are manuscript_premodern, not handwritten_modern.
+A painting or photograph without text has material none.
+"""
+
 PRINT_LOCK = threading.Lock()
 
 
@@ -122,8 +132,16 @@ def normalize(o):
         s.remove("none")
     if not s:
         s = ["none"]
-    return {"scripts": s, "material": o.get("material"), "layout": o.get("layout"),
-            "has_text": bool(o.get("has_text")), "rotated_text": bool(o.get("rotated_text"))}
+    r = {"scripts": s, "material": o.get("material"), "layout": o.get("layout"),
+         "has_text": bool(o.get("has_text")), "rotated_text": bool(o.get("rotated_text"))}
+    # consistency rules: no text -> no script / material; "none" script -> no text
+    if not r["has_text"] or s == ["none"]:
+        r.update(has_text=False, scripts=["none"], material="none", rotated_text=False)
+        if r["layout"] != "image_only":
+            r["layout"] = "image_only"
+    elif r["material"] == "none":
+        r["material"] = "printed"
+    return r
 
 
 # ------------------------------------------------------------------ eval scoring
@@ -202,7 +220,10 @@ def cmd_eval(a):
         lab, dt = ask(a.model, PROMPTS[a.prompt], p["path"], a.max_side)
         return p, lab, dt
 
-    ask(a.model, "Say ok.", pages[0]["path"], a.max_side)  # warm up / load model
+    try:
+        ask(a.model, PROMPTS[a.prompt], pages[0]["path"], a.max_side)  # warm up / load model
+    except Exception as e:  # noqa
+        log("warmup failed:", e)
     with cf.ThreadPoolExecutor(a.workers) as ex, open(out, "w") as fh:
         for p, lab, dt in ex.map(one, pages):
             preds[p["id"]] = lab
@@ -216,7 +237,7 @@ def cmd_score(a):
     preds = {}
     for line in open(a.file):
         r = json.loads(line)
-        preds[r["id"]] = r
+        preds[r["id"]] = normalize(r)
     score_eval(preds)
 
 
@@ -275,7 +296,7 @@ def main():
     for name in ("eval", "label"):
         s = sp.add_parser(name)
         s.add_argument("--model", default="qwen3.5:9b")
-        s.add_argument("--prompt", default="v1", choices=list(PROMPTS))
+        s.add_argument("--prompt", default="v1", choices=None)
         s.add_argument("--max-side", type=int, default=512)
         s.add_argument("--workers", type=int, default=1)
         s.add_argument("--limit", type=int, default=0)

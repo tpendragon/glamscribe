@@ -40,6 +40,17 @@ fails TLS to hex.pm); Python services via devbox + uv.
 
 ## Usage
 
+Single node (simple): `mix phx.server` serves the UI and runs all jobs.
+Two nodes (recommended while developing — code reloads can't kill jobs):
+
+```sh
+bin/worker   # Oban queues (pages, items, evals), own build dir, no HTTP
+bin/web      # UI on :4000, only enqueues jobs
+```
+
+Eval jobs carry Oban priorities (0 = first); slow pipelines (Chandra) can be
+queued at priority 9 so fast comparisons finish first. Progress: `/evals/queue`.
+
 ```sh
 mix ecto.migrate
 mix phx.server                                  # http://localhost:4000
