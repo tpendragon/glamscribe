@@ -138,6 +138,17 @@ defmodule OcrRunner.ModelsTest do
     assert Models.get("ovisocr3-gguf").extra_body == %{repeat_penalty: 1.05}
   end
 
+  test "the gguf runtime maps routed pipelines to existing GGUF pipelines" do
+    for name <- ~w(chandra-page lighton4b ovis qwen35-4b>chandra glm) do
+      gguf = Models.for_runtime(name, :gguf)
+      refute gguf == name
+      assert Enum.all?(Models.pipeline(gguf), & &1[:gguf_of]), gguf
+    end
+
+    assert Models.for_runtime("nemotron-page", :gguf) == "nemotron-page"
+    assert Models.for_runtime("chandra-page", :native) == "chandra-page"
+  end
+
   test "every GGUF preset is declared in llama/models.ini" do
     ini = File.read!(Path.expand("../../llama/models.ini", __DIR__))
 

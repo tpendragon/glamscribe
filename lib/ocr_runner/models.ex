@@ -125,6 +125,24 @@ defmodule OcrRunner.Models do
     {"qwen35-4b", "qwen35-4b-q8", "qwen35-4b-gguf"}
   ]
 
+  # Routed pipelines -> their llama.cpp equivalents (OCR_RUNTIME=gguf).
+  # Pipelines without a GGUF equivalent (Nemotron, Tesseract, Genizah) stay.
+  @gguf_pipelines %{
+    "chandra-page" => "chandra-page-gguf-q8",
+    "lighton4b" => "lighton4b-gguf-q8",
+    "ovis" => "ovis-gguf",
+    "qwen35-4b>chandra" => "qwen35-4b-gguf>chandra-gguf",
+    "glm" => "glm-gguf"
+  }
+
+  @doc "Which runtime routed pipelines use: :native (MLX/Ollama) or :gguf (llama-server)."
+  def runtime, do: Application.get_env(:ocr_runner, :ocr_runtime, :native)
+
+  @doc "The pipeline to actually run for `name` under the configured runtime."
+  def for_runtime(name, runtime \\ runtime())
+  def for_runtime(name, :gguf), do: Map.get(@gguf_pipelines, name, name)
+  def for_runtime(name, _), do: name
+
   @doc "llama.cpp server URL for GGUF models."
   def llama_url, do: System.get_env("LLAMA_URL", "http://localhost:8090")
 

@@ -110,6 +110,13 @@ if config_env() == :prod do
   # Check `Plug.SSL` for all available options in `force_ssl`.
 end
 
+# OCR_RUNTIME=gguf routes to llama-server (bin/llama) models where available.
+case System.get_env("OCR_RUNTIME") do
+  "gguf" -> config :ocr_runner, ocr_runtime: :gguf
+  "native" -> config :ocr_runner, ocr_runtime: :native
+  _ -> :ok
+end
+
 # OCR_LAYOUT_BACKEND=ortex|http overrides the layout backend.
 case System.get_env("OCR_LAYOUT_BACKEND") do
   "ortex" -> config :ocr_runner, layout_backend: :ortex

@@ -60,6 +60,7 @@ defmodule OcrRunner.PageRouter do
       }
 
       {pipeline, reason} = choose(attrs, profile)
+      pipeline = OcrRunner.Models.for_runtime(pipeline)
       {:ok, Map.merge(attrs, %{pipeline: pipeline, reason: reason})}
     end
   end
