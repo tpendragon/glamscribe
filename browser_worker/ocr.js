@@ -38,8 +38,22 @@ export const MODELS = {
     pipeline: "browser-glm", dtype: { webgpu: "q4f16", wasm: "q4" },
     label: "GLM-OCR 0.9B (650 MB download, ~3 GB memory)",
   },
-  // Our q4 export (model_server/scripts/export_lighton3_1b_onnx.py): the
+  // Our q4 export (model_server/scripts/export_lighton3_onnx.py (preset 1b)): the
   // LightOnOCR-2-1B graphs with LightOnOCR-3-1B's weights swapped in.
+  // Our q4 export of LightOnOCR-3-0.8B onto onnx-community's Qwen3.5-0.8B
+  // graphs (same script, preset 0.8b). Qwen-style processor: (text, image).
+  // Benchmark only (bench_ocr.mjs): onnx-community's own Qwen3.5-0.8B build,
+  // to compare speed with our exports of the same architecture.
+  "onnx-community/Qwen3.5-0.8B-ONNX": {
+    prompt: "Transcribe the text in this image.", imageFirst: false,
+    pipeline: "bench-qwen35-08b", dtype: { webgpu: "q4", wasm: "q4" },
+    label: "Qwen3.5 0.8B (benchmark only)",
+  },
+  "ocr-runner/LightOnOCR-3-0.8B-ONNX": {
+    prompt: "", imageFirst: false,
+    pipeline: "browser-lighton3-08b", dtype: { webgpu: "q4", wasm: "q4" },
+    label: "LightOnOCR-3 0.8B (smaller)",
+  },
   "ocr-runner/LightOnOCR-3-1B-ONNX": {
     prompt: "", imageFirst: true,
     pipeline: "browser-lighton3-1b", dtype: { webgpu: "q4", wasm: "q4" },

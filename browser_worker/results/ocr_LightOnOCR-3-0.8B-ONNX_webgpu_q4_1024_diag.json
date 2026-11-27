@@ -1,0 +1,26 @@
+{
+  "model": "ocr-runner/LightOnOCR-3-0.8B-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1024,
+  "load_ms": 3125.6050000190735,
+  "results": [
+    {
+      "spec": "en_print__df64d289_008",
+      "text": "# BLACK OPALS\n\nLEWIS ALEXANDER is a well known New Negro poet.  \nHe resides in Washington.\n\nVIOLA ARRINGTON is a senior in the Philadelphia High  \nSchool for Girls.\n\nMARTHA BASCOM is a student in the Philadelphia School  \nof Design for Women.\n\nNELLIE R. BRIGHT is associated with the Philadelphia  \nPublic Schools.\n\nLORRAINE CHAMBERS is a young Philadelphian.\n\nMAE V. COWDERY is a senior in the Philadelphia High  \nSchool for Girls.\n\nHAROLD N. DINGWALD is a student in the University of  \nPennsylvania. His home is British Guiana.\n\nARTHUR HUFF FAUSET is associated with the Phila-  \ndelphia Public Schools.\n\nALAN RANDALL FREELON designed the cover. He is  \nassociated with the Philadelphia Public Schools.\n\nLANGSTON HUGHES is the well known New Negro poet.\n\nALAIN LOCKE, author of “The New Negro,” is the father  \nof the New Negro movement.\n\nBEATRICE E. MILLER is a freshman in Temple University.\n\nROSANNA J. PINKETT is associated with the Philadelphia  \nPublic Schools.\n\nMARGARET ROSELLE designed some of the decorations.  \nShe is a student in the Philadelphia Normal School.\n\nCARLYLE M. TUCKER is a junior in the University of  \nPennsylvania.\n\nMARION TURNER is a freshman in the University of  \nPennsylvania.\n\nJAMES H. YOUNG is associated with the Philadelphia  \nPublic Schools.",
+      "image_size": [
+        689,
+        1024
+      ],
+      "prompt_tokens": 718,
+      "new_tokens": 337,
+      "preprocess_ms": 203.92500001192093,
+      "first_token_ms": 30103.365000009537,
+      "decode_ms": 11311.800000011921,
+      "tok_per_s": 29.703495464881442,
+      "elapsed_ms": 41619.09000003338
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "peak_rss_mb": 6467
+}

@@ -1,0 +1,286 @@
+"""LightOnOCR-3 1B / 0.8B for transformers.js, by weight swap.
+
+Each small LightOnOCR-3 model keeps the exact architecture of a model that
+onnx-community already exports for transformers.js:
+
+  1b    LightOnOCR-3-1B   = LightOnOCR-2-1B's architecture (model card: "drop-in")
+  0.8b  LightOnOCR-3-0.8B = Qwen3.5-0.8B (same config dimensions; no MTP head)
+
+So instead of writing an exporter we take onnx-community's fp32 graphs of the
+base model, which transformers.js 4.3 runs, and replace their weights:
+
+  1. every float graph initializer is matched to a base-checkpoint tensor:
+     exactly (as is or transposed: MatMul weights are stored [in, out]), or
+     within float tolerance after a transform the exporter may have folded in
+     (1 + w for Qwen3.5's offset RMSNorm, exp / -exp for linear-attention
+     decay parameters);
+  2. it is replaced by the LightOnOCR-3 tensor of the same name, put through
+     the same transform;
+  3. the graphs are quantized like onnx-community's `*_q4` files: 4-bit,
+     asymmetric, block 32 (MatMul -> MatMulNBits, embedding Gather ->
+     GatherBlockQuantized).
+
+Any float initializer that matches nothing stops the export unless it is a
+known derived constant (rope tables), so a silent mismatch can't ship.
+
+    uv run --with onnx-ir python scripts/export_lighton3_onnx.py PRESET SRC_ONNX_DIR OUT_DIR [--dry-run]
+
+SRC_ONNX_DIR: a download of the preset's onnx-community repo with
+onnx/{vision_encoder,embed_tokens,decoder_model_merged}.onnx (+ data) and its
+json files. Both checkpoints are read from the Hugging Face cache.
+
+Tokenizer, processor and chat template are the base repo's (transformers.js
+4.3 reads that format) unless the preset says otherwise; the vocabularies are
+checked to be identical.
+"""
+import glob
+import hashlib
+import json
+import os
+import shutil
+import struct
+import sys
+
+import numpy as np
+import onnx
+from onnx import numpy_helper
+
+GRAPHS = ["vision_encoder", "embed_tokens", "decoder_model_merged"]
+HUB = os.path.expanduser("~/.cache/huggingface/hub")
+
+PRESETS = {
+    "1b": {
+        "base_onnx": "onnx-community/LightOnOCR-2-1B-ONNX",
+        "old": "lightonai/LightOnOCR-2-1B",
+        "new": "lightonai/LightOnOCR-3-1B",
+        # only the text model's prefix differs
+        "rename": [("model.language_model.", "language_model.model.")],
+        "skip_old": [],
+        # LightOn-3-1B's tokenizer_config is a newer format transformers.js 4.3
+        # can't read; vocab, special tokens and template are identical
+        "copy_from_new": [],
+    },
+    "0.8b": {
+        "base_onnx": "onnx-community/Qwen3.5-0.8B-ONNX",
+        "old": "Qwen/Qwen3.5-0.8B",
+        "new": "lightonai/LightOnOCR-3-0.8B",
+        "rename": [],
+        # Qwen3.5's multi-token-prediction head isn't in the generation graphs
+        "skip_old": ["mtp."],
+        # LightOn's chat template (image only, no prompt) and generation config
+        "copy_from_new": ["chat_template.jinja", "generation_config.json"],
+    },
+}
+
+# derived constants that legitimately stay as they are (same rope settings)
+DERIVED = {"cos_cache", "sin_cache", "model.inv_freq", "model.vision.inv_freq"}
+
+
+def bf16(a):
+    """Round float32 to the nearest bfloat16 (ties to even), kept as float32."""
+    u = np.ascontiguousarray(a, np.float32).view(np.uint32)
+    u = ((u + 0x7FFF + ((u >> 16) & 1)) & 0xFFFF0000).astype(np.uint32)
+    return u.view(np.float32)
+
+# f(checkpoint tensor, graph initializer shape) -> graph value
+TRANSFORMS = {
+    # conv weights stored as a MatMul weight: flatten to [out, in], transpose
+    "flatT": (lambda a, shape: a.reshape(shape[1], shape[0]).T),
+    "flat": (lambda a, shape: a.reshape(shape)),
+    "plus1": (lambda a, shape: (a + np.float32(1)).reshape(shape)),
+    "exp": (lambda a, shape: np.exp(a).reshape(shape)),
+    "negexp": (lambda a, shape: (-np.exp(a)).reshape(shape)),
+    # float32 checkpoint tensors the exporter stored rounded to bfloat16
+    "bf16": (lambda a, shape: bf16(a).reshape(shape)),
+}
+
+# how a matched transform is applied to the new tensor, where that differs:
+# keep LightOn's full float32 precision rather than re-rounding it
+APPLY = {"bf16": (lambda a, shape: a.reshape(shape))}
+
+
+def safetensors(repo):
+    """name -> float32 array for every tensor of a cached checkpoint."""
+    out = {}
+    for path in glob.glob(f"{HUB}/models--{repo.replace('/', '--')}/snapshots/*/*.safetensors"):
+        with open(path, "rb") as f:
+            n = struct.unpack("<Q", f.read(8))[0]
+            header = json.loads(f.read(n))
+            base = 8 + n
+            for name, info in header.items():
+                if name == "__metadata__":
+                    continue
+                a, b = info["data_offsets"]
+                f.seek(base + a)
+                raw = f.read(b - a)
+                dt = info["dtype"]
+                if dt == "BF16":
+                    arr = (np.frombuffer(raw, np.uint16).astype(np.uint32) << 16).view(np.float32)
+                elif dt == "F32":
+                    arr = np.frombuffer(raw, np.float32)
+                elif dt == "F16":
+                    arr = np.frombuffer(raw, np.float16).astype(np.float32)
+                else:
+                    continue
+                out[name] = arr.reshape(info["shape"])
+    if not out:
+        sys.exit(f"no cached weights for {repo}")
+    return out
+
+
+def key(arr):
+    a = np.ascontiguousarray(arr, dtype=np.float32)
+    return (a.shape, hashlib.sha1(a.tobytes()).hexdigest())
+
+
+def renamed(name, rules):
+    for a, b in rules:
+        if name.startswith(a):
+            return b + name[len(a):]
+    return name
+
+
+def pair_checkpoints(p, old, new):
+    pairs = {}
+    for n, a in old.items():
+        if any(n.startswith(s) for s in p["skip_old"]):
+            continue
+        m = renamed(n, p["rename"])
+        if m not in new or new[m].shape != a.shape:
+            sys.exit(f"can't pair {n} {a.shape} with {m}")
+        pairs[n] = m
+    if len(pairs) != len(new):
+        sys.exit(f"checkpoints differ: {len(pairs)} paired vs {len(new)} new tensors")
+    return pairs
+
+
+def build_lookup(old, new, pairs):
+    """Exact value -> (old name, layout); identical old tensors are only
+    allowed when their new counterparts are equal too."""
+    lookup = {}
+    for n in pairs:
+        a = old[n]
+        for k, t in [(key(a), "id")] + ([(key(a.T), "T")] if a.ndim == 2 else []):
+            if k in lookup and not np.array_equal(new[pairs[lookup[k][0]]], new[pairs[n]]):
+                sys.exit(f"ambiguous: {n} and {lookup[k][0]} are equal in the base but not in LightOn-3")
+            lookup.setdefault(k, (n, t))
+    return lookup
+
+
+def by_size(old, pairs):
+    out = {}
+    for n in pairs:
+        out.setdefault(old[n].size, []).append(n)
+    return out
+
+
+def find_transformed(a, old, sizes, pairs, new):
+    """(old name, transform) whose transformed value is close to `a`, if it
+    is unique (or all candidates map to equal new tensors)."""
+    hits = []
+    for n in sizes.get(a.size, []):
+        for t, f in TRANSFORMS.items():
+            if len(a.shape) != 2 and t == "flatT":
+                continue
+            try:
+                v = f(old[n], a.shape)
+            except ValueError:
+                continue
+            if v.shape == a.shape and np.allclose(v, a, rtol=1e-5, atol=1e-6):
+                hits.append((n, t))
+    if not hits:
+        return None
+    # fine if every candidate would write the same value
+    first = apply(new[pairs[hits[0][0]]], hits[0][1], a.shape)
+    if all(np.array_equal(apply(new[pairs[n]], t, a.shape), first) for n, t in hits[1:]):
+        return hits[0]
+    sys.exit(f"ambiguous transformed match for initializer of shape {a.shape}: {hits[:4]}")
+
+
+def apply(arr, layout, shape):
+    if layout == "T":
+        arr = arr.T
+    elif layout in TRANSFORMS:
+        arr = APPLY.get(layout, TRANSFORMS[layout])(arr, shape)
+    return np.ascontiguousarray(arr, np.float32).reshape(shape)
+
+
+def main(preset, src, out, dry_run=False):
+    p = PRESETS[preset]
+    old, new = safetensors(p["old"]), safetensors(p["new"])
+    pairs = pair_checkpoints(p, old, new)
+    lookup = build_lookup(old, new, pairs)
+    sizes = by_size(old, pairs)
+
+    os.makedirs(f"{out}/onnx", exist_ok=True)
+    for g in GRAPHS:
+        m = onnx.load(f"{src}/onnx/{g}.onnx")
+        counts, unmatched, derived = {}, [], []
+        for init in m.graph.initializer:
+            a = numpy_helper.to_array(init)
+            if a.dtype != np.float32 or a.size < 2:
+                continue
+            hit = lookup.get(key(a)) or find_transformed(a, old, sizes, pairs, new)
+            if not hit:
+                (derived if init.name in DERIVED else unmatched).append((init.name, a.shape))
+                continue
+            name, layout = hit
+            counts[layout] = counts.get(layout, 0) + 1
+            if not dry_run:
+                init.CopyFrom(numpy_helper.from_array(apply(new[pairs[name]], layout, a.shape), init.name))
+        print(f"{g}: replaced {counts}, derived kept {[d[0] for d in derived]}, unmatched {unmatched[:10]}")
+        if unmatched:
+            sys.exit(f"{g}: {len(unmatched)} initializers matched no checkpoint tensor; refusing to continue")
+        if dry_run:
+            continue
+        fp32 = f"{out}/onnx/{g}.onnx"
+        onnx.save(m, fp32, save_as_external_data=True, all_tensors_to_one_file=True,
+                  location=f"{g}.onnx_data", size_threshold=1024)
+        quantize(fp32, f"{out}/onnx/{g}_q4.onnx")
+
+    if dry_run:
+        return
+    for f in glob.glob(f"{src}/*.json") + glob.glob(f"{src}/*.jinja"):
+        shutil.copy(f, out)
+    snap = glob.glob(f"{HUB}/models--{p['new'].replace('/', '--')}/snapshots/*/")[0]
+    for f in p["copy_from_new"]:
+        shutil.copy(os.path.join(snap, f), out)
+    # LightOn's generation_config disables the KV cache (a training leftover);
+    # transformers.js would honour that and decode without it
+    gen = f"{out}/generation_config.json"
+    cfg = json.load(open(gen))
+    cfg.pop("use_cache", None)
+    json.dump(cfg, open(gen, "w"), indent=2)
+    check_vocab(f"{out}/tokenizer.json", os.path.join(snap, "tokenizer.json"))
+
+
+def check_vocab(ours, theirs):
+    a, b = json.load(open(ours)), json.load(open(theirs))
+    if a["model"]["vocab"] != b["model"]["vocab"]:
+        sys.exit("tokenizer vocabularies differ")
+    ta = {t["content"]: t["id"] for t in a["added_tokens"]}
+    tb = {t["content"]: t["id"] for t in b["added_tokens"]}
+    if ta != tb:
+        diff = {k: (ta.get(k), tb.get(k)) for k in set(ta) | set(tb) if ta.get(k) != tb.get(k)}
+        sys.exit(f"added tokens differ: {diff}")
+    print("tokenizer: vocabulary and special tokens identical")
+
+
+def quantize(src, dst):
+    from onnxruntime.quantization.matmul_nbits_quantizer import (
+        DefaultWeightOnlyQuantConfig, MatMulNBitsQuantizer)
+
+    cfg = DefaultWeightOnlyQuantConfig(
+        block_size=32, is_symmetric=False, bits=4,
+        op_types_to_quantize=("MatMul", "Gather"), quant_axes=(("MatMul", 0), ("Gather", 1)))
+    q = MatMulNBitsQuantizer(onnx.load(src), algo_config=cfg)
+    q.process()
+    # transformers.js expects the weights in <graph>.onnx_data next to <graph>.onnx
+    onnx.save(q.model.model, dst, save_as_external_data=True, all_tensors_to_one_file=True,
+              location=os.path.basename(dst) + "_data", size_threshold=1024)
+    print(f"  quantized -> {dst}")
+
+
+if __name__ == "__main__":
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    main(*args[:3], dry_run="--dry-run" in sys.argv)

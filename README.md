@@ -106,7 +106,7 @@ curl https://coordinator.example/api/v1/items/<item_id>/pages.jsonl
 Browser worker (`browser_worker/`): in dev, Phoenix serves it at
 `/volunteer/` (used by `/contribute`; `/volunteer/index.html` is the bare
 version). It sorts pages with the router ONNX, and reads the pages routed to
-LightOnOCR-3 1B (our q4 browser build, `model_server/scripts/export_lighton3_1b_onnx.py`)
+LightOnOCR-3 1B (our q4 browser build, `model_server/scripts/export_lighton3_onnx.py`, preset `1b`)
 on WebGPU (transformers.js), with PP-DocLayoutV3 layout, then posts the results. Configured collaborator tokens:
 `OCR_VOLUNTEER_TOKENS="<token>:<name>"` (and `OCR_VOLUNTEER_GOLD_RATE=0.1` to
 mix in hidden gold pages from `OcrRunner.Volunteer.import_gold/0`; per-worker

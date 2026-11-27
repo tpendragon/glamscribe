@@ -318,7 +318,7 @@ architecture**, "drop-in upgrade") and 4B. Full-precision whole-page evals (mlx-
 1540 px; runs 104 and 105) put both small models level with Chandra 2 overall: cer_w 0.121
 (0.8B) and 0.126 (1B) vs 0.122 (Chandra Q4), at ~4–5 s a page vs ~20 s.
 
-**Browser build by weight swap** (`model_server/scripts/export_lighton3_1b_onnx.py`):
+**Browser build by weight swap** (`model_server/scripts/export_lighton3_onnx.py`, preset `1b`):
 - Start from onnx-community's fp32 LightOnOCR-2-1B graphs. Match every initializer by
   exact value to a LightOnOCR-2-1B checkpoint tensor (or its transpose), and replace it
   with the LightOnOCR-3-1B tensor of the same name.
@@ -356,3 +356,79 @@ on demand and read a contents page and the title page correctly in 2.5–25 s.
 
 The 0.8B isn't exported yet: Qwen3.5 needs a real exporter. onnx-community has done it for
 Qwen3.5-0.8B, so it's feasible.
+
+## LightOnOCR-3 0.8B in the browser, and 1B at 1540 px (2026-11-26)
+
+**0.8B export.** Same weight-swap script, preset `0.8b`, onto onnx-community's
+Qwen3.5-0.8B graphs (LightOn-3-0.8B is dimension-identical; it only lacks the MTP head).
+Qwen3.5 needed transform-aware matching:
+- 61 offset RMSNorms (`1 + w`), 18 decay parameters (`-exp(A_log)`) and 18 conv1d
+  kernels reshaped.
+- 18 linear-attention norms stored bf16-rounded; we write LightOn's full float32 values.
+- The 3-D patch-embedding conv is stored flattened and transposed.
+- Every initializer was accounted for except the rope `inv_freq` constants.
+
+Result: 700 MB at q4, ~8.4 GB peak RSS.
+
+| page | 0.8B q4, 1024 px | 0.8B vision fp32, 1024 px | 0.8B q4, 1540 px | 1B q4, 1024 px |
+|---|---|---|---|---|
+| en_print_008 | 0.002 | 0.000 | | |
+| es_pamphlet_001 | 0.121 | 0.185 | 0.045 | 0.020 (category) |
+| ru_print_005 | 1.07 (runaway) | 0.58 | 0.21 | |
+| first token | **~30 s** | ~30 s | **~70 s** | ~2.5 s |
+
+**The 30 s first token isn't our export.** onnx-community's own Qwen3.5-0.8B build takes
+the same ~30 s on the same page. Something in the Qwen3.5 graphs (vision encoder or
+linear-attention prefill) is slow on onnxruntime-web WebGPU. Until that's found, every
+Qwen3.5-architecture model is impractical in a browser: LightOn-3 0.8B and 4B, Chandra 2
+(both 4B-class models are dimension-identical to Qwen3.5-4B, so the script could export
+them) and OvisOCR3. The 0.8B is installed for benchmarks only, not offered to volunteers.
+
+**1B at 1540 px** (`ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_full50.json`). The 1024 px
+losses came from resolution, not quantization: at 1540 px the browser build matches full
+precision. Costs: peak RSS rose to 24 GB over the run (12.7 GB at 1024 px; possibly
+accumulation rather than per page), and some pages are slow.
+
+| category | 1B, 1024 px | 1B, 1540 px | 1B full precision | accurate pick |
+|---|---|---|---|---|
+| ru_print | 0.479 | **0.012** (53 s) | 0.014 | 0.015 Chandra |
+| es_pamphlet | 0.020 | 0.014 | 0.014 | 0.025 Chandra |
+| es_poster | 0.173 | 0.088 | 0.089 | 0.326 Chandra |
+| med_latin | 0.187 | 0.158 | 0.138 | 0.155 Chandra |
+| table_es | 0.247 | 0.031 (112 s) | 0.002 | 0.025 Chandra |
+| en_handwriting | 0.143 | 0.082 | 0.082 | 0.068 Chandra |
+| ar_manuscript | 0.207 | 0.169 | 0.165 | 0.122 Chandra |
+| en_print | 0.025 | 0.042 | 0.042 | 0.014 Chandra |
+| el_print | 0.043 | 0.181 | 0.199 | 0.018 LightOn 4B |
+| en_typescript | 0.118 | 0.141 | 0.142 | 0.021 LightOn 4B |
+
+## What the browser can cover (gap analysis, 2026-11-26)
+
+"Passable" = within ~0.01 cer_w of the model volunteers would otherwise need a
+command-line machine for, measured in a browser where possible.
+
+| content | browser today | passable in a browser with... | blocked by |
+|---|---|---|---|
+| English print, pamphlets | **yes** (LightOn-3 1B, 1024 px) | | |
+| Spanish print, pamphlets, ephemera, posters | **yes** (1024 px; 1540 px is better still) | | |
+| **Russian / Cyrillic print** | no | **per-page resolution: 1540 px** (0.012, better than Chandra) | memory at 1540 px |
+| Medieval Latin manuscripts | no | 1540 px (0.158 vs 0.155) | memory; 2-page sample |
+| Spanish tables | no | 1540 px (0.031 vs 0.025), but ~110 s/page | speed |
+| English handwriting | no | close at 1540 px (0.082 vs 0.068); region mode might close it | |
+| Greek print, typescript, Chinese tables | no | LightOn-3 4B in the browser (0.018 / 0.021 / 0.061) | Qwen3.5 WebGPU slowness |
+| Japanese woodblock, Chinese TOC | no | LightOn-3 0.8B (0.119 at full precision, best of all) or OvisOCR3 (0.035) | Qwen3.5 WebGPU slowness |
+| Hebrew print | no | Tesseract.js is 0.073 vs Chandra 0.036: a fast first reading only | accuracy |
+| Arabic-script print/manuscripts, Hebrew/Greek manuscripts, Genizah | no | nothing small is close | model quality |
+
+Two levers would widen browser coverage most:
+1. **Per-page resolution.** The route already carries the model; it could also carry the
+   page size to read at (1540 px for Cyrillic print and Latin manuscripts). That needs
+   the memory growth at 1540 px understood first.
+2. **The Qwen3.5 WebGPU slowness.** Profile which op is slow (e.g.
+   `ort.env.logLevel = "verbose"` / ORT profiling). Fixing it unlocks LightOn-3 0.8B
+   (CJK, woodblock) and 4B (Greek, typescript, tables), whose exports are already
+   scripted.
+
+Region mode, reading layout crops separately now that layout runs in the browser, is the
+third lever: it's how LightOn 4B wins on typescript and tables locally. Unmeasured in the
+browser.

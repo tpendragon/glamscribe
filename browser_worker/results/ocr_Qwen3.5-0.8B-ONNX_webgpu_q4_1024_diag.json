@@ -1,0 +1,26 @@
+{
+  "model": "onnx-community/Qwen3.5-0.8B-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1024,
+  "load_ms": 3473.925000011921,
+  "results": [
+    {
+      "spec": "en_print__df64d289_008",
+      "text": "```json\n{\n  \"title\": \"BLACK OPALS\",\n  \"text\": \"LEWIS ALEXANDER is a well known New Negro poet. He resides in Washington.\\nVIOLA ARRINGTON is a senior in the Philadelphia High School for Girls.\\nMARTHA BASCOM is a",
+      "image_size": [
+        689,
+        1024
+      ],
+      "prompt_tokens": 726,
+      "new_tokens": 64,
+      "preprocess_ms": 200.68499994277954,
+      "first_token_ms": 29947.25,
+      "decode_ms": 2094,
+      "tok_per_s": 30.08595988538682,
+      "elapsed_ms": 32241.93499994278
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "peak_rss_mb": 6434
+}
