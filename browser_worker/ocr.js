@@ -54,6 +54,28 @@ export const MODELS = {
     pipeline: "browser-lighton3-08b", dtype: { webgpu: "q4", wasm: "q4" },
     label: "LightOnOCR-3 0.8B (smaller)",
   },
+  // The 0.8B with its linear-attention prefill rewritten so WebGPU can run it
+  // (model_server/scripts/chunk_gdn_prefill.py): chunked matmuls, or the fused
+  // com.microsoft.LinearAttention op. Benchmark only.
+  "ocr-runner/LightOnOCR-3-0.8B-ONNX-chunked": {
+    prompt: "", imageFirst: false,
+    pipeline: "browser-lighton3-08b", dtype: { webgpu: "q4", wasm: "q4" },
+    label: "LightOnOCR-3 0.8B (chunked prefill)",
+  },
+  "ocr-runner/LightOnOCR-3-0.8B-ONNX-linattn": {
+    prompt: "", imageFirst: false,
+    pipeline: "browser-lighton3-08b", dtype: { webgpu: "q4", wasm: "q4" },
+    label: "LightOnOCR-3 0.8B (LinearAttention prefill)",
+  },
+  // Our q4 export of LightOnOCR-3-4B (preset 4b, LinearAttention prefill).
+  // Its decoder's weights are split over two files. Routed only Japanese
+  // woodblock pages (0.104 vs 0.134 for the accurate pick); ~18 GB peak.
+  "ocr-runner/LightOnOCR-3-4B-ONNX": {
+    prompt: "", imageFirst: false,
+    pipeline: "browser-lighton3-4b", dtype: { webgpu: "q4", wasm: "q4" },
+    externalData: { decoder_model_merged: 2, embed_tokens: 1, vision_encoder: 1 },
+    label: "LightOnOCR-3 4B (~18 GB memory)",
+  },
   "ocr-runner/LightOnOCR-3-1B-ONNX": {
     prompt: "", imageFirst: true,
     pipeline: "browser-lighton3-1b", dtype: { webgpu: "q4", wasm: "q4" },
@@ -66,6 +88,21 @@ export const MODELS = {
   },
 };
 
+// Layout labels whose regions hold text to read (OcrRunner.Layout.text_label?/1).
+export const TEXT_LABELS = new Set(("text vertical_text title doc_title paragraph_title heading caption table " +
+  "formula header footer page_number number footnote aside_text reference reference_content toc algorithm " +
+  "abstract content figure_title").split(" "));
+
+// The regions worth reading: text labels, at least 8 px each way, and not a
+// container of two or more other text regions (PP-DocLayout sometimes returns
+// a block and its paragraphs).
+export function readableRegions(regions, tol = 6) {
+  const text = regions.filter((r) => TEXT_LABELS.has(r.label) &&
+    r.bbox[2] - r.bbox[0] >= 8 && r.bbox[3] - r.bbox[1] >= 8);
+  const inside = (a, b) => a[0] >= b[0] - tol && a[1] >= b[1] - tol && a[2] <= b[2] + tol && a[3] <= b[3] + tol;
+  return new Set(text.filter((r) => text.filter((o) => o !== r && inside(o.bbox, r.bbox)).length < 2));
+}
+
 export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", localOnly = true, progress }) {
   configure({ localOnly });
   const t0 = performance.now();
@@ -75,8 +112,9 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
     // GLM-OCR-ONNX's config.json only declares external-data files for the
     // fp32/fp16 graphs, so without this the q4/q4f16 weights (*.onnx_data)
     // are never fetched ("Module.MountedFiles is not available").
-    // Every q4/q4f16 graph has exactly one data file.
-    use_external_data_format: 1,
+    // Graphs keep their weights in one data file unless they're over 2 GB
+    // (the 4B decoder: <graph>.onnx_data, _data_1); `externalData` says how many.
+    use_external_data_format: MODELS[model]?.externalData ?? 1,
   });
   const load_ms = performance.now() - t0;
 
@@ -85,10 +123,14 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
   // `rotate` is how far the page is off upright (the router's answer: 0, 90,
   // 180 or 270); we turn it back clockwise by 360 - rotate, like the Elixir
   // pipeline does.
-  async function toRawImage(blob, maxSide, rotate = 0) {
-    const bmp = await createImageBitmap(blob);
-    const s = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
-    const w = Math.round(bmp.width * s), h = Math.round(bmp.height * s);
+  // `src` is a Blob or an ImageBitmap; `crop` an optional [x1, y1, x2, y2] in
+  // its pixels (region mode reads layout regions from the full-size image).
+  async function toRawImage(src, maxSide, rotate = 0, crop = null) {
+    const bmp = src instanceof Blob ? await createImageBitmap(src) : src;
+    const [x1, y1, x2, y2] = crop || [0, 0, bmp.width, bmp.height];
+    const sw = x2 - x1, sh = y2 - y1;
+    const s = Math.min(1, maxSide / Math.max(sw, sh));
+    const w = Math.max(1, Math.round(sw * s)), h = Math.max(1, Math.round(sh * s));
     const fix = (360 - rotate) % 360;
     const quarter = fix === 90 || fix === 270;
     const cw = quarter ? h : w, ch = quarter ? w : h;
@@ -97,14 +139,14 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
     ctx.imageSmoothingQuality = "high";
     ctx.translate(cw / 2, ch / 2);
     ctx.rotate((fix * Math.PI) / 180);
-    ctx.drawImage(bmp, -w / 2, -h / 2, w, h);
+    ctx.drawImage(bmp, x1, y1, sw, sh, -w / 2, -h / 2, w, h);
     const { data } = ctx.getImageData(0, 0, cw, ch);
     return new RawImage(data, cw, ch, 4).rgb();
   }
 
-  async function recognize(blob, { maxSide = 1024, maxNewTokens = 2048, rotate = 0 } = {}) {
+  async function recognize(blob, { maxSide = 1024, maxNewTokens = 2048, rotate = 0, crop = null } = {}) {
     const t0 = performance.now();
-    const image = await toRawImage(blob, maxSide, rotate);
+    const image = await toRawImage(blob, maxSide, rotate, crop);
     const { prompt: promptText, imageFirst } = MODELS[model];
     const content = promptText ? [{ type: "image" }, { type: "text", text: promptText }] : [{ type: "image" }];
     const prompt = processor.apply_chat_template([{ role: "user", content }], { add_generation_prompt: true });
@@ -137,5 +179,34 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
     };
   }
 
-  return { model, device, dtype, load_ms, recognize };
+  // Region mode: read each text region of a layout separately, cropped from
+  // the full-size image at up to `cropMax` px (like PageProcessor's region
+  // tiers), and join the texts in reading order. `regions` are layout.js
+  // regions in `bitmap`'s pixels. Container regions (holding two or more
+  // other text regions) are skipped, or their text would be read twice. A
+  // page with no text regions is read whole. Returns the regions with text.
+  async function recognizeRegions(bitmap, regions, { cropMax = 1540, maxNewTokens = 1024, pad = 4 } = {}) {
+    const t0 = performance.now();
+    const toRead = readableRegions(regions);
+    if (!toRead.size) {
+      const r = await recognize(bitmap, { maxSide: cropMax, maxNewTokens: 2048 });
+      return { text: r.text, regions: regions.map((x) => ({ ...x, text: null })), new_tokens: r.new_tokens,
+               elapsed_ms: performance.now() - t0, whole_page: true };
+    }
+    const out = [];
+    let tokens = 0;
+    for (const r of [...regions].sort((a, b) => a.order - b.order)) {
+      if (!toRead.has(r)) { out.push({ ...r, text: null }); continue; }
+      const [x1, y1, x2, y2] = r.bbox;
+      const crop = [Math.max(0, x1 - pad), Math.max(0, y1 - pad),
+                    Math.min(bitmap.width, x2 + pad), Math.min(bitmap.height, y2 + pad)].map(Math.round);
+      const res = await recognize(bitmap, { maxSide: cropMax, maxNewTokens, crop });
+      tokens += res.new_tokens;
+      out.push({ ...r, text: res.text.trim(), ms: Math.round(res.elapsed_ms), new_tokens: res.new_tokens });
+    }
+    const text = out.map((r) => r.text).filter(Boolean).join("\n\n");
+    return { text, regions: out, new_tokens: tokens, elapsed_ms: performance.now() - t0 };
+  }
+
+  return { model, device, dtype, load_ms, recognize, recognizeRegions };
 }

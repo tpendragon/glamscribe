@@ -1,20 +1,29 @@
 // A stand-in for the Phoenix volunteer API (OcrRunnerWeb.Api.WorkController),
 // just enough to exercise index.html end to end:
 //
-//   POST /stub/api/v1/leases            -> 200 work unit | 204 no work
+//   GET  /stub/api/v1/demand            -> pages waiting for browser-lighton3-1b
+//   POST /stub/api/v1/leases            -> 200 "ocr" work unit | 204 no work
 //   POST /stub/api/v1/leases/:page_id   -> 201 {id, status}
 //   GET  /stub/iiif/:page/full/...      -> the eval image (a fake IIIF service;
 //                                          ignores the size and returns the original)
 //
-// Pages offered = STUB_PAGES env (comma separated eval page ids). Submissions
-// are appended to results/stub_submissions.json.
+// Pages offered = STUB_PAGES env: comma separated eval page ids, each
+// optionally "=mode:px" for the route's read options (PageRouter.read_options/2),
+// e.g. STUB_PAGES=ru_print__acc0fabb_005=page:1540,el_print__72a9f7ec_000=regions:1540.
+// Submissions are appended to results/stub_submissions.json.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const TOKEN = "spike-token";
-const pages = (process.env.STUB_PAGES || "en_typescript__e7b4db01_001").split(",");
+const specs = (process.env.STUB_PAGES || "en_typescript__e7b4db01_001").split(",");
+const pages = specs.map((s) => s.split("=")[0]);
+const reads = specs.map((s) => {
+  const [mode, px] = (s.split("=")[1] || "").split(":");
+  return mode ? { mode, max_side: Number(px || 1024) } : undefined;
+});
+const PIPELINE = "browser-lighton3-1b";
 const leased = new Set();
 const done = new Set();
 
@@ -36,6 +45,11 @@ export function handleStub(req, res, url, port) {
 
   if (req.headers.authorization !== `Bearer ${TOKEN}`) return json(res, 401, { error: "unauthorized" });
 
+  if (req.method === "GET" && p === "/api/v1/demand") {
+    const waiting = pages.filter((pg) => !leased.has(pg) && !done.has(pg)).length;
+    return json(res, 200, { to_route: 0, pipelines: waiting ? [{ pipeline: PIPELINE, waiting }] : [] });
+  }
+
   if (req.method === "POST" && p === "/api/v1/leases") {
     const i = pages.findIndex((pg) => !leased.has(pg) && !done.has(pg));
     if (i < 0) return json(res, 204);
@@ -43,7 +57,8 @@ export function handleStub(req, res, url, port) {
     return json(res, 200, {
       page_id: i + 1, item_id: 1, canvas_index: i, canvas_id: pages[i],
       image_service: `http://127.0.0.1:${port}/stub/iiif/${pages[i]}`,
-      expected_scripts: ["latin"], direction: "ltr", pipeline: "auto",
+      expected_scripts: ["latin"], direction: "ltr", task: "ocr",
+      route: { pipeline: PIPELINE, rotate: 0, ...(reads[i] && { read: reads[i] }) },
     });
   }
 

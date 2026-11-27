@@ -125,6 +125,38 @@ defmodule OcrRunnerWeb.LibraryLiveTest do
       assert has_element?(view, "#block-0", "Fresh text")
     end
 
+    test "a whole-page reading shows the page text, with layout boxes still drawn", %{conn: conn} do
+      Library.get_page!(@item_id, 0)
+      |> Page.changeset(%{
+        text: "Read by a browser",
+        regions: [
+          %{
+            "bbox" => [0, 0, 1000, 1500],
+            "label" => "page",
+            "order" => -1,
+            "text" => nil,
+            "model" => "browser-lighton3-1b",
+            "tier" => 1
+          },
+          %{
+            "bbox" => [10, 10, 900, 200],
+            "label" => "text",
+            "order" => 0,
+            "text" => nil,
+            "model" => "browser-lighton3-1b",
+            "tier" => 1
+          }
+        ]
+      })
+      |> Repo.update!()
+
+      {:ok, view, _html} = live(conn, ~p"/items/#{@item_id}")
+      assert has_element?(view, "#whole-page-text", "Read by a browser")
+      assert has_element?(view, "#whole-page-text", "browser-lighton3-1b")
+      refute has_element?(view, "#region-blocks")
+      assert has_element?(view, "#page-image svg rect.region-box")
+    end
+
     test "full text toggle and download", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/items/#{@item_id}")
       view |> element("#toggle-full-text") |> render_click()

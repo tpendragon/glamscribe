@@ -554,7 +554,7 @@ defmodule OcrRunner.Models do
   WebGPU; `browser_worker/ocr.js`). The page router may pick them; only
   browsers host them, so the coordinator serves those pages to browsers.
   """
-  def browser_pipelines, do: ~w(browser-lighton3-1b)
+  def browser_pipelines, do: ~w(browser-lighton3-1b browser-lighton3-4b)
 
   def prompt(spec, task), do: get_in(spec, [:prompts, task]) || spec.prompt
 

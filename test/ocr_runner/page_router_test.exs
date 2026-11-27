@@ -71,25 +71,57 @@ defmodule OcrRunner.PageRouterTest do
     end
 
     test ":volunteer picks the browser model only where evals show it's as good" do
-      en = &PageRouter.decide(c(&1), nil, :volunteer, "English")
-      assert en.(%{}).pipeline == "browser-lighton3-1b"
+      vol = fn attrs, hint, lang -> PageRouter.decide(c(attrs), hint, :volunteer, lang) end
+      browser = "browser-lighton3-1b"
 
-      assert PageRouter.decide(c(%{}), nil, :volunteer, "Spanish").pipeline ==
-               "browser-lighton3-1b"
+      # English print: whole page at 1024 px
+      en = vol.(%{}, nil, "English")
+      assert en.pipeline == browser
+      assert en.read == %{max_side: 1024, mode: "page"}
 
-      # other languages, tables, typescript, unknown language: the accurate pick
-      assert PageRouter.decide(c(%{}), nil, :volunteer, "French").pipeline == "chandra-page"
-      assert PageRouter.decide(c(%{}), nil, :volunteer, nil).pipeline == "chandra-page"
+      # Spanish print and tables: 1540 px
+      for attrs <- [%{}, %{"layout" => "table_or_toc"}] do
+        es = vol.(attrs, nil, "Spanish")
+        assert es.pipeline == browser
+        assert es.read == %{max_side: 1540, mode: "page"}
+      end
 
-      assert PageRouter.decide(c(%{"layout" => "table_or_toc"}), nil, :volunteer, "Spanish").pipeline ==
-               "lighton4b"
+      # Russian (also with English in the catalog): 1540 px
+      for lang <- ["Russian", "Russian; English"] do
+        ru = vol.(%{}, [:cyrillic], lang)
+        assert ru.pipeline == browser and ru.read.max_side == 1540
+      end
 
-      assert en.(%{"layout" => "table_or_toc"}).pipeline == "lighton4b"
-      assert en.(%{"material" => "typewritten"}).pipeline == "lighton4b"
-      assert en.(%{"material" => "manuscript_premodern"}).pipeline == "chandra-page"
+      # Greek print: whole page at 1024 px
+      el = vol.(%{}, [:greek], "Greek, Modern")
+      assert el.pipeline == browser
+      assert el.read == %{max_side: 1024, mode: "page"}
 
-      assert PageRouter.decide(c(%{}), [:cyrillic], :volunteer, "Russian; English").pipeline ==
-               "chandra-page"
+      # Latin manuscripts: 1540 px
+      la = vol.(%{"material" => "manuscript_premodern"}, nil, "Latin")
+      assert la.pipeline == browser and la.read.max_side == 1540
+
+      # Japanese woodblock: the 4B (opt-in, big machines); other CJK stays on Ovis
+      ja = vol.(%{"material" => "woodblock"}, [:han, :kana], "Japanese")
+      assert ja.pipeline == "browser-lighton3-4b"
+      assert ja.read == %{max_side: 1024, mode: "page"}
+      assert vol.(%{}, [:han], "Chinese").pipeline == "ovis"
+
+      # the rest stays on the accurate pick, with no browser read options
+      for {attrs, hint, lang, want} <- [
+            {%{}, nil, "French", "chandra-page"},
+            {%{}, nil, nil, "chandra-page"},
+            {%{"layout" => "table_or_toc"}, nil, "English", "lighton4b"},
+            {%{"material" => "typewritten"}, nil, "English", "lighton4b"},
+            {%{"material" => "manuscript_premodern"}, nil, "English", "chandra-page"},
+            {%{"layout" => "table_or_toc"}, [:cyrillic], "Russian", "lighton4b"},
+            {%{}, [:hebrew], "Hebrew", "chandra-page"},
+            {%{}, [:cyrillic, :greek], nil, "chandra-page"}
+          ] do
+        r = vol.(attrs, hint, lang)
+        assert r.pipeline == want, "#{inspect({attrs, hint, lang})} -> #{r.pipeline}"
+        refute Map.has_key?(r, :read)
+      end
 
       # the local accurate profile never picks a browser model
       assert PageRouter.decide(c(%{}), nil, :accurate, "English").pipeline == "chandra-page"

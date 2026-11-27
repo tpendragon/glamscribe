@@ -362,6 +362,16 @@ defmodule OcrRunnerWeb.ItemLive do
                 </div>
               <% (@current.regions || []) == [] -> %>
                 <div dir="auto" class="ocr-text whitespace-pre-wrap p-4 text-[15px]" phx-no-format>{@current.text}</div>
+              <% whole_page_reading?(@current) -> %>
+                <%!-- a whole-page model read the page; its regions are layout only --%>
+                <div id="whole-page-text">
+                  <div class="flex items-center gap-1.5 border-b border-stone-100 px-3 py-2 text-xs text-stone-500">
+                    <.icon name="hero-document-text" class="size-4" /> Read as a whole page by
+                    <.chip>{page_model(@current)}</.chip>
+                    <span class="text-stone-400">· boxes show layout only</span>
+                  </div>
+                  <div dir="auto" class="ocr-text whitespace-pre-wrap p-4 text-[15px]" phx-no-format>{@current.text}</div>
+                </div>
               <% true -> %>
                 <ol id="region-blocks" class="divide-y divide-stone-100">
                   <li
@@ -489,6 +499,19 @@ defmodule OcrRunnerWeb.ItemLive do
   defp thumb_dot("queued"), do: "bg-amber-400"
   defp thumb_dot("error"), do: "bg-red-500"
   defp thumb_dot(_), do: "bg-stone-300"
+
+  # Text read from the whole page while the regions (layout boxes) carry
+  # none of their own: show the page text rather than a list of empty boxes.
+  defp whole_page_reading?(page) do
+    page.text not in [nil, ""] and
+      Enum.all?(page.regions || [], &(&1["text"] in [nil, ""]))
+  end
+
+  defp page_model(page) do
+    Enum.find_value(page.regions || [], page.pipeline, fn r ->
+      r["label"] == "page" && r["model"]
+    end)
+  end
 
   defp attempts_title(r) do
     r

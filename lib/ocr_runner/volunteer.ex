@@ -574,12 +574,33 @@ defmodule OcrRunner.Volunteer do
       descriptions);
     * regions are reduced to well-formed ones (`clean_regions/1`).
   """
-  def clean(attrs), do: attrs |> clean_text() |> Map.update("regions", [], &clean_regions/1)
+  def clean(attrs) do
+    attrs
+    |> clean_text()
+    |> Map.update("regions", [], &clean_regions/1)
+    |> clean_region_texts()
+  end
 
   defp clean_text(%{"pipeline" => "browser-lighton" <> _, "text" => t} = attrs) when is_binary(t),
     do: %{attrs | "text" => OcrRunner.HtmlText.strip_figure_descriptions(t)}
 
   defp clean_text(attrs), do: attrs
+
+  # region mode: each region carries its own reading, which needs the same cleanup
+  defp clean_region_texts(%{"pipeline" => "browser-lighton" <> _, "regions" => rs} = attrs) do
+    rs =
+      Enum.map(rs, fn
+        %{"text" => t} = r when is_binary(t) ->
+          %{r | "text" => OcrRunner.HtmlText.strip_figure_descriptions(t)}
+
+        r ->
+          r
+      end)
+
+    %{attrs | "regions" => rs}
+  end
+
+  defp clean_region_texts(attrs), do: attrs
 
   @max_regions 500
   @region_keys ~w(bbox label raw_label score order text model tier flags attempts area)

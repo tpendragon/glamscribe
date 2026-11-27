@@ -29,7 +29,11 @@ http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   if (url.pathname.startsWith("/stub/")) return handleStub(req, res, url, PORT);
 
-  const file = path.join(ROOT, decodeURIComponent(url.pathname));
+  // the coordinator's model routes (OcrRunnerWeb.Endpoint)
+  const pathname = decodeURIComponent(url.pathname)
+    .replace(/^\/models\/layout\//, "/model_server/models/")
+    .replace(/^\/models\/router\//, "/router/model/");
+  const file = path.join(ROOT, pathname);
   if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) { console.log("404", url.pathname); res.writeHead(404); return res.end("not found"); }

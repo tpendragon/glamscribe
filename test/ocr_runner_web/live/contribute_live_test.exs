@@ -113,6 +113,10 @@ defmodule OcrRunnerWeb.ContributeLiveTest do
              "#run-form input[value='ocr-runner/LightOnOCR-3-1B-ONNX'][checked]"
            )
 
+    # the 4B (~18 GB) is offered but only runs if the volunteer ticks it
+    assert has_element?(view, "#run-form input[value='ocr-runner/LightOnOCR-3-4B-ONNX']")
+    refute has_element?(view, "#run-form input[value='ocr-runner/LightOnOCR-3-4B-ONNX'][checked]")
+
     view
     |> form("#run-form", run: %{models: ["ocr-runner/LightOnOCR-3-1B-ONNX"]})
     |> render_submit()

@@ -83,18 +83,20 @@ whose readings need a second reader.
 
 | who | how | what they read |
 |---|---|---|
-| **Anyone with a recent Chrome/Edge** | Open `/contribute`, pick a name, press *Start reading*. The model downloads once (~730 MB) and is cached. Close the tab to stop. | English and Spanish print (LightOnOCR-3 1B, our own browser build; needs ≥16 GB memory) |
+| **Anyone with a recent Chrome/Edge** | Open `/contribute`, pick a name, press *Start reading*. The model downloads once (~730 MB) and is cached. Close the tab to stop. | English, Spanish (incl. tables), Russian and Greek print, Latin manuscripts (LightOnOCR-3 1B, our own browser build; needs ≥16 GB memory). Opt-in: Japanese woodblock (LightOnOCR-3 4B, 3.3 GB, needs ≥32 GB) |
 | **Collaborators with a GPU or Apple Silicon** | `mix ocr.fetch_models chandra2-q4`, then `llama-server --models-preset llama/models.ini`, then `OCR_RUNTIME=gguf mix ocr.volunteer --server … --token …`. A `mix release` bundle would drop the Elixir requirement. | The full routed pipeline: layout plus Chandra, LightOn 4B and Ovis, at about the quality of our best local stack (cer_w 0.075) |
 | **Our own machines** | The same command-line worker, with the MLX models too | Genizah, disputes, and anything no GGUF model handles |
 | **Readers and experts (later)** | Correct text in the viewer | Turns readings into ground truth, and grows the gold set |
 
 **Measured browser accuracy** (50-page eval set, q4 in Chromium):
-LightOnOCR-3 1B is within ~0.01 CER of Chandra 2 on English and Spanish print
-(and well ahead on posters), at 8–17 s per page. It's poor on Russian
-(runaway output), tables, typescript and non-Latin scripts, so those pages go
-to command-line volunteers. LightOnOCR-2 1B and GLM-OCR were retired:
-LightOn-3 1B matches or beats them everywhere we route to browsers. Details
-are in `browser_worker/FINDINGS.md`.
+LightOnOCR-3 1B is within ~0.01 CER of the accurate pick on English, Spanish,
+Russian and Greek print, Spanish tables and Latin manuscripts (well ahead on
+posters). The route tells the browser how to read each page: Russian, Spanish
+and manuscripts at 1540 px, the rest at 1024 px (`PageRouter.browser/1`).
+LightOnOCR-3 4B adds Japanese woodblock for volunteers with big machines.
+Typescript, handwriting, Hebrew, Arabic-script, Chinese and Genizah pages go
+to command-line volunteers. LightOnOCR-2 1B and GLM-OCR were retired.
+Details are in `browser_worker/FINDINGS.md`.
 
 **Throughput.** One browser reads a page roughly every 15–30 s. So 100
 volunteers giving 2 hours a day would read about 25,000–50,000 pages a day.

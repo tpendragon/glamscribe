@@ -10,5 +10,5 @@ await page.goto(`http://127.0.0.1:${port}/browser_worker/index.html`);
 await page.selectOption("select[name=device]", device);
 await page.click("#start");
 await page.waitForFunction(() => window.__done, null, { timeout: 1800000, polling: 1000 });
-console.log(JSON.stringify(await page.evaluate(() => window.__done), (k, v) => (k === "text" ? v.slice(0, 80) + "…" : v)).slice(0, 1500));
+console.log(JSON.stringify(await page.evaluate(() => window.__done), (k, v) => (k === "text" && typeof v === "string" ? v.slice(0, 80) + "…" : v)).slice(0, 1500));
 await browser.close();

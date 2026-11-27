@@ -13,6 +13,14 @@
   // dtype may be per-module JSON, e.g. {"embed_tokens":"quantized","vision_encoder":"q4",...}
   if (opts.dtype.startsWith("{")) opts.dtype = JSON.parse(opts.dtype);
   const maxSide = Number(q.get("maxSide") || 1024), maxNewTokens = Number(q.get("maxNewTokens") || 2048);
+  // regions=1: layout (layout.js, WASM) then read each text region separately,
+  // cropped from the original at up to cropMax px.
+  const regionMode = q.get("regions") === "1", cropMax = Number(q.get("cropMax") || 1540);
+  let layout;
+  if (regionMode) {
+    layout = await import("./layout.js");
+    await layout.loadLayout("wasm", "/model_server/models/pp_doclayout_v3_fp16.onnx");
+  }
 
   async function loadBlob(spec) {
     const [page, crop] = spec.split("@");
@@ -31,12 +39,21 @@
     const results = [];
     // split on "," except the commas inside a crop's numbers
     for (const spec of q.get("pages").split(/,(?![0-9.])/)) {
-      const r = await ocr.recognize(await loadBlob(spec), { maxSide, maxNewTokens });
+      let r;
+      if (regionMode) {
+        const bmp = await createImageBitmap(await loadBlob(spec));
+        const l = await layout.detect(bmp);
+        r = await ocr.recognizeRegions(bmp, l.regions, { cropMax });
+        r.layout_ms = l.elapsed_ms;
+        r.tok_per_s = null; r.first_token_ms = 0;
+      } else {
+        r = await ocr.recognize(await loadBlob(spec), { maxSide, maxNewTokens });
+      }
       results.push({ spec, ...r });
       log(`${spec}: ${(r.elapsed_ms / 1000).toFixed(1)} s, ${r.new_tokens} tok, ${r.tok_per_s?.toFixed(1)} tok/s, first ${r.first_token_ms.toFixed(0)} ms`);
       window.__progress = results;
     }
-    window.__done = { ...opts, maxSide, load_ms: ocr.load_ms, results, ua: navigator.userAgent };
+    window.__done = { ...opts, maxSide, regionMode, cropMax, load_ms: ocr.load_ms, results, ua: navigator.userAgent };
   } catch (e) {
     log("ERROR " + (e?.stack || e));
     window.__done = { ...opts, maxSide, error: String(e?.stack || e), results: window.__progress || [] };

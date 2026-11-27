@@ -1,0 +1,111 @@
+{
+  "model": "ocr-runner/LightOnOCR-3-1B-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1024,
+  "regionMode": true,
+  "cropMax": 1540,
+  "load_ms": 3027.5299999713898,
+  "results": [
+    {
+      "spec": "en_typescript__e7b4db01_001",
+      "text": "Carl Van Doren  \n41 Central Park West  \nNew York\n\ncrk\n\nA Recently Discovered Letter of the  \nAmerican Revolution.  \nINTRODUCTION BY CARL VAN DOREN\n\nWashington's crossing the Delaware and defeating the Hessians at Trenton on the day after Christmas seems to us so memorable an event that we now assume everybody in the neighborhood then must have seen how important it was. But Mrs. Fields of Whitehill near Bordentown, a letter that has just come to light, barely referred to the battle and instead wrote to her sister about the domestic happenings at Whitehill from December 8 to January 12, particularly about the British and Hessian officers who called on her, and about the Hessian captain who took quarters at her house. \"He gave me no trouble as he found his own Provision and Brought a Cook with him. I had no Soldiers Quarter'd in the house but his Attendance which consisted of a Cook, a Footman, a Waiting Man, a Butler, & a Hosseler. He kept eight horses, and is the sweetest little Dutchman you ever see, the Politfest Obliging Creature in the World.\"\n\nWriting on the day General Hugh Mercer died at Princeton, Mrs.  \nField had heard he was wounded but recovering. She furnishes some  \ninteresting information about Joseph Galloway and Jonathan Odell,  \nwho came with others to tea at her house almost every day through  \non the night of the 26-27th left to follow  \nChristmas, and then the day/after that left the train of the Bri-  \ntish Army in \"a precipitate flight at about one O'Clock.\"  \nShe seems to have been on the side of the Americans in sentiments  \nsentiment, but to have taken it for granted that as a noncombatant she  \nwas not to be molested. There was no total war in Bordentown. This is  \na valuable and fascinating document on the  \nwhile  \ndaily life of a household where the Revolution passed by its  \nvery door.  \nC.V.D.  \nCarl Van Doren",
+      "regions": [
+        {
+          "bbox": [
+            234,
+            72,
+            600,
+            172
+          ],
+          "label": "header",
+          "score": 0.8439,
+          "order": 0,
+          "text": "Carl Van Doren  \n41 Central Park West  \nNew York",
+          "ms": 536,
+          "new_tokens": 15
+        },
+        {
+          "bbox": [
+            358,
+            136,
+            1388,
+            303
+          ],
+          "label": "text",
+          "score": 0.4316,
+          "order": 1,
+          "text": "crk\n\nA Recently Discovered Letter of the  \nAmerican Revolution.  \nINTRODUCTION BY CARL VAN DOREN",
+          "ms": 1030,
+          "new_tokens": 26
+        },
+        {
+          "bbox": [
+            131,
+            310,
+            211,
+            389
+          ],
+          "label": "image",
+          "score": 0.3182,
+          "order": 2,
+          "text": null
+        },
+        {
+          "bbox": [
+            227,
+            328,
+            1486,
+            1168
+          ],
+          "label": "text",
+          "score": 0.9376,
+          "order": 3,
+          "text": "Washington's crossing the Delaware and defeating the Hessians at Trenton on the day after Christmas seems to us so memorable an event that we now assume everybody in the neighborhood then must have seen how important it was. But Mrs. Fields of Whitehill near Bordentown, a letter that has just come to light, barely referred to the battle and instead wrote to her sister about the domestic happenings at Whitehill from December 8 to January 12, particularly about the British and Hessian officers who called on her, and about the Hessian captain who took quarters at her house. \"He gave me no trouble as he found his own Provision and Brought a Cook with him. I had no Soldiers Quarter'd in the house but his Attendance which consisted of a Cook, a Footman, a Waiting Man, a Butler, & a Hosseler. He kept eight horses, and is the sweetest little Dutchman you ever see, the Politfest Obliging Creature in the World.\"",
+          "ms": 8654,
+          "new_tokens": 202
+        },
+        {
+          "bbox": [
+            226,
+            1180,
+            1491,
+            1871
+          ],
+          "label": "text",
+          "score": 0.9068,
+          "order": 4,
+          "text": "Writing on the day General Hugh Mercer died at Princeton, Mrs.  \nField had heard he was wounded but recovering. She furnishes some  \ninteresting information about Joseph Galloway and Jonathan Odell,  \nwho came with others to tea at her house almost every day through  \non the night of the 26-27th left to follow  \nChristmas, and then the day/after that left the train of the Bri-  \ntish Army in \"a precipitate flight at about one O'Clock.\"  \nShe seems to have been on the side of the Americans in sentiments  \nsentiment, but to have taken it for granted that as a noncombatant she  \nwas not to be molested. There was no total war in Bordentown. This is  \na valuable and fascinating document on the  \nwhile  \ndaily life of a household where the Revolution passed by its  \nvery door.  \nC.V.D.  \nCarl Van Doren",
+          "ms": 7205,
+          "new_tokens": 194
+        },
+        {
+          "bbox": [
+            458,
+            1863,
+            989,
+            1955
+          ],
+          "label": "image",
+          "score": 0.5513,
+          "order": 5,
+          "text": null
+        }
+      ],
+      "new_tokens": 437,
+      "elapsed_ms": 17426.49500000477,
+      "layout_ms": 1503.5,
+      "tok_per_s": null,
+      "first_token_ms": 0
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      24,
+      1,
+      8079
+    ]
+  ],
+  "peak_rss_mb": 8303
+}

@@ -5,6 +5,7 @@ onnx-community already exports for transformers.js:
 
   1b    LightOnOCR-3-1B   = LightOnOCR-2-1B's architecture (model card: "drop-in")
   0.8b  LightOnOCR-3-0.8B = Qwen3.5-0.8B (same config dimensions; no MTP head)
+  4b    LightOnOCR-3-4B   = Qwen3.5-4B   (same config dimensions; no MTP head)
 
 So instead of writing an exporter we take onnx-community's fp32 graphs of the
 base model, which transformers.js 4.3 runs, and replace their weights:
@@ -18,7 +19,15 @@ base model, which transformers.js 4.3 runs, and replace their weights:
      the same transform;
   3. the graphs are quantized like onnx-community's `*_q4` files: 4-bit,
      asymmetric, block 32 (MatMul -> MatMulNBits, embedding Gather ->
-     GatherBlockQuantized).
+     GatherBlockQuantized);
+  4. Qwen3.5 decoders only: the linear-attention prefill's per-token Scan,
+     which onnxruntime-web runs on the CPU one token at a time (~30 s before
+     the first token), is replaced by the fused com.microsoft.LinearAttention
+     op (scripts/chunk_gdn_prefill.py; first token ~3 s).
+
+Weights over 2 GB are split into <graph>_q4.onnx_data, _data_1, ... as
+onnx-community does (browsers can't take one buffer that big); the model's
+`use_external_data_format` count in ocr.js must match.
 
 Any float initializer that matches nothing stops the export unless it is a
 known derived constant (rope tables), so a silent mismatch can't ship.
@@ -69,6 +78,16 @@ PRESETS = {
         "skip_old": ["mtp."],
         # LightOn's chat template (image only, no prompt) and generation config
         "copy_from_new": ["chat_template.jinja", "generation_config.json"],
+        "gdn": True,
+    },
+    "4b": {
+        "base_onnx": "onnx-community/Qwen3.5-4B-ONNX",
+        "old": "Qwen/Qwen3.5-4B",
+        "new": "lightonai/LightOnOCR-3-4B",
+        "rename": [],
+        "skip_old": ["mtp."],
+        "copy_from_new": ["chat_template.jinja", "generation_config.json"],
+        "gdn": True,
     },
 }
 
@@ -236,7 +255,11 @@ def main(preset, src, out, dry_run=False):
         fp32 = f"{out}/onnx/{g}.onnx"
         onnx.save(m, fp32, save_as_external_data=True, all_tensors_to_one_file=True,
                   location=f"{g}.onnx_data", size_threshold=1024)
-        quantize(fp32, f"{out}/onnx/{g}_q4.onnx")
+        del m
+        q4 = f"{out}/onnx/{g}_q4.onnx"
+        quantize(fp32, q4)
+        if g == "decoder_model_merged" and p.get("gdn"):
+            fast_prefill(q4)
 
     if dry_run:
         return
@@ -245,6 +268,12 @@ def main(preset, src, out, dry_run=False):
     snap = glob.glob(f"{HUB}/models--{p['new'].replace('/', '--')}/snapshots/*/")[0]
     for f in p["copy_from_new"]:
         shutil.copy(os.path.join(snap, f), out)
+    # transformers.js 4.3 takes the chat template from tokenizer_config.json,
+    # not chat_template.jinja: put LightOn's there too. (Base Qwen3.5-4B's
+    # template turns thinking on by default, and the model then "thinks"
+    # instead of transcribing.)
+    if "chat_template.jinja" in p["copy_from_new"]:
+        set_chat_template(f"{out}/tokenizer_config.json", os.path.join(snap, "chat_template.jinja"))
     # LightOn's generation_config disables the KV cache (a training leftover);
     # transformers.js would honour that and decode without it
     gen = f"{out}/generation_config.json"
@@ -252,6 +281,12 @@ def main(preset, src, out, dry_run=False):
     cfg.pop("use_cache", None)
     json.dump(cfg, open(gen, "w"), indent=2)
     check_vocab(f"{out}/tokenizer.json", os.path.join(snap, "tokenizer.json"))
+
+
+def set_chat_template(tokenizer_config, template):
+    cfg = json.load(open(tokenizer_config))
+    cfg["chat_template"] = open(template).read()
+    json.dump(cfg, open(tokenizer_config, "w"), indent=2, ensure_ascii=False)
 
 
 def check_vocab(ours, theirs):
@@ -275,10 +310,56 @@ def quantize(src, dst):
         op_types_to_quantize=("MatMul", "Gather"), quant_axes=(("MatMul", 0), ("Gather", 1)))
     q = MatMulNBitsQuantizer(onnx.load(src), algo_config=cfg)
     q.process()
-    # transformers.js expects the weights in <graph>.onnx_data next to <graph>.onnx
-    onnx.save(q.model.model, dst, save_as_external_data=True, all_tensors_to_one_file=True,
-              location=os.path.basename(dst) + "_data", size_threshold=1024)
-    print(f"  quantized -> {dst}")
+    files = save_split(q.model.model, dst)
+    print(f"  quantized -> {dst} ({files} data file{'s' if files > 1 else ''})")
+
+
+MAX_DATA_FILE = 2 * 1024**3 - 64 * 1024**2  # a little under 2 GiB
+
+
+def save_split(model, dst):
+    """Save with weights in <dst>_data, <dst>_data_1, ... each under 2 GiB
+    (what transformers.js loads with use_external_data_format: N). Returns N."""
+    from onnx.external_data_helper import set_external_data
+
+    base = os.path.basename(dst) + "_data"
+    out_dir = os.path.dirname(dst)
+    idx, used, handles = 0, 0, {}
+    try:
+        for t in model.graph.initializer:
+            if not t.HasField("raw_data") or len(t.raw_data) < 1024:
+                continue
+            n = len(t.raw_data)
+            if used and used + n > MAX_DATA_FILE:
+                idx, used = idx + 1, 0
+            name = base if idx == 0 else f"{base}_{idx}"
+            f = handles.get(name) or handles.setdefault(name, open(os.path.join(out_dir, name), "wb"))
+            f.write(t.raw_data)
+            set_external_data(t, location=name, offset=used, length=n)
+            t.ClearField("raw_data")
+            t.data_location = onnx.TensorProto.EXTERNAL
+            used += n
+    finally:
+        for f in handles.values():
+            f.close()
+    onnx.save(model, dst)
+    return max(1, len(handles))
+
+
+def fast_prefill(q4):
+    """Swap the decoder's per-token linear-attention Scan for the fused
+    LinearAttention op, in place (verified against the Scan on CPU)."""
+    import subprocess
+    # same basename in a subfolder: the data files are hard-linked, unchanged,
+    # so only the small .onnx moves back over the original
+    tmp_dir = os.path.join(os.path.dirname(q4), "linattn")
+    tmp = os.path.join(tmp_dir, os.path.basename(q4))
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "chunk_gdn_prefill.py")
+    subprocess.run([sys.executable, script, q4, tmp, "--mode", "linear_attention",
+                    "--verify", "--verify-lengths", "37,200"], check=True)
+    os.replace(tmp, q4)
+    shutil.rmtree(tmp_dir)
+    print(f"  fast prefill -> {q4}")
 
 
 if __name__ == "__main__":

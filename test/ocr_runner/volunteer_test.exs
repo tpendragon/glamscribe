@@ -220,6 +220,31 @@ defmodule OcrRunner.VolunteerTest do
     assert Repo.get!(Page, unit.page_id).regions == c.regions
   end
 
+  test "clean strips LightOn's invented figure descriptions from region texts too" do
+    cleaned =
+      Volunteer.clean(%{
+        "pipeline" => "browser-lighton3-1b",
+        "text" => "Hello\n\n![image](image_1.png)",
+        "regions" => [
+          %{"label" => "text", "bbox" => [0, 0, 5, 5], "text" => "Hello"},
+          %{"label" => "image", "bbox" => [0, 5, 5, 9], "text" => "![image](image_1.png)"},
+          %{"label" => "image", "bbox" => [0, 9, 5, 12], "text" => nil}
+        ]
+      })
+
+    assert cleaned["text"] == "Hello"
+    assert [%{"text" => "Hello"}, %{"text" => ""}, %{"text" => nil}] = cleaned["regions"]
+
+    # other pipelines' region texts are left alone
+    assert [%{"text" => "![image](image_1.png)"}] =
+             Volunteer.clean(%{
+               "pipeline" => "browser-glm",
+               "regions" => [
+                 %{"label" => "image", "bbox" => [0, 0, 1, 1], "text" => "![image](image_1.png)"}
+               ]
+             })["regions"]
+  end
+
   test "clean_regions caps the count and tolerates non-lists" do
     many = for i <- 1..600, do: %{label: "text", bbox: [i, i, i + 1, i + 1]}
     assert length(Volunteer.clean_regions(many)) == 500
@@ -382,6 +407,27 @@ defmodule OcrRunner.VolunteerTest do
 
       {:ok, b} = Volunteer.lease("tab", pipelines: ["browser-lighton3-1b"])
       assert b.page_id == u.page_id and b.route["pipeline"] == "browser-lighton3-1b"
+      # the browser is told how to read it (Spanish: whole page at 1540 px)
+      assert b.route["read"] == %{"max_side" => 1540, "mode" => "page"}
+    end
+
+    test "Russian print goes to browsers at 1540 px; Greek print at 1024 px",
+         %{item: item} do
+      for {hint, lang, read} <- [
+            {["cyrillic"], "Russian", %{"max_side" => 1540, "mode" => "page"}},
+            {["greek"], "Greek, Modern", %{"max_side" => 1024, "mode" => "page"}}
+          ] do
+        Repo.update_all(Page, set: [route: nil, status: "pending", leased_by: nil])
+        Repo.update_all(Item, set: [route: %{"expected_scripts" => hint, "language" => lang}])
+        Volunteer.offer_item(item.id, 1, [0])
+        {:ok, u} = sorter("ada")
+        {:ok, route} = Volunteer.submit_route("ada", u.page_id, @print)
+        assert route["pipeline"] == "browser-lighton3-1b"
+        assert route["read"] == read
+
+        {:ok, b} = Volunteer.lease("tab", pipelines: ["browser-lighton3-1b"])
+        assert b.route["read"] == read
+      end
     end
 
     test "a page with no text is done once sorted; nobody needs to read it", %{item: item} do

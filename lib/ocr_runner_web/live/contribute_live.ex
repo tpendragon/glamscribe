@@ -13,8 +13,13 @@ defmodule OcrRunnerWeb.ContributeLive do
   alias OcrRunner.Volunteer
 
   @models [
-    {"LightOnOCR-3 1B · 730 MB download · ~7 GB memory", "ocr-runner/LightOnOCR-3-1B-ONNX"}
+    {"LightOnOCR-3 1B · 730 MB download · ~7 GB memory", "ocr-runner/LightOnOCR-3-1B-ONNX"},
+    {"LightOnOCR-3 4B (Japanese woodblock) · 3.3 GB download · ~18 GB memory · 32 GB+ machines",
+     "ocr-runner/LightOnOCR-3-4B-ONNX"}
   ]
+
+  # what's ticked to start with: the 4B only if the volunteer opts in
+  @default_models ["ocr-runner/LightOnOCR-3-1B-ONNX"]
 
   @impl true
   def mount(_params, _session, socket) do
@@ -34,7 +39,7 @@ defmodule OcrRunnerWeb.ContributeLive do
      |> assign(:status, nil)
      |> assign(:session, %{pages: 0, sorted: 0, last: nil})
      |> assign(:join_form, to_form(%{"name" => ""}, as: :join))
-     |> assign(:allowed, Enum.map(@models, &elem(&1, 1)))
+     |> assign(:allowed, @default_models)
      |> assign(:hosting, nil)
      |> load_summary()}
   end
@@ -666,6 +671,7 @@ defmodule OcrRunnerWeb.ContributeLive do
     "nemotron-page" => "Nemotron Parse",
     "qwen35-4b>chandra" => "Qwen3.5 4B, then Chandra 2",
     "browser-lighton3-1b" => "LightOnOCR-3 1B",
+    "browser-lighton3-4b" => "LightOnOCR-3 4B",
     # retired from the picker (LightOnOCR-3 1B replaces both); kept for past readings
     "browser-lighton1b" => "LightOnOCR-2 1B",
     "browser-glm" => "GLM-OCR",
@@ -680,6 +686,7 @@ defmodule OcrRunnerWeb.ContributeLive do
   defp model_name("browser-glm"), do: "GLM-OCR in a browser"
   defp model_name("browser-lighton1b"), do: "LightOn 1B in a browser"
   defp model_name("browser-lighton3-1b"), do: "LightOn 3 1B in a browser"
+  defp model_name("browser-lighton3-4b"), do: "LightOn 3 4B in a browser"
   defp model_name(nil), do: "unknown model"
   defp model_name(p), do: p
 

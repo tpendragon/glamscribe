@@ -432,3 +432,120 @@ Two levers would widen browser coverage most:
 Region mode, reading layout crops separately now that layout runs in the browser, is the
 third lever: it's how LightOn 4B wins on typescript and tables locally. Unmeasured in the
 browser.
+
+## Region mode, per-page resolution and the Qwen3.5 prefill fix (2026-11-27)
+
+### Per-page reading settings
+
+The route now says how a browser reads a page: `read: {max_side, mode}` with mode
+`page` or `regions` (`PageRouter.browser/1`, `read_options/2`). `worker.js` follows it.
+In region mode it fetches a 2400 px image, runs layout, reads each text region cropped at
+up to `max_side` px and submits regions **with their own text**, which the item viewer
+shows box by box. Whole-page readings keep their text on the page; the viewer now shows
+it, instead of a list of empty boxes.
+
+### Memory at 1540 px
+
+The same page six times at 1540 px held steady at ~7.7 GB RSS (`_memrepeat.json`), so
+there's no leak. The 24 GB peak over the earlier 1540 px run comes from particular heavy
+pages (long outputs, tables). `bench_ocr.mjs` now records RSS per page
+(`rss_trace`), kills the browser above `MAX_RSS_MB` (default 20000) and saves results
+page by page. During one session the machine ran out of memory. The cause was ~50 GB of
+leftover local model servers (llama-server, mlx_vlm) plus full swap, not a browser model:
+re-run under the guard, the 0.8B peaked at 14.5 GB over all 50 pages and the 4B at
+13.5 GB on a page. The guard did fire once: the 0.8B at 1540 px on a Japanese woodblock
+page passed 22 GB.
+
+### Region mode (LightOn-3 1B q4, regions cropped at up to 1540 px)
+
+`REGIONS=1 bench_ocr.mjs …`. `_regions1540_full50.json` is the raw run;
+`_regions1540_nocontainer.json` rescored offline after skipping **container regions**
+(a layout box holding ≥ 2 other text boxes, whose text was read twice). The skip is
+now in `ocr.js` (`readableRegions`), along with a whole-page fallback for pages
+with no text regions (visual pages scored 1.0 because their only region was an image).
+
+| category | page 1024 | page 1540 | regions 1540 | accurate pick |
+|---|---|---|---|---|
+| el_print | 0.043 | 0.181 | **0.037** | 0.055 |
+| en_typescript | 0.118 | 0.141 | **0.054** | 0.021 |
+| en_print | **0.025** | 0.042 | 0.045 | 0.027 |
+| he_print | 0.583 | 0.429 | 0.135 | 0.033 |
+| es_pamphlet | 0.020 | **0.014** | 0.247 (reading order) | 0.024 |
+| ru_print | 0.479 | **0.012** | 0.097 | 0.022 |
+| table_es | 0.247 | **0.031** | 0.164 | 0.026 |
+| en_handwriting | 0.143 | **0.082** | 0.137 | 0.068 |
+
+Regions win on Greek and typescript and lose on multi-column pages, where layout's
+reading order differs from the transcription's. Peak RSS 18.7 GB.
+
+### Routing (volunteers)
+
+`PageRouter.browser/1` sends pages to `browser-lighton3-1b` where it's within ~0.01
+cer_w of the accurate pick:
+
+| pages | read | browser | accurate |
+|---|---|---|---|
+| English print, pamphlets | page, 1024 px | 0.025 | 0.027 |
+| Spanish print, ephemera, posters, tables | page, 1540 px | 0.014 / 0.088 / 0.031 | 0.024 / 0.357 / 0.026 |
+| **Russian / Cyrillic print** | page, 1540 px | 0.012 | 0.022 |
+| **Greek print** | page, 1024 px | 0.043 | 0.055 |
+| **Latin medieval manuscripts** | page, 1540 px | 0.158 | 0.157 |
+| **Japanese woodblock** (`browser-lighton3-4b`, opt-in) | page, 1024 px | 0.104 | 0.134 |
+
+Each category has 2 eval pages, so treat these as indicative. Region mode is better on
+Greek (0.037), but the 1B peaked at 18.3 GB in region mode (every crop size grows
+WebGPU's buffer cache) vs 12.7 GB on whole pages, so nothing is routed to it yet.
+
+Worker check against the stub coordinator (`STUB_PAGES=page=mode:px node serve.mjs`,
+`e2e.mjs`): a Russian page read whole at 1540 px (0.016), a Greek page region by region
+(0.050, 9 of 18 regions with text) and an image-only page that fell back to a
+whole-page reading (0.300) were all submitted with `provenance.read`.
+
+### The Qwen3.5 prefill fix
+
+Each of the 18 linear-attention (Gated DeltaNet) layers in onnx-community's Qwen3.5
+decoder does its prefill with an ONNX `Scan`, one step per token. WebGPU has no Scan, so
+~1000 image tokens ran one at a time on the WASM CPU: that was the 30 s first token.
+
+`model_server/scripts/chunk_gdn_prefill.py` replaces each Scan, either with the fused
+`com.microsoft.LinearAttention` op (`update_rule="gated_delta"`, which the
+onnxruntime-web in transformers.js 4.3.2 has a WebGPU kernel for) or with a chunked
+matmul form (chunks of 64; a loop-free block-doubling triangular inverse, because the
+`(I-A)(I+A²)…` product blows up on near-identical keys). Both match the Scan on ORT CPU
+(logits ≤ 7e-5 abs, argmax identical, at 1–1100 tokens, through decode steps and
+continued prefill).
+
+In the browser the 0.8B's **first token fell from ~30 s to 3.3 s** with either variant,
+output unchanged. `export_lighton3_onnx.py` now applies the LinearAttention rewrite to
+the Qwen3.5 presets and verifies it.
+
+**LightOn-3 0.8B q4 with the fix, all 50 pages at 1024 px** (`ocr_LightOnOCR-3-0.8B-ONNX-linattn_webgpu_q4_1024_full50.json`):
+now fast (first token ~2 s, ~30 tok/s, 14.5 GB peak), but q4 at 1024 px loses what made
+the full-precision 0.8B interesting: Japanese woodblock 0.194 (full precision 0.119,
+accurate pick 0.134), Chinese TOC 0.144 (0.084 / 0.029), typescript 0.051, Greek 0.179,
+Russian 0.713. At 1540 px Greek (0.192), typescript (0.118) and Hebrew (0.188) were no
+better, and a woodblock page passed 22 GB. **Nowhere better than the 1B; not offered.**
+
+**LightOn-3 4B** (`export_lighton3_onnx.py 4b`): exported and verified (all weights
+matched; 2.7 GB q4 decoder split over 2 files; 3.3 GB download in all). In the browser:
+loads in 10 s, first token 6 s, 17 tok/s. First full run was garbage ("Mental Sandbox",
+"The user wants me to convert…"): transformers.js takes the chat template from
+`tokenizer_config.json`, and base Qwen3.5-4B's turns thinking on by default. The export
+now writes LightOn's template there (`_full50_thinking_BAD.json` is that run).
+
+All 50 pages, q4, 1024 px (`ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_full50.json`),
+peak 18.4 GB:
+
+| category | 4B browser | 1B browser (best) | accurate pick |
+|---|---|---|---|
+| ja_woodblock | **0.104** | 0.418 | 0.134 |
+| table_zh | **0.067** (110 s/page) | 0.220 | 0.092 |
+| zh_toc | 0.052 (0.043 at 1540 px) | 0.323 | 0.029 |
+| en_typescript | 0.066 (0.083 at 1540 px) | 0.054 regions | 0.021 |
+| med_greek | 0.415 | 0.584 | 0.468 |
+| el_print | 0.258 | 0.037 | 0.055 |
+| ru_print | 0.659 | 0.012 | 0.022 |
+
+So the 4B adds Japanese woodblock (routed; volunteers opt in, ~18 GB) and Chinese
+tables, which the router can't tell apart from Chinese TOCs (both `table_or_toc`), where
+it falls short. Elsewhere the 1B is as good or better.

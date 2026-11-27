@@ -1,0 +1,29 @@
+{
+  "model": "ocr-runner/LightOnOCR-3-4B-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1024,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9954.699999988079,
+  "results": [
+    {
+      "spec": "en_typescript__e7b4db01_001",
+      "text": "Carlo Van Doren  \n41 Central Park West  \nNew York\n\nA Recently Discovered Letter of the American Revolution.  \nINTRODUCTION BY CARL VAN DOREN\n\nWashington's crossing the Delaware and defeating the Hessians at Trenton on the day after Christmas seems to us so memorable an event that we now assume everybody in the neighborhood then must have seen how important it was. But Mrs. Fields of Whitehill near Bordentown, in a letter that has lately come to light, barely referred to the battle and instead wrote to her sister about the domestic happenings at Whitehill from December 8 to January 12, particularly about the British and Hessian officers who called on her, and about the Hessian captain who took quarters at her house. \"He gave me no trouble as he found his own Privision and Brought a Cook with him. I had no Soldiers Quarter'd in the house but his Attendance which consisted of a Cook, a Footman, a Waiting Man, a Butler, & a Hosseler. He kept eight horses, and is the sweetest little Dutchman you ever see, the Politfest Obliging Creature in the World.\"\n\nWriting on the day General Hugh Mercer died at Princeton, Mrs. Fields had heard he was wounded but recovering. She furnishes some interesting information about Joseph Galloway and Jonathan Odell, who came with others to tea at her house almost every day till through Christmas, and then on the night of the 26-27th left to follow the British Army in \"a percipatate flight at about one O'Clock.\" She seems to have been on the side of the Americans in sentiment, but to have taken it for granted that as a noncombatant she was not to be molested. There was no total war in Bordentown. This is a valuable and fascinating document on the daily life of a household while the Revolution passed by its very door.\n\nCarl Van Doren C.V.D.\n\nStobbs paper follows",
+      "image_size": [
+        798,
+        1024
+      ],
+      "prompt_tokens": 812,
+      "new_tokens": 412,
+      "preprocess_ms": 345.81999999284744,
+      "first_token_ms": 6206.814999997616,
+      "decode_ms": 24157.12000000477,
+      "tok_per_s": 17.01361751731659,
+      "elapsed_ms": 30709.75499999523
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 13494
+}

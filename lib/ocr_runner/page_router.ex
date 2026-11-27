@@ -83,8 +83,23 @@ defmodule OcrRunner.PageRouter do
     # (`OcrRunner.Models.for_runtime/1`), since a coordinator's config says
     # nothing about a volunteer's machine
     {pipeline, reason} = choose(attrs, profile)
-    Map.merge(attrs, %{pipeline: pipeline, reason: reason})
+    route = Map.merge(attrs, %{pipeline: pipeline, reason: reason})
+
+    case read_options(attrs, pipeline) do
+      nil -> route
+      read -> Map.put(route, :read, read)
+    end
   end
+
+  @doc """
+  How a browser reads a page routed to a browser pipeline:
+  `%{max_side: px, mode: "page" | "regions"}`, or nil for other pipelines
+  (their spec in `OcrRunner.Models` decides). See `browser/1`.
+  """
+  def read_options(attrs, "browser-" <> _),
+    do: with({_, _, read} <- browser(attrs), do: read)
+
+  def read_options(_, _), do: nil
 
   defp normalize_rotate(r) when r in [0, 90, 180, 270], do: r
   defp normalize_rotate(_), do: 0
@@ -113,23 +128,14 @@ defmodule OcrRunner.PageRouter do
   def choose(%{has_text: false}, _), do: {"none", "no text detected"}
   def choose(%{layout: "image_only"}, _), do: {"none", "image only"}
 
-  # Volunteers: the accurate table, except where a fast browser model is
-  # within ~0.01 CER of the best. Evidence (browser_worker/FINDINGS.md,
-  # 2026-11-26, cer_w on the 50-page set, LightOnOCR-3 1B q4 in Chromium at
-  # 1024 px vs the accurate pick, Chandra 2): English print 0.025 vs 0.014,
-  # English pamphlets 0.001 vs 0.000, Spanish pamphlets 0.020 vs 0.025,
-  # ephemera 0.015 vs 0.017, posters 0.173 vs 0.326; ~8-17 s a page in a
-  # browser vs ~18-27 s for Chandra. Everything else (tables 0.25, Russian
-  # 0.48 with runaway output, typescript, other scripts, manuscripts) stays
-  # on the most accurate model.
-  def choose(%{scripts: [:latin], material: "printed", layout: layout} = a, :volunteer)
-      when layout != "table_or_toc" do
-    if english?(a[:language]) or spanish?(a[:language]),
-      do: {"browser-lighton3-1b", "English/Spanish print (LightOn 3 1B in a browser)"},
-      else: choose(a, :accurate)
+  # Volunteers: the accurate table, except where a browser model is within
+  # ~0.01 cer_w of it (browser/1).
+  def choose(a, :volunteer) do
+    case browser(a) do
+      {pipeline, reason, _read} -> {pipeline, reason}
+      nil -> choose(a, :accurate)
+    end
   end
-
-  def choose(a, :volunteer), do: choose(a, :accurate)
 
   def choose(%{scripts: s} = a, profile) when is_list(s) do
     acc = profile == :accurate
@@ -172,6 +178,71 @@ defmodule OcrRunner.PageRouter do
         if acc, do: {"chandra-page", "fallback"}, else: {"lighton4b", "fallback"}
     end
   end
+
+  @doc """
+  Where a browser can read a page about as well as the accurate pick:
+  `{pipeline, reason, read}` or nil. LightOnOCR-3 1B q4 in Chromium (4B for
+  woodblock);
+  evidence is cer_w on the 50-page eval set vs the accurate pick
+  (browser_worker/FINDINGS.md, 2026-11-27). Categories have 2 pages each,
+  so these are indicative.
+
+  | pages                         | read             | browser | accurate |
+  |-------------------------------|------------------|---------|----------|
+  | English print, pamphlets      | 1024 px page     | 0.025   | 0.027    |
+  | Spanish print, ephemera       | 1540 px page     | 0.014   | 0.024    |
+  | Spanish posters               | 1540 px page     | 0.088   | 0.357    |
+  | Spanish tables                | 1540 px page     | 0.031   | 0.026    |
+  | Russian / Cyrillic print      | 1540 px page     | 0.012   | 0.022    |
+  | Greek print                   | 1024 px page     | 0.043   | 0.055    |
+  | Latin medieval manuscripts    | 1540 px page     | 0.158   | 0.157    |
+  | Japanese woodblock (4B)       | 1024 px page     | 0.104   | 0.134    |
+
+  1024 px loses Cyrillic, tables and manuscripts (Russian 0.479); 1540 px
+  loses some English print and Greek. Region mode (`mode: "regions"`) is
+  better on Greek (0.037) and typescript (0.054 vs 0.118, still short of
+  0.021) but peaks at ~18 GB in a browser (every crop size grows WebGPU's
+  buffer cache), so nothing is routed to it yet.
+  """
+  def browser(%{scripts: scripts, material: material, layout: layout} = a) do
+    table = layout == "table_or_toc"
+    lang = a[:language]
+    page = fn px -> %{max_side: px, mode: "page"} end
+    pipeline = "browser-lighton3-1b"
+
+    cond do
+      scripts == [:latin] and material == "printed" and not table and english?(lang) ->
+        {pipeline, "English print (LightOn 3 1B in a browser)", page.(1024)}
+
+      scripts == [:latin] and material == "printed" and spanish?(lang) ->
+        {pipeline, "Spanish print#{if table, do: " table"} (LightOn 3 1B in a browser, 1540 px)",
+         page.(1540)}
+
+      only?(scripts, :cyrillic) and material == "printed" and not table ->
+        {pipeline, "Cyrillic print (LightOn 3 1B in a browser, 1540 px)", page.(1540)}
+
+      only?(scripts, :greek) and material == "printed" and not table ->
+        {pipeline, "Greek print (LightOn 3 1B in a browser)", page.(1024)}
+
+      scripts == [:latin] and material == "manuscript_premodern" and latin?(lang) ->
+        {pipeline, "Latin manuscript (LightOn 3 1B in a browser, 1540 px)", page.(1540)}
+
+      # the 4B: only volunteers with big machines opt in (~18 GB)
+      Enum.any?(scripts, &(&1 in [:han, :kana])) and material == "woodblock" and not table ->
+        {"browser-lighton3-4b", "Woodblock print (LightOn 3 4B in a browser)", page.(1024)}
+
+      true ->
+        nil
+    end
+  end
+
+  def browser(_), do: nil
+
+  # the script, possibly alongside Latin (e.g. "Russian; English")
+  defp only?(scripts, script), do: script in scripts and scripts -- [script, :latin] == []
+
+  defp latin?(lang) when is_binary(lang), do: lang =~ ~r/\bLatin\b/i
+  defp latin?(_), do: false
 
   defp english?(lang) when is_binary(lang), do: lang =~ ~r/\bEnglish\b/i
   defp english?(_), do: false

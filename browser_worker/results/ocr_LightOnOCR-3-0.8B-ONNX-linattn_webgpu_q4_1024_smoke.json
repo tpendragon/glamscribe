@@ -1,0 +1,32 @@
+{
+  "model": "ocr-runner/LightOnOCR-3-0.8B-ONNX-linattn",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1024,
+  "error": "InvalidStateError: The source image could not be decoded.",
+  "results": [
+    {
+      "spec": "en_print__df64d289_008",
+      "text": "# BLACK OPALS\n\nLEWIS ALEXANDER is a well known New Negro poet.  \nHe resides in Washington.\n\nVIOLA ARRINGTON is a senior in the Philadelphia High  \nSchool for Girls.\n\nMARTHA BASCOM is a student in the Philadelphia School  \nof Design for Women.\n\nNELLIE R. BRIGHT is associated with the Philadelphia  \nPublic Schools.\n\nLORRAINE CHAMBERS is a young Philadelphian.\n\nMAE V. COWDERY is a senior in the Philadelphia High  \nSchool for Girls.\n\nHAROLD N. DINGWALD is a student in the University of  \nPennsylvania. His home is British Guiana.\n\nARTHUR HUFF FAUSET is associated with the Phila-  \ndelphia Public Schools.\n\nALAN RANDALL FREELON designed the cover. He is  \nassociated with the Philadelphia Public Schools.\n\nLANGSTON HUGHES is the well known New Negro poet.\n\nALAIN LOCKE, author of “The New Negro,” is the father  \nof the New Negro movement.\n\nBEATRICE E. MILLER is a freshman in Temple University.\n\nROSANNA J. PINKETT is associated with the Philadelphia  \nPublic Schools.\n\nMARGARET ROSELLE designed some of the decorations.  \nShe is a student in the Philadelphia Normal School.\n\nCARLYLE M. TUCKER is a junior in the University of  \nPennsylvania.\n\nMARION TURNER is a freshman in the University of  \nPennsylvania.\n\nJAMES H. YOUNG is associated with the Philadelphia  \nPublic Schools.",
+      "image_size": [
+        689,
+        1024
+      ],
+      "prompt_tokens": 718,
+      "new_tokens": 337,
+      "preprocess_ms": 209.9749999642372,
+      "first_token_ms": 3332.7150000333786,
+      "decode_ms": 14676.884999990463,
+      "tok_per_s": 22.893141153604347,
+      "elapsed_ms": 18219.57499998808
+    }
+  ],
+  "rss_trace": [
+    [
+      23,
+      1,
+      5781
+    ]
+  ],
+  "peak_rss_mb": 6458
+}

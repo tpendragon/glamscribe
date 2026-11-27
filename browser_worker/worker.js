@@ -82,6 +82,16 @@ export async function pageRegions(bitmap, unit, pipeline) {
   return { regions, layout: l };
 }
 
+// Region-mode results (each layout region read separately, with its text) in
+// the page's full-size coordinates, like PageProcessor's region tiers.
+export function regionsInPageCoords(regions, l, unit, pipeline) {
+  const sx = (unit.width || l.width) / l.width, sy = (unit.height || l.height) / l.height;
+  return regions.map(({ ms, new_tokens, ...r }) => ({
+    ...r, model: r.text == null ? null : pipeline, tier: 1,
+    bbox: [r.bbox[0] * sx, r.bbox[1] * sy, r.bbox[2] * sx, r.bbox[3] * sy].map(Math.round),
+  }));
+}
+
 // Of the models the volunteer allows, the one whose pipeline has the most
 // pages waiting (null if none are wanted).
 export function choose(models, demand) {
@@ -153,21 +163,37 @@ async function run({ coordinator, token, models, model, device = "webgpu", maxSi
       ocr = await loadOcr({ model: hosting, device, dtype });
       say(`model ready in ${(ocr.load_ms / 1000).toFixed(1)} s`);
     }
-    say(`reading page ${unit.page_id}`);
-    const imageUrl = `${unit.image_service}/full/!1600,1600/0/default.jpg`;
+    // how to read it: the route's `read` (PageRouter.read_options/2) wins
+    // over the page's defaults
+    const read = { max_side: maxSide, mode: "page", ...(unit.route?.read || {}) };
+    const regionMode = read.mode === "regions" && withLayout && !unit.route?.rotate;
+    say(`reading page ${unit.page_id} (${regionMode ? "region by region" : "whole page"}, ${read.max_side} px)`);
+    // region crops come from a larger image (each crop up to max_side)
+    const fetchSide = regionMode ? 2400 : 1600;
+    const imageUrl = `${unit.image_service}/full/!${fetchSide},${fetchSide}/0/default.jpg`;
     const image = await (await fetch(imageUrl)).blob();
-    const r = await ocr.recognize(image, { maxSide, rotate: unit.route?.rotate || 0 });
-    say(`page ${unit.page_id}: ${r.new_tokens} tokens in ${(r.elapsed_ms / 1000).toFixed(1)} s`);
 
-    // layout: regions for segmentation (text stays whole-page). Optional: a
-    // failure here never costs the reading.
-    let seg = null;
-    if (withLayout) {
-      try {
-        seg = await pageRegions(await createImageBitmap(image), unit, MODELS[hosting].pipeline);
-        if (seg) say(`page ${unit.page_id}: ${seg.layout.regions.length} regions in ${(seg.layout.elapsed_ms / 1000).toFixed(1)} s`);
-      } catch (e) {
-        say(`layout failed (${e?.message || e}); sending the text without regions`);
+    let r, seg = null;
+    if (regionMode) {
+      const bitmap = await createImageBitmap(image);
+      const l = await (await getLayout()).detect(bitmap);
+      r = await ocr.recognizeRegions(bitmap, l.regions, { cropMax: read.max_side });
+      r.image_size = [bitmap.width, bitmap.height];
+      seg = { regions: regionsInPageCoords(r.regions, l, unit, MODELS[hosting].pipeline), layout: l };
+      say(`page ${unit.page_id}: ${l.regions.length} regions, ${r.new_tokens} tokens in ${(r.elapsed_ms / 1000).toFixed(1)} s`);
+    } else {
+      r = await ocr.recognize(image, { maxSide: read.max_side, rotate: unit.route?.rotate || 0 });
+      say(`page ${unit.page_id}: ${r.new_tokens} tokens in ${(r.elapsed_ms / 1000).toFixed(1)} s`);
+
+      // layout: regions for segmentation (text stays whole-page). Optional: a
+      // failure here never costs the reading.
+      if (withLayout) {
+        try {
+          seg = await pageRegions(await createImageBitmap(image), unit, MODELS[hosting].pipeline);
+          if (seg) say(`page ${unit.page_id}: ${seg.layout.regions.length} regions in ${(seg.layout.elapsed_ms / 1000).toFixed(1)} s`);
+        } catch (e) {
+          say(`layout failed (${e?.message || e}); sending the text without regions`);
+        }
       }
     }
 
@@ -181,6 +207,7 @@ async function run({ coordinator, token, models, model, device = "webgpu", maxSi
         elapsed_ms: Math.round(r.elapsed_ms),
         image_size: r.image_size,
         new_tokens: r.new_tokens,
+        read: { max_side: read.max_side, mode: regionMode ? "regions" : "page" },
         route: unit.route,
         ...(seg && { layout_model: seg.layout.model, layout_ms: seg.layout.elapsed_ms,
                      layout_device: seg.layout.device }),
