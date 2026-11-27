@@ -15,7 +15,9 @@ defmodule OcrRunnerWeb.ContributeLive do
   @models [
     {"LightOnOCR-3 1B · 730 MB download · ~7 GB memory", "ocr-runner/LightOnOCR-3-1B-ONNX"},
     {"LightOnOCR-3 4B (Japanese woodblock) · 3.3 GB download · ~18 GB memory · 32 GB+ machines",
-     "ocr-runner/LightOnOCR-3-4B-ONNX"}
+     "ocr-runner/LightOnOCR-3-4B-ONNX"},
+    {"Chandra OCR 2 (Hebrew print) · 3.3 GB download · ~15 GB memory · 32 GB+ machines",
+     "ocr-runner/chandra-ocr-2-ONNX"}
   ]
 
   # what's ticked to start with: the 4B only if the volunteer opts in
@@ -672,6 +674,7 @@ defmodule OcrRunnerWeb.ContributeLive do
     "qwen35-4b>chandra" => "Qwen3.5 4B, then Chandra 2",
     "browser-lighton3-1b" => "LightOnOCR-3 1B",
     "browser-lighton3-4b" => "LightOnOCR-3 4B",
+    "browser-chandra2" => "Chandra 2",
     # retired from the picker (LightOnOCR-3 1B replaces both); kept for past readings
     "browser-lighton1b" => "LightOnOCR-2 1B",
     "browser-glm" => "GLM-OCR",
@@ -687,6 +690,7 @@ defmodule OcrRunnerWeb.ContributeLive do
   defp model_name("browser-lighton1b"), do: "LightOn 1B in a browser"
   defp model_name("browser-lighton3-1b"), do: "LightOn 3 1B in a browser"
   defp model_name("browser-lighton3-4b"), do: "LightOn 3 4B in a browser"
+  defp model_name("browser-chandra2"), do: "Chandra 2 in a browser"
   defp model_name(nil), do: "unknown model"
   defp model_name(p), do: p
 

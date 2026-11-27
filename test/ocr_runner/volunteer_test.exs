@@ -245,6 +245,20 @@ defmodule OcrRunner.VolunteerTest do
              })["regions"]
   end
 
+  test "clean turns Chandra's HTML into text, page and regions" do
+    html = "<h1>שלום</h1><p>עולם<br/>טוב</p><del>gone</del>"
+
+    cleaned =
+      Volunteer.clean(%{
+        "pipeline" => "browser-chandra2",
+        "text" => html,
+        "regions" => [%{"label" => "text", "bbox" => [0, 0, 5, 5], "text" => html}]
+      })
+
+    assert cleaned["text"] == "שלום\n\nעולם\nטוב"
+    assert [%{"text" => "שלום\n\nעולם\nטוב"}] = cleaned["regions"]
+  end
+
   test "clean_regions caps the count and tolerates non-lists" do
     many = for i <- 1..600, do: %{label: "text", bbox: [i, i, i + 1, i + 1]}
     assert length(Volunteer.clean_regions(many)) == 500
@@ -411,11 +425,12 @@ defmodule OcrRunner.VolunteerTest do
       assert b.route["read"] == %{"max_side" => 1540, "mode" => "page"}
     end
 
-    test "Russian print goes to browsers at 1540 px; Greek print at 1024 px",
+    test "Russian print goes to browsers at 1540 px; Greek print region by region",
          %{item: item} do
       for {hint, lang, read} <- [
             {["cyrillic"], "Russian", %{"max_side" => 1540, "mode" => "page"}},
-            {["greek"], "Greek, Modern", %{"max_side" => 1024, "mode" => "page"}}
+            {["greek"], "Greek, Modern",
+             %{"max_side" => 1540, "mode" => "regions", "page_max_side" => 1024}}
           ] do
         Repo.update_all(Page, set: [route: nil, status: "pending", leased_by: nil])
         Repo.update_all(Item, set: [route: %{"expected_scripts" => hint, "language" => lang}])

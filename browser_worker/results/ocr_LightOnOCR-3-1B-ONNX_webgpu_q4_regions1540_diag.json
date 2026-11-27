@@ -1,0 +1,389 @@
+{
+  "model": "ocr-runner/LightOnOCR-3-1B-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1024,
+  "regionMode": true,
+  "cropMax": 1540,
+  "load_ms": 3276.854999959469,
+  "results": [
+    {
+      "spec": "en_handwriting__4acf44fc_000",
+      "text": "LICENS 3.\n\nGranted Augt 4, 1865.  \nExpires May 1st, 1866.\n\nTO ALL WHOM IT MAY CONCERN:\n\nThis License is granted to J. O. Simmons, of the of Ripwiths Landing in the county of Issaquena and State of Mississippi to carry on the business or occupation of a Supply Store at No Street, in the aforementioned Landing county, and State having paid the tax of Twenty Five dollars therefor, conformably to the provisions of an act entitled “An act to provide internal revenue to support the government and to pay interest on the public debt,” approved July 1, 1802, and the amendments thereto. Licensed to sell General Merchandise, including Spirituous Liquors, to an amount not exceeding $25,000 for the year\n\nThis License to be in force until the first day of May, 1866, provided the  \nsaid Simmons shall conform to the requirements of said act, and of such other  \nact or acts as are now or may hereafter be in this behalf enacted.\n\nGiven under my hand and seal at Vicksburg (Miss), this second day of August A. D. 1865.\n\n<figure>\n### Figure – Letterhead\n*Type: other*\n\nThis image is a letterhead, likely used for mailing or advertising purposes. It features a handwritten-style letter with a signature and address.\n\nThe letterhead includes the following text: \"Geo. Little, asst. Spl. Agt,\" \"acting Collector of the Clintons Collection District,\" \"in the of Vicksburg,\" and \"by Theo. Gordon.\" The handwriting is cursive and appears to be in black ink.\n</figure>",
+      "regions": [
+        {
+          "bbox": [
+            758,
+            185,
+            1258,
+            264
+          ],
+          "label": "text",
+          "score": 0.3766,
+          "order": 0,
+          "text": "LICENS 3.",
+          "ms": 503,
+          "new_tokens": 7
+        },
+        {
+          "bbox": [
+            1455,
+            125,
+            1893,
+            263
+          ],
+          "label": "text",
+          "score": 0.5108,
+          "order": 1,
+          "text": "Granted Augt 4, 1865.  \nExpires May 1st, 1866.",
+          "ms": 724,
+          "new_tokens": 26
+        },
+        {
+          "bbox": [
+            631,
+            275,
+            1393,
+            327
+          ],
+          "label": "text",
+          "score": 0.6467,
+          "order": 2,
+          "text": "TO ALL WHOM IT MAY CONCERN:",
+          "ms": 391,
+          "new_tokens": 11
+        },
+        {
+          "bbox": [
+            124,
+            332,
+            1894,
+            869
+          ],
+          "label": "text",
+          "score": 0.7776,
+          "order": 3,
+          "text": "This License is granted to J. O. Simmons, of the of Ripwiths Landing in the county of Issaquena and State of Mississippi to carry on the business or occupation of a Supply Store at No Street, in the aforementioned Landing county, and State having paid the tax of Twenty Five dollars therefor, conformably to the provisions of an act entitled “An act to provide internal revenue to support the government and to pay interest on the public debt,” approved July 1, 1802, and the amendments thereto. Licensed to sell General Merchandise, including Spirituous Liquors, to an amount not exceeding $25,000 for the year",
+          "ms": 18494,
+          "new_tokens": 139
+        },
+        {
+          "bbox": [
+            125,
+            887,
+            1895,
+            1071
+          ],
+          "label": "text",
+          "score": 0.8599,
+          "order": 4,
+          "text": "This License to be in force until the first day of May, 1866, provided the  \nsaid Simmons shall conform to the requirements of said act, and of such other  \nact or acts as are now or may hereafter be in this behalf enacted.",
+          "ms": 1819,
+          "new_tokens": 55
+        },
+        {
+          "bbox": [
+            183,
+            1149,
+            396,
+            1311
+          ],
+          "label": "image",
+          "score": 0.8347,
+          "order": 5,
+          "text": null
+        },
+        {
+          "bbox": [
+            522,
+            1083,
+            1907,
+            1258
+          ],
+          "label": "text",
+          "score": 0.7345,
+          "order": 6,
+          "text": "Given under my hand and seal at Vicksburg (Miss), this second day of August A. D. 1865.",
+          "ms": 5836,
+          "new_tokens": 29
+        },
+        {
+          "bbox": [
+            1015,
+            1231,
+            1946,
+            1475
+          ],
+          "label": "text",
+          "score": 0.6951,
+          "order": 7,
+          "text": "<figure>\n### Figure – Letterhead\n*Type: other*\n\nThis image is a letterhead, likely used for mailing or advertising purposes. It features a handwritten-style letter with a signature and address.\n\nThe letterhead includes the following text: \"Geo. Little, asst. Spl. Agt,\" \"acting Collector of the Clintons Collection District,\" \"in the of Vicksburg,\" and \"by Theo. Gordon.\" The handwriting is cursive and appears to be in black ink.\n</figure>",
+          "ms": 10667,
+          "new_tokens": 103
+        }
+      ],
+      "new_tokens": 370,
+      "elapsed_ms": 38435.564999997616,
+      "layout_ms": 1512.1,
+      "tok_per_s": null,
+      "first_token_ms": 0
+    },
+    {
+      "spec": "en_handwriting__4acf44fc_001",
+      "text": "Gso Little Licenci aug 766\n",
+      "regions": [],
+      "new_tokens": 12,
+      "elapsed_ms": 13722.32999998331,
+      "whole_page": true,
+      "layout_ms": 1432,
+      "tok_per_s": null,
+      "first_token_ms": 0
+    },
+    {
+      "spec": "en_handwriting__733a7f43_000",
+      "text": "602 Cameron St  \nAlexandria, Va\n\nOct 17th 1904\n\nThis is to certify that I have this day sold to Mr James Perry of Hartford, Connecticut, The History of Henri de la Tour d'Auvergne, Viscount de Turenne, Marshal-general of France in two volumes. Vol I. London Printed by James Bettenham xxx MDGCXXXV bearing the Autograph and book plate of General George Washington. This book was bequeathed by Genl Washington to his nephew Judge Bushwood Washington, by whom it was left to John Augustine Washington, who left it to his son, John A Washington who was the last private owner of Mt Veryan, and who left it to me, his son Lawrence Washington. In 1876 Genl Joseph R Hawley bought this book from me through Mr Thomas & Son of Philadelphia and I now sell it for Genl Hawley for two hundred and fifty dollars ($250.00) the receipt of which I acknowledge.\n\nLawrence Washington",
+      "regions": [
+        {
+          "bbox": [
+            784,
+            77,
+            1474,
+            305
+          ],
+          "label": "text",
+          "score": 0.5108,
+          "order": 0,
+          "text": "602 Cameron St  \nAlexandria, Va",
+          "ms": 3610,
+          "new_tokens": 13
+        },
+        {
+          "bbox": [
+            114,
+            277,
+            1581,
+            1971
+          ],
+          "label": "text",
+          "score": 0.9214,
+          "order": 1,
+          "text": "Oct 17th 1904\n\nThis is to certify that I have this day sold to Mr James Perry of Hartford, Connecticut, The History of Henri de la Tour d'Auvergne, Viscount de Turenne, Marshal-general of France in two volumes. Vol I. London Printed by James Bettenham xxx MDGCXXXV bearing the Autograph and book plate of General George Washington. This book was bequeathed by Genl Washington to his nephew Judge Bushwood Washington, by whom it was left to John Augustine Washington, who left it to his son, John A Washington who was the last private owner of Mt Veryan, and who left it to me, his son Lawrence Washington. In 1876 Genl Joseph R Hawley bought this book from me through Mr Thomas & Son of Philadelphia and I now sell it for Genl Hawley for two hundred and fifty dollars ($250.00) the receipt of which I acknowledge.\n\nLawrence Washington",
+          "ms": 23110,
+          "new_tokens": 207
+        }
+      ],
+      "new_tokens": 220,
+      "elapsed_ms": 26720.77000004053,
+      "layout_ms": 1390.8,
+      "tok_per_s": null,
+      "first_token_ms": 0
+    },
+    {
+      "spec": "en_handwriting__87f0c4ea_000",
+      "text": "49\n\n49\n\nFitchfield Jard. 29. 1835\n\nMy dear Son\n\nI have this day me. your obliging favor of the 26th instant; & by the same stage from New Haven I me. a box from you containing a Lambeth Coat for me, with sundry spades; also a packet for Sarah. The Coat has been duly examined by the Trio, & all pronounced well in its favor. I have already worn it down, & I believe may add that all who have viewed it, think it a first rate Article.\n\nI have been down to the Port Office, & find that Mrs. Woodruff is well satisfied as to the payment of your children's To Office Bill. Indeed he had crosted it out before I called on him this day. His bireness is therefore fully adjusted",
+      "regions": [
+        {
+          "bbox": [
+            1469,
+            39,
+            1520,
+            80
+          ],
+          "label": "page_number",
+          "score": 0.5193,
+          "order": 0,
+          "text": "49\n\n49",
+          "ms": 1719,
+          "new_tokens": 7
+        },
+        {
+          "bbox": [
+            489,
+            106,
+            1355,
+            335
+          ],
+          "label": "text",
+          "score": 0.5978,
+          "order": 1,
+          "text": "Fitchfield Jard. 29. 1835",
+          "ms": 3516,
+          "new_tokens": 17
+        },
+        {
+          "bbox": [
+            158,
+            309,
+            576,
+            426
+          ],
+          "label": "text",
+          "score": 0.7737,
+          "order": 2,
+          "text": "My dear Son",
+          "ms": 720,
+          "new_tokens": 5
+        },
+        {
+          "bbox": [
+            42,
+            427,
+            1556,
+            1447
+          ],
+          "label": "text",
+          "score": 0.927,
+          "order": 3,
+          "text": "I have this day me. your obliging favor of the 26th instant; & by the same stage from New Haven I me. a box from you containing a Lambeth Coat for me, with sundry spades; also a packet for Sarah. The Coat has been duly examined by the Trio, & all pronounced well in its favor. I have already worn it down, & I believe may add that all who have viewed it, think it a first rate Article.",
+          "ms": 9777,
+          "new_tokens": 100
+        },
+        {
+          "bbox": [
+            62,
+            1443,
+            1552,
+            1977
+          ],
+          "label": "text",
+          "score": 0.9105,
+          "order": 4,
+          "text": "I have been down to the Port Office, & find that Mrs. Woodruff is well satisfied as to the payment of your children's To Office Bill. Indeed he had crosted it out before I called on him this day. His bireness is therefore fully adjusted",
+          "ms": 12530,
+          "new_tokens": 57
+        }
+      ],
+      "new_tokens": 186,
+      "elapsed_ms": 28260.990000009537,
+      "layout_ms": 1396.1,
+      "tok_per_s": null,
+      "first_token_ms": 0
+    },
+    {
+      "spec": "en_handwriting__93d86c64_000",
+      "text": "700 Rammann 507.  \nNov 27th 1883.\n\nMrs. R. H. Hather.\n\nI have before me your letter dated June 11th. Mr. Smith. He arrived at this post on the night of the 18th of this month having finished the field work of the expedition. We were absent from here for a few months, and in that time we travelled on horseback, and made both between 1200 and 2000 miles. I note you on all opportunities, giving the latitude and longitude of our camps. I propose to give you a short sketch of our route, its results and our present prospects.\n\nHe left Sancer. July 18th. and after much difficulty. arising from breaking of puck biddles and severe impurities got faint into the woods and away from all settlements. about July 27th He kept for about two weeks on this, the west side of the Cascade mountains. passing over a succession of small but fine fertile prairies most of them covered with a heavy growth of fern. Between these prairies we found a heavy growth of pine and fir timber. with dense undergrowth of cotton wood. being broken to. He cut one trail of me proceeded. after making only six a light side",
+      "regions": [
+        {
+          "bbox": [
+            737,
+            169,
+            1283,
+            325
+          ],
+          "label": "text",
+          "score": 0.7713,
+          "order": 0,
+          "text": "700 Rammann 507.  \nNov 27th 1883.",
+          "ms": 805,
+          "new_tokens": 24
+        },
+        {
+          "bbox": [
+            257,
+            359,
+            671,
+            440
+          ],
+          "label": "text",
+          "score": 0.7441,
+          "order": 1,
+          "text": "Mrs. R. H. Hather.",
+          "ms": 409,
+          "new_tokens": 10
+        },
+        {
+          "bbox": [
+            123,
+            442,
+            1470,
+            1117
+          ],
+          "label": "text",
+          "score": 0.9334,
+          "order": 2,
+          "text": "I have before me your letter dated June 11th. Mr. Smith. He arrived at this post on the night of the 18th of this month having finished the field work of the expedition. We were absent from here for a few months, and in that time we travelled on horseback, and made both between 1200 and 2000 miles. I note you on all opportunities, giving the latitude and longitude of our camps. I propose to give you a short sketch of our route, its results and our present prospects.",
+          "ms": 6222,
+          "new_tokens": 116
+        },
+        {
+          "bbox": [
+            95,
+            1113,
+            1477,
+            1881
+          ],
+          "label": "text",
+          "score": 0.9382,
+          "order": 3,
+          "text": "He left Sancer. July 18th. and after much difficulty. arising from breaking of puck biddles and severe impurities got faint into the woods and away from all settlements. about July 27th He kept for about two weeks on this, the west side of the Cascade mountains. passing over a succession of small but fine fertile prairies most of them covered with a heavy growth of fern. Between these prairies we found a heavy growth of pine and fir timber. with dense undergrowth of cotton wood. being broken to. He cut one trail of me proceeded. after making only six a light side",
+          "ms": 12141,
+          "new_tokens": 130
+        }
+      ],
+      "new_tokens": 280,
+      "elapsed_ms": 19577.664999961853,
+      "layout_ms": 1405.1,
+      "tok_per_s": null,
+      "first_token_ms": 0
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      47,
+      1,
+      6223,
+      {
+        "browser": 194,
+        "gpu-process": 1057,
+        "utility": 92,
+        "renderer": 4880
+      }
+    ],
+    [
+      62,
+      2,
+      11945,
+      {
+        "browser": 195,
+        "gpu-process": 2459,
+        "utility": 92,
+        "renderer": 9199
+      }
+    ],
+    [
+      90,
+      3,
+      13956,
+      {
+        "browser": 195,
+        "gpu-process": 4028,
+        "utility": 92,
+        "renderer": 9641
+      }
+    ],
+    [
+      119,
+      4,
+      14608,
+      {
+        "browser": 195,
+        "gpu-process": 4032,
+        "utility": 92,
+        "renderer": 10288
+      }
+    ],
+    [
+      139,
+      5,
+      13924,
+      {
+        "browser": 195,
+        "gpu-process": 4038,
+        "utility": 92,
+        "renderer": 9599
+      }
+    ]
+  ],
+  "peak_rss_mb": 16986
+}

@@ -108,6 +108,13 @@ defmodule OcrRunner.Models do
 
   @ovis_prompt File.read!(Path.expand("../../vlm_server/prompts/ovisocr3_plain_ocr.txt", __DIR__))
   @external_resource Path.expand("../../vlm_server/prompts/ovisocr3_plain_ocr.txt", __DIR__)
+  @dots_layout_prompt File.read!(
+                        Path.expand(
+                          "../../vlm_server/prompts/dots_mocr_layout_all_en.txt",
+                          __DIR__
+                        )
+                      )
+  @external_resource Path.expand("../../vlm_server/prompts/dots_mocr_layout_all_en.txt", __DIR__)
   @chandra_prompt File.read!(Path.expand("../../vlm_server/prompts/chandra_ocr.txt", __DIR__))
   @external_resource Path.expand("../../vlm_server/prompts/chandra_ocr.txt", __DIR__)
 
@@ -446,6 +453,39 @@ defmodule OcrRunner.Models do
         max_tokens: 4096,
         logprobs: false
       },
+      # dots.mocr (rednote-hilab, 3B), whole page through llama-server
+      # (prithivMLmods/dots.mocr-GGUF). Its plain-OCR prompt; tables come
+      # back as HTML.
+      "dots-mocr-page-gguf-q8" => %{
+        name: "dots-mocr-page-gguf-q8",
+        backend: :openai,
+        url: llama_url(),
+        model: "dots-mocr-q8",
+        mode: :page,
+        params_b: 3,
+        prompt: "Extract the text content from this image.",
+        postprocess: :html,
+        max_tokens: 8192,
+        crop_max: 2000,
+        logprobs: false,
+        extra_body: %{temperature: 0.1, top_p: 0.9}
+      },
+      # the same model with its structured prompt: JSON layout elements in
+      # reading order, tables as HTML (OcrRunner.DotsLayout)
+      "dots-mocr-layout-page-gguf-q8" => %{
+        name: "dots-mocr-layout-page-gguf-q8",
+        backend: :openai,
+        url: llama_url(),
+        model: "dots-mocr-q8",
+        mode: :page,
+        params_b: 3,
+        prompt: @dots_layout_prompt,
+        postprocess: :dots_layout,
+        max_tokens: 12_000,
+        crop_max: 2000,
+        logprobs: false,
+        extra_body: %{temperature: 0.1, top_p: 0.9}
+      },
       "chandra2-page" => %{
         name: "chandra2-page",
         backend: :openai,
@@ -495,6 +535,8 @@ defmodule OcrRunner.Models do
     "ovis-gguf" => ["ovisocr3-gguf"],
     "qwen35-4b-gguf" => ["qwen35-4b-gguf"],
     "qwen35-4b-gguf>chandra-gguf" => ["qwen35-4b-gguf", "chandra2-gguf-q8"],
+    "dots-mocr-gguf-q8" => ["dots-mocr-page-gguf-q8"],
+    "dots-mocr-layout-gguf-q8" => ["dots-mocr-layout-page-gguf-q8"],
     "qwen35-0.8b" => ["qwen35-0.8b"],
     "qwen35-2b" => ["qwen35-2b"],
     "qwen35-4b" => ["qwen35-4b"],
@@ -554,7 +596,7 @@ defmodule OcrRunner.Models do
   WebGPU; `browser_worker/ocr.js`). The page router may pick them; only
   browsers host them, so the coordinator serves those pages to browsers.
   """
-  def browser_pipelines, do: ~w(browser-lighton3-1b browser-lighton3-4b)
+  def browser_pipelines, do: ~w(browser-lighton3-1b browser-lighton3-4b browser-chandra2)
 
   def prompt(spec, task), do: get_in(spec, [:prompts, task]) || spec.prompt
 

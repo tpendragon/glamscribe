@@ -92,10 +92,10 @@ defmodule OcrRunner.PageRouterTest do
         assert ru.pipeline == browser and ru.read.max_side == 1540
       end
 
-      # Greek print: whole page at 1024 px
+      # Greek print: region by region, crops up to 1540 px, whole page at 1024
       el = vol.(%{}, [:greek], "Greek, Modern")
       assert el.pipeline == browser
-      assert el.read == %{max_side: 1024, mode: "page"}
+      assert el.read == %{max_side: 1540, mode: "regions", page_max_side: 1024}
 
       # Latin manuscripts: 1540 px
       la = vol.(%{"material" => "manuscript_premodern"}, nil, "Latin")
@@ -107,6 +107,20 @@ defmodule OcrRunner.PageRouterTest do
       assert ja.read == %{max_side: 1024, mode: "page"}
       assert vol.(%{}, [:han], "Chinese").pipeline == "ovis"
 
+      # Hebrew print (also with English): Chandra 2, whole page capped at 1.2 MP;
+      # Hebrew manuscripts and tables stay off the browser
+      for hint <- [[:hebrew], [:hebrew, :latin]] do
+        he = vol.(%{}, hint, "Hebrew")
+        assert he.pipeline == "browser-chandra2"
+        assert he.read == %{max_side: 1540, max_pixels: 1_200_000, mode: "page"}
+        assert he.rotate == 0
+      end
+
+      assert vol.(%{"material" => "manuscript_premodern"}, [:hebrew], "Hebrew").pipeline ==
+               "genizah-v21b"
+
+      assert vol.(%{"layout" => "table_or_toc"}, [:hebrew], "Hebrew").pipeline == "chandra-page"
+
       # the rest stays on the accurate pick, with no browser read options
       for {attrs, hint, lang, want} <- [
             {%{}, nil, "French", "chandra-page"},
@@ -115,7 +129,6 @@ defmodule OcrRunner.PageRouterTest do
             {%{"material" => "typewritten"}, nil, "English", "lighton4b"},
             {%{"material" => "manuscript_premodern"}, nil, "English", "chandra-page"},
             {%{"layout" => "table_or_toc"}, [:cyrillic], "Russian", "lighton4b"},
-            {%{}, [:hebrew], "Hebrew", "chandra-page"},
             {%{}, [:cyrillic, :greek], nil, "chandra-page"}
           ] do
         r = vol.(attrs, hint, lang)

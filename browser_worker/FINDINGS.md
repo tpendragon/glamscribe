@@ -549,3 +549,71 @@ peak 18.4 GB:
 So the 4B adds Japanese woodblock (routed; volunteers opt in, ~18 GB) and Chinese
 tables, which the router can't tell apart from Chinese TOCs (both `table_or_toc`), where
 it falls short. Elsewhere the 1B is as good or better.
+
+## Region-mode memory, Chandra 2 for Hebrew print (2026-11-27)
+
+### Region mode: the cause was image area, not WebGPU's buffer cache
+
+ORT's WebGPU storage-buffer cache mode (`BUFFER_CACHE=lazyRelease`, passed as
+`session_options.extra.ep.webgpuexecutionprovider.storageBufferCacheMode`) made no
+difference: on 14 Arabic/Greek/handwriting/typescript pages both modes passed 20 GB on the
+same page. A per-process breakdown (`rss_trace` now records browser / renderer /
+gpu-process MB) showed the growth in the **renderer**, jumping when one large image was read
+and never coming back down. That looks like the WASM heap keeping its high-water mark. The
+vision encoder's cost grows with the square of the patch count, so the largest crop sets
+the peak (one page with no text regions fell back to a 1540 px whole-page read).
+
+Fix (`ocr.js`): crops are capped at **~1 MP of area** (`cropPixels`) as well as `cropMax`
+on the long side, so narrow text lines keep full resolution and big blocks are scaled; the
+no-text fallback reads the page at `pageMax` (1024). All 50 pages
+(`ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_regions1540_cap1m_full50.json`): **peak 10.0 GB**
+(was 18.7), renderer flat at ~7 GB. Greek 0.037, typescript 0.054 and Hebrew 0.135
+unchanged; Arabic manuscripts 0.183 → 0.230 (not browser-routed); visual pages 1.0 → 0.313.
+
+**Routed:** Greek print now reads region by region (`%{mode: "regions", max_side: 1540,
+page_max_side: 1024}`); `page_max_side` is the size for a whole-page reading when region
+mode can't run (layout off, a rotated page, no text regions), since Greek at 1540 px whole
+page is 0.181. Typescript stays with command-line volunteers (0.054 vs 0.021).
+
+### Chandra 2 in the browser (Hebrew print)
+
+Chandra 2 was only out of the browser because of the Qwen3.5 prefill (fixed above): it is
+`Qwen3_5ForConditionalGeneration` at Qwen3.5-4B's dimensions. `export_lighton3_onnx.py
+chandra2` exports it (all weights matched; the checkpoint's extra MTP head and an
+`lm_head` identical to the tied embeddings are skipped). Two fixes were needed:
+
+* Chandra's `preprocessor_config.json` has no `processor_class`, so transformers.js loaded
+  an image processor without a tokenizer: the base's (same image settings) is kept.
+* Its `generation_config` stops only on `<|endoftext|>`; the turn ends with `<|im_end|>`,
+  so it repeated the page as a new "assistant" turn up to the token limit. The export now
+  adds the tokenizer's eos.
+
+Hebrew print, 2 pages, q4 (`ocr_chandra-ocr-2-ONNX_webgpu_q4_*_he*.json`):
+
+| read | poster (4a88) | dense text (a27f) | cer_w | peak |
+|---|---|---|---|---|
+| whole page 1024 px | 0.172 | 0.060 | 0.128 | 15.4 GB |
+| whole page 1540 px | 0.059 | killed | | >20 GB |
+| regions (1 MP crops) | 0.129 | 0.041 | 0.095 | 17.3 GB |
+| **whole page, 1.2 MP** (~1350 px) | 0.074 | **0.024** | **0.054** | 15.1 GB |
+| whole page, 1.45 MP | 0.060 | killed | | >20 GB |
+| server Chandra 2 (Q4 GGUF, 2000 px) | 0.043 | 0.024 | 0.036 | |
+| accurate pick (Chandra 2 MLX) | | | 0.033 | |
+
+~17 tok/s, ~110 s/page. **Routed** (`browser-chandra2`, whole page capped at 1.2 MP),
+opt-in like the 4B. It misses the ~0.01 bar (0.054 vs 0.033) but is the best a browser
+does on Hebrew print (LightOn 1B 0.135, Tesseract.js 0.073); the gap is the poster page,
+which wants more resolution than fits in memory. Worker check against the stub: Greek
+regions 0.050, Hebrew 0.024, both accepted.
+
+### dots.mocr (llama.cpp, for command-line volunteers)
+
+`prithivMLmods/dots.mocr-GGUF` Q8_0 + f16 projector, whole page at 2000 px (eval runs
+`dots-mocr-gguf-q8` and `dots-mocr-layout-gguf-q8`). Plain-OCR prompt: overall 0.185 vs
+0.086 for the accurate table; best anywhere on Spanish tables (0.015 vs 0.026) and Spanish
+ephemera (0.013), level on Greek print (0.053), but Chinese tables 0.109, TOCs 0.046,
+Hebrew 0.295 and Russian 0.493 (loops). Its structured prompt (JSON layout, tables as HTML;
+`OcrRunner.DotsLayout`) reads the one Chinese table page best of any model (**0.075** vs
+0.092) at 9 s/page, TOCs 0.040, but loses one Spanish table (0.415). Not routed: the
+table_zh result is a single page. A browser build would need a real exporter (custom
+1.2B vision encoder), not a weight swap.

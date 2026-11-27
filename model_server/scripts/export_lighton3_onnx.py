@@ -6,6 +6,7 @@ onnx-community already exports for transformers.js:
   1b    LightOnOCR-3-1B   = LightOnOCR-2-1B's architecture (model card: "drop-in")
   0.8b  LightOnOCR-3-0.8B = Qwen3.5-0.8B (same config dimensions; no MTP head)
   4b    LightOnOCR-3-4B   = Qwen3.5-4B   (same config dimensions; no MTP head)
+  chandra2  Chandra OCR 2 = Qwen3.5-4B   (Qwen3_5ForConditionalGeneration)
 
 So instead of writing an exporter we take onnx-community's fp32 graphs of the
 base model, which transformers.js 4.3 runs, and replace their weights:
@@ -89,6 +90,22 @@ PRESETS = {
         "copy_from_new": ["chat_template.jinja", "generation_config.json"],
         "gdn": True,
     },
+    # Chandra OCR 2 (datalab-to): a Qwen3.5-4B fine-tune; it takes a text
+    # prompt (vlm_server/prompts/chandra_ocr.txt) and answers in HTML.
+    "chandra2": {
+        "base_onnx": "onnx-community/Qwen3.5-4B-ONNX",
+        "old": "Qwen/Qwen3.5-4B",
+        "new": "datalab-to/chandra-ocr-2",
+        "rename": [],
+        "skip_old": ["mtp."],
+        # (its preprocessor_config has the same image settings as the base's
+        # but no processor_class, so transformers.js would load no tokenizer)
+        "copy_from_new": ["chat_template.jinja", "generation_config.json"],
+        # its checkpoint also stores the MTP head and an lm_head identical to
+        # the (tied) embeddings; neither is a separate graph weight
+        "skip_new": ["mtp.", "lm_head."],
+        "gdn": True,
+    },
 }
 
 # derived constants that legitimately stay as they are (same rope settings)
@@ -168,7 +185,12 @@ def pair_checkpoints(p, old, new):
         if m not in new or new[m].shape != a.shape:
             sys.exit(f"can't pair {n} {a.shape} with {m}")
         pairs[n] = m
-    if len(pairs) != len(new):
+    extra = [n for n in new if any(n.startswith(s) for s in p.get("skip_new", []))]
+    if "lm_head.weight" in extra:
+        emb = next(m for m in pairs.values() if m.endswith("embed_tokens.weight"))
+        if not np.array_equal(new["lm_head.weight"], new[emb]):
+            sys.exit("lm_head differs from the tied embeddings")
+    if len(pairs) != len(new) - len(extra):
         sys.exit(f"checkpoints differ: {len(pairs)} paired vs {len(new)} new tensors")
     return pairs
 
@@ -279,6 +301,15 @@ def main(preset, src, out, dry_run=False):
     gen = f"{out}/generation_config.json"
     cfg = json.load(open(gen))
     cfg.pop("use_cache", None)
+    # stop at the end of the chat turn too: Chandra's generation_config names
+    # only <|endoftext|>, so transformers.js would run on past <|im_end|> into
+    # a new "assistant" turn (vLLM also stops on the tokenizer's eos)
+    eos = cfg.get("eos_token_id")
+    eos = eos if isinstance(eos, list) else [eos] if eos is not None else []
+    tok = json.load(open(f"{out}/tokenizer_config.json"))
+    ids = {t["content"]: t["id"] for t in json.load(open(f"{out}/tokenizer.json"))["added_tokens"]}
+    if tok.get("eos_token") in ids and ids[tok["eos_token"]] not in eos:
+        cfg["eos_token_id"] = [ids[tok["eos_token"]]] + eos
     json.dump(cfg, open(gen, "w"), indent=2)
     check_vocab(f"{out}/tokenizer.json", os.path.join(snap, "tokenizer.json"))
 

@@ -85,6 +85,39 @@ defmodule OcrRunnerWeb.EvalsLiveTest do
     assert has_element?(view, "#run-output", "with layout")
   end
 
+  test "the diff uses the reading the score used for ⟦optional⟧ spans", %{conn: conn} do
+    run =
+      Repo.insert!(%Run{
+        pipeline: "dots",
+        status: "done",
+        config: %{"layout" => false},
+        summary: %{}
+      })
+
+    page = Enum.find(Evals.pages(), &(&1.id == "en_typescript__e7b4db01_001"))
+    assert page.ground_truth =~ "⟦Carl Van Doren"
+    # the output keeps the (struck-through) address block, as dots.mocr did
+    output = Regex.replace(~r/[⟦⟧]/u, page.ground_truth, "")
+
+    Repo.insert!(%Result{
+      eval_run_id: run.id,
+      page_key: page.id,
+      category: page.category,
+      cer: 0.0,
+      wer: 0.0,
+      bow_f1: 1.0,
+      elapsed_ms: 1000,
+      output: output,
+      regions: [],
+      stats: %{}
+    })
+
+    {:ok, view, _html} = live(conn, ~p"/evals/pages/#{page.id}?run=#{run.id}")
+    assert has_element?(view, "#optional-note")
+    refute has_element?(view, "#word-diff span.bg-red-100")
+    refute has_element?(view, "#word-diff span.bg-emerald-100")
+  end
+
   test "unknown eval page redirects to the dashboard", %{conn: conn} do
     assert {:error, {:live_redirect, %{to: "/evals"}}} = live(conn, ~p"/evals/pages/nope")
   end

@@ -167,7 +167,10 @@ async function run({ coordinator, token, models, model, device = "webgpu", maxSi
     // over the page's defaults
     const read = { max_side: maxSide, mode: "page", ...(unit.route?.read || {}) };
     const regionMode = read.mode === "regions" && withLayout && !unit.route?.rotate;
-    say(`reading page ${unit.page_id} (${regionMode ? "region by region" : "whole page"}, ${read.max_side} px)`);
+    // a whole-page reading (no layout, a rotated page, or no text regions)
+    // uses the route's page size, which can differ from the crop size
+    const pageSide = read.page_max_side ?? read.max_side;
+    say(`reading page ${unit.page_id} (${regionMode ? "region by region" : "whole page"}, ${regionMode ? read.max_side : pageSide} px)`);
     // region crops come from a larger image (each crop up to max_side)
     const fetchSide = regionMode ? 2400 : 1600;
     const imageUrl = `${unit.image_service}/full/!${fetchSide},${fetchSide}/0/default.jpg`;
@@ -177,12 +180,12 @@ async function run({ coordinator, token, models, model, device = "webgpu", maxSi
     if (regionMode) {
       const bitmap = await createImageBitmap(image);
       const l = await (await getLayout()).detect(bitmap);
-      r = await ocr.recognizeRegions(bitmap, l.regions, { cropMax: read.max_side });
+      r = await ocr.recognizeRegions(bitmap, l.regions, { cropMax: read.max_side, pageMax: pageSide });
       r.image_size = [bitmap.width, bitmap.height];
       seg = { regions: regionsInPageCoords(r.regions, l, unit, MODELS[hosting].pipeline), layout: l };
       say(`page ${unit.page_id}: ${l.regions.length} regions, ${r.new_tokens} tokens in ${(r.elapsed_ms / 1000).toFixed(1)} s`);
     } else {
-      r = await ocr.recognize(image, { maxSide: read.max_side, rotate: unit.route?.rotate || 0 });
+      r = await ocr.recognize(image, { maxSide: pageSide, maxPixels: read.max_pixels, rotate: unit.route?.rotate || 0 });
       say(`page ${unit.page_id}: ${r.new_tokens} tokens in ${(r.elapsed_ms / 1000).toFixed(1)} s`);
 
       // layout: regions for segmentation (text stays whole-page). Optional: a
@@ -207,7 +210,9 @@ async function run({ coordinator, token, models, model, device = "webgpu", maxSi
         elapsed_ms: Math.round(r.elapsed_ms),
         image_size: r.image_size,
         new_tokens: r.new_tokens,
-        read: { max_side: read.max_side, mode: regionMode ? "regions" : "page" },
+        read: regionMode
+          ? { max_side: read.max_side, mode: "regions", whole_page: !!r.whole_page }
+          : { max_side: pageSide, mode: "page", ...(read.max_pixels ? { max_pixels: read.max_pixels } : {}) },
         route: unit.route,
         ...(seg && { layout_model: seg.layout.model, layout_ms: seg.layout.elapsed_ms,
                      layout_device: seg.layout.device }),

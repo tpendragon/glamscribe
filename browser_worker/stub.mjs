@@ -1,15 +1,17 @@
 // A stand-in for the Phoenix volunteer API (OcrRunnerWeb.Api.WorkController),
 // just enough to exercise index.html end to end:
 //
-//   GET  /stub/api/v1/demand            -> pages waiting for browser-lighton3-1b
+//   GET  /stub/api/v1/demand            -> pages waiting for STUB_PIPELINE
 //   POST /stub/api/v1/leases            -> 200 "ocr" work unit | 204 no work
 //   POST /stub/api/v1/leases/:page_id   -> 201 {id, status}
 //   GET  /stub/iiif/:page/full/...      -> the eval image (a fake IIIF service;
 //                                          ignores the size and returns the original)
 //
 // Pages offered = STUB_PAGES env: comma separated eval page ids, each
-// optionally "=mode:px" for the route's read options (PageRouter.read_options/2),
-// e.g. STUB_PAGES=ru_print__acc0fabb_005=page:1540,el_print__72a9f7ec_000=regions:1540.
+// optionally "=mode:px[:page_px[:max_pixels]]" for the route's read options
+// (PageRouter.read_options/2), e.g.
+// STUB_PAGES=ru_print__acc0fabb_005=page:1540,el_print__72a9f7ec_000=regions:1540:1024.
+// STUB_PIPELINE names the routed pipeline (default browser-lighton3-1b).
 // Submissions are appended to results/stub_submissions.json.
 import fs from "node:fs";
 import path from "node:path";
@@ -20,10 +22,13 @@ const TOKEN = "spike-token";
 const specs = (process.env.STUB_PAGES || "en_typescript__e7b4db01_001").split(",");
 const pages = specs.map((s) => s.split("=")[0]);
 const reads = specs.map((s) => {
-  const [mode, px] = (s.split("=")[1] || "").split(":");
-  return mode ? { mode, max_side: Number(px || 1024) } : undefined;
+  const [mode, px, pagePx, maxPixels] = (s.split("=")[1] || "").split(":");
+  return mode
+    ? { mode, max_side: Number(px || 1024), ...(pagePx && { page_max_side: Number(pagePx) }),
+        ...(maxPixels && { max_pixels: Number(maxPixels) }) }
+    : undefined;
 });
-const PIPELINE = "browser-lighton3-1b";
+const PIPELINE = process.env.STUB_PIPELINE || "browser-lighton3-1b";
 const leased = new Set();
 const done = new Set();
 

@@ -393,6 +393,7 @@ defmodule OcrRunner.PageProcessor do
   end
 
   defp postprocess(:html, t), do: OcrRunner.HtmlText.to_text(t)
+  defp postprocess(:dots_layout, t), do: OcrRunner.DotsLayout.to_text(t)
 
   defp postprocess(:lighton, t),
     do: t |> OcrRunner.HtmlText.to_text() |> OcrRunner.HtmlText.strip_figure_descriptions()

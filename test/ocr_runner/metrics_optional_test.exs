@@ -31,4 +31,15 @@ defmodule OcrRunner.MetricsOptionalTest do
   test "markers never leak into normalized text" do
     refute Metrics.normalize("a ⟦b⟧ c") =~ "⟦"
   end
+
+  test "closest_reading picks the variant score/2 used, without markers" do
+    with_it = "Carl Van Doren\n41 Central Park West\n\nWashington crossed the Delaware."
+    assert Metrics.closest_reading(with_it, @ref) == with_it
+
+    assert Metrics.closest_reading("Washington crossed the Delaware.", @ref) =~
+             ~r/\A\s*Washington crossed the Delaware\.\z/
+
+    assert Metrics.closest_reading("x", "plain ref") == "plain ref"
+    assert Metrics.closest_reading("x", nil) == nil
+  end
 end

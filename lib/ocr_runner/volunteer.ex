@@ -581,26 +581,31 @@ defmodule OcrRunner.Volunteer do
     |> clean_region_texts()
   end
 
-  defp clean_text(%{"pipeline" => "browser-lighton" <> _, "text" => t} = attrs) when is_binary(t),
-    do: %{attrs | "text" => OcrRunner.HtmlText.strip_figure_descriptions(t)}
+  defp clean_text(%{"pipeline" => p, "text" => t} = attrs) when is_binary(t),
+    do: %{attrs | "text" => text_cleaner(p).(t)}
 
   defp clean_text(attrs), do: attrs
 
   # region mode: each region carries its own reading, which needs the same cleanup
-  defp clean_region_texts(%{"pipeline" => "browser-lighton" <> _, "regions" => rs} = attrs) do
+  defp clean_region_texts(%{"pipeline" => p, "regions" => rs} = attrs) when is_list(rs) do
+    f = text_cleaner(p)
+
     rs =
       Enum.map(rs, fn
-        %{"text" => t} = r when is_binary(t) ->
-          %{r | "text" => OcrRunner.HtmlText.strip_figure_descriptions(t)}
-
-        r ->
-          r
+        %{"text" => t} = r when is_binary(t) -> %{r | "text" => f.(t)}
+        r -> r
       end)
 
     %{attrs | "regions" => rs}
   end
 
   defp clean_region_texts(attrs), do: attrs
+
+  # what PageProcessor's postprocess does for the same model family
+  defp text_cleaner("browser-lighton" <> _), do: &OcrRunner.HtmlText.strip_figure_descriptions/1
+  # Chandra answers in HTML
+  defp text_cleaner("browser-chandra" <> _), do: &OcrRunner.HtmlText.to_text/1
+  defp text_cleaner(_), do: & &1
 
   @max_regions 500
   @region_keys ~w(bbox label raw_label score order text model tier flags attempts area)

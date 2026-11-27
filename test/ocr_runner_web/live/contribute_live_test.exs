@@ -117,6 +117,10 @@ defmodule OcrRunnerWeb.ContributeLiveTest do
     assert has_element?(view, "#run-form input[value='ocr-runner/LightOnOCR-3-4B-ONNX']")
     refute has_element?(view, "#run-form input[value='ocr-runner/LightOnOCR-3-4B-ONNX'][checked]")
 
+    # so is Chandra 2 for Hebrew print (~15 GB)
+    assert has_element?(view, "#run-form input[value='ocr-runner/chandra-ocr-2-ONNX']")
+    refute has_element?(view, "#run-form input[value='ocr-runner/chandra-ocr-2-ONNX'][checked]")
+
     view
     |> form("#run-form", run: %{models: ["ocr-runner/LightOnOCR-3-1B-ONNX"]})
     |> render_submit()

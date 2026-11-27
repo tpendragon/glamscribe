@@ -134,6 +134,21 @@ defmodule OcrRunner.Metrics do
     end
   end
 
+  @doc """
+  The reading of `ref` that `score/2` scores `hyp` against: with or without
+  its ⟦optional⟧ spans, whichever is closer (markers removed). For showing a
+  word diff that agrees with the score.
+  """
+  def closest_reading(hyp, ref) when is_binary(ref) do
+    if String.contains?(ref, "⟦") do
+      ref |> optional_variants() |> Enum.min_by(&do_score(hyp, &1).cer)
+    else
+      ref
+    end
+  end
+
+  def closest_reading(_hyp, ref), do: ref
+
   @doc "The two readings of a reference with ⟦optional⟧ spans: kept and removed."
   def optional_variants(ref) do
     [

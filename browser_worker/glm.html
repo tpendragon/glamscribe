@@ -12,6 +12,7 @@
                  dtype: q.get("dtype") || "q4f16" };
   // dtype may be per-module JSON, e.g. {"embed_tokens":"quantized","vision_encoder":"q4",...}
   if (opts.dtype.startsWith("{")) opts.dtype = JSON.parse(opts.dtype);
+  if (q.get("bufferCache")) opts.bufferCache = q.get("bufferCache");
   const maxSide = Number(q.get("maxSide") || 1024), maxNewTokens = Number(q.get("maxNewTokens") || 2048);
   // regions=1: layout (layout.js, WASM) then read each text region separately,
   // cropped from the original at up to cropMax px.
@@ -43,11 +44,14 @@
       if (regionMode) {
         const bmp = await createImageBitmap(await loadBlob(spec));
         const l = await layout.detect(bmp);
-        r = await ocr.recognizeRegions(bmp, l.regions, { cropMax });
+        r = await ocr.recognizeRegions(bmp, l.regions, { cropMax,
+          ...(q.get("cropPixels") ? { cropPixels: Number(q.get("cropPixels")) } : {}),
+          ...(q.get("pageMax") ? { pageMax: Number(q.get("pageMax")) } : {}) });
         r.layout_ms = l.elapsed_ms;
         r.tok_per_s = null; r.first_token_ms = 0;
       } else {
-        r = await ocr.recognize(await loadBlob(spec), { maxSide, maxNewTokens });
+        r = await ocr.recognize(await loadBlob(spec), { maxSide, maxNewTokens,
+          ...(q.get("maxPixels") ? { maxPixels: Number(q.get("maxPixels")) } : {}) });
       }
       results.push({ spec, ...r });
       log(`${spec}: ${(r.elapsed_ms / 1000).toFixed(1)} s, ${r.new_tokens} tok, ${r.tok_per_s?.toFixed(1)} tok/s, first ${r.first_token_ms.toFixed(0)} ms`);

@@ -32,6 +32,9 @@ export function configure({ localOnly = true } = {}) {
 // quantization that works on WebGPU (LightOn's q4f16 outputs "!!!!", so q4).
 // The coordinator only sends a page to a browser when the router picked that
 // browser pipeline for it.
+// vlm_server/prompts/chandra_ocr.txt (keep in sync)
+const CHANDRA_PROMPT = "OCR this image to HTML.\n\nOnly use these tags ['math', 'br', 'i', 'b', 'u', 'del', 'sup', 'sub', 'table', 'tr', 'td', 'p', 'th', 'div', 'pre', 'h1', 'h2', 'h3', 'h4', 'h5', 'ul', 'ol', 'li', 'input', 'a', 'span', 'img', 'hr', 'tbody', 'small', 'caption', 'strong', 'thead', 'big', 'code', 'chem'], and these attributes ['class', 'colspan', 'rowspan', 'display', 'checked', 'type', 'border', 'value', 'style', 'href', 'alt', 'align', 'data-bbox', 'data-label'].\n\nGuidelines:\n* Inline math: Surround math with <math>...</math> tags. Math expressions should be rendered in KaTeX-compatible LaTeX. Use display for block math.\n* Tables: Use colspan and rowspan attributes to match table structure.\n* Formatting: Maintain consistent formatting with the image, including spacing, indentation, subscripts/superscripts, and special characters.\n* Images: Include a description of any images in the alt attribute of an <img> tag. Do not fill out the src property. Describe in detail inside the div tag. Also convert charts to high fidelity data, and convert diagrams to mermaid.\n* Forms: Mark checkboxes and radio buttons properly.\n* Text: join lines together properly into paragraphs using <p>...</p> tags.  Use <br> tags for line breaks within paragraphs, but only when absolutely necessary to maintain meaning.\n* Chemistry: Use <chem>...</chem> tags for chemical formulas with reactive SMILES.\n* Lists: Preserve indents and proper list markers.\n* Use the simplest possible HTML structure that accurately represents the content of the block.\n* Make sure the text is accurate and easy for a human to read and interpret.  Reading order should be correct and natural.";
+
 export const MODELS = {
   "onnx-community/GLM-OCR-ONNX": {
     prompt: "Text Recognition:", imageFirst: false,
@@ -76,6 +79,17 @@ export const MODELS = {
     externalData: { decoder_model_merged: 2, embed_tokens: 1, vision_encoder: 1 },
     label: "LightOnOCR-3 4B (~18 GB memory)",
   },
+  // Our q4 export of Chandra OCR 2 (preset chandra2; a Qwen3.5-4B fine-tune,
+  // LinearAttention prefill). Text prompt = vlm_server/prompts/chandra_ocr.txt;
+  // answers in HTML, which the coordinator turns into text.
+  "ocr-runner/chandra-ocr-2-ONNX": {
+    prompt: CHANDRA_PROMPT, imageFirst: false,
+    pipeline: "browser-chandra2", dtype: { webgpu: "q4", wasm: "q4" },
+    // its HTML (a data-bbox per block) takes ~2000 tokens on a full page
+    maxNewTokens: 4096,
+    externalData: { decoder_model_merged: 2, embed_tokens: 1, vision_encoder: 1 },
+    label: "Chandra OCR 2 (Hebrew print; ~18 GB memory)",
+  },
   "ocr-runner/LightOnOCR-3-1B-ONNX": {
     prompt: "", imageFirst: true,
     pipeline: "browser-lighton3-1b", dtype: { webgpu: "q4", wasm: "q4" },
@@ -103,7 +117,10 @@ export function readableRegions(regions, tol = 6) {
   return new Set(text.filter((r) => text.filter((o) => o !== r && inside(o.bbox, r.bbox)).length < 2));
 }
 
-export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", localOnly = true, progress }) {
+// `bufferCache`: ORT WebGPU storage-buffer cache mode ("bucket" is ORT's
+// default; "lazyRelease" frees a run's buffers when it ends, so varying input
+// sizes, as in region mode, don't pile up cached buffers).
+export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", localOnly = true, progress, bufferCache }) {
   configure({ localOnly });
   const t0 = performance.now();
   const processor = await AutoProcessor.from_pretrained(model);
@@ -115,6 +132,9 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
     // Graphs keep their weights in one data file unless they're over 2 GB
     // (the 4B decoder: <graph>.onnx_data, _data_1); `externalData` says how many.
     use_external_data_format: MODELS[model]?.externalData ?? 1,
+    ...(bufferCache && device === "webgpu"
+      ? { session_options: { extra: { ep: { webgpuexecutionprovider: { storageBufferCacheMode: bufferCache } } } } }
+      : {}),
   });
   const load_ms = performance.now() - t0;
 
@@ -125,11 +145,14 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
   // pipeline does.
   // `src` is a Blob or an ImageBitmap; `crop` an optional [x1, y1, x2, y2] in
   // its pixels (region mode reads layout regions from the full-size image).
-  async function toRawImage(src, maxSide, rotate = 0, crop = null) {
+  // `maxPixels` also caps the area: memory follows the patch count squared
+  // (and a WASM heap never shrinks), so a big crop must not cost more than a
+  // page, while a long narrow text line still gets its full `maxSide`.
+  async function toRawImage(src, maxSide, rotate = 0, crop = null, maxPixels = Infinity) {
     const bmp = src instanceof Blob ? await createImageBitmap(src) : src;
     const [x1, y1, x2, y2] = crop || [0, 0, bmp.width, bmp.height];
     const sw = x2 - x1, sh = y2 - y1;
-    const s = Math.min(1, maxSide / Math.max(sw, sh));
+    const s = Math.min(1, maxSide / Math.max(sw, sh), Math.sqrt(maxPixels / (sw * sh)));
     const w = Math.max(1, Math.round(sw * s)), h = Math.max(1, Math.round(sh * s));
     const fix = (360 - rotate) % 360;
     const quarter = fix === 90 || fix === 270;
@@ -144,9 +167,10 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
     return new RawImage(data, cw, ch, 4).rgb();
   }
 
-  async function recognize(blob, { maxSide = 1024, maxNewTokens = 2048, rotate = 0, crop = null } = {}) {
+  async function recognize(blob, { maxSide = 1024, maxNewTokens = MODELS[model]?.maxNewTokens ?? 2048,
+                                   rotate = 0, crop = null, maxPixels = Infinity } = {}) {
     const t0 = performance.now();
-    const image = await toRawImage(blob, maxSide, rotate, crop);
+    const image = await toRawImage(blob, maxSide, rotate, crop, maxPixels);
     const { prompt: promptText, imageFirst } = MODELS[model];
     const content = promptText ? [{ type: "image" }, { type: "text", text: promptText }] : [{ type: "image" }];
     const prompt = processor.apply_chat_template([{ role: "user", content }], { add_generation_prompt: true });
@@ -185,11 +209,14 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
   // regions in `bitmap`'s pixels. Container regions (holding two or more
   // other text regions) are skipped, or their text would be read twice. A
   // page with no text regions is read whole. Returns the regions with text.
-  async function recognizeRegions(bitmap, regions, { cropMax = 1540, maxNewTokens = 1024, pad = 4 } = {}) {
+  // `cropPixels` caps each crop's area (see toRawImage); `pageMax` is the
+  // long side for the whole-page fallback.
+  async function recognizeRegions(bitmap, regions,
+      { cropMax = 1540, cropPixels = 1024 * 1024, pageMax = 1024, maxNewTokens = 1024, pad = 4 } = {}) {
     const t0 = performance.now();
     const toRead = readableRegions(regions);
     if (!toRead.size) {
-      const r = await recognize(bitmap, { maxSide: cropMax, maxNewTokens: 2048 });
+      const r = await recognize(bitmap, { maxSide: pageMax, maxNewTokens: 2048 });
       return { text: r.text, regions: regions.map((x) => ({ ...x, text: null })), new_tokens: r.new_tokens,
                elapsed_ms: performance.now() - t0, whole_page: true };
     }
@@ -200,7 +227,7 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
       const [x1, y1, x2, y2] = r.bbox;
       const crop = [Math.max(0, x1 - pad), Math.max(0, y1 - pad),
                     Math.min(bitmap.width, x2 + pad), Math.min(bitmap.height, y2 + pad)].map(Math.round);
-      const res = await recognize(bitmap, { maxSide: cropMax, maxNewTokens, crop });
+      const res = await recognize(bitmap, { maxSide: cropMax, maxPixels: cropPixels, maxNewTokens, crop });
       tokens += res.new_tokens;
       out.push({ ...r, text: res.text.trim(), ms: Math.round(res.elapsed_ms), new_tokens: res.new_tokens });
     }

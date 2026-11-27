@@ -182,7 +182,8 @@ defmodule OcrRunner.PageRouter do
   @doc """
   Where a browser can read a page about as well as the accurate pick:
   `{pipeline, reason, read}` or nil. LightOnOCR-3 1B q4 in Chromium (4B for
-  woodblock);
+  woodblock; Chandra 2 q4 for Hebrew print, which misses the ~0.01 bar but
+  is the best a browser does there: LightOn 0.135, Tesseract.js 0.073);
   evidence is cer_w on the 50-page eval set vs the accurate pick
   (browser_worker/FINDINGS.md, 2026-11-27). Categories have 2 pages each,
   so these are indicative.
@@ -194,20 +195,25 @@ defmodule OcrRunner.PageRouter do
   | Spanish posters               | 1540 px page     | 0.088   | 0.357    |
   | Spanish tables                | 1540 px page     | 0.031   | 0.026    |
   | Russian / Cyrillic print      | 1540 px page     | 0.012   | 0.022    |
-  | Greek print                   | 1024 px page     | 0.043   | 0.055    |
+  | Greek print                   | 1540 px regions  | 0.037   | 0.055    |
   | Latin medieval manuscripts    | 1540 px page     | 0.158   | 0.157    |
   | Japanese woodblock (4B)       | 1024 px page     | 0.104   | 0.134    |
+  | Hebrew print (Chandra 2)      | 1.2 MP page      | 0.054   | 0.033    |
 
   1024 px loses Cyrillic, tables and manuscripts (Russian 0.479); 1540 px
-  loses some English print and Greek. Region mode (`mode: "regions"`) is
-  better on Greek (0.037) and typescript (0.054 vs 0.118, still short of
-  0.021) but peaks at ~18 GB in a browser (every crop size grows WebGPU's
-  buffer cache), so nothing is routed to it yet.
+  loses some English print and Greek. Region mode (`mode: "regions"`, layout
+  regions read one by one) is best on Greek (0.037; whole page 0.043 at
+  1024 px, which is its `page_max_side` fallback) and typescript (0.054 vs
+  0.118, still short of 0.021). With crop areas capped at ~1 MP it peaks at
+  ~10 GB (18.7 GB uncapped: the WASM heap keeps its high-water mark).
   """
   def browser(%{scripts: scripts, material: material, layout: layout} = a) do
     table = layout == "table_or_toc"
     lang = a[:language]
     page = fn px -> %{max_side: px, mode: "page"} end
+    # crops up to `px` (area capped at ~1 MP in the browser); a whole-page
+    # fallback (no layout, rotated page, no text regions) at `page_px`
+    regions = fn px, page_px -> %{max_side: px, mode: "regions", page_max_side: page_px} end
     pipeline = "browser-lighton3-1b"
 
     cond do
@@ -222,10 +228,17 @@ defmodule OcrRunner.PageRouter do
         {pipeline, "Cyrillic print (LightOn 3 1B in a browser, 1540 px)", page.(1540)}
 
       only?(scripts, :greek) and material == "printed" and not table ->
-        {pipeline, "Greek print (LightOn 3 1B in a browser)", page.(1024)}
+        {pipeline, "Greek print (LightOn 3 1B in a browser, region by region)",
+         regions.(1540, 1024)}
 
       scripts == [:latin] and material == "manuscript_premodern" and latin?(lang) ->
         {pipeline, "Latin manuscript (LightOn 3 1B in a browser, 1540 px)", page.(1540)}
+
+      # Chandra 2 (~15 GB, opt-in): the whole page with its area capped at
+      # 1.2 MP (~1350 px on a tall page); 1.45 MP passes 20 GB
+      only?(scripts, :hebrew) and material == "printed" and not table ->
+        {"browser-chandra2", "Hebrew print (Chandra 2 in a browser)",
+         %{max_side: 1540, max_pixels: 1_200_000, mode: "page"}}
 
       # the 4B: only volunteers with big machines opt in (~18 GB)
       Enum.any?(scripts, &(&1 in [:han, :kana])) and material == "woodblock" and not table ->

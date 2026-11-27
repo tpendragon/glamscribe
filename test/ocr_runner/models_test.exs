@@ -39,7 +39,7 @@ defmodule OcrRunner.ModelsTest do
       assert spec.mode in [:page, :region], key
       assert is_binary(spec.model), key
       assert is_binary(spec.prompt), key
-      assert spec[:postprocess] in [nil, :html, :nemotron, :lighton], key
+      assert spec[:postprocess] in [nil, :html, :nemotron, :lighton, :dots_layout], key
 
       if spec[:model_for], do: assert(Map.has_key?(spec.model_for, :default), key)
 
@@ -179,5 +179,20 @@ defmodule OcrRunner.ModelsTest do
     for {_, spec} <- Models.all(), spec[:gguf_of] do
       assert ini =~ "[#{spec.model}]", "missing preset #{spec.model}"
     end
+  end
+
+  test "dots.mocr runs whole pages on llama-server, with its weights pinned" do
+    spec = Models.get("dots-mocr-page-gguf-q8")
+    assert Models.pipeline("dots-mocr-gguf-q8") == [spec]
+    assert %{backend: :openai, mode: :page, postprocess: :html} = spec
+    assert spec.url == Models.llama_url()
+
+    ini = File.read!(Path.expand("../../llama/models.ini", __DIR__))
+    assert ini =~ "[#{spec.model}]"
+
+    files = OcrRunner.Weights.select(OcrRunner.Weights.manifest(), [spec.model])
+
+    assert files |> Enum.map(&elem(&1, 0)) |> Enum.sort() ==
+             ["dots.mocr.Q8_0.gguf", "dots.mocr.mmproj-f16.gguf"]
   end
 end

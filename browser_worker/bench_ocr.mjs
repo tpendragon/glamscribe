@@ -1,5 +1,5 @@
 // node bench_ocr.mjs <port> <device> <dtype> <maxSide> <pages> [model]
-// env: MAX_RSS_MB=20000 (kill the browser above this), REGIONS=1 (layout, then each text region read separately) CROP_MAX=1540, TAG, MAX_NEW, HEADED
+// env: MAX_RSS_MB=20000 (kill the browser above this), REGIONS=1 (layout, then each text region read separately) CROP_MAX=1540, BUFFER_CACHE=lazyRelease|disabled|simple|bucket, TAG, MAX_NEW, HEADED
 // Runs glm.html in Chromium (new headless, real GPU) and samples the browser's
 // total RSS with `ps` every 500 ms. Writes results/ocr_<tag>.json.
 import { chromium } from "playwright";
@@ -14,15 +14,22 @@ const ctx = await chromium.launchPersistentContext(dir, {
 });
 // Sum RSS (KB) of every process that belongs to this browser profile
 // (the browser, renderer and GPU processes all carry --user-data-dir).
-let peakKB = 0, curKB = 0, killed = false;
+let peakKB = 0, curKB = 0, killed = false, curByType = {};
 const MAX_RSS_MB = Number(process.env.MAX_RSS_MB || 20000);
 const trace = []; // [seconds since start, MB] at each page boundary
 const t0 = Date.now();
 const sample = () => {
   try {
     const out = execSync(`ps -axo rss=,command= | grep -F -- "${dir}" | grep -v grep`).toString();
-    const kb = out.trim().split("\n").reduce((a, l) => a + parseInt(l), 0);
+    const lines = out.trim().split("\n");
+    const kb = lines.reduce((a, l) => a + parseInt(l), 0);
     curKB = kb;
+    // per process type (browser, renderer, gpu-process, utility), in MB
+    curByType = {};
+    for (const l of lines) {
+      const t = l.match(/--type=([a-z-]+)/)?.[1] || "browser";
+      curByType[t] = (curByType[t] || 0) + Math.round(parseInt(l) / 1024);
+    }
     peakKB = Math.max(peakKB, kb);
     // hard memory guard: a runaway page must never take the machine down
     if (kb / 1024 > MAX_RSS_MB && !killed) {
@@ -37,14 +44,15 @@ const page = ctx.pages()[0] || (await ctx.newPage());
 page.on("console", (m) => console.log("  [page]", m.text().slice(0, 300)));
 page.on("pageerror", (e) => console.log("  [pageerror]", String(e).slice(0, 500)));
 const url = `http://127.0.0.1:${port}/browser_worker/glm.html?` + new URLSearchParams({ model, device, dtype, maxSide, pages, maxNewTokens: process.env.MAX_NEW || 2048,
-  regions: process.env.REGIONS || "", cropMax: process.env.CROP_MAX || 1540 });
+  regions: process.env.REGIONS || "", cropMax: process.env.CROP_MAX || 1540, bufferCache: process.env.BUFFER_CACHE || "",
+  cropPixels: process.env.CROP_PIXELS || "", pageMax: process.env.PAGE_MAX || "", maxPixels: process.env.MAX_PIXELS || "" });
 await page.goto(url);
 let seen = 0;
 const tracer = setInterval(async () => {
   const n = await page.evaluate(() => (window.__progress || []).length).catch(() => seen);
   if (n !== seen) {
     seen = n;
-    trace.push([Math.round((Date.now() - t0) / 1000), n, Math.round(curKB / 1024)]);
+    trace.push([Math.round((Date.now() - t0) / 1000), n, Math.round(curKB / 1024), curByType]);
     // save as we go, so a crash or the memory guard loses nothing
     const partial = await page.evaluate(() => window.__progress).catch(() => null);
     if (partial) fs.writeFileSync(`results/ocr_${tag}.partial.json`, JSON.stringify({ results: partial, rss_trace: trace }, null, 2));
@@ -59,7 +67,7 @@ const res = (await page.evaluate(() => window.__done || { error: "timeout", resu
        ...JSON.parse(fs.existsSync(`results/ocr_${tag}.partial.json`) ? fs.readFileSync(`results/ocr_${tag}.partial.json`) : "{}") };
 clearInterval(timer);
 clearInterval(tracer);
-res.rss_trace = trace; // [s, pages done, MB]
+res.rss_trace = trace; // [s, pages done, MB, {process type: MB}]
 res.peak_rss_mb = Math.round(peakKB / 1024);
 await ctx.close().catch(() => {});
 fs.rmSync(dir, { recursive: true, force: true });

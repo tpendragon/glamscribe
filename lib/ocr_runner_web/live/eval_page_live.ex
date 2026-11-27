@@ -33,7 +33,10 @@ defmodule OcrRunnerWeb.EvalPageLive do
 
     diff =
       if selected,
-        do: TextDiff.diff_tokens(socket.assigns.page.ground_truth, selected.output),
+        do:
+          socket.assigns.page.ground_truth
+          |> then(&OcrRunner.Metrics.closest_reading(selected.output, &1))
+          |> TextDiff.diff_tokens(selected.output),
         else: []
 
     {:noreply,
@@ -198,6 +201,13 @@ defmodule OcrRunnerWeb.EvalPageLive do
             <div class="rounded-lg border border-stone-200 bg-white shadow-sm">
               <div class="border-b border-stone-200 px-3 py-2 text-xs font-semibold text-stone-700">
                 Ground truth
+                <span
+                  :if={@page.ground_truth && String.contains?(@page.ground_truth, "⟦")}
+                  id="optional-note"
+                  class="ml-2 font-normal text-stone-500"
+                >
+                  ⟦…⟧ optional (e.g. struck through): scored and diffed with or without it
+                </span>
               </div>
               <div
                 id="ground-truth"
