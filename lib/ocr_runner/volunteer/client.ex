@@ -6,7 +6,14 @@ defmodule OcrRunner.Volunteer.Client do
       mix ocr.volunteer --server https://ocr.example.org --token $TOKEN
 
   Only the image comes from the internet (IIIF); all models run on this
-  machine (e.g. `bin/llama` serving GGUF models).
+  machine (e.g. `bin/llama` serving GGUF models). The coordinator runs no
+  models. We tell it which routed pipelines we host
+  (`OcrRunner.Models.hostable_pipelines/0`, or `:pipelines`) and accept two
+  kinds of unit:
+
+    * `"route"` — run the page picker here and send its classification;
+    * `"ocr"` — run exactly the pipeline the page's route names (in this
+      machine's runtime, e.g. GGUF on llama-server).
   """
 
   require Logger
@@ -14,14 +21,42 @@ defmodule OcrRunner.Volunteer.Client do
 
   @doc """
   Process one unit. Returns `{:ok, page_id}`, `:no_work`, or `{:error, reason}`.
-  Options: `:server`, `:token`, `:pipeline` (override the server's choice),
-  `:item_id`, `:process` (fun, for tests).
+  Options: `:server`, `:token`, `:pipelines` (what we host; default
+  `Models.hostable_pipelines/0`), `:item_id`, `:classify` and
+  `:process_route` (funs, for tests).
   """
   def run_once(opts) do
-    with {:ok, unit} <- lease(opts),
-         {:ok, result} <- process(unit, opts),
-         :ok <- submit(unit, result, opts) do
-      {:ok, unit["page_id"]}
+    with {:ok, unit} <- lease(opts) do
+      case unit["task"] do
+        "route" ->
+          with :ok <- route(unit, opts), do: {:ok, unit["page_id"]}
+
+        _ocr ->
+          with {:ok, result} <- process(unit, opts),
+               :ok <- submit(unit, result, opts) do
+            {:ok, unit["page_id"]}
+          end
+      end
+    end
+  end
+
+  # the page picker runs here; the coordinator only applies the table
+  defp route(unit, opts) do
+    classify = Keyword.get(opts, :classify, &OcrRunner.PageRouter.classify_page/1)
+
+    with {:ok, c} <- classify.(page_input(unit)) do
+      body = %{
+        task: "route",
+        classification: Map.take(c, ~w(scripts material material_p layout has_text rotate))
+      }
+
+      case Req.post(req(opts), url: "/api/v1/leases/#{unit["page_id"]}", json: body) do
+        {:ok, %{status: 201}} -> :ok
+        {:ok, %{status: s, body: b}} -> {:error, {:route, s, b}}
+        {:error, e} -> {:error, e}
+      end
+    else
+      {:error, e} -> {:error, {:classify, e}}
     end
   end
 
@@ -67,7 +102,9 @@ defmodule OcrRunner.Volunteer.Client do
   end
 
   defp lease(opts) do
-    body = if id = opts[:item_id], do: %{item_id: id}, else: %{}
+    pipelines = opts[:pipelines] || Models.hostable_pipelines()
+    body = %{pipelines: pipelines, tasks: ["route", "ocr"]}
+    body = if id = opts[:item_id], do: Map.put(body, :item_id, id), else: body
 
     case Req.post(req(opts), url: "/api/v1/leases", json: body) do
       {:ok, %{status: 200, body: unit}} -> {:ok, unit}
@@ -92,13 +129,54 @@ defmodule OcrRunner.Volunteer.Client do
     }
   end
 
-  defp process(unit, opts) do
-    pipeline = opts[:pipeline] || unit["pipeline"] || "auto"
-    fun = Keyword.get(opts, :process, &PageProcessor.process/2)
+  defp process(%{"route" => %{"pipeline" => p} = route} = unit, opts) when is_binary(p) do
+    # exactly the routed pipeline, in this machine's runtime (MLX or GGUF)
+    route = %{route | "pipeline" => Models.for_runtime(p)}
+    fun = Keyword.get(opts, :process_route, &PageProcessor.process_route/2)
 
-    case fun.(page_input(unit), pipeline) do
-      {:ok, r} -> {:ok, Map.put(r, :pipeline, pipeline)}
+    case fun.(page_input(unit), route) do
+      {:ok, r} -> {:ok, Map.put(r, :pipeline, p)}
       {:error, e} -> {:error, {:process, e}}
+    end
+  end
+
+  defp process(_unit, _opts), do: {:error, :unrouted_unit}
+
+  @doc """
+  Make sure this machine has the models the coordinator hosts that we don't
+  ship in the repo (the layout ONNX), downloading them from
+  `\#{server}/models/...` if missing. Returns `:ok` or `{:error, reason}`.
+  """
+  def ensure_models(opts) do
+    path = OcrRunner.LayoutModel.path()
+
+    if File.exists?(path) do
+      :ok
+    else
+      File.mkdir_p!(Path.dirname(path))
+      part = path <> ".part"
+      Logger.info("volunteer: downloading the layout model from the coordinator")
+
+      result =
+        Req.get(req(opts),
+          url: "/models/layout/pp_doclayout_v3.onnx",
+          into: File.stream!(part),
+          receive_timeout: 600_000
+        )
+
+      case result do
+        {:ok, %{status: 200}} ->
+          File.rename!(part, path)
+          :ok
+
+        {:ok, %{status: s}} ->
+          File.rm(part)
+          {:error, {:layout_model, s}}
+
+        {:error, e} ->
+          File.rm(part)
+          {:error, e}
+      end
     end
   end
 

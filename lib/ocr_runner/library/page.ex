@@ -20,6 +20,8 @@ defmodule OcrRunner.Library.Page do
     field :lease_expires_at, :utc_datetime
     field :replication, :integer, default: 1
     field :gold_text, :string
+    # volunteer routing decision (see OcrRunner.Volunteer.submit_route/3)
+    field :route, :map
     has_many :contributions, OcrRunner.Volunteer.Contribution
     timestamps()
   end

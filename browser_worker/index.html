@@ -20,6 +20,11 @@
 <form id="cfg">
   <label>Coordinator <input name="coordinator" value="/stub"></label>
   <label>Token <input name="token" value="spike-token"></label>
+  <label>Model
+    <select name="model">
+      <option value="ocr-runner/LightOnOCR-3-1B-ONNX">LightOnOCR-3 1B (730 MB, ~7 GB memory)</option>
+    </select>
+  </label>
   <label>Device
     <select name="device"><option>webgpu</option><option>wasm</option></select>
   </label>
@@ -58,8 +63,7 @@
 
     worker.postMessage({
       coordinator, token: f.get("token"), device,
-      model: "onnx-community/GLM-OCR-ONNX",
-      dtype: device === "webgpu" ? "q4f16" : "q4", // fp16 math needs WebGPU
+      model: f.get("model"), // dtype comes from MODELS in ocr.js
       maxSide: 1024, once: f.get("once") === "on",
     });
     document.getElementById("start").disabled = true;

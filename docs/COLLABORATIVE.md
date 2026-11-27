@@ -1,0 +1,192 @@
+# Collaborative OCR: how it could run
+
+The goal is for volunteers (first invited collaborators, later anyone) to lend
+their computers to read Princeton's digitized collections. The results are
+checked and published as an open dataset.
+
+A working prototype runs today at **`/contribute`** in this app. This document
+covers what the prototype does, how it would grow, and the decisions still open.
+
+## 1. The shape of the system
+
+**The coordinator runs no models.** It hosts the model files, hands out
+work, takes results back, and keeps track of them. Every model (the page
+picker, layout and OCR) runs on a volunteer's machine.
+
+```
+          ┌────────────────────────────── Phoenix coordinator ──────────────────────────────┐
+          │ hosts model files: /models/router/* (picker), /models/layout/* (layout),         │
+          │                    /volunteer/models/* (browser OCR models)                      │
+ Figgy ──▶│ offered pages ──"route" task──▶ any volunteer runs the picker (25 ms)            │
+ (IIIF)   │      ◀── classification ── routing table (a lookup) ── route = ONE pipeline      │
+          │                                                                                  │
+          │ routed pages ──"ocr" task──▶ only workers hosting that exact pipeline            │
+          │                   └── nobody hosting it? it waits ("nobody running it")          │
+          │                                                                                  │
+          │ results ──▶ compare (replication) / score (hidden test pages) ──▶ pages.jsonl    │
+          └──────────────────────────────────────────────────────────────────────────────────┘
+               ▲  HTTPS + bearer token: GET /api/v1/demand, POST /api/v1/leases[/:id]
+   ┌───────────┴─────────────────────┬──────────────────────────────────────┐
+ browser tab                      command-line worker                 our own machines
+ picker + layout, plus any        picker + layout + GGUF/MLX models   the same CLI worker,
+ browser model the volunteer      it has weights for (Chandra,        with MLX-only models
+ allows, loaded only while        LightOn 4B, Ovis, GLM…)             (Genizah)
+ pages wait for it
+```
+
+IIIF images come straight from Figgy to the volunteer, so page images never
+pass through our server.
+
+## 2. A page's life
+
+1. **Offer.** Everything ingested is offered to volunteers (the Library page,
+   or `mix ocr.ingest <figgy-id> [--pages 0-11] [--replication 2]`), and so
+   are re-runs from an item page. A re-run marks earlier readings
+   `superseded`. An item whose pipeline was picked by hand skips sorting.
+2. **Sort (a "route" task).** Any worker that accepts route tasks may get a
+   page to sort. It runs the page picker (the 10 MB router ONNX, ~25 ms)
+   and sends back the classification: scripts, material, layout, whether
+   there's text, and rotation. The coordinator applies the most-accurate
+   routing table to it (`PageRouter.decide/3`, a lookup, not a model), with
+   the catalog's script hints. The route names **one pipeline**: the model
+   our evals say is most accurate for that kind of page. Where a fast browser
+   model is about as accurate, it's the browser model.
+3. **Read (an "ocr" task).** Each worker says which pipelines it hosts.
+   - A command-line worker hosts the pipelines whose weights it has
+     (`Models.hostable_pipelines/0`).
+   - A browser hosts at most one of the models its volunteer allows, chosen
+     by demand (`GET /api/v1/demand`).
+
+   A page is only leased to a worker hosting its exact pipeline, never a
+   stand-in. If nobody online hosts it, it waits, and `/contribute` shows it
+   as "nobody running it". The worker runs the same model in its own runtime
+   (e.g. Chandra as GGUF on llama-server). Leases expire after 15 minutes.
+4. **Submit.** The worker sends back text, regions and provenance: the
+   models, weights, runtime, device, timings and the route it ran.
+5. **Verify.**
+   - With `replication 1` (trusted collaborators), a single reading is accepted.
+   - With `replication 2+`, readings are compared pairwise. If they agree
+     within 5% CER the page is accepted; otherwise it's marked `disputed`.
+6. **Publish.** Accepted text is written to the page, with pipeline
+   `volunteer:<pipeline>`. It then appears in the reader, the exports and
+   `GET /api/v1/items/:id/pages.jsonl` (schema `ocr_runner.page/1`).
+
+**Hidden test pages ("gold").** A share of leases (`OCR_VOLUNTEER_GOLD_RATE`)
+are pages whose correct text we already know. A worker can't tell them apart:
+the unit looks the same (test pages are sorted by volunteers like any other
+page, and are only served to workers hosting their routed pipeline), the API
+answers the same way, and they never appear in the public feed. Gold pages give every volunteer an accuracy score, shown on
+the leaderboard. That score can catch broken setups and bad actors, and decide
+whose readings need a second reader.
+
+## 3. Ways to take part
+
+| who | how | what they read |
+|---|---|---|
+| **Anyone with a recent Chrome/Edge** | Open `/contribute`, pick a name, press *Start reading*. The model downloads once (~730 MB) and is cached. Close the tab to stop. | English and Spanish print (LightOnOCR-3 1B, our own browser build; needs ≥16 GB memory) |
+| **Collaborators with a GPU or Apple Silicon** | `mix ocr.fetch_models chandra2-q4`, then `llama-server --models-preset llama/models.ini`, then `OCR_RUNTIME=gguf mix ocr.volunteer --server … --token …`. A `mix release` bundle would drop the Elixir requirement. | The full routed pipeline: layout plus Chandra, LightOn 4B and Ovis, at about the quality of our best local stack (cer_w 0.075) |
+| **Our own machines** | The same command-line worker, with the MLX models too | Genizah, disputes, and anything no GGUF model handles |
+| **Readers and experts (later)** | Correct text in the viewer | Turns readings into ground truth, and grows the gold set |
+
+**Measured browser accuracy** (50-page eval set, q4 in Chromium):
+LightOnOCR-3 1B is within ~0.01 CER of Chandra 2 on English and Spanish print
+(and well ahead on posters), at 8–17 s per page. It's poor on Russian
+(runaway output), tables, typescript and non-Latin scripts, so those pages go
+to command-line volunteers. LightOnOCR-2 1B and GLM-OCR were retired:
+LightOn-3 1B matches or beats them everywhere we route to browsers. Details
+are in `browser_worker/FINDINGS.md`.
+
+**Throughput.** One browser reads a page roughly every 15–30 s. So 100
+volunteers giving 2 hours a day would read about 25,000–50,000 pages a day.
+That's on the order of the whole digitized-print backlog in weeks rather than
+years, with no GPU bill.
+
+## 4. Trust, growing in phases
+
+| phase | who can work | accepted when | protections |
+|---|---|---|---|
+| **0 — now (local prototype)** | anyone on the dev server | 1 reading | gold scoring, leases, hashed tokens |
+| **1 — invited collaborators** | configured tokens (`OCR_VOLUNTEER_TOKENS`) | 1 reading; 10% gold | revoke a token, re-run their pages |
+| **2 — open sign-up** | anyone with a name (`OCR_VOLUNTEER_REGISTRATION=open`) | 2 agreeing readings | gold at 10–20%; a low gold score means every page needs a second reader; per-token rate limits |
+| **3 — anonymous** | no account; an anonymous token issued per browser | 2-of-3 agreement, at least one from a trusted reader | gold-gated: a browser must pass N gold pages before its readings count; per-IP limits |
+
+Two things make this hard to game. Workers never see whether a page was a
+test. Agreement is measured against independent readers, not self-reported.
+The worst a bad actor can do is waste leases: their text never reaches the
+dataset without a second, independent match.
+
+## 5. What the prototype has (and doesn't)
+
+**Done and tested.**
+- Lease and submit API with bearer tokens, lease expiry and replication.
+- CER agreement and disputed status.
+- Hidden gold pages that are indistinguishable from real work.
+- Self-registration with hashed tokens.
+- Everything ingested or re-run is offered to volunteers
+  (`config :ocr_runner, :process_with`; `OCR_PROCESS_WITH=local` brings back
+  our own Oban worker).
+- A live `/contribute` page: totals, the activity feed, a leaderboard with gold
+  accuracy, open items with progress and dataset links, and a one-click
+  browser worker that remembers its token.
+- The command-line volunteer client, and the public JSONL dataset endpoint.
+
+- **Routing on volunteers' machines.** "route" tasks; the coordinator only
+  applies the table. Pages go only to workers hosting the routed pipeline,
+  and wait when nobody does. `/contribute` and `GET /api/v1/demand` show
+  what's waiting per model and how many readers are online for it. Browsers
+  load a model only while pages are waiting for it.
+- **Model hosting.** The coordinator serves the router and layout ONNX files
+  (`/models/...`), and the browser OCR models. `mix ocr.volunteer` downloads
+  the layout model from it if missing; GGUF weights come from Hugging Face
+  (`mix ocr.fetch_models`).
+- **Script filter.** A lease request can also say which scripts the worker
+  reads (`{"scripts": ["latin"]}`).
+- Server-side cleanup of known model quirks in browser output.
+- **Layout in the browser.** Browsers run PP-DocLayoutV3 (an fp16 copy of
+  the ONNX the CLI uses: a 68 MB download, same accuracy, ~1.3 s a page on
+  WASM) and submit regions with the text, so
+  browser readings have the same segmentation as command-line ones. The
+  coordinator keeps only well-formed regions.
+
+**Next steps, in rough order.**
+1. **Check the sorters.** One volunteer's classification decides who reads a
+   page. A wrong or malicious one can only cost accuracy, which hidden test
+   pages and replication catch, but a second classification for disagreeing or
+   low-confidence pages would be cheap (25 ms).
+2. **Region-level reading in the browser.** Text is still read from the whole
+   page; with layout in hand, a browser could crop regions and read them
+   separately (better on tables and multi-column pages).
+3. **Escalation of disputes** to trusted command-line workers, automatically.
+4. **Hosting.** Phoenix on Princeton infrastructure or Fly. Move to Postgres
+   once it's public. Model files are served from Hugging Face.
+5. **Dataset releases.** Nightly JSONL dumps per collection, with a dataset card
+   (models, accuracy by category, licence), on the Hugging Face Hub or the
+   Princeton data repository.
+6. **Human correction**, feeding back into gold and fine-tuning data.
+
+## 6. Decisions only you can make
+
+- **Where it's hosted**, and whether it's public or behind Princeton login at first.
+- **Rights.** Each Figgy item has a rights statement. Which collections may be
+  offered, and under what licence the OCR text is published (CC0 is the norm
+  for OCR of public-domain material).
+- **Model hosting.** Our generated files (the layout ONNX, a Genizah GGUF)
+  need a public home, e.g. a Princeton or personal Hugging Face org.
+- **Volunteer privacy.** We store a chosen name and a token hash. Browser
+  provenance no longer includes the user-agent string. Is crediting the name
+  in public provenance acceptable?
+- **Recognition.** Should volunteer names be credited in the dataset, or kept
+  internal?
+
+## Try it locally
+
+```sh
+OCR_ROLE=web mix phx.server        # dev: registration open, 20% hidden test pages
+MIX_BUILD_PATH=_build/adhoc mix ocr.ingest <figgy-id> --pages 0-11   # or the Library page
+open http://localhost:4000/contribute      # browser volunteer: sorts and reads print
+
+# command-line volunteer (reads what browsers can't)
+llama-server --models-preset llama/models.ini --port 8090 &
+OCR_RUNTIME=gguf MIX_BUILD_PATH=_build/adhoc mix ocr.volunteer \
+  --server http://localhost:4000 --token <token from /contribute>
+```

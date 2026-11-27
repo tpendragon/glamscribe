@@ -1,18 +1,21 @@
 defmodule Mix.Tasks.Ocr.Volunteer do
   @shortdoc "Process pages for a remote coordinator (distributed OCR)"
   @moduledoc """
-      mix ocr.volunteer --server URL --token TOKEN [--pipeline auto] [--item ID] [--max N] [--once]
+      mix ocr.volunteer --server URL --token TOKEN [--pipelines a,b] [--item ID] [--max N] [--once]
 
-  Leases pages from the coordinator, OCRs them with the local models, and
-  posts the results. `--once` stops when there's no work. The token can
-  also come from `OCR_VOLUNTEER_TOKEN`.
+  Leases work from the coordinator: pages to sort with the local page
+  picker, and pages routed to a pipeline this machine hosts, which it OCRs
+  with the local models and posts back. `--pipelines` says what we host
+  (default: every pipeline whose models are present; with OCR_RUNTIME=gguf,
+  the ones whose GGUF weights are downloaded). `--once` stops when there's
+  no work. The token can also come from `OCR_VOLUNTEER_TOKEN`.
   """
   use Mix.Task
 
   @switches [
     server: :string,
     token: :string,
-    pipeline: :string,
+    pipelines: :string,
     item: :string,
     max: :integer,
     once: :boolean
@@ -22,6 +25,13 @@ defmodule Mix.Tasks.Ocr.Volunteer do
   def run(argv) do
     opts = parse_args(argv)
     Mix.Task.run("app.start")
+
+    # models the coordinator hosts (layout ONNX); GGUF weights come from
+    # `mix ocr.fetch_models`
+    case OcrRunner.Volunteer.Client.ensure_models(opts) do
+      :ok -> :ok
+      {:error, e} -> Mix.shell().error("could not fetch the layout model: #{inspect(e)}")
+    end
 
     case OcrRunner.Volunteer.Client.run(opts) do
       {:ok, n} -> Mix.shell().info("done: #{n} page(s)")
@@ -39,7 +49,7 @@ defmodule Mix.Tasks.Ocr.Volunteer do
         [
           server: o[:server],
           token: token,
-          pipeline: o[:pipeline],
+          pipelines: o[:pipelines] && String.split(o[:pipelines], ",", trim: true),
           item_id: o[:item],
           max_pages: o[:max] || :infinity,
           once: o[:once] || false

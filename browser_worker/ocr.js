@@ -28,9 +28,28 @@ export function configure({ localOnly = true } = {}) {
 // Per-model conventions (prompts match lib/ocr_runner/models.ex).
 // `imageFirst`: the processor's argument order — Qwen-style processors (GLM)
 // take (text, image), Pixtral-style ones (LightOnOCR) take (image, text).
-const MODELS = {
-  "onnx-community/GLM-OCR-ONNX": { prompt: "Text Recognition:", imageFirst: false },
-  "onnx-community/LightOnOCR-2-1B-ONNX": { prompt: "", imageFirst: true }, // LightOnOCR wants no text prompt
+// `pipeline` is the name results are submitted under; `dtype` is the
+// quantization that works on WebGPU (LightOn's q4f16 outputs "!!!!", so q4).
+// The coordinator only sends a page to a browser when the router picked that
+// browser pipeline for it.
+export const MODELS = {
+  "onnx-community/GLM-OCR-ONNX": {
+    prompt: "Text Recognition:", imageFirst: false,
+    pipeline: "browser-glm", dtype: { webgpu: "q4f16", wasm: "q4" },
+    label: "GLM-OCR 0.9B (650 MB download, ~3 GB memory)",
+  },
+  // Our q4 export (model_server/scripts/export_lighton3_1b_onnx.py): the
+  // LightOnOCR-2-1B graphs with LightOnOCR-3-1B's weights swapped in.
+  "ocr-runner/LightOnOCR-3-1B-ONNX": {
+    prompt: "", imageFirst: true,
+    pipeline: "browser-lighton3-1b", dtype: { webgpu: "q4", wasm: "q4" },
+    label: "LightOnOCR-3 1B (~7 GB memory)",
+  },
+  "onnx-community/LightOnOCR-2-1B-ONNX": {
+    prompt: "", imageFirst: true, // LightOnOCR wants no text prompt
+    pipeline: "browser-lighton1b", dtype: { webgpu: "q4", wasm: "q4" },
+    label: "LightOnOCR-2 1B (more accurate; ~7 GB memory)",
+  },
 };
 
 export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", localOnly = true, progress }) {
@@ -49,21 +68,29 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
 
   // Downscale so the longest side is `maxSide` px. The vision encoder's cost
   // grows with the square of the patch count, so this is the main speed knob.
-  async function toRawImage(blob, maxSide) {
+  // `rotate` is how far the page is off upright (the router's answer: 0, 90,
+  // 180 or 270); we turn it back clockwise by 360 - rotate, like the Elixir
+  // pipeline does.
+  async function toRawImage(blob, maxSide, rotate = 0) {
     const bmp = await createImageBitmap(blob);
     const s = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
     const w = Math.round(bmp.width * s), h = Math.round(bmp.height * s);
-    const canvas = new OffscreenCanvas(w, h);
+    const fix = (360 - rotate) % 360;
+    const quarter = fix === 90 || fix === 270;
+    const cw = quarter ? h : w, ch = quarter ? w : h;
+    const canvas = new OffscreenCanvas(cw, ch);
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(bmp, 0, 0, w, h);
-    const { data } = ctx.getImageData(0, 0, w, h);
-    return new RawImage(data, w, h, 4).rgb();
+    ctx.translate(cw / 2, ch / 2);
+    ctx.rotate((fix * Math.PI) / 180);
+    ctx.drawImage(bmp, -w / 2, -h / 2, w, h);
+    const { data } = ctx.getImageData(0, 0, cw, ch);
+    return new RawImage(data, cw, ch, 4).rgb();
   }
 
-  async function recognize(blob, { maxSide = 1024, maxNewTokens = 2048 } = {}) {
+  async function recognize(blob, { maxSide = 1024, maxNewTokens = 2048, rotate = 0 } = {}) {
     const t0 = performance.now();
-    const image = await toRawImage(blob, maxSide);
+    const image = await toRawImage(blob, maxSide, rotate);
     const { prompt: promptText, imageFirst } = MODELS[model];
     const content = promptText ? [{ type: "image" }, { type: "text", text: promptText }] : [{ type: "image" }];
     const prompt = processor.apply_chat_template([{ role: "user", content }], { add_generation_prompt: true });

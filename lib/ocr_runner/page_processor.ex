@@ -68,6 +68,12 @@ defmodule OcrRunner.PageProcessor do
   end
 
   def process(page, pipeline_name, opts) do
+    process_pipeline(page, pipeline_name, opts)
+  catch
+    {:page_model_failed, model, error} -> {:error, {:model_failed, model, error}}
+  end
+
+  defp process_pipeline(page, pipeline_name, opts) do
     tiers = Models.pipeline(pipeline_name)
     t0 = System.monotonic_time(:millisecond)
 
@@ -95,29 +101,42 @@ defmodule OcrRunner.PageProcessor do
             whole = %{bbox: [0, 0, page.width, page.height], label: "page", area: 1.0}
             attempt = run_tier(spec, 1, whole, page, :text, page_ctx(page, whole))
 
-            if attempt.ok or rest == [] do
-              regions =
-                Enum.map(
-                  regions,
-                  &Map.merge(&1, %{text: nil, model: spec.name, tier: 1, flags: [], attempts: []})
-                )
+            cond do
+              # the model failed outright (no text) and nothing can take over:
+              # report it so the page is retried, not saved as empty
+              failed?(attempt) and rest == [] ->
+                throw({:page_model_failed, spec.name, attempt[:error]})
 
-              {attempt.text,
-               [
-                 Map.merge(whole, %{
-                   order: -1,
-                   label: "page",
-                   score: 1.0,
-                   text: nil,
-                   model: spec.name,
-                   tier: 1,
-                   flags: attempt.flags,
-                   attempts: [Map.drop(attempt, [:text])]
-                 })
-                 | regions
-               ]}
-            else
-              {nil, recognize_regions(regions, page, rest, opts)}
+              attempt.ok or rest == [] ->
+                regions =
+                  Enum.map(
+                    regions,
+                    &Map.merge(&1, %{
+                      text: nil,
+                      model: spec.name,
+                      tier: 1,
+                      flags: [],
+                      attempts: []
+                    })
+                  )
+
+                {attempt.text,
+                 [
+                   Map.merge(whole, %{
+                     order: -1,
+                     label: "page",
+                     score: 1.0,
+                     text: nil,
+                     model: spec.name,
+                     tier: 1,
+                     flags: attempt.flags,
+                     attempts: [Map.drop(attempt, [:text])]
+                   })
+                   | regions
+                 ]}
+
+              true ->
+                {nil, recognize_regions(regions, page, rest, opts)}
             end
 
           _ ->
@@ -130,6 +149,15 @@ defmodule OcrRunner.PageProcessor do
           |> Enum.map(& &1.text)
           |> Enum.reject(&(&1 in [nil, ""]))
           |> Enum.join("\n\n")
+
+      # every region's every model call failed (server down or erroring):
+      # an error to retry, not an empty page
+      attempts = Enum.flat_map(ocr_regions, &(&1[:attempts] || []))
+
+      if page_text == nil and attempts != [] and Enum.all?(attempts, &failed?/1) do
+        a = List.last(attempts)
+        throw({:page_model_failed, a.model, a[:error]})
+      end
 
       {:ok,
        %{
@@ -200,21 +228,32 @@ defmodule OcrRunner.PageProcessor do
     }
   end
 
+  @doc """
+  Process a page with a route decided elsewhere (e.g. by a volunteer's
+  browser; string or atom keys): applies its rotation and runs its pipeline.
+  """
+  def process_route(page, route, opts \\ []) do
+    get = fn k -> Map.get(route, k, Map.get(route, to_string(k))) end
+    pipeline = get.(:pipeline)
+    rotate = if get.(:rotate) in [90, 180, 270], do: get.(:rotate), else: 0
+
+    # rotate (clockwise) by what the page is off from upright
+    fix = rem(360 - rotate, 360)
+
+    {page, opts} =
+      if fix == 0,
+        do: {page, opts},
+        else: {Map.put(page, :rotation, fix), Keyword.put(opts, :layout, false)}
+
+    with {:ok, r} <- process(page, pipeline, opts) do
+      {:ok, Map.put(r, :route, route)}
+    end
+  end
+
   defp process_routed(page, profile, opts) do
     case OcrRunner.PageRouter.route(page, profile) do
       {:ok, route} ->
-        # rotate (clockwise) by what the page is off from upright
-        fix = rem(360 - (route.rotate || 0), 360)
-
-        {page, opts} =
-          if fix == 0,
-            do: {page, opts},
-            else: {Map.put(page, :rotation, fix), Keyword.put(opts, :layout, false)}
-
-        with {:ok, r} <- process(page, route.pipeline, opts) do
-          {:ok,
-           Map.put(r, :route, Map.drop(route, [:scripts]) |> Map.put(:scripts, route.scripts))}
-        end
+        process_route(page, route, opts)
 
       {:error, e} ->
         Logger.warning("router failed (#{inspect(e)}), falling back to lighton4b")
@@ -292,9 +331,21 @@ defmodule OcrRunner.PageProcessor do
     else
       {:error, e} ->
         Logger.warning("tier #{tier} #{spec.name} failed: #{inspect(e) |> String.slice(0, 300)}")
-        %{model: spec.name, tier: tier, text: "", ok: false, flags: [:error], ms: 0, tokens: 0}
+
+        %{
+          model: spec.name,
+          tier: tier,
+          text: "",
+          ok: false,
+          flags: [:error],
+          ms: 0,
+          tokens: 0,
+          error: e |> inspect() |> String.slice(0, 300)
+        }
     end
   end
+
+  defp failed?(attempt), do: :error in attempt.flags and attempt[:text] in [nil, ""]
 
   # Prefer the first clean attempt; otherwise the last attempt that produced text.
   defp pick_best(attempts) do

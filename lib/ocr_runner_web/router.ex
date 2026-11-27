@@ -16,6 +16,16 @@ defmodule OcrRunnerWeb.Router do
     plug :accepts, ["json"]
   end
 
+  # The volunteer page runs ONNX models in a Web Worker; cross-origin
+  # isolation gives onnxruntime-web SharedArrayBuffer, i.e. multi-threaded
+  # WASM (layout detection ~4x faster). "credentialless" keeps cross-origin
+  # IIIF images loading; browsers without it just stay single-threaded.
+  pipeline :cross_origin_isolated do
+    plug :put_isolation_headers
+  end
+
+  def put_isolation_headers(conn, _opts), do: OcrRunnerWeb.Isolation.put_headers(conn)
+
   scope "/", OcrRunnerWeb do
     pipe_through :browser
 
@@ -29,6 +39,16 @@ defmodule OcrRunnerWeb.Router do
     live "/evals/pages/:key", EvalPageLive, :show
   end
 
+  # its own live_session, so navigating here is a full page load and the
+  # isolation headers apply
+  scope "/", OcrRunnerWeb do
+    pipe_through [:browser, :cross_origin_isolated]
+
+    live_session :contribute do
+      live "/contribute", ContributeLive, :index
+    end
+  end
+
   pipeline :worker_auth do
     plug OcrRunnerWeb.Plugs.WorkerAuth
   end
@@ -39,6 +59,7 @@ defmodule OcrRunnerWeb.Router do
 
     post "/leases", WorkController, :lease
     post "/leases/:page_id", WorkController, :submit
+    get "/demand", WorkController, :demand
   end
 
   # Public dataset access

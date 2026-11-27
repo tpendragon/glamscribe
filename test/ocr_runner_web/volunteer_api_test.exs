@@ -32,8 +32,12 @@ defmodule OcrRunnerWeb.VolunteerApiTest do
     end
 
     Volunteer.offer_item(item.id)
+    # already sorted by a volunteer: the picker chose GLM (GGUF)
+    Repo.update_all(Page, set: [route: %{"pipeline" => "glm-gguf", "rotate" => 0}])
     %{item: item}
   end
+
+  @hosts %{"pipelines" => ["glm-gguf"]}
 
   defp authed(conn, token \\ "tok-alice"),
     do: put_req_header(conn, "authorization", "Bearer " <> token)
@@ -44,7 +48,7 @@ defmodule OcrRunnerWeb.VolunteerApiTest do
   end
 
   test "lease, submit, then the page appears in the public dataset", %{conn: conn, item: item} do
-    unit = conn |> authed() |> post(~p"/api/v1/leases") |> json_response(200)
+    unit = conn |> authed() |> post(~p"/api/v1/leases", @hosts) |> json_response(200)
     assert unit["image_service"] == "https://iiif.example.org/p0"
     assert unit["expected_scripts"] == ["latin"]
 
@@ -75,7 +79,7 @@ defmodule OcrRunnerWeb.VolunteerApiTest do
   end
 
   test "invalid result is 422, unknown page 404", %{conn: conn} do
-    unit = conn |> authed() |> post(~p"/api/v1/leases") |> json_response(200)
+    unit = conn |> authed() |> post(~p"/api/v1/leases", @hosts) |> json_response(200)
     bad = build_conn() |> authed() |> post(~p"/api/v1/leases/#{unit["page_id"]}", %{"text" => ""})
     assert json_response(bad, 422)
 
@@ -90,6 +94,210 @@ defmodule OcrRunnerWeb.VolunteerApiTest do
            |> json_response(404)
   end
 
+  test "self-registered tokens work, and gold pages answer like normal ones" do
+    {:ok, _, token} = Volunteer.register("dora")
+
+    Repo.insert!(%Page{
+      item_id: "item-api",
+      canvas_index: 9,
+      image_service: "https://iiif.example.org/gold",
+      status: "gold",
+      gold_text: "Known"
+    })
+
+    {:ok, unit} = Volunteer.lease("dora", gold: true)
+
+    resp =
+      build_conn()
+      |> authed(token)
+      |> post(~p"/api/v1/leases/#{unit.page_id}", %{"text" => "Known"})
+
+    # the worker must not be able to tell it was a test page
+    assert %{"status" => "submitted"} = json_response(resp, 201)
+    assert Volunteer.worker_stats()["dora"].gold_pages == 1
+  end
+
+  test "lease requests can declare the scripts the worker reads", %{conn: conn} do
+    resp = conn |> authed() |> post(~p"/api/v1/leases", Map.put(@hosts, "scripts", ["hebrew"]))
+    assert response(resp, 204)
+
+    unit =
+      build_conn()
+      |> authed()
+      |> post(~p"/api/v1/leases", Map.put(@hosts, "scripts", ["latin"]))
+      |> json_response(200)
+
+    assert unit["item_id"] == "item-api"
+  end
+
+  test "workers sort pages over HTTP; the server only applies the table", %{conn: conn} do
+    Repo.update_all(Page, set: [route: nil])
+    lease_body = %{"pipelines" => ["chandra-page"], "tasks" => ["route", "ocr"]}
+
+    # a worker that says nothing about what it hosts gets no reading work
+    assert build_conn() |> authed() |> post(~p"/api/v1/leases") |> response(204)
+
+    unit = conn |> authed() |> post(~p"/api/v1/leases", lease_body) |> json_response(200)
+    assert unit["task"] == "route" and is_nil(unit["route"])
+
+    resp =
+      build_conn()
+      |> authed()
+      |> post(~p"/api/v1/leases/#{unit["page_id"]}", %{
+        "task" => "route",
+        "classification" => %{
+          "scripts" => ["latin"],
+          "material" => "printed",
+          "layout" => "simple",
+          "has_text" => true,
+          "rotate" => 0
+        }
+      })
+
+    assert %{"status" => "routed", "pipeline" => "chandra-page"} = json_response(resp, 201)
+
+    ocr = build_conn() |> authed() |> post(~p"/api/v1/leases", lease_body) |> json_response(200)
+    assert ocr["task"] == "ocr" and ocr["page_id"] == unit["page_id"]
+    assert ocr["route"]["pipeline"] == "chandra-page"
+
+    demand = build_conn() |> authed() |> get(~p"/api/v1/demand") |> json_response(200)
+    assert demand["to_route"] == 1
+    assert demand["sorters"] == 1
+
+    bad =
+      build_conn()
+      |> authed()
+      |> post(~p"/api/v1/leases/#{unit["page_id"]}", %{"task" => "route", "classification" => "x"})
+
+    assert json_response(bad, 409)["error"] == "already_routed"
+  end
+
+  test "the command-line client runs exactly the route a volunteer decided", %{item: item} do
+    [p0, p1] = Repo.all(from p in Page, where: p.item_id == ^item.id, order_by: p.canvas_index)
+    route = %{"pipeline" => "lighton4b", "rotate" => 180, "routed_by" => "x"}
+    Repo.update_all(from(p in Page, where: p.id == ^p0.id), set: [route: route])
+    Repo.update_all(from(p in Page, where: p.id == ^p1.id), set: [status: "done"])
+    parent = self()
+
+    opts = [
+      server: "http://ocr.test",
+      token: "tok-alice",
+      pipelines: ["lighton4b"],
+      once: true,
+      idle_ms: 0,
+      process_route: fn input, r ->
+        send(parent, {:route, input.image_service, r})
+        {:ok, %{text: "routed text", regions: [], route: r}}
+      end,
+      req_options: [plug: OcrRunnerWeb.Endpoint, retry: false]
+    ]
+
+    assert {:ok, 1} = Client.run(opts)
+
+    assert_received {:route, "https://iiif.example.org/p0",
+                     %{"pipeline" => "lighton4b", "rotate" => 180} = r}
+
+    refute Map.has_key?(r, "routed_by")
+    page = Repo.get!(Page, p0.id)
+    assert page.text == "routed text" and page.pipeline == "volunteer:lighton4b"
+  end
+
+  test "a stored route runs in the worker's own runtime (same model, GGUF)" do
+    Application.put_env(:ocr_runner, :ocr_runtime, :gguf)
+    on_exit(fn -> Application.delete_env(:ocr_runner, :ocr_runtime) end)
+
+    [p0 | rest] =
+      Repo.all(from p in Page, where: p.item_id == "item-api", order_by: p.canvas_index)
+
+    Repo.update_all(from(p in Page, where: p.id == ^p0.id),
+      set: [route: %{"pipeline" => "chandra-page"}]
+    )
+
+    for p <- rest,
+        do: Repo.update_all(from(x in Page, where: x.id == ^p.id), set: [status: "done"])
+
+    parent = self()
+
+    Client.run(
+      server: "http://ocr.test",
+      token: "tok-alice",
+      pipelines: ["chandra-page"],
+      once: true,
+      idle_ms: 0,
+      process_route: fn _, r ->
+        send(parent, {:pipeline, r["pipeline"]})
+        {:ok, %{text: "t", regions: []}}
+      end,
+      req_options: [plug: OcrRunnerWeb.Endpoint, retry: false]
+    )
+
+    assert_received {:pipeline, "chandra-page-gguf-q8"}
+  end
+
+  test "the command-line client sorts pages with its local picker, then reads its own picks",
+       %{item: item} do
+    Repo.update_all(Page, set: [route: nil])
+    parent = self()
+
+    print = %{
+      "scripts" => ["latin"],
+      "material" => "printed",
+      "layout" => "simple",
+      "has_text" => true,
+      "rotate" => 0
+    }
+
+    opts = [
+      server: "http://ocr.test",
+      token: "tok-alice",
+      pipelines: ["chandra-page"],
+      once: true,
+      idle_ms: 0,
+      classify: fn input ->
+        send(parent, {:classified, input.image_service})
+        {:ok, Map.put(print, "probs", %{"junk" => 1})}
+      end,
+      process_route: fn _, r -> {:ok, %{text: "read with #{r["pipeline"]}", regions: []}} end,
+      req_options: [plug: OcrRunnerWeb.Endpoint, retry: false]
+    ]
+
+    # 2 route units + 2 ocr units
+    assert {:ok, 4} = Client.run(opts)
+    assert_received {:classified, "https://iiif.example.org/p0"}
+    pages = Repo.all(from p in Page, where: p.item_id == ^item.id)
+    assert Enum.all?(pages, &(&1.text == "read with chandra-page"))
+    assert Enum.all?(pages, &(&1.route["routed_by"] == "alice"))
+  end
+
+  test "the coordinator hosts the router model; workers download what they lack" do
+    assert build_conn() |> get("/models/router/labels.json") |> response(200) =~ "outputs"
+
+    path = Path.join(System.tmp_dir!(), "layout_#{System.unique_integer([:positive])}.onnx")
+    Application.put_env(:ocr_runner, :layout_onnx, path)
+
+    on_exit(fn ->
+      File.rm(path)
+      Application.delete_env(:ocr_runner, :layout_onnx)
+    end)
+
+    Req.Test.stub(__MODULE__, fn conn ->
+      assert conn.request_path == "/models/layout/pp_doclayout_v3.onnx"
+      Plug.Conn.send_resp(conn, 200, "onnx bytes")
+    end)
+
+    opts = [
+      server: "http://ocr.test",
+      token: "t",
+      req_options: [plug: {Req.Test, __MODULE__}, retry: false]
+    ]
+
+    assert :ok = Client.ensure_models(opts)
+    assert File.read!(path) == "onnx bytes"
+    # already there: no download
+    Req.Test.stub(__MODULE__, fn _ -> flunk("downloaded twice") end)
+    assert :ok = Client.ensure_models(opts)
+  end
+
   test "dataset 404s for unknown items" do
     assert build_conn() |> get(~p"/api/v1/items/nope/pages.jsonl") |> json_response(404)
   end
@@ -97,8 +305,8 @@ defmodule OcrRunnerWeb.VolunteerApiTest do
   test "the volunteer client drains offered pages end to end (in-process endpoint)", %{item: item} do
     parent = self()
 
-    fake_ocr = fn input, pipeline ->
-      send(parent, {:processed, input, pipeline})
+    fake_ocr = fn input, route ->
+      send(parent, {:processed, input, route["pipeline"]})
 
       {:ok,
        %{
@@ -107,7 +315,7 @@ defmodule OcrRunnerWeb.VolunteerApiTest do
            %{bbox: [0, 0, 1, 1], label: "text", order: 0, model: "glm-ocr-gguf", text: "t"}
          ],
          elapsed_ms: 5,
-         route: %{pipeline: "glm-gguf", scripts: [:latin]},
+         route: route,
          layout_model: "pp-doclayout-v3",
          tiers_used: %{1 => 1},
          flagged: 0
@@ -117,14 +325,15 @@ defmodule OcrRunnerWeb.VolunteerApiTest do
     opts = [
       server: "http://ocr.test",
       token: "tok-alice",
+      pipelines: ["glm-gguf"],
       once: true,
-      process: fake_ocr,
+      process_route: fake_ocr,
       idle_ms: 0,
       req_options: [plug: OcrRunnerWeb.Endpoint, retry: false]
     ]
 
     assert {:ok, 2} = Client.run(opts)
-    assert_received {:processed, %{expected_scripts: [:latin], width: 100}, "auto"}
+    assert_received {:processed, %{expected_scripts: [:latin], width: 100}, "glm-gguf"}
 
     pages = Repo.all(from p in Page, where: p.item_id == ^item.id, order_by: p.canvas_index)
     assert Enum.all?(pages, &(&1.status == "done"))
@@ -140,6 +349,7 @@ defmodule OcrRunnerWeb.VolunteerApiTest do
   test "client reports no work and bad auth cleanly" do
     base = [
       server: "http://ocr.test",
+      pipelines: ["glm-gguf"],
       once: true,
       idle_ms: 0,
       req_options: [plug: OcrRunnerWeb.Endpoint, retry: false]

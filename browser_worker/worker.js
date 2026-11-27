@@ -1,13 +1,33 @@
 // Volunteer worker loop, run as a Web Worker so the page stays responsive.
+// Every model runs here, in the volunteer's browser; the coordinator only
+// hands out units and stores results.
 //
 // Speaks the coordinator protocol from OcrRunnerWeb.Api.WorkController:
+//   GET  {coordinator}/api/v1/demand           -> what's waiting, per routed pipeline
 //   POST {coordinator}/api/v1/leases           -> 200 work unit | 204 nothing to do
-//   POST {coordinator}/api/v1/leases/:page_id  <- {text, regions, pipeline, provenance}
+//        we send {pipelines: [the one we're hosting], tasks: ["route", "ocr"]}
+//   POST {coordinator}/api/v1/leases/:page_id  <- the result
 //
-// The page (index.html) sends one message to start:
-//   {coordinator, token, model, device, dtype, maxSide, once}
-// and we report back with {type: "log" | "result" | "done" | "error", ...}.
-import { loadOcr, RUNTIME } from "./ocr.js";
+// A unit's `task` is either
+//   "route": run the page picker (router_uint8.onnx, ~25 ms) and send its
+//            classification; the coordinator turns that into the page's
+//            pipeline (the most accurate model for it);
+//   "ocr":   read a page whose pipeline is the one we're hosting. We also
+//            run layout detection (PP-DocLayoutV3 fp16, layout.js, ~1.3 s on WASM)
+//            and send its regions with the text, like the CLI worker does for
+//            whole-page models.
+//
+// We only load an OCR model when pages are waiting for it. The volunteer
+// says which models they're willing to run (`models`); before each lease we
+// check demand and host whichever of those has the most waiting pages,
+// switching when demand moves. With nothing to read, we just sort pages,
+// which costs a 10 MB download instead of ~1 GB.
+//
+// The page sends one message to start:
+//   {coordinator, token, models: [model id, ...], device, maxSide, once, layout}
+// and we report back with
+//   {type: "log" | "hosting" | "result" | "routed" | "done" | "error", ...}.
+import { loadOcr, RUNTIME, MODELS } from "./ocr.js";
 
 const say = (msg) => postMessage({ type: "log", msg });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -20,55 +40,155 @@ onmessage = async ({ data: cfg }) => {
   }
 };
 
-async function run({ coordinator, token, model, device, dtype, maxSide = 1024, once = false }) {
-  // Small helper: POST JSON to the coordinator with our bearer token.
-  const post = (path, body = {}) =>
-    fetch(coordinator + path, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
+// The router is small (10 MB) and only loaded the first time we get a route task.
+let router;
+async function getRouter() {
+  if (!router) {
+    router = await import("./router.js");
+    await router.loadRouter("wasm", new URL("/models/router/", self.location.origin).href);
+  }
+  return router;
+}
 
-  say(`loading ${model} (${device}/${dtype})…`);
-  const ocr = await loadOcr({ model, device, dtype });
-  say(`model ready in ${(ocr.load_ms / 1000).toFixed(1)} s`);
+// The layout model (fp16, 68 MB; as accurate as the 134 MB fp32 file) is
+// loaded the first time we read a page.
+let layout;
+async function getLayout() {
+  if (!layout) {
+    const mod = await import("./layout.js");
+    await mod.loadLayout("wasm", new URL("/models/layout/pp_doclayout_v3_fp16.onnx", self.location.origin).href);
+    layout = mod;
+  }
+  return layout;
+}
+
+// Layout regions for a page, in the page's full-size coordinates, shaped like
+// PageProcessor's output for whole-page models: a "page" region that carries
+// the text's model, then the layout regions (no text of their own). Skipped
+// for pages we rotate, as the CLI does. Returns {regions, layout} or null.
+export async function pageRegions(bitmap, unit, pipeline) {
+  if (unit.route?.rotate) return null;
+  const l = await (await getLayout()).detect(bitmap);
+  if (!l.regions.length) return null;
+  const sx = (unit.width || l.width) / l.width, sy = (unit.height || l.height) / l.height;
+  const W = Math.round(l.width * sx), H = Math.round(l.height * sy);
+  const regions = [
+    { order: -1, label: "page", bbox: [0, 0, W, H], score: 1, text: null, model: pipeline, tier: 1 },
+    ...l.regions.map((r) => ({
+      ...r, text: null, model: pipeline, tier: 1,
+      bbox: [r.bbox[0] * sx, r.bbox[1] * sy, r.bbox[2] * sx, r.bbox[3] * sy].map(Math.round),
+    })),
+  ];
+  return { regions, layout: l };
+}
+
+// Of the models the volunteer allows, the one whose pipeline has the most
+// pages waiting (null if none are wanted).
+export function choose(models, demand) {
+  let best = null, bestWaiting = 0;
+  for (const id of models) {
+    const row = (demand.pipelines || []).find((p) => p.pipeline === MODELS[id]?.pipeline);
+    if (row && row.waiting > bestWaiting) { best = id; bestWaiting = row.waiting; }
+  }
+  return best;
+}
+
+async function run({ coordinator, token, models, model, device = "webgpu", maxSide = 1024, once = false,
+                     layout: withLayout = true }) {
+  models = (models || (model ? [model] : [])).filter((id) => MODELS[id]);
+  const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
+  const post = (path, body = {}) =>
+    fetch(coordinator + path, { method: "POST", headers, body: JSON.stringify(body) });
+
+  let hosting = null; // model id we're hosting, if any
+  let ocr = null;     // its loaded pipeline (lazy)
 
   while (true) {
-    // 1. lease a page
-    const lease = await post("/api/v1/leases");
+    // 1. what's needed? host the allowed model with the most waiting pages
+    const demand = await (await fetch(coordinator + "/api/v1/demand", { headers })).json();
+    const want = choose(models, demand);
+    if (want !== hosting) {
+      hosting = want;
+      ocr = null; // drop the old model; the next OCR task loads the new one
+      postMessage({ type: "hosting", model: hosting });
+      say(hosting ? `pages are waiting for ${MODELS[hosting].label}; hosting it`
+                  : "no pages need a model you run; sorting pages instead");
+    }
+
+    // 2. lease: reading work for what we host, else a page to sort
+    const lease = await post("/api/v1/leases", {
+      pipelines: hosting ? [MODELS[hosting].pipeline] : [], tasks: ["route", "ocr"],
+    });
     if (lease.status === 204) {
       if (once) break;
-      say("no work; retrying in 30 s");
+      say("nothing to do right now; checking again in 30 s");
       await sleep(30_000);
       continue;
     }
     if (!lease.ok) throw new Error(`lease failed: HTTP ${lease.status}`);
     const unit = await lease.json();
-    say(`leased page ${unit.page_id} (${unit.canvas_id})`);
 
-    // 2. fetch the page image from its IIIF image service
+    if (unit.task === "route") {
+      // 3a. pick the model for the page: the router wants a 512 px image
+      say(`sorting page ${unit.page_id}`);
+      const img = await createImageBitmap(
+        await (await fetch(`${unit.image_service}/full/!512,512/0/default.jpg`)).blob());
+      const r = await (await getRouter()).classify(img);
+      const res = await post(`/api/v1/leases/${unit.page_id}`, {
+        task: "route",
+        classification: {
+          scripts: r.scripts, material: r.material, material_p: r.material_p,
+          layout: r.layout, has_text: r.has_text, rotate: r.rotate,
+        },
+      });
+      const body = await res.json().catch(() => ({}));
+      postMessage({ type: "routed", page_id: unit.page_id, status: res.status, body });
+      continue;
+    }
+
+    // 3b. read it with the model we're hosting
+    if (!ocr) {
+      const dtype = MODELS[hosting].dtype[device];
+      say(`loading ${MODELS[hosting].label} (first time downloads it)…`);
+      ocr = await loadOcr({ model: hosting, device, dtype });
+      say(`model ready in ${(ocr.load_ms / 1000).toFixed(1)} s`);
+    }
+    say(`reading page ${unit.page_id}`);
     const imageUrl = `${unit.image_service}/full/!1600,1600/0/default.jpg`;
     const image = await (await fetch(imageUrl)).blob();
-
-    // 3. OCR it
-    const r = await ocr.recognize(image, { maxSide });
+    const r = await ocr.recognize(image, { maxSide, rotate: unit.route?.rotate || 0 });
     say(`page ${unit.page_id}: ${r.new_tokens} tokens in ${(r.elapsed_ms / 1000).toFixed(1)} s`);
+
+    // layout: regions for segmentation (text stays whole-page). Optional: a
+    // failure here never costs the reading.
+    let seg = null;
+    if (withLayout) {
+      try {
+        seg = await pageRegions(await createImageBitmap(image), unit, MODELS[hosting].pipeline);
+        if (seg) say(`page ${unit.page_id}: ${seg.layout.regions.length} regions in ${(seg.layout.elapsed_ms / 1000).toFixed(1)} s`);
+      } catch (e) {
+        say(`layout failed (${e?.message || e}); sending the text without regions`);
+      }
+    }
 
     // 4. submit the result
     const res = await post(`/api/v1/leases/${unit.page_id}`, {
       text: r.text,
-      regions: [], // whole-page OCR; no layout step in the browser yet
-      pipeline: "browser-glm",
+      regions: seg?.regions || [],
+      pipeline: MODELS[hosting].pipeline,
       provenance: {
-        runtime: RUNTIME, model, device, dtype,
+        runtime: RUNTIME, model: hosting, device, dtype: ocr.dtype,
         elapsed_ms: Math.round(r.elapsed_ms),
         image_size: r.image_size,
         new_tokens: r.new_tokens,
-        user_agent: navigator.userAgent,
+        route: unit.route,
+        ...(seg && { layout_model: seg.layout.model, layout_ms: seg.layout.elapsed_ms,
+                     layout_device: seg.layout.device }),
       },
     });
     const body = await res.json().catch(() => ({}));
-    postMessage({ type: "result", page_id: unit.page_id, status: res.status, body, text: r.text, timings: r });
+    postMessage({ type: "result", page_id: unit.page_id, status: res.status, body, text: r.text, timings: r,
+                  image_url: imageUrl });
   }
   postMessage({ type: "done" });
 }

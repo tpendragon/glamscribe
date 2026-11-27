@@ -1,0 +1,207 @@
+defmodule OcrRunnerWeb.ContributeLiveTest do
+  # mutates :ocr_runner app env (registration mode)
+  use OcrRunnerWeb.ConnCase, async: false
+
+  import Phoenix.LiveViewTest
+
+  alias OcrRunner.{Repo, Volunteer}
+  alias OcrRunner.Library.{Item, Page}
+
+  setup do
+    Application.put_env(:ocr_runner, Volunteer, registration: :open)
+    on_exit(fn -> Application.delete_env(:ocr_runner, Volunteer) end)
+
+    item =
+      Repo.insert!(%Item{
+        id: "item-c",
+        label: "Pamphlet",
+        manifest_url: "https://example.org/m.json",
+        route: %{"expected_scripts" => ["latin"]}
+      })
+
+    for i <- 0..1 do
+      Repo.insert!(%Page{
+        item_id: item.id,
+        canvas_index: i,
+        image_service: "https://iiif.test/p#{i}"
+      })
+    end
+
+    Volunteer.offer_item(item.id)
+    %{item: item}
+  end
+
+  test "shows totals, open items and an empty feed", %{conn: conn} do
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    assert has_element?(view, "#stat-open", "2")
+    assert has_element?(view, "#queue-route", "2")
+    assert has_element?(view, "#demand-route", "2")
+    assert has_element?(view, "#stat-done", "0")
+    assert has_element?(view, "#open-item-c", "Pamphlet")
+    assert has_element?(view, "#open-item-c a[href='/api/v1/items/item-c/pages.jsonl']")
+    assert has_element?(view, "#join-form")
+    assert has_element?(view, "#activity #no-activity")
+    refute has_element?(view, "#activity li[id^='activity-']")
+  end
+
+  test "the page is cross-origin isolated (multi-threaded WASM for the worker)", %{conn: conn} do
+    conn = get(conn, ~p"/contribute")
+    assert get_resp_header(conn, "cross-origin-opener-policy") == ["same-origin"]
+    assert get_resp_header(conn, "cross-origin-embedder-policy") == ["credentialless"]
+
+    # other pages aren't
+    assert get_resp_header(get(build_conn(), ~p"/"), "cross-origin-embedder-policy") == []
+  end
+
+  test "joining creates an account, shows the token once and stores it client-side", %{conn: conn} do
+    {:ok, view, _} = live(conn, ~p"/contribute")
+
+    view |> form("#join-form", join: %{name: "Grace"}) |> render_submit()
+
+    assert has_element?(view, "#me", "Grace")
+
+    token =
+      view
+      |> element("#new-token code")
+      |> render()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.text()
+      |> String.trim()
+
+    assert Volunteer.worker_for_token(token) == {:ok, "Grace"}
+    assert_push_event(view, "store_token", %{token: ^token})
+
+    view |> element("#dismiss-token") |> render_click()
+    refute has_element?(view, "#new-token")
+  end
+
+  test "taken names show an error", %{conn: conn} do
+    {:ok, _, _} = Volunteer.register("Grace")
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    html = view |> form("#join-form", join: %{name: "Grace"}) |> render_submit()
+    assert html =~ "is taken"
+    refute has_element?(view, "#me")
+  end
+
+  test "a saved token restores the session; a bad one is forgotten", %{conn: conn} do
+    {:ok, _, token} = Volunteer.register("Hopper")
+    {:ok, view, _} = live(conn, ~p"/contribute")
+
+    render_hook(view, "restore", %{"token" => "nope"})
+    assert_push_event(view, "forget_token", %{})
+    refute has_element?(view, "#me")
+
+    render_hook(view, "restore", %{"token" => token})
+    assert has_element?(view, "#me", "Hopper")
+    refute has_element?(view, "#new-token")
+  end
+
+  test "start/stop drive the browser worker and results update the session", %{conn: conn} do
+    Application.put_env(:ocr_runner, :serve_browser_worker, true)
+    on_exit(fn -> Application.delete_env(:ocr_runner, :serve_browser_worker) end)
+    {:ok, _, token} = Volunteer.register("Lovelace")
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    render_hook(view, "restore", %{"token" => token})
+    render_hook(view, "capabilities", %{"webgpu" => true})
+
+    # LightOnOCR-3 1B is offered; the retired LightOnOCR-2 1B isn't
+    refute has_element?(view, "#run-form input[value='onnx-community/LightOnOCR-2-1B-ONNX']")
+    refute has_element?(view, "#run-form input[value='onnx-community/GLM-OCR-ONNX']")
+
+    assert has_element?(
+             view,
+             "#run-form input[value='ocr-runner/LightOnOCR-3-1B-ONNX'][checked]"
+           )
+
+    view
+    |> form("#run-form", run: %{models: ["ocr-runner/LightOnOCR-3-1B-ONNX"]})
+    |> render_submit()
+
+    assert_push_event(view, "start", %{
+      token: ^token,
+      models: ["ocr-runner/LightOnOCR-3-1B-ONNX"]
+    })
+
+    assert has_element?(view, "#stop")
+
+    # the worker reports which model it decided to host (by demand)
+    render_hook(view, "worker", %{
+      "type" => "hosting",
+      "model" => "ocr-runner/LightOnOCR-3-1B-ONNX"
+    })
+
+    assert has_element?(view, "#hosting")
+
+    render_hook(view, "worker", %{"type" => "log", "msg" => "model ready in 3.0 s"})
+    assert has_element?(view, "#status", "model ready")
+
+    render_hook(view, "worker", %{
+      "type" => "result",
+      "status" => 201,
+      "text" => "Hello from a page",
+      "image_url" => "https://iiif.test/p0/full/!1600,1600/0/default.jpg",
+      "seconds" => 12.5
+    })
+
+    assert has_element?(view, "#session-pages", "1")
+
+    render_hook(view, "worker", %{"type" => "routed", "status" => 201})
+    assert has_element?(view, "#session-sorted", "1")
+    assert has_element?(view, "#last-page", "Hello from a page")
+
+    view |> element("#stop") |> render_click()
+    assert_push_event(view, "stop", %{})
+    assert has_element?(view, "#start")
+  end
+
+  test "unknown models are dropped; with none allowed the browser only sorts", %{conn: conn} do
+    {:ok, _, token} = Volunteer.register("Turing")
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    render_hook(view, "restore", %{"token" => token})
+    render_submit(view, "start", %{"run" => %{"models" => ["evil/model"]}})
+    assert_push_event(view, "start", %{models: []})
+  end
+
+  test "the queue shows models nobody is running", %{conn: conn} do
+    OcrRunner.Repo.update_all(Page, set: [route: %{"pipeline" => "genizah-v21b"}])
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    assert has_element?(view, "#demand-genizah-v21b", "nobody running it")
+    assert has_element?(view, "#queue-orphaned", "2")
+
+    Volunteer.lease("lab", pipelines: ["genizah-v21b"], tasks: ["ocr"])
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    refute has_element?(view, "#demand-genizah-v21b", "nobody running it")
+  end
+
+  test "browsers without WebGPU get a fallback message", %{conn: conn} do
+    {:ok, _, token} = Volunteer.register("Noether")
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    render_hook(view, "restore", %{"token" => token})
+    render_hook(view, "capabilities", %{"webgpu" => false})
+    assert has_element?(view, "#no-webgpu")
+    refute has_element?(view, "#run-form")
+
+    # and deployments that don't serve the worker say so
+    assert has_element?(view, "#no-browser-worker")
+  end
+
+  test "contributions from anyone appear live", %{conn: conn} do
+    {:ok, view, _} = live(conn, ~p"/contribute")
+
+    {:ok, u} = Volunteer.lease("someone")
+    {:ok, c} = Volunteer.submit("someone", u.page_id, %{text: "Read it", pipeline: "browser-glm"})
+
+    assert has_element?(view, "#activity-#{c.id}", "someone")
+    assert has_element?(view, "#activity-#{c.id}", "GLM-OCR in a browser")
+    assert has_element?(view, "#stat-done", "1")
+    assert has_element?(view, "#lb-someone")
+  end
+
+  test "closed registration hides the join form", %{conn: conn} do
+    Application.put_env(:ocr_runner, Volunteer, registration: :closed)
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    refute has_element?(view, "#join-form")
+    assert has_element?(view, "#invite-only")
+    assert has_element?(view, "#token-form")
+  end
+end

@@ -2,15 +2,18 @@
 // A port of OcrRunner.RouterModel: letterbox -> uint8 NHWC tensor -> run -> decode.
 import * as ort from "./node_modules/onnxruntime-web/dist/ort.all.min.mjs";
 
-ort.env.wasm.wasmPaths = "/browser_worker/node_modules/onnxruntime-web/dist/";
+// ORT's .wasm files live next to this module's node_modules, wherever it's served.
+ort.env.wasm.wasmPaths = new URL("./node_modules/onnxruntime-web/dist/", import.meta.url).href;
 
 const SIZE = 512;
 let session, spec;
 
-// device: "wasm" or "webgpu"
-export async function loadRouter(device = "wasm") {
-  spec = await (await fetch("/router/model/labels.json")).json();
-  session = await ort.InferenceSession.create("/router/model/router_uint8.onnx", {
+// device: "wasm" or "webgpu". modelBase: where labels.json and
+// router_uint8.onnx are served — the coordinator hosts them at /models/router/
+// (the benchmark server uses /router/model/).
+export async function loadRouter(device = "wasm", modelBase = "/models/router/") {
+  spec = await (await fetch(modelBase + "labels.json")).json();
+  session = await ort.InferenceSession.create(modelBase + "router_uint8.onnx", {
     executionProviders: [device],
   });
   return session;

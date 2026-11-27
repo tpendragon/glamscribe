@@ -22,7 +22,14 @@ defmodule OcrRunner.Volunteer do
   import Ecto.Query
   alias OcrRunner.{Repo, Library, Metrics}
   alias OcrRunner.Library.Page
-  alias OcrRunner.Volunteer.Contribution
+  alias OcrRunner.Volunteer.{Account, Contribution, Presence}
+
+  @topic "volunteer:activity"
+
+  # a JSON map column set to nil through update_all holds the text 'null'
+  defmacrop unrouted(route) do
+    quote do: fragment("(? IS NULL OR ? = 'null')", unquote(route), unquote(route))
+  end
 
   # only pages explicitly offered to volunteers (`offer_item/2`); locally
   # queued pages belong to the Oban pipeline
@@ -34,36 +41,201 @@ defmodule OcrRunner.Volunteer do
   @doc "Share of leases that are hidden gold pages (known answers), 0.0–1.0."
   def gold_rate, do: Keyword.get(config(), :gold_rate, 0.0)
 
-  @doc "Map a bearer token to a worker name (authorized collaborators)."
+  @doc """
+  Whether anyone may self-register (`register/1`). `:open` for public
+  volunteering, `:closed` (default) when only configured tokens may work.
+  """
+  def registration, do: Keyword.get(config(), :registration, :closed)
+
+  @doc """
+  Map a bearer token to a worker name: configured collaborator tokens
+  (`OCR_VOLUNTEER_TOKENS`) first, then self-registered accounts.
+  """
   def worker_for_token(token) when is_binary(token) and token != "" do
     tokens = Keyword.get(config(), :tokens, %{})
 
-    Enum.find_value(tokens, :error, fn {t, name} ->
+    Enum.find_value(tokens, fn {t, name} ->
       if Plug.Crypto.secure_compare(t, token), do: {:ok, name}
-    end)
+    end) ||
+      case Repo.get_by(Account, token_hash: Account.hash(token)) do
+        %Account{name: name} -> {:ok, name}
+        nil -> :error
+      end
   end
 
   def worker_for_token(_), do: :error
 
   @doc """
-  Lease the next page for `worker`. Options: `:item_id` to restrict to one
-  item, `:now` (for tests). Returns `{:ok, unit}` or `:none`.
+  Self-register a volunteer. Returns `{:ok, account, token}`; the token is
+  only ever available here. Names used by configured tokens are reserved.
+  """
+  def register(name) do
+    token = :crypto.strong_rand_bytes(24) |> Base.url_encode64(padding: false)
+    reserved = config() |> Keyword.get(:tokens, %{}) |> Map.values()
+
+    %Account{token_hash: Account.hash(token)}
+    |> Account.changeset(%{name: name})
+    |> Ecto.Changeset.validate_exclusion(:name, reserved, message: "is taken")
+    |> Repo.insert()
+    |> case do
+      {:ok, account} -> {:ok, account, token}
+      error -> error
+    end
+  end
+
+  @doc "Subscribe to `{:contribution, event}` messages for every non-gold submission."
+  def subscribe, do: Phoenix.PubSub.subscribe(OcrRunner.PubSub, @topic)
+
+  # Gold (hidden test) pages never appear in the public feed, or workers
+  # could learn which pages are tests.
+  defp broadcast(%Contribution{status: "gold"}), do: :ok
+
+  defp broadcast(%Contribution{} = c) do
+    c = Repo.preload(c, page: :item)
+    Phoenix.PubSub.broadcast(OcrRunner.PubSub, @topic, {:contribution, event(c)})
+  end
+
+  @doc "Public view of a contribution (for the activity feed)."
+  def event(%Contribution{page: %Page{item: item} = page} = c) do
+    %{
+      id: c.id,
+      worker: c.worker,
+      status: c.status,
+      pipeline: c.pipeline,
+      page_id: page.id,
+      item_id: page.item_id,
+      label: item.label,
+      canvas_index: page.canvas_index,
+      image_service: page.image_service,
+      chars: String.length(c.text || ""),
+      elapsed_ms: get_in(c.provenance || %{}, ["elapsed_ms"]),
+      at: c.inserted_at
+    }
+  end
+
+  @doc """
+  Everything the public contribute page shows: totals, a leaderboard
+  (accepted pages and hidden-test accuracy per worker), recent activity
+  (excluding gold and rejected readings) and the items currently open to volunteers.
+  """
+  def summary(opts \\ []) do
+    recent_n = Keyword.get(opts, :recent, 20)
+
+    accepted =
+      from(c in Contribution,
+        where: c.status == "accepted",
+        group_by: c.worker,
+        select: {c.worker, %{pages: count(c.id), last_at: max(c.inserted_at)}}
+      )
+      |> Repo.all()
+      |> Map.new()
+
+    gold = worker_stats()
+
+    leaderboard =
+      (Map.keys(accepted) ++ Map.keys(gold))
+      |> Enum.uniq()
+      |> Enum.map(fn w ->
+        a = Map.get(accepted, w, %{pages: 0, last_at: nil})
+        g = Map.get(gold, w, %{gold_pages: 0, mean_cer: nil})
+        Map.merge(%{worker: w}, Map.merge(a, g))
+      end)
+      |> Enum.sort_by(&{-&1.pages, -&1.gold_pages, &1.worker})
+
+    recent =
+      from(c in Contribution,
+        where: c.status not in ["gold", "rejected", "superseded"],
+        order_by: [desc: c.id],
+        limit: ^recent_n,
+        preload: [page: :item]
+      )
+      |> Repo.all()
+      |> Enum.map(&event/1)
+
+    open_items =
+      from(p in Page,
+        join: i in assoc(p, :item),
+        where: p.status in @workable or like(p.pipeline, "volunteer:%"),
+        group_by: [i.id, i.label],
+        select: %{
+          id: i.id,
+          label: i.label,
+          open: sum(fragment("CASE WHEN ? IN ('offered','leased') THEN 1 ELSE 0 END", p.status)),
+          done: sum(fragment("CASE WHEN ? = 'done' THEN 1 ELSE 0 END", p.status))
+        },
+        order_by: i.label
+      )
+      |> Repo.all()
+
+    %{
+      pages_done:
+        Repo.one(from p in Page, where: like(p.pipeline, "volunteer:%"), select: count()),
+      pages_open: Repo.one(from p in Page, where: p.status in @workable, select: count()),
+      demand: demand(),
+      volunteers: length(leaderboard),
+      leaderboard: leaderboard,
+      recent: recent,
+      open_items: open_items
+    }
+  end
+
+  @doc """
+  Lease the next unit of work for `worker`. Every unit has a `task`:
+
+    * `"route"` — run the page picker (the 10 MB router ONNX) on the page and
+      submit its classification with `submit_route/4`. The coordinator never
+      runs a model; it only applies the routing table to what it's sent.
+    * `"ocr"` — read the page with the pipeline its route names (`route`).
+      A page is only ever leased to a worker hosting that exact pipeline;
+      if nobody does, it waits in the queue (`demand/0` reports it).
+
+  Options:
+
+    * `:pipelines` — the routed pipelines this worker hosts, by canonical
+      name (e.g. `["chandra-page", "lighton4b"]`, or a browser's
+      `["browser-lighton3-1b"]`). `nil` (trusted callers and tests only) means
+      "anything, routed or not".
+    * `:tasks` — what the worker accepts, default `["ocr"]`; `["route", "ocr"]`
+      to also sort pages when there's no reading work for it.
+    * `:scripts` — writing systems the worker reads; only items whose catalog
+      hints fit.
+    * `:item_id`, `:gold` (force/skip a hidden test page), `:now` (tests).
+
+  Every call also records the worker's presence (what it hosts, when it was
+  last seen). Returns `{:ok, unit}` or `:none`.
   """
   def lease(worker, opts \\ []) do
     now = Keyword.get(opts, :now, DateTime.utc_now()) |> DateTime.truncate(:second)
+    tasks = Keyword.get(opts, :tasks, ["ocr"])
+    pipelines = opts[:pipelines]
+    record_presence(worker, pipelines, tasks, now)
 
     gold? = Keyword.get_lazy(opts, :gold, fn -> :rand.uniform() < gold_rate() end)
 
     Repo.transaction(fn ->
       pick =
-        (gold? && is_nil(opts[:item_id]) && next_gold(worker)) ||
-          next_page(worker, now, opts[:item_id])
+        cond do
+          "ocr" not in tasks ->
+            nil
+
+          page = gold? && is_nil(opts[:item_id]) && next_gold(worker, pipelines) ->
+            {"ocr", page}
+
+          page = next_page(worker, now, opts[:item_id], opts[:scripts], pipelines) ->
+            {"ocr", page}
+
+          true ->
+            nil
+        end ||
+          if "route" in tasks do
+            if page = next_unrouted(worker, now, opts[:item_id]), do: {"route", page}
+          end
 
       case pick do
         nil ->
           :none
 
-        page ->
+        {task, page} ->
           # gold pages keep their status; only the lease is recorded
           status = if page.gold_text, do: page.status, else: "leased"
           expires = DateTime.add(now, lease_seconds())
@@ -79,7 +251,8 @@ defmodule OcrRunner.Volunteer do
               ]
             )
 
-          {:ok, unit(%{Repo.preload(page, :item) | lease_expires_at: expires, leased_by: worker})}
+          page = %{Repo.preload(page, :item) | lease_expires_at: expires, leased_by: worker}
+          {:ok, unit(page, task)}
       end
     end)
     |> case do
@@ -88,48 +261,117 @@ defmodule OcrRunner.Volunteer do
     end
   end
 
-  defp next_page(worker, now, item_id) do
-    done_by_worker = from(c in Contribution, where: c.worker == ^worker, select: c.page_id)
+  defp record_presence(worker, pipelines, tasks, now) do
+    Repo.insert!(
+      %Presence{worker: worker, pipelines: pipelines || ["*"], tasks: tasks, seen_at: now},
+      on_conflict: {:replace, [:pipelines, :tasks, :seen_at]},
+      conflict_target: :worker
+    )
+  end
 
+  defp free_or_mine(q, worker, now) do
+    # free, expired, or (re-)leased to this same worker
+    where(q, [p], is_nil(p.leased_by) or p.lease_expires_at < ^now or p.leased_by == ^worker)
+  end
+
+  # pages this worker has read (a superseded reading, from before the page
+  # was re-run, doesn't stop them reading it again; a rejected one does)
+  defp done_by(worker),
+    do:
+      from(c in Contribution,
+        where: c.worker == ^worker and c.status != "superseded",
+        select: c.page_id
+      )
+
+  defp next_page(worker, now, item_id, scripts, pipelines) do
+    # rejected readings don't count toward a page's replication
     contribution_count =
-      from(c in Contribution, where: c.page_id == parent_as(:page).id, select: count(c.id))
+      from(c in Contribution,
+        where: c.page_id == parent_as(:page).id and c.status not in ["rejected", "superseded"],
+        select: count(c.id)
+      )
 
     from(p in Page,
       as: :page,
       where: p.status in @workable,
-      where: p.id not in subquery(done_by_worker),
-      # free, expired, or (re-)leased to this same worker
-      where: is_nil(p.leased_by) or p.lease_expires_at < ^now or p.leased_by == ^worker,
+      where: p.id not in subquery(done_by(worker)),
       where: subquery(contribution_count) < p.replication,
       order_by: [asc: p.item_id, asc: p.canvas_index],
       limit: 1
     )
+    |> free_or_mine(worker, now)
+    |> hosted(pipelines)
+    |> maybe_item(item_id)
+    |> maybe_scripts(scripts)
+    |> Repo.one()
+  end
+
+  # only pages routed to a pipeline this worker hosts (nil: anything)
+  defp hosted(q, nil), do: q
+
+  defp hosted(q, pipelines) when is_list(pipelines) do
+    where(q, [p], fragment("json_extract(?, '$.pipeline')", p.route) in ^pipelines)
+  end
+
+  # A page nobody has routed yet: open volunteer work on an item that uses
+  # the router (pipeline auto/auto-accurate), or a gold page, so test pages
+  # get routed like everything else and their units look the same.
+  defp next_unrouted(worker, now, item_id) do
+    from(p in Page,
+      join: i in assoc(p, :item),
+      where: unrouted(p.route),
+      where:
+        (p.status in @workable and
+           (is_nil(i.pipeline) or i.pipeline in ["auto", "auto-accurate"])) or
+          (not is_nil(p.gold_text) and p.status not in @workable),
+      order_by: [asc: p.item_id, asc: p.canvas_index],
+      limit: 1
+    )
+    |> free_or_mine(worker, now)
     |> maybe_item(item_id)
     |> Repo.one()
   end
 
-  # a gold page this worker hasn't done yet (random, so order can't be learned)
-  defp next_gold(worker) do
-    done_by_worker = from(c in Contribution, where: c.worker == ^worker, select: c.page_id)
+  defp maybe_scripts(q, nil), do: q
 
+  defp maybe_scripts(q, scripts) do
+    accepted = scripts |> OcrRunner.Scripts.parse() |> Enum.map(&to_string/1) |> Jason.encode!()
+
+    # every expected script of the item must be one the worker reads
+    from p in q,
+      join: i in assoc(p, :item),
+      where:
+        fragment(
+          "NOT EXISTS (SELECT 1 FROM json_each(json_extract(?, '$.expected_scripts')) WHERE value NOT IN (SELECT value FROM json_each(?)))",
+          i.route,
+          ^accepted
+        )
+  end
+
+  # A gold page this worker hasn't done yet (random, so order can't be
+  # learned), routed to a pipeline it hosts, so a gold unit always looks
+  # like the work that worker normally gets.
+  defp next_gold(worker, pipelines) do
     from(p in Page,
-      where: not is_nil(p.gold_text) and p.id not in subquery(done_by_worker),
+      where: not is_nil(p.gold_text) and p.id not in subquery(done_by(worker)),
       # pages currently in normal volunteer work are never used as gold
       where: p.status not in @workable,
       order_by: fragment("RANDOM()"),
       limit: 1
     )
+    |> hosted(pipelines)
     |> Repo.one()
   end
 
   defp maybe_item(q, nil), do: q
   defp maybe_item(q, id), do: where(q, [p], p.item_id == ^id)
 
-  @doc "The work unit sent to a worker: everything needed to OCR the page."
-  def unit(%Page{} = page) do
+  @doc "The work unit sent to a worker: everything needed to route or OCR the page."
+  def unit(%Page{} = page, task \\ "ocr") do
     hints = OcrRunner.Router.page_hints(page.item)
 
     %{
+      task: task,
       page_id: page.id,
       item_id: page.item_id,
       canvas_index: page.canvas_index,
@@ -140,8 +382,137 @@ defmodule OcrRunner.Volunteer do
       expected_scripts: hints.expected_scripts,
       direction: hints.direction,
       pipeline: page.item.pipeline || "auto",
+      route: if(task == "ocr", do: public_route(page.route)),
       lease_expires_at: page.lease_expires_at
     }
+  end
+
+  # what an OCR worker needs from the stored route (not who routed it)
+  defp public_route(nil), do: nil
+  defp public_route(route), do: Map.drop(route, ["routed_by"])
+
+  @router_keys ~w(scripts material material_p layout has_text rotate)
+
+  @doc """
+  What's waiting and who could do it: `to_route` (pages nobody has sorted
+  yet; any worker that accepts "route" tasks can), and per routed pipeline
+  the number of `waiting` pages and of `hosts` online (workers seen within
+  a lease period that host it). A pipeline with waiting pages and no hosts
+  is work nobody is running right now. Browsers use this to decide which
+  model, if any, is worth loading.
+  """
+  def demand(now \\ DateTime.utc_now()) do
+    to_route =
+      Repo.one(
+        from p in Page, where: p.status in @workable and unrouted(p.route), select: count()
+      )
+
+    waiting =
+      from(p in Page,
+        where: p.status in @workable and not unrouted(p.route),
+        group_by: fragment("json_extract(?, '$.pipeline')", p.route),
+        select: {fragment("json_extract(?, '$.pipeline')", p.route), count()}
+      )
+      |> Repo.all()
+      |> Map.new()
+
+    since = DateTime.add(now, -lease_seconds()) |> DateTime.truncate(:second)
+    online = Repo.all(from w in Presence, where: w.seen_at >= ^since)
+
+    hosts = fn pipeline ->
+      Enum.count(
+        online,
+        &("ocr" in &1.tasks and (pipeline in &1.pipelines or "*" in &1.pipelines))
+      )
+    end
+
+    %{
+      to_route: to_route,
+      sorters: Enum.count(online, &("route" in &1.tasks)),
+      pipelines:
+        waiting
+        |> Enum.map(fn {p, n} -> %{pipeline: p, waiting: n, hosts: hosts.(p)} end)
+        |> Enum.sort_by(&{-&1.waiting, &1.pipeline})
+    }
+  end
+
+  @doc """
+  Record a volunteer's page-picker result for `page_id` (a `"route"` unit).
+  `classification` is the router's output (`scripts`, `material`, `layout`,
+  `has_text`, `rotate`, …). The coordinator applies the routing table
+  (`OcrRunner.PageRouter.decide/3`, a lookup, not a model) with the item's
+  catalog hints (the `:volunteer` table: most accurate, or a fast browser
+  model where evals show it's as good) and stores the route; the page
+  then goes only to workers hosting that pipeline. Returns `{:ok, route}`
+  or `{:error, reason}`.
+  """
+  def submit_route(worker, page_id, classification, opts \\ []) do
+    now = Keyword.get(opts, :now, DateTime.utc_now())
+
+    Repo.transaction(fn ->
+      page = Repo.get(Page, page_id) || Repo.rollback(:not_found)
+      page = Repo.preload(page, :item)
+
+      cond do
+        not is_nil(page.route) ->
+          Repo.rollback(:already_routed)
+
+        page.leased_by != worker and
+            not (is_nil(page.leased_by) or DateTime.compare(page.lease_expires_at, now) == :lt) ->
+          Repo.rollback(:not_leased)
+
+        not is_map(classification) or not is_list(classification["scripts"]) ->
+          Repo.rollback(:invalid_classification)
+
+        true ->
+          hints = OcrRunner.Router.page_hints(page.item)
+          # the most accurate pick, or a fast browser model where our evals
+          # show it's about as accurate (PageRouter.choose/2, :volunteer)
+          language = (page.item.route || %{})["language"]
+
+          route =
+            classification
+            |> Map.take(@router_keys)
+            |> OcrRunner.PageRouter.decide(hints.expected_scripts, :volunteer, language)
+            |> OcrRunner.Evals.json_safe()
+            |> Map.new(fn {k, v} -> {to_string(k), v} end)
+            |> Map.put("routed_by", worker)
+
+          # "none" (no text on the page) needs no reader: the page is done
+          finish =
+            cond do
+              page.gold_text ->
+                [status: page.status]
+
+              route["pipeline"] == "none" ->
+                [status: "done", text: "", pipeline: "volunteer:none"]
+
+              true ->
+                [status: "offered"]
+            end
+
+          from(p in Page, where: p.id == ^page.id)
+          |> Repo.update_all(
+            set:
+              finish ++
+                [
+                  route: route,
+                  leased_by: nil,
+                  lease_expires_at: nil,
+                  updated_at: NaiveDateTime.utc_now()
+                ]
+          )
+
+          route
+      end
+    end)
+    |> tap(fn
+      {:ok, %{"pipeline" => "none"}} ->
+        Library.refresh_item_status(Repo.get!(Page, page_id).item_id)
+
+      _ ->
+        :ok
+    end)
   end
 
   @doc """
@@ -167,7 +538,7 @@ defmodule OcrRunner.Volunteer do
           Repo.rollback(:already_settled)
 
         true ->
-          attrs = Map.new(attrs, fn {k, v} -> {to_string(k), v} end)
+          attrs = attrs |> Map.new(fn {k, v} -> {to_string(k), v} end) |> clean()
 
           c =
             %Contribution{page_id: page.id, worker: worker}
@@ -186,14 +557,60 @@ defmodule OcrRunner.Volunteer do
       end
     end)
     |> tap(fn
-      {:ok, c} -> Library.refresh_item_status(Repo.get!(Page, c.page_id).item_id)
-      _ -> :ok
+      {:ok, c} ->
+        Library.refresh_item_status(Repo.get!(Page, c.page_id).item_id)
+        broadcast(c)
+
+      _ ->
+        :ok
     end)
   end
 
+  @doc """
+  Server-side cleanup of a submission (string keys):
+
+    * raw model output from browser workers gets what the local pipeline does
+      for the same model family (e.g. LightOnOCR's invented image
+      descriptions);
+    * regions are reduced to well-formed ones (`clean_regions/1`).
+  """
+  def clean(attrs), do: attrs |> clean_text() |> Map.update("regions", [], &clean_regions/1)
+
+  defp clean_text(%{"pipeline" => "browser-lighton" <> _, "text" => t} = attrs) when is_binary(t),
+    do: %{attrs | "text" => OcrRunner.HtmlText.strip_figure_descriptions(t)}
+
+  defp clean_text(attrs), do: attrs
+
+  @max_regions 500
+  @region_keys ~w(bbox label raw_label score order text model tier flags attempts area)
+
+  @doc """
+  Regions from volunteers are untrusted: keep at most #{@max_regions} that
+  have a four-number `bbox` and a short string `label`, and only the keys the
+  reader and exports use (#{Enum.join(@region_keys, ", ")}).
+  """
+  def clean_regions(regions) when is_list(regions) do
+    regions
+    |> Enum.filter(&region?/1)
+    |> Enum.take(@max_regions)
+    |> Enum.map(&(&1 |> Map.new(fn {k, v} -> {to_string(k), v} end) |> Map.take(@region_keys)))
+  end
+
+  def clean_regions(_), do: []
+
+  defp region?(%{} = r) do
+    bbox = r["bbox"] || r[:bbox]
+    label = r["label"] || r[:label]
+
+    match?([_, _, _, _], bbox) and Enum.all?(bbox, &is_number/1) and
+      is_binary(label) and byte_size(label) <= 40
+  end
+
+  defp region?(_), do: false
+
   # Score against the known text; never touches the page's own OCR.
   defp score_gold(page, worker, attrs) do
-    attrs = Map.new(attrs, fn {k, v} -> {to_string(k), v} end)
+    attrs = attrs |> Map.new(fn {k, v} -> {to_string(k), v} end) |> clean()
 
     cer =
       case attrs["text"] do
@@ -272,13 +689,23 @@ defmodule OcrRunner.Volunteer do
 
     %{
       "expected_scripts" => Enum.map(hints[:expected_scripts] || [], &to_string/1),
-      "direction" => to_string(hints[:direction] || "ltr")
+      "direction" => to_string(hints[:direction] || "ltr"),
+      # like a catalog language, so gold pages route like real ones
+      "language" => gold_language(ep.category)
     }
   end
 
+  @languages %{"en" => "English", "es" => "Spanish", "el" => "Greek", "ru" => "Russian"}
+  defp gold_language(category), do: @languages[category |> String.split("_") |> hd()]
+
   @doc false
   def settle(%Page{} = page) do
-    cs = Repo.all(from c in Contribution, where: c.page_id == ^page.id, order_by: c.id)
+    cs =
+      Repo.all(
+        from c in Contribution,
+          where: c.page_id == ^page.id and c.status not in ["rejected", "superseded"],
+          order_by: c.id
+      )
 
     cond do
       length(cs) < page.replication ->
@@ -327,11 +754,53 @@ defmodule OcrRunner.Volunteer do
     |> Repo.update!()
   end
 
-  @doc "Make pages of an item available to volunteers (`replication` copies each)."
-  def offer_item(item_id, replication \\ 1) do
-    from(p in Page, where: p.item_id == ^item_id and p.status not in ["done", "gold"])
-    |> Repo.update_all(
-      set: [status: "offered", replication: replication, leased_by: nil, lease_expires_at: nil]
+  @doc """
+  Make pages of an item available to volunteers (`replication` copies
+  each). `pages` limits it to those canvas indexes.
+
+  Items on `auto`/`auto-accurate` (or no pipeline) are sorted by volunteers
+  ("route" tasks). An item whose pipeline was chosen by hand skips that:
+  its pages are routed to that pipeline here.
+  """
+  def offer_item(item_id, replication \\ 1, pages \\ nil) do
+    pages_q =
+      from(p in Page, where: p.item_id == ^item_id and p.status not in ["done", "gold"])
+      |> then(fn q -> if pages, do: where(q, [p], p.canvas_index in ^pages), else: q end)
+
+    result =
+      Repo.update_all(pages_q,
+        set: [status: "offered", replication: replication, leased_by: nil, lease_expires_at: nil]
+      )
+
+    case Repo.get(OcrRunner.Library.Item, item_id) do
+      %{pipeline: p} when is_binary(p) and p not in ["auto", "auto-accurate"] ->
+        route = %{"pipeline" => p, "reason" => "chosen for this item", "routed_by" => "operator"}
+        from(p in pages_q, where: unrouted(p.route)) |> Repo.update_all(set: [route: route])
+
+      _ ->
+        :ok
+    end
+
+    Library.refresh_item_status(item_id)
+    result
+  end
+
+  @doc """
+  Re-run pages with volunteers: earlier readings are marked `superseded`
+  (they no longer count, and their readers may read the page again), routes
+  are cleared, and the pages are offered again, done ones included.
+  """
+  def reoffer_item(item_id, replication \\ 1) do
+    page_ids = from(p in Page, where: p.item_id == ^item_id and p.status != "gold", select: p.id)
+
+    from(c in Contribution,
+      where: c.page_id in subquery(page_ids) and c.status not in ["gold", "rejected"]
     )
+    |> Repo.update_all(set: [status: "superseded"])
+
+    from(p in Page, where: p.id in subquery(page_ids))
+    |> Repo.update_all(set: [status: "queued", route: nil])
+
+    offer_item(item_id, replication)
   end
 end

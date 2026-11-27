@@ -34,4 +34,16 @@ defmodule OcrRunner.HtmlTextFiguresTest do
   test "text without figures is unchanged" do
     assert HtmlText.strip_figure_descriptions("A\n\nB") == "A\n\nB"
   end
+
+  test "drops LightOnOCR-2 1B image placeholders and 'Note: The image' paragraphs" do
+    t =
+      "# BASTA\n\nNO VOTA, DECIDE\n\n![image](image_1.png)\n\nNote: The image contains two stylized illustrations of a face."
+
+    assert HtmlText.strip_figure_descriptions(t) == "# BASTA\n\nNO VOTA, DECIDE"
+  end
+
+  test "a sentence merely mentioning a note is kept" do
+    assert HtmlText.strip_figure_descriptions("Note: the meeting is at 5.") ==
+             "Note: the meeting is at 5."
+  end
 end

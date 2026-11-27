@@ -133,13 +133,31 @@ if tokens = System.get_env("OCR_VOLUNTEER_TOKENS") do
       {String.trim(t), String.trim(name)}
     end
 
-  gold =
-    case Float.parse(System.get_env("OCR_VOLUNTEER_GOLD_RATE", "0")) do
-      {v, _} -> v
-      :error -> 0.0
-    end
+  config :ocr_runner, OcrRunner.Volunteer, tokens: tokens
+end
 
-  config :ocr_runner, OcrRunner.Volunteer, tokens: tokens, gold_rate: gold
+if gold = System.get_env("OCR_VOLUNTEER_GOLD_RATE") do
+  case Float.parse(gold) do
+    {v, _} -> config :ocr_runner, OcrRunner.Volunteer, gold_rate: v
+    :error -> :ok
+  end
+end
+
+# OCR_VOLUNTEER_REGISTRATION=open lets anyone self-register at /contribute
+# (default: closed, only OCR_VOLUNTEER_TOKENS may work).
+case System.get_env("OCR_VOLUNTEER_REGISTRATION") do
+  "open" -> config :ocr_runner, OcrRunner.Volunteer, registration: :open
+  "closed" -> config :ocr_runner, OcrRunner.Volunteer, registration: :closed
+  _ -> :ok
+end
+
+# Where queued pages are read: volunteers (default: offered at /contribute,
+# read by browsers and command-line volunteers) or OCR_PROCESS_WITH=local
+# (Oban jobs for our own OCR_ROLE=worker node).
+case System.get_env("OCR_PROCESS_WITH") do
+  "local" -> config :ocr_runner, :process_with, :local
+  "volunteers" -> config :ocr_runner, :process_with, :volunteers
+  _ -> :ok
 end
 
 # Node roles. Only a node that asks for it runs Oban queues, so ad-hoc

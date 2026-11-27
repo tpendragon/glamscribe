@@ -41,12 +41,17 @@ defmodule OcrRunner.HtmlText do
   Remove LightOnOCR-style image descriptions: a `### Figure – title` heading,
   an optional `*Type: …*` line, and up to two following description
   paragraphs (stopping at the next heading). Text before the heading in the
-  same block is kept.
+  same block is kept. Also drops the 1B model's `![image](…)` placeholders
+  and "Note: The image …" paragraphs.
   """
   def strip_figure_descriptions(text) do
     {kept, _skip} =
       text
+      # LightOnOCR-2 1B: `![image](image_1.png)` placeholders and a trailing
+      # "Note: The image contains …" paragraph
+      |> String.replace(~r/!\[[^\]]*\]\([^)]*\)/u, "")
       |> String.split(~r/\n\s*\n/u)
+      |> Enum.reject(&Regex.match?(~r/^\s*Note: (The|This) image\b/u, &1))
       |> Enum.reduce({[], 0}, fn block, {acc, skip} ->
         lines = String.split(block, "\n")
 

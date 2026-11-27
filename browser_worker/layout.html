@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Layout bench</title>
+<pre id="log"></pre>
+<script type="module">
+  // Bench page: layout.html?device=wasm|webgpu&pages=a,b,c
+  import { loadLayout, detect } from "./layout.js";
+  const q = new URLSearchParams(location.search);
+  const device = q.get("device") || "wasm";
+  const pages = q.get("pages").split(",");
+  const log = (s) => (document.getElementById("log").textContent += s + "\n");
+  try {
+    const loaded = await loadLayout(device, q.get("model") || "/model_server/models/pp_doclayout_v3.onnx");
+    const results = [];
+    for (const page of pages) {
+      const bmp = await createImageBitmap(await (await fetch(`/evals/images/${page}.jpg`)).blob());
+      const r = await detect(bmp);
+      results.push({ page, ...r });
+      log(`${page} ${r.regions.length} regions ${r.elapsed_ms} ms`);
+    }
+    window.__done = { requested: device, ...loaded, results, ua: navigator.userAgent };
+  } catch (e) {
+    window.__done = { error: String(e && e.stack || e) };
+  }
+</script>

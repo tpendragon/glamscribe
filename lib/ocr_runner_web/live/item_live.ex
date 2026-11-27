@@ -106,7 +106,7 @@ defmodule OcrRunnerWeb.ItemLive do
 
       {:noreply,
        socket
-       |> put_flash(:info, "Re-queued #{socket.assigns.page_count} pages with #{pipeline}")
+       |> put_flash(:info, requeued_message(socket.assigns.page_count, pipeline))
        |> assign(:item, Library.get_item_summary!(socket.assigns.item.id))}
     else
       {:noreply, put_flash(socket, :error, "Unknown pipeline #{pipeline}")}
@@ -500,5 +500,11 @@ defmodule OcrRunnerWeb.ItemLive do
       "t#{a["tier"]} #{a["model"]}: #{if a["ok"], do: "ok", else: "rejected"} #{a["ms"]}ms #{a["tokens"]}tok #{flags}"
     end)
     |> Enum.join("\n")
+  end
+
+  defp requeued_message(n, pipeline) do
+    if Library.process_with() == :volunteers,
+      do: "Offered #{n} pages to volunteers again (#{pipeline})",
+      else: "Re-queued #{n} pages with #{pipeline}"
   end
 end

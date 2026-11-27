@@ -72,7 +72,10 @@ defmodule OcrRunnerWeb.LibraryLive do
      socket
      |> assign(:ingesting, nil)
      |> assign(:form, to_form(%{"input" => "", "pipeline" => "auto"}, as: :ingest))
-     |> put_flash(:info, "Ingested “#{item.label || item.id}” — #{item.page_count} pages queued")
+     |> put_flash(
+       :info,
+       "Ingested “#{item.label || item.id}” — #{item.page_count} pages #{queued_where()}"
+     )
      |> load_items()}
   end
 
@@ -202,5 +205,11 @@ defmodule OcrRunnerWeb.LibraryLive do
       </div>
     </Layouts.app>
     """
+  end
+
+  defp queued_where do
+    if Library.process_with() == :volunteers,
+      do: "offered to volunteers (see Contribute)",
+      else: "queued"
   end
 end

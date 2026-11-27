@@ -28,29 +28,39 @@ defmodule OcrRunner.Recognizer do
     t0 = System.monotonic_time(:millisecond)
 
     result =
-      case spec.backend do
-        :ollama ->
-          ollama(spec, image, prompt, max_tokens)
-
-        :openai ->
-          openai(spec, image, prompt, max_tokens)
-
-        :gemini ->
-          OcrRunner.Gemini.generate(image, prompt,
-            model: spec.model,
-            max_tokens: max_tokens,
-            thinking_budget: spec[:thinking_budget],
-            media_resolution: spec[:media_resolution],
-            prices: spec[:prices] || %{input: 2.5, output: 15.0},
-            thinking_level: spec[:thinking_level]
-          )
-      end
+      if spec[:concurrency],
+        do:
+          OcrRunner.ModelLimiter.run(spec.name, spec.concurrency, fn ->
+            call(spec, image, prompt, max_tokens)
+          end),
+        else: call(spec, image, prompt, max_tokens)
 
     elapsed = System.monotonic_time(:millisecond) - t0
 
     case result do
       {:ok, r} -> {:ok, Map.put(r, :elapsed_ms, elapsed)}
       err -> err
+    end
+  end
+
+  # model specs with `concurrency:` are capped per node (OcrRunner.ModelLimiter)
+  defp call(spec, image, prompt, max_tokens) do
+    case spec.backend do
+      :ollama ->
+        ollama(spec, image, prompt, max_tokens)
+
+      :openai ->
+        openai(spec, image, prompt, max_tokens)
+
+      :gemini ->
+        OcrRunner.Gemini.generate(image, prompt,
+          model: spec.model,
+          max_tokens: max_tokens,
+          thinking_budget: spec[:thinking_budget],
+          media_resolution: spec[:media_resolution],
+          prices: spec[:prices] || %{input: 2.5, output: 15.0},
+          thinking_level: spec[:thinking_level]
+        )
     end
   end
 

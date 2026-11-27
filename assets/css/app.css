@@ -119,3 +119,9 @@ body { font-feature-settings: "kern"; }
 .region-block.is-hot { background-color: oklch(97% 0.03 85); box-shadow: inset 3px 0 0 oklch(70% 0.15 70); }
 
 .ocr-text { font-family: var(--font-text); line-height: 1.6; unicode-bidi: plaintext; }
+
+/* contribute page: new activity rows fade in */
+@keyframes fadein {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}

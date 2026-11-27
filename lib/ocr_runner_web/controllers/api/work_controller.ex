@@ -3,18 +3,62 @@ defmodule OcrRunnerWeb.Api.WorkController do
   Volunteer worker API (see `OcrRunner.Volunteer`).
 
       POST /api/v1/leases               -> 200 unit | 204 no work
-      POST /api/v1/leases/:page_id      -> 201 contribution | 409 | 422
-        body: {"text": "...", "regions": [...], "pipeline": "auto", "provenance": {...}}
+        body:
+          {"pipelines": ["chandra-page", ...],  routed pipelines this worker hosts
+           "tasks": ["route", "ocr"],           default ["ocr"]
+           "scripts": ["latin"],                (optional) writing systems it reads
+           "item_id": "..."}                    (optional)
+        unit: {"task": "ocr" | "route", "page_id", "image_service", "route", ...}
+
+      GET /api/v1/demand                -> {"to_route": n, "sorters": n,
+                                            "pipelines": [{"pipeline", "waiting", "hosts"}]}
+
+      POST /api/v1/leases/:page_id      -> 201 | 409 | 422
+        OCR result:   {"text": "...", "regions": [...], "pipeline": "auto", "provenance": {...}}
+        route result: {"task": "route", "classification": {"scripts", "material", "layout",
+                                                           "has_text", "rotate", ...}}
   """
   use OcrRunnerWeb, :controller
 
   alias OcrRunner.Volunteer
 
   def lease(conn, params) do
-    case Volunteer.lease(conn.assigns.worker, item_id: params["item_id"]) do
+    opts = [
+      item_id: params["item_id"],
+      scripts: if(is_list(params["scripts"]), do: params["scripts"]),
+      # a worker that doesn't say what it hosts gets no reading work
+      pipelines: if(is_list(params["pipelines"]), do: params["pipelines"], else: []),
+      tasks: if(is_list(params["tasks"]), do: params["tasks"], else: ["ocr"])
+    ]
+
+    case Volunteer.lease(conn.assigns.worker, opts) do
       {:ok, unit} -> json(conn, unit)
       :none -> send_resp(conn, 204, "")
       {:error, e} -> conn |> put_status(500) |> json(%{error: inspect(e)})
+    end
+  end
+
+  def demand(conn, _params), do: json(conn, Volunteer.demand())
+
+  def submit(conn, %{"page_id" => page_id, "task" => "route"} = params) do
+    with {id, ""} <- Integer.parse(page_id),
+         {:ok, route} <-
+           Volunteer.submit_route(conn.assigns.worker, id, params["classification"]) do
+      conn
+      |> put_status(201)
+      |> json(%{status: "routed", pipeline: route["pipeline"]})
+    else
+      :error ->
+        conn |> put_status(404) |> json(%{error: "not_found"})
+
+      {:error, :not_found} ->
+        conn |> put_status(404) |> json(%{error: "not_found"})
+
+      {:error, :invalid_classification} ->
+        conn |> put_status(422) |> json(%{error: "invalid_classification"})
+
+      {:error, r} ->
+        conn |> put_status(409) |> json(%{error: r})
     end
   end
 
@@ -23,7 +67,9 @@ defmodule OcrRunnerWeb.Api.WorkController do
 
     with {id, ""} <- Integer.parse(page_id),
          {:ok, c} <- Volunteer.submit(conn.assigns.worker, id, attrs) do
-      conn |> put_status(201) |> json(%{id: c.id, status: c.status})
+      # a gold (hidden test) page reports like any fresh submission
+      status = if c.status == "gold", do: "submitted", else: c.status
+      conn |> put_status(201) |> json(%{id: c.id, status: status})
     else
       :error ->
         conn |> put_status(404) |> json(%{error: "not_found"})

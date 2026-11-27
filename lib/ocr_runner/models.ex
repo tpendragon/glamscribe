@@ -143,6 +143,34 @@ defmodule OcrRunner.Models do
   def for_runtime(name, :gguf), do: Map.get(@gguf_pipelines, name, name)
   def for_runtime(name, _), do: name
 
+  @doc """
+  The routed pipelines this machine can run, by canonical name (what a
+  volunteer worker tells the coordinator it hosts). Under `:gguf`, the
+  pipelines whose GGUF weights are all downloaded (`mix ocr.fetch_models`);
+  under `:native`, every pipeline (a lab machine with all services).
+  """
+  def hostable_pipelines(runtime \\ runtime())
+
+  def hostable_pipelines(:gguf) do
+    manifest = OcrRunner.Weights.manifest()
+
+    @gguf_pipelines
+    |> Enum.filter(fn {_canonical, gguf} ->
+      gguf
+      |> pipeline()
+      |> Enum.all?(fn spec ->
+        files = OcrRunner.Weights.select(manifest, [spec.model])
+
+        files != [] and
+          Enum.all?(files, fn {f, _} -> File.exists?(Path.join(OcrRunner.Weights.dir(), f)) end)
+      end)
+    end)
+    |> Enum.map(&elem(&1, 0))
+    |> Enum.sort()
+  end
+
+  def hostable_pipelines(_), do: pipelines() |> Map.keys() |> Enum.sort()
+
   @doc "llama.cpp server URL for GGUF models."
   def llama_url, do: System.get_env("LLAMA_URL", "http://localhost:8090")
 
@@ -223,6 +251,37 @@ defmodule OcrRunner.Models do
         prompt: "",
         postprocess: :lighton,
         max_tokens: 4096,
+        logprobs: false
+      },
+      # LightOnOCR-3 small sizes, whole page (how a browser would run them).
+      # 0.8B: Qwen3.5 architecture; 1B: the LightOnOCR-2-1B architecture,
+      # so it can reuse the existing transformers.js export path.
+      "lightonocr3-0.8b-page" => %{
+        name: "lightonocr3-0.8b-page",
+        backend: :openai,
+        url: System.get_env("LIGHTON3_08B_URL", "http://localhost:8086"),
+        model: "lightonai/LightOnOCR-3-0.8B",
+        mode: :page,
+        params_b: 0.8,
+        prompt: "",
+        postprocess: :lighton,
+        max_tokens: 8192,
+        crop_max: 1540,
+        concurrency: 1,
+        logprobs: false
+      },
+      "lightonocr3-1b-page" => %{
+        name: "lightonocr3-1b-page",
+        backend: :openai,
+        url: System.get_env("LIGHTON3_1B_URL", "http://localhost:8087"),
+        model: "lightonai/LightOnOCR-3-1B",
+        mode: :page,
+        params_b: 1,
+        prompt: "",
+        postprocess: :lighton,
+        max_tokens: 8192,
+        crop_max: 1540,
+        concurrency: 1,
         logprobs: false
       },
       "nemotron-parse" => %{
@@ -452,6 +511,8 @@ defmodule OcrRunner.Models do
     "paddlevl" => ["paddleocr-vl"],
     "ovis" => ["ovisocr3"],
     "lighton4b" => ["lightonocr3-4b"],
+    "lighton3-08b-page" => ["lightonocr3-0.8b-page"],
+    "lighton3-1b-page" => ["lightonocr3-1b-page"],
     "nemotron" => ["nemotron-parse"],
     "nemotron-page" => ["nemotron-page"],
     "mineru" => ["mineru"],
@@ -487,6 +548,13 @@ defmodule OcrRunner.Models do
   end
 
   def pipelines, do: Map.merge(@pipelines, Application.get_env(:ocr_runner, :pipelines, %{}))
+
+  @doc """
+  Pipelines that only run in a volunteer's browser (transformers.js on
+  WebGPU; `browser_worker/ocr.js`). The page router may pick them; only
+  browsers host them, so the coordinator serves those pages to browsers.
+  """
+  def browser_pipelines, do: ~w(browser-lighton3-1b)
 
   def prompt(spec, task), do: get_in(spec, [:prompts, task]) || spec.prompt
 

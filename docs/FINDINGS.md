@@ -197,6 +197,39 @@ where any runaway output dominates the weighted mean, so it's shown separately.
 | lighton4b, GGUF Q8_0 + bf16 mmproj (90, ONNX layout) | 0.150 | 0.142 | 0.116 | 27.6 |
 | auto-accurate (76) | 0.084 | 0.073 | 0.056 | 22.6 |
 
+Second batch (cer_w excl. geniza_partial / excl. all Genizah / s/page):
+
+| pipeline (run) | excl. geniza_partial | excl. all Genizah | s/page |
+|---|---|---|---|
+| chandra page, GGUF Q8_0 (87) | 0.083 | 0.058 | 27.3 |
+| **chandra page, GGUF Q4_K_M (93)** | **0.084** | **0.059** | **17.8** |
+| lighton4b, GGUF Q8_0 (90) | 0.142 | 0.116 | 25.0 |
+| lighton4b, GGUF Q4_K_M (95) | 0.157 | 0.132 | 16.6 |
+| ovis, MLX (70) | 0.199 | 0.175 | 10.7 |
+| ovis, GGUF f16 (97) | 0.200 | 0.176 | 6.4 |
+| qwen35-4b, MLX (83) | 0.223 | 0.171 | 14.7 |
+| qwen35-4b, GGUF Q8_0 (98) | 0.172 | 0.147 | 35.5 |
+| qwen35-4b-gguf>chandra-gguf (100) | 0.128 | 0.102 | 38.9 |
+| (ref) auto (75) | 0.110 | 0.094 | 12.9 |
+| lighton4b, GGUF Q8_0, Python layout (101) | 0.142 | 0.117 | 9.6 |
+| glm, MLX (86) | 0.260 | 0.238 | 21.8 |
+| glm, GGUF f16 (102) | 0.271 | 0.248 | 7.4 |
+| auto-accurate, native (76) | 0.073 | 0.056 | 21.3 |
+| **auto-accurate, SIMPLE STACK (103)** | **0.075** | **0.057** | 21.7 |
+
+Run 103 is the headline: `OCR_RUNTIME=gguf OCR_LAYOUT_BACKEND=ortex`, so the
+router and layout ran as ONNX inside the BEAM, and every page except the 4 Genizah
+pages went to llama-server (chandra Q8 ×39, ovis ×4, lighton Q8 ×3). Accuracy
+matches the native stack (0.075 vs 0.073) at the same speed. Run 101 confirms
+the Ortex layout (90) and the Python layout (101) give the same LightOn result.
+
+Takeaways: **Chandra Q4_K_M is the volunteer default** (3.1 GB vs 5.2 GB, no
+measurable accuracy loss). LightOn loses ~1.5 pts at Q4, so keep Q8. Ovis GGUF
+matches MLX. Qwen 4B GGUF is *more* accurate than MLX, again consistent with the
+unquantized projector, but slower here (shared GPU, and llama.cpp re-encodes
+the image for each escalation). Native backfill for reference: qwen35-9b
+0.171/0.125, qwen38 0.229/0.118, qwen35-2b 0.349/0.143.
+
 GGUF Q8 is as good as or better than MLX on nearly every category (Chandra:
 ar_manuscript .123 vs .171, med_greek .468 vs .608, table_es .026 vs .090).
 Likely cause: the MLX conversions quantize the vision tower; the GGUF keeps
@@ -222,3 +255,8 @@ are too slow to be useful.
 
 **Classic ONNX**: RapidOCR (PP-OCR ONNX, CPU) 3.5 s/page with en .043,
 en_pamphlet .006, es_ephemera .020 — a candidate fully-ONNX print route.
+
+**Browser model on the full set** (LightOn 1B, WebGPU, `browser_worker/FINDINGS.md`): within
+0.01 cer_w of Chandra only on English print (0.023 vs 0.014; pamphlets 0.002 vs 0.000), at
+~8-14 s/page. Collaborative routing (`:volunteer` profile) sends English print to browsers and
+everything else to the most accurate model; pages wait for a worker hosting that exact model.

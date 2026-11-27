@@ -219,3 +219,140 @@ cross-checks them.
 * `results/`: raw JSON for every run (failed runs are suffixed `_FAILED`; `*_probe*` runs used
   capped tokens). In `router_browser_chromium-shell_*` files, "shell" means headless-shell mode.
 * `models/` (gitignored, 3.2 GB) and `node_modules/` (gitignored)
+
+## LightOnOCR-2 1B as a real volunteer (2026-11-26, later)
+
+Same 12 hidden gold pages, same coordinator, as the GLM-OCR run (`e2e_phoenix.mjs <token> <base>
+onnx-community/LightOnOCR-2-1B-ONNX`, q4 on WebGPU, 1024 px):
+
+| | GLM-OCR q4f16 | LightOnOCR-2 1B q4 |
+|---|---|---|
+| mean CER | 0.131 | **0.024** (0.097 before cleanup) |
+| median CER | ~0.06 | 0.019 |
+| pages better | 1 | 11 |
+| s/page | 7–20 | 4.5–23 |
+
+* The one bad LightOn page (es_poster, 0.87) was the model appending an invented
+  "Note: The image contains …" description. The coordinator now strips that (and `![image](…)`
+  placeholders) from `browser-lighton*` submissions, like the local LightOn pipeline does
+  (`OcrRunner.Volunteer.clean/1`); cleaned CER on that page is 0.011.
+* It **hallucinates on Russian print** (plausible-looking but wrong Cyrillic). Both browser
+  models now declare `scripts: ["latin"]` in their lease requests, and the coordinator only
+  hands them items whose catalog scripts fit.
+* Memory: ~7 GB RSS vs ~3 GB for GLM, so LightOn is the better default only on machines with
+  ≥16 GB. The `/contribute` page lets the volunteer choose.
+
+## LightOnOCR-2 1B on the full 50-page eval set (2026-11-26)
+
+`bench_ocr.mjs` (WebGPU q4, 1024 px), scored with the coordinator's cleanup; cer_w per category vs
+the GGUF runs. Peak browser RSS 12 GB.
+
+| category | LightOn 1B (browser) | s/page | Chandra Q4 | best other |
+|---|---|---|---|---|
+| en_pamphlet | **0.002** | 13.7 | 0.000 | |
+| en_print | **0.023** | 8.1 | 0.014 | |
+| en_typescript | 0.036 | 12.3 | 0.032 | LightOn 4B 0.021 |
+| es_ephemera | 0.087 | 10.9 | 0.017 | |
+| es_pamphlet | 0.054 | 17.0 | 0.025 | |
+| es_poster | 0.321 | 10.4 | 0.326 | (all ~0.33) |
+| el_print | 0.036 | 15.0 | 0.049 | LightOn 4B 0.018 |
+| table_es / table_zh | 0.275 / 0.273 | ~40 | 0.028 / 0.092 | |
+| ru, he, ur, ja, zh, manuscripts, Genizah | 0.19 – 60 (runaway) | | 0.015 – 2.0 | |
+
+Within 0.01 of the best only on **English print** (and posters, where everything fails). The
+volunteer routing profile (`PageRouter.choose(_, :volunteer)`) therefore routes Latin-script
+printed pages whose catalog language is English (not tables) to `browser-lighton1b`; everything
+else goes to the most accurate model, served only to workers that host it.
+
+## Layout detection in the browser (2026-11-26)
+
+`layout.js` runs the same PP-DocLayoutV3 ONNX the CLI runs through Ortex
+(`model_server/models/pp_doclayout_v3.onnx`, 134 MB, served by the coordinator at
+`/models/layout/`), with `OcrRunner.LayoutModel`'s postprocess and dedupe ported to JS.
+`bench_layout.mjs` compares it with `layout_elixir.exs` on the 50 eval images:
+
+| | pages | same regions, same order | mean box IoU (min) | median ms/page |
+|---|---|---|---|---|
+| WASM, cross-origin isolated (threads) | 50 | 46 | 0.9997 (0.98) | 1300 |
+| WASM, not isolated (single thread) | | | | ~5000 |
+| WebGPU | fails: onnxruntime-web 1.31's WebGPU MaxPool lacks `ceil_mode`; falls back to WASM | | | |
+
+The 4 differences are borderline: a region at the 0.30 threshold, or two near-tied
+reading-order votes swapped. Browser and stb JPEG decoders differ slightly.
+
+* WASM is the default anyway: the GPU is busy with the OCR model.
+* `/contribute` and `/volunteer/*` now send `COOP: same-origin` and
+  `COEP: credentialless`, so the worker gets threads (4× faster). `credentialless`
+  keeps the cross-origin IIIF images loading.
+* The worker sends regions shaped like the CLI's whole-page-model output: a `page`
+  region carrying the model, then the layout regions with no text of their own, in
+  full-page coordinates. Layout is skipped on pages it rotates, as the CLI does.
+  Provenance gains `layout_model`, `layout_ms` and `layout_device`.
+* The coordinator keeps only well-formed regions (`Volunteer.clean_regions/1`).
+* E2E against Phoenix (LightOn 1B, 3 pages including a hidden test page): 12–15 regions
+  per page in 1.3 s, after ~15 s of OCR.
+
+### Smaller layout files (2026-11-26)
+
+Variants from `model_server/scripts/quantize_layout_onnx.py` (and an fp16 conversion with
+onnxconverter-common), benched with `MODEL=… bench_layout.mjs` and scored with
+`score_layout.mjs`: a reference region is found if a same-label region overlaps it at
+IoU ≥ 0.5. The reference is the fp32 model in Elixir.
+
+| variant | size | F1 vs fp32 | text-region recall | matched IoU | ms/page | worst page |
+|---|---|---|---|---|---|---|
+| fp32 (browser) | 134 MB | 0.996 | 0.994 | 0.9997 | 1300 | 2 regions |
+| **fp16** | **68 MB** | **0.996** | **0.997** | 0.992 | 1320 | 2 regions |
+| int8, transformer only | 113 MB | 0.984 | 0.981 | 0.986 | 1350 | 4 regions |
+| uint8, everything | 36 MB | 0.945 | 0.908 | 0.984 | 1690 | 18 regions missed (en_print) |
+
+fp16 halves the download at no measurable cost. Full uint8 drops about 1 in 11 text
+regions, so it isn't worth using. **Browsers now load the fp16 file**
+(`/models/layout/pp_doclayout_v3_fp16.onnx`). E2E against Phoenix gave the same region
+counts as fp32 on the same pages (12 and 15), in 1.3–1.5 s.
+
+## LightOnOCR-3 1B in the browser (2026-11-26)
+
+LightOnOCR-3 comes in 0.8B (Qwen3.5 architecture), 1B (**the LightOnOCR-2-1B
+architecture**, "drop-in upgrade") and 4B. Full-precision whole-page evals (mlx-vlm bf16,
+1540 px; runs 104 and 105) put both small models level with Chandra 2 overall: cer_w 0.121
+(0.8B) and 0.126 (1B) vs 0.122 (Chandra Q4), at ~4–5 s a page vs ~20 s.
+
+**Browser build by weight swap** (`model_server/scripts/export_lighton3_1b_onnx.py`):
+- Start from onnx-community's fp32 LightOnOCR-2-1B graphs. Match every initializer by
+  exact value to a LightOnOCR-2-1B checkpoint tensor (or its transpose), and replace it
+  with the LightOnOCR-3-1B tensor of the same name.
+- Re-quantize like the `*_q4` files: 4-bit, asymmetric, block 32; MatMulNBits, and
+  GatherBlockQuantized for the embedding.
+- Checks: every weight matched, and only the rope tables were kept. The q4 files are
+  byte-for-byte LightOn-2's sizes.
+- Tokenizer, processor and chat template stay LightOn-2's: identical vocabulary and
+  template, and 3-1B's tokenizer config is in a newer format transformers.js 4.3 can't read.
+- Result: 730 MB, loads in 3.5 s, ~44 tok/s on WebGPU, peak RSS 12.7 GB (LightOn-2: 12 GB).
+
+Scored with `score_categories.exs` (same cleanup as the coordinator), q4 at 1024 px in
+Chromium:
+
+| category | LightOn-3 1B (browser) | LightOn-2 1B (browser) | accurate pick (Chandra 2) |
+|---|---|---|---|
+| en_pamphlet | 0.001 | 0.002 | 0.000 |
+| en_print | 0.025 | 0.023 | 0.014 |
+| es_ephemera | **0.015** | 0.085 | 0.017 |
+| es_pamphlet | **0.020** | 0.054 | 0.025 |
+| es_poster | **0.173** | 0.320 | 0.326 |
+| ru_print | 0.479 (runaway) | 0.730 | 0.015 |
+| table_es | 0.247 | 0.249 | 0.025 |
+| overall | 0.276 | 0.439 | 0.122 |
+
+q4 at 1024 px loses a lot relative to full precision on Russian (0.014 → 0.479) and on
+Spanish tables (0.002 → 0.247). Worth trying 1540 px or q8 for those.
+
+Routing (`PageRouter.choose(_, :volunteer)`): Latin-script printed pages (not tables)
+whose catalog language is English **or Spanish** now go to `browser-lighton3-1b`. That
+replaces the English-only LightOn-2 rule.
+
+E2E against Phoenix: a browser sorted pages of an English anthology, loaded LightOn-3 1B
+on demand and read a contents page and the title page correctly in 2.5–25 s.
+
+The 0.8B isn't exported yet: Qwen3.5 needs a real exporter. onnx-community has done it for
+Qwen3.5-0.8B, so it's feasible.

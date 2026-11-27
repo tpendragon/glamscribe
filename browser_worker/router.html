@@ -11,7 +11,7 @@
   const log = (s) => (document.getElementById("log").textContent += s + "\n");
   try {
     const t0 = performance.now();
-    await loadRouter(device);
+    await loadRouter(device, "/router/model/");
     const load_ms = performance.now() - t0;
     const results = [];
     for (const page of pages) {

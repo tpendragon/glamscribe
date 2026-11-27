@@ -145,8 +145,32 @@ defmodule OcrRunner.ModelsTest do
       assert Enum.all?(Models.pipeline(gguf), & &1[:gguf_of]), gguf
     end
 
+    # no GGUF/llama.cpp version of the same model: stays as is (MLX/Python)
+    assert Models.for_runtime("genizah-v21b", :gguf) == "genizah-v21b"
     assert Models.for_runtime("nemotron-page", :gguf) == "nemotron-page"
     assert Models.for_runtime("chandra-page", :native) == "chandra-page"
+  end
+
+  test "hostable_pipelines: GGUF pipelines with downloaded weights, canonical names" do
+    dir = Path.join(System.tmp_dir!(), "gguf_host_#{System.unique_integer([:positive])}")
+    Application.put_env(:ocr_runner, :gguf_dir, dir)
+
+    on_exit(fn ->
+      File.rm_rf(dir)
+      Application.delete_env(:ocr_runner, :gguf_dir)
+    end)
+
+    assert Models.hostable_pipelines(:gguf) == []
+
+    File.mkdir_p!(dir)
+
+    for {f, _} <- OcrRunner.Weights.select(OcrRunner.Weights.manifest(), ["ovisocr3-f16"]),
+        do: File.write!(Path.join(dir, f), "")
+
+    assert Models.hostable_pipelines(:gguf) == ["ovis"]
+    native = Models.hostable_pipelines(:native)
+    assert "genizah-v21b" in native and "chandra-page" in native
+    refute Enum.any?(Models.browser_pipelines(), &(&1 in native))
   end
 
   test "every GGUF preset is declared in llama/models.ini" do

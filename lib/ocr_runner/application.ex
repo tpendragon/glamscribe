@@ -14,6 +14,7 @@ defmodule OcrRunner.Application do
        repos: Application.fetch_env!(:ocr_runner, :ecto_repos), skip: skip_migrations?()},
       {DNSCluster, query: Application.get_env(:ocr_runner, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: OcrRunner.PubSub},
+      OcrRunner.ModelLimiter,
       {Oban, Application.fetch_env!(:ocr_runner, Oban)},
       # Start a worker by calling: OcrRunner.Worker.start_link(arg)
       # {OcrRunner.Worker, arg},

@@ -35,7 +35,7 @@ Any model is reachable through either Ollama's API or an OpenAI-compatible
 `/v1/chat/completions` endpoint (mlx_vlm.server locally; vLLM / Cloud Run in
 production — override `url:` per model via `config :ocr_runner, :models`).
 
-## Simple setup (GGUF + llama.cpp) — in progress
+## Simple setup (GGUF + llama.cpp)
 
 The goal is that everything runs from **one Elixir app + one `llama-server`
 binary**, with no Python services. Status (see `docs/PORTABILITY.md`):
@@ -43,15 +43,16 @@ binary**, with no Python services. Status (see `docs/PORTABILITY.md`):
 | piece | runs as | status |
 |---|---|---|
 | page router (which model per page) | ONNX in Elixir via Ortex (`OcrRunner.RouterModel`) | done; matches the Python service on 50/50 eval pages |
-| Chandra 2, LightOnOCR-3-4B, GLM-OCR | GGUF via `llama-server` (`llama/models.ini`) | parity evals running |
+| Chandra 2, LightOnOCR-3-4B, OvisOCR3, Qwen3.5-4B | GGUF via `llama-server` (`llama/models.ini`) | done; equal or better than MLX (Chandra Q8 0.083 vs 0.095 cer_w; Q4_K_M 0.084 at 3.1 GB, the recommended volunteer size) |
+| GLM-OCR; full auto-accurate stack | GGUF via `llama-server` + ONNX router/layout | done; GLM 0.271 vs 0.260 MLX at 3x speed; `OCR_RUNTIME=gguf OCR_LAYOUT_BACKEND=ortex` auto-accurate 0.075 vs native 0.073 (only Genizah still on MLX) |
 | layout detection (PP-DocLayoutV3) | ONNX in Elixir via Ortex (`OcrRunner.LayoutModel`) | done; 426/426 regions match the Python service on 50 eval pages (≤8 px drift), ~0.8 s/page on CPU vs 0.26 s on MPS. The 134 MB ONNX is generated once by `model_server/scripts/export_layout_onnx.py` (not hosted yet); `layout_backend: :http` keeps the Python service |
-| OvisOCR3 (CJK), Genizah Qwen3-VL, Tesseract, Nemotron | still mlx-vlm / Python | GGUF exists for Ovis; Genizah needs our own conversion; Nemotron has no llama.cpp support |
+| Genizah Qwen3-VL fine-tune, Tesseract, Nemotron | still mlx-vlm / Python | Genizah needs our own GGUF conversion (LoRA touches the vision tower); Nemotron has no llama.cpp support |
 
 ```sh
 brew install llama.cpp                 # or: devbox add llama-cpp
-mix ocr.fetch_models chandra2-q8       # sha256-verified download into gguf/
+mix ocr.fetch_models chandra2-q4       # sha256-verified download into gguf/ (3.1 GB)
 llama-server --models-preset llama/models.ini --port 8090   # serves every preset
-mix ocr.eval chandra-page-gguf-q8 --only en
+mix ocr.eval chandra-page-gguf-q4 --only en
 ```
 
 ## Distributed processing (volunteers)
@@ -59,23 +60,54 @@ mix ocr.eval chandra-page-gguf-q8 --only en
 A coordinator offers pages; authorized workers lease them, OCR locally and
 post results with provenance (`OcrRunner.Volunteer`). Anyone can read
 finished pages as JSON Lines (dataset format `ocr_runner.page/1`).
+How it could grow from here (phases, trust model, decisions): `docs/COLLABORATIVE.md`.
 
-```elixir
-# coordinator: config/runtime.exs
-config :ocr_runner, OcrRunner.Volunteer, tokens: %{"long-random-token" => "alice"}
-# then, in iex:  OcrRunner.Volunteer.offer_item(item_id, 1)   # 2 = double-check with a second worker
+**The coordinator runs no models.** It hosts model files (`/models/router/*`,
+`/models/layout/*`, browser models under `/volunteer/models/*`), hands out
+work, and keeps results. Volunteers:
+
+1. **sort pages** ("route" tasks): run the 10 MB page picker and send the
+   classification; the coordinator applies the routing table (a lookup) and
+   stores one pipeline per page: the most accurate model, or LightOn 1B in a
+   browser for English print, where evals show it's within 0.01 CER;
+2. **read pages** ("ocr" tasks) routed to a pipeline they host, never a
+   stand-in. Pages whose model nobody online hosts wait, and `/contribute`
+   shows them as "nobody running it".
+
+   Both kinds of worker also run layout detection (PP-DocLayoutV3; in the
+   browser via onnxruntime-web, ~1.3 s a page) and send regions with the text.
+
+**Prototype: `/contribute`.** Live totals, the waiting queue per model, an
+activity feed, a leaderboard with hidden-test accuracy, and a one-click
+in-browser worker. The volunteer picks which browser models they're willing
+to run; the browser always helps sort, and downloads a reading model only
+while pages are waiting for it. Self-registration is open in dev
+(`OCR_VOLUNTEER_REGISTRATION=open|closed`).
+
+**Everything goes to volunteers by default.** Items ingested from the Library
+page or `mix ocr.ingest`, and re-runs from an item page, are offered at
+`/contribute`: browsers and command-line volunteers (`mix ocr.volunteer`)
+sort and read them. An item with a hand-picked pipeline skips sorting and
+waits for a volunteer hosting that pipeline. `OCR_PROCESS_WITH=local` opts
+back into Oban jobs for our own `bin/worker` node.
+
+```sh
+mix ocr.ingest <figgy-id> [--pages 0-9] [--replication 2]
 ```
 
 ```sh
-# worker (any machine with the models running)
-mix ocr.volunteer --server https://coordinator.example --token $TOKEN [--once]
+# command-line worker: sorts pages and reads those routed to models it hosts
+# (with OCR_RUNTIME=gguf: the pipelines whose GGUF weights are downloaded)
+OCR_RUNTIME=gguf mix ocr.volunteer --server https://coordinator.example --token $TOKEN [--once]
 # public results
 curl https://coordinator.example/api/v1/items/<item_id>/pages.jsonl
 ```
 
-Browser worker (prototype, `browser_worker/`): in dev, Phoenix serves it at
-`/volunteer/index.html`; it leases pages, runs GLM-OCR on WebGPU
-(transformers.js) and posts results. Start the web node with
+Browser worker (`browser_worker/`): in dev, Phoenix serves it at
+`/volunteer/` (used by `/contribute`; `/volunteer/index.html` is the bare
+version). It sorts pages with the router ONNX, and reads the pages routed to
+LightOnOCR-3 1B (our q4 browser build, `model_server/scripts/export_lighton3_1b_onnx.py`)
+on WebGPU (transformers.js), with PP-DocLayoutV3 layout, then posts the results. Configured collaborator tokens:
 `OCR_VOLUNTEER_TOKENS="<token>:<name>"` (and `OCR_VOLUNTEER_GOLD_RATE=0.1` to
 mix in hidden gold pages from `OcrRunner.Volunteer.import_gold/0`; per-worker
 accuracy: `OcrRunner.Volunteer.worker_stats/0`). Model files: see
@@ -95,10 +127,15 @@ by more than 5% CER the page is marked `disputed` for a trusted re-run.
 | kotenocr | NDL classical-Japanese OCR :8770 | see `kotenocr_server/README.md` |
 
 Elixir/Erlang via asdf (`.tool-versions`: OTP 27.3.4.16 — devbox's OTP 27.2
-fails TLS to hex.pm); Python services via devbox + uv.
+fails TLS to hex.pm); Python services and the Rust toolchain via devbox
+(`devbox.json`: uv, rustc/cargo 1.98 — needed to compile Ortex, the ONNX NIF).
+Run `mix` inside `devbox shell` (or `devbox run -- mix ...`) the first time you
+compile, or whenever deps change.
 
 ## Usage
 
+With `OCR_PROCESS_WITH=local` (not the default; see the volunteer section),
+pages become Oban jobs for a worker node.
 Only a node started with `OCR_ROLE=worker` (or `all`) runs jobs, so plain
 `mix run` / `mix ocr.*` commands never grab queued jobs.
 Single node: `OCR_ROLE=all mix phx.server`.

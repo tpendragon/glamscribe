@@ -27,7 +27,24 @@ defmodule OcrRunnerWeb.Endpoint do
     plug Plug.Static,
       at: "/volunteer",
       from: Path.expand("../../browser_worker", __DIR__),
-      only: ~w(index.html worker.js ocr.js router.js node_modules models)
+      only: ~w(index.html worker.js ocr.js router.js layout.js node_modules models),
+      headers: OcrRunnerWeb.Isolation.headers()
+  end
+
+  # The coordinator hosts the models volunteers need that aren't on a CDN:
+  # the page router, and the layout ONNX: fp32 for command-line workers
+  # (Ortex), fp16 for browsers (half the download, same accuracy; see
+  # browser_worker/FINDINGS.md).
+  if Application.compile_env(:ocr_runner, :serve_models, true) do
+    plug Plug.Static,
+      at: "/models/router",
+      from: Path.expand("../../router/model", __DIR__),
+      only: ~w(labels.json router_uint8.onnx)
+
+    plug Plug.Static,
+      at: "/models/layout",
+      from: Path.expand("../../model_server/models", __DIR__),
+      only: ~w(pp_doclayout_v3.onnx pp_doclayout_v3_fp16.onnx)
   end
 
   plug Plug.Static,

@@ -118,6 +118,7 @@ defmodule OcrRunner.PageProcessorProcessTest do
       "t-bad>bad" => ["t-bad", "t-bad"],
       "t-conf>plain" => ["t-conf", "t-plain"],
       "t-page>plain" => ["t-page", "t-plain"],
+      "t-page" => ["t-page"],
       "t-script" => ["t-script"]
     }
 
@@ -152,6 +153,7 @@ defmodule OcrRunner.PageProcessorProcessTest do
   ]
 
   # replies: model id => text | {text, logprobs} | fun(body) | :error
+  #          | {:fail_first, counters, text} (500 on the first call only)
   defp stub_servers(replies, opts \\ []) do
     test_pid = self()
     layout_regions = Keyword.get(opts, :regions, @two_regions)
@@ -186,7 +188,17 @@ defmodule OcrRunner.PageProcessorProcessTest do
 
           send(test_pid, {:ocr, body["model"], prompt})
 
-          case Map.fetch!(replies, body["model"]) do
+          reply =
+            case Map.fetch!(replies, body["model"]) do
+              {:fail_first, n, text} ->
+                :counters.add(n, 1, 1)
+                if :counters.get(n, 1) == 1, do: :error, else: text
+
+              r ->
+                r
+            end
+
+          case reply do
             :error ->
               conn |> Plug.Conn.put_status(500) |> Req.Test.json(%{"error" => "boom"})
 
@@ -337,13 +349,43 @@ defmodule OcrRunner.PageProcessorProcessTest do
              PageProcessor.process(@page, "t-conf>plain")
   end
 
-  test "recognizer errors become :error attempts" do
+  test "recognizer errors become :error attempts; other regions still count" do
+    calls = :counters.new(1, [])
+
+    stub_servers(%{"t-plain" => {:fail_first, calls, "Ok."}},
+      regions: [region(0, [0, 0, 100, 100]), region(1, [0, 200, 100, 300])]
+    )
+
+    capture_log(fn ->
+      assert {:ok, r} = PageProcessor.process(@page, "t-plain", concurrency: 1)
+      assert r.text == "Ok."
+      assert [%{flags: [:error], text: ""}, %{text: "Ok."}] = r.regions
+    end)
+  end
+
+  test "a page where every model call failed is an error, not an empty page" do
     stub_servers(%{"t-plain" => :error}, regions: [region(0, [0, 0, 100, 100])])
 
     capture_log(fn ->
-      assert {:ok, r} = PageProcessor.process(@page, "t-plain")
-      assert r.text == ""
-      assert [%{flags: [:error], text: ""}] = r.regions
+      assert {:error, {:model_failed, "t-plain", err}} = PageProcessor.process(@page, "t-plain")
+      assert err =~ "500"
+    end)
+  end
+
+  test "a failing page-mode model with no fallback is an error (e.g. a crashing Nemotron)" do
+    stub_servers(%{"t-page" => :error})
+
+    capture_log(fn ->
+      assert {:error, {:model_failed, "t-page", _}} = PageProcessor.process(@page, "t-page")
+    end)
+  end
+
+  test "a failing page-mode model falls back to later tiers when there are some" do
+    stub_servers(%{"t-page" => :error, "t-plain" => "Region."})
+
+    capture_log(fn ->
+      assert {:ok, r} = PageProcessor.process(@page, "t-page>plain")
+      assert r.text == "Region.\n\nRegion."
     end)
   end
 

@@ -21,10 +21,11 @@ defmodule OcrRunner.Library do
   end
 
   @doc """
-  Ingest an item and enqueue OCR for every page.
+  Ingest an item and send every page for OCR (`dispatch/3`).
 
   Options: `:pipeline` (default: chosen by `OcrRunner.Router`), `:pages`
-  (a range/list of canvas indexes to limit processing), `:enqueue` (default true).
+  (a range/list of canvas indexes to limit processing), `:enqueue` (default
+  true; false only creates the item and pages).
   """
   def ingest(input, opts \\ []) do
     with {:ok, m} <- IIIF.resolve(input) do
@@ -84,9 +85,7 @@ defmodule OcrRunner.Library do
       if Keyword.get(opts, :enqueue, true) do
         sel_idx = MapSet.new(selected, & &1.index)
 
-        pages
-        |> Enum.filter(&(&1.canvas_index in sel_idx))
-        |> Enum.each(&enqueue_page(&1, pipeline))
+        dispatch(item, Enum.filter(pages, &(&1.canvas_index in sel_idx)), pipeline)
       end
 
       broadcast(item.id, {:item_updated, item.id})
@@ -98,6 +97,26 @@ defmodule OcrRunner.Library do
   defp json(v) when is_list(v), do: Enum.map(v, &json/1)
   defp json(v), do: v
 
+  @doc """
+  Where queued pages are read (`config :ocr_runner, :process_with`):
+
+    * `:volunteers` (default): offered at `/contribute`, read on volunteers'
+      machines (browsers, and command-line workers via `mix ocr.volunteer`);
+    * `:local`: an Oban job per page, run by our own worker node
+      (`OCR_ROLE=worker`); opt in with `OCR_PROCESS_WITH=local`.
+  """
+  def process_with, do: Application.get_env(:ocr_runner, :process_with, :volunteers)
+
+  defp dispatch(item, pages, pipeline) do
+    case process_with() do
+      :volunteers ->
+        OcrRunner.Volunteer.offer_item(item.id, 1, Enum.map(pages, & &1.canvas_index))
+
+      _ ->
+        Enum.each(pages, &enqueue_page(&1, pipeline))
+    end
+  end
+
   def enqueue_page(%Page{} = page, pipeline) do
     page |> Page.changeset(%{status: "queued", pipeline: pipeline}) |> Repo.update!()
     %{page_id: page.id, pipeline: pipeline} |> ProcessPage.new() |> Oban.insert!()
@@ -106,13 +125,23 @@ defmodule OcrRunner.Library do
   def reprocess_item(item_id, pipeline) do
     item = get_item!(item_id)
     item |> Item.changeset(%{pipeline: pipeline, status: "queued"}) |> Repo.update!()
-    Enum.each(item.pages, &enqueue_page(&1, pipeline))
+
+    case process_with() do
+      :volunteers -> OcrRunner.Volunteer.reoffer_item(item_id)
+      _ -> Enum.each(item.pages, &enqueue_page(&1, pipeline))
+    end
   end
 
   @doc "Run the pipeline for one page and persist results."
   def process_page(page_id, pipeline) do
-    page = Repo.get!(Page, page_id) |> Repo.preload(:item)
-    page |> Page.changeset(%{status: "processing"}) |> Repo.update!()
+    # keep the updated struct: changesets against the old one would see
+    # status "done" as unchanged when re-processing a finished page
+    page =
+      Repo.get!(Page, page_id)
+      |> Repo.preload(:item)
+      |> Page.changeset(%{status: "processing"})
+      |> Repo.update!()
+
     broadcast(page.item_id, {:page_updated, page.item_id, page.id})
 
     hints = Router.page_hints(page.item)
@@ -183,7 +212,11 @@ defmodule OcrRunner.Library do
           "pending"
       end
 
-    Repo.update_all(from(i in Item, where: i.id == ^item_id), set: [status: status])
+    # hidden gold-page holders keep their status so they stay out of listings
+    Repo.update_all(from(i in Item, where: i.id == ^item_id and i.status != "gold"),
+      set: [status: status]
+    )
+
     broadcast(item_id, {:item_updated, item_id})
   end
 

@@ -47,10 +47,69 @@ defmodule OcrRunner.PageRouterTest do
     assert PageRouter.resolve_scripts([], ["greek"]) == [:greek]
   end
 
+  describe "decide/3 (the no-model step a coordinator runs)" do
+    defp c(attrs) do
+      Map.merge(
+        %{
+          "scripts" => ["latin"],
+          "material" => "printed",
+          "layout" => "simple",
+          "has_text" => true,
+          "rotate" => 0
+        },
+        attrs
+      )
+    end
+
+    test "names one pipeline (canonical, not runtime-specific) and no stand-in" do
+      r = PageRouter.decide(c(%{}), nil, :accurate)
+      assert r.pipeline == "chandra-page" and r.scripts == [:latin]
+      refute Map.has_key?(r, :browser_ok)
+
+      assert PageRouter.decide(c(%{"material" => "manuscript_premodern"}), [:hebrew]).pipeline ==
+               "genizah-v21b"
+    end
+
+    test ":volunteer picks the browser model only where evals show it's as good" do
+      en = &PageRouter.decide(c(&1), nil, :volunteer, "English")
+      assert en.(%{}).pipeline == "browser-lighton3-1b"
+
+      assert PageRouter.decide(c(%{}), nil, :volunteer, "Spanish").pipeline ==
+               "browser-lighton3-1b"
+
+      # other languages, tables, typescript, unknown language: the accurate pick
+      assert PageRouter.decide(c(%{}), nil, :volunteer, "French").pipeline == "chandra-page"
+      assert PageRouter.decide(c(%{}), nil, :volunteer, nil).pipeline == "chandra-page"
+
+      assert PageRouter.decide(c(%{"layout" => "table_or_toc"}), nil, :volunteer, "Spanish").pipeline ==
+               "lighton4b"
+
+      assert en.(%{"layout" => "table_or_toc"}).pipeline == "lighton4b"
+      assert en.(%{"material" => "typewritten"}).pipeline == "lighton4b"
+      assert en.(%{"material" => "manuscript_premodern"}).pipeline == "chandra-page"
+
+      assert PageRouter.decide(c(%{}), [:cyrillic], :volunteer, "Russian; English").pipeline ==
+               "chandra-page"
+
+      # the local accurate profile never picks a browser model
+      assert PageRouter.decide(c(%{}), nil, :accurate, "English").pipeline == "chandra-page"
+    end
+
+    test "catalog hints win and bogus input is sanitized" do
+      r = PageRouter.decide(c(%{"scripts" => ["bogus"], "rotate" => 45}), [:hebrew])
+      assert r.scripts == [:hebrew]
+      assert r.rotate == 0
+      assert r.pipeline == "tesseract"
+      assert PageRouter.decide(c(%{"rotate" => 180}), nil).rotate == 180
+    end
+  end
+
   test "every routed pipeline exists" do
     for p <-
           ~w(none genizah-v21b genizah-v22a ovis lighton4b qwen35-4b>chandra nemotron nemotron-page),
         do: assert(Map.has_key?(OcrRunner.Models.pipelines(), p), p)
+
+    assert "browser-lighton3-1b" in OcrRunner.Models.browser_pipelines()
   end
 
   test "region_url applies IIIF rotation after cropping" do

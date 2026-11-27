@@ -29,6 +29,58 @@ defmodule OcrRunner.VolunteerTest do
 
   defp result(text), do: %{text: text, pipeline: "auto", provenance: %{"runtime" => "test"}}
 
+  describe "offering items" do
+    test "an item with a hand-picked pipeline skips sorting: its pages are routed to it",
+         %{item: item} do
+      item |> Ecto.Changeset.change(pipeline: "chandra-page") |> Repo.update!()
+      Volunteer.offer_item(item.id)
+
+      assert Repo.all(Page) |> Enum.all?(&(&1.route["pipeline"] == "chandra-page"))
+      assert Volunteer.lease("sorter", pipelines: [], tasks: ["route"]) == :none
+      assert Volunteer.lease("tab", pipelines: ["browser-glm"]) == :none
+
+      {:ok, u} = Volunteer.lease("cli", pipelines: ["chandra-page"])
+      assert u.task == "ocr"
+      assert u.route == %{"pipeline" => "chandra-page", "reason" => "chosen for this item"}
+    end
+
+    test "re-offering supersedes earlier readings and lets their readers read again",
+         %{item: item} do
+      Volunteer.offer_item(item.id, 1, [0])
+      {:ok, u} = Volunteer.lease("alice")
+      {:ok, c} = Volunteer.submit("alice", u.page_id, result("First"))
+      assert Repo.get!(Page, u.page_id).status == "done"
+
+      Volunteer.reoffer_item(item.id)
+
+      assert Repo.reload!(c).status == "superseded"
+      page = Repo.get!(Page, u.page_id)
+      assert page.status == "offered" and page.route == nil
+
+      # it needs sorting again, then alice may read it again
+      assert {:ok, %{task: "route", page_id: id}} =
+               Volunteer.lease("alice", tasks: ["route"], item_id: item.id)
+
+      assert id == u.page_id
+
+      {:ok, _} =
+        Volunteer.submit_route("alice", id, %{
+          "scripts" => ["latin"],
+          "material" => "printed",
+          "layout" => "simple",
+          "has_text" => true,
+          "rotate" => 0
+        })
+
+      route_pipeline = Repo.get!(Page, id).route["pipeline"]
+      {:ok, again} = Volunteer.lease("alice", pipelines: [route_pipeline], item_id: item.id)
+      assert again.page_id == id
+      {:ok, c2} = Volunteer.submit("alice", id, result("Second"))
+      assert c2.status == "accepted"
+      assert Repo.get!(Page, id).text == "Second"
+    end
+  end
+
   test "nothing is leasable until an item is offered", %{item: item} do
     assert Volunteer.lease("alice") == :none
     Volunteer.offer_item(item.id)
@@ -38,6 +90,54 @@ defmodule OcrRunner.VolunteerTest do
     assert unit.pipeline == "auto"
     assert unit.image_service == "https://iiif.example.org/p0"
     assert DateTime.diff(unit.lease_expires_at, DateTime.utc_now()) > 60
+  end
+
+  test "offer_item can limit to some pages and marks the item in progress", %{item: item} do
+    assert {1, _} = Volunteer.offer_item(item.id, 1, [2])
+    assert Repo.get_by!(Page, item_id: item.id, canvas_index: 2).status == "offered"
+    assert Repo.get_by!(Page, item_id: item.id, canvas_index: 0).status == "pending"
+    assert Repo.get!(Item, item.id).status == "processing"
+  end
+
+  test "workers only get items whose scripts they can read", %{item: item} do
+    Volunteer.offer_item(item.id)
+
+    ru =
+      Repo.insert!(%Item{
+        id: "item-ru",
+        label: "Журнал",
+        manifest_url: "https://example.org/ru.json",
+        route: %{"expected_scripts" => ["cyrillic"]}
+      })
+
+    nohints =
+      Repo.insert!(%Item{id: "item-x", label: "?", manifest_url: "https://example.org/x.json"})
+
+    for it <- [ru, nohints] do
+      Repo.insert!(%Page{
+        item_id: it.id,
+        canvas_index: 0,
+        image_service: "https://iiif.example.org/#{it.id}"
+      })
+
+      Volunteer.offer_item(it.id)
+    end
+
+    items = fn worker, scripts ->
+      Stream.repeatedly(fn -> Volunteer.lease(worker, scripts: scripts) end)
+      |> Stream.take_while(&match?({:ok, _}, &1))
+      |> Stream.map(fn {:ok, u} ->
+        {:ok, _} = Volunteer.submit(worker, u.page_id, %{text: "x"} |> Map.put(:pipeline, "t"))
+        u.item_id
+      end)
+      |> Enum.uniq()
+    end
+
+    # a Latin-only browser model never sees the Russian item
+    assert items.("latin-reader", ["latin"]) == ["item-1", "item-x"]
+    assert Volunteer.lease("latin-reader", scripts: ["latin"]) == :none
+    {:ok, u} = Volunteer.lease("polyglot", scripts: ["latin", "cyrillic", "bogus"])
+    assert u.item_id == "item-ru"
   end
 
   test "leases go to different workers and expire", %{item: item} do
@@ -69,6 +169,63 @@ defmodule OcrRunner.VolunteerTest do
     assert page.pipeline == "volunteer:auto"
     assert page.stats["worker"] == "alice" and page.stats["runtime"] == "test"
     assert is_nil(page.leased_by)
+  end
+
+  test "browser LightOn output is cleaned like the local pipeline", %{item: item} do
+    Volunteer.offer_item(item.id)
+    {:ok, unit} = Volunteer.lease("alice")
+
+    {:ok, c} =
+      Volunteer.submit("alice", unit.page_id, %{
+        text: "Real text\n\nNote: The image shows a hand.",
+        pipeline: "browser-lighton3-1b"
+      })
+
+    assert c.text == "Real text"
+    assert Repo.get!(Page, unit.page_id).text == "Real text"
+  end
+
+  test "browser layout regions are kept; malformed ones and unknown keys are dropped",
+       %{item: item} do
+    Volunteer.offer_item(item.id)
+    {:ok, unit} = Volunteer.lease("alice")
+
+    regions = [
+      %{"order" => -1, "label" => "page", "bbox" => [0, 0, 1000, 1400], "model" => "browser-glm"},
+      %{
+        "order" => 0,
+        "label" => "text",
+        "bbox" => [10, 20, 500, 300],
+        "score" => 0.9,
+        "text" => nil,
+        "tier" => 1,
+        "evil" => String.duplicate("x", 10_000)
+      },
+      %{"label" => "text", "bbox" => [1, 2, 3]},
+      %{"label" => "text", "bbox" => ["a", 2, 3, 4]},
+      %{"label" => String.duplicate("l", 41), "bbox" => [1, 2, 3, 4]},
+      %{"bbox" => [1, 2, 3, 4]},
+      "not a region"
+    ]
+
+    {:ok, c} =
+      Volunteer.submit("alice", unit.page_id, %{
+        text: "T",
+        pipeline: "browser-glm",
+        regions: regions
+      })
+
+    assert [%{"label" => "page"}, %{"label" => "text", "score" => 0.9} = text] = c.regions
+    refute Map.has_key?(text, "evil")
+    assert Repo.get!(Page, unit.page_id).regions == c.regions
+  end
+
+  test "clean_regions caps the count and tolerates non-lists" do
+    many = for i <- 1..600, do: %{label: "text", bbox: [i, i, i + 1, i + 1]}
+    assert length(Volunteer.clean_regions(many)) == 500
+    assert %{"label" => "text", "bbox" => [1, 1, 2, 2]} = hd(Volunteer.clean_regions(many))
+    assert Volunteer.clean_regions(nil) == []
+    assert Volunteer.clean_regions(%{"bbox" => [1, 2, 3, 4]}) == []
   end
 
   test "only the lease holder can submit; settled pages refuse more", %{item: item} do
@@ -112,6 +269,25 @@ defmodule OcrRunner.VolunteerTest do
     assert Repo.get!(Item, item.id).status == "processing"
   end
 
+  test "a rejected reading doesn't block re-reading the page", %{item: item} do
+    Volunteer.offer_item(item.id)
+    {:ok, u} = Volunteer.lease("alice", item_id: item.id)
+    {:ok, c} = Volunteer.submit("alice", u.page_id, result("garbage"))
+
+    # an operator rejects it and re-offers the page
+    c |> Ecto.Changeset.change(status: "rejected") |> Repo.update!()
+
+    Repo.get!(Page, u.page_id)
+    |> Ecto.Changeset.change(status: "offered", text: nil)
+    |> Repo.update!()
+
+    {:ok, again} = Volunteer.lease("bob", item_id: item.id)
+    assert again.page_id == u.page_id
+    {:ok, c2} = Volunteer.submit("bob", u.page_id, result("good text"))
+    assert c2.status == "accepted"
+    assert Repo.get!(Page, u.page_id).text == "good text"
+  end
+
   test "invalid submissions are rejected without consuming the lease", %{item: item} do
     Volunteer.offer_item(item.id)
     {:ok, u} = Volunteer.lease("alice")
@@ -127,6 +303,209 @@ defmodule OcrRunner.VolunteerTest do
     assert Volunteer.worker_for_token("nope") == :error
     assert Volunteer.worker_for_token("") == :error
     assert Volunteer.worker_for_token(nil) == :error
+  end
+
+  describe "routing happens on volunteers' machines" do
+    @print %{
+      "scripts" => ["latin"],
+      "material" => "printed",
+      "layout" => "simple",
+      "has_text" => true,
+      "rotate" => 0
+    }
+    @manuscript %{@print | "material" => "manuscript_premodern"}
+
+    defp sorter(worker, opts \\ []),
+      do: Volunteer.lease(worker, [pipelines: [], tasks: ["route", "ocr"]] ++ opts)
+
+    test "pages are sorted by volunteers, then go only to workers hosting the pick",
+         %{item: item} do
+      Volunteer.offer_item(item.id)
+
+      # nothing is routed: a worker that accepts route tasks gets one
+      {:ok, u} = sorter("ada")
+      assert u.task == "route" and is_nil(u.route)
+      assert Repo.get!(Page, u.page_id).leased_by == "ada"
+
+      {:ok, route} = Volunteer.submit_route("ada", u.page_id, @print)
+      # the most accurate pick for print, by canonical name
+      assert route["pipeline"] == "chandra-page" and route["routed_by"] == "ada"
+      page = Repo.get!(Page, u.page_id)
+      assert page.status == "offered" and is_nil(page.leased_by)
+
+      # someone hosting other models never gets it to read
+      assert {:ok, %{task: "route"}} =
+               Volunteer.lease("lia", pipelines: ["lighton4b"], tasks: ["route", "ocr"])
+
+      assert Volunteer.lease("lia", pipelines: ["lighton4b"]) == :none
+
+      # someone hosting Chandra does, with the route (minus who sorted it)
+      {:ok, o} = Volunteer.lease("cho", pipelines: ["chandra-page"])
+      assert o.task == "ocr" and o.page_id == u.page_id
+      assert o.route["pipeline"] == "chandra-page"
+      refute Map.has_key?(o.route, "routed_by")
+    end
+
+    test "work for a model nobody hosts waits, and demand says so", %{item: item} do
+      Volunteer.offer_item(item.id)
+      {:ok, u} = sorter("ada")
+      {:ok, _} = Volunteer.submit_route("ada", u.page_id, @manuscript)
+
+      d = Volunteer.demand()
+      assert d.to_route == 2 and d.sorters == 1
+      assert [%{pipeline: "chandra-page", waiting: 1, hosts: 0}] = d.pipelines
+
+      Volunteer.lease("cho", pipelines: ["chandra-page"], tasks: ["ocr"])
+      assert [%{hosts: 1}] = Volunteer.demand().pipelines
+
+      # presence expires after a lease period
+      later = DateTime.add(DateTime.utc_now(), Volunteer.lease_seconds() + 60)
+      assert [%{hosts: 0}] = Volunteer.demand(later).pipelines
+    end
+
+    test "Spanish print goes to browsers hosting LightOn 3 1B; command-line workers can't take it",
+         %{item: item} do
+      Repo.update_all(Item,
+        set: [route: %{"expected_scripts" => ["latin"], "language" => "Spanish"}]
+      )
+
+      Volunteer.offer_item(item.id)
+      {:ok, u} = sorter("ada")
+      {:ok, route} = Volunteer.submit_route("ada", u.page_id, @print)
+      assert route["pipeline"] == "browser-lighton3-1b"
+
+      cli = OcrRunner.Models.hostable_pipelines(:native)
+      refute "browser-lighton3-1b" in cli
+
+      assert {:ok, %{task: "route"}} =
+               Volunteer.lease("cli", pipelines: cli, tasks: ["route", "ocr"])
+
+      {:ok, b} = Volunteer.lease("tab", pipelines: ["browser-lighton3-1b"])
+      assert b.page_id == u.page_id and b.route["pipeline"] == "browser-lighton3-1b"
+    end
+
+    test "a page with no text is done once sorted; nobody needs to read it", %{item: item} do
+      Volunteer.offer_item(item.id, 1, [0])
+      {:ok, u} = sorter("ada")
+      {:ok, route} = Volunteer.submit_route("ada", u.page_id, %{@print | "has_text" => false})
+      assert route["pipeline"] == "none"
+
+      page = Repo.get!(Page, u.page_id)
+      assert page.status == "done" and page.text == "" and page.pipeline == "volunteer:none"
+      assert Repo.get!(Item, item.id).status == "done"
+      assert Volunteer.demand().pipelines == []
+    end
+
+    test "route submissions are checked", %{item: item} do
+      Volunteer.offer_item(item.id)
+      {:ok, u} = sorter("ada")
+      assert {:error, :not_leased} = Volunteer.submit_route("eve", u.page_id, @print)
+      assert {:error, :invalid_classification} = Volunteer.submit_route("ada", u.page_id, %{})
+      assert {:error, :not_found} = Volunteer.submit_route("ada", -1, @print)
+      {:ok, _} = Volunteer.submit_route("ada", u.page_id, @print)
+      assert {:error, :already_routed} = Volunteer.submit_route("ada", u.page_id, @print)
+    end
+
+    test "items with a fixed pipeline are never sent for routing", %{item: item} do
+      Repo.update_all(Item, set: [pipeline: "chandra-page"])
+      Volunteer.offer_item(item.id)
+      assert sorter("ada") == :none
+    end
+
+    test "gold pages get sorted too, and are only served to hosts of their pick", %{item: item} do
+      gold =
+        Repo.insert!(%Page{
+          item_id: item.id,
+          canvas_index: 70,
+          image_service: "https://iiif.example.org/g",
+          status: "gold",
+          gold_text: "Known"
+        })
+
+      assert {:ok, %{task: "route", page_id: id}} = sorter("ada", gold: true)
+      assert id == gold.id
+      {:ok, _} = Volunteer.submit_route("ada", gold.id, @print)
+      assert Repo.get!(Page, gold.id).status == "gold"
+
+      assert Volunteer.lease("lia", pipelines: ["lighton4b"], gold: true) == :none
+      {:ok, g} = Volunteer.lease("cho", pipelines: ["chandra-page"], gold: true)
+      assert g.page_id == gold.id and g.task == "ocr" and g.route["pipeline"] == "chandra-page"
+    end
+  end
+
+  describe "self-registration" do
+    test "register returns a one-time token that authenticates; only its hash is stored" do
+      assert {:ok, account, token} = Volunteer.register("  Ada L. ")
+      assert account.name == "Ada L."
+      refute account.token_hash == token
+      assert account.token_hash == Volunteer.Account.hash(token)
+      assert Volunteer.worker_for_token(token) == {:ok, "Ada L."}
+      assert Volunteer.worker_for_token(token <> "x") == :error
+    end
+
+    test "names must be unique, sane, and not shadow configured workers" do
+      Application.put_env(:ocr_runner, Volunteer, tokens: %{"s3cret" => "alice"})
+      on_exit(fn -> Application.delete_env(:ocr_runner, Volunteer) end)
+
+      {:ok, _, _} = Volunteer.register("bob")
+      assert {:error, cs} = Volunteer.register("bob")
+      assert "is taken" in errors_on(cs).name
+      assert {:error, cs} = Volunteer.register("alice")
+      assert "is taken" in errors_on(cs).name
+      assert {:error, _} = Volunteer.register("x")
+      assert {:error, _} = Volunteer.register("<script>")
+
+      # configured tokens still win
+      assert Volunteer.worker_for_token("s3cret") == {:ok, "alice"}
+    end
+
+    test "registration is closed unless configured open" do
+      assert Volunteer.registration() == :closed
+    end
+  end
+
+  describe "summary and activity feed" do
+    test "submissions broadcast and show up in the summary", %{item: item} do
+      Volunteer.subscribe()
+      Volunteer.offer_item(item.id)
+      {:ok, u} = Volunteer.lease("alice")
+      {:ok, _} = Volunteer.submit("alice", u.page_id, result("Hello world"))
+
+      assert_receive {:contribution, %{worker: "alice", status: "accepted", label: "Book"} = e}
+      assert e.chars == 11
+      assert e.image_service == "https://iiif.example.org/p0"
+
+      s = Volunteer.summary()
+      assert s.pages_done == 1
+      assert s.pages_open == 2
+      assert s.volunteers == 1
+      assert [%{worker: "alice", pages: 1, gold_pages: 0, mean_cer: nil}] = s.leaderboard
+      assert [%{worker: "alice"}] = s.recent
+      assert [%{id: "item-1", done: 1, open: 2}] = s.open_items
+
+      # readings an operator rejects drop out of the public feed
+      Repo.update_all(Volunteer.Contribution, set: [status: "rejected"])
+      assert Volunteer.summary().recent == []
+    end
+
+    test "gold submissions stay out of the feed but count toward accuracy", %{item: item} do
+      Repo.insert!(%Page{
+        item_id: item.id,
+        canvas_index: 50,
+        image_service: "https://iiif.example.org/gold",
+        status: "gold",
+        gold_text: "Known text"
+      })
+
+      Volunteer.subscribe()
+      {:ok, u} = Volunteer.lease("carol", gold: true)
+      {:ok, %{status: "gold"}} = Volunteer.submit("carol", u.page_id, result("Known text"))
+      refute_receive {:contribution, _}
+
+      s = Volunteer.summary()
+      assert s.recent == []
+      assert [%{worker: "carol", pages: 0, gold_pages: 1, mean_cer: +0.0}] = s.leaderboard
+    end
   end
 
   describe "hidden gold pages" do
@@ -205,7 +584,12 @@ defmodule OcrRunner.VolunteerTest do
 
       hidden = Repo.get!(Item, "4828355f-0000-4000-8000-000000000000")
       assert hidden.status == "gold"
+
+      # submissions refresh item status; that must not un-hide a gold holder
+      OcrRunner.Library.refresh_item_status(hidden.id)
+      assert Repo.get!(Item, hidden.id).status == "gold"
       assert hidden.route["expected_scripts"] == ["latin"]
+      assert hidden.route["language"] == "English"
 
       refute Enum.any?(OcrRunner.Library.list_items(), fn {i, _, _} ->
                i.id == "4828355f-0000-4000-8000-000000000000"

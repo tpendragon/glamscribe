@@ -70,10 +70,9 @@ config :phoenix_live_view,
   # Enable helpful, but potentially expensive runtime checks
   enable_expensive_runtime_checks: true
 
-# TEMPORARY (2026-11-26): keep the Python layout service while the GGUF parity
-# evals run, so they differ from the native runs only in the OCR runtime.
-# Remove to use the in-process ONNX layout (OcrRunner.LayoutModel).
-config :ocr_runner, layout_backend: :http
-
 # serve browser_worker/ at /volunteer/index.html
 config :ocr_runner, serve_browser_worker: true
+
+# the /contribute prototype: anyone can sign up as a volunteer in dev
+# and one lease in five is a hidden test page
+config :ocr_runner, OcrRunner.Volunteer, registration: :open, gold_rate: 0.2
