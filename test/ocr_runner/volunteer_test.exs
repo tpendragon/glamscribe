@@ -411,6 +411,32 @@ defmodule OcrRunner.VolunteerTest do
       assert route["rotate"] == 180
     end
 
+    test "Greek pages are told apart by the catalog's title and date", %{item: item} do
+      greek = %{"expected_scripts" => ["greek"], "language" => "Greek, Modern (1453-)"}
+
+      Repo.update_all(Item,
+        set: [route: greek, metadata: %{"Title" => "ο φασισμός δεν θα περάσει"}]
+      )
+
+      Volunteer.offer_item(item.id)
+      el = %{@print | "scripts" => ["greek"]}
+
+      {:ok, u} = sorter("ada")
+      {:ok, route} = Volunteer.submit_route("ada", u.page_id, el)
+      assert route["orthography"] == "monotonic"
+      assert route["reason"] =~ "Greek print, monotonic"
+
+      # a book catalogued with a transliterated title: its date decides
+      Repo.update_all(Item,
+        set: [metadata: %{"Title" => "Historika meletēmata", "Date" => "1884"}]
+      )
+
+      {:ok, u2} = sorter("ada")
+      {:ok, route} = Volunteer.submit_route("ada", u2.page_id, el)
+      assert route["orthography"] == "polytonic"
+      assert route["reason"] =~ "polytonic or undated"
+    end
+
     test "Chinese tables go to browsers running the 4B; Chinese TOCs queue for Ovis",
          %{item: item} do
       Repo.update_all(Item,

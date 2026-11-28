@@ -71,6 +71,31 @@ defmodule OcrRunner.PageRouterTest do
                "genizah-v21b"
     end
 
+    test "Greek routes carry the catalog's orthography; other routes don't" do
+      el = c(%{"scripts" => ["greek"]})
+      lang = "Greek, Modern (1453-)"
+
+      mono =
+        PageRouter.decide(el, [:greek], :volunteer, %{
+          language: lang,
+          metadata: %{"Title" => "Φεστιβάλ"}
+        })
+
+      assert mono.orthography == "monotonic" and mono.reason =~ "monotonic"
+
+      poly =
+        PageRouter.decide(el, [:greek], :volunteer, %{
+          language: lang,
+          metadata: %{"Date" => "1909"}
+        })
+
+      assert poly.orthography == "polytonic" and poly.reason =~ "polytonic"
+
+      # a bare language string still works; unknown orthography routes as polytonic
+      assert PageRouter.decide(el, [:greek], :volunteer, lang).reason =~ "polytonic or undated"
+      refute Map.has_key?(PageRouter.decide(c(%{}), nil, :volunteer, "English"), :orthography)
+    end
+
     test ":volunteer picks the browser model only where evals show it's as good" do
       vol = fn attrs, hint, lang -> PageRouter.decide(c(attrs), hint, :volunteer, lang) end
       browser = "browser-lighton3-1b"

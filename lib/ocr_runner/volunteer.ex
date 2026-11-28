@@ -498,12 +498,16 @@ defmodule OcrRunner.Volunteer do
           hints = OcrRunner.Router.page_hints(page.item)
           # the most accurate pick, or a fast browser model where our evals
           # show it's about as accurate (PageRouter.choose/2, :volunteer)
-          language = (page.item.route || %{})["language"]
+          # the catalog record: language, and (for Greek) title and date
+          catalog = %{
+            language: (page.item.route || %{})["language"],
+            metadata: page.item.metadata
+          }
 
           route =
             classification
             |> Map.take(@router_keys)
-            |> OcrRunner.PageRouter.decide(hints.expected_scripts, :volunteer, language)
+            |> OcrRunner.PageRouter.decide(hints.expected_scripts, :volunteer, catalog)
             |> OcrRunner.Evals.json_safe()
             |> Map.new(fn {k, v} -> {to_string(k), v} end)
             |> Map.put("routed_by", worker)

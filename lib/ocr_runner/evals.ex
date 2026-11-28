@@ -149,7 +149,7 @@ defmodule OcrRunner.Evals do
         |> Enum.map(fn p ->
           c = route_attrs(cat, Map.get(key, p.id))
 
-          OcrRunner.PageRouter.decide(c, hints(cat)[:expected_scripts], profile, language(cat)).pipeline
+          OcrRunner.PageRouter.decide(c, hints(cat)[:expected_scripts], profile, catalog(p, cat)).pipeline
         end)
         |> Enum.frequencies()
         |> Enum.sort_by(fn {pl, n} -> {-n, pl} end)
@@ -157,6 +157,16 @@ defmodule OcrRunner.Evals do
 
       {cat, %{volunteer: decide.(:volunteer), accurate: decide.(:accurate)}}
     end)
+  end
+
+  @doc """
+  The catalog record a real item would carry for an eval page: the
+  category's language, and the page's `catalog` metadata (title, date) where
+  the pages file has it, keyed as `OcrRunner.IIIF` stores it.
+  """
+  def catalog(page, cat \\ nil) do
+    md = for {k, v} <- page[:catalog] || %{}, into: %{}, do: {to_string(k), v}
+    %{language: md["Language"] || language(cat || page.category), metadata: md}
   end
 
   defp eval_key do

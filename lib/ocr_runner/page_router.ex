@@ -164,9 +164,15 @@ defmodule OcrRunner.PageRouter do
   runs here, so a coordinator can apply it to a classification a volunteer
   submitted. The route names one pipeline; whoever reads the page runs
   exactly that (in their runtime: MLX or GGUF), never a stand-in.
+
+  `catalog` is what the item's record says: its language as a string, or
+  `%{language: …, metadata: …}`; Greek pages then also get an
+  `orthography` (`OcrRunner.GreekOrthography`), since browser models read
+  monotonic Greek but not polytonic.
   """
-  def decide(c, expected_scripts, profile \\ :fast, language \\ nil) do
+  def decide(c, expected_scripts, profile \\ :fast, catalog \\ nil) do
     scripts = resolve_scripts(expected_scripts, c["scripts"])
+    {language, metadata} = catalog(catalog)
 
     table_kind = if c["table_kind"] in ["table", "toc"], do: c["table_kind"]
 
@@ -179,14 +185,19 @@ defmodule OcrRunner.PageRouter do
       layout: if(table_kind, do: "table_or_toc", else: c["layout"]),
       table_kind: table_kind,
       has_text: c["has_text"],
-      rotate: rotation(c, scripts)
+      rotate: rotation(c, scripts),
+      orthography: if(:greek in scripts, do: OcrRunner.GreekOrthography.of(metadata, language))
     }
 
     # canonical pipeline name; whoever runs it maps it to their runtime
     # (`OcrRunner.Models.for_runtime/1`), since a coordinator's config says
     # nothing about a volunteer's machine
     {pipeline, reason, read} = pick(attrs, profile)
-    route = Map.merge(attrs, %{pipeline: pipeline, reason: reason})
+    # orthography only means something on Greek pages
+    route =
+      attrs
+      |> Map.merge(%{pipeline: pipeline, reason: reason})
+      |> then(&if(&1.orthography, do: &1, else: Map.delete(&1, :orthography)))
 
     # how a browser reads a page routed to a browser pipeline (atom keys, as
     # the route has always carried them)
@@ -222,6 +233,9 @@ defmodule OcrRunner.PageRouter do
 
   defp normalize_rotate(r) when r in [0, 90, 180, 270], do: r
   defp normalize_rotate(_), do: 0
+
+  defp catalog(%{} = c), do: {c[:language], c[:metadata]}
+  defp catalog(language), do: {language, nil}
 
   @doc "Catalog-language scripts win; otherwise the classifier's guess."
   def resolve_scripts(hint, _classifier) when is_list(hint) and hint != [], do: hint

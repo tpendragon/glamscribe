@@ -131,6 +131,7 @@ defmodule OcrRunner.RoutingPolicy do
   def cells do
     p1024 = %{"mode" => "page", "max_side" => 1024}
     p1540 = %{"mode" => "page", "max_side" => 1540}
+    greek_regions = %{"mode" => "regions", "max_side" => 1540, "page_max_side" => 1024}
 
     [
       cell(
@@ -253,14 +254,27 @@ defmodule OcrRunner.RoutingPolicy do
         "browser-lighton3-1b",
         p1540
       ),
+      # Greek splits by spelling system (OcrRunner.GreekOrthography, from the
+      # catalog): browser models read monotonic Greek but not polytonic
       cell(
-        "greek-print",
-        "Greek print",
+        "greek-monotonic",
+        "Greek print, monotonic",
         ~w(el_print),
-        fn a -> only?(a.scripts, :greek) and a.material == "printed" end,
+        fn a -> greek_print?(a) and a[:orthography] == "monotonic" end,
         "chandra-page",
         "browser-lighton3-1b",
-        %{"mode" => "regions", "max_side" => 1540, "page_max_side" => 1024}
+        greek_regions,
+        pages: &(orthography(&1) == "monotonic")
+      ),
+      cell(
+        "greek-polytonic",
+        "Greek print, polytonic or undated",
+        ~w(el_print),
+        &greek_print?/1,
+        "chandra-page",
+        "browser-lighton3-1b",
+        greek_regions,
+        pages: &(orthography(&1) != "monotonic")
       ),
       cell("print", "Print", [], fn a -> a.material == "printed" end, "chandra-page"),
       cell("other", "Unclassified", [], fn _ -> true end, "chandra-page")
@@ -274,6 +288,8 @@ defmodule OcrRunner.RoutingPolicy do
       evidence: evidence,
       match: match,
       bar: Keyword.get(opts, :bar, @bar),
+      # which of the categories' eval pages are evidence (default: all)
+      pages: Keyword.get(opts, :pages, fn _ -> true end),
       default: %{"accurate" => accurate, "volunteer" => volunteer || accurate, "read" => read}
     }
   end
@@ -515,7 +531,11 @@ defmodule OcrRunner.RoutingPolicy do
     table = approved()
 
     for c <- cells() do
-      ids = c.evidence |> Enum.flat_map(&Map.get(pages, &1, [])) |> Enum.map(& &1.id)
+      ids =
+        c.evidence
+        |> Enum.flat_map(&Map.get(pages, &1, []))
+        |> Enum.filter(c.pages)
+        |> Enum.map(& &1.id)
 
       current =
         Map.merge(c.default, Map.take(Map.get(table, c.id, %{}), ~w(accurate volunteer read)))
@@ -622,5 +642,13 @@ defmodule OcrRunner.RoutingPolicy do
   defp english?(a), do: lang?(a, ~r/\bEnglish\b/i)
   defp spanish?(a), do: lang?(a, ~r/\b(Spanish|Español)\b/i)
   defp latin_lang?(a), do: lang?(a, ~r/\bLatin\b/i)
+  defp greek_print?(a), do: only?(a.scripts, :greek) and a.material == "printed"
+
+  # an eval page's orthography, from its catalog record as a real item's would be
+  defp orthography(page) do
+    %{language: l, metadata: md} = OcrRunner.Evals.catalog(page)
+    OcrRunner.GreekOrthography.of(md, l)
+  end
+
   defp lang?(a, re), do: is_binary(a[:language]) and a.language =~ re
 end

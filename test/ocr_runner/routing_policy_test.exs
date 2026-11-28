@@ -108,6 +108,18 @@ defmodule OcrRunner.RoutingPolicyTest do
     assert is_nil(none.proposed) and not none.changed?
   end
 
+  test "Greek evidence splits by the eval pages' catalog orthography" do
+    e = ev(~w(el_print), [{{"nemotron-page", nil}, 0.01}, {{"chandra-page", nil}, 0.03}])
+    proposals = RoutingPolicy.propose(e)
+    mono = cell(proposals, "greek-monotonic")
+    poly = cell(proposals, "greek-polytonic")
+
+    # every Greek eval page is evidence for exactly one of them
+    assert mono.pages + poly.pages == length(ids(~w(el_print)))
+    assert mono.pages > 0 and poly.pages > 0
+    assert mono.proposed["accurate"] == "nemotron-page"
+  end
+
   test "approving a proposal records it in the database and the router uses it at once",
        %{path: path} do
     e = ev(@english, [{{"chandra-page", nil}, 0.02}, {{"browser-lighton3-1b", @p1024}, 0.04}])

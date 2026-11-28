@@ -748,3 +748,24 @@ modern monotonic Greek (0.02–0.06) and fails on polytonic print (book page
 The router can't tell monotonic from polytonic Greek today; the catalogue
 date (polytonic was official until 1982) or a crop-model class could, and
 would let monotonic Greek go back to the browser.
+
+### Routing monotonic vs polytonic Greek from the catalogue
+
+`OcrRunner.GreekOrthography` reads the item's catalogue record: a
+Greek-script title with polytonic marks (Unicode Greek Extended) → polytonic;
+a year before 1982 (range start) → polytonic; a Greek-script title without
+them → monotonic; a year from 1982 on → monotonic; Ancient Greek →
+polytonic; otherwise unknown, routed as polytonic. On the 8 eval pages
+(catalogue title and date stored in the pages files as `catalog`) it gives 5
+monotonic (Greek-script poster titles, one dated 1998) and 3 polytonic (the
+1884 book, the 1909 report, a 1980–86 poster that does use some polytonic
+marks), which matches the ground truth's spelling.
+
+The router now has two Greek cells. Both keep the old choice as their
+default until approved. Proposals:
+
+* Greek print, monotonic (5 pages): Nemotron Parse 0.006, Chandra 2 0.031;
+  the browser 1B (region mode) 0.057, outside the 0.01 bar, so volunteers get
+  Nemotron Parse (0.63B, a command-line model).
+* Greek print, polytonic or undated (3 pages): Qwen 4B → Chandra 0.049,
+  Chandra 2 0.053 (flagged: within 0.01); every browser read 0.33 or worse.
