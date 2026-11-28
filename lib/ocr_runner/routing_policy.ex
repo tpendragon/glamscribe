@@ -36,14 +36,17 @@ defmodule OcrRunner.RoutingPolicy do
   @bar 0.01
   @min_pages 3
 
-  # routable pipeline -> the eval pipelines that measure it ({name, layout?})
+  # routable pipeline -> the eval pipelines that measure it ({name, layout?}).
+  # Only runs with layout count: production always runs the layout model
+  # (page-mode pipelines keep its regions), so a run with layout switched off
+  # isn't what volunteers would produce.
   @measured_by %{
-    "chandra-page" => [{"chandra-page-gguf-q8", true}, {"chandra", false}],
+    "chandra-page" => [{"chandra-page-gguf-q8", true}, {"chandra-page", true}],
     "lighton4b" => [{"lighton4b-gguf-q8", true}, {"lighton4b", true}],
     "ovis" => [{"ovis", true}, {"ovis-gguf", true}],
     "genizah-v21b" => [{"genizah-v21b", true}],
     "tesseract" => [{"tesseract", true}],
-    "nemotron-page" => [{"nemotron", false}],
+    "nemotron-page" => [{"nemotron-page", true}],
     "qwen35-4b>chandra" => [{"qwen35-4b-gguf>chandra-gguf", true}, {"qwen35-4b>chandra", true}]
   }
 
@@ -64,7 +67,8 @@ defmodule OcrRunner.RoutingPolicy do
         read: %{"mode" => "page", "max_side" => 1024},
         files: [
           r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1024_full50.json"),
-          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1024_added28.json")
+          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1024_added28.json"),
+          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1024_el2.json")
         ]
       },
       %{
@@ -73,7 +77,9 @@ defmodule OcrRunner.RoutingPolicy do
         files: [
           r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_full50.json"),
           r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_added28.json"),
-          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_added28b.json")
+          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_added28b.json"),
+          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_el2.json"),
+          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_el2b.json")
         ]
       },
       %{
@@ -82,7 +88,8 @@ defmodule OcrRunner.RoutingPolicy do
         files: [
           r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_regions1540_cap1m_full50.json"),
           r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_regions1540_added28.json"),
-          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_regions1540_added28b.json")
+          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_regions1540_added28b.json"),
+          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_regions1540_el2.json")
         ]
       },
       # dense pages run past the default 2048 output tokens; 8192 lets them finish
@@ -101,7 +108,8 @@ defmodule OcrRunner.RoutingPolicy do
           r.("ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_full50.json"),
           r.("ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_zh_tables.json"),
           r.("ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_added28.json"),
-          r.("ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_added28b.json")
+          r.("ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_added28b.json"),
+          r.("ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_el2.json")
         ]
       },
       %{

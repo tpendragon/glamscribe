@@ -717,3 +717,34 @@ PP-DocLayoutV3 (126 text regions, one per cell), and where tables were banded
 the 1B in region mode stayed far behind whole-page reads (Spanish c6513aac 0.31
 → 0.18 banded vs 0.004 whole page at 8192 tokens; Chinese tables 0.13–0.73
 banded vs 0.002–0.098 for the 4B whole page). Code removed.
+
+Follow-up (2026-11-28): the schedule-grid page (table_es__1d49a027_001) was
+dropped from the eval set as an edge case. Spanish tables then rest on three
+pages: the browser 1B at 1540 px with 8192 tokens 0.0085, best native Qwen 4B →
+Chandra 0.0335, so the routing review proposes that browser read for
+volunteers (and Qwen 4B → Chandra for the accurate profile, within 0.01 of
+Ovis).
+
+## Greek print: 8 pages; routing evidence only from runs with layout (2026-11-28)
+
+el_print grew from 4 to 8 pages: a polytonic book page (Lambros), a
+polytonic refugee-relief report page with a 30-row table, a modern colour
+leaflet and a 1995 newspaper clipping, all from Figgy items. Routing evidence
+now counts only eval runs made with layout on (production always runs the
+layout model; page-mode pipelines keep its regions): the whole-page
+`nemotron (no layout)` and `chandra (no layout)` runs are out, and Nemotron
+Parse is measured as the production `nemotron-page` pipeline (run 137 on all
+pages, 141 on Greek). On 8 Greek pages: Chandra 2 0.037, Qwen 4B → Chandra
+0.038, LightOn 4B 0.040, Nemotron Parse 0.077; the best browser read (1B,
+region mode) 0.164. So the earlier "Greek → Nemotron" proposal (2 no-layout
+pages) is gone; the review proposes Chandra 2 for both profiles, which takes
+Greek print off the browser.
+
+Per page the averages hide a split by orthography, not by material:
+Nemotron Parse is the best reader on 6 of 8 Greek pages (0.003–0.046) but
+collapses on the polytonic table page (0.527); the browser 1B is fine on
+modern monotonic Greek (0.02–0.06) and fails on polytonic print (book page
+0.389, table page 0.631). Chandra 2 is steady on all eight (0.006–0.111).
+The router can't tell monotonic from polytonic Greek today; the catalogue
+date (polytonic was official until 1982) or a crop-model class could, and
+would let monotonic Greek go back to the browser.
