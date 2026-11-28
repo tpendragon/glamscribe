@@ -35,3 +35,9 @@ config :ocr_runner, Oban, testing: :manual
 
 # tests stub the layout service over HTTP; the ONNX backend has its own tests
 config :ocr_runner, layout_backend: :http
+
+# eval runs made in tests write their JSON copies outside the repo
+config :ocr_runner, eval_runs_dir: Path.join(System.tmp_dir!(), "ocr_runner_test_runs")
+
+# routing approvals: no cross-test caching
+config :ocr_runner, routing_cache_ms: 0

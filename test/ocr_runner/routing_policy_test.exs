@@ -1,0 +1,181 @@
+defmodule OcrRunner.RoutingPolicyTest do
+  # approvals write a (temporary) approved table through app env
+  use OcrRunner.DataCase, async: false
+  alias OcrRunner.{Evals, PageRouter, RoutingPolicy}
+
+  setup do
+    path = Path.join(System.tmp_dir!(), "approved_#{System.unique_integer([:positive])}.json")
+    Application.put_env(:ocr_runner, :routing_approved, path)
+
+    on_exit(fn ->
+      Application.delete_env(:ocr_runner, :routing_approved)
+      File.rm(path)
+    end)
+
+    %{path: path}
+  end
+
+  defp ids(cats),
+    do:
+      Evals.pages() |> Enum.filter(&(&1.ground_truth && &1.category in cats)) |> Enum.map(& &1.id)
+
+  # evidence where every page of `cats` has the same CER for a candidate
+  defp ev(cats, cands),
+    do: Map.new(cands, fn {cand, cer} -> {cand, Map.new(ids(cats), &{&1, {cer, 100}})} end)
+
+  defp cell(proposals, id), do: Enum.find(proposals, &(&1.cell.id == id))
+
+  @p1024 %{"mode" => "page", "max_side" => 1024}
+  @english ~w(en_print en_pamphlet)
+
+  test "with no approved table the defaults route as the hand-made table did" do
+    a = %{
+      scripts: [:latin],
+      material: "printed",
+      layout: "simple",
+      language: "English",
+      has_text: true
+    }
+
+    assert RoutingPolicy.choose(a, :accurate) == {"chandra-page", "English print", nil}
+
+    assert {"browser-lighton3-1b", "English print (LightOn 3 1B in a browser)", @p1024} =
+             RoutingPolicy.choose(a, :volunteer)
+  end
+
+  test "the checked-in approved table matches the cells' defaults until something is approved" do
+    Application.delete_env(:ocr_runner, :routing_approved)
+    table = RoutingPolicy.approved()
+
+    for c <- RoutingPolicy.cells() do
+      assert Map.take(table[c.id] || c.default, ~w(accurate volunteer read)) == c.default, c.id
+    end
+  end
+
+  test "proposes the lowest cer_w for accurate, a browser model only within the bar" do
+    e =
+      ev(@english, [
+        {{"chandra-page", nil}, 0.02},
+        {{"nemotron-page", nil}, 0.05},
+        {{"browser-lighton3-1b", @p1024}, 0.025}
+      ])
+
+    p = cell(RoutingPolicy.propose(e), "english-print")
+    assert p.proposed["accurate"] == "chandra-page" and p.proposed["accurate_cer_w"] == 0.02
+    assert p.proposed["volunteer"] == "browser-lighton3-1b" and p.proposed["read"] == @p1024
+    refute p.changed?
+
+    # 0.035 is more than 0.01 behind: volunteers get the accurate pick, a change
+    e = ev(@english, [{{"chandra-page", nil}, 0.02}, {{"browser-lighton3-1b", @p1024}, 0.035}])
+    p = cell(RoutingPolicy.propose(e), "english-print")
+    assert p.proposed["volunteer"] == "chandra-page" and is_nil(p.proposed["read"])
+    assert p.changed?
+  end
+
+  test "only pipelines measured on every page compete; thin or close evidence is flagged" do
+    [first | _] = ids(@english)
+
+    e =
+      ev(@english, [{{"chandra-page", nil}, 0.03}, {{"lighton4b", nil}, 0.035}])
+      |> Map.put({"nemotron-page", nil}, %{first => {0.0, 100}})
+
+    p = cell(RoutingPolicy.propose(e), "english-print")
+    assert p.proposed["accurate"] == "chandra-page"
+    refute Enum.any?(p.accurate, &(&1.candidate == {"nemotron-page", nil}))
+    assert "accurate pick within 0.01 of the runner-up" in p.flags
+
+    greek =
+      cell(
+        RoutingPolicy.propose(ev(~w(el_print), [{{"chandra-page", nil}, 0.05}])),
+        "greek-print"
+      )
+
+    assert Enum.any?(greek.flags, &(&1 =~ "only 2 eval page"))
+
+    none = cell(RoutingPolicy.propose(%{}), "cjk-other")
+    assert is_nil(none.proposed) and not none.changed?
+  end
+
+  test "approving a proposal records it in the database and the router uses it at once",
+       %{path: path} do
+    e = ev(@english, [{{"chandra-page", nil}, 0.02}, {{"browser-lighton3-1b", @p1024}, 0.04}])
+    proposals = RoutingPolicy.propose(e)
+    assert cell(proposals, "english-print").changed?
+
+    # only the named, changed cells
+    assert RoutingPolicy.approve(["hebrew-print"], "test", proposals) == []
+    assert RoutingPolicy.history("hebrew-print") == []
+    assert RoutingPolicy.approve(["english-print"], "test", proposals) == ["english-print"]
+
+    # a database row with its evidence; nothing is written to disk
+    refute File.exists?(path)
+    [row] = RoutingPolicy.history("english-print")
+    assert row.volunteer == "chandra-page" and row.approved_by == "test"
+    assert row.evidence["accurate_cer_w"] == 0.02 and row.evidence["pages"] == 6
+    assert RoutingPolicy.approved()["english-print"]["approved_by"] == "test"
+
+    a = %{
+      scripts: [:latin],
+      material: "printed",
+      layout: "simple",
+      language: "English",
+      has_text: true
+    }
+
+    assert RoutingPolicy.choose(a, :volunteer) == {"chandra-page", "English print", nil}
+
+    c = %{
+      "scripts" => ["latin"],
+      "material" => "printed",
+      "layout" => "simple",
+      "has_text" => true
+    }
+
+    r = PageRouter.decide(c, nil, :volunteer, "English")
+    assert r.pipeline == "chandra-page" and not Map.has_key?(r, :read)
+
+    # and the proposal now agrees with what's approved
+    refute cell(RoutingPolicy.propose(e), "english-print").changed?
+  end
+
+  test "with no eval runs nothing is proposed or approved" do
+    assert RoutingPolicy.approve(:all, "test") == []
+    assert OcrRunner.Repo.aggregate(OcrRunner.Routing.Approval, :count) == 0
+  end
+
+  test "export writes the choices in force as a baseline file, which then reads back", %{
+    path: path
+  } do
+    e = ev(@english, [{{"chandra-page", nil}, 0.02}, {{"browser-lighton3-1b", @p1024}, 0.04}])
+    RoutingPolicy.approve(["english-print"], "test", RoutingPolicy.propose(e))
+    :ok = RoutingPolicy.export(path)
+
+    cells = (path |> File.read!() |> Jason.decode!())["cells"]
+    assert cells["english-print"]["volunteer"] == "chandra-page"
+    # in match order, every cell present
+    assert Map.keys(cells) |> Enum.sort() ==
+             RoutingPolicy.cells() |> Enum.map(& &1.id) |> Enum.sort()
+  end
+
+  test "browser benches import as eval runs and count as evidence" do
+    [page] = ids(~w(ru_print)) |> Enum.take(1)
+    gt = Evals.pages() |> Enum.find(&(&1.id == page))
+    file = Path.join(System.tmp_dir!(), "bench_#{System.unique_integer([:positive])}.json")
+
+    File.write!(
+      file,
+      Jason.encode!(%{
+        "results" => [%{"spec" => page, "text" => gt.ground_truth, "elapsed_ms" => 1000}]
+      })
+    )
+
+    on_exit(fn -> File.rm(file) end)
+
+    read = %{"mode" => "page", "max_side" => 1540}
+    {:ok, run, [res]} = Evals.import_browser(file, "browser-lighton3-1b", read)
+    assert run.status == "done" and run.config["browser"] and run.config["read"] == read
+    assert res.cer == 0.0 and res.page_key == page
+
+    assert %{^page => {+0.0, _}} = RoutingPolicy.evidence()[{"browser-lighton3-1b", read}]
+  end
+end

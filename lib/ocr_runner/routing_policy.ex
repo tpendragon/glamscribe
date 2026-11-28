@@ -1,0 +1,573 @@
+defmodule OcrRunner.RoutingPolicy do
+  @moduledoc """
+  The routing table for the `:accurate` and `:volunteer` profiles, driven by
+  the evals with a human review step.
+
+  - **Cells** (`cells/0`, in code): the kinds of page the router tells apart
+    ("Chinese table", "English print", …), each with a predicate over the
+    page's attributes, the eval categories that are evidence for it, and a
+    default choice (the hand-made table this replaced).
+  - **Evidence** (`evidence/0`): per-page eval results for every routable
+    pipeline: native runs (all the eval pipelines that measure it, e.g.
+    `chandra-page-gguf-q8` for `chandra-page`; latest result per page) and
+    browser benches imported with `mix ocr.evals.import_browser`, per read
+    setting.
+  - **Proposal** (`propose/0`): per cell, the pipeline with the lowest
+    character-weighted CER over the cell's eval pages for the accurate
+    profile; for volunteers, the best browser variant if it is within the
+    cell's bar (0.01 by default) of that, else the accurate pick. Only
+    pipelines measured on every page of the cell compete. Cells with fewer
+    than #{3} pages or a margin under 0.01 are flagged.
+  - **Approved table** (`approved/0`): what the router actually uses. The
+    checked-in `priv/routing/approved.json` is the baseline (read-only, so it
+    works in a release or container); approvals are rows in the
+    `routing_approvals` table, the latest per cell in force, with who
+    approved it, when and on what evidence. Proposals change nothing until
+    approved on `/evals/routing` or with `mix ocr.routing approve`;
+    `mix ocr.routing export` folds approvals back into the baseline file.
+
+  The `:fast` profile and no-text pages stay hand-written in `PageRouter`.
+  """
+
+  import Ecto.Query
+  alias OcrRunner.Evals.{Result, Run}
+  alias OcrRunner.Repo
+
+  @bar 0.01
+  @min_pages 3
+
+  # routable pipeline -> the eval pipelines that measure it ({name, layout?})
+  @measured_by %{
+    "chandra-page" => [{"chandra-page-gguf-q8", true}, {"chandra", false}],
+    "lighton4b" => [{"lighton4b-gguf-q8", true}, {"lighton4b", true}],
+    "ovis" => [{"ovis", true}, {"ovis-gguf", true}],
+    "genizah-v21b" => [{"genizah-v21b", true}],
+    "tesseract" => [{"tesseract", true}],
+    "nemotron-page" => [{"nemotron", false}],
+    "qwen35-4b>chandra" => [{"qwen35-4b-gguf>chandra-gguf", true}, {"qwen35-4b>chandra", true}]
+  }
+
+  @doc "Routable non-browser pipelines with eval evidence, and their eval aliases."
+  def measured_by, do: @measured_by
+
+  @browser_results "browser_worker/results"
+
+  @doc """
+  The browser benches behind the browser routes (`mix ocr.evals.import_browser --all`).
+  """
+  def browser_benches do
+    r = fn f -> Path.join(@browser_results, f) end
+
+    [
+      %{
+        pipeline: "browser-lighton3-1b",
+        read: %{"mode" => "page", "max_side" => 1024},
+        files: [r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1024_full50.json")]
+      },
+      %{
+        pipeline: "browser-lighton3-1b",
+        read: %{"mode" => "page", "max_side" => 1540},
+        files: [r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_full50.json")]
+      },
+      %{
+        pipeline: "browser-lighton3-1b",
+        read: %{"mode" => "regions", "max_side" => 1540, "page_max_side" => 1024},
+        files: [r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_regions1540_cap1m_full50.json")]
+      },
+      %{
+        pipeline: "browser-lighton3-4b",
+        read: %{"mode" => "page", "max_side" => 1024},
+        files: [
+          r.("ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_full50.json"),
+          r.("ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_zh_tables.json")
+        ]
+      },
+      %{
+        pipeline: "browser-chandra2",
+        read: %{"mode" => "page", "max_side" => 1540, "max_pixels" => 1_200_000},
+        files: [r.("ocr_chandra-ocr-2-ONNX_webgpu_q4_1540_he_1200k.json")]
+      }
+    ]
+  end
+
+  # ---------------------------------------------------------------- cells
+
+  @doc """
+  The kinds of page, in match order. `default` is the hand-made choice
+  (`accurate`, `volunteer`, `read`), used when the approved table has no entry.
+  `bar` overrides how close a browser model must be (Hebrew print: Chandra 2
+  in a browser is the best a browser does, 0.054 vs 0.033, and was accepted).
+  """
+  def cells do
+    p1024 = %{"mode" => "page", "max_side" => 1024}
+    p1540 = %{"mode" => "page", "max_side" => 1540}
+
+    [
+      cell(
+        "hebrew-manuscript",
+        "Hebrew manuscript",
+        ~w(geniza geniza_partial med_hebrew),
+        fn a -> :hebrew in a.scripts and (ms?(a) or hw?(a)) end,
+        "genizah-v21b"
+      ),
+      cell(
+        "hebrew-print",
+        "Hebrew print",
+        ~w(he_print),
+        fn a -> only?(a.scripts, :hebrew) and a.material == "printed" and not table?(a) end,
+        "chandra-page",
+        "browser-chandra2",
+        %{"mode" => "page", "max_side" => 1540, "max_pixels" => 1_200_000},
+        bar: 0.025
+      ),
+      cell(
+        "hebrew-other",
+        "Hebrew typescript or table",
+        ~w(he_print),
+        fn a -> :hebrew in a.scripts end,
+        "chandra-page"
+      ),
+      cell(
+        "chinese-table",
+        "Chinese table",
+        ~w(table_zh),
+        &chinese_table?/1,
+        "chandra-page",
+        "browser-lighton3-4b",
+        p1024
+      ),
+      cell(
+        "chinese-toc",
+        "Chinese table of contents",
+        ~w(zh_toc),
+        fn a -> :han in a.scripts and table?(a) end,
+        "ovis"
+      ),
+      cell(
+        "cjk-woodblock",
+        "Woodblock print",
+        ~w(ja_woodblock),
+        fn a -> cjk?(a) and a.material == "woodblock" and not table?(a) end,
+        "ovis",
+        "browser-lighton3-4b",
+        p1024
+      ),
+      cell("cjk-other", "Chinese/Japanese", [], &cjk?/1, "ovis"),
+      cell(
+        "arabic-manuscript",
+        "Arabic-script manuscript",
+        ~w(ar_manuscript),
+        fn a -> :arabic in a.scripts and ms?(a) end,
+        "chandra-page"
+      ),
+      cell(
+        "arabic-other",
+        "Arabic-script print/typescript",
+        ~w(ur_print),
+        fn a -> :arabic in a.scripts end,
+        "chandra-page"
+      ),
+      cell(
+        "spanish-table",
+        "Spanish print table",
+        ~w(table_es),
+        fn a -> latin_print?(a) and spanish?(a) and table?(a) end,
+        "lighton4b",
+        "browser-lighton3-1b",
+        p1540
+      ),
+      cell("table", "Table or table of contents", [], &table?/1, "lighton4b"),
+      cell(
+        "typescript",
+        "Typescript",
+        ~w(en_typescript),
+        fn a -> a.material == "typewritten" end,
+        "lighton4b"
+      ),
+      cell("handwriting", "Modern handwriting", ~w(en_handwriting), &hw?/1, "chandra-page"),
+      cell(
+        "latin-manuscript",
+        "Latin manuscript",
+        ~w(med_latin),
+        fn a -> a.scripts == [:latin] and ms?(a) and latin_lang?(a) end,
+        "chandra-page",
+        "browser-lighton3-1b",
+        p1540
+      ),
+      cell("manuscript", "Manuscript", ~w(med_enm med_greek), &ms?/1, "chandra-page"),
+      cell(
+        "english-print",
+        "English print",
+        ~w(en_print en_pamphlet),
+        fn a -> latin_print?(a) and english?(a) end,
+        "chandra-page",
+        "browser-lighton3-1b",
+        p1024
+      ),
+      cell(
+        "spanish-print",
+        "Spanish print",
+        ~w(es_pamphlet es_ephemera es_poster),
+        fn a -> latin_print?(a) and spanish?(a) end,
+        "chandra-page",
+        "browser-lighton3-1b",
+        p1540
+      ),
+      cell(
+        "cyrillic-print",
+        "Cyrillic print",
+        ~w(ru_print),
+        fn a -> only?(a.scripts, :cyrillic) and a.material == "printed" end,
+        "chandra-page",
+        "browser-lighton3-1b",
+        p1540
+      ),
+      cell(
+        "greek-print",
+        "Greek print",
+        ~w(el_print),
+        fn a -> only?(a.scripts, :greek) and a.material == "printed" end,
+        "chandra-page",
+        "browser-lighton3-1b",
+        %{"mode" => "regions", "max_side" => 1540, "page_max_side" => 1024}
+      ),
+      cell("print", "Print", [], fn a -> a.material == "printed" end, "chandra-page"),
+      cell("other", "Unclassified", [], fn _ -> true end, "chandra-page")
+    ]
+  end
+
+  defp cell(id, title, evidence, match, accurate, volunteer \\ nil, read \\ nil, opts \\ []) do
+    %{
+      id: id,
+      title: title,
+      evidence: evidence,
+      match: match,
+      bar: Keyword.get(opts, :bar, @bar),
+      default: %{"accurate" => accurate, "volunteer" => volunteer || accurate, "read" => read}
+    }
+  end
+
+  @doc "The first cell whose predicate matches the page attributes."
+  def cell_for(attrs), do: Enum.find(cells(), & &1.match.(attrs))
+
+  # ---------------------------------------------------------------- choosing
+
+  @doc """
+  `{pipeline, reason, read | nil}` for page attributes (as `PageRouter.decide/4`
+  builds them) under `:accurate` or `:volunteer`, from the approved table.
+  """
+  def choose(attrs, profile) when profile in [:accurate, :volunteer] do
+    c = cell_for(attrs)
+    choice = Map.merge(c.default, Map.get(approved(), c.id, %{}))
+
+    case profile do
+      :accurate ->
+        {choice["accurate"], c.title, nil}
+
+      :volunteer ->
+        p = choice["volunteer"]
+
+        if String.starts_with?(p, "browser-"),
+          do:
+            {p, "#{c.title} (#{browser_label(p)} in a browser#{read_note(choice["read"])})",
+             choice["read"]},
+          else: {p, c.title, nil}
+    end
+  end
+
+  defp browser_label("browser-lighton3-1b"), do: "LightOn 3 1B"
+  defp browser_label("browser-lighton3-4b"), do: "LightOn 3 4B"
+  defp browser_label("browser-chandra2"), do: "Chandra 2"
+  defp browser_label(p), do: p
+
+  @doc false
+  def read_note(%{"mode" => "regions"}), do: ", region by region"
+  def read_note(%{"max_pixels" => px}), do: ", #{Float.round(px / 1_000_000, 1)} MP"
+  def read_note(%{"max_side" => 1024}), do: ""
+  def read_note(%{"max_side" => s}), do: ", #{s} px"
+  def read_note(_), do: ""
+
+  # ---------------------------------------------------------------- approved table
+  #
+  # Baseline: priv/routing/approved.json, checked in and shipped with the code
+  # (read-only at runtime, so it works inside a release or container).
+  # Approvals: rows in `routing_approvals`; the latest per cell is in force.
+
+  @doc "Path of the baseline table (app env `:routing_approved` overrides, for tests)."
+  def approved_path,
+    do:
+      Application.get_env(
+        :ocr_runner,
+        :routing_approved,
+        Application.app_dir(:ocr_runner, "priv/routing/approved.json")
+      )
+
+  @doc """
+  The choices in force, `%{cell id => %{"accurate", "volunteer", "read",
+  "approved_by", "approved_at", ...}}`: the baseline file, overridden per cell
+  by the latest approval in the database. Cached per node for
+  `:routing_cache_ms` (default 30 s); approving clears the cache.
+  """
+  def approved do
+    ttl = Application.get_env(:ocr_runner, :routing_cache_ms, 30_000)
+    now = System.monotonic_time(:millisecond)
+
+    case :persistent_term.get(__MODULE__, nil) do
+      {at, table} when now - at < ttl ->
+        table
+
+      _ ->
+        table = Map.merge(baseline(), db_approvals())
+        if ttl > 0, do: :persistent_term.put(__MODULE__, {now, table})
+        table
+    end
+  end
+
+  @doc false
+  def invalidate, do: :persistent_term.erase(__MODULE__)
+
+  defp baseline do
+    case File.read(approved_path()) do
+      {:ok, json} -> json |> Jason.decode!() |> Map.get("cells", %{})
+      _ -> %{}
+    end
+  end
+
+  defp db_approvals do
+    from(a in OcrRunner.Routing.Approval, order_by: [asc: a.inserted_at, asc: a.id])
+    |> Repo.all()
+    |> Map.new(fn a ->
+      {a.cell_id,
+       %{
+         "accurate" => a.accurate,
+         "volunteer" => a.volunteer,
+         "read" => a.read,
+         "evidence" => a.evidence,
+         "approved_by" => a.approved_by,
+         "approved_at" =>
+           a.inserted_at |> DateTime.from_naive!("Etc/UTC") |> DateTime.to_iso8601()
+       }}
+    end)
+  rescue
+    # a process without a database connection (unit tests): the baseline
+    DBConnection.OwnershipError -> %{}
+  end
+
+  @doc "Every approval for a cell, newest first (the history behind the choice in force)."
+  def history(cell_id) do
+    Repo.all(
+      from a in OcrRunner.Routing.Approval,
+        where: a.cell_id == ^cell_id,
+        order_by: [desc: a.inserted_at, desc: a.id]
+    )
+  end
+
+  @doc """
+  Approve the proposals for `cell_ids` (or `:all` changed cells): each becomes
+  a row in `routing_approvals`, with the evidence behind it, and is in force
+  at once. Returns the ids approved. `proposals` defaults to `propose/0`.
+  """
+  def approve(cell_ids, by \\ "unknown", proposals \\ nil) do
+    proposals = proposals || propose()
+
+    picked =
+      Enum.filter(proposals, fn p ->
+        p.proposed && p.changed? && (cell_ids == :all or p.cell.id in cell_ids)
+      end)
+
+    Repo.transaction(fn ->
+      for p <- picked do
+        Repo.insert!(%OcrRunner.Routing.Approval{
+          cell_id: p.cell.id,
+          accurate: p.proposed["accurate"],
+          volunteer: p.proposed["volunteer"],
+          read: p.proposed["read"],
+          evidence: %{
+            "pages" => p.pages,
+            "accurate_cer_w" => p.proposed["accurate_cer_w"],
+            "volunteer_cer_w" => p.proposed["volunteer_cer_w"],
+            "flags" => p.flags
+          },
+          approved_by: by
+        })
+      end
+    end)
+
+    invalidate()
+    Enum.map(picked, & &1.cell.id)
+  end
+
+  @doc """
+  Write the choices in force to `path` as a baseline file (cells in match
+  order, for readable diffs): `mix ocr.routing export` to fold database
+  approvals into the checked-in baseline for review in git.
+  """
+  def export(path, table \\ approved()) do
+    File.mkdir_p!(Path.dirname(path))
+    # every cell, so the file is a complete baseline
+    ordered = for c <- cells(), do: {c.id, Map.get(table, c.id, c.default)}
+
+    json =
+      Jason.encode_to_iodata!(
+        %{
+          "cells" => Jason.OrderedObject.new(ordered),
+          "note" => "approved routing choices; see OcrRunner.RoutingPolicy"
+        },
+        pretty: true
+      )
+
+    File.write!(path, [json, "\n"])
+    :ok
+  end
+
+  # ---------------------------------------------------------------- evidence
+
+  @doc """
+  Per-page eval results for every routable candidate:
+  `%{candidate => %{page_key => {cer, ref_chars}}}`. A candidate is
+  `{pipeline, read}` (`read` nil for non-browser pipelines). For each, the
+  latest valid result per page across the runs that measure it.
+  """
+  def evidence do
+    runs =
+      Repo.all(
+        from r in Run,
+          where: r.status == "done" and (is_nil(r.notes) or not like(r.notes, "%INVALID%")),
+          select: %{id: r.id, pipeline: r.pipeline, config: r.config}
+      )
+
+    alias_of =
+      for {canonical, aliases} <- @measured_by, {name, layout} <- aliases, into: %{} do
+        {{name, layout}, canonical}
+      end
+
+    candidate = fn run ->
+      layout = Map.get(run.config || %{}, "layout", true) != false
+
+      cond do
+        Map.get(run.config || %{}, "browser") -> {run.pipeline, run.config["read"]}
+        c = alias_of[{run.pipeline, layout}] -> {c, nil}
+        true -> nil
+      end
+    end
+
+    by_run = for r <- runs, c = candidate.(r), into: %{}, do: {r.id, c}
+
+    Repo.all(
+      from e in Result,
+        where: e.eval_run_id in ^Map.keys(by_run),
+        select: {e.eval_run_id, e.page_key, e.cer, e.stats}
+    )
+    |> Enum.group_by(fn {run_id, page, _, _} -> {by_run[run_id], page} end)
+    |> Enum.reduce(%{}, fn {{cand, page}, rows}, acc ->
+      {_, _, cer, stats} = Enum.max_by(rows, &elem(&1, 0))
+      n = (stats || %{})["ref_chars"] || 1
+      Map.update(acc, cand, %{page => {cer, n}}, &Map.put(&1, page, {cer, n}))
+    end)
+  end
+
+  # ---------------------------------------------------------------- proposals
+
+  @doc """
+  For every cell: `%{cell, approved, proposed, accurate, browser, pages,
+  flags, changed?}`. `accurate` / `browser` are the ranked candidates
+  (`%{candidate, cer_w}`) measured on all the cell's pages; `proposed` is nil
+  for cells without eval evidence (they keep their approved/default choice).
+  """
+  def propose(ev \\ evidence()) do
+    pages =
+      OcrRunner.Evals.pages() |> Enum.filter(& &1.ground_truth) |> Enum.group_by(& &1.category)
+
+    table = approved()
+
+    for c <- cells() do
+      ids = c.evidence |> Enum.flat_map(&Map.get(pages, &1, [])) |> Enum.map(& &1.id)
+
+      current =
+        Map.merge(c.default, Map.take(Map.get(table, c.id, %{}), ~w(accurate volunteer read)))
+
+      ranked =
+        for {cand, by_page} <- ev, ids != [], Enum.all?(ids, &Map.has_key?(by_page, &1)) do
+          %{candidate: cand, cer_w: cer_w(Enum.map(ids, &by_page[&1]))}
+        end
+        |> Enum.sort_by(& &1.cer_w)
+
+      {browser, native} = Enum.split_with(ranked, fn %{candidate: {p, _}} -> browser?(p) end)
+
+      proposed =
+        case native do
+          [] ->
+            nil
+
+          [best | _] ->
+            vol = Enum.find(browser, &(&1.cer_w <= best.cer_w + c.bar))
+            {acc_p, nil} = best.candidate
+
+            %{
+              "accurate" => acc_p,
+              "accurate_cer_w" => best.cer_w,
+              "volunteer" => if(vol, do: elem(vol.candidate, 0), else: acc_p),
+              "volunteer_cer_w" => if(vol, do: vol.cer_w, else: best.cer_w),
+              "read" => vol && elem(vol.candidate, 1)
+            }
+        end
+
+      flags =
+        [
+          (length(ids) < @min_pages and ids != []) && "only #{length(ids)} eval page(s)",
+          close?(native) && "accurate pick within 0.01 of the runner-up",
+          proposed && close_bar?(browser, native, c.bar) && "browser call within 0.005 of the bar",
+          ids == [] && "no eval pages for this kind of page"
+        ]
+        |> Enum.filter(& &1)
+
+      %{
+        cell: c,
+        approved: current,
+        proposed: proposed,
+        accurate: native,
+        browser: browser,
+        pages: length(ids),
+        flags: flags,
+        changed?:
+          proposed != nil and
+            Map.take(proposed, ~w(accurate volunteer read)) !=
+              Map.take(current, ~w(accurate volunteer read))
+      }
+    end
+  end
+
+  defp cer_w(rows) do
+    {e, n} = Enum.reduce(rows, {0, 0}, fn {cer, n}, {e, t} -> {e + cer * n, t + n} end)
+    if n == 0, do: 0.0, else: Float.round(e / n, 4)
+  end
+
+  defp close?([a, b | _]), do: b.cer_w - a.cer_w < 0.01
+  defp close?(_), do: false
+
+  defp close_bar?([b | _], [best | _], bar), do: abs(b.cer_w - (best.cer_w + bar)) < 0.005
+  defp close_bar?(_, _, _), do: false
+
+  defp browser?(p), do: String.starts_with?(p, "browser-")
+
+  # ---------------------------------------------------------------- predicates
+
+  defp table?(a), do: a.layout == "table_or_toc"
+  defp ms?(a), do: a.material == "manuscript_premodern"
+  defp hw?(a), do: a.material in ["handwritten_modern", "mixed_form"]
+  defp cjk?(a), do: :han in a.scripts or :kana in a.scripts
+  defp latin_print?(a), do: a.scripts == [:latin] and a.material == "printed"
+
+  # Chinese (not Japanese) and a table, or table-or-TOC that PP-DocLayoutV3
+  # couldn't call (tables are the likelier kind, and the cheaper mistake)
+  defp chinese_table?(a),
+    do: table?(a) and :han in a.scripts and :kana not in a.scripts and a[:table_kind] != "toc"
+
+  # the script, possibly alongside Latin (e.g. "Russian; English")
+  defp only?(scripts, script), do: script in scripts and scripts -- [script, :latin] == []
+
+  defp english?(a), do: lang?(a, ~r/\bEnglish\b/i)
+  defp spanish?(a), do: lang?(a, ~r/\b(Spanish|Español)\b/i)
+  defp latin_lang?(a), do: lang?(a, ~r/\bLatin\b/i)
+  defp lang?(a, re), do: is_binary(a[:language]) and a.language =~ re
+end

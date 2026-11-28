@@ -82,6 +82,13 @@ defmodule OcrRunnerWeb.EvalsLive do
               >
                 queue &amp; progress →
               </.link>
+              <.link
+                navigate={~p"/evals/routing"}
+                id="routing-review-link"
+                class="ml-3 text-sm font-normal text-stone-600 hover:underline"
+              >
+                routing review →
+              </.link>
             </h1>
             <span class="text-xs text-stone-500">
               CER (lower is better) of the latest run per pipeline & layout mode · sec/page beneath ·

@@ -54,6 +54,82 @@ defmodule OcrRunner.Evals do
   end
 
   @doc """
+  Import a browser benchmark (`browser_worker/bench_ocr.mjs` results, one or
+  more files for the same model and read settings; later files win per page)
+  as a finished eval run, so browser models sit in the matrix and serve as
+  routing evidence (`OcrRunner.RoutingPolicy`) like any other pipeline.
+
+  `pipeline` is the browser pipeline (e.g. "browser-lighton3-1b"); `read` the
+  read options the bench used (`%{"mode" => "page", "max_side" => 1540}`).
+  Text gets the cleanup the coordinator applies to that pipeline's
+  submissions (`Volunteer.clean/1`) before scoring.
+  """
+  def import_browser(files, pipeline, read, opts \\ []) do
+    by_page =
+      for f <- List.wrap(files),
+          r <- (f |> File.read!() |> Jason.decode!())["results"] || [],
+          is_binary(r["text"]),
+          reduce: %{} do
+        acc -> Map.put(acc, r["spec"] |> String.split("@") |> hd(), r)
+      end
+
+    gt = pages() |> Enum.filter(& &1.ground_truth) |> Map.new(&{&1.id, &1})
+
+    run =
+      Repo.insert!(%Run{
+        pipeline: pipeline,
+        notes:
+          Keyword.get(
+            opts,
+            :notes,
+            "browser bench: " <> Enum.map_join(List.wrap(files), ", ", &Path.basename/1)
+          ),
+        config: %{
+          "layout" => true,
+          "browser" => true,
+          "read" => read,
+          "sources" => Enum.map(List.wrap(files), &Path.basename/1)
+        }
+      })
+
+    results =
+      for {id, r} <- Enum.sort(by_page), p = gt[id] do
+        text = OcrRunner.Volunteer.clean(%{"pipeline" => pipeline, "text" => r["text"]})["text"]
+        m = Metrics.score(text, p.ground_truth)
+
+        stats =
+          Map.merge(
+            Metrics.score_reordered(text, p.ground_truth),
+            Map.take(m, [:ref_chars, :hyp_chars])
+          )
+
+        stats =
+          if p[:table_truth],
+            do: Map.put(stats, :table, OcrRunner.Tables.score(text, p.table_truth)),
+            else: stats
+
+        Repo.insert!(%Result{
+          eval_run_id: run.id,
+          page_key: id,
+          category: p.category,
+          cer: m.cer,
+          wer: m.wer,
+          bow_f1: m.bow_f1,
+          elapsed_ms: round(r["elapsed_ms"] || 0),
+          output: text,
+          regions: [],
+          stats: stats
+        })
+      end
+
+    run =
+      run |> Ecto.Changeset.change(summary: summarize(results), status: "done") |> Repo.update!()
+
+    write_json(run, results)
+    {:ok, run, results}
+  end
+
+  @doc """
   Where the router sends each eval category's pages today: for every page,
   `PageRouter.decide/4` on the page's known attributes (scripts, material and
   layout from `router/data/eval_key.json`, else from the category; table vs
@@ -360,7 +436,7 @@ defmodule OcrRunner.Evals do
   end
 
   defp write_json(run, results) do
-    dir = Path.join(eval_dir(), "runs")
+    dir = Application.get_env(:ocr_runner, :eval_runs_dir, Path.join(eval_dir(), "runs"))
     File.mkdir_p!(dir)
     ts = Calendar.strftime(run.inserted_at, "%Y%m%dT%H%M%S")
 

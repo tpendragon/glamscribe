@@ -14,6 +14,14 @@ defmodule OcrRunner.PageRouter do
 
   alias OcrRunner.{IIIF, Layout}
 
+  # read options as routes carry them (atom keys)
+  @read_keys %{
+    "mode" => :mode,
+    "max_side" => :max_side,
+    "page_max_side" => :page_max_side,
+    "max_pixels" => :max_pixels
+  }
+
   @doc """
   Run the page classifier on an image binary. In-process ONNX by default
   (`OcrRunner.RouterModel`); set `config :ocr_runner, router_backend: :http`
@@ -176,24 +184,31 @@ defmodule OcrRunner.PageRouter do
     # canonical pipeline name; whoever runs it maps it to their runtime
     # (`OcrRunner.Models.for_runtime/1`), since a coordinator's config says
     # nothing about a volunteer's machine
-    {pipeline, reason} = choose(attrs, profile)
+    {pipeline, reason, read} = pick(attrs, profile)
     route = Map.merge(attrs, %{pipeline: pipeline, reason: reason})
 
-    case read_options(attrs, pipeline) do
-      nil -> route
-      read -> Map.put(route, :read, read)
+    # how a browser reads a page routed to a browser pipeline (atom keys, as
+    # the route has always carried them)
+    case read do
+      nil ->
+        route
+
+      read ->
+        Map.put(route, :read, for({k, v} <- read, key = @read_keys[k], into: %{}, do: {key, v}))
     end
   end
 
-  @doc """
-  How a browser reads a page routed to a browser pipeline:
-  `%{max_side: px, mode: "page" | "regions"}`, or nil for other pipelines
-  (their spec in `OcrRunner.Models` decides). See `browser/1`.
-  """
-  def read_options(attrs, "browser-" <> _),
-    do: with({_, _, read} <- browser(attrs), do: read)
+  defp pick(attrs, profile) when profile in [:accurate, :volunteer] do
+    case no_text(attrs) do
+      nil -> OcrRunner.RoutingPolicy.choose(attrs, profile)
+      reason -> {"none", reason, nil}
+    end
+  end
 
-  def read_options(_, _), do: nil
+  defp pick(attrs, profile) do
+    {p, r} = choose(attrs, profile)
+    {p, r, nil}
+  end
 
   # The page classifier's orientation isn't trusted on Hebrew (upright Hebrew
   # reads as 180; checked against hinted scripts too). The crop script model's
@@ -218,31 +233,36 @@ defmodule OcrRunner.PageRouter do
   end
 
   @doc """
-  Routing table. Returns `{pipeline, reason}`. Evidence: per-category cer_w
-  on the eval set (docs/FINDINGS.md, 2026-11-26).
+  Routing table. Returns `{pipeline, reason}`.
 
-  * `:fast` — smallest/fastest near-best pipeline per page type
+  * `:accurate` and `:volunteer` — the eval-driven table with a review step
+    (`OcrRunner.RoutingPolicy`: proposals from the evals, approved on
+    `/evals/routing`). Volunteers get a browser model where the evals show
+    one within ~0.01 cer_w of the accurate pick.
+  * `:fast` — smallest/fastest near-best pipeline per page type, hand-made
     (Nemotron whole-page for print ~5 s; LightOnOCR-3-4B for handwriting,
     typescript, tables, manuscripts; OvisOCR3 for CJK and Chinese tables of
     contents; Chandra 2 for Chinese tables; Tesseract for Hebrew print).
-  * `:accurate` — Chandra-2 whole page wherever it is best (most categories,
-    12–33 s/page), keeping specialists where they win.
   """
-  def choose(attrs, profile \\ :fast)
-  def choose(%{has_text: false}, _), do: {"none", "no text detected"}
-  def choose(%{layout: "image_only"}, _), do: {"none", "image only"}
+  def choose(attrs, profile \\ :fast) do
+    case {no_text(attrs), profile} do
+      {nil, :fast} ->
+        fast(attrs)
 
-  # Volunteers: the accurate table, except where a browser model is within
-  # ~0.01 cer_w of it (browser/1).
-  def choose(a, :volunteer) do
-    case browser(a) do
-      {pipeline, reason, _read} -> {pipeline, reason}
-      nil -> choose(a, :accurate)
+      {nil, p} ->
+        with {pipeline, reason, _read} <- OcrRunner.RoutingPolicy.choose(attrs, p),
+             do: {pipeline, reason}
+
+      {reason, _} ->
+        {"none", reason}
     end
   end
 
-  def choose(%{scripts: s} = a, profile) when is_list(s) do
-    acc = profile == :accurate
+  defp no_text(%{has_text: false}), do: "no text detected"
+  defp no_text(%{layout: "image_only"}), do: "image only"
+  defp no_text(_), do: nil
+
+  defp fast(%{scripts: s} = a) when is_list(s) do
     hw = a.material in ["handwritten_modern", "mixed_form"]
     ms = a.material == "manuscript_premodern"
 
@@ -251,7 +271,7 @@ defmodule OcrRunner.PageRouter do
         {"genizah-v21b", "Hebrew manuscript"}
 
       :hebrew in s ->
-        if acc, do: {"chandra-page", "Hebrew print"}, else: {"tesseract", "Hebrew print"}
+        {"tesseract", "Hebrew print"}
 
       chinese_table?(a) ->
         {"chandra-page", "Chinese table"}
@@ -263,14 +283,10 @@ defmodule OcrRunner.PageRouter do
         {"ovis", "CJK"}
 
       :arabic in s and ms ->
-        if acc,
-          do: {"chandra-page", "Arabic-script manuscript"},
-          else: {"lighton4b", "Arabic-script manuscript"}
+        {"lighton4b", "Arabic-script manuscript"}
 
       :arabic in s ->
-        if acc,
-          do: {"chandra-page", "Arabic-script print/typescript"},
-          else: {"qwen35-4b>chandra", "Arabic-script print/typescript"}
+        {"qwen35-4b>chandra", "Arabic-script print/typescript"}
 
       a.layout == "table_or_toc" ->
         {"lighton4b", "table/TOC"}
@@ -279,95 +295,15 @@ defmodule OcrRunner.PageRouter do
         {"lighton4b", "typewritten"}
 
       hw or ms ->
-        if acc, do: {"chandra-page", a.material}, else: {"lighton4b", a.material}
+        {"lighton4b", a.material}
 
       a.material == "printed" ->
-        if acc, do: {"chandra-page", "printed"}, else: {"nemotron-page", "printed"}
+        {"nemotron-page", "printed"}
 
       true ->
-        if acc, do: {"chandra-page", "fallback"}, else: {"lighton4b", "fallback"}
+        {"lighton4b", "fallback"}
     end
   end
-
-  @doc """
-  Where a browser can read a page about as well as the accurate pick:
-  `{pipeline, reason, read}` or nil. LightOnOCR-3 1B q4 in Chromium (4B for
-  woodblock; Chandra 2 q4 for Hebrew print, which misses the ~0.01 bar but
-  is the best a browser does there: LightOn 0.135, Tesseract.js 0.073);
-  evidence is cer_w on the 50-page eval set vs the accurate pick
-  (browser_worker/FINDINGS.md, 2026-11-27). Categories have 2 pages each,
-  so these are indicative.
-
-  | pages                         | read             | browser | accurate |
-  |-------------------------------|------------------|---------|----------|
-  | English print, pamphlets      | 1024 px page     | 0.025   | 0.027    |
-  | Spanish print, ephemera       | 1540 px page     | 0.014   | 0.024    |
-  | Spanish posters               | 1540 px page     | 0.088   | 0.357    |
-  | Spanish tables                | 1540 px page     | 0.031   | 0.026    |
-  | Russian / Cyrillic print      | 1540 px page     | 0.012   | 0.022    |
-  | Greek print                   | 1540 px regions  | 0.037   | 0.055    |
-  | Latin medieval manuscripts    | 1540 px page     | 0.158   | 0.157    |
-  | Japanese woodblock (4B)       | 1024 px page     | 0.104   | 0.134    |
-  | Chinese tables (4B)           | 1024 px page     | 0.024   | 0.028    |
-  | Hebrew print (Chandra 2)      | 1.2 MP page      | 0.054   | 0.033    |
-
-  Chinese tables of contents stay off the browser: Ovis 0.023, the 4B 0.052
-  (8 table / 2 TOC pages; tables and TOCs are told apart by PP-DocLayoutV3,
-  `OcrRunner.TableKind`).
-
-  1024 px loses Cyrillic, tables and manuscripts (Russian 0.479); 1540 px
-  loses some English print and Greek. Region mode (`mode: "regions"`, layout
-  regions read one by one) is best on Greek (0.037; whole page 0.043 at
-  1024 px, which is its `page_max_side` fallback) and typescript (0.054 vs
-  0.118, still short of 0.021). With crop areas capped at ~1 MP it peaks at
-  ~10 GB (18.7 GB uncapped: the WASM heap keeps its high-water mark).
-  """
-  def browser(%{scripts: scripts, material: material, layout: layout} = a) do
-    table = layout == "table_or_toc"
-    lang = a[:language]
-    page = fn px -> %{max_side: px, mode: "page"} end
-    # crops up to `px` (area capped at ~1 MP in the browser); a whole-page
-    # fallback (no layout, rotated page, no text regions) at `page_px`
-    regions = fn px, page_px -> %{max_side: px, mode: "regions", page_max_side: page_px} end
-    pipeline = "browser-lighton3-1b"
-
-    cond do
-      scripts == [:latin] and material == "printed" and not table and english?(lang) ->
-        {pipeline, "English print (LightOn 3 1B in a browser)", page.(1024)}
-
-      scripts == [:latin] and material == "printed" and spanish?(lang) ->
-        {pipeline, "Spanish print#{if table, do: " table"} (LightOn 3 1B in a browser, 1540 px)",
-         page.(1540)}
-
-      only?(scripts, :cyrillic) and material == "printed" and not table ->
-        {pipeline, "Cyrillic print (LightOn 3 1B in a browser, 1540 px)", page.(1540)}
-
-      only?(scripts, :greek) and material == "printed" and not table ->
-        {pipeline, "Greek print (LightOn 3 1B in a browser, region by region)",
-         regions.(1540, 1024)}
-
-      scripts == [:latin] and material == "manuscript_premodern" and latin?(lang) ->
-        {pipeline, "Latin manuscript (LightOn 3 1B in a browser, 1540 px)", page.(1540)}
-
-      # Chandra 2 (~15 GB, opt-in): the whole page with its area capped at
-      # 1.2 MP (~1350 px on a tall page); 1.45 MP passes 20 GB
-      only?(scripts, :hebrew) and material == "printed" and not table ->
-        {"browser-chandra2", "Hebrew print (Chandra 2 in a browser)",
-         %{max_side: 1540, max_pixels: 1_200_000, mode: "page"}}
-
-      # the 4B: only volunteers with big machines opt in (~18 GB)
-      chinese_table?(a) ->
-        {"browser-lighton3-4b", "Chinese table (LightOn 3 4B in a browser)", page.(1024)}
-
-      Enum.any?(scripts, &(&1 in [:han, :kana])) and material == "woodblock" and not table ->
-        {"browser-lighton3-4b", "Woodblock print (LightOn 3 4B in a browser)", page.(1024)}
-
-      true ->
-        nil
-    end
-  end
-
-  def browser(_), do: nil
 
   @reason_words %{
     "printed" => "Print",
@@ -405,16 +341,4 @@ defmodule OcrRunner.PageRouter do
     do: :han in s and :kana not in s and a[:table_kind] != "toc"
 
   defp chinese_table?(_), do: false
-
-  # the script, possibly alongside Latin (e.g. "Russian; English")
-  defp only?(scripts, script), do: script in scripts and scripts -- [script, :latin] == []
-
-  defp latin?(lang) when is_binary(lang), do: lang =~ ~r/\bLatin\b/i
-  defp latin?(_), do: false
-
-  defp english?(lang) when is_binary(lang), do: lang =~ ~r/\bEnglish\b/i
-  defp english?(_), do: false
-
-  defp spanish?(lang) when is_binary(lang), do: lang =~ ~r/\b(Spanish|Español)\b/i
-  defp spanish?(_), do: false
 end

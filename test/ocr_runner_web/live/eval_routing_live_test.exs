@@ -1,0 +1,72 @@
+defmodule OcrRunnerWeb.EvalRoutingLiveTest do
+  # approvals write a temporary approved table through app env
+  use OcrRunnerWeb.ConnCase, async: false
+
+  import Phoenix.LiveViewTest
+
+  alias OcrRunner.Evals
+  alias OcrRunner.Evals.{Result, Run}
+  alias OcrRunner.Repo
+
+  setup do
+    path = Path.join(System.tmp_dir!(), "approved_#{System.unique_integer([:positive])}.json")
+    Application.put_env(:ocr_runner, :routing_approved, path)
+
+    on_exit(fn ->
+      Application.delete_env(:ocr_runner, :routing_approved)
+      File.rm(path)
+    end)
+
+    # English print: Chandra 0.02, the browser 1B 0.05 (outside the bar)
+    pages =
+      Evals.pages() |> Enum.filter(&(&1.ground_truth && &1.category in ~w(en_print en_pamphlet)))
+
+    for {pipeline, config, cer} <- [
+          {"chandra-page-gguf-q8", %{"layout" => true}, 0.02},
+          {"browser-lighton3-1b",
+           %{"browser" => true, "read" => %{"mode" => "page", "max_side" => 1024}}, 0.05}
+        ] do
+      run = Repo.insert!(%Run{pipeline: pipeline, status: "done", config: config})
+
+      for p <- pages do
+        Repo.insert!(%Result{
+          eval_run_id: run.id,
+          page_key: p.id,
+          category: p.category,
+          cer: cer,
+          stats: %{"ref_chars" => 100}
+        })
+      end
+    end
+
+    %{path: path}
+  end
+
+  test "shows approved vs proposed per kind of page and approves a change", %{
+    conn: conn,
+    path: path
+  } do
+    {:ok, view, _} = live(conn, ~p"/evals/routing")
+    assert has_element?(view, "#cell-english-print", "English print")
+    assert has_element?(view, "#cell-english-print", "0.050")
+    assert has_element?(view, "#approve-english-print")
+    assert has_element?(view, "#approve-all", "1")
+    # kinds with no eval pages say so
+    assert has_element?(view, "#cell-cjk-other", "no eval pages")
+
+    view |> element("#approve-english-print") |> render_click()
+    assert render(view) =~ "Approved: english-print"
+    refute has_element?(view, "#approve-english-print")
+    assert has_element?(view, "#cell-english-print", "agrees")
+
+    assert [%{volunteer: "chandra-page", approved_by: "web"}] =
+             OcrRunner.RoutingPolicy.history("english-print")
+
+    refute File.exists?(path)
+  end
+
+  test "the evals dashboard links to the review", %{conn: conn} do
+    {:ok, view, _} = live(conn, ~p"/evals")
+    assert has_element?(view, "#routing-review-link[href='/evals/routing']")
+  end
+end

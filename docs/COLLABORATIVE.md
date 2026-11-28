@@ -109,7 +109,21 @@ browser does there). Typescript, handwriting, Arabic-script, Chinese text and ta
 contents, Hebrew manuscripts and Genizah pages go to command-line volunteers.
 The contribute page shows the two queues apart (read in a browser / queued for
 the command-line worker) with the router's reasons, and the evals matrix shows
-where each category is routed today (`Evals.routes/0`). LightOnOCR-2 1B and GLM-OCR were retired.
+where each category is routed today (`Evals.routes/0`).
+
+**The routing table comes from the evals, with a review step.** The
+accurate and volunteer picks per kind of page (`OcrRunner.RoutingPolicy`
+cells: "Chinese table", "English print", …) are proposed from eval results:
+the lowest character-weighted CER on that kind's eval pages for the accurate
+pick, and a browser model for volunteers when one is within the bar (0.01).
+Browser benches join the evidence with `mix ocr.evals.import_browser`
+(`--all` imports the ones behind the current routes). Proposals change
+nothing until approved on `/evals/routing` (or `mix ocr.routing approve`).
+Approvals are database rows (`routing_approvals`: who, when, on what
+evidence), in force at once on every node; the checked-in
+`priv/routing/approved.json` is the read-only baseline shipped with the code,
+and `mix ocr.routing export` folds approvals back into it for review in git.
+Proposals on two eval pages, or within 0.01 of the runner-up, are flagged. LightOnOCR-2 1B and GLM-OCR were retired.
 Details are in `browser_worker/FINDINGS.md`.
 
 **Throughput.** One browser reads a page roughly every 15–30 s. So 100
