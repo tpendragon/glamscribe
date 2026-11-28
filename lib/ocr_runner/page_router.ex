@@ -52,27 +52,54 @@ defmodule OcrRunner.PageRouter do
   end
 
   @doc """
-  The model step: the page classifier on the 512 px image, then (when
-  `router/model/script_crops.onnx` is installed) the crop script model on the
-  1600 px image, whose scripts and rotation replace the page classifier's
-  (`merge_script/2`).
+  The model step: the page classifier on the 512 px image, then on the
+  1600 px image the crop script model (when `router/model/script_crops.onnx`
+  is installed; its scripts and rotation replace the page classifier's,
+  `merge_script/2`) and PP-DocLayoutV3, which tells tables from tables of
+  contents (`merge_layout/2`).
   """
   def classify_page(page) do
     with {:ok, img} <- IIIF.fetch_image(IIIF.image_url(page.image_service, 512)),
          {:ok, c} <- classify(img) do
-      {:ok, maybe_script(c, page)}
+      {:ok, refine(c, page)}
     end
   end
 
-  defp maybe_script(c, page) do
-    with true <- OcrRunner.ScriptModel.available?(),
-         {:ok, img} <- IIIF.fetch_image(IIIF.image_url(page.image_service, 1600)),
-         {:ok, s} <- OcrRunner.ScriptModel.classify(img) do
-      merge_script(c, s)
+  defp refine(c, page) do
+    script? = OcrRunner.ScriptModel.available?()
+    layout? = Layout.backend() == :http or OcrRunner.LayoutModel.available?()
+
+    with true <- script? or layout?,
+         {:ok, img} <- IIIF.fetch_image(IIIF.image_url(page.image_service, 1600)) do
+      c
+      |> then(
+        &if(script?,
+          do: with_ok(&1, OcrRunner.ScriptModel.classify(img), fn c, s -> merge_script(c, s) end),
+          else: &1
+        )
+      )
+      |> then(
+        &if(layout?,
+          do: with_ok(&1, Layout.detect(img), fn c, l -> merge_layout(c, l) end),
+          else: &1
+        )
+      )
     else
       _ -> c
     end
   end
+
+  defp with_ok(c, {:ok, x}, f), do: f.(c, x)
+  defp with_ok(c, _error, _f), do: c
+
+  @doc """
+  Add PP-DocLayoutV3's table/TOC call (`OcrRunner.TableKind`) to a
+  classification as `"table_kind"` (`"table"`, `"toc"` or nil). `decide/4`
+  treats a table or TOC found this way as `table_or_toc` layout even when the
+  page classifier missed it (it called both Spanish table pages "simple").
+  """
+  def merge_layout(c, layout),
+    do: Map.put(c, "table_kind", OcrRunner.TableKind.from_layout(layout))
 
   @doc """
   Combine the page classifier's output with the crop script model's. The crop
@@ -104,12 +131,16 @@ defmodule OcrRunner.PageRouter do
   def decide(c, expected_scripts, profile \\ :fast, language \\ nil) do
     scripts = resolve_scripts(expected_scripts, c["scripts"])
 
+    table_kind = if c["table_kind"] in ["table", "toc"], do: c["table_kind"]
+
     attrs = %{
       scripts: scripts,
       language: language,
       material: c["material"],
       material_p: c["material_p"],
-      layout: c["layout"],
+      # a table or TOC found by PP-DocLayoutV3 counts even if the page classifier missed it
+      layout: if(table_kind, do: "table_or_toc", else: c["layout"]),
+      table_kind: table_kind,
       has_text: c["has_text"],
       rotate: rotation(c, scripts)
     }
@@ -164,7 +195,8 @@ defmodule OcrRunner.PageRouter do
 
   * `:fast` — smallest/fastest near-best pipeline per page type
     (Nemotron whole-page for print ~5 s; LightOnOCR-3-4B for handwriting,
-    typescript, tables, manuscripts; OvisOCR3 for CJK; Tesseract for Hebrew print).
+    typescript, tables, manuscripts; OvisOCR3 for CJK and Chinese tables of
+    contents; Chandra 2 for Chinese tables; Tesseract for Hebrew print).
   * `:accurate` — Chandra-2 whole page wherever it is best (most categories,
     12–33 s/page), keeping specialists where they win.
   """
@@ -192,6 +224,12 @@ defmodule OcrRunner.PageRouter do
 
       :hebrew in s ->
         if acc, do: {"chandra-page", "Hebrew print"}, else: {"tesseract", "Hebrew print"}
+
+      chinese_table?(a) ->
+        {"chandra-page", "Chinese table"}
+
+      :han in s and a.layout == "table_or_toc" ->
+        {"ovis", "Chinese table of contents"}
 
       :han in s or :kana in s ->
         {"ovis", "CJK"}
@@ -242,7 +280,12 @@ defmodule OcrRunner.PageRouter do
   | Greek print                   | 1540 px regions  | 0.037   | 0.055    |
   | Latin medieval manuscripts    | 1540 px page     | 0.158   | 0.157    |
   | Japanese woodblock (4B)       | 1024 px page     | 0.104   | 0.134    |
+  | Chinese tables (4B)           | 1024 px page     | 0.024   | 0.028    |
   | Hebrew print (Chandra 2)      | 1.2 MP page      | 0.054   | 0.033    |
+
+  Chinese tables of contents stay off the browser: Ovis 0.023, the 4B 0.052
+  (8 table / 2 TOC pages; tables and TOCs are told apart by PP-DocLayoutV3,
+  `OcrRunner.TableKind`).
 
   1024 px loses Cyrillic, tables and manuscripts (Russian 0.479); 1540 px
   loses some English print and Greek. Region mode (`mode: "regions"`, layout
@@ -285,6 +328,9 @@ defmodule OcrRunner.PageRouter do
          %{max_side: 1540, max_pixels: 1_200_000, mode: "page"}}
 
       # the 4B: only volunteers with big machines opt in (~18 GB)
+      chinese_table?(a) ->
+        {"browser-lighton3-4b", "Chinese table (LightOn 3 4B in a browser)", page.(1024)}
+
       Enum.any?(scripts, &(&1 in [:han, :kana])) and material == "woodblock" and not table ->
         {"browser-lighton3-4b", "Woodblock print (LightOn 3 4B in a browser)", page.(1024)}
 
@@ -294,6 +340,43 @@ defmodule OcrRunner.PageRouter do
   end
 
   def browser(_), do: nil
+
+  @reason_words %{
+    "printed" => "Print",
+    "typewritten" => "Typescript",
+    "handwritten_modern" => "Modern handwriting",
+    "manuscript_premodern" => "Manuscript",
+    "mixed_form" => "Form with handwriting",
+    "woodblock" => "Woodblock print",
+    "table/TOC" => "Table or table of contents",
+    "CJK" => "Chinese/Japanese",
+    "fallback" => "Unclassified",
+    "no text detected" => "No text",
+    "image only" => "Image only"
+  }
+
+  @doc """
+  A route's reason in plain words for the interface. The routing table's own
+  reasons for some cases are the classifier's labels ("manuscript_premodern",
+  "table/TOC"); stored routes keep whatever they were given.
+
+      iex> OcrRunner.PageRouter.describe_reason("manuscript_premodern")
+      "Manuscript"
+      iex> OcrRunner.PageRouter.describe_reason("Chinese table of contents")
+      "Chinese table of contents"
+  """
+  def describe_reason(nil), do: "Unspecified"
+  def describe_reason(r) when is_binary(r), do: Map.get(@reason_words, r, r)
+
+  # Chinese (not Japanese) and a table, or table-or-TOC that PP-DocLayoutV3
+  # couldn't call: on Chinese pages Ovis reads TOCs best (0.023) and tables
+  # worst (0.081), the 4B / Chandra 2 the reverse (0.024 / 0.028 on tables,
+  # 0.052 on TOCs). Tables are the likelier kind (2.6% vs 2.1% of sampled
+  # pages), and the table pick costs less when wrong (0.037 vs 0.055 expected).
+  defp chinese_table?(%{scripts: s, layout: "table_or_toc"} = a),
+    do: :han in s and :kana not in s and a[:table_kind] != "toc"
+
+  defp chinese_table?(_), do: false
 
   # the script, possibly alongside Latin (e.g. "Russian; English")
   defp only?(scripts, script), do: script in scripts and scripts -- [script, :latin] == []

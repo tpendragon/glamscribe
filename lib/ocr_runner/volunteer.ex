@@ -391,15 +391,17 @@ defmodule OcrRunner.Volunteer do
   defp public_route(nil), do: nil
   defp public_route(route), do: Map.drop(route, ["routed_by"])
 
-  @router_keys ~w(scripts material material_p layout has_text rotate rotate_source)
+  @router_keys ~w(scripts material material_p layout has_text rotate rotate_source table_kind)
 
   @doc """
   What's waiting and who could do it: `to_route` (pages nobody has sorted
   yet; any worker that accepts "route" tasks can), and per routed pipeline
   the number of `waiting` pages and of `hosts` online (workers seen within
-  a lease period that host it). A pipeline with waiting pages and no hosts
-  is work nobody is running right now. Browsers use this to decide which
-  model, if any, is worth loading.
+  a lease period that host it), whether it runs in a `browser`, and the
+  `reasons` the router gave (`[%{reason, pages}]`, e.g. "Chinese table of
+  contents"). A pipeline with waiting pages and no hosts is work nobody is
+  running right now. Browsers use this to decide which model, if any, is
+  worth loading.
   """
   def demand(now \\ DateTime.utc_now()) do
     to_route =
@@ -407,14 +409,22 @@ defmodule OcrRunner.Volunteer do
         from p in Page, where: p.status in @workable and unrouted(p.route), select: count()
       )
 
-    waiting =
+    # pages waiting per pipeline, and why the router sent them there
+    by_reason =
       from(p in Page,
         where: p.status in @workable and not unrouted(p.route),
-        group_by: fragment("json_extract(?, '$.pipeline')", p.route),
-        select: {fragment("json_extract(?, '$.pipeline')", p.route), count()}
+        group_by: [
+          fragment("json_extract(?, '$.pipeline')", p.route),
+          fragment("json_extract(?, '$.reason')", p.route)
+        ],
+        select:
+          {fragment("json_extract(?, '$.pipeline')", p.route),
+           fragment("json_extract(?, '$.reason')", p.route), count()}
       )
       |> Repo.all()
-      |> Map.new()
+      |> Enum.group_by(&elem(&1, 0), fn {_, reason, n} ->
+        %{reason: reason || "unspecified", pages: n}
+      end)
 
     since = DateTime.add(now, -lease_seconds()) |> DateTime.truncate(:second)
     online = Repo.all(from w in Presence, where: w.seen_at >= ^since)
@@ -430,8 +440,16 @@ defmodule OcrRunner.Volunteer do
       to_route: to_route,
       sorters: Enum.count(online, &("route" in &1.tasks)),
       pipelines:
-        waiting
-        |> Enum.map(fn {p, n} -> %{pipeline: p, waiting: n, hosts: hosts.(p)} end)
+        by_reason
+        |> Enum.map(fn {p, reasons} ->
+          %{
+            pipeline: p,
+            waiting: reasons |> Enum.map(& &1.pages) |> Enum.sum(),
+            hosts: hosts.(p),
+            browser: p in OcrRunner.Models.browser_pipelines(),
+            reasons: Enum.sort_by(reasons, &{-&1.pages, &1.reason})
+          }
+        end)
         |> Enum.sort_by(&{-&1.waiting, &1.pipeline})
     }
   end

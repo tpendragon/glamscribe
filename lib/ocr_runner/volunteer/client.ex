@@ -47,7 +47,11 @@ defmodule OcrRunner.Volunteer.Client do
     with {:ok, c} <- classify.(page_input(unit)) do
       body = %{
         task: "route",
-        classification: Map.take(c, ~w(scripts material material_p layout has_text rotate))
+        classification:
+          Map.take(
+            c,
+            ~w(scripts material material_p layout has_text rotate rotate_source table_kind)
+          )
       }
 
       case Req.post(req(opts), url: "/api/v1/leases/#{unit["page_id"]}", json: body) do

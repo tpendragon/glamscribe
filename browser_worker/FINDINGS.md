@@ -658,3 +658,32 @@ numbers; 0.57) and loses a little elsewhere. **A browser dots build isn't worth 
 LightOn-3 4B we already ship is best on Chinese tables. Ovis, the current pick for all
 Chinese pages, is the weakest on tables but best on TOCs, and the router can't tell the
 two apart (both `table_or_toc`).
+
+## Tables vs tables of contents (2026-11-28)
+
+The page classifier has one label for both, but on Chinese pages the best
+readers are opposite: OvisOCR3 reads TOCs best (cer_w 0.023) and tables worst
+(0.081); the LightOn 3 4B in a browser and Chandra 2 read tables best (0.024 /
+0.028) and TOCs worse (0.052). PP-DocLayoutV3 labels the two apart.
+
+`OcrRunner.TableKind` (and `tableKind` in `layout.js`): a `table`/`toc` region
+counts when its score is ≥ 0.9, it covers ≥ 8% of the page and text regions
+cover < 50% of it. Each condition removes a real false positive: low-score
+"tables" are newspaper columns, two-column verse and colour charts (0.31–0.82;
+real tables 0.94–0.98 bar one at 0.36); a Hebrew masthead covers 3%; a box
+drawn around a numbered list has its items detected as text (85% covered).
+
+- Eval pages: 9/10 tables, 2/2 TOCs, no false positives (the missed table
+  still routes as a table through the classifier's `table_or_toc`).
+- 4,768 sampled collection pages: 2.6% tables (8/9 of a random sample are),
+  2.1% TOCs (6/6).
+- Browser layout results on the 50 original eval pages give the same calls.
+
+Routing (`PageRouter`): Chinese tables, and Chinese table-or-TOC pages the
+layout model can't call, go to the 4B in a browser for volunteers (1024 px
+page, as measured) and to Chandra 2 for the accurate profile; Chinese TOCs stay
+on Ovis everywhere (no browser model is close, so they queue for command-line
+workers). A table PP finds on a page the classifier called "simple" now counts
+as one: English print with a table no longer goes to the 1024 px browser read.
+Route tasks run the layout model on the 1600 px image they already fetch for
+the script model (~1.3 s on WASM; browsers already load it for OCR regions).

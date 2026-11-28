@@ -55,6 +55,36 @@ defmodule OcrRunner.EvalsTest do
     end
   end
 
+  describe "routes/0 (where the router sends each category today)" do
+    setup do: %{routes: Evals.routes()}
+
+    test "browser models where they're as good; the rest queued for other runtimes", %{
+      routes: r
+    } do
+      assert r["en_print"].volunteer == [{"browser-lighton3-1b", 2}]
+      assert r["en_print"].accurate == [{"chandra-page", 2}]
+      assert r["ru_print"].volunteer == [{"browser-lighton3-1b", 2}]
+      assert r["en_handwriting"].volunteer == [{"chandra-page", 8}]
+      assert r["geniza"].volunteer == [{"genizah-v21b", 3}]
+      assert r["visual"].volunteer == [{"none", 2}]
+    end
+
+    test "Chinese tables vs tables of contents", %{routes: r} do
+      assert r["table_zh"].volunteer == [{"browser-lighton3-4b", 8}]
+      assert r["table_zh"].accurate == [{"chandra-page", 8}]
+      assert r["zh_toc"].volunteer == [{"ovis", 2}]
+      assert r["zh_toc"].accurate == [{"ovis", 2}]
+    end
+
+    test "every eval category is covered, and catalogue languages are set", %{routes: r} do
+      cats = Evals.pages() |> Enum.map(& &1.category) |> Enum.uniq()
+      assert Enum.sort(Map.keys(r)) == Enum.sort(cats)
+      assert Evals.language("table_es") == "Spanish"
+      assert Evals.language("med_latin") == "Latin"
+      assert Evals.language("visual") == nil
+    end
+  end
+
   describe "summarize/1" do
     defp res(cat, cer, opts) do
       %{

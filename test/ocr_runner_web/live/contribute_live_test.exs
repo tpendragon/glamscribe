@@ -3,6 +3,7 @@ defmodule OcrRunnerWeb.ContributeLiveTest do
   use OcrRunnerWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
+  import Ecto.Query
 
   alias OcrRunner.{Repo, Volunteer}
   alias OcrRunner.Library.{Item, Page}
@@ -179,6 +180,30 @@ defmodule OcrRunnerWeb.ContributeLiveTest do
     Volunteer.lease("lab", pipelines: ["genizah-v21b"], tasks: ["ocr"])
     {:ok, view, _} = live(conn, ~p"/contribute")
     refute has_element?(view, "#demand-genizah-v21b", "nobody running it")
+  end
+
+  test "the queue separates browser work from command-line work, with the router's reasons",
+       %{conn: conn} do
+    [p0, p1] = Repo.all(Page)
+
+    Repo.update_all(from(p in Page, where: p.id == ^p0.id),
+      set: [
+        route: %{
+          "pipeline" => "browser-lighton3-4b",
+          "reason" => "Chinese table (LightOn 3 4B in a browser)"
+        }
+      ]
+    )
+
+    Repo.update_all(from(p in Page, where: p.id == ^p1.id),
+      set: [route: %{"pipeline" => "ovis", "reason" => "Chinese table of contents"}]
+    )
+
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    assert has_element?(view, "#demand-browser #demand-browser-lighton3-4b", "Chinese table")
+    assert has_element?(view, "#demand-cli #demand-ovis", "Chinese table of contents · 1")
+    refute has_element?(view, "#demand-browser #demand-ovis")
+    refute has_element?(view, "#demand-cli-empty")
   end
 
   test "browsers without WebGPU get a fallback message", %{conn: conn} do

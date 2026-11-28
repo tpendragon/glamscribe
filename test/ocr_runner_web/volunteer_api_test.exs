@@ -269,6 +269,39 @@ defmodule OcrRunnerWeb.VolunteerApiTest do
     assert Enum.all?(pages, &(&1.route["routed_by"] == "alice"))
   end
 
+  test "the command-line client sends the script model's rotation and the table/TOC call",
+       %{item: item} do
+    Repo.update_all(Page, set: [route: nil])
+
+    opts = [
+      server: "http://ocr.test",
+      token: "tok-alice",
+      pipelines: [],
+      once: true,
+      idle_ms: 0,
+      classify: fn _ ->
+        {:ok,
+         %{
+           "scripts" => ["latin"],
+           "material" => "printed",
+           "layout" => "simple",
+           "has_text" => true,
+           "rotate" => 180,
+           "rotate_source" => "script_model",
+           "table_kind" => "table"
+         }}
+      end,
+      req_options: [plug: OcrRunnerWeb.Endpoint, retry: false]
+    ]
+
+    assert {:ok, 2} = Client.run(opts)
+
+    for p <- Repo.all(from p in Page, where: p.item_id == ^item.id) do
+      assert p.route["table_kind"] == "table" and p.route["layout"] == "table_or_toc"
+      assert p.route["rotate"] == 180
+    end
+  end
+
   test "the coordinator hosts the router model; workers download what they lack" do
     assert build_conn() |> get("/models/router/labels.json") |> response(200) =~ "outputs"
 

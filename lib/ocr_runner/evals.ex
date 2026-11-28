@@ -53,6 +53,94 @@ defmodule OcrRunner.Evals do
     end
   end
 
+  @doc """
+  Where the router sends each eval category's pages today: for every page,
+  `PageRouter.decide/4` on the page's known attributes (scripts, material and
+  layout from `router/data/eval_key.json`, else from the category; table vs
+  TOC from the category; the catalogue language a real item would carry), for
+  volunteers and for the accurate profile. Returns
+  `%{category => %{volunteer: [{pipeline, pages}], accurate: [{pipeline, pages}]}}`.
+  It reruns the live routing table, so it never drifts from it.
+  """
+  def routes do
+    key = eval_key()
+
+    pages()
+    |> Enum.group_by(& &1.category)
+    |> Map.new(fn {cat, ps} ->
+      decide = fn profile ->
+        ps
+        |> Enum.map(fn p ->
+          c = route_attrs(cat, Map.get(key, p.id))
+
+          OcrRunner.PageRouter.decide(c, hints(cat)[:expected_scripts], profile, language(cat)).pipeline
+        end)
+        |> Enum.frequencies()
+        |> Enum.sort_by(fn {pl, n} -> {-n, pl} end)
+      end
+
+      {cat, %{volunteer: decide.(:volunteer), accurate: decide.(:accurate)}}
+    end)
+  end
+
+  defp eval_key do
+    path = Path.expand("../../router/data/eval_key.json", __DIR__)
+    if File.exists?(path), do: path |> File.read!() |> Jason.decode!(), else: %{}
+  end
+
+  defp route_attrs(cat, k) do
+    k = k || %{}
+    first = fn field, default -> List.first(k[field] || []) || default end
+    visual? = String.starts_with?(cat, "visual")
+
+    material =
+      cond do
+        visual? -> "none"
+        cat =~ "handwriting" -> "handwritten_modern"
+        cat =~ "typescript" -> "typewritten"
+        cat =~ ~r/manuscript|^med_|^geniza/ -> "manuscript_premodern"
+        cat =~ "woodblock" -> "woodblock"
+        true -> "printed"
+      end
+
+    table_kind =
+      cond do
+        String.starts_with?(cat, "table_") -> "table"
+        String.ends_with?(cat, "_toc") -> "toc"
+        true -> nil
+      end
+
+    %{
+      "scripts" => k["scripts"] || [],
+      "material" => first.("material", material),
+      "layout" => first.("layout", if(visual?, do: "image_only", else: "simple")),
+      "has_text" => if(is_boolean(k["has_text"]), do: k["has_text"], else: not visual?),
+      "rotate" => 0,
+      "table_kind" => table_kind
+    }
+  end
+
+  # the catalogue language a real item in the category would carry
+  @doc false
+  def language(cat) do
+    case cat |> String.replace_prefix("table_", "") |> String.replace_prefix("med_", "") do
+      "en" <> _ -> "English"
+      "es" <> _ -> "Spanish"
+      "ru" <> _ -> "Russian"
+      "el" <> _ -> "Greek, Modern (1453-)"
+      "greek" <> _ -> "Greek, Ancient (to 1453)"
+      "he" <> _ -> "Hebrew"
+      "hebrew" <> _ -> "Hebrew"
+      "geniza" <> _ -> "Hebrew"
+      "zh" <> _ -> "Chinese"
+      "ja" <> _ -> "Japanese"
+      "ar" <> _ -> "Arabic"
+      "ur" <> _ -> "Urdu"
+      "latin" <> _ -> "Latin"
+      _ -> nil
+    end
+  end
+
   defp med_lang(lang) do
     cond do
       String.starts_with?(lang, "greek") -> "greek"

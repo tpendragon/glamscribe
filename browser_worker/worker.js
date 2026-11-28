@@ -162,18 +162,29 @@ async function run({ coordinator, token, models, model, device = "webgpu", maxSi
       const img = await createImageBitmap(
         await (await fetch(`${unit.image_service}/full/!512,512/0/default.jpg`)).blob());
       let r = await (await getRouter()).classify(img);
+      // the 1600 px image: the script model, and the layout model to tell
+      // tables from tables of contents (PageRouter.merge_script / merge_layout)
       const sm = await getScript();
+      const big = await createImageBitmap(
+        await (await fetch(`${unit.image_service}/full/!1600,1600/0/default.jpg`)).blob());
       if (sm) {
-        const big = await createImageBitmap(
-          await (await fetch(`${unit.image_service}/full/!1600,1600/0/default.jpg`)).blob());
         const s = await sm.classify(big);
         if (s.has_text) r = { ...r, scripts: s.scripts, rotate: s.rotate, rotate_source: "script_model" };
+      }
+      if (withLayout) {
+        try {
+          const lm = await getLayout();
+          r = { ...r, table_kind: lm.tableKind(await lm.detect(big)) };
+        } catch (e) {
+          say(`layout failed (${e?.message || e}); sorting without the table/TOC check`);
+        }
       }
       const res = await post(`/api/v1/leases/${unit.page_id}`, {
         task: "route",
         classification: {
           scripts: r.scripts, material: r.material, material_p: r.material_p,
           layout: r.layout, has_text: r.has_text, rotate: r.rotate, rotate_source: r.rotate_source,
+          table_kind: r.table_kind ?? null,
         },
       });
       const body = await res.json().catch(() => ({}));

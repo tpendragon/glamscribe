@@ -411,6 +411,35 @@ defmodule OcrRunner.VolunteerTest do
       assert route["rotate"] == 180
     end
 
+    test "Chinese tables go to browsers running the 4B; Chinese TOCs queue for Ovis",
+         %{item: item} do
+      Repo.update_all(Item,
+        set: [route: %{"expected_scripts" => ["han"], "language" => "Chinese"}]
+      )
+
+      Volunteer.offer_item(item.id)
+      zh = %{@print | "scripts" => ["han"]}
+
+      {:ok, u} = sorter("ada")
+      {:ok, route} = Volunteer.submit_route("ada", u.page_id, Map.put(zh, "table_kind", "table"))
+      assert route["pipeline"] == "browser-lighton3-4b" and route["table_kind"] == "table"
+      assert route["reason"] =~ "Chinese table"
+
+      {:ok, u2} = sorter("ada")
+
+      {:ok, route} =
+        Volunteer.submit_route("ada", u2.page_id, Map.merge(zh, %{"table_kind" => "toc"}))
+
+      assert route["pipeline"] == "ovis" and route["reason"] =~ "table of contents"
+
+      {:ok, b} = Volunteer.lease("big", pipelines: ["browser-lighton3-4b"])
+      assert b.page_id == u.page_id and b.route["read"] == %{"max_side" => 1024, "mode" => "page"}
+      # the TOC isn't offered to another 4B host: it waits for someone running Ovis
+      assert Volunteer.lease("big2", pipelines: ["browser-lighton3-4b"]) == :none
+      assert {:ok, %{page_id: id}} = Volunteer.lease("cli", pipelines: ["ovis"])
+      assert id == u2.page_id
+    end
+
     test "work for a model nobody hosts waits, and demand says so", %{item: item} do
       Volunteer.offer_item(item.id)
       {:ok, u} = sorter("ada")

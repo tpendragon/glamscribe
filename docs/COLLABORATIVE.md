@@ -45,8 +45,11 @@ pass through our server.
    `superseded`. An item whose pipeline was picked by hand skips sorting.
 2. **Sort (a "route" task).** Any worker that accepts route tasks may get a
    page to sort. It runs the page picker (the 10 MB router ONNX, ~25 ms)
-   and sends back the classification: scripts, material, layout, whether
-   there's text, and rotation. The coordinator applies the most-accurate
+   on a 512 px image, then on the 1600 px image the crop script model
+   (5 MB, `router/SCRIPT_MODEL.md`; its scripts and rotation win) and
+   PP-DocLayoutV3 (which tells tables from tables of contents,
+   `OcrRunner.TableKind`), and sends back the classification: scripts,
+   material, layout, table or TOC, whether there's text, and rotation. The coordinator applies the most-accurate
    routing table to it (`PageRouter.decide/3`, a lookup, not a model), with
    the catalog's script hints. The route names **one pipeline**: the model
    our evals say is most accurate for that kind of page. Where a fast browser
@@ -83,7 +86,7 @@ whose readings need a second reader.
 
 | who | how | what they read |
 |---|---|---|
-| **Anyone with a recent Chrome/Edge** | Open `/contribute`, pick a name, press *Start reading*. The model downloads once (~730 MB) and is cached. Close the tab to stop. | English, Spanish (incl. tables), Russian and Greek print, Latin manuscripts (LightOnOCR-3 1B, our own browser build; needs ≥16 GB memory). Opt-in: Japanese woodblock (LightOnOCR-3 4B, 3.3 GB, needs ≥32 GB), Hebrew print (Chandra OCR 2, 3.3 GB, needs ≥32 GB) |
+| **Anyone with a recent Chrome/Edge** | Open `/contribute`, pick a name, press *Start reading*. The model downloads once (~730 MB) and is cached. Close the tab to stop. | English, Spanish (incl. tables), Russian and Greek print, Latin manuscripts (LightOnOCR-3 1B, our own browser build; needs ≥16 GB memory). Opt-in: Japanese woodblock and Chinese tables (LightOnOCR-3 4B, 3.3 GB, needs ≥32 GB), Hebrew print (Chandra OCR 2, 3.3 GB, needs ≥32 GB) |
 | **Collaborators with a GPU or Apple Silicon** | `mix ocr.fetch_models chandra2-q4`, then `llama-server --models-preset llama/models.ini`, then `OCR_RUNTIME=gguf mix ocr.volunteer --server … --token …`. A `mix release` bundle would drop the Elixir requirement. | The full routed pipeline: layout plus Chandra, LightOn 4B and Ovis, at about the quality of our best local stack (cer_w 0.075) |
 | **Our own machines** | The same command-line worker, with the MLX models too | Genizah, disputes, and anything no GGUF model handles |
 | **Readers and experts (later)** | Correct text in the viewer | Turns readings into ground truth, and grows the gold set |
@@ -94,10 +97,15 @@ Russian and Greek print, Spanish tables and Latin manuscripts (well ahead on
 posters). The route tells the browser how to read each page: Russian, Spanish
 and manuscripts at 1540 px, Greek region by region (layout crops), the rest at
 1024 px (`PageRouter.browser/1`). For volunteers with big machines,
-LightOnOCR-3 4B adds Japanese woodblock and Chandra OCR 2 adds Hebrew print
+LightOnOCR-3 4B adds Japanese woodblock and Chinese tables (0.024 vs 0.028 for
+Chandra 2; Chinese tables of contents stay on OvisOCR3, 0.023 vs the 4B's 0.052)
+and Chandra OCR 2 adds Hebrew print
 (0.054 vs 0.033 for the accurate pick: short of the bar, but the best a
-browser does there). Typescript, handwriting, Arabic-script, Chinese, Hebrew
-manuscripts and Genizah pages go to command-line volunteers. LightOnOCR-2 1B and GLM-OCR were retired.
+browser does there). Typescript, handwriting, Arabic-script, Chinese text and tables of
+contents, Hebrew manuscripts and Genizah pages go to command-line volunteers.
+The contribute page shows the two queues apart (read in a browser / queued for
+the command-line worker) with the router's reasons, and the evals matrix shows
+where each category is routed today (`Evals.routes/0`). LightOnOCR-2 1B and GLM-OCR were retired.
 Details are in `browser_worker/FINDINGS.md`.
 
 **Throughput.** One browser reads a page roughly every 15–30 s. So 100

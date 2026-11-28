@@ -64,6 +64,18 @@ defmodule OcrRunnerWeb.EvalsLiveTest do
     assert has_element?(view, "#cer-chart")
   end
 
+  test "the matrix shows where the router sends each category", %{conn: conn} do
+    page = Evals.pages() |> Enum.find(& &1.ground_truth)
+    {:ok, view, _html} = live(conn, ~p"/evals")
+    assert has_element?(view, "#route-volunteer")
+    assert has_element?(view, "#route-accurate")
+
+    for {profile, routes} <- Evals.routes()[page.category],
+        {pipeline, _} <- routes do
+      assert has_element?(view, "#route-#{profile}-#{page.category}-#{pipeline}")
+    end
+  end
+
   test "run detail lists results linking to the page comparison", %{
     conn: conn,
     whole: whole,

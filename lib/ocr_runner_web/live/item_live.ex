@@ -220,6 +220,21 @@ defmodule OcrRunnerWeb.ItemLive do
             <span :if={@current} class="ml-auto flex items-center gap-2">
               <.status_pill status={@current.status} />
               <.chip :if={@current.pipeline}>{@current.pipeline}</.chip>
+              <.chip
+                :if={is_map(@current.route) and @current.route["pipeline"]}
+                id="page-route"
+                title={"Routed to #{@current.route["pipeline"]}"}
+                class="!font-sans"
+              >
+                {OcrRunner.PageRouter.describe_reason(@current.route["reason"])}
+              </.chip>
+              <.chip
+                :if={is_map(@current.route) and @current.route["table_kind"] in ["table", "toc"]}
+                id="page-table-kind"
+                class="!font-sans"
+              >
+                {if @current.route["table_kind"] == "toc", do: "table of contents", else: "table"}
+              </.chip>
               <.chip :if={@current.stats["elapsed_ms"]}>{secs(@current.stats["elapsed_ms"])}</.chip>
               <.chip :if={(@current.stats["flagged"] || 0) > 0} class="!bg-red-50 !text-red-700">
                 {@current.stats["flagged"]} flagged

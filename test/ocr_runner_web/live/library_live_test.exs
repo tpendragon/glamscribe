@@ -100,6 +100,25 @@ defmodule OcrRunnerWeb.LibraryLiveTest do
       assert has_element?(view, "#next-page")
     end
 
+    test "shows why the router picked the page's model, and table vs TOC", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/items/#{@item_id}")
+      refute has_element?(view, "#page-route")
+
+      Repo.update_all(Page,
+        set: [
+          route: %{
+            "pipeline" => "ovis",
+            "reason" => "Chinese table of contents",
+            "table_kind" => "toc"
+          }
+        ]
+      )
+
+      {:ok, view, _html} = live(conn, ~p"/items/#{@item_id}")
+      assert has_element?(view, "#page-route", "Chinese table of contents")
+      assert has_element?(view, "#page-table-kind", "table of contents")
+    end
+
     test "navigates pages with ?page and the nav event", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/items/#{@item_id}")
       render_hook(view, "nav", %{"dir" => 1})

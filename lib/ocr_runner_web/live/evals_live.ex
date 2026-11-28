@@ -18,6 +18,7 @@ defmodule OcrRunnerWeb.EvalsLive do
      |> assign(:run_count, length(runs))
      |> assign(:rows, rows)
      |> assign(:categories, categories)
+     |> assign(:routes, Evals.routes())
      |> assign(:page_groups, Evals.pages() |> Enum.group_by(& &1.category) |> Enum.sort())
      |> stream(:runs, runs)}
   end
@@ -50,6 +51,22 @@ defmodule OcrRunnerWeb.EvalsLive do
 
   defp short_cat(c), do: String.replace(c, "_", " ")
 
+  # short names for the route rows; browser models say so
+  @route_labels %{
+    "browser-lighton3-1b" => "LightOn 3 1B · browser",
+    "browser-lighton3-4b" => "LightOn 3 4B · browser",
+    "browser-chandra2" => "Chandra 2 · browser",
+    "chandra-page" => "Chandra 2",
+    "lighton4b" => "LightOn 3 4B",
+    "ovis" => "OvisOCR3",
+    "genizah-v21b" => "Genizah",
+    "tesseract" => "Tesseract",
+    "nemotron-page" => "Nemotron",
+    "qwen35-4b>chandra" => "Qwen 4B → Chandra",
+    "none" => "no OCR"
+  }
+  defp route_label(p), do: Map.get(@route_labels, p, p)
+
   @impl true
   def render(assigns) do
     ~H"""
@@ -67,7 +84,8 @@ defmodule OcrRunnerWeb.EvalsLive do
               </.link>
             </h1>
             <span class="text-xs text-stone-500">
-              CER (lower is better) of the latest run per pipeline & layout mode · sec/page beneath
+              CER (lower is better) of the latest run per pipeline & layout mode · sec/page beneath ·
+              the top rows show where the router sends each kind of page today
             </span>
           </div>
           <%= if @rows == [] do %>
@@ -91,6 +109,42 @@ defmodule OcrRunnerWeb.EvalsLive do
                     </th>
                   </tr>
                 </thead>
+                <tbody id="matrix-routes" class="border-b-2 border-stone-200 bg-amber-50/30">
+                  <tr
+                    :for={
+                      {profile, title, note} <- [
+                        {:volunteer, "Routed: volunteers", "browser where it's as good"},
+                        {:accurate, "Routed: accurate", "best model, any runtime"}
+                      ]
+                    }
+                    id={"route-#{profile}"}
+                  >
+                    <td class="whitespace-nowrap px-3 py-2">
+                      <div class="text-xs font-semibold text-stone-700">{title}</div>
+                      <div class="text-[11px] text-stone-400">{note}</div>
+                    </td>
+                    <td class="border-r border-stone-100 px-3 py-2"></td>
+                    <td :for={c <- @categories} class="px-2 py-2 text-center align-top">
+                      <div class="flex flex-col items-center gap-0.5">
+                        <span
+                          :for={{pipeline, n} <- get_in(@routes, [c, profile]) || []}
+                          id={"route-#{profile}-#{c}-#{pipeline}"}
+                          title={"#{n} eval page(s) routed to #{pipeline}"}
+                          class={[
+                            "whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-medium",
+                            if(String.starts_with?(pipeline, "browser-"),
+                              do: "bg-amber-100 text-amber-900",
+                              else: "bg-stone-100 text-stone-600"
+                            )
+                          ]}
+                        >
+                          {route_label(pipeline)}{if length(get_in(@routes, [c, profile])) > 1,
+                            do: " ×#{n}"}
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
                 <tbody class="divide-y divide-stone-100">
                   <tr :for={row <- @rows} id={"matrix-#{row.key}"} class="hover:bg-stone-50/60">
                     <td class="whitespace-nowrap px-3 py-2">

@@ -1,6 +1,7 @@
 defmodule OcrRunner.PageRouterTest do
   use ExUnit.Case, async: true
   alias OcrRunner.PageRouter
+  doctest PageRouter, only: [describe_reason: 1]
 
   defp a(over),
     do:
@@ -146,6 +147,69 @@ defmodule OcrRunner.PageRouterTest do
       assert r.rotate == 0
       assert r.pipeline == "tesseract"
       assert PageRouter.decide(c(%{"rotate" => 180}), nil).rotate == 180
+    end
+  end
+
+  describe "tables vs tables of contents (PP-DocLayoutV3's table_kind)" do
+    defp zh(attrs), do: Map.merge(c(%{"scripts" => ["han"]}), attrs)
+
+    test "Chinese tables: the 4B in a browser for volunteers, Chandra 2 otherwise" do
+      t = zh(%{"layout" => "simple", "table_kind" => "table"})
+      v = PageRouter.decide(t, [:han], :volunteer, "Chinese")
+      assert v.pipeline == "browser-lighton3-4b" and v.read == %{max_side: 1024, mode: "page"}
+      assert v.layout == "table_or_toc" and v.table_kind == "table"
+      assert PageRouter.decide(t, [:han], :accurate).pipeline == "chandra-page"
+      assert PageRouter.decide(t, [:han], :fast).pipeline == "chandra-page"
+    end
+
+    test "Chinese TOCs stay on Ovis everywhere (no browser model is close)" do
+      toc = zh(%{"layout" => "table_or_toc", "table_kind" => "toc"})
+
+      for profile <- [:volunteer, :accurate, :fast] do
+        r = PageRouter.decide(toc, [:han], profile, "Chinese")
+        assert r.pipeline == "ovis", "#{profile} -> #{r.pipeline}"
+        refute Map.has_key?(r, :read)
+      end
+    end
+
+    test "table-or-TOC the layout model couldn't call is treated as a table" do
+      unk = zh(%{"layout" => "table_or_toc"})
+
+      assert PageRouter.decide(unk, [:han], :volunteer, "Chinese").pipeline ==
+               "browser-lighton3-4b"
+
+      # plain Chinese text and Japanese tables keep Ovis
+      assert PageRouter.decide(zh(%{}), [:han], :volunteer, "Chinese").pipeline == "ovis"
+
+      ja = Map.merge(unk, %{"scripts" => ["han", "kana"]})
+      assert PageRouter.decide(ja, [:han, :kana], :volunteer, "Japanese").pipeline == "ovis"
+    end
+
+    test "a table the page classifier missed takes English print off the 1024 px browser read" do
+      en = c(%{"table_kind" => "table"})
+
+      assert PageRouter.decide(c(%{}), nil, :volunteer, "English").pipeline ==
+               "browser-lighton3-1b"
+
+      assert PageRouter.decide(en, nil, :volunteer, "English").pipeline == "lighton4b"
+      # Spanish tables were measured in the browser at 1540 px
+      es = PageRouter.decide(en, nil, :volunteer, "Spanish")
+      assert es.pipeline == "browser-lighton3-1b" and es.read.max_side == 1540
+      # bogus values are ignored
+      assert PageRouter.decide(c(%{"table_kind" => "chart"}), nil).table_kind == nil
+    end
+
+    test "merge_layout/2 adds the call from a layout result" do
+      l = %{
+        width: 100,
+        height: 100,
+        regions: [%{bbox: [0, 0, 90, 60], label: "toc", score: 0.97}]
+      }
+
+      assert PageRouter.merge_layout(%{"layout" => "simple"}, l)["table_kind"] == "toc"
+
+      assert PageRouter.merge_layout(%{}, %{width: 100, height: 100, regions: []})["table_kind"] ==
+               nil
     end
   end
 

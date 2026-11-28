@@ -14,7 +14,7 @@ defmodule OcrRunnerWeb.ContributeLive do
 
   @models [
     {"LightOnOCR-3 1B · 730 MB download · ~7 GB memory", "ocr-runner/LightOnOCR-3-1B-ONNX"},
-    {"LightOnOCR-3 4B (Japanese woodblock) · 3.3 GB download · ~18 GB memory · 32 GB+ machines",
+    {"LightOnOCR-3 4B (Japanese woodblock, Chinese tables) · 3.3 GB download · ~18 GB memory · 32 GB+ machines",
      "ocr-runner/LightOnOCR-3-4B-ONNX"},
     {"Chandra OCR 2 (Hebrew print) · 3.3 GB download · ~15 GB memory · 32 GB+ machines",
      "ocr-runner/chandra-ocr-2-ONNX"}
@@ -437,8 +437,9 @@ defmodule OcrRunnerWeb.ContributeLive do
             <.icon name="hero-queue-list" class="size-5 text-amber-600" /> Waiting for readers
           </h2>
           <p class="mt-1 text-xs text-stone-500">
-            The page picker chooses the most accurate model for each page. A page waits until
-            someone running that model is online.
+            The page picker sends a page to a browser model wherever our evaluations show one
+            reads that kind of page about as well as the best model. Everything else waits for
+            volunteers running the command-line worker, so it still gets the best reading.
           </p>
           <table id="demand" class="mt-3 w-full text-sm">
             <thead class="text-left text-xs uppercase tracking-wide text-stone-400">
@@ -454,13 +455,44 @@ defmodule OcrRunnerWeb.ContributeLive do
                 <td class="py-1.5 text-right tabular-nums">{@summary.demand.to_route}</td>
                 <td class="py-1.5 text-right tabular-nums">{@summary.demand.sorters}</td>
               </tr>
-              <tr :for={row <- @summary.demand.pipelines} id={"demand-#{row.pipeline}"}>
+            </tbody>
+            <tbody
+              :for={
+                {group, title, note} <- [
+                  {:browser, "Read in a browser", "start reading above"},
+                  {:cli, "Queued for the command-line worker",
+                   "no browser model is close enough on these"}
+                ]
+              }
+              id={"demand-#{group}"}
+              class="divide-y divide-stone-100"
+            >
+              <tr>
+                <th colspan="3" class="pt-4 pb-1 text-left text-xs font-semibold text-stone-600">
+                  {title} <span class="font-normal text-stone-400">· {note}</span>
+                </th>
+              </tr>
+              <tr
+                :if={demand_group(@summary.demand, group) == []}
+                id={"demand-#{group}-empty"}
+              >
+                <td colspan="3" class="py-1.5 text-xs text-stone-400">Nothing waiting.</td>
+              </tr>
+              <tr :for={row <- demand_group(@summary.demand, group)} id={"demand-#{row.pipeline}"}>
                 <td class="py-1.5">
                   {pipeline_name(row.pipeline)}
                   <span class="text-stone-400">{runs_where(row.pipeline)}</span>
+                  <div class="mt-0.5 flex flex-wrap gap-1">
+                    <span
+                      :for={r <- row.reasons}
+                      class="rounded bg-stone-100 px-1.5 py-0.5 text-[11px] text-stone-600"
+                    >
+                      {OcrRunner.PageRouter.describe_reason(r.reason)} · {r.pages}
+                    </span>
+                  </div>
                 </td>
-                <td class="py-1.5 text-right tabular-nums">{row.waiting}</td>
-                <td class="py-1.5 text-right tabular-nums">
+                <td class="py-1.5 text-right align-top tabular-nums">{row.waiting}</td>
+                <td class="py-1.5 text-right align-top tabular-nums">
                   <%= if row.hosts == 0 do %>
                     <span class="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700">
                       nobody running it
@@ -682,6 +714,12 @@ defmodule OcrRunnerWeb.ContributeLive do
   }
 
   defp pipeline_name(p), do: Map.get(@pipeline_names, p, p)
+
+  # waiting work by where it can be read ("none" pages need no reader)
+  defp demand_group(%{pipelines: rows}, :browser), do: Enum.filter(rows, & &1[:browser])
+
+  defp demand_group(%{pipelines: rows}, :cli),
+    do: Enum.reject(rows, &(&1[:browser] or &1.pipeline == "none"))
 
   defp runs_where("browser-" <> _), do: "(browser)"
   defp runs_where(_), do: "(command line)"
