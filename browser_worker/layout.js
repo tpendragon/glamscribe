@@ -36,26 +36,6 @@ const LABEL_MAP = {
 };
 export const labelFor = (raw) => LABEL_MAP[raw] ?? raw;
 
-// Table or table of contents? Same rule as OcrRunner.TableKind: a table/toc
-// region counts when score >= 0.9, it covers >= 8% of the page and text
-// regions cover < 50% of it. Returns "table", "toc" or null.
-const TEXT_LABELS = new Set(["text", "title", "heading", "reference", "footnote", "aside_text", "vertical_text"]);
-export function tableKind({ width, height, regions }) {
-  const page = width * height;
-  if (!(page > 0)) return null;
-  const texts = regions.filter((r) => TEXT_LABELS.has(r.label)).map((r) => r.bbox);
-  const frac = { table: 0, toc: 0 };
-  for (const r of regions) {
-    if ((r.label !== "table" && r.label !== "toc") || r.score < 0.9) continue;
-    const a = area(r.bbox);
-    if (a / page < 0.08) continue;
-    if (texts.reduce((s, t) => s + Math.max(0, inter(r.bbox, t)), 0) / a >= 0.5) continue;
-    frac[r.label] += a / page;
-  }
-  if (frac.table === 0 && frac.toc === 0) return null;
-  return frac.toc >= frac.table ? "toc" : "table";
-}
-
 let session, device_, url_;
 
 // device: "wasm" (the default: ~1.3 s a page, and it leaves the GPU to the

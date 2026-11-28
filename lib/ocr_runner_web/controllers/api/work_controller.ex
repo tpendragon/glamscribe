@@ -41,9 +41,15 @@ defmodule OcrRunnerWeb.Api.WorkController do
   def demand(conn, _params), do: json(conn, Volunteer.demand())
 
   def submit(conn, %{"page_id" => page_id, "task" => "route"} = params) do
+    # raw model outputs (current workers) or a classification (older ones)
+    submit_route =
+      case params do
+        %{"raw" => raw} -> &Volunteer.submit_route_raw(&1, &2, raw)
+        _ -> &Volunteer.submit_route(&1, &2, params["classification"])
+      end
+
     with {id, ""} <- Integer.parse(page_id),
-         {:ok, route} <-
-           Volunteer.submit_route(conn.assigns.worker, id, params["classification"]) do
+         {:ok, route} <- submit_route.(conn.assigns.worker, id) do
       conn
       |> put_status(201)
       |> json(%{status: "routed", pipeline: route["pipeline"]})

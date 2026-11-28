@@ -9,9 +9,9 @@
 //   POST {coordinator}/api/v1/leases/:page_id  <- the result
 //
 // A unit's `task` is either
-//   "route": run the page picker (router_uint8.onnx, ~25 ms) and send its
-//            classification; the coordinator turns that into the page's
-//            pipeline (the most accurate model for it);
+//   "route": run the routing models (page classifier, crop script model,
+//            layout) and send their raw outputs; the coordinator decides the
+//            page's pipeline from them (OcrRunner.RawClassification);
 //   "ocr":   read a page whose pipeline is the one we're hosting. We also
 //            run layout detection (PP-DocLayoutV3 fp16, layout.js, ~1.3 s on WASM)
 //            and send its regions with the text, like the CLI worker does for
@@ -51,9 +51,8 @@ async function getRouter() {
 }
 
 // The crop script model (5 MB) reads the page at 1600 px, which the 512 px page
-// classifier can't: its scripts and rotation win when it found text (the same
-// rule as PageRouter.merge_script/2). Optional: if it can't load, the page
-// classifier's answer is sent alone.
+// classifier can't. Optional: if it can't load, the page classifier's outputs
+// are sent alone.
 let script;
 async function getScript() {
   if (script === undefined) {
@@ -161,32 +160,27 @@ async function run({ coordinator, token, models, model, device = "webgpu", maxSi
       say(`sorting page ${unit.page_id}`);
       const img = await createImageBitmap(
         await (await fetch(`${unit.image_service}/full/!512,512/0/default.jpg`)).blob());
-      let r = await (await getRouter()).classify(img);
-      // the 1600 px image: the script model, and the layout model to tell
-      // tables from tables of contents (PageRouter.merge_script / merge_layout)
+      // send what the models produced; the coordinator makes every decision
+      // (OcrRunner.RawClassification): the page classifier's heads, and on
+      // the 1600 px image the script model's windows and the layout regions
+      const raw = { v: 1, page: (await (await getRouter()).classify(img)).heads };
       const sm = await getScript();
       const big = await createImageBitmap(
         await (await fetch(`${unit.image_service}/full/!1600,1600/0/default.jpg`)).blob());
       if (sm) {
         const s = await sm.classify(big);
-        if (s.has_text) r = { ...r, scripts: s.scripts, rotate: s.rotate, rotate_source: "script_model" };
+        raw.script = { script: s.script, orientation: s.orientation };
       }
       if (withLayout) {
         try {
-          const lm = await getLayout();
-          r = { ...r, table_kind: lm.tableKind(await lm.detect(big)) };
+          const l = await (await getLayout()).detect(big);
+          raw.layout = { width: l.width, height: l.height,
+                         regions: l.regions.map(({ bbox, label, score }) => ({ bbox, label, score })) };
         } catch (e) {
           say(`layout failed (${e?.message || e}); sorting without the table/TOC check`);
         }
       }
-      const res = await post(`/api/v1/leases/${unit.page_id}`, {
-        task: "route",
-        classification: {
-          scripts: r.scripts, material: r.material, material_p: r.material_p,
-          layout: r.layout, has_text: r.has_text, rotate: r.rotate, rotate_source: r.rotate_source,
-          table_kind: r.table_kind ?? null,
-        },
-      });
+      const res = await post(`/api/v1/leases/${unit.page_id}`, { task: "route", raw });
       const body = await res.json().catch(() => ({}));
       postMessage({ type: "routed", page_id: unit.page_id, status: res.status, body });
       continue;

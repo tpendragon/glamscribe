@@ -13,18 +13,49 @@ defmodule OcrRunner.RouterModel do
 
   @doc "Classify a page image (jpeg/png binary). Returns `{:ok, map}` with string keys."
   def classify(image) when is_binary(image) do
+    with {:ok, raw} <- raw(image) do
+      {ms, raw} = Map.pop(raw, "elapsed_ms")
+      {:ok, raw |> decode(spec()) |> Map.put("elapsed_ms", ms)}
+    end
+  end
+
+  @doc """
+  The model's raw head outputs for a page image: `%{head name => [floats]}`
+  (plus `"elapsed_ms"`), exactly what a browser sends in a raw route
+  submission (`OcrRunner.PageRouter.classification_from_raw/1`).
+  """
+  def raw(image) when is_binary(image) do
     {model, spec} = load()
 
     with {:ok, img} <- StbImage.read_binary(image) do
       t0 = System.monotonic_time(:microsecond)
       input = preprocess(img, spec["preprocessing"])
-      outputs = model |> Ortex.run(input) |> Tuple.to_list() |> Enum.map(&Nx.backend_transfer/1)
-      raw = Enum.zip(Enum.map(spec["outputs"], & &1["name"]), outputs) |> Map.new()
+      outputs = model |> Ortex.run(input) |> Tuple.to_list()
+
+      raw =
+        spec["outputs"]
+        |> Enum.map(& &1["name"])
+        |> Enum.zip(Enum.map(outputs, &(&1 |> Nx.backend_transfer() |> Nx.to_flat_list())))
+        |> Map.new()
+
       ms = (System.monotonic_time(:microsecond) - t0) / 1000
-      {:ok, raw |> decode(spec) |> Map.put("elapsed_ms", Float.round(ms, 1))}
+      {:ok, Map.put(raw, "elapsed_ms", Float.round(ms, 1))}
     end
   rescue
     e -> {:error, {:router_model, Exception.message(e)}}
+  end
+
+  @doc "The decoding contract (`router/model/labels.json`), without loading the model."
+  def spec do
+    case :persistent_term.get({__MODULE__, :spec}, nil) do
+      nil ->
+        spec = Path.join(@dir, "labels.json") |> File.read!() |> Jason.decode!()
+        :persistent_term.put({__MODULE__, :spec}, spec)
+        spec
+
+      spec ->
+        spec
+    end
   end
 
   @doc """
@@ -70,10 +101,16 @@ defmodule OcrRunner.RouterModel do
     StbImage.new(rgb, {h, w, 3})
   end
 
-  @doc "Apply labels.json decoding rules to raw head outputs (batch of 1)."
+  @doc "Apply labels.json decoding rules to raw head outputs (batch of 1; lists or tensors)."
   def decode(raw, spec) do
     outs = Map.new(spec["outputs"], &{&1["name"], &1})
-    vec = fn name -> raw[name] |> Nx.reshape({:auto}) |> Nx.to_flat_list() end
+
+    vec = fn name ->
+      case raw[name] do
+        %Nx.Tensor{} = t -> t |> Nx.reshape({:auto}) |> Nx.to_flat_list()
+        l when is_list(l) -> List.flatten(l)
+      end
+    end
 
     probs =
       Map.new(outs, fn {name, o} ->
@@ -133,7 +170,7 @@ defmodule OcrRunner.RouterModel do
   defp load do
     case :persistent_term.get(__MODULE__, nil) do
       nil ->
-        spec = Path.join(@dir, "labels.json") |> File.read!() |> Jason.decode!()
+        spec = spec()
         model = Ortex.load(Path.join(@dir, "router_uint8.onnx"))
         :persistent_term.put(__MODULE__, {model, spec})
         {model, spec}

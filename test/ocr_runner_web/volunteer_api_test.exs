@@ -172,6 +172,59 @@ defmodule OcrRunnerWeb.VolunteerApiTest do
     assert json_response(bad, 409)["error"] == "already_routed"
   end
 
+  test "workers can send raw model outputs and the server makes every decision", %{conn: conn} do
+    Repo.update_all(Page, set: [route: nil])
+    lease = %{"pipelines" => [], "tasks" => ["route"]}
+    outs = Map.new(OcrRunner.RouterModel.spec()["outputs"], &{&1["name"], &1})
+
+    pick = fn name, c ->
+      Enum.map(outs[name]["classes"], &if(to_string(&1) == c, do: 0.9, else: 0.01))
+    end
+
+    page = %{
+      "scripts" => pick.("scripts", "latin"),
+      "material" => pick.("material", "printed"),
+      "layout" => pick.("layout", "simple"),
+      "has_text" => [0.97],
+      "rotated_text" => [0.01],
+      "orientation" => pick.("orientation", "0")
+    }
+
+    toc = %{
+      "width" => 1000,
+      "height" => 1400,
+      "regions" => [%{"bbox" => [50, 100, 950, 1300], "label" => "toc", "score" => 0.96}]
+    }
+
+    unit = conn |> authed() |> post(~p"/api/v1/leases", lease) |> json_response(200)
+
+    resp =
+      build_conn()
+      |> authed()
+      |> post(~p"/api/v1/leases/#{unit["page_id"]}", %{
+        "task" => "route",
+        "raw" => %{"v" => 1, "page" => page, "layout" => toc}
+      })
+
+    assert %{"status" => "routed", "pipeline" => "lighton4b"} = json_response(resp, 201)
+    route = Repo.get!(Page, unit["page_id"]).route
+    assert route["input"] == "raw" and route["table_kind"] == "toc"
+
+    # malformed raw outputs are rejected before anything is stored
+    unit = build_conn() |> authed() |> post(~p"/api/v1/leases", lease) |> json_response(200)
+
+    bad =
+      build_conn()
+      |> authed()
+      |> post(~p"/api/v1/leases/#{unit["page_id"]}", %{
+        "task" => "route",
+        "raw" => %{"page" => %{page | "has_text" => [7]}}
+      })
+
+    assert json_response(bad, 422)["error"] == "invalid_classification"
+    assert is_nil(Repo.get!(Page, unit["page_id"]).route)
+  end
+
   test "the command-line client runs exactly the route a volunteer decided", %{item: item} do
     [p0, p1] = Repo.all(from p in Page, where: p.item_id == ^item.id, order_by: p.canvas_index)
     route = %{"pipeline" => "lighton4b", "rotate" => 180, "routed_by" => "x"}
@@ -299,6 +352,44 @@ defmodule OcrRunnerWeb.VolunteerApiTest do
     for p <- Repo.all(from p in Page, where: p.item_id == ^item.id) do
       assert p.route["table_kind"] == "table" and p.route["layout"] == "table_or_toc"
       assert p.route["rotate"] == 180
+    end
+  end
+
+  test "the command-line client sends raw model outputs by default", %{item: item} do
+    Repo.update_all(Page, set: [route: nil])
+    outs = Map.new(OcrRunner.RouterModel.spec()["outputs"], &{&1["name"], &1})
+
+    pick = fn name, c ->
+      Enum.map(outs[name]["classes"], &if(to_string(&1) == c, do: 0.9, else: 0.01))
+    end
+
+    raw = %{
+      "v" => 1,
+      "page" => %{
+        "scripts" => pick.("scripts", "latin"),
+        "material" => pick.("material", "typewritten"),
+        "layout" => pick.("layout", "simple"),
+        "has_text" => [0.97],
+        "rotated_text" => [0.01],
+        "orientation" => pick.("orientation", "0")
+      }
+    }
+
+    opts = [
+      server: "http://ocr.test",
+      token: "tok-alice",
+      pipelines: [],
+      once: true,
+      idle_ms: 0,
+      raw_page: fn _ -> {:ok, raw} end,
+      req_options: [plug: OcrRunnerWeb.Endpoint, retry: false]
+    ]
+
+    assert {:ok, 2} = Client.run(opts)
+
+    for p <- Repo.all(from p in Page, where: p.item_id == ^item.id) do
+      assert p.route["input"] == "raw" and p.route["pipeline"] == "lighton4b"
+      assert p.route["material"] == "typewritten"
     end
   end
 

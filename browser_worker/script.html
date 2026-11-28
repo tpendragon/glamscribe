@@ -18,7 +18,7 @@
       const bmp = await createImageBitmap(await (await fetch(`/evals/images/${page}.jpg`)).blob());
       const r = await classify(bmp);
       results.push({ page, ...r });
-      log(`${page} ${r.scripts} ${r.orientation} ${r.elapsed_ms.toFixed(0)}ms`);
+      log(`${page} ${r.script.length} windows ${r.elapsed_ms.toFixed(0)}ms`);
     }
     window.__done = { device, load_ms, results, ua: navigator.userAgent };
   } catch (e) {

@@ -1,5 +1,6 @@
 // The page router (router/model/router_uint8.onnx) in the browser.
-// A port of OcrRunner.RouterModel: letterbox -> uint8 NHWC tensor -> run -> decode.
+// A port of OcrRunner.RouterModel's preprocessing: letterbox -> uint8 NHWC tensor -> run.
+// The raw head outputs go to the coordinator, which decodes them.
 import * as ort from "./node_modules/onnxruntime-web/dist/ort.all.min.mjs";
 
 // ORT's .wasm files live next to this module's node_modules, wherever it's served.
@@ -42,41 +43,15 @@ export function letterbox(img, quality = "high") {
   return new ort.Tensor("uint8", rgb, [1, SIZE, SIZE, 3]);
 }
 
+// The model's raw head outputs ({scripts: [14], material: [7], ...}): the
+// coordinator decodes them (OcrRunner.RawClassification), so the decision
+// rules live in one place.
 export async function classify(img, quality) {
   const t0 = performance.now();
   const input = letterbox(img, quality);
   const t1 = performance.now();
   const out = await session.run({ [session.inputNames[0]]: input });
   const t2 = performance.now();
-  return { ...decode(out), preprocess_ms: t1 - t0, infer_ms: t2 - t1, elapsed_ms: t2 - t0 };
-}
-
-// Same rules as RouterModel.decode/2.
-function decode(out) {
-  const probs = {};
-  for (const o of spec.outputs) {
-    const v = Array.from(out[o.name].data);
-    probs[o.name] = o.type === "binary" ? v[0]
-      : Object.fromEntries(o.classes.map((c, i) => [String(c), v[i]]));
-  }
-  const outs = Object.fromEntries(spec.outputs.map((o) => [o.name, o]));
-  const top = (name) => Object.entries(probs[name]).reduce((a, b) => (b[1] > a[1] ? b : a));
-  const hasText = probs.has_text >= (outs.has_text.threshold ?? 0.5);
-  const thr = outs.scripts.threshold;
-  const cands = Object.entries(probs.scripts).filter(([c]) => c !== "none");
-  let scripts;
-  if (!hasText) scripts = ["none"];
-  else {
-    const passing = cands.filter(([, p]) => p >= thr).map(([c]) => c);
-    scripts = passing.length ? outs.scripts.classes.filter((c) => passing.includes(c))
-      : [cands.reduce((a, b) => (b[1] > a[1] ? b : a))[0]];
-  }
-  const [material, material_p] = top("material");
-  const [layout, layout_p] = top("layout");
-  const [o, orientation_p] = top("orientation");
-  const orientation = Number(o);
-  const rotate = orientation !== 0 && orientation_p >= 0.9 && !scripts.includes("hebrew") ? orientation : 0;
-  return { probs, scripts, has_text: hasText, material, material_p, layout, layout_p,
-           orientation, orientation_p, rotate,
-           rotated_text: probs.rotated_text >= (outs.rotated_text.threshold ?? 0.5) };
+  const heads = Object.fromEntries(spec.outputs.map((o) => [o.name, Array.from(out[o.name].data)]));
+  return { heads, preprocess_ms: t1 - t0, infer_ms: t2 - t1, elapsed_ms: t2 - t0 };
 }

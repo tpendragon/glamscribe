@@ -48,8 +48,12 @@ pass through our server.
    on a 512 px image, then on the 1600 px image the crop script model
    (5 MB, `router/SCRIPT_MODEL.md`; its scripts and rotation win) and
    PP-DocLayoutV3 (which tells tables from tables of contents,
-   `OcrRunner.TableKind`), and sends back the classification: scripts,
-   material, layout, table or TOC, whether there's text, and rotation. The coordinator applies the most-accurate
+   `OcrRunner.TableKind`), and sends back the models' raw outputs. The
+   coordinator makes every decision from them
+   (`OcrRunner.RawClassification`: decode, script vote, table or TOC), so
+   workers carry no decision rules. Older workers may still send a ready
+   classification (scripts, material, layout, table or TOC, whether there's
+   text, rotation), which is accepted as before. The coordinator applies the most-accurate
    routing table to it (`PageRouter.decide/3`, a lookup, not a model), with
    the catalog's script hints. The route names **one pipeline**: the model
    our evals say is most accurate for that kind of page. Where a fast browser

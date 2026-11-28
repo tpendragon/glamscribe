@@ -40,20 +40,11 @@ defmodule OcrRunner.Volunteer.Client do
     end
   end
 
-  # the page picker runs here; the coordinator only applies the table
+  # the routing models run here; the coordinator makes the decision from
+  # their raw outputs (PageRouter.raw_page/1). A `:classify` function (tests,
+  # or a model-server router) sends a ready classification instead.
   defp route(unit, opts) do
-    classify = Keyword.get(opts, :classify, &OcrRunner.PageRouter.classify_page/1)
-
-    with {:ok, c} <- classify.(page_input(unit)) do
-      body = %{
-        task: "route",
-        classification:
-          Map.take(
-            c,
-            ~w(scripts material material_p layout has_text rotate rotate_source table_kind)
-          )
-      }
-
+    with {:ok, body} <- route_body(page_input(unit), opts) do
       case Req.post(req(opts), url: "/api/v1/leases/#{unit["page_id"]}", json: body) do
         {:ok, %{status: 201}} -> :ok
         {:ok, %{status: s, body: b}} -> {:error, {:route, s, b}}
@@ -63,6 +54,36 @@ defmodule OcrRunner.Volunteer.Client do
       {:error, e} -> {:error, {:classify, e}}
     end
   end
+
+  defp route_body(input, opts) do
+    case Keyword.fetch(opts, :classify) do
+      {:ok, classify} ->
+        with {:ok, c} <- classify.(input), do: {:ok, classification_body(c)}
+
+      :error ->
+        case Keyword.get(opts, :raw_page, &OcrRunner.PageRouter.raw_page/1).(input) do
+          {:ok, raw} ->
+            {:ok, %{task: "route", raw: raw}}
+
+          {:error, :router_on_http} ->
+            with {:ok, c} <- OcrRunner.PageRouter.classify_page(input),
+                 do: {:ok, classification_body(c)}
+
+          error ->
+            error
+        end
+    end
+  end
+
+  defp classification_body(c),
+    do: %{
+      task: "route",
+      classification:
+        Map.take(
+          c,
+          ~w(scripts material material_p layout has_text rotate rotate_source table_kind)
+        )
+    }
 
   @doc "Loop until `:max_pages` are done (default: forever), sleeping when idle."
   def run(opts) do

@@ -455,14 +455,26 @@ defmodule OcrRunner.Volunteer do
   end
 
   @doc """
+  Route a page from the raw outputs of the models a volunteer ran
+  (`OcrRunner.RawClassification`): the coordinator makes every decision, so
+  workers only run models. Invalid input is `{:error, :invalid_classification}`.
+  """
+  def submit_route_raw(worker, page_id, raw, opts \\ []) do
+    with {:ok, c} <- OcrRunner.RawClassification.classify(raw) do
+      submit_route(worker, page_id, Map.put(c, "input", "raw"), opts)
+    end
+  end
+
+  @doc """
   Record a volunteer's page-picker result for `page_id` (a `"route"` unit).
   `classification` is the router's output (`scripts`, `material`, `layout`,
   `has_text`, `rotate`, …). The coordinator applies the routing table
   (`OcrRunner.PageRouter.decide/3`, a lookup, not a model) with the item's
   catalog hints (the `:volunteer` table: most accurate, or a fast browser
   model where evals show it's as good) and stores the route; the page
-  then goes only to workers hosting that pipeline. Returns `{:ok, route}`
-  or `{:error, reason}`.
+  then goes only to workers hosting that pipeline. Older workers send this; current ones send raw
+  model outputs (`submit_route_raw/4`). Returns `{:ok, route}` or
+  `{:error, reason}`.
   """
   def submit_route(worker, page_id, classification, opts \\ []) do
     now = Keyword.get(opts, :now, DateTime.utc_now())
@@ -495,6 +507,8 @@ defmodule OcrRunner.Volunteer do
             |> OcrRunner.Evals.json_safe()
             |> Map.new(fn {k, v} -> {to_string(k), v} end)
             |> Map.put("routed_by", worker)
+            # raw model outputs (decided here) or a worker-made classification
+            |> Map.put("input", classification["input"] || "classification")
 
           # "none" (no text on the page) needs no reader: the page is done
           finish =

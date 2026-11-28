@@ -19,7 +19,7 @@
       const bmp = await createImageBitmap(blob);
       const r = await classify(bmp, quality);
       results.push({ page, ...r });
-      log(`${page} ${r.scripts} ${r.material} ${r.layout} ${r.elapsed_ms.toFixed(1)}ms`);
+      log(`${page} ${Object.keys(r.heads).length} heads ${r.elapsed_ms.toFixed(1)}ms`);
     }
     window.__done = { device, quality, load_ms, results, ua: navigator.userAgent };
   } catch (e) {

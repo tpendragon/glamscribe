@@ -59,38 +59,66 @@ defmodule OcrRunner.PageRouter do
   contents (`merge_layout/2`).
   """
   def classify_page(page) do
-    with {:ok, img} <- IIIF.fetch_image(IIIF.image_url(page.image_service, 512)),
-         {:ok, c} <- classify(img) do
-      {:ok, refine(c, page)}
+    case raw_page(page) do
+      {:ok, raw} ->
+        OcrRunner.RawClassification.classify(raw)
+
+      # the model server's /route decodes the page classifier itself
+      {:error, :router_on_http} ->
+        with {:ok, img} <- IIIF.fetch_image(IIIF.image_url(page.image_service, 512)),
+             {:ok, c} <- classify_http(img) do
+          {:ok, OcrRunner.RawClassification.refine(c, refine_raw(page))}
+        end
+
+      error ->
+        error
     end
   end
 
-  defp refine(c, page) do
+  @doc """
+  Run the routing models on a page and return their raw outputs
+  (`OcrRunner.RawClassification`'s input): what the command-line worker
+  sends, and what `classify_page/1` decides from. `{:error, :router_on_http}`
+  when the page classifier runs on the model server instead.
+  """
+  def raw_page(page) do
+    with :ortex <- Application.get_env(:ocr_runner, :router_backend, :ortex),
+         {:ok, img} <- IIIF.fetch_image(IIIF.image_url(page.image_service, 512)),
+         {:ok, heads} <- OcrRunner.RouterModel.raw(img) do
+      {:ok,
+       page |> refine_raw() |> Map.merge(%{"v" => 1, "page" => Map.delete(heads, "elapsed_ms")})}
+    else
+      :http -> {:error, :router_on_http}
+      error -> error
+    end
+  end
+
+  # the script model's windows and the layout regions on the 1600 px image,
+  # as a volunteer would send them (each optional)
+  defp refine_raw(page) do
     script? = OcrRunner.ScriptModel.available?()
     layout? = Layout.backend() == :http or OcrRunner.LayoutModel.available?()
 
     with true <- script? or layout?,
          {:ok, img} <- IIIF.fetch_image(IIIF.image_url(page.image_service, 1600)) do
-      c
-      |> then(
-        &if(script?,
-          do: with_ok(&1, OcrRunner.ScriptModel.classify(img), fn c, s -> merge_script(c, s) end),
-          else: &1
-        )
+      %{}
+      |> put_ok(
+        "script",
+        script? && OcrRunner.ScriptModel.raw(img),
+        &Map.delete(&1, "elapsed_ms")
       )
-      |> then(
-        &if(layout?,
-          do: with_ok(&1, Layout.detect(img), fn c, l -> merge_layout(c, l) end),
-          else: &1
-        )
+      |> put_ok(
+        "layout",
+        layout? && Layout.detect(img),
+        &OcrRunner.RawClassification.layout_map/1
       )
     else
-      _ -> c
+      _ -> %{}
     end
   end
 
-  defp with_ok(c, {:ok, x}, f), do: f.(c, x)
-  defp with_ok(c, _error, _f), do: c
+  defp put_ok(m, key, {:ok, x}, f), do: Map.put(m, key, f.(x))
+  defp put_ok(m, _key, _, _f), do: m
 
   @doc """
   Add PP-DocLayoutV3's table/TOC call (`OcrRunner.TableKind`) to a

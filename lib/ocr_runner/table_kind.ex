@@ -1,7 +1,8 @@
 defmodule OcrRunner.TableKind do
   @moduledoc """
-  Table or table of contents? From PP-DocLayoutV3 regions (`OcrRunner.Layout`
-  / `browser_worker/layout.js`, same rule as `tableKind` there).
+  Table or table of contents? From PP-DocLayoutV3 regions, whoever ran the
+  layout model (`OcrRunner.Layout` here, `browser_worker/layout.js` in a
+  browser, which sends its regions raw: `OcrRunner.RawClassification`).
 
   The page classifier has one label for both (`table_or_toc`), but the best
   readers differ: on Chinese pages OvisOCR3 reads TOCs best (cer_w 0.023) and

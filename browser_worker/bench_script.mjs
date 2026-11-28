@@ -1,6 +1,8 @@
 // node bench_script.mjs <port>: the crop script model in a browser vs the
 // Python/onnxruntime reference (results/script_python.json, from
-// router/script_reference.py) -> results/script_browser_<device>.json
+// router/script_reference.py) -> results/script_browser_<device>.json.
+// The browser only runs the model; the coordinator votes on these per-window
+// outputs (OcrRunner.RawClassification), so this compares the outputs.
 import { chromium } from "playwright";
 import fs from "node:fs";
 const port = process.argv[2] || 8642;
@@ -15,13 +17,17 @@ for (const device of (process.env.DEVICES || "wasm").split(",")) {
   if (res.error) { console.log(device, res.error); continue; }
   fs.writeFileSync(`results/script_browser_${device}.json`, JSON.stringify(res, null, 2));
   const byPage = Object.fromEntries(res.results.map((r) => [r.page, r]));
-  let same = 0;
+  let maxd = 0, sumd = 0, nd = 0, worst = "", windows = 0;
   for (const r of ref) {
     const b = byPage[r.page];
-    const ok = JSON.stringify(b.scripts) === JSON.stringify(r.router_scripts) && b.rotate === r.rotate;
-    same += ok;
-    if (!ok) console.log("  differs", r.page, "py", r.router_scripts, r.rotate, r.shares, "| js", b.scripts, b.rotate, b.shares);
+    if (b.script.length !== r.script.length) { console.log("  window count differs", r.page, b.script.length, r.script.length); continue; }
+    windows += b.script.length;
+    for (const [rows, refRows] of [[b.script, r.script], [b.orientation, r.orientation_rows]])
+      rows.forEach((row, i) => row.forEach((v, j) => {
+        const d = Math.abs(v - refRows[i][j]); sumd += d; nd++;
+        if (d > maxd) { maxd = d; worst = `${r.page} window ${i}`; }
+      }));
   }
   const ms = res.results.reduce((a, r) => a + r.elapsed_ms, 0) / res.results.length;
-  console.log(`${device}: ${same}/${ref.length} same decision, load ${res.load_ms.toFixed(0)} ms, ${ms.toFixed(0)} ms/page`);
+  console.log(`${device}: ${ref.length} pages, ${windows} windows; prob |diff| mean ${(sumd / nd).toFixed(4)}, max ${maxd.toFixed(3)} (${worst}); load ${res.load_ms.toFixed(0)} ms, ${ms.toFixed(0)} ms/page`);
 }

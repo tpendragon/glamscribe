@@ -19,10 +19,22 @@ defmodule OcrRunner.ScriptModel do
 
   @doc """
   Classify a page image binary. Returns `{:ok, %{"scripts", "has_text",
-  "orientation", "orientation_p", "shares", "text_windows", "elapsed_ms"}}`;
+  "orientation", "orientation_p", "rotate", "shares", "text_windows", "elapsed_ms"}}`;
   `"scripts"` uses the router's script names (Japanese text is han + kana).
   """
   def classify(image) when is_binary(image) do
+    with {:ok, raw} <- raw(image) do
+      res = aggregate(raw["script"], raw["orientation"], spec())
+      {:ok, Map.put(res, "elapsed_ms", raw["elapsed_ms"])}
+    end
+  end
+
+  @doc """
+  The model's per-window outputs for a page image: `%{"script" => [[14 floats]],
+  "orientation" => [[4 floats]], "elapsed_ms"}`, exactly what a browser sends
+  in a raw route submission (`OcrRunner.PageRouter.classification_from_raw/1`).
+  """
+  def raw(image) when is_binary(image) do
     {model, spec} = load()
 
     with {:ok, img} <- StbImage.read_binary(image) do
@@ -36,12 +48,32 @@ defmodule OcrRunner.ScriptModel do
 
       {sp, op} = Ortex.run(model, input)
       to_rows = fn t -> t |> Nx.backend_transfer() |> Nx.to_list() end
-      res = aggregate(to_rows.(sp), to_rows.(op), spec)
       ms = (System.monotonic_time(:microsecond) - t0) / 1000
-      {:ok, Map.put(res, "elapsed_ms", Float.round(ms, 1))}
+
+      {:ok,
+       %{
+         "script" => to_rows.(sp),
+         "orientation" => to_rows.(op),
+         "elapsed_ms" => Float.round(ms, 1)
+       }}
     end
   rescue
     e -> {:error, {:script_model, Exception.message(e)}}
+  end
+
+  @doc "The window/vote contract (`router/model/script_labels.json`), without loading the model."
+  def spec do
+    case :persistent_term.get({__MODULE__, :spec}, nil) do
+      nil ->
+        spec =
+          Path.join(Path.dirname(path()), "script_labels.json") |> File.read!() |> Jason.decode!()
+
+        :persistent_term.put({__MODULE__, :spec}, spec)
+        spec
+
+      spec ->
+        spec
+    end
   end
 
   @doc "Window offsets along one axis: stride = size, last window flush with the edge."
@@ -183,9 +215,7 @@ defmodule OcrRunner.ScriptModel do
   defp load do
     case :persistent_term.get(__MODULE__, nil) do
       nil ->
-        spec =
-          Path.join(Path.dirname(path()), "script_labels.json") |> File.read!() |> Jason.decode!()
-
+        spec = spec()
         model = Ortex.load(path())
         :persistent_term.put(__MODULE__, {model, spec})
         {model, spec}

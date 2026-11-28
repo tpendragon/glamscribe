@@ -12,6 +12,8 @@
 // (PageRouter.read_options/2), e.g.
 // STUB_PAGES=ru_print__acc0fabb_005=page:1540,el_print__72a9f7ec_000=regions:1540:1024.
 // STUB_PIPELINE names the routed pipeline (default browser-lighton3-1b).
+// STUB_TASK=route hands out route units instead (the worker posts the raw
+// outputs of its routing models, which land in the submissions file).
 // Submissions are appended to results/stub_submissions.json.
 import fs from "node:fs";
 import path from "node:path";
@@ -29,6 +31,7 @@ const reads = specs.map((s) => {
     : undefined;
 });
 const PIPELINE = process.env.STUB_PIPELINE || "browser-lighton3-1b";
+const ROUTE = process.env.STUB_TASK === "route";
 const leased = new Set();
 const done = new Set();
 
@@ -52,6 +55,7 @@ export function handleStub(req, res, url, port) {
 
   if (req.method === "GET" && p === "/api/v1/demand") {
     const waiting = pages.filter((pg) => !leased.has(pg) && !done.has(pg)).length;
+    if (ROUTE) return json(res, 200, { to_route: waiting, sorters: 1, pipelines: [] });
     return json(res, 200, { to_route: 0, pipelines: waiting ? [{ pipeline: PIPELINE, waiting }] : [] });
   }
 
@@ -62,8 +66,9 @@ export function handleStub(req, res, url, port) {
     return json(res, 200, {
       page_id: i + 1, item_id: 1, canvas_index: i, canvas_id: pages[i],
       image_service: `http://127.0.0.1:${port}/stub/iiif/${pages[i]}`,
-      expected_scripts: ["latin"], direction: "ltr", task: "ocr",
-      route: { pipeline: PIPELINE, rotate: 0, ...(reads[i] && { read: reads[i] }) },
+      expected_scripts: ["latin"], direction: "ltr",
+      ...(ROUTE ? { task: "route", route: null }
+        : { task: "ocr", route: { pipeline: PIPELINE, rotate: 0, ...(reads[i] && { read: reads[i] }) } }),
     });
   }
 

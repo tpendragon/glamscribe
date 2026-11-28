@@ -666,7 +666,8 @@ readers are opposite: OvisOCR3 reads TOCs best (cer_w 0.023) and tables worst
 (0.081); the LightOn 3 4B in a browser and Chandra 2 read tables best (0.024 /
 0.028) and TOCs worse (0.052). PP-DocLayoutV3 labels the two apart.
 
-`OcrRunner.TableKind` (and `tableKind` in `layout.js`): a `table`/`toc` region
+`OcrRunner.TableKind` (browsers send their layout regions raw and the
+coordinator applies it): a `table`/`toc` region
 counts when its score is ≥ 0.9, it covers ≥ 8% of the page and text regions
 cover < 50% of it. Each condition removes a real false positive: low-score
 "tables" are newspaper columns, two-column verse and colour charts (0.31–0.82;
