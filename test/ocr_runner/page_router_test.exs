@@ -149,6 +149,53 @@ defmodule OcrRunner.PageRouterTest do
     end
   end
 
+  describe "merge_script/2 (page classifier + crop script model)" do
+    @page %{
+      "scripts" => ["latin"],
+      "material" => "printed",
+      "layout" => "simple",
+      "has_text" => true,
+      "rotate" => 180
+    }
+
+    test "the script model's scripts and rotation win when it found text" do
+      s = %{
+        "has_text" => true,
+        "scripts" => ["hebrew"],
+        "rotate" => 0,
+        "shares" => %{"hebrew" => 0.9},
+        "orientation" => 0,
+        "orientation_votes" => 0.95,
+        "text_windows" => 30
+      }
+
+      m = PageRouter.merge_script(@page, s)
+      assert m["scripts"] == ["hebrew"] and m["rotate"] == 0
+      assert m["material"] == "printed" and m["layout"] == "simple" and m["has_text"]
+      assert m["script_model"]["shares"] == %{"hebrew" => 0.9}
+
+      # and the decision uses them
+      assert PageRouter.decide(m, nil).scripts == [:hebrew]
+    end
+
+    test "Hebrew pages rotate only on the script model's say-so" do
+      he = %{@page | "scripts" => ["hebrew"]}
+      # the page classifier's 180 on Hebrew is its known false positive
+      assert PageRouter.decide(he, nil).rotate == 0
+      assert PageRouter.decide(he, [:hebrew]).rotate == 0
+
+      s = %{"has_text" => true, "scripts" => ["hebrew"], "rotate" => 180}
+      m = PageRouter.merge_script(he, s)
+      assert m["rotate_source"] == "script_model"
+      assert PageRouter.decide(m, [:hebrew]).rotate == 180
+    end
+
+    test "no text from the script model leaves the page classifier's answer" do
+      assert PageRouter.merge_script(@page, %{"has_text" => false, "scripts" => ["none"]}) ==
+               @page
+    end
+  end
+
   test "every routed pipeline exists" do
     for p <-
           ~w(none genizah-v21b genizah-v22a ovis lighton4b qwen35-4b>chandra nemotron nemotron-page),

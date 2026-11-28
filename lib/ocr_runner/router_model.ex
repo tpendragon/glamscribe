@@ -54,9 +54,10 @@ defmodule OcrRunner.RouterModel do
     |> Nx.reshape({1, size, size, 3})
   end
 
-  defp to_rgb(%StbImage{shape: {_, _, 3}} = img), do: img
+  @doc "8-bit RGB view of a decoded image (grey and alpha expanded/dropped)."
+  def to_rgb(%StbImage{shape: {_, _, 3}} = img), do: img
 
-  defp to_rgb(%StbImage{shape: {h, w, c}, data: data}) do
+  def to_rgb(%StbImage{shape: {h, w, c}, data: data}) do
     rgb =
       for <<pixel::binary-size(c) <- data>>, into: <<>> do
         case {c, pixel} do

@@ -39,7 +39,7 @@ defmodule OcrRunnerWeb.Endpoint do
     plug Plug.Static,
       at: "/models/router",
       from: Path.expand("../../router/model", __DIR__),
-      only: ~w(labels.json router_uint8.onnx)
+      only: ~w(labels.json router_uint8.onnx script_labels.json script_crops.onnx)
 
     plug Plug.Static,
       at: "/models/layout",

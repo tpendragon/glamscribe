@@ -51,12 +51,48 @@ defmodule OcrRunner.PageRouter do
     end
   end
 
-  @doc "Fetch a page's 512 px image and run the classifier on it (the model step)."
+  @doc """
+  The model step: the page classifier on the 512 px image, then (when
+  `router/model/script_crops.onnx` is installed) the crop script model on the
+  1600 px image, whose scripts and rotation replace the page classifier's
+  (`merge_script/2`).
+  """
   def classify_page(page) do
-    with {:ok, img} <- IIIF.fetch_image(IIIF.image_url(page.image_service, 512)) do
-      classify(img)
+    with {:ok, img} <- IIIF.fetch_image(IIIF.image_url(page.image_service, 512)),
+         {:ok, c} <- classify(img) do
+      {:ok, maybe_script(c, page)}
     end
   end
+
+  defp maybe_script(c, page) do
+    with true <- OcrRunner.ScriptModel.available?(),
+         {:ok, img} <- IIIF.fetch_image(IIIF.image_url(page.image_service, 1600)),
+         {:ok, s} <- OcrRunner.ScriptModel.classify(img) do
+      merge_script(c, s)
+    else
+      _ -> c
+    end
+  end
+
+  @doc """
+  Combine the page classifier's output with the crop script model's. The crop
+  model reads the page at 1600 px and is better at script (38/40 vs 29/40 on
+  the router answer key, 8/8 vs 0/8 on Chinese tables) and at orientation
+  (205/216 vs 179/216 on rotated eval pages, Hebrew included), so its scripts
+  and rotation win whenever it found text; the page classifier keeps material,
+  layout and has_text. When the crop model saw no text, the page classifier's
+  answer stands. See router/SCRIPT_MODEL.md.
+  """
+  def merge_script(c, %{"has_text" => true} = s) do
+    Map.merge(c, %{
+      "scripts" => s["scripts"],
+      "rotate" => s["rotate"],
+      "rotate_source" => "script_model",
+      "script_model" => Map.take(s, ~w(shares orientation orientation_votes text_windows))
+    })
+  end
+
+  def merge_script(c, _no_text), do: c
 
   @doc """
   The decision step: classifier output (string keys, as `classify/1` or a
@@ -75,8 +111,7 @@ defmodule OcrRunner.PageRouter do
       material_p: c["material_p"],
       layout: c["layout"],
       has_text: c["has_text"],
-      # don't trust orientation for Hebrew (router caveat), and check hinted scripts too
-      rotate: if(:hebrew in scripts, do: 0, else: normalize_rotate(c["rotate"]))
+      rotate: rotation(c, scripts)
     }
 
     # canonical pipeline name; whoever runs it maps it to their runtime
@@ -100,6 +135,15 @@ defmodule OcrRunner.PageRouter do
     do: with({_, _, read} <- browser(attrs), do: read)
 
   def read_options(_, _), do: nil
+
+  # The page classifier's orientation isn't trusted on Hebrew (upright Hebrew
+  # reads as 180; checked against hinted scripts too). The crop script model's
+  # is (held-out upright pages: 389/390 kept upright), so its rotation stands.
+  defp rotation(%{"rotate_source" => "script_model"} = c, _scripts),
+    do: normalize_rotate(c["rotate"])
+
+  defp rotation(c, scripts),
+    do: if(:hebrew in scripts, do: 0, else: normalize_rotate(c["rotate"]))
 
   defp normalize_rotate(r) when r in [0, 90, 180, 270], do: r
   defp normalize_rotate(_), do: 0

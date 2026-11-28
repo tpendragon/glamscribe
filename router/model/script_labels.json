@@ -1,0 +1,74 @@
+{
+ "model": "script_crops.onnx",
+ "arch": "mobilenetv4_conv_small",
+ "input": {
+  "name": "crops",
+  "dtype": "uint8",
+  "layout": "NHWC",
+  "shape": [
+   "N",
+   224,
+   224,
+   3
+  ],
+  "normalisation": "inside the graph"
+ },
+ "outputs": {
+  "script": [
+   "latin",
+   "cyrillic",
+   "arabic",
+   "han",
+   "kana",
+   "hangul",
+   "greek",
+   "hebrew",
+   "devanagari",
+   "bengali",
+   "gurmukhi",
+   "ethiopic",
+   "other",
+   "none"
+  ],
+  "orientation": [
+   0,
+   90,
+   180,
+   270
+  ]
+ },
+ "windows": {
+  "size": 224,
+  "scales": [
+   1600,
+   800
+  ],
+  "pad_rgb": [
+   255,
+   255,
+   255
+  ],
+  "steps": [
+   "for each scale S: resize the page (bilinear) so max(w,h) == S, rounding each side",
+   "if either side < size, paste at (0,0) onto a white canvas at least size x size",
+   "offsets per axis: n <= size -> [0]; else k = ceil(n/size), offset_i = floor(i*(n-size)/(k-1) + 0.5) for i in 0..k-1",
+   "windows = all (y, x) offset pairs, row-major, fine scale first"
+  ]
+ },
+ "vote": {
+  "text_min": 0.7,
+  "min_text_windows": 4,
+  "share_min": 0.35,
+  "rotate_votes": 0.8,
+  "steps": [
+   "text_w = 1 - p(none); keep windows with text_w >= text_min",
+   "fewer than min_text_windows kept -> has_text=false, scripts=[none]",
+   "per kept window: drop none, renormalise; share = sum(text_w * p) / sum(text_w)",
+   "scripts = classes with share >= share_min, by share; if none pass, the top class",
+   "class 'kana' means Japanese text: report it as han + kana",
+   "orientation = argmax over sum(text_w * log(p_orient + 1e-6))",
+   "orientation_votes = sum(text_w where the window's argmax == orientation) / sum(text_w)",
+   "rotate = orientation if orientation != 0 and orientation_votes >= rotate_votes, else 0"
+  ]
+ }
+}

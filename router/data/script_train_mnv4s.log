@@ -1,0 +1,28 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+{'kept latin': 413, 'teacher disagrees (latin)': 8, 'kept none': 150, 'kept cyrillic': 308, 'teacher disagrees (cyrillic)': 35, 'kept greek': 236, 'teacher disagrees (greek)': 15, 'kept arabic': 379, 'teacher disagrees (arabic)': 13, 'kept hebrew': 282, 'teacher disagrees (hebrew)': 54, 'kept han': 350, 'teacher disagrees (han)': 49, 'teacher disagrees (kana)': 128, 'kept kana': 98, 'kept hangul': 38, 'teacher disagrees (hangul)': 17, 'kept devanagari': 220, 'teacher disagrees (devanagari)': 80, 'teacher disagrees (bengali)': 29, 'kept bengali': 220, 'kept gurmukhi': 3, 'teacher disagrees (ethiopic)': 104, 'kept ethiopic': 143, 'kept other': 83, 'teacher disagrees (other)': 214}
+pages: train 2598, val 325; train labels Counter({'latin': 374, 'arabic': 323, 'han': 302, 'cyrillic': 271, 'hebrew': 252, 'greek': 211, 'bengali': 207, 'devanagari': 197, 'none': 136, 'ethiopic': 127, 'other': 79, 'kana': 78, 'hangul': 38, 'gurmukhi': 3})
+mobilenetv4_conv_small: 2.52M params
+ep 1: loss 1.814  val crop script 0.680 orient 0.594  eval pages 15/47 (40-key 11/40)  104s  confusions [(('devanagari', 'bengali'), 72), (('kana', 'none'), 61), (('ethiopic', 'bengali'), 55), (('hebrew', 'bengali'), 54)]
+ep 2: loss 1.114  val crop script 0.775 orient 0.741  eval pages 15/47 (40-key 11/40)  85s  confusions [(('kana', 'none'), 80), (('latin', 'cyrillic'), 66), (('han', 'kana'), 50), (('latin', 'none'), 43)]
+ep 3: loss 0.968  val crop script 0.771 orient 0.780  eval pages 18/47 (40-key 12/40)  87s  confusions [(('kana', 'hebrew'), 71), (('kana', 'none'), 49), (('latin', 'cyrillic'), 41), (('kana', 'han'), 36)]
+ep 4: loss 0.886  val crop script 0.851 orient 0.812  eval pages 29/47 (40-key 22/40)  87s  confusions [(('kana', 'none'), 50), (('cyrillic', 'latin'), 42), (('kana', 'han'), 40), (('cyrillic', 'greek'), 37)]
+ep 5: loss 0.802  val crop script 0.837 orient 0.829  eval pages 25/47 (40-key 18/40)  88s  confusions [(('kana', 'none'), 58), (('latin', 'none'), 38), (('han', 'kana'), 38), (('greek', 'cyrillic'), 33)]
+ep 6: loss 0.758  val crop script 0.878 orient 0.854  eval pages 29/47 (40-key 22/40)  87s  confusions [(('kana', 'none'), 36), (('latin', 'none'), 32), (('han', 'kana'), 26), (('greek', 'cyrillic'), 25)]
+ep 7: loss 0.698  val crop script 0.882 orient 0.883  eval pages 32/47 (40-key 25/40)  85s  confusions [(('han', 'kana'), 43), (('kana', 'none'), 42), (('greek', 'cyrillic'), 29), (('latin', 'none'), 25)]
+ep 8: loss 0.656  val crop script 0.889 orient 0.907  eval pages 36/47 (40-key 29/40)  85s  confusions [(('kana', 'none'), 54), (('han', 'kana'), 23), (('kana', 'han'), 22), (('latin', 'none'), 21)]
+ep 9: loss 0.613  val crop script 0.888 orient 0.909  eval pages 33/47 (40-key 28/40)  86s  confusions [(('kana', 'none'), 41), (('latin', 'none'), 31), (('cyrillic', 'none'), 28), (('kana', 'han'), 27)]
+ep 10: loss 0.584  val crop script 0.903 orient 0.916  eval pages 37/47 (40-key 30/40)  86s  confusions [(('kana', 'none'), 40), (('kana', 'han'), 28), (('latin', 'none'), 26), (('greek', 'cyrillic'), 18)]
+ep 11: loss 0.563  val crop script 0.899 orient 0.923  eval pages 38/47 (40-key 31/40)  85s  confusions [(('kana', 'none'), 37), (('kana', 'han'), 35), (('latin', 'none'), 26), (('none', 'greek'), 16)]
+ep 12: loss 0.553  val crop script 0.903 orient 0.925  eval pages 37/47 (40-key 30/40)  85s  confusions [(('kana', 'none'), 39), (('kana', 'han'), 35), (('latin', 'none'), 25), (('greek', 'cyrillic'), 16)]
+  MISS en_pamphlet__637b7666_003        pred=['latin', 'cyrillic'] key=['latin'] {'latin': 0.577, 'cyrillic': 0.217, 'greek': 0.085, 'arabic': 0.042}
+  MISS en_typescript__e7b4db01_002      pred=['latin', 'cyrillic'] key=['latin'] {'latin': 0.557, 'cyrillic': 0.191, 'greek': 0.053, 'hebrew': 0.043}
+  MISS es_poster__6384385d_000          pred=['latin', 'greek', 'cyrillic'] key=['latin'] {'latin': 0.418, 'greek': 0.237, 'cyrillic': 0.234, 'arabic': 0.02}
+  MISS es_poster__ee57d217_000          pred=['cyrillic', 'latin'] key=['latin'] {'cyrillic': 0.456, 'latin': 0.432, 'greek': 0.056}
+  MISS med_greek__94de25c5_337          pred=['latin', 'ethiopic', 'hebrew'] key=['greek'] {'latin': 0.324, 'ethiopic': 0.186, 'hebrew': 0.16, 'arabic': 0.137}
+  MISS med_hebrew__e472e46e_154         pred=['latin', 'other'] key=['hebrew'] {'latin': 0.487, 'other': 0.169, 'hebrew': 0.118, 'arabic': 0.093}
+  MISS table_es__c6513aac_000           pred=['han'] key=['latin'] {'han': 0.526, 'other': 0.117, 'cyrillic': 0.111, 'hangul': 0.07}
+  MISS visual__76dcfd66_027             pred=['arabic', 'ethiopic'] key=['none'] {'arabic': 0.446, 'ethiopic': 0.269, 'greek': 0.065, 'latin': 0.053}
+  MISS zh_toc__e762a83c_001             pred=['han', 'kana'] key=['han'] {'kana': 0.59, 'han': 0.279, 'hangul': 0.023}
+  MISS zh_toc__e762a83c_002             pred=['han', 'kana'] key=['han'] {'kana': 0.568, 'han': 0.259, 'latin': 0.038, 'hangul': 0.029}
+best checkpoint: eval pages 37/47 (40-key 30/40)
+done

@@ -50,6 +50,24 @@ async function getRouter() {
   return router;
 }
 
+// The crop script model (5 MB) reads the page at 1600 px, which the 512 px page
+// classifier can't: its scripts and rotation win when it found text (the same
+// rule as PageRouter.merge_script/2). Optional: if it can't load, the page
+// classifier's answer is sent alone.
+let script;
+async function getScript() {
+  if (script === undefined) {
+    try {
+      script = await import("./script.js");
+      await script.loadScript("wasm", new URL("/models/router/", self.location.origin).href);
+    } catch (e) {
+      say(`script model unavailable (${e.message || e}); using the page classifier alone`);
+      script = null;
+    }
+  }
+  return script;
+}
+
 // The layout model (fp16, 68 MB; as accurate as the 134 MB fp32 file) is
 // loaded the first time we read a page.
 let layout;
@@ -143,12 +161,19 @@ async function run({ coordinator, token, models, model, device = "webgpu", maxSi
       say(`sorting page ${unit.page_id}`);
       const img = await createImageBitmap(
         await (await fetch(`${unit.image_service}/full/!512,512/0/default.jpg`)).blob());
-      const r = await (await getRouter()).classify(img);
+      let r = await (await getRouter()).classify(img);
+      const sm = await getScript();
+      if (sm) {
+        const big = await createImageBitmap(
+          await (await fetch(`${unit.image_service}/full/!1600,1600/0/default.jpg`)).blob());
+        const s = await sm.classify(big);
+        if (s.has_text) r = { ...r, scripts: s.scripts, rotate: s.rotate, rotate_source: "script_model" };
+      }
       const res = await post(`/api/v1/leases/${unit.page_id}`, {
         task: "route",
         classification: {
           scripts: r.scripts, material: r.material, material_p: r.material_p,
-          layout: r.layout, has_text: r.has_text, rotate: r.rotate,
+          layout: r.layout, has_text: r.has_text, rotate: r.rotate, rotate_source: r.rotate_source,
         },
       });
       const body = await res.json().catch(() => ({}));

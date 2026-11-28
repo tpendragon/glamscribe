@@ -391,7 +391,7 @@ defmodule OcrRunner.Volunteer do
   defp public_route(nil), do: nil
   defp public_route(route), do: Map.drop(route, ["routed_by"])
 
-  @router_keys ~w(scripts material material_p layout has_text rotate)
+  @router_keys ~w(scripts material material_p layout has_text rotate rotate_source)
 
   @doc """
   What's waiting and who could do it: `to_route` (pages nobody has sorted

@@ -385,6 +385,32 @@ defmodule OcrRunner.VolunteerTest do
       refute Map.has_key?(o.route, "routed_by")
     end
 
+    test "a browser's script-model rotation stands on Hebrew pages; the page classifier's doesn't",
+         %{item: item} do
+      Repo.update_all(Item,
+        set: [route: %{"expected_scripts" => ["hebrew"], "language" => "Hebrew"}]
+      )
+
+      Volunteer.offer_item(item.id)
+      flipped = %{@print | "scripts" => ["hebrew"], "rotate" => 180}
+
+      {:ok, u} = sorter("ada")
+      {:ok, route} = Volunteer.submit_route("ada", u.page_id, flipped)
+      assert route["rotate"] == 0
+
+      {:ok, u2} = sorter("ada")
+      assert u2.page_id != u.page_id
+
+      {:ok, route} =
+        Volunteer.submit_route(
+          "ada",
+          u2.page_id,
+          Map.put(flipped, "rotate_source", "script_model")
+        )
+
+      assert route["rotate"] == 180
+    end
+
     test "work for a model nobody hosts waits, and demand says so", %{item: item} do
       Volunteer.offer_item(item.id)
       {:ok, u} = sorter("ada")

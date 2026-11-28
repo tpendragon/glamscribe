@@ -2,6 +2,8 @@
 
 A tiny image classifier that picks an OCR pipeline from a page image. It is distilled from a local VLM teacher (Ollama `qwen3.5:9b`) trained on 1,825 sampled Princeton Digital Collections pages.
 
+Its script and orientation heads are superseded by the crop-level script model (`model/script_crops.onnx`, see [SCRIPT_MODEL.md](SCRIPT_MODEL.md)), which reads the page at 1600 px; this classifier still supplies material, layout and has_text.
+
 Heads (outputs of `model/router.onnx`, all probabilities):
 
 | output | type | classes |
