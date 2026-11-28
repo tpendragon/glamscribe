@@ -36,25 +36,16 @@ defmodule OcrRunnerWeb.EvalRoutingLive do
   defp approved_msg([]), do: "Nothing to approve."
   defp approved_msg(ids), do: "Approved: #{Enum.join(ids, ", ")}. The router uses it from now on."
 
-  @labels %{
-    "browser-lighton3-1b" => "LightOn 3 1B",
-    "browser-lighton3-4b" => "LightOn 3 4B",
-    "browser-chandra2" => "Chandra 2",
-    "chandra-page" => "Chandra 2",
-    "lighton4b" => "LightOn 3 4B",
-    "ovis" => "OvisOCR3",
-    "genizah-v21b" => "Genizah",
-    "tesseract" => "Tesseract",
-    "nemotron-page" => "Nemotron",
-    "qwen35-4b>chandra" => "Qwen 4B → Chandra"
-  }
-
   defp label(nil), do: "–"
-  defp label(p), do: Map.get(@labels, p, p)
+  defp label(p), do: p |> OcrRunner.PipelineInfo.short() |> String.replace(" · browser", "")
 
   defp browser?(p), do: is_binary(p) and String.starts_with?(p, "browser-")
 
   defp read_label(nil), do: ""
+
+  defp read_label(%{"max_new_tokens" => n} = r),
+    do: read_label(Map.delete(r, "max_new_tokens")) <> " · ≤#{n} tok"
+
   defp read_label(%{"mode" => "regions", "max_side" => s}), do: "regions ≤#{s} px"
   defp read_label(%{"max_pixels" => px}), do: "page #{Float.round(px / 1_000_000, 1)} MP"
   defp read_label(%{"max_side" => s}), do: "page #{s} px"
@@ -73,10 +64,16 @@ defmodule OcrRunnerWeb.EvalRoutingLive do
 
   defp choice(assigns) do
     ~H"""
-    <span class={[
-      "inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 text-xs",
-      if(browser?(@pipeline), do: "bg-amber-100 text-amber-900", else: "bg-stone-100 text-stone-700")
-    ]}>
+    <span
+      title={OcrRunner.PipelineInfo.tooltip(@pipeline)}
+      class={[
+        "inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 text-xs",
+        if(browser?(@pipeline),
+          do: "bg-amber-100 text-amber-900",
+          else: "bg-stone-100 text-stone-700"
+        )
+      ]}
+    >
       {label(@pipeline)}
       <span :if={browser?(@pipeline)} class="text-[10px] opacity-70">
         browser · {read_label(@read)}
@@ -110,6 +107,9 @@ defmodule OcrRunnerWeb.EvalRoutingLive do
           >
             Approve all {@changed} changes
           </button>
+          <.link navigate={~p"/models"} class="text-sm text-stone-600 hover:underline">
+            what the models are →
+          </.link>
         </div>
         <p class="max-w-3xl text-sm text-stone-600">
           For each kind of page, the accurate pick is the pipeline with the lowest character error
@@ -191,7 +191,10 @@ defmodule OcrRunnerWeb.EvalRoutingLive do
                       :for={r <- Enum.take(p.accurate, 3) ++ Enum.take(p.browser, 2)}
                       class="flex justify-between gap-3"
                     >
-                      <span class={browser?(elem(r.candidate, 0)) && "text-amber-900"}>
+                      <span
+                        class={browser?(elem(r.candidate, 0)) && "text-amber-900"}
+                        title={OcrRunner.PipelineInfo.tooltip(elem(r.candidate, 0))}
+                      >
                         {cand_label(r.candidate)}
                       </span>
                       <span class="font-mono text-stone-500">{fmt(r.cer_w)}</span>

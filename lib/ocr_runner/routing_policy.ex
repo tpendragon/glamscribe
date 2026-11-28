@@ -62,24 +62,46 @@ defmodule OcrRunner.RoutingPolicy do
       %{
         pipeline: "browser-lighton3-1b",
         read: %{"mode" => "page", "max_side" => 1024},
-        files: [r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1024_full50.json")]
+        files: [
+          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1024_full50.json"),
+          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1024_added28.json")
+        ]
       },
       %{
         pipeline: "browser-lighton3-1b",
         read: %{"mode" => "page", "max_side" => 1540},
-        files: [r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_full50.json")]
+        files: [
+          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_full50.json"),
+          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_added28.json"),
+          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_added28b.json")
+        ]
       },
       %{
         pipeline: "browser-lighton3-1b",
         read: %{"mode" => "regions", "max_side" => 1540, "page_max_side" => 1024},
-        files: [r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_regions1540_cap1m_full50.json")]
+        files: [
+          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_regions1540_cap1m_full50.json"),
+          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_regions1540_added28.json"),
+          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_regions1540_added28b.json")
+        ]
+      },
+      # dense pages run past the default 2048 output tokens; 8192 lets them finish
+      %{
+        pipeline: "browser-lighton3-1b",
+        read: %{"mode" => "page", "max_side" => 1540, "max_new_tokens" => 8192},
+        files: [
+          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_tok8k.json"),
+          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_tok8k_b.json")
+        ]
       },
       %{
         pipeline: "browser-lighton3-4b",
         read: %{"mode" => "page", "max_side" => 1024},
         files: [
           r.("ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_full50.json"),
-          r.("ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_zh_tables.json")
+          r.("ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_zh_tables.json"),
+          r.("ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_added28.json"),
+          r.("ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_added28b.json")
         ]
       },
       %{
@@ -180,7 +202,8 @@ defmodule OcrRunner.RoutingPolicy do
       cell(
         "typescript",
         "Typescript",
-        ~w(en_typescript),
+        # plain and annotated typescript: the router can't tell them apart
+        ~w(en_typescript en_typescript_annotated),
         fn a -> a.material == "typewritten" end,
         "lighton4b"
       ),
@@ -281,6 +304,9 @@ defmodule OcrRunner.RoutingPolicy do
   defp browser_label(p), do: p
 
   @doc false
+  def read_note(%{"max_new_tokens" => n} = read),
+    do: read_note(Map.delete(read, "max_new_tokens")) <> ", up to #{n} tokens"
+
   def read_note(%{"mode" => "regions"}), do: ", region by region"
   def read_note(%{"max_pixels" => px}), do: ", #{Float.round(px / 1_000_000, 1)} MP"
   def read_note(%{"max_side" => 1024}), do: ""
@@ -515,6 +541,7 @@ defmodule OcrRunner.RoutingPolicy do
       flags =
         [
           (length(ids) < @min_pages and ids != []) && "only #{length(ids)} eval page(s)",
+          dominant_page(ids, ev),
           close?(native) && "accurate pick within 0.01 of the runner-up",
           proposed && close_bar?(browser, native, c.bar) && "browser call within 0.005 of the bar",
           ids == [] && "no eval pages for this kind of page"
@@ -534,6 +561,24 @@ defmodule OcrRunner.RoutingPolicy do
             Map.take(proposed, ~w(accurate volunteer read)) !=
               Map.take(current, ~w(accurate volunteer read))
       }
+    end
+  end
+
+  # character-weighted CER lets one long page decide a cell: say so
+  defp dominant_page(ids, ev) do
+    sizes =
+      for id <- ids,
+          n = Enum.find_value(ev, fn {_, by_page} -> with {_, n} <- by_page[id], do: n end),
+          do: {id, n}
+
+    total = sizes |> Enum.map(&elem(&1, 1)) |> Enum.sum()
+
+    case Enum.max_by(sizes, &elem(&1, 1), fn -> nil end) do
+      {id, n} when length(sizes) > 1 and total > 0 and n / total > 0.5 ->
+        "#{id} is #{round(100 * n / total)}% of these pages' text, so it decides the call"
+
+      _ ->
+        false
     end
   end
 

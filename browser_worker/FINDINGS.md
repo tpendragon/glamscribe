@@ -688,3 +688,32 @@ workers). A table PP finds on a page the classifier called "simple" now counts
 as one: English print with a table no longer goes to the 1024 px browser read.
 Route tasks run the layout model on the 1600 px image they already fetch for
 the script model (~1.3 s on WASM; browsers already load it for OCR regions).
+
+## Dense pages: the browser's output-token limit; table banding (2026-11-28)
+
+Browser reads stop at 2048 new tokens (region crops at 1024). 5–10% of browser
+reads hit it: some are loops (Genizah fragments), but several are simply dense
+pages. The 1B at 1540 px with 8192 tokens:
+
+| page | 2048 tokens | 8192 tokens | tokens, time |
+|---|---|---|---|
+| Spanish table c6513aac | 0.060 | **0.004** | 4370, 217 s |
+| Spanish table 706be4aa, 8ccffee5 | 0.001, 0.035 | same (never hit the limit) | |
+| Spanish schedule grid 1d49a027 (19k chars) | 0.965 | 0.704 | 8192 (cap), 518 s |
+| Greek festival programme 84d844c6 | 0.638 | 0.547 | 2504, 106 s |
+| Russian magazine acc0fabb_017 | 0.009 | 0.009 | 1432 |
+
+Peak 13.7 GB. On the three ordinary Spanish tables the browser 1B with 8192
+tokens is the best reader of any kind (cer_w 0.012; best native Qwen 4B →
+Chandra 0.034, Chandra 2 0.095). Routes can now carry `max_new_tokens` in their
+read options (worker.js passes it to recognize; eval variant run 136). The
+schedule grid stays bad for every model (best: Chandra 2, 0.44): the router
+can't tell a calendar grid from a table, and it is 73% of the table_es text, so
+the routing review flags that it decides the Spanish-table call.
+
+**Banding (tried, not kept).** Reading tall table regions in horizontal bands
+cut at row gaps/rules (region mode) did not help: the grid isn't a table to
+PP-DocLayoutV3 (126 text regions, one per cell), and where tables were banded
+the 1B in region mode stayed far behind whole-page reads (Spanish c6513aac 0.31
+→ 0.18 banded vs 0.004 whole page at 8192 tokens; Chinese tables 0.13–0.73
+banded vs 0.002–0.098 for the 4B whole page). Code removed.

@@ -8,7 +8,8 @@ defmodule Mix.Tasks.Ocr.Evals.ImportBrowser do
         browser_worker/results/ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_full50.json
 
   `--read` is `mode:max_side[:page_max_side[:max_pixels]]`, as the route's
-  read options (`regions:1540:1024`, `page:1540:0:1200000`). Several files for
+  read options (`regions:1540:1024`, `page:1540:0:1200000`); `--max-new-tokens N`
+  adds the output-token limit the bench ran with (`MAX_NEW`). Several files for
   the same model and settings may be given; later files win per page.
   `--all` imports the benches behind the current browser routes
   (`OcrRunner.RoutingPolicy.browser_benches/0`).
@@ -21,13 +22,25 @@ defmodule Mix.Tasks.Ocr.Evals.ImportBrowser do
 
     {opts, files, _} =
       OptionParser.parse(args,
-        strict: [pipeline: :string, read: :string, notes: :string, all: :boolean]
+        strict: [
+          pipeline: :string,
+          read: :string,
+          notes: :string,
+          all: :boolean,
+          max_new_tokens: :integer
+        ]
       )
 
     benches =
       if opts[:all],
         do: OcrRunner.RoutingPolicy.browser_benches(),
-        else: [%{pipeline: opts[:pipeline], read: parse_read(opts[:read]), files: files}]
+        else: [
+          %{
+            pipeline: opts[:pipeline],
+            read: with_tokens(parse_read(opts[:read]), opts[:max_new_tokens]),
+            files: files
+          }
+        ]
 
     for b <- benches do
       unless b.pipeline && b.read && b.files != [],
@@ -41,6 +54,11 @@ defmodule Mix.Tasks.Ocr.Evals.ImportBrowser do
       )
     end
   end
+
+  @doc false
+  def with_tokens(nil, _), do: nil
+  def with_tokens(read, nil), do: read
+  def with_tokens(read, n), do: Map.put(read, "max_new_tokens", n)
 
   @doc false
   def parse_read(nil), do: nil

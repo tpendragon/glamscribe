@@ -215,7 +215,8 @@ async function run({ coordinator, token, models, model, device = "webgpu", maxSi
       seg = { regions: regionsInPageCoords(r.regions, l, unit, MODELS[hosting].pipeline), layout: l };
       say(`page ${unit.page_id}: ${l.regions.length} regions, ${r.new_tokens} tokens in ${(r.elapsed_ms / 1000).toFixed(1)} s`);
     } else {
-      r = await ocr.recognize(image, { maxSide: pageSide, maxPixels: read.max_pixels, rotate: unit.route?.rotate || 0 });
+      r = await ocr.recognize(image, { maxSide: pageSide, maxPixels: read.max_pixels, rotate: unit.route?.rotate || 0,
+        ...(read.max_new_tokens ? { maxNewTokens: read.max_new_tokens } : {}) });
       say(`page ${unit.page_id}: ${r.new_tokens} tokens in ${(r.elapsed_ms / 1000).toFixed(1)} s`);
 
       // layout: regions for segmentation (text stays whole-page). Optional: a
@@ -242,7 +243,8 @@ async function run({ coordinator, token, models, model, device = "webgpu", maxSi
         new_tokens: r.new_tokens,
         read: regionMode
           ? { max_side: read.max_side, mode: "regions", whole_page: !!r.whole_page }
-          : { max_side: pageSide, mode: "page", ...(read.max_pixels ? { max_pixels: read.max_pixels } : {}) },
+          : { max_side: pageSide, mode: "page", ...(read.max_pixels ? { max_pixels: read.max_pixels } : {}),
+              ...(read.max_new_tokens ? { max_new_tokens: read.max_new_tokens } : {}) },
         route: unit.route,
         ...(seg && { layout_model: seg.layout.model, layout_ms: seg.layout.elapsed_ms,
                      layout_device: seg.layout.device }),

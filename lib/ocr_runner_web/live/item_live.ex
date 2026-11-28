@@ -223,7 +223,7 @@ defmodule OcrRunnerWeb.ItemLive do
               <.chip
                 :if={is_map(@current.route) and @current.route["pipeline"]}
                 id="page-route"
-                title={"Routed to #{@current.route["pipeline"]}"}
+                title={"Routed to #{OcrRunner.PipelineInfo.tooltip(@current.route["pipeline"])}"}
                 class="!font-sans"
               >
                 {OcrRunner.PageRouter.describe_reason(@current.route["reason"])}

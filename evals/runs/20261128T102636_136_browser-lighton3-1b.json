@@ -1,0 +1,185 @@
+{
+  "id": 136,
+  "at": "2026-11-28T10:26:36",
+  "config": {
+    "browser": true,
+    "layout": true,
+    "read": {
+      "max_new_tokens": 8192,
+      "max_side": 1540,
+      "mode": "page"
+    },
+    "sources": [
+      "ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_tok8k.json",
+      "ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_tok8k_b.json"
+    ]
+  },
+  "pages": [
+    {
+      "category": "el_print",
+      "stats": {
+        "cer_ro": 0.5468,
+        "order_tau": 1.0,
+        "ref_chars": 2617,
+        "hyp_chars": 2618
+      },
+      "cer": 0.5468,
+      "wer": 0.656,
+      "bow_f1": 0.9544,
+      "elapsed_ms": 106113,
+      "page": "el_print__84d844c6_001"
+    },
+    {
+      "category": "ru_print",
+      "stats": {
+        "cer_ro": 0.0089,
+        "order_tau": 1.0,
+        "ref_chars": 3603,
+        "hyp_chars": 3616
+      },
+      "cer": 0.0089,
+      "wer": 0.0437,
+      "bow_f1": 0.9748,
+      "elapsed_ms": 61841,
+      "page": "ru_print__acc0fabb_017"
+    },
+    {
+      "category": "table_es",
+      "stats": {
+        "table": {
+          "row_f1": 0.0,
+          "page_acc": null,
+          "gt_rows": 19,
+          "hyp_rows": 686
+        },
+        "cer_ro": 0.7236,
+        "order_tau": 0.296,
+        "ref_chars": 19031,
+        "hyp_chars": 17609
+      },
+      "cer": 0.7036,
+      "wer": 0.9094,
+      "bow_f1": 0.3616,
+      "elapsed_ms": 518010,
+      "page": "table_es__1d49a027_001"
+    },
+    {
+      "category": "table_es",
+      "stats": {
+        "table": {
+          "row_f1": 0.5386,
+          "page_acc": null,
+          "gt_rows": 10,
+          "hyp_rows": 25
+        },
+        "cer_ro": 0.0035,
+        "order_tau": 1.0,
+        "ref_chars": 2833,
+        "hyp_chars": 2835
+      },
+      "cer": 0.0007,
+      "wer": 0.0044,
+      "bow_f1": 1.0,
+      "elapsed_ms": 65017,
+      "page": "table_es__706be4aa_010"
+    },
+    {
+      "category": "table_es",
+      "stats": {
+        "table": {
+          "row_f1": 0.0482,
+          "page_acc": null,
+          "gt_rows": 6,
+          "hyp_rows": 51
+        },
+        "cer_ro": 0.0081,
+        "order_tau": 0.964,
+        "ref_chars": 1363,
+        "hyp_chars": 1368
+      },
+      "cer": 0.0345,
+      "wer": 0.0628,
+      "bow_f1": 0.9904,
+      "elapsed_ms": 37247,
+      "page": "table_es__8ccffee5_007"
+    },
+    {
+      "category": "table_es",
+      "stats": {
+        "table": {
+          "row_f1": 0.8257,
+          "page_acc": null,
+          "gt_rows": 52,
+          "hyp_rows": 69
+        },
+        "cer_ro": 0.0103,
+        "order_tau": 1.0,
+        "ref_chars": 2911,
+        "hyp_chars": 2912
+      },
+      "cer": 0.0038,
+      "wer": 0.0151,
+      "bow_f1": 0.9912,
+      "elapsed_ms": 217389,
+      "page": "table_es__c6513aac_000"
+    }
+  ],
+  "pipeline": "browser-lighton3-1b",
+  "summary": {
+    "by_category": {
+      "el_print": {
+        "bow_f1": 0.9544,
+        "cer": 0.5468,
+        "cer_dipl": null,
+        "cer_ro": 0.5468,
+        "cer_w": 0.5468,
+        "order_tau": 1.0,
+        "pages": 1,
+        "sec_per_page": 106.1,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.656
+      },
+      "ru_print": {
+        "bow_f1": 0.9748,
+        "cer": 0.0089,
+        "cer_dipl": null,
+        "cer_ro": 0.0089,
+        "cer_w": 0.0089,
+        "order_tau": 1.0,
+        "pages": 1,
+        "sec_per_page": 61.8,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.0437
+      },
+      "table_es": {
+        "bow_f1": 0.8358,
+        "cer": 0.1857,
+        "cer_dipl": null,
+        "cer_ro": 0.1864,
+        "cer_w": 0.5146,
+        "order_tau": 0.815,
+        "pages": 4,
+        "sec_per_page": 209.4,
+        "table_row_f1": 0.3531,
+        "toc_page_acc": null,
+        "wer": 0.2479
+      }
+    },
+    "overall": {
+      "bow_f1": 0.8787,
+      "cer": 0.2164,
+      "cer_dipl": null,
+      "cer_ro": 0.2169,
+      "cer_w": 0.4609,
+      "order_tau": 0.8767,
+      "pages": 6,
+      "sec_per_page": 167.6,
+      "table_row_f1": 0.3531,
+      "toc_page_acc": null,
+      "wer": 0.2819
+    }
+  },
+  "notes": "1B at 1540 px, max_new_tokens 8192 (dense pages)"
+}

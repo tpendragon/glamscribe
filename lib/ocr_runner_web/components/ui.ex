@@ -5,6 +5,32 @@ defmodule OcrRunnerWeb.UI do
   """
   use Phoenix.Component
 
+  # ---- pipelines -----------------------------------------------------------------
+
+  @doc """
+  A pipeline's short name, linked to its entry on `/models`, with the full
+  description (model, maker, size, how it reads) on hover.
+  """
+  attr :id, :string, required: true, doc: "pipeline id, e.g. \"nemotron-page\""
+  attr :class, :any, default: nil
+  attr :label, :string, default: nil, doc: "override the short name"
+
+  def pipeline(assigns) do
+    assigns = assign(assigns, :info, OcrRunner.PipelineInfo.get(assigns.id))
+
+    ~H"""
+    <a
+      href={"/models#" <> OcrRunner.PipelineInfo.anchor(@id)}
+      title={OcrRunner.PipelineInfo.tooltip(@id)}
+      data-pipeline={@id}
+      class={[
+        "underline decoration-dotted decoration-stone-300 underline-offset-2 hover:decoration-stone-500",
+        @class
+      ]}
+    >{@label || @info.short}</a>
+    """
+  end
+
   # ---- formatting --------------------------------------------------------------
 
   @doc "Formats a 0..1 error rate as a percentage (rates can exceed 1)."

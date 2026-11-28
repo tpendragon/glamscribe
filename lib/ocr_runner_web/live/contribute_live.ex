@@ -480,7 +480,7 @@ defmodule OcrRunnerWeb.ContributeLive do
               </tr>
               <tr :for={row <- demand_group(@summary.demand, group)} id={"demand-#{row.pipeline}"}>
                 <td class="py-1.5">
-                  {pipeline_name(row.pipeline)}
+                  <.pipeline id={row.pipeline} />
                   <span class="text-stone-400">{runs_where(row.pipeline)}</span>
                   <div class="mt-0.5 flex flex-wrap gap-1">
                     <span
@@ -695,25 +695,6 @@ defmodule OcrRunnerWeb.ContributeLive do
 
   defp orphaned(%{pipelines: rows}),
     do: rows |> Enum.filter(&(&1.hosts == 0)) |> Enum.map(& &1.waiting) |> Enum.sum()
-
-  @pipeline_names %{
-    "chandra-page" => "Chandra 2",
-    "lighton4b" => "LightOnOCR-3 4B",
-    "ovis" => "OvisOCR3 (Chinese/Japanese)",
-    "genizah-v21b" => "Genizah Qwen3-VL (Hebrew manuscripts)",
-    "tesseract" => "Tesseract (Hebrew print)",
-    "nemotron-page" => "Nemotron Parse",
-    "qwen35-4b>chandra" => "Qwen3.5 4B, then Chandra 2",
-    "browser-lighton3-1b" => "LightOnOCR-3 1B",
-    "browser-lighton3-4b" => "LightOnOCR-3 4B",
-    "browser-chandra2" => "Chandra 2",
-    # retired from the picker (LightOnOCR-3 1B replaces both); kept for past readings
-    "browser-lighton1b" => "LightOnOCR-2 1B",
-    "browser-glm" => "GLM-OCR",
-    "none" => "Nothing to read (no text)"
-  }
-
-  defp pipeline_name(p), do: Map.get(@pipeline_names, p, p)
 
   # waiting work by where it can be read ("none" pages need no reader)
   defp demand_group(%{pipelines: rows}, :browser), do: Enum.filter(rows, & &1[:browser])

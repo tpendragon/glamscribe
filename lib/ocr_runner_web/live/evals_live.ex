@@ -51,21 +51,7 @@ defmodule OcrRunnerWeb.EvalsLive do
 
   defp short_cat(c), do: String.replace(c, "_", " ")
 
-  # short names for the route rows; browser models say so
-  @route_labels %{
-    "browser-lighton3-1b" => "LightOn 3 1B · browser",
-    "browser-lighton3-4b" => "LightOn 3 4B · browser",
-    "browser-chandra2" => "Chandra 2 · browser",
-    "chandra-page" => "Chandra 2",
-    "lighton4b" => "LightOn 3 4B",
-    "ovis" => "OvisOCR3",
-    "genizah-v21b" => "Genizah",
-    "tesseract" => "Tesseract",
-    "nemotron-page" => "Nemotron",
-    "qwen35-4b>chandra" => "Qwen 4B → Chandra",
-    "none" => "no OCR"
-  }
-  defp route_label(p), do: Map.get(@route_labels, p, p)
+  defp route_label(p), do: OcrRunner.PipelineInfo.short(p)
 
   @impl true
   def render(assigns) do
@@ -136,7 +122,7 @@ defmodule OcrRunnerWeb.EvalsLive do
                         <span
                           :for={{pipeline, n} <- get_in(@routes, [c, profile]) || []}
                           id={"route-#{profile}-#{c}-#{pipeline}"}
-                          title={"#{n} eval page(s) routed to #{pipeline}"}
+                          title={"#{n} eval page(s) routed here. #{OcrRunner.PipelineInfo.tooltip(pipeline)}"}
                           class={[
                             "whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-medium",
                             if(String.starts_with?(pipeline, "browser-"),

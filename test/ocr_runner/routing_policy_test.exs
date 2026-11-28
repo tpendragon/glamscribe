@@ -84,13 +84,25 @@ defmodule OcrRunner.RoutingPolicyTest do
     refute Enum.any?(p.accurate, &(&1.candidate == {"nemotron-page", nil}))
     assert "accurate pick within 0.01 of the runner-up" in p.flags
 
-    greek =
+    hebrew =
       cell(
-        RoutingPolicy.propose(ev(~w(el_print), [{{"chandra-page", nil}, 0.05}])),
-        "greek-print"
+        RoutingPolicy.propose(ev(~w(he_print), [{{"chandra-page", nil}, 0.05}])),
+        "hebrew-print"
       )
 
-    assert Enum.any?(greek.flags, &(&1 =~ "only 2 eval page"))
+    assert Enum.any?(hebrew.flags, &(&1 =~ "only 2 eval page"))
+
+    # one page with most of the text is called out
+    [big | rest] = ids(@english)
+
+    lopsided = %{
+      {"chandra-page", nil} =>
+        Map.new([{big, {0.02, 10_000}} | Enum.map(rest, &{&1, {0.02, 100}})])
+    }
+
+    flags = cell(RoutingPolicy.propose(lopsided), "english-print").flags
+    assert Enum.any?(flags, &(&1 =~ "#{big} is 95% of these pages' text"))
+    refute Enum.any?(cell(RoutingPolicy.propose(e), "english-print").flags, &(&1 =~ "% of these"))
 
     none = cell(RoutingPolicy.propose(%{}), "cjk-other")
     assert is_nil(none.proposed) and not none.changed?
@@ -136,6 +148,33 @@ defmodule OcrRunner.RoutingPolicyTest do
 
     # and the proposal now agrees with what's approved
     refute cell(RoutingPolicy.propose(e), "english-print").changed?
+  end
+
+  test "an approved read with a token limit reaches the route and its reason" do
+    read = %{"mode" => "page", "max_side" => 1540, "max_new_tokens" => 8192}
+
+    OcrRunner.Repo.insert!(%OcrRunner.Routing.Approval{
+      cell_id: "spanish-table",
+      accurate: "chandra-page",
+      volunteer: "browser-lighton3-1b",
+      read: read,
+      approved_by: "test"
+    })
+
+    RoutingPolicy.invalidate()
+
+    c = %{
+      "scripts" => ["latin"],
+      "material" => "printed",
+      "layout" => "table_or_toc",
+      "has_text" => true,
+      "table_kind" => "table"
+    }
+
+    r = PageRouter.decide(c, nil, :volunteer, "Spanish")
+    assert r.pipeline == "browser-lighton3-1b"
+    assert r.read == %{mode: "page", max_side: 1540, max_new_tokens: 8192}
+    assert r.reason =~ "1540 px, up to 8192 tokens"
   end
 
   test "with no eval runs nothing is proposed or approved" do

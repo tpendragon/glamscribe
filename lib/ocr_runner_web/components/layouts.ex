@@ -31,7 +31,10 @@ defmodule OcrRunnerWeb.Layouts do
     default: nil,
     doc: "the current [scope](https://phoenix.hexdocs.pm/scopes.html)"
 
-  attr :section, :atom, default: nil, doc: ":library, :evals or :contribute; highlights the nav"
+  attr :section, :atom,
+    default: nil,
+    doc: ":library, :evals, :models or :contribute; highlights the nav"
+
   attr :full_bleed, :boolean, default: false, doc: "skip the max-width content wrapper"
 
   slot :inner_block, required: true
@@ -53,6 +56,9 @@ defmodule OcrRunnerWeb.Layouts do
           </.nav_link>
           <.nav_link navigate={~p"/evals"} active={@section == :evals} icon="hero-chart-bar">
             Evals
+          </.nav_link>
+          <.nav_link navigate={~p"/models"} active={@section == :models} icon="hero-cpu-chip">
+            Models
           </.nav_link>
           <.nav_link
             navigate={~p"/contribute"}

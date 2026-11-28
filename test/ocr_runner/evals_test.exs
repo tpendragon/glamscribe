@@ -58,22 +58,25 @@ defmodule OcrRunner.EvalsTest do
   describe "routes/0 (where the router sends each category today)" do
     setup do: %{routes: Evals.routes()}
 
+    # which pipelines, not how many pages (eval pages get added)
+    defp picks(r, cat, profile), do: r[cat][profile] |> Enum.map(&elem(&1, 0))
+
     test "browser models where they're as good; the rest queued for other runtimes", %{
       routes: r
     } do
-      assert r["en_print"].volunteer == [{"browser-lighton3-1b", 2}]
-      assert r["en_print"].accurate == [{"chandra-page", 2}]
-      assert r["ru_print"].volunteer == [{"browser-lighton3-1b", 2}]
-      assert r["en_handwriting"].volunteer == [{"chandra-page", 8}]
-      assert r["geniza"].volunteer == [{"genizah-v21b", 3}]
-      assert r["visual"].volunteer == [{"none", 2}]
+      assert picks(r, "en_print", :volunteer) == ["browser-lighton3-1b"]
+      assert picks(r, "en_print", :accurate) == ["chandra-page"]
+      assert picks(r, "ru_print", :volunteer) == ["browser-lighton3-1b"]
+      assert picks(r, "en_handwriting", :volunteer) == ["chandra-page"]
+      assert picks(r, "geniza", :volunteer) == ["genizah-v21b"]
+      assert picks(r, "visual", :volunteer) == ["none"]
     end
 
     test "Chinese tables vs tables of contents", %{routes: r} do
-      assert r["table_zh"].volunteer == [{"browser-lighton3-4b", 8}]
-      assert r["table_zh"].accurate == [{"chandra-page", 8}]
-      assert r["zh_toc"].volunteer == [{"ovis", 2}]
-      assert r["zh_toc"].accurate == [{"ovis", 2}]
+      assert picks(r, "table_zh", :volunteer) == ["browser-lighton3-4b"]
+      assert picks(r, "table_zh", :accurate) == ["chandra-page"]
+      assert picks(r, "zh_toc", :volunteer) == ["ovis"]
+      assert picks(r, "zh_toc", :accurate) == ["ovis"]
     end
 
     test "every eval category is covered, and catalogue languages are set", %{routes: r} do
