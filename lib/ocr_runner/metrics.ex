@@ -29,7 +29,8 @@ defmodule OcrRunner.Metrics do
     |> String.replace(~r/^\s*\|?\s*:?-{3,}.*$/mu, "")
     |> String.replace("|", " ")
     # unify quotes/dashes
-    |> String.replace(~r/[“”„«»]/u, "\"")
+    # 〃 (ditto mark) is how CJK tables write the " that models output
+    |> String.replace(~r/[“”„«»〃]/u, "\"")
     |> String.replace(~r/[‘’‚]/u, "'")
     |> String.replace(~r/[–—]/u, "-")
     |> String.replace(~r/\s+/u, " ")

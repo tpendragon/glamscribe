@@ -617,3 +617,44 @@ Hebrew 0.295 and Russian 0.493 (loops). Its structured prompt (JSON layout, tabl
 0.092) at 9 s/page, TOCs 0.040, but loses one Spanish table (0.415). Not routed: the
 table_zh result is a single page. A browser build would need a real exporter (custom
 1.2B vision encoder), not a weight swap.
+
+### Chinese tables: more eval pages, dots.mocr under browser conditions (2026-11-27)
+
+The `table_zh` category had one page. Seven more were transcribed by hand from
+full-resolution crops (independently of model output; not yet adjudicated): three more
+handwritten-stencil pages of 全椒县档案馆指南 (pp. 78, 81, 87), and one page each from four
+items the user suggested: 商丘县档案馆指南 p. 200 (letterpress ruled grid), 重庆市档案馆简明指南
+p. 323 (unruled holdings list), 泉州市档案馆指南 p. 224 (modern wide table with long cells),
+北京西城区档案馆指南 p. 524 (modern four-column table).
+
+Fixes found on the way:
+
+* Eval hints gave `table_*` categories no script, so the old table page was routed as
+  Arabic and the "accurate pick" of 0.092 was Chandra by accident. Real pages carry the
+  catalog language, which sends Chinese to Ovis; `table_<lang>` now takes its language's
+  hint.
+* The text GT now gives two-level headers in reading order (top row, then sub-headings),
+  as printed and as every model reads them; the flattened "parent/child" header stays in
+  `.table.json` for the structure score. The scorer folds the CJK ditto mark 〃 into `"`.
+* Runs 109-111 and 114 sent no prompt (module attribute order bug in `models.ex`) and are
+  marked INVALID.
+
+8 table pages + 2 TOC pages (cer_w; runs 108, 112, 113, 115-118; browser
+`ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_zh_tables.json`):
+
+| pipeline | table_zh (8) | zh_toc (2) | s/page |
+|---|---|---|---|
+| Ovis (current pick for Chinese) | 0.081 | **0.023** | 6 |
+| Chandra 2 Q8, 2000 px | 0.028 | 0.052 | 20 |
+| dots.mocr plain, Q8 2000 px | 0.036 | 0.052 | 6 |
+| dots.mocr structured, Q8 2000 px | 0.028 | 0.040 | 8 |
+| dots.mocr structured, Q8 ~1 MP | 0.097 | 0.026 | 8 |
+| dots.mocr structured, Q4 ~1 MP | 0.105 | 0.035 | 7 |
+| **LightOn-3 4B, browser q4 1024 px** | **0.024** | 0.052 | ~80 |
+
+dots is deterministic here (two identical repeat runs). At browser-like resolution its
+lead goes: at ~1 MP it reads the unruled 重庆 list as two column blocks (names, then
+numbers; 0.57) and loses a little elsewhere. **A browser dots build isn't worth it**: the
+LightOn-3 4B we already ship is best on Chinese tables. Ovis, the current pick for all
+Chinese pages, is the weakest on tables but best on TOCs, and the router can't tell the
+two apart (both `table_or_toc`).

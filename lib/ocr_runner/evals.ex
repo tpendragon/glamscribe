@@ -29,6 +29,9 @@ defmodule OcrRunner.Evals do
 
   @doc "Language hints derived from the eval category prefix."
   def hints("med_" <> lang), do: hints(med_lang(lang))
+  # table pages: the language after the prefix, as a real page's catalog
+  # language would give (without it a Chinese table was routed as Arabic)
+  def hints("table_" <> lang), do: hints(lang)
 
   def hints(category) do
     case String.split(category, "_") |> hd() do
@@ -40,7 +43,6 @@ defmodule OcrRunner.Evals do
       "geniza" -> %{expected_scripts: [:hebrew], direction: "rtl"}
       "latin" -> %{expected_scripts: [:latin], direction: "ltr"}
       "zh" -> %{expected_scripts: [:han], direction: "ltr"}
-      "table" -> %{}
       "en" -> %{expected_scripts: [:latin], direction: "ltr"}
       "ru" -> %{expected_scripts: [:cyrillic], direction: "ltr"}
       "ja" -> %{expected_scripts: [:han, :kana], direction: "vertical_rtl"}

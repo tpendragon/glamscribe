@@ -36,18 +36,18 @@ defmodule OcrRunner.EvalsTest do
       assert Evals.hints("med_arabic").expected_scripts == [:arabic]
     end
 
-    test "table and visual categories get no script hints" do
-      assert Evals.hints("table_es") == %{}
-      assert Evals.hints("table_zh") == %{}
+    test "table categories take their language's hints; visual gets none" do
+      assert Evals.hints("table_es") == Evals.hints("es")
+      assert Evals.hints("table_zh") == %{expected_scripts: [:han], direction: "ltr"}
       assert Evals.hints("visual") == %{}
       assert Evals.hints("unknown") == %{}
     end
 
-    test "every category in evals/pages*.json gets expected_scripts unless visual/table" do
+    test "every category in evals/pages*.json gets expected_scripts unless visual" do
       cats = Evals.pages() |> Enum.map(& &1.category) |> Enum.uniq()
       assert cats != []
 
-      for c <- cats, not String.starts_with?(c, "table"), c != "visual" do
+      for c <- cats, c != "visual" do
         h = Evals.hints(c)
         assert [_ | _] = h[:expected_scripts], "category #{c} has no expected_scripts"
         assert h[:direction] in ~w(ltr rtl vertical_rtl), c

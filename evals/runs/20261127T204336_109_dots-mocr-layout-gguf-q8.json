@@ -1,0 +1,335 @@
+{
+ "id": 109,
+ "at": "2026-11-27T20:43:36",
+ "config": {
+  "layout": true,
+  "categories": [
+   "table_zh",
+   "zh_toc"
+  ],
+  "tiers": [
+   {
+    "name": "dots-mocr-layout-page-gguf-q8",
+    "backend": "openai",
+    "model": "dots-mocr-q8"
+   }
+  ]
+ },
+ "pages": [
+  {
+   "category": "zh_toc",
+   "stats": {
+    "table": {
+     "row_f1": 0.8741,
+     "page_acc": 1.0,
+     "gt_rows": 15,
+     "hyp_rows": 15
+    },
+    "route": null,
+    "tiers_used": {
+     "1": 4
+    },
+    "cer_ro": 0.0877,
+    "order_tau": 1.0,
+    "ref_chars": 171,
+    "flagged": 0,
+    "layout_ms": 567.9,
+    "confidence": null,
+    "hyp_chars": 177
+   },
+   "cer": 0.0877,
+   "wer": 0.0877,
+   "bow_f1": 0.9301,
+   "elapsed_ms": 17694,
+   "page": "zh_toc__e762a83c_001"
+  },
+  {
+   "category": "zh_toc",
+   "stats": {
+    "table": {
+     "row_f1": 0.9833,
+     "page_acc": 1.0,
+     "gt_rows": 16,
+     "hyp_rows": 16
+    },
+    "route": null,
+    "tiers_used": {
+     "1": 3
+    },
+    "cer_ro": 0.017,
+    "order_tau": 1.0,
+    "ref_chars": 176,
+    "flagged": 0,
+    "layout_ms": 547.4,
+    "confidence": null,
+    "hyp_chars": 177
+   },
+   "cer": 0.017,
+   "wer": 0.017,
+   "bow_f1": 0.9854,
+   "elapsed_ms": 12100,
+   "page": "zh_toc__e762a83c_002"
+  },
+  {
+   "category": "table_zh",
+   "stats": {
+    "table": {
+     "row_f1": 0.8612,
+     "page_acc": null,
+     "gt_rows": 16,
+     "hyp_rows": 18
+    },
+    "route": null,
+    "tiers_used": {
+     "1": 4
+    },
+    "cer_ro": 0.1142,
+    "order_tau": 1.0,
+    "ref_chars": 359,
+    "flagged": 0,
+    "layout_ms": 522.8,
+    "confidence": null,
+    "hyp_chars": 341
+   },
+   "cer": 0.1142,
+   "wer": 0.1142,
+   "bow_f1": 0.9528,
+   "elapsed_ms": 18787,
+   "page": "table_zh__e762a83c_005"
+  },
+  {
+   "category": "table_zh",
+   "stats": {
+    "table": {
+     "row_f1": 0.7148,
+     "page_acc": null,
+     "gt_rows": 16,
+     "hyp_rows": 23
+    },
+    "route": null,
+    "tiers_used": {
+     "1": 4
+    },
+    "cer_ro": 0.1028,
+    "order_tau": 1.0,
+    "ref_chars": 399,
+    "flagged": 0,
+    "layout_ms": 517.9,
+    "confidence": null,
+    "hyp_chars": 384
+   },
+   "cer": 0.1028,
+   "wer": 0.1028,
+   "bow_f1": 0.9806,
+   "elapsed_ms": 19800,
+   "page": "table_zh__e762a83c_004"
+  },
+  {
+   "category": "table_zh",
+   "stats": {
+    "table": {
+     "row_f1": 0.8576,
+     "page_acc": null,
+     "gt_rows": 16,
+     "hyp_rows": 18
+    },
+    "route": null,
+    "tiers_used": {
+     "1": 4
+    },
+    "cer_ro": 0.1029,
+    "order_tau": 1.0,
+    "ref_chars": 379,
+    "flagged": 0,
+    "layout_ms": 529.3,
+    "confidence": null,
+    "hyp_chars": 360
+   },
+   "cer": 0.1029,
+   "wer": 0.1029,
+   "bow_f1": 0.9651,
+   "elapsed_ms": 20704,
+   "page": "table_zh__e762a83c_007"
+  },
+  {
+   "category": "table_zh",
+   "stats": {
+    "table": {
+     "row_f1": 0.7231,
+     "page_acc": null,
+     "gt_rows": 12,
+     "hyp_rows": 16
+    },
+    "route": null,
+    "tiers_used": {
+     "1": 6
+    },
+    "cer_ro": 0.122,
+    "order_tau": 1.0,
+    "ref_chars": 328,
+    "flagged": 0,
+    "layout_ms": 522.0,
+    "confidence": null,
+    "hyp_chars": 307
+   },
+   "cer": 0.122,
+   "wer": 0.122,
+   "bow_f1": 0.9548,
+   "elapsed_ms": 17853,
+   "page": "table_zh__e762a83c_013"
+  },
+  {
+   "category": "table_zh",
+   "stats": {
+    "table": {
+     "row_f1": 0.9034,
+     "page_acc": null,
+     "gt_rows": 21,
+     "hyp_rows": 22
+    },
+    "route": null,
+    "tiers_used": {
+     "1": 3
+    },
+    "cer_ro": 0.1103,
+    "order_tau": 1.0,
+    "ref_chars": 426,
+    "flagged": 0,
+    "layout_ms": 535.3,
+    "confidence": null,
+    "hyp_chars": 408
+   },
+   "cer": 0.1103,
+   "wer": 0.1103,
+   "bow_f1": 0.9813,
+   "elapsed_ms": 21954,
+   "page": "table_zh__deda090d_009"
+  },
+  {
+   "category": "table_zh",
+   "stats": {
+    "table": {
+     "row_f1": 0.5815,
+     "page_acc": null,
+     "gt_rows": 17,
+     "hyp_rows": 23
+    },
+    "route": null,
+    "tiers_used": {
+     "1": 11
+    },
+    "cer_ro": 0.0203,
+    "order_tau": 1.0,
+    "ref_chars": 395,
+    "flagged": 0,
+    "layout_ms": 530.4,
+    "confidence": null,
+    "hyp_chars": 390
+   },
+   "cer": 0.0203,
+   "wer": 0.0203,
+   "bow_f1": 0.9932,
+   "elapsed_ms": 15012,
+   "page": "table_zh__7c6686ae_013"
+  },
+  {
+   "category": "table_zh",
+   "stats": {
+    "table": {
+     "row_f1": 0.9287,
+     "page_acc": null,
+     "gt_rows": 16,
+     "hyp_rows": 17
+    },
+    "route": null,
+    "tiers_used": {
+     "1": 4
+    },
+    "cer_ro": 0.0583,
+    "order_tau": 1.0,
+    "ref_chars": 652,
+    "flagged": 0,
+    "layout_ms": 531.6,
+    "confidence": null,
+    "hyp_chars": 647
+   },
+   "cer": 0.0583,
+   "wer": 0.0583,
+   "bow_f1": 0.9937,
+   "elapsed_ms": 17803,
+   "page": "table_zh__398145be_011"
+  },
+  {
+   "category": "table_zh",
+   "stats": {
+    "table": {
+     "row_f1": 0.9564,
+     "page_acc": null,
+     "gt_rows": 24,
+     "hyp_rows": 26
+    },
+    "route": null,
+    "tiers_used": {
+     "1": 5
+    },
+    "cer_ro": 0.0212,
+    "order_tau": 1.0,
+    "ref_chars": 850,
+    "flagged": 0,
+    "layout_ms": 522.0,
+    "confidence": null,
+    "hyp_chars": 836
+   },
+   "cer": 0.0212,
+   "wer": 0.0212,
+   "bow_f1": 0.9914,
+   "elapsed_ms": 22178,
+   "page": "table_zh__37703c47_013"
+  }
+ ],
+ "pipeline": "dots-mocr-layout-gguf-q8",
+ "summary": {
+  "by_category": {
+   "table_zh": {
+    "bow_f1": 0.9766,
+    "cer": 0.0815,
+    "cer_dipl": null,
+    "cer_ro": 0.0815,
+    "cer_w": 0.0718,
+    "order_tau": 1.0,
+    "pages": 8,
+    "sec_per_page": 19.3,
+    "table_row_f1": 0.8158,
+    "toc_page_acc": null,
+    "wer": 0.0815
+   },
+   "zh_toc": {
+    "bow_f1": 0.9578,
+    "cer": 0.0524,
+    "cer_dipl": null,
+    "cer_ro": 0.0524,
+    "cer_w": 0.0518,
+    "order_tau": 1.0,
+    "pages": 2,
+    "sec_per_page": 14.9,
+    "table_row_f1": 0.9287,
+    "toc_page_acc": 1.0,
+    "wer": 0.0524
+   }
+  },
+  "overall": {
+   "bow_f1": 0.9728,
+   "cer": 0.0757,
+   "cer_dipl": null,
+   "cer_ro": 0.0757,
+   "cer_w": 0.0701,
+   "order_tau": 1.0,
+   "pages": 10,
+   "sec_per_page": 18.4,
+   "table_row_f1": 0.8384,
+   "toc_page_acc": 1.0,
+   "wer": 0.0757
+  }
+ },
+ "notes": "INVALID (no prompt sent: module attribute order bug) - Chinese tables check: 8 table_zh pages (7 new GT) + 2 zh_toc"
+}

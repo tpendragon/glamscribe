@@ -247,4 +247,8 @@ defmodule OcrRunner.MetricsTest do
       refute Metrics.cjk?("12345 !!!")
     end
   end
+
+  test "a CJK ditto mark scores the same as the straight quote models write" do
+    assert Metrics.score("\" | \" | 2 | 长期卷", "〃 | 〃 | 2 | 长期卷").cer == 0.0
+  end
 end

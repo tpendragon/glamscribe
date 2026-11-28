@@ -115,6 +115,26 @@ defmodule OcrRunner.Models do
                         )
                       )
   @external_resource Path.expand("../../vlm_server/prompts/dots_mocr_layout_all_en.txt", __DIR__)
+
+  # dots.mocr's structured prompt: JSON layout elements in reading order,
+  # tables as HTML (OcrRunner.DotsLayout); whole page at up to `crop_max` px
+  defp dots_layout(name, preset, crop_max) do
+    %{
+      name: name,
+      backend: :openai,
+      url: llama_url(),
+      model: preset,
+      mode: :page,
+      params_b: 3,
+      prompt: @dots_layout_prompt,
+      postprocess: :dots_layout,
+      max_tokens: 12_000,
+      crop_max: crop_max,
+      logprobs: false,
+      extra_body: %{temperature: 0.1, top_p: 0.9}
+    }
+  end
+
   @chandra_prompt File.read!(Path.expand("../../vlm_server/prompts/chandra_ocr.txt", __DIR__))
   @external_resource Path.expand("../../vlm_server/prompts/chandra_ocr.txt", __DIR__)
 
@@ -472,20 +492,13 @@ defmodule OcrRunner.Models do
       },
       # the same model with its structured prompt: JSON layout elements in
       # reading order, tables as HTML (OcrRunner.DotsLayout)
-      "dots-mocr-layout-page-gguf-q8" => %{
-        name: "dots-mocr-layout-page-gguf-q8",
-        backend: :openai,
-        url: llama_url(),
-        model: "dots-mocr-q8",
-        mode: :page,
-        params_b: 3,
-        prompt: @dots_layout_prompt,
-        postprocess: :dots_layout,
-        max_tokens: 12_000,
-        crop_max: 2000,
-        logprobs: false,
-        extra_body: %{temperature: 0.1, top_p: 0.9}
-      },
+      "dots-mocr-layout-page-gguf-q8" =>
+        dots_layout("dots-mocr-layout-page-gguf-q8", "dots-mocr-q8", 2000),
+      # how a browser build would have to read pages (~1 MP; 4-bit weights)
+      "dots-mocr-layout-1mp-gguf-q8" =>
+        dots_layout("dots-mocr-layout-1mp-gguf-q8", "dots-mocr-q8", 1200),
+      "dots-mocr-layout-1mp-gguf-q4" =>
+        dots_layout("dots-mocr-layout-1mp-gguf-q4", "dots-mocr-q4", 1200),
       "chandra2-page" => %{
         name: "chandra2-page",
         backend: :openai,
@@ -537,6 +550,8 @@ defmodule OcrRunner.Models do
     "qwen35-4b-gguf>chandra-gguf" => ["qwen35-4b-gguf", "chandra2-gguf-q8"],
     "dots-mocr-gguf-q8" => ["dots-mocr-page-gguf-q8"],
     "dots-mocr-layout-gguf-q8" => ["dots-mocr-layout-page-gguf-q8"],
+    "dots-mocr-layout-1mp-gguf-q8" => ["dots-mocr-layout-1mp-gguf-q8"],
+    "dots-mocr-layout-1mp-gguf-q4" => ["dots-mocr-layout-1mp-gguf-q4"],
     "qwen35-0.8b" => ["qwen35-0.8b"],
     "qwen35-2b" => ["qwen35-2b"],
     "qwen35-4b" => ["qwen35-4b"],
