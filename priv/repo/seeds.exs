@@ -9,3 +9,6 @@
 #
 # We recommend using the bang functions (`insert!`, `update!`
 # and so on) as they will fail if something goes wrong.
+#
+# A large fake library (5,000 items / 50,000 pages) for trying the public
+# browse pages and timing their queries: priv/repo/seeds/large_library.exs

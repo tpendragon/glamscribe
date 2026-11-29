@@ -3,29 +3,42 @@ defmodule OcrRunnerWeb.ItemLive do
 
   alias OcrRunner.{Library, Models}
   alias OcrRunnerWeb.{PipelineVisibility, UserAuth}
+  alias OcrRunner.Library.Browse
+
+  # Items can have thousands of pages, so neither the thumbnail strip nor the
+  # full-text reader holds them all: each is a stream over a window of canvas
+  # indexes, `initial` entries around the current page, grown a `chunk` at a
+  # time as the reader nears either end (phx-viewport-top/bottom) and capped
+  # at `max` by a stream limit. Navigating outside the window re-centres it.
+  # Page text is fetched only for the pages in the full-text window.
+  @windows %{
+    pages: %{initial: 50, lead: 20, chunk: 30, max: 90},
+    ft_pages: %{initial: 15, lead: 3, chunk: 10, max: 40}
+  }
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
     item = Library.get_item_summary!(id)
     if connected?(socket), do: Library.subscribe(id)
 
-    summaries = Library.list_page_summaries(id)
+    {total, done} = Browse.page_counts(id)
 
     {:ok,
      socket
      |> assign(:item, item)
      |> assign(:page_title, item.label || item.id)
-     |> assign(:page_count, length(summaries))
-     |> assign(:ids_by_index, Map.new(summaries, &{&1.canvas_index, &1.id}))
-     |> assign(:status_by_id, Map.new(summaries, &{&1.id, &1.status}))
+     |> assign(:page_count, total)
+     |> assign(:done, done)
      |> assign(:index, nil)
      |> assign(:current, nil)
      |> assign(:mode, :regions)
-     |> assign(:full_text, nil)
+     |> assign(:win, %{pages: nil, ft_pages: nil})
      |> assign(:pipeline_options, Models.pipelines() |> Map.keys() |> Enum.sort())
      |> assign(:reprocess_form, to_form(%{"pipeline" => item.pipeline}, as: :reprocess))
      |> stream_configure(:pages, dom_id: &"thumb-#{&1.id}")
-     |> stream(:pages, summaries)}
+     |> stream_configure(:ft_pages, dom_id: &"ft-page-#{&1.index}")
+     |> stream(:pages, [])
+     |> stream(:ft_pages, [])}
   end
 
   @impl true
@@ -37,22 +50,104 @@ defmodule OcrRunnerWeb.ItemLive do
     socket =
       socket
       |> assign(:index, index)
+      |> assign(:jump_form, to_form(%{"page" => index + 1}, as: :jump))
       |> assign(:current, load_page(socket.assigns.item.id, index, socket.assigns.page_count))
+      |> show_in_window(:pages, index, old)
 
-    # re-render the old and new thumbnails so the "current" ring moves
     socket =
-      if old != nil and old != index do
-        [old, index]
-        |> Enum.map(&Map.get(socket.assigns.ids_by_index, &1))
-        |> Enum.reject(&is_nil/1)
-        |> Enum.reduce(socket, fn id, s ->
-          stream_insert(s, :pages, Library.get_page_summary!(id))
-        end)
-      else
-        socket
-      end
+      if socket.assigns.mode == :full,
+        do: show_in_window(socket, :ft_pages, index, old),
+        else: socket
 
     {:noreply, socket}
+  end
+
+  # ---- page windows ------------------------------------------------------------
+
+  # Make sure `index` is inside the stream's window: re-centre (reset) when it
+  # isn't; otherwise re-render the old and new current entries so the
+  # "current" highlight moves.
+  defp show_in_window(%{assigns: %{page_count: 0}} = socket, _name, _index, _old), do: socket
+
+  defp show_in_window(socket, name, index, old) do
+    case socket.assigns.win[name] do
+      {first, last} when index >= first and index <= last ->
+        if old in [nil, index] do
+          socket
+        else
+          [old, index]
+          |> Enum.filter(&(&1 >= first and &1 <= last))
+          |> Enum.reduce(socket, &rerender(&2, name, &1))
+        end
+
+      _ ->
+        %{initial: initial, lead: lead} = @windows[name]
+        last = min(max(index - lead, 0) + initial - 1, socket.assigns.page_count - 1)
+        load_window(socket, name, max(last - initial + 1, 0), last)
+    end
+  end
+
+  defp load_window(socket, name, first, last) do
+    socket
+    |> stream(name, fetch(socket, name, first, last), reset: true)
+    |> put_win(name, {first, last})
+  end
+
+  defp rerender(socket, name, i) do
+    case fetch(socket, name, i, i) do
+      [entry] -> stream_insert(socket, name, entry)
+      [] -> socket
+    end
+  end
+
+  defp fetch(socket, :pages, first, last),
+    do: Browse.page_summaries(socket.assigns.item.id, first, last)
+
+  defp fetch(socket, :ft_pages, first, last),
+    do: Browse.reading_pages(socket.assigns.item.id, first, last)
+
+  defp put_win(socket, name, win), do: update(socket, :win, &Map.put(&1, name, win))
+
+  # grow the window by a chunk at one end; the stream limit drops the far side
+  defp extend(socket, name, :after) do
+    %{chunk: chunk, max: max} = @windows[name]
+
+    case socket.assigns.win[name] do
+      {first, last} when last < socket.assigns.page_count - 1 ->
+        new_last = min(last + chunk, socket.assigns.page_count - 1)
+
+        socket
+        |> stream(name, fetch(socket, name, last + 1, new_last), at: -1, limit: -max)
+        |> put_win(name, {max(first, new_last - max + 1), new_last})
+
+      _ ->
+        socket
+    end
+  end
+
+  defp extend(socket, name, :before) do
+    %{chunk: chunk, max: max} = @windows[name]
+
+    case socket.assigns.win[name] do
+      {first, last} when first > 0 ->
+        new_first = max(first - chunk, 0)
+        # inserted one at a time at 0, so feed them last-first
+        entries = socket |> fetch(name, new_first, first - 1) |> Enum.reverse()
+
+        socket
+        |> stream(name, entries, at: 0, limit: max)
+        |> put_win(name, {new_first, min(last, new_first + max - 1)})
+
+      _ ->
+        socket
+    end
+  end
+
+  defp in_window?(socket, name, i) do
+    case socket.assigns.win[name] do
+      {first, last} -> i >= first and i <= last
+      nil -> false
+    end
   end
 
   defp load_page(_item_id, _index, 0), do: nil
@@ -94,10 +189,37 @@ defmodule OcrRunnerWeb.ItemLive do
         {:noreply,
          socket
          |> assign(:mode, :full)
-         |> assign(:full_text, Library.reading_pages(socket.assigns.item.id))}
+         |> show_in_window(:ft_pages, socket.assigns.index, nil)}
 
       :full ->
-        {:noreply, socket |> assign(:mode, :regions) |> assign(:full_text, nil)}
+        {:noreply,
+         socket
+         |> assign(:mode, :regions)
+         |> stream(:ft_pages, [], reset: true)
+         |> put_win(:ft_pages, nil)}
+    end
+  end
+
+  # LiveView reports `_overran` when the reader flung past the first entry:
+  # start the strip again from page 1.
+  def handle_event("thumbs-before", %{"_overran" => true}, socket) do
+    last = min(@windows.pages.initial, socket.assigns.page_count) - 1
+    {:noreply, if(last >= 0, do: load_window(socket, :pages, 0, last), else: socket)}
+  end
+
+  def handle_event("thumbs-before", _, socket), do: {:noreply, extend(socket, :pages, :before)}
+  def handle_event("thumbs-after", _, socket), do: {:noreply, extend(socket, :pages, :after)}
+  def handle_event("ft-before", _, socket), do: {:noreply, extend(socket, :ft_pages, :before)}
+  def handle_event("ft-after", _, socket), do: {:noreply, extend(socket, :ft_pages, :after)}
+
+  def handle_event("jump", %{"jump" => %{"page" => page}}, socket) do
+    case Integer.parse(to_string(page)) do
+      {n, _} when socket.assigns.page_count > 0 ->
+        n = n |> max(1) |> min(socket.assigns.page_count)
+        {:noreply, push_patch(socket, to: page_path(socket.assigns.item, n - 1))}
+
+      _ ->
+        {:noreply, socket}
     end
   end
 
@@ -124,11 +246,14 @@ defmodule OcrRunnerWeb.ItemLive do
   def handle_info({:page_updated, _item_id, page_id}, socket) do
     summary = Library.get_page_summary!(page_id)
     current = socket.assigns.current
+    {total, done} = Browse.page_counts(socket.assigns.item.id)
+
+    socket = assign(socket, page_count: total, done: done)
 
     socket =
-      socket
-      |> stream_insert(:pages, summary)
-      |> update(:status_by_id, &Map.put(&1, page_id, summary.status))
+      if in_window?(socket, :pages, summary.canvas_index),
+        do: stream_insert(socket, :pages, summary),
+        else: socket
 
     socket =
       if current && current.id == page_id,
@@ -136,8 +261,8 @@ defmodule OcrRunnerWeb.ItemLive do
         else: socket
 
     socket =
-      if socket.assigns.mode == :full,
-        do: assign(socket, :full_text, Library.reading_pages(socket.assigns.item.id)),
+      if socket.assigns.mode == :full and in_window?(socket, :ft_pages, summary.canvas_index),
+        do: stream_insert(socket, :ft_pages, Browse.reading_page(page_id)),
         else: socket
 
     {:noreply, socket}
@@ -148,8 +273,6 @@ defmodule OcrRunnerWeb.ItemLive do
   end
 
   defp page_path(item, index), do: ~p"/items/#{item.id}?page=#{index + 1}"
-
-  defp done_count(status_by_id), do: Enum.count(status_by_id, fn {_, s} -> s == "done" end)
 
   defp rtl?(item), do: item.viewing_direction in ["right-to-left", "rightToLeft"]
 
@@ -164,29 +287,53 @@ defmodule OcrRunnerWeb.ItemLive do
         id="item-viewer"
         phx-hook=".ItemViewer"
         data-rtl={to_string(rtl?(@item))}
+        data-index={@index}
         class="grid h-[calc(100vh-2.75rem)] grid-cols-[7.5rem_minmax(0,1fr)_minmax(22rem,30rem)]"
       >
         <%!-- thumbnails --%>
-        <aside class="overflow-y-auto border-r border-stone-200 bg-stone-100/70 p-2">
-          <div id="thumbs" phx-update="stream" class="flex flex-col gap-2">
+        <aside
+          id="thumbs-panel"
+          aria-label="Pages"
+          class="overflow-y-auto border-r border-stone-200 bg-stone-100/70 p-2"
+        >
+          <.window_edge
+            :if={win_first(@win.pages) > 0}
+            id="thumbs-load-before"
+            event="thumbs-before"
+            label={"Pages 1–#{win_first(@win.pages)}"}
+            icon="hero-chevron-up-mini"
+          />
+          <div
+            id="thumbs"
+            phx-update="stream"
+            phx-viewport-top={win_first(@win.pages) > 0 && "thumbs-before"}
+            phx-viewport-bottom={win_last(@win.pages) < @page_count - 1 && "thumbs-after"}
+            class="flex flex-col gap-2"
+          >
             <.link
               :for={{dom_id, p} <- @streams.pages}
               id={dom_id}
               patch={page_path(@item, p.canvas_index)}
               data-current={p.canvas_index == @index && "true"}
+              aria-current={p.canvas_index == @index && "page"}
+              aria-label={"Page #{p.canvas_index + 1}#{p.label && " (#{p.label})"}, #{p.status}"}
               class={[
-                "group relative block rounded p-1 transition",
+                "group relative block rounded p-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500",
                 if(p.canvas_index == @index,
                   do: "bg-white shadow ring-2 ring-amber-500",
                   else: "hover:bg-white/70"
                 )
               ]}
             >
+              <% {tw, th} = thumb_size(p.width, p.height) %>
               <img
                 src={"#{p.image_service}/full/!150,150/0/default.jpg"}
+                width={tw}
+                height={th}
                 loading="lazy"
-                alt={p.label}
-                class="mx-auto block max-h-36 w-auto bg-stone-200"
+                decoding="async"
+                alt=""
+                class="mx-auto block h-auto max-h-36 w-auto max-w-full bg-stone-200"
               />
               <div class="mt-0.5 flex items-center justify-between gap-1 text-[10px] text-stone-500">
                 <span class="truncate">{p.canvas_index + 1} · {p.label}</span>
@@ -197,6 +344,13 @@ defmodule OcrRunnerWeb.ItemLive do
               </div>
             </.link>
           </div>
+          <.window_edge
+            :if={win_last(@win.pages) < @page_count - 1}
+            id="thumbs-load-after"
+            event="thumbs-after"
+            label={"Pages #{win_last(@win.pages) + 2}–#{@page_count}"}
+            icon="hero-chevron-down-mini"
+          />
         </aside>
 
         <%!-- page image --%>
@@ -211,9 +365,25 @@ defmodule OcrRunnerWeb.ItemLive do
             >
               <.icon name="hero-chevron-left" class="size-4" />
             </.link>
-            <span class="tabular-nums text-stone-600">
-              Page <strong class="text-stone-900">{(@index || 0) + 1}</strong> / {@page_count}
-            </span>
+            <.form
+              for={@jump_form}
+              id="page-jump"
+              phx-submit="jump"
+              class="flex items-center gap-1.5 tabular-nums text-stone-600 [&_.fieldset]:mb-0 [&_.fieldset]:p-0"
+            >
+              <label for="page-jump-input">Page</label>
+              <.input
+                field={@jump_form[:page]}
+                id="page-jump-input"
+                type="number"
+                inputmode="numeric"
+                min="1"
+                max={max(@page_count, 1)}
+                aria-label={"Page number, of #{@page_count}"}
+                class="h-7 w-[4.5rem] rounded border border-stone-300 bg-white px-1.5 text-center text-sm font-semibold text-stone-900 tabular-nums transition [appearance:textfield] hover:border-stone-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 [&::-webkit-inner-spin-button]:appearance-none"
+              />
+              <span>/ {@page_count}</span>
+            </.form>
             <.link
               :if={@index && @index < @page_count - 1}
               patch={page_path(@item, @index + 1)}
@@ -276,7 +446,7 @@ defmodule OcrRunnerWeb.ItemLive do
           <div class="space-y-2 border-b border-stone-200 px-3 py-2">
             <div class="flex items-center gap-2">
               <.status_pill status={@item.status} />
-              <.progress done={done_count(@status_by_id)} total={@page_count} />
+              <.progress done={@done} total={@page_count} />
               <div class="ml-auto flex items-center gap-1">
                 <button
                   id="toggle-full-text"
@@ -352,10 +522,27 @@ defmodule OcrRunnerWeb.ItemLive do
           <div id="text-panel" class="flex-1 overflow-y-auto">
             <%= cond do %>
               <% @mode == :full -> %>
-                <div id="full-text" data-current={@index} class="flex flex-col pb-[60vh]">
+                <.window_edge
+                  :if={win_first(@win.ft_pages) > 0}
+                  id="ft-load-before"
+                  event="ft-before"
+                  label="Earlier pages"
+                  icon="hero-chevron-up-mini"
+                />
+                <div
+                  id="full-text"
+                  phx-update="stream"
+                  phx-viewport-top={win_first(@win.ft_pages) > 0 && "ft-before"}
+                  phx-viewport-bottom={win_last(@win.ft_pages) < @page_count - 1 && "ft-after"}
+                  data-current={@index}
+                  class={[
+                    "flex flex-col",
+                    win_last(@win.ft_pages) >= @page_count - 1 && "pb-[60vh]"
+                  ]}
+                >
                   <section
-                    :for={p <- @full_text}
-                    id={"ft-page-#{p.index}"}
+                    :for={{dom_id, p} <- @streams.ft_pages}
+                    id={dom_id}
                     data-page={p.index}
                     class={[
                       "border-l-2 px-4 py-3",
@@ -379,6 +566,13 @@ defmodule OcrRunnerWeb.ItemLive do
                     >{p.text}</pre>
                   </section>
                 </div>
+                <.window_edge
+                  :if={win_last(@win.ft_pages) < @page_count - 1}
+                  id="ft-load-after"
+                  event="ft-after"
+                  label="Later pages"
+                  icon="hero-chevron-down-mini"
+                />
               <% @current == nil -> %>
                 <div></div>
               <% @current.status == "error" -> %>
@@ -506,9 +700,10 @@ defmodule OcrRunnerWeb.ItemLive do
               if (sec) { this.programmatic = true; sec.scrollIntoView({block: "start"}); setTimeout(() => this.programmatic = false, 150) }
             }
             this.lastShown = cur
-            if (this.ftEl === ft) return
+            if (this.ftEl === ft) { this.observeSections(ft); return }
             if (this.spy) this.spy.disconnect()
             this.ftEl = ft
+            this.observed = new WeakSet()
             // the section crossing the top third of the panel is the "current" page
             this.spy = new IntersectionObserver((entries) => {
               if (this.programmatic) return
@@ -518,11 +713,21 @@ defmodule OcrRunnerWeb.ItemLive do
               const idx = top.target.dataset.page
               if (idx !== this.lastShown) { this.lastSpied = idx; this.lastShown = idx; this.pushEvent("spy_page", {index: parseInt(idx, 10)}) }
             }, {root: panel, rootMargin: "0px 0px -66% 0px", threshold: 0})
-            ft.querySelectorAll("section[data-page]").forEach(s => this.spy.observe(s))
+            this.observeSections(ft)
           },
+          // sections stream in (and out) as the reader scrolls; watch the new ones
+          observeSections(ft) {
+            ft.querySelectorAll("section[data-page]").forEach(s => {
+              if (!this.observed.has(s)) { this.observed.add(s); this.spy.observe(s) }
+            })
+          },
+          // only when the current page changes, so loading more thumbnails
+          // while the reader scrolls the strip doesn't yank it back
           scrollThumb() {
+            const idx = this.el.dataset.index
+            if (idx === this.thumbIdx) return
             const cur = this.el.querySelector('#thumbs [data-current="true"]')
-            if (cur) cur.scrollIntoView({block: "nearest"})
+            if (cur) { cur.scrollIntoView({block: "nearest"}); this.thumbIdx = idx }
           },
           destroyed() { window.removeEventListener("keydown", this.onKey); if (this.spy) this.spy.disconnect() }
         }
@@ -544,6 +749,41 @@ defmodule OcrRunnerWeb.ItemLive do
   defp thumb_dot("queued"), do: "bg-amber-400"
   defp thumb_dot("error"), do: "bg-red-500"
   defp thumb_dot(_), do: "bg-stone-300"
+
+  defp win_first({first, _}), do: first
+  defp win_first(nil), do: 0
+
+  defp win_last({_, last}), do: last
+  defp win_last(nil), do: -1
+
+  # !150,150 best-fit size of a thumbnail, for width/height attrs (no layout shift)
+  defp thumb_size(w, h) when is_integer(w) and is_integer(h) and w > 0 and h > 0 do
+    scale = min(150 / w, 150 / h)
+    {max(round(w * scale), 1), max(round(h * scale), 1)}
+  end
+
+  defp thumb_size(_, _), do: {100, 150}
+
+  # A button at either end of a windowed list: scrolling there loads more on
+  # its own (phx-viewport-*); this is the keyboard/no-scroll way to do it.
+  attr :id, :string, required: true
+  attr :event, :string, required: true
+  attr :label, :string, required: true
+  attr :icon, :string, required: true
+
+  defp window_edge(assigns) do
+    ~H"""
+    <button
+      type="button"
+      id={@id}
+      phx-click={@event}
+      class="my-1.5 flex w-full items-center justify-center gap-1 rounded px-1 py-1 text-[10px] font-medium text-stone-500 transition hover:bg-white hover:text-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 phx-click-loading:animate-pulse"
+    >
+      <.icon name={@icon} class="size-3.5 shrink-0" />
+      <span class="truncate">{@label}</span>
+    </button>
+    """
+  end
 
   # Text read from the whole page while the regions (layout boxes) carry
   # none of their own: show the page text rather than a list of empty boxes.

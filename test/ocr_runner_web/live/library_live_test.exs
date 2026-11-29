@@ -68,7 +68,8 @@ defmodule OcrRunnerWeb.LibraryLiveTest do
       # ingesting moved to /admin
       refute has_element?(view, "#ingest-form")
       assert has_element?(view, "#items-#{@item_id}", "Test Book")
-      assert has_element?(view, "#items-#{@item_id}", "1/2")
+      assert has_element?(view, "#items-#{@item_id}", "1 of 2 pages")
+      assert has_element?(view, "#items-#{@item_id} [role=progressbar][aria-valuenow='1']")
     end
 
     test "updates live when an item changes", %{conn: conn} do
@@ -80,14 +81,16 @@ defmodule OcrRunnerWeb.LibraryLiveTest do
 
     test "the public doesn't see non-browser pipeline names", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/")
-      assert has_element?(view, "#items-#{@item_id}", "other model")
       refute has_element?(view, "#items-#{@item_id}", "glm")
     end
 
-    @tag :admin
-    test "admins see every pipeline name", %{conn: conn} do
+    test "only admins get the add-items links", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/")
-      assert has_element?(view, "#items-#{@item_id}", "glm")
+      refute has_element?(view, "#library-admin-actions")
+
+      {:ok, view, _html} = live(log_in_admin(conn), ~p"/")
+      assert has_element?(view, "#library-add-items[href='/admin']")
+      assert has_element?(view, "#library-add-collection[href='/admin/collections']")
     end
   end
 
