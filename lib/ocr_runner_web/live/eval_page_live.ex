@@ -21,7 +21,7 @@ defmodule OcrRunnerWeb.EvalPageLive do
   end
 
   @impl true
-  def handle_params(params, _uri, %{assigns: %{page: _}} = socket) do
+  def handle_params(params, _uri, socket) do
     results = socket.assigns.results
     run_id = params["run"] && Integer.parse(params["run"])
 
@@ -45,8 +45,6 @@ defmodule OcrRunnerWeb.EvalPageLive do
      |> assign(:diff, diff)
      |> assign(:diff_stats, diff |> Enum.map(fn {op, t} -> {op, t} end) |> TextDiff.stats())}
   end
-
-  def handle_params(_params, _uri, socket), do: {:noreply, socket}
 
   @impl true
   def handle_event("toggle_boxes", _, socket), do: {:noreply, update(socket, :show_boxes, &(!&1))}

@@ -16,6 +16,13 @@ defmodule OcrRunnerWeb.ModelsLiveTest do
     assert has_element?(view, "#model-qwen35-4b-chandra", "re-read by Chandra 2")
   end
 
+  test "source links: Hugging Face repos, GitHub paths, or none" do
+    alias OcrRunnerWeb.ModelsLive
+    assert ModelsLive.source_link("org/model (q4)") == "https://huggingface.co/org/model"
+    assert ModelsLive.source_link("github.com/org/repo") == "https://github.com/org/repo"
+    assert ModelsLive.source_link("trained in-house") == nil
+  end
+
   test "pipeline labels elsewhere link to their entry", %{conn: conn} do
     {:ok, view, _} = live(conn, ~p"/evals/routing")
     assert has_element?(view, "a[href='/models']")

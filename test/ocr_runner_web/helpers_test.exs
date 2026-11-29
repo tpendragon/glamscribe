@@ -1,0 +1,44 @@
+defmodule OcrRunnerWeb.HelpersTest do
+  use ExUnit.Case, async: true
+
+  alias OcrRunnerWeb.{Isolation, PipelineVisibility, UI}
+
+  describe "UI formatting" do
+    test "missing values show a dash" do
+      assert UI.secs(nil) == "—"
+      assert UI.secs(1500) == "1.5s"
+      assert UI.date(nil) == "—"
+      assert UI.date(~N[2026-01-02 03:04:05]) == "2026-01-02 03:04"
+    end
+
+    test "lang_for/1 only for the languages the page styles" do
+      assert UI.lang_for(nil) == nil
+      assert UI.lang_for("ar_print") == "ar"
+      assert UI.lang_for("el_print") == nil
+    end
+
+    test "bbox/1 defaults for regions without one" do
+      assert UI.bbox(%{"bbox" => [1, 2, 3, 4]}) == [1, 2, 3, 4]
+      assert UI.bbox(%{}) == [0, 0, 0, 0]
+    end
+  end
+
+  test "Isolation.headers/0 makes the page cross-origin isolated" do
+    assert Isolation.headers() == %{
+             "cross-origin-opener-policy" => "same-origin",
+             "cross-origin-embedder-policy" => "credentialless"
+           }
+  end
+
+  describe "PipelineVisibility" do
+    test "no pipeline at all may be named" do
+      assert PipelineVisibility.public?(nil)
+    end
+
+    test "volunteer-prefixed names are judged by the pipeline" do
+      assert PipelineVisibility.browser?("volunteer:browser-old")
+      assert PipelineVisibility.public?("volunteer:browser-old")
+      refute PipelineVisibility.browser?("volunteer:chandra-page")
+    end
+  end
+end

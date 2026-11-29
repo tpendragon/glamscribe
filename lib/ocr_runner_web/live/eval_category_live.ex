@@ -17,13 +17,11 @@ defmodule OcrRunnerWeb.EvalCategoryLive do
      |> assign(:categories, Evals.categories())}
   end
 
-  defp cer_class(nil), do: "text-stone-300"
   defp cer_class(c) when c <= 0.05, do: "bg-emerald-100 text-emerald-900"
   defp cer_class(c) when c <= 0.15, do: "bg-lime-100 text-lime-900"
   defp cer_class(c) when c <= 0.3, do: "bg-amber-100 text-amber-900"
   defp cer_class(_), do: "bg-red-100 text-red-900"
 
-  defp fmt(nil), do: "–"
   defp fmt(c), do: :erlang.float_to_binary(c / 1, decimals: 3)
 
   @impl true
@@ -36,7 +34,7 @@ defmodule OcrRunnerWeb.EvalCategoryLive do
           <.link navigate={~p"/evals"} class="text-sm text-stone-600 hover:underline">← dashboard</.link>
         </div>
 
-        <nav class="flex flex-wrap gap-1 text-xs">
+        <nav id="category-nav" class="flex flex-wrap gap-1 text-xs">
           <.link
             :for={{c, n} <- @categories}
             navigate={~p"/evals/categories/#{c}"}
@@ -52,9 +50,10 @@ defmodule OcrRunnerWeb.EvalCategoryLive do
           </.link>
         </nav>
 
-        <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <section id="category-pages" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <.link
             :for={p <- @pages}
+            id={"category-page-#{p.id}"}
             navigate={~p"/evals/pages/#{p.id}"}
             class="rounded-lg border border-stone-200 bg-white p-2 hover:border-stone-400"
           >
@@ -85,15 +84,22 @@ defmodule OcrRunnerWeb.EvalCategoryLive do
               </tr>
             </thead>
             <tbody>
-              <tr :for={r <- @rows} class="border-t border-stone-100">
+              <tr :for={r <- @rows} id={"category-row-#{r.run_id}"} class="border-t border-stone-100">
                 <td class="px-3 py-1.5">
                   <.link navigate={~p"/evals/runs/#{r.run_id}"} class="hover:underline">{r.label}</.link>
                   <span class="text-xs text-stone-400">#{r.run_id}</span>
                 </td>
-                <td class={["px-3 py-1.5 text-center tabular-nums", cer_class(r.mean)]}>
+                <td
+                  id={"category-mean-#{r.run_id}"}
+                  class={["px-3 py-1.5 text-center tabular-nums", cer_class(r.mean)]}
+                >
                   {fmt(r.mean)}
                 </td>
-                <td :for={p <- @pages} class="px-1 py-1 text-center">
+                <td
+                  :for={p <- @pages}
+                  id={"category-cell-#{r.run_id}-#{p.id}"}
+                  class="px-1 py-1 text-center"
+                >
                   <%= case r.by_page[p.id] do %>
                     <% {cer, run_id} -> %>
                       <.link
