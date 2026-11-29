@@ -51,9 +51,14 @@ defmodule OcrRunner.IIIF do
   end
 
   def fetch_manifest(url) do
+    with {:ok, json} <- fetch_json(url), do: {:ok, parse(json, url)}
+  end
+
+  @doc "GET a IIIF JSON document (manifest), decoded but not parsed."
+  def fetch_json(url) do
     case Req.get(url, receive_timeout: 60_000, retry: :transient) do
-      {:ok, %{status: 200, body: body}} when is_map(body) -> {:ok, parse(body, url)}
-      {:ok, %{status: 200, body: body}} -> {:ok, parse(Jason.decode!(body), url)}
+      {:ok, %{status: 200, body: body}} when is_map(body) -> {:ok, body}
+      {:ok, %{status: 200, body: body}} -> Jason.decode(body)
       {:ok, %{status: s}} -> {:error, {:http, s}}
       {:error, e} -> {:error, e}
     end

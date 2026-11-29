@@ -1,0 +1,153 @@
+<Layouts.app flash={@flash}>
+  <:crumbs><span class="font-medium text-stone-800">Data &amp; downloads</span></:crumbs>
+  <article id="data-docs" class="mx-auto max-w-4xl space-y-10 pb-16 text-stone-700">
+    <header class="space-y-3">
+      <p class="text-xs font-semibold uppercase tracking-widest text-amber-700">Open data</p>
+      <h1 class="text-3xl font-semibold tracking-tight text-stone-900">Data &amp; downloads</h1>
+      <p class="max-w-2xl leading-relaxed">
+        Every finished page is published with its text, region boxes and provenance.
+        Downloads are public: no account, no key, and readable from any website
+        (<code class="font-mono text-sm">Access-Control-Allow-Origin: *</code>).
+        Per-item files carry <code class="font-mono text-sm">ETag</code>
+        and <code class="font-mono text-sm">Last-Modified</code>, so re-fetching an
+        unchanged item costs a <code class="font-mono text-sm">304</code>.
+      </p>
+    </header>
+
+    <section id="downloads" class="space-y-4">
+      <h2 class="text-xl font-semibold text-stone-900">Downloads</h2>
+      <div class="overflow-x-auto rounded-lg ring-1 ring-stone-200">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-stone-50 text-xs uppercase tracking-wide text-stone-500">
+            <tr>
+              <th class="px-3 py-2 font-medium">URL</th>
+              <th class="px-3 py-2 font-medium">Format</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-stone-100">
+            <tr>
+              <td class="px-3 py-2 font-mono text-xs">/items/&lt;id&gt;/pages.jsonl</td>
+              <td class="px-3 py-2">
+                JSON Lines, one
+                <a href="#record" class="text-amber-700 hover:underline">ocr_runner.page/2</a>
+                record per finished page, in canvas order
+              </td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-xs">/items/&lt;id&gt;/text.txt</td>
+              <td class="px-3 py-2">
+                Plain text (UTF-8), each page headed <code>--- label ---</code>
+              </td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-xs">/items/&lt;id&gt;/annotations.json</td>
+              <td class="px-3 py-2">
+                W3C Web Annotation <code>AnnotationCollection</code> of all OCR text
+              </td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-xs">/collections/&lt;slug&gt;/pages.jsonl</td>
+              <td class="px-3 py-2">
+                Every finished page of a collection, streamed (same records)
+              </td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-xs">/iiif/items/&lt;id&gt;/manifest.json</td>
+              <td class="px-3 py-2">IIIF Presentation 3 manifest with the OCR on each canvas</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-xs">
+                /iiif/items/&lt;id&gt;/canvas/&lt;n&gt;/annotations.json
+              </td>
+              <td class="px-3 py-2">One canvas's IIIF <code>AnnotationPage</code></td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-xs">
+                <a href="/schema/ocr_runner.page.v2.json" class="text-amber-700 hover:underline">
+                  /schema/ocr_runner.page.v2.json
+                </a>
+              </td>
+              <td class="px-3 py-2">JSON Schema (2020-12) of the record</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <pre
+        id="download-example"
+        phx-no-curly-interpolation
+        class="overflow-x-auto rounded-lg bg-stone-900 p-4 text-xs leading-relaxed text-stone-100"
+      >
+# one item
+curl -O <%= url(~p"/items/ITEM_ID/pages.jsonl") %>
+# only lines with text, with jq
+curl -s <%= url(~p"/items/ITEM_ID/pages.jsonl") %> | jq -r 'select(.text != "") | .text'
+# revalidate: 304 if nothing changed
+curl -s -o /dev/null -w "%{http_code}\n" -H 'If-None-Match: "ETAG"' <%= url(~p"/items/ITEM_ID/pages.jsonl") %></pre>
+      <p class="text-sm text-stone-500">
+        The old address <code class="font-mono">/api/v1/items/&lt;id&gt;/pages.jsonl</code>
+        (format <code>ocr_runner.page/1</code>) now redirects here.
+      </p>
+    </section>
+
+    <section id="record" class="space-y-4">
+      <h2 class="text-xl font-semibold text-stone-900">
+        The record: <code>ocr_runner.page/2</code>
+      </h2>
+      <p>
+        One JSON object per finished page. Every key is always present; unknown values are
+        <code>null</code>
+        (or an empty list). New keys may be added within version 2; renaming or
+        removing one makes a version 3.
+      </p>
+      <.field_table id="record-fields" rows={record_fields()} />
+      <h3 class="pt-2 text-base font-semibold text-stone-900">Regions</h3>
+      <.field_table id="region-fields" rows={region_fields()} />
+      <h3 class="pt-2 text-base font-semibold text-stone-900">Provenance</h3>
+      <p class="text-sm">
+        An allowlist: no volunteer names, tokens or other personal data are ever published.
+      </p>
+      <.field_table id="provenance-fields" rows={provenance_fields()} />
+    </section>
+
+    <section id="coordinates" class="space-y-3">
+      <h2 class="text-xl font-semibold text-stone-900">Coordinates</h2>
+      <p>
+        <code>bbox</code> is <code>[x, y, w, h]</code>: the top-left corner, width and height,
+        as integers, in full-resolution pixels of <code>image_service</code>, with the origin at the
+        top-left of the unrotated image. That is the IIIF Image API region order and the canvas's
+        own pixel space, so a region can be fetched or targeted directly:
+      </p>
+      <pre
+        phx-no-curly-interpolation
+        class="overflow-x-auto rounded-lg bg-stone-900 p-4 text-xs leading-relaxed text-stone-100"
+      >
+image:  &lt;image_service&gt;/x,y,w,h/full/0/default.jpg
+target: &lt;canvas&gt;#xywh=x,y,w,h</pre>
+    </section>
+
+    <section id="iiif" class="space-y-3">
+      <h2 class="text-xl font-semibold text-stone-900">IIIF manifest &amp; annotations</h2>
+      <p>
+        Each item has a IIIF Presentation 3 manifest forked from its source (Presentation 2
+        sources are converted): the same canvases and images, the source's label, metadata and
+        rights, a <code>seeAlso</code>
+        link to the source manifest, and on each canvas an <code>AnnotationPage</code>
+        of <code>supplementing</code>
+        annotations — one plain-text <code>TextualBody</code>
+        per region, targeting <code>canvas#xywh=…</code>, with a <code>language</code>
+        when the catalog names one. Pages read whole get one annotation on the whole canvas.
+        Open it in any IIIF viewer; the item page has an “Open in Clover” link.
+      </p>
+    </section>
+
+    <section id="license" class="space-y-3">
+      <h2 class="text-xl font-semibold text-stone-900">Licensing</h2>
+      <p class="rounded-lg bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
+        License to be decided. The images and catalog metadata belong to their holding
+        institutions under the rights stated in each source manifest (carried into our manifest as
+        <code>rights</code>
+        / <code>requiredStatement</code>). Please credit OCR Runner and the source collection.
+      </p>
+    </section>
+  </article>
+</Layouts.app>

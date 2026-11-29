@@ -1,0 +1,82 @@
+{
+  "@context": "http://iiif.io/api/presentation/2/context.json",
+  "@type": "sc:Manifest",
+  "@id": "https://figgy.princeton.edu/concern/scanned_resources/0b6a2f0e-1111-4c2a-9a3e-5d6f7a8b9c0d/manifest",
+  "label": ["Ἡ Καθημερινή, 1925"],
+  "description": ["A Greek newspaper issue."],
+  "attribution": "Princeton University Library",
+  "license": "http://rightsstatements.org/vocab/NKC/1.0/",
+  "viewingHint": "paged",
+  "viewingDirection": "left-to-right",
+  "navDate": "1925-01-01T00:00:00Z",
+  "metadata": [
+    {"label": "Title", "value": [{"@value": "Ἡ Καθημερινή", "@language": "el"}, {"@value": "Kathimerini", "@language": "en"}]},
+    {"label": "Language", "value": ["Greek, Modern (1453-)"]},
+    {"label": "Extent", "value": "2 p."}
+  ],
+  "thumbnail": {
+    "@id": "https://iiif-cloud.princeton.edu/iiif/2/aa%2Fbb%2Fp1/full/!200,150/0/default.jpg",
+    "service": {
+      "@context": "http://iiif.io/api/image/2/context.json",
+      "@id": "https://iiif-cloud.princeton.edu/iiif/2/aa%2Fbb%2Fp1",
+      "profile": "http://iiif.io/api/image/2/level2.json"
+    }
+  },
+  "sequences": [
+    {
+      "@type": "sc:Sequence",
+      "@id": "https://figgy.princeton.edu/concern/scanned_resources/0b6a2f0e-1111-4c2a-9a3e-5d6f7a8b9c0d/manifest/sequence/normal",
+      "canvases": [
+        {
+          "@type": "sc:Canvas",
+          "@id": "https://figgy.princeton.edu/concern/scanned_resources/0b6a2f0e-1111-4c2a-9a3e-5d6f7a8b9c0d/manifest/canvas/p1",
+          "label": "[1]",
+          "width": 4000,
+          "height": 6000,
+          "images": [
+            {
+              "@type": "oa:Annotation",
+              "motivation": "sc:painting",
+              "on": "https://figgy.princeton.edu/concern/scanned_resources/0b6a2f0e-1111-4c2a-9a3e-5d6f7a8b9c0d/manifest/canvas/p1",
+              "resource": {
+                "@id": "https://iiif-cloud.princeton.edu/iiif/2/aa%2Fbb%2Fp1/full/1000,/0/default.jpg",
+                "@type": "dctypes:Image",
+                "format": "image/jpeg",
+                "width": 4000,
+                "height": 6000,
+                "service": {
+                  "@context": "http://iiif.io/api/image/2/context.json",
+                  "@id": "https://iiif-cloud.princeton.edu/iiif/2/aa%2Fbb%2Fp1",
+                  "profile": "http://iiif.io/api/image/2/level2.json"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "@type": "sc:Canvas",
+          "@id": "https://figgy.princeton.edu/concern/scanned_resources/0b6a2f0e-1111-4c2a-9a3e-5d6f7a8b9c0d/manifest/canvas/p2",
+          "label": {"@value": "[2]"},
+          "width": 3900,
+          "height": 6100,
+          "images": [
+            {
+              "@type": "oa:Annotation",
+              "motivation": "sc:painting",
+              "resource": {
+                "@type": "dctypes:Image",
+                "service": [
+                  {
+                    "@context": "http://iiif.io/api/image/2/context.json",
+                    "@id": "https://iiif-cloud.princeton.edu/iiif/2/aa%2Fbb%2Fp2",
+                    "profile": ["http://iiif.io/api/image/2/level2.json", {"formats": ["jpg"]}]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
