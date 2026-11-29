@@ -46,3 +46,7 @@ config :ocr_runner, eval_runs_dir: Path.join(System.tmp_dir!(), "ocr_runner_test
 
 # routing approvals: no cross-test caching
 config :ocr_runner, routing_cache_ms: 0
+
+# digital-collections scraping: no retry backoff, no politeness pauses
+config :ocr_runner, OcrRunner.DigitalCollections, req_options: [retry: false]
+config :ocr_runner, OcrRunner.Collections, item_delay_ms: 0

@@ -41,6 +41,13 @@ defmodule OcrRunnerWeb.Router do
     live "/evals/pages/:key", EvalPageLive, :show
   end
 
+  # admin-only: move into the :admin live_session on merge
+  scope "/admin", OcrRunnerWeb.Admin do
+    pipe_through :browser
+
+    live "/collections", CollectionsLive, :index
+  end
+
   # its own live_session, so navigating here is a full page load and the
   # isolation headers apply
   scope "/", OcrRunnerWeb do
