@@ -123,7 +123,12 @@ defmodule OcrRunner.RoutingPolicy do
       %{
         pipeline: "browser-nemotron",
         read: %{"mode" => "page", "max_side" => 2048},
-        files: [r.("ocr_Nemotron-3.5-Parse-ONNX_webgpu_q4_0_el_mono.json")]
+        # the full eval set (the run hit the bench's 30 min limit after 26
+        # pages; _b is the rest plus the 6 monotonic Greek pages added after)
+        files: [
+          r.("ocr_Nemotron-3.5-Parse-ONNX_webgpu_q4_0_all.json"),
+          r.("ocr_Nemotron-3.5-Parse-ONNX_webgpu_q4_0_all_b.json")
+        ]
       },
       # pages that stopped under 2048 tokens read the same with a higher cap
       # (greedy decoding), so the 2048 run fills in for them
