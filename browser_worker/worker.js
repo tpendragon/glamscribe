@@ -190,19 +190,23 @@ async function run({ coordinator, token, models, model, device = "webgpu", maxSi
     if (!ocr) {
       const dtype = MODELS[hosting].dtype[device];
       say(`loading ${MODELS[hosting].label} (first time downloads it)…`);
-      ocr = await loadOcr({ model: hosting, device, dtype });
+      ocr = MODELS[hosting].runner === "nemotron"
+        ? await (await import("./nemotron.js")).loadNemotron({ device, dtype })
+        : await loadOcr({ model: hosting, device, dtype });
       say(`model ready in ${(ocr.load_ms / 1000).toFixed(1)} s`);
     }
     // how to read it: the route's `read` (PageRouter.read_options/2) wins
     // over the page's defaults
     const read = { max_side: maxSide, mode: "page", ...(unit.route?.read || {}) };
-    const regionMode = read.mode === "regions" && withLayout && !unit.route?.rotate;
+    // (a runner without region reading, like Nemotron's, reads the whole page)
+    const regionMode = read.mode === "regions" && withLayout && !unit.route?.rotate && !!ocr.recognizeRegions;
     // a whole-page reading (no layout, a rotated page, or no text regions)
     // uses the route's page size, which can differ from the crop size
     const pageSide = read.page_max_side ?? read.max_side;
     say(`reading page ${unit.page_id} (${regionMode ? "region by region" : "whole page"}, ${regionMode ? read.max_side : pageSide} px)`);
     // region crops come from a larger image (each crop up to max_side)
-    const fetchSide = regionMode ? 2400 : 1600;
+    // (and a page read larger than 1600 px, e.g. Nemotron's 2048, needs a larger image)
+    const fetchSide = regionMode ? 2400 : Math.max(1600, pageSide);
     const imageUrl = `${unit.image_service}/full/!${fetchSide},${fetchSide}/0/default.jpg`;
     const image = await (await fetch(imageUrl)).blob();
 
@@ -237,7 +241,7 @@ async function run({ coordinator, token, models, model, device = "webgpu", maxSi
       regions: seg?.regions || [],
       pipeline: MODELS[hosting].pipeline,
       provenance: {
-        runtime: RUNTIME, model: hosting, device, dtype: ocr.dtype,
+        runtime: ocr.runtime || RUNTIME, model: hosting, device, dtype: ocr.dtype,
         elapsed_ms: Math.round(r.elapsed_ms),
         image_size: r.image_size,
         new_tokens: r.new_tokens,

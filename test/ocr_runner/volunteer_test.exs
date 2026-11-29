@@ -259,6 +259,18 @@ defmodule OcrRunner.VolunteerTest do
     assert [%{"text" => "שלום\n\nעולם\nטוב"}] = cleaned["regions"]
   end
 
+  test "clean turns browser Nemotron's raw blocks into text, as the native pipeline does" do
+    raw =
+      "<x_0.1><y_0.1>Τίτλος<x_0.9><y_0.2><class_Title>\n\n" <>
+        "<x_0.1><y_0.3>logo<x_0.2><y_0.4><class_Picture>\n\n" <>
+        "<x_0.1><y_0.5>a \\* b<x_0.9><y_0.6><class_Text>"
+
+    cleaned = Volunteer.clean(%{"pipeline" => "browser-nemotron", "text" => raw})
+    assert cleaned["text"] == OcrRunner.PageProcessor.nemotron_text(raw)
+    assert cleaned["text"] == "Τίτλος\n\na * b"
+    assert "browser-nemotron" in OcrRunner.Models.browser_pipelines()
+  end
+
   test "clean_regions caps the count and tolerates non-lists" do
     many = for i <- 1..600, do: %{label: "text", bbox: [i, i, i + 1, i + 1]}
     assert length(Volunteer.clean_regions(many)) == 500

@@ -4,19 +4,9 @@
 #   mix run --no-start browser_worker/score_nemotron.exs browser_worker/results/<file> ...
 Application.ensure_all_started(:jason)
 
-# KEEP_PICTURE=1: what-if that keeps the text of <class_Picture> blocks
-# (production drops them; a q4 read once put a whole poster's text in one).
-keep_picture = System.get_env("KEEP_PICTURE") == "1"
-
-post = fn t ->
-  t
-  |> String.split(~r/\n\s*\n/u)
-  |> Enum.reject(&(not keep_picture and String.contains?(&1, "<class_Picture>")))
-  |> Enum.map(&String.replace(&1, ~r/<(x|y)_[0-9.]+>|<class_[A-Za-z_-]+>/u, ""))
-  |> Enum.join("\n\n")
-  |> String.replace(~r/\\([*_#\[\]()`~>|-])/u, "\\1")
-  |> OcrRunner.HtmlText.to_text()
-end
+# the production post-processing (picture blocks keep text only when there's
+# enough of it)
+post = &OcrRunner.PageProcessor.nemotron_text/1
 
 for f <- System.argv() do
   body = File.read!(f)

@@ -607,11 +607,13 @@ defmodule OcrRunner.Models do
   def pipelines, do: Map.merge(@pipelines, Application.get_env(:ocr_runner, :pipelines, %{}))
 
   @doc """
-  Pipelines that only run in a volunteer's browser (transformers.js on
-  WebGPU; `browser_worker/ocr.js`). The page router may pick them; only
+  Pipelines that only run in a volunteer's browser (on WebGPU:
+  transformers.js, `browser_worker/ocr.js`; Nemotron Parse on
+  onnxruntime-web, `browser_worker/nemotron.js`). The page router may pick them; only
   browsers host them, so the coordinator serves those pages to browsers.
   """
-  def browser_pipelines, do: ~w(browser-lighton3-1b browser-lighton3-4b browser-chandra2)
+  def browser_pipelines,
+    do: ~w(browser-lighton3-1b browser-lighton3-4b browser-chandra2 browser-nemotron)
 
   def prompt(spec, task), do: get_in(spec, [:prompts, task]) || spec.prompt
 

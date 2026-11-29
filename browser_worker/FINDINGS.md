@@ -874,6 +874,11 @@ which applies PageProcessor's `:nemotron` post-processing to the raw output.
   LightOn-3 1B and about 18 GB for Chandra 2. It would fit on most volunteer machines.
 * Download: vision 291 MB + decoder 122 MB + embed 48 MB + tokenizer 7.6 MB
   = **~470 MB** (q4), or ~690 MB with q8 vision.
+  *Correction (publishing, 2026-11-29):* the q4 files on disk are vision
+  555 MB + decoder 233 MB + embed 91 MB = **~880 MB**, and the q8 vision
+  encoder (492 MB) is *smaller* than the q4 one, so the q4 vision graph is
+  probably not fully quantized (worth a look: it could roughly halve the
+  download).
 
 **Licence.** Weights are under OpenMDW-1.1 (permissive: "deal in the Model Materials
 without restriction"). Redistribution only requires shipping the licence text and
@@ -901,3 +906,31 @@ and results `results/ocr_Nemotron-3.5-Parse-ONNX_webgpu_{q4_0_el_mono,mixed_0_el
 and `results/nemotron_ort_*_cpu.jsonl`. Weights are in
 `models/ocr-runner/Nemotron-3.5-Parse-ONNX/` (gitignored; 4.0 GB including
 the fp32 graphs kept for re-quantizing).
+
+### Nemotron Parse as a volunteer pipeline (2026-11-28)
+
+* Picture blocks: `PageProcessor.nemotron_text/1` (the one cleanup, native
+  and browser) keeps a `<class_Picture>` block's text when it has at least 40
+  letters; shorter ones (logo text, "129°", "#1") are still dropped. Browser
+  q4 on the 5 monotonic Greek pages: 0.046 → 0.012 (the poster page 0.86 →
+  0.109; its read now keeps the poster's text).
+* Pipeline `browser-nemotron`: `ocr.js` MODELS entry with
+  `runner: "nemotron"`, which `worker.js` loads through `nemotron.js`
+  (onnxruntime-web; provenance says so). The worker sends the raw tagged
+  output and the coordinator cleans it (`Volunteer.clean/1`); the bench
+  importer scores `raw` the same way. Route read: whole page, fetched at
+  2048 px (Nemotron fits pages in 2048×1664); no region mode, so a regions
+  read falls back to the whole page. Rotated pages are turned upright first.
+* End to end against the stub coordinator (`STUB_PIPELINE=browser-nemotron`,
+  e2e.mjs): loads in 17 s, reads the poster, submits (HTTP 201).
+* Routing: imported as run 157; the monotonic Greek cell proposes
+  `browser-nemotron` for volunteers (0.012 vs native Nemotron Parse 0.006,
+  flagged: near the bar, 5 pages). Not approved yet. Weights are served from
+  `browser_worker/models/` like the other browser builds (dev only);
+  publishing `ocr-runner/Nemotron-3.5-Parse-ONNX` is still to do.
+* Native check of the picture rule: `nemotron-page` rerun on all eval pages
+  (run 156) against run 137: 3 of 70 pages change, all better (Genizah
+  fragment 1.00 → 0.71, Urdu print 0.68 → 0.51, a Spanish table 0.20 →
+  0.12); none worse.
+* Publishing: `browser_worker/publish_hf.sh` uploads the four builds (q4
+  graphs, configs, licences, a card from `browser_worker/model_cards/`).

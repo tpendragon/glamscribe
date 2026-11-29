@@ -9,6 +9,7 @@ import * as ort from "./node_modules/onnxruntime-web/dist/ort.webgpu.bundle.min.
 import { AutoTokenizer, env } from "./node_modules/@huggingface/transformers/dist/transformers.js";
 
 export const MODEL = "ocr-runner/Nemotron-3.5-Parse-ONNX";
+export const RUNTIME = "onnxruntime-web@1.31.1";
 // "</s><s><predict_bbox><predict_classes><output_markdown><predict_text_in_pic>"
 const PROMPT_IDS = [2, 0, 50004, 50008, 50001, 50009];
 const EOS = 2, LAYERS = 10;
@@ -78,11 +79,20 @@ async function preprocess(src) {
   return { patches, rows, cols, wy: posMatrix(rows, h, area), wx: posMatrix(cols, w, area), size: [w, h] };
 }
 
-// Same steps as PageProcessor.postprocess(:nemotron, _) up to HtmlText.to_text.
-export function toText(raw) {
-  return raw.split(/\n\s*\n/u).filter((b) => !b.includes("<class_Picture>"))
-    .map((b) => b.replace(/<(x|y)_[0-9.]+>|<class_[A-Za-z_-]+>/gu, "")).join("\n\n")
-    .replace(/\\([*_#\[\]()`~>|-])/gu, "$1");
+// Turn a page `rotate` degrees off upright back to upright (clockwise by
+// 360 - rotate, as ocr.js and the Elixir pipeline do).
+async function upright(src, rotate) {
+  const bmp = src instanceof Blob ? await createImageBitmap(src) : src;
+  const fix = (360 - rotate) % 360;
+  if (!fix) return bmp;
+  const quarter = fix === 90 || fix === 270;
+  const cw = quarter ? bmp.height : bmp.width, ch = quarter ? bmp.width : bmp.height;
+  const canvas = new OffscreenCanvas(cw, ch);
+  const ctx = canvas.getContext("2d");
+  ctx.translate(cw / 2, ch / 2);
+  ctx.rotate((fix * Math.PI) / 180);
+  ctx.drawImage(bmp, -bmp.width / 2, -bmp.height / 2);
+  return canvas.transferToImageBitmap();
 }
 
 export async function loadNemotron({ device = "webgpu", dtype = "q4", base = new URL(`./models/${MODEL}/`, import.meta.url).href } = {}) {
@@ -110,9 +120,11 @@ export async function loadNemotron({ device = "webgpu", dtype = "q4", base = new
     gpuOut ? { preferredOutputLocation: Object.fromEntries(present.map((n) => [n, "gpu-buffer"])) } : {});
   const load_ms = performance.now() - t0;
 
-  async function recognize(blob, { maxNewTokens = 8192 } = {}) {
+  // `text` is the model's raw tagged output: the coordinator turns it into
+  // text (OcrRunner.PageProcessor.nemotron_text/1), so that logic lives once.
+  async function recognize(blob, { maxNewTokens = 8192, rotate = 0 } = {}) {
     const t0 = performance.now();
-    const pre = await preprocess(blob);
+    const pre = await preprocess(await upright(blob, rotate));
     const t1 = performance.now();
     const v = await vision.run({
       patches: new ort.Tensor("float32", pre.patches, [pre.rows * pre.cols, 768]),
@@ -153,10 +165,10 @@ export async function loadNemotron({ device = "webgpu", dtype = "q4", base = new
     const raw = tokenizer.decode(out, { skip_special_tokens: true });
     const decode_ms = t3 - firstTokenAt;
     return {
-      text: toText(raw), raw, image_size: pre.size, prompt_tokens: T, new_tokens: out.length,
+      text: raw, raw, image_size: pre.size, prompt_tokens: T, new_tokens: out.length,
       preprocess_ms: t1 - t0, vision_ms: t2 - t1, first_token_ms: firstTokenAt - t1, decode_ms,
       tok_per_s: out.length > 1 ? (out.length - 1) / (decode_ms / 1000) : null, elapsed_ms: t3 - t0,
     };
   }
-  return { model: MODEL, device, dtype, load_ms, recognize };
+  return { model: MODEL, runtime: RUNTIME, device, dtype, load_ms, recognize };
 }

@@ -641,6 +641,8 @@ defmodule OcrRunner.Volunteer do
   defp text_cleaner("browser-lighton" <> _), do: &OcrRunner.HtmlText.strip_figure_descriptions/1
   # Chandra answers in HTML
   defp text_cleaner("browser-chandra" <> _), do: &OcrRunner.HtmlText.to_text/1
+  # Nemotron Parse sends its raw tagged blocks
+  defp text_cleaner("browser-nemotron"), do: &OcrRunner.PageProcessor.nemotron_text/1
   defp text_cleaner(_), do: & &1
 
   @max_regions 500

@@ -120,6 +120,11 @@ defmodule OcrRunner.RoutingPolicy do
           r.("ocr_chandra-ocr-2-ONNX_webgpu_q4_1540_el.json")
         ]
       },
+      %{
+        pipeline: "browser-nemotron",
+        read: %{"mode" => "page", "max_side" => 2048},
+        files: [r.("ocr_Nemotron-3.5-Parse-ONNX_webgpu_q4_0_el_mono.json")]
+      },
       # pages that stopped under 2048 tokens read the same with a higher cap
       # (greedy decoding), so the 2048 run fills in for them
       %{
@@ -343,6 +348,7 @@ defmodule OcrRunner.RoutingPolicy do
   defp browser_label("browser-lighton3-1b"), do: "LightOn 3 1B"
   defp browser_label("browser-lighton3-4b"), do: "LightOn 3 4B"
   defp browser_label("browser-chandra2"), do: "Chandra 2"
+  defp browser_label("browser-nemotron"), do: "Nemotron Parse"
   defp browser_label(p), do: p
 
   @doc false

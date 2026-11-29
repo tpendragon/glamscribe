@@ -121,6 +121,18 @@ defmodule OcrRunner.PipelineInfo do
       runtimes: [],
       note: "Opt-in, for machines with 32 GB+ of memory."
     },
+    "browser-nemotron" => %{
+      short: "Nemotron Parse · browser",
+      name: "NVIDIA Nemotron 3.5 Parse in the browser",
+      maker: "NVIDIA (our ONNX build)",
+      source: "nvidia/Nemotron-3.5-Parse → ocr-runner/Nemotron-3.5-Parse-ONNX (q4)",
+      size: "0.63B parameters, ~880 MB download, ~3 GB memory",
+      reads:
+        "the whole page at up to 2048×1664, in a volunteer's browser on WebGPU (onnxruntime-web)",
+      runs: :browser,
+      runtimes: [],
+      note: "Light enough for every browser volunteer."
+    },
     "none" => %{
       short: "No OCR",
       name: "Nothing to read",
@@ -137,7 +149,7 @@ defmodule OcrRunner.PipelineInfo do
   @doc "The routable pipelines described, in display order."
   def ids,
     do: ~w(chandra-page lighton4b ovis nemotron-page qwen35-4b>chandra genizah-v21b tesseract
-           browser-lighton3-1b browser-lighton3-4b browser-chandra2 none)
+           browser-lighton3-1b browser-lighton3-4b browser-chandra2 browser-nemotron none)
 
   @doc "Info for a pipeline (unknown ones get a plain entry named after themselves)."
   def get(id) do

@@ -710,6 +710,7 @@ defmodule OcrRunnerWeb.ContributeLive do
   defp model_name("browser-lighton3-1b"), do: "LightOn 3 1B in a browser"
   defp model_name("browser-lighton3-4b"), do: "LightOn 3 4B in a browser"
   defp model_name("browser-chandra2"), do: "Chandra 2 in a browser"
+  defp model_name("browser-nemotron"), do: "Nemotron Parse in a browser"
   defp model_name(nil), do: "unknown model"
   defp model_name(p), do: p
 

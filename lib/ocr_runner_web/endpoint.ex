@@ -27,7 +27,7 @@ defmodule OcrRunnerWeb.Endpoint do
     plug Plug.Static,
       at: "/volunteer",
       from: Path.expand("../../browser_worker", __DIR__),
-      only: ~w(index.html worker.js ocr.js router.js layout.js node_modules models),
+      only: ~w(index.html worker.js ocr.js nemotron.js router.js layout.js node_modules models),
       headers: OcrRunnerWeb.Isolation.headers()
   end
 

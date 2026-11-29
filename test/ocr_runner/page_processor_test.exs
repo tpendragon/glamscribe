@@ -277,6 +277,17 @@ defmodule OcrRunner.PageProcessorProcessTest do
     assert {:ok, %{text: "Title text\n\na * b _c_"}} = PageProcessor.process(@page, "t-nemo")
   end
 
+  test ":nemotron keeps a picture block's text only when there's real text in it" do
+    poster = String.duplicate("Δ. Μητροπάνος - Β. Παπακωνσταντίνου ", 3)
+
+    raw =
+      "<x_0.1><y_0.1>129°<x_0.2><y_0.2><class_Picture>\n\n" <>
+        "<x_0.1><y_0.3>#{poster}<x_0.9><y_0.9><class_Picture>\n\n" <>
+        "<x_0.1><y_0.95>end<x_0.2><y_0.99><class_Text>"
+
+    assert PageProcessor.nemotron_text(raw) == String.trim_trailing(poster) <> "\n\nend"
+  end
+
   test "table regions get the table prompt; non-text regions are not recognized" do
     stub_servers(%{"t-plain" => "cell"},
       regions: [region(0, [0, 0, 100, 100], "table"), region(1, [0, 200, 100, 300], "image")]

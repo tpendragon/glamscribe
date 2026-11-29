@@ -398,22 +398,41 @@ defmodule OcrRunner.PageProcessor do
   defp postprocess(:lighton, t),
     do: t |> OcrRunner.HtmlText.to_text() |> OcrRunner.HtmlText.strip_figure_descriptions()
 
-  # Nemotron Parse: <x_..><y_..>text<x_..><y_..><class_..> blocks
-  defp postprocess(:nemotron, t) do
-    t
-    |> String.split(~r/\n\s*\n/u)
-    |> Enum.reject(&String.contains?(&1, "<class_Picture>"))
-    |> Enum.map(&String.replace(&1, ~r/<(x|y)_[0-9.]+>|<class_[A-Za-z_-]+>/u, ""))
-    |> Enum.join("\n\n")
-    |> String.replace(~r/\\([*_#\[\]()`~>|-])/u, "\\1")
-    |> OcrRunner.HtmlText.to_text()
-  end
+  defp postprocess(:nemotron, t), do: nemotron_text(t)
 
   # Any model may emit HTML tables (GLM-OCR does for table regions).
   defp postprocess(_, t) do
     t = clean(t)
     if Regex.match?(~r/<t(able|r|d)\b/iu, t), do: OcrRunner.HtmlText.to_text(t), else: t
   end
+
+  # a picture block keeps its text only when there is this much of it
+  @picture_min_letters 40
+
+  @doc """
+  Text from Nemotron Parse's tagged output
+  (`<x_..><y_..>text<x_..><y_..><class_..>` blocks): coordinates and class
+  tags removed, Markdown escapes undone, HTML tables to text.
+
+  `<class_Picture>` blocks usually hold text inside a graphic (a logo, a
+  stamp, a figure label) that transcriptions leave out, so they're dropped,
+  unless they hold at least #{@picture_min_letters} letters: a quantized
+  build (the browser's q4) once classed a whole poster's text as a picture.
+  """
+  def nemotron_text(t) do
+    t
+    |> String.split(~r/\n\s*\n/u)
+    |> Enum.map(fn block ->
+      {String.contains?(block, "<class_Picture>"),
+       String.replace(block, ~r/<(x|y)_[0-9.]+>|<class_[A-Za-z_-]+>/u, "")}
+    end)
+    |> Enum.reject(fn {picture?, text} -> picture? and letters(text) < @picture_min_letters end)
+    |> Enum.map_join("\n\n", &elem(&1, 1))
+    |> String.replace(~r/\\([*_#\[\]()`~>|-])/u, "\\1")
+    |> OcrRunner.HtmlText.to_text()
+  end
+
+  defp letters(text), do: length(Regex.scan(~r/\p{L}/u, text))
 
   @doc "Strip wrappers models like to add."
   def clean(text) do

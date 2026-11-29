@@ -70,7 +70,13 @@ defmodule OcrRunner.Evals do
           r <- (f |> File.read!() |> Jason.decode!())["results"] || [],
           is_binary(r["text"]),
           reduce: %{} do
-        acc -> Map.put(acc, r["spec"] |> String.split("@") |> hd(), r)
+        # the model's raw output where the bench saved it (Nemotron), so the
+        # coordinator's cleanup is the one that's scored
+        acc ->
+          Map.put(acc, r["spec"] |> String.split("@") |> hd(), %{
+            r
+            | "text" => r["raw"] || r["text"]
+          })
       end
 
     gt = pages() |> Enum.filter(& &1.ground_truth) |> Map.new(&{&1.id, &1})

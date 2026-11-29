@@ -1,0 +1,119 @@
+{
+  "id": 157,
+  "at": "2026-11-29T03:12:53",
+  "config": {
+    "browser": true,
+    "layout": true,
+    "read": {
+      "max_side": 2048,
+      "mode": "page"
+    },
+    "sources": [
+      "ocr_Nemotron-3.5-Parse-ONNX_webgpu_q4_0_el_mono.json"
+    ]
+  },
+  "pages": [
+    {
+      "category": "el_print",
+      "stats": {
+        "cer_ro": 0.0051,
+        "order_tau": 1.0,
+        "ref_chars": 8595,
+        "hyp_chars": 8579
+      },
+      "cer": 0.0051,
+      "wer": 0.0253,
+      "bow_f1": 0.9792,
+      "elapsed_ms": 187880,
+      "page": "el_print__14338316_001"
+    },
+    {
+      "category": "el_print",
+      "stats": {
+        "cer_ro": 0.0095,
+        "order_tau": 1.0,
+        "ref_chars": 1469,
+        "hyp_chars": 1460
+      },
+      "cer": 0.0095,
+      "wer": 0.0265,
+      "bow_f1": 0.98,
+      "elapsed_ms": 27660,
+      "page": "el_print__335b4bc8_001"
+    },
+    {
+      "category": "el_print",
+      "stats": {
+        "cer_ro": 0.0049,
+        "order_tau": 1.0,
+        "ref_chars": 617,
+        "hyp_chars": 618
+      },
+      "cer": 0.0049,
+      "wer": 0.033,
+      "bow_f1": 0.9889,
+      "elapsed_ms": 35236,
+      "page": "el_print__72a9f7ec_000"
+    },
+    {
+      "category": "el_print",
+      "stats": {
+        "cer_ro": 0.1089,
+        "order_tau": 0.552,
+        "ref_chars": 2617,
+        "hyp_chars": 2582
+      },
+      "cer": 0.0164,
+      "wer": 0.0373,
+      "bow_f1": 0.9703,
+      "elapsed_ms": 55555,
+      "page": "el_print__84d844c6_001"
+    },
+    {
+      "category": "el_print",
+      "stats": {
+        "cer_ro": 0.1087,
+        "order_tau": 1.0,
+        "ref_chars": 635,
+        "hyp_chars": 566
+      },
+      "cer": 0.1087,
+      "wer": 0.1134,
+      "bow_f1": 0.9341,
+      "elapsed_ms": 33907,
+      "page": "el_print__957ac153_000"
+    }
+  ],
+  "pipeline": "browser-nemotron",
+  "summary": {
+    "by_category": {
+      "el_print": {
+        "bow_f1": 0.9705,
+        "cer": 0.0289,
+        "cer_dipl": null,
+        "cer_ro": 0.0474,
+        "cer_w": 0.0124,
+        "order_tau": 0.9104,
+        "pages": 5,
+        "sec_per_page": 68.0,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.0471
+      }
+    },
+    "overall": {
+      "bow_f1": 0.9705,
+      "cer": 0.0289,
+      "cer_dipl": null,
+      "cer_ro": 0.0474,
+      "cer_w": 0.0124,
+      "order_tau": 0.9104,
+      "pages": 5,
+      "sec_per_page": 68.0,
+      "table_row_f1": null,
+      "toc_page_acc": null,
+      "wer": 0.0471
+    }
+  },
+  "notes": "browser bench: ocr_Nemotron-3.5-Parse-ONNX_webgpu_q4_0_el_mono.json"
+}

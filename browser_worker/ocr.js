@@ -90,6 +90,16 @@ export const MODELS = {
     externalData: { decoder_model_merged: 2, embed_tokens: 1, vision_encoder: 1 },
     label: "Chandra OCR 2 (Hebrew print; ~18 GB memory)",
   },
+  // Our q4 export of NVIDIA Nemotron 3.5 Parse (nemotron_export.py). Not a
+  // transformers.js model: `runner: "nemotron"` loads nemotron.js
+  // (onnxruntime-web). It reads the whole page at up to 2048x1664 and
+  // answers in tagged blocks the coordinator turns into text.
+  "ocr-runner/Nemotron-3.5-Parse-ONNX": {
+    runner: "nemotron",
+    pipeline: "browser-nemotron", dtype: { webgpu: "q4", wasm: "q4" },
+    maxNewTokens: 8192,
+    label: "Nemotron Parse 0.6B (~880 MB download, ~3 GB memory)",
+  },
   "ocr-runner/LightOnOCR-3-1B-ONNX": {
     prompt: "", imageFirst: true,
     pipeline: "browser-lighton3-1b", dtype: { webgpu: "q4", wasm: "q4" },

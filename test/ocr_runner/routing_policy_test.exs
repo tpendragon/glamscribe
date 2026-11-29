@@ -229,4 +229,24 @@ defmodule OcrRunner.RoutingPolicyTest do
 
     assert %{^page => {+0.0, _}} = RoutingPolicy.evidence()[{"browser-lighton3-1b", read}]
   end
+
+  test "a browser bench's raw output is what's cleaned and scored" do
+    [page] = ids(~w(el_print)) |> Enum.take(1)
+    gt = Evals.pages() |> Enum.find(&(&1.id == page))
+    file = Path.join(System.tmp_dir!(), "bench_#{System.unique_integer([:positive])}.json")
+    raw = "<x_0.1><y_0.1>#{gt.ground_truth}<x_0.9><y_0.9><class_Text>"
+
+    # `text` as an older runner cleaned it (wrongly, here); `raw` wins
+    File.write!(
+      file,
+      Jason.encode!(%{"results" => [%{"spec" => page, "text" => "", "raw" => raw}]})
+    )
+
+    on_exit(fn -> File.rm(file) end)
+
+    {:ok, _, [res]} =
+      Evals.import_browser(file, "browser-nemotron", %{"mode" => "page", "max_side" => 2048})
+
+    assert res.cer < 0.01
+  end
 end
