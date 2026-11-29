@@ -28,6 +28,22 @@ config :ocr_runner, OcrRunner.CollectionExports, debounce_s: 600
 # concurrent collection downloads per client IP / in total
 config :ocr_runner, OcrRunnerWeb.DownloadLimiter, per_ip: 2, total: 32
 
+# /api/v1 requests per minute, per client IP and per worker account
+config :ocr_runner, OcrRunnerWeb.Plugs.RateLimit,
+  per_ip_per_minute: 600,
+  per_token_per_minute: 240
+
+# the contribute page's totals and leaderboard: computed at most this often
+config :ocr_runner, OcrRunner.Volunteer.SummaryCache, interval_ms: 3000
+
+# Volunteer leases and sign-ups: live leases a worker may hold, leases it
+# may be granted per hour (browser-only tokens / trusted ones), and new
+# accounts per client IP per hour
+config :ocr_runner, OcrRunner.Volunteer,
+  max_leases: [browser: 2, trusted: 8],
+  leases_per_hour: [browser: 900, trusted: 3600],
+  registrations_per_ip_per_hour: 10
+
 config :ocr_runner, Oban,
   engine: Oban.Engines.Basic,
   repo: OcrRunner.Repo,

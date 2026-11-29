@@ -14,16 +14,22 @@ defmodule OcrRunner.Volunteer.Client do
     * `"route"` — run the page picker here and send its classification;
     * `"ocr"` — run exactly the pipeline the page's route names (in this
       machine's runtime, e.g. GGUF on llama-server).
+
+  The coordinator rate-limits workers (429 with `Retry-After`): a limited
+  lease makes `run/1` wait that long before asking again; a limited result
+  or route submission is sent once more after the wait (per-minute limits,
+  well within the lease).
   """
 
   require Logger
   alias OcrRunner.{Models, PageProcessor}
 
   @doc """
-  Process one unit. Returns `{:ok, page_id}`, `:no_work`, or `{:error, reason}`.
-  Options: `:server`, `:token`, `:pipelines` (what we host; default
-  `Models.hostable_pipelines/0`), `:item_id`, `:classify` and
-  `:process_route` (funs, for tests).
+  Process one unit. Returns `{:ok, page_id}`, `:no_work`,
+  `{:rate_limited, seconds}` (leasing; ask again after that long), or
+  `{:error, reason}`. Options: `:server`, `:token`, `:pipelines` (what we
+  host; default `Models.hostable_pipelines/0`), `:item_id`, `:classify`,
+  `:process_route` and `:sleep` (funs, for tests).
   """
   def run_once(opts) do
     with {:ok, unit} <- lease(opts) do
@@ -45,7 +51,7 @@ defmodule OcrRunner.Volunteer.Client do
   # or a model-server router) sends a ready classification instead.
   defp route(unit, opts) do
     with {:ok, body} <- route_body(page_input(unit), opts) do
-      case Req.post(req(opts), url: "/api/v1/leases/#{unit["page_id"]}", json: body) do
+      case post(opts, "/api/v1/leases/#{unit["page_id"]}", body) do
         {:ok, %{status: 201}} -> :ok
         {:ok, %{status: s, body: b}} -> {:error, {:route, s, b}}
         {:error, e} -> {:error, e}
@@ -105,22 +111,32 @@ defmodule OcrRunner.Volunteer.Client do
       :no_work when once ->
         {:ok, done}
 
+      {:rate_limited, secs} when once ->
+        {:error, {:rate_limited, secs}}
+
+      {:rate_limited, secs} ->
+        Logger.warning("volunteer: lease limit reached, waiting #{secs} s")
+        sleep(opts, secs * 1000)
+        loop(opts, max, done, idle_ms)
+
       {:error, e} when once ->
         {:error, e}
 
       other ->
         if other != :no_work, do: Logger.warning("volunteer: #{inspect(other)}")
-        Process.sleep(idle_ms)
+        sleep(opts, idle_ms)
         loop(opts, max, done, idle_ms)
     end
   end
+
+  defp sleep(opts, ms), do: Keyword.get(opts, :sleep, &Process.sleep/1).(ms)
 
   defp req(opts) do
     Req.new(
       base_url: Keyword.fetch!(opts, :server),
       auth: {:bearer, Keyword.fetch!(opts, :token)},
       receive_timeout: 60_000,
-      retry: :transient
+      retry: &retry?/2
     )
     # tests point this at the Phoenix endpoint in-process
     |> Req.merge(Keyword.get(opts, :req_options, []))
@@ -134,8 +150,41 @@ defmodule OcrRunner.Volunteer.Client do
     case Req.post(req(opts), url: "/api/v1/leases", json: body) do
       {:ok, %{status: 200, body: unit}} -> {:ok, unit}
       {:ok, %{status: 204}} -> :no_work
+      {:ok, %{status: 429} = resp} -> {:rate_limited, retry_after(resp)}
       {:ok, %{status: s, body: b}} -> {:error, {:lease, s, b}}
       {:error, e} -> {:error, e}
+    end
+  end
+
+  @doc false
+  # Req's transient retries (any method), except 429s, which we handle:
+  # their Retry-After can be long (a lease limit is hourly).
+  def retry?(_request, %Req.Response{status: s}), do: s in [408, 500, 502, 503, 504]
+
+  def retry?(_request, %Req.TransportError{reason: r}),
+    do: r in [:timeout, :econnrefused, :closed]
+
+  def retry?(_request, _exception), do: false
+
+  # seconds from a 429's Retry-After (60 if it's missing or not a number)
+  defp retry_after(resp) do
+    with [value | _] <- Req.Response.get_header(resp, "retry-after"),
+         {secs, ""} when secs > 0 <- Integer.parse(value) do
+      secs
+    else
+      _ -> 60
+    end
+  end
+
+  # a POST that waits out one 429 (Retry-After) and tries again
+  defp post(opts, url, body) do
+    case Req.post(req(opts), url: url, json: body) do
+      {:ok, %{status: 429} = resp} ->
+        sleep(opts, retry_after(resp) * 1000)
+        Req.post(req(opts), url: url, json: body)
+
+      other ->
+        other
     end
   end
 
@@ -213,7 +262,7 @@ defmodule OcrRunner.Volunteer.Client do
       provenance: provenance(r)
     }
 
-    case Req.post(req(opts), url: "/api/v1/leases/#{unit["page_id"]}", json: body) do
+    case post(opts, "/api/v1/leases/#{unit["page_id"]}", body) do
       {:ok, %{status: 201}} -> :ok
       {:ok, %{status: s, body: b}} -> {:error, {:submit, s, b}}
       {:error, e} -> {:error, e}

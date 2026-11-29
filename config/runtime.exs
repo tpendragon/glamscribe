@@ -187,6 +187,46 @@ if gold = System.get_env("OCR_VOLUNTEER_GOLD_RATE") do
   end
 end
 
+# Abuse limits (defaults in config.exs): OCR_API_PER_IP_PER_MINUTE,
+# OCR_API_PER_TOKEN_PER_MINUTE (/api/v1 requests), OCR_VOLUNTEER_MAX_LEASES
+# and OCR_CLI_MAX_LEASES (live leases per browser-only / trusted worker),
+# OCR_VOLUNTEER_LEASES_PER_HOUR and OCR_CLI_LEASES_PER_HOUR,
+# OCR_REGISTRATIONS_PER_IP_PER_HOUR.
+int_env = fn name ->
+  case Integer.parse(System.get_env(name) || "") do
+    {n, ""} when n > 0 -> n
+    _ -> nil
+  end
+end
+
+api_limits =
+  [
+    per_ip_per_minute: int_env.("OCR_API_PER_IP_PER_MINUTE"),
+    per_token_per_minute: int_env.("OCR_API_PER_TOKEN_PER_MINUTE")
+  ]
+  |> Enum.reject(fn {_, v} -> is_nil(v) end)
+
+if api_limits != [], do: config(:ocr_runner, OcrRunnerWeb.Plugs.RateLimit, api_limits)
+
+pair = fn browser, trusted ->
+  Enum.reject([browser: int_env.(browser), trusted: int_env.(trusted)], fn {_, v} -> is_nil(v) end)
+end
+
+volunteer_limits =
+  [
+    max_leases: pair.("OCR_VOLUNTEER_MAX_LEASES", "OCR_CLI_MAX_LEASES"),
+    leases_per_hour: pair.("OCR_VOLUNTEER_LEASES_PER_HOUR", "OCR_CLI_LEASES_PER_HOUR")
+  ]
+  |> Enum.reject(fn {_, v} -> v == [] end)
+  |> then(fn limits ->
+    case int_env.("OCR_REGISTRATIONS_PER_IP_PER_HOUR") do
+      nil -> limits
+      n -> Keyword.put(limits, :registrations_per_ip_per_hour, n)
+    end
+  end)
+
+if volunteer_limits != [], do: config(:ocr_runner, OcrRunner.Volunteer, volunteer_limits)
+
 # OCR_VOLUNTEER_REGISTRATION=open lets anyone self-register at /contribute
 # (default: closed, only OCR_VOLUNTEER_TOKENS may work).
 case System.get_env("OCR_VOLUNTEER_REGISTRATION") do

@@ -86,6 +86,25 @@ answers the same way, and they never appear in the public feed. Gold pages give 
 the leaderboard. That score can catch broken setups and bad actors, and decide
 whose readings need a second reader.
 
+Gold pages are the eval pages marked `"gold": true` in `evals/pages*.json`
+(`OcrRunner.Volunteer.import_gold/0` imports exactly those). Their
+transcription, every model's output, the diffs and the per-page scores are
+admin-only on `/evals`: the public sees "hidden: used to check volunteers" and
+the aggregates (run and category means still include them). Items that only
+hold gold pages 404 everywhere (item page, downloads, IIIF, collection
+exports). Scoring a submission compares at most 2× the reference length
+(12 000 characters of reference at most; far longer text fails outright), and
+it runs before the database transaction.
+
+**Limits.** A worker holds at most 2 live leases (browser-only tokens; 8 for
+trusted ones): a new lease releases its oldest. It is granted at most 900
+leases an hour (3600 trusted), renewals included. `/api/v1` allows 600
+requests a minute per IP and 240 per account; sign-ups are 10 an hour per IP.
+Over a limit the API answers 429 with `Retry-After`, which both workers wait
+out. Pages are picked with `FOR UPDATE SKIP LOCKED`, so concurrent leases
+never share a page. Settings: `config/config.exs` and the `OCR_*` variables
+in `config/runtime.exs`.
+
 ## 3. Ways to take part
 
 | who | how | what they read |

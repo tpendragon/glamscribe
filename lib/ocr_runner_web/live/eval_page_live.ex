@@ -2,6 +2,7 @@ defmodule OcrRunnerWeb.EvalPageLive do
   use OcrRunnerWeb, :live_view
 
   alias OcrRunner.{Evals, TextDiff}
+  alias OcrRunnerWeb.UserAuth
 
   @impl true
   def mount(%{"key" => key}, _session, socket) do
@@ -10,12 +11,19 @@ defmodule OcrRunnerWeb.EvalPageLive do
         {:ok, socket |> put_flash(:error, "No eval page #{key}") |> push_navigate(to: ~p"/evals")}
 
       page ->
+        # a volunteer gold page: its answers (transcription, outputs,
+        # diffs, per-page scores) are for admins only
+        gold? = Evals.gold?(page)
+        hidden? = gold? and not UserAuth.admin?(socket)
+
         {:ok,
          socket
          |> assign(:page_title, key)
-         |> assign(:page, page)
+         |> assign(:page, if(hidden?, do: %{id: page.id, category: page.category}, else: page))
+         |> assign(:gold, gold?)
+         |> assign(:hidden, hidden?)
          |> assign(:lang, lang_for(page.category))
-         |> assign(:results, Evals.results_for_page(key))
+         |> assign(:results, if(hidden?, do: [], else: Evals.results_for_page(key)))
          |> assign(:show_boxes, true)}
     end
   end
@@ -79,7 +87,26 @@ defmodule OcrRunnerWeb.EvalPageLive do
         <span class="font-mono text-xs font-medium text-stone-800">{@page.id}</span>
       </:crumbs>
 
-      <div class="grid min-h-[calc(100vh-2.75rem)] grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <section :if={@hidden} id="gold-hidden" class="mx-auto max-w-xl px-4 py-16 text-center">
+        <.icon name="hero-eye-slash" class="size-8 text-stone-400" />
+        <h1 class="mt-3 text-lg font-semibold text-stone-800">Hidden: used to check volunteers</h1>
+        <p class="mt-2 text-sm text-stone-600">
+          This page is one of the hidden test pages whose known transcription checks
+          volunteers' readings, so its transcription, model outputs and per-page scores
+          aren't shown. Its scores still count in each run's and category's totals.
+        </p>
+        <.link
+          navigate={~p"/evals/categories/#{@page.category}"}
+          class="mt-4 inline-block text-sm text-stone-600 underline hover:text-stone-900"
+        >
+          {String.replace(@page.category, "_", " ")} results
+        </.link>
+      </section>
+
+      <div
+        :if={!@hidden}
+        class="grid min-h-[calc(100vh-2.75rem)] grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+      >
         <%!-- image --%>
         <section class="border-r border-stone-200 bg-stone-200/60 p-4">
           <div class="sticky top-15">
@@ -87,6 +114,13 @@ defmodule OcrRunnerWeb.EvalPageLive do
               <span>
                 <.chip>{@page.category}</.chip>
                 <span class="ml-1">{@page.canvas_label}</span>
+                <span
+                  :if={@gold}
+                  id="gold-badge"
+                  class="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800"
+                >
+                  volunteer gold · hidden from the public
+                </span>
               </span>
               <button
                 :if={@selected && (@selected.regions || []) != []}

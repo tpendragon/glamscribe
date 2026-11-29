@@ -37,7 +37,7 @@ defmodule OcrRunner.Volunteer do
   """
 
   import Ecto.Query
-  alias OcrRunner.{Repo, Library, Metrics}
+  alias OcrRunner.{Repo, Library, Metrics, RateLimiter}
   alias OcrRunner.Library.Page
   alias OcrRunner.Volunteer.{Account, Contribution, Presence}
 
@@ -55,6 +55,7 @@ defmodule OcrRunner.Volunteer do
   # only pages explicitly offered to volunteers (`offer_item/2`); locally
   # queued pages belong to the Oban pipeline
   @workable ~w(offered leased)
+  @hour_ms 3_600_000
 
   def config, do: Application.get_env(:ocr_runner, __MODULE__, [])
   def lease_seconds, do: Keyword.get(config(), :lease_seconds, 15 * 60)
@@ -68,6 +69,33 @@ defmodule OcrRunner.Volunteer do
   untrusted_replication: 2`). 1 trusts every volunteer's single reading.
   """
   def untrusted_replication, do: Keyword.get(config(), :untrusted_replication, 2)
+
+  @doc """
+  Live leases one worker may hold at once (`max_leases: [browser: 2,
+  trusted: 8]`): self-registered (browser-only) tokens and trusted ones
+  (admin-issued, operator-configured). A lease beyond the cap releases the
+  worker's oldest other leases.
+  """
+  def max_leases(browser_only?), do: limit(:max_leases, browser_only?, 2, 8)
+
+  @doc """
+  Leases one worker may be granted per hour (`leases_per_hour: [browser:
+  900, trusted: 3600]`), renewals included, so renewing forever can't hold
+  pages without bound. Over it, `lease/2` is `{:error, {:rate_limited,
+  retry_after_seconds}}`.
+  """
+  def leases_per_hour(browser_only?), do: limit(:leases_per_hour, browser_only?, 900, 3600)
+
+  @doc "New accounts `register/2` allows per client IP per hour (`registrations_per_ip_per_hour`)."
+  def registrations_per_ip_per_hour, do: Keyword.get(config(), :registrations_per_ip_per_hour, 10)
+
+  defp limit(key, browser_only?, browser, trusted) do
+    limits = Keyword.get(config(), key, [])
+
+    if browser_only?,
+      do: Keyword.get(limits, :browser, browser),
+      else: Keyword.get(limits, :trusted, trusted)
+  end
 
   @doc """
   Whether anyone may self-register (`register/1`). `:open` for public
@@ -116,8 +144,26 @@ defmodule OcrRunner.Volunteer do
   Self-register a volunteer (a browser-only token). Returns
   `{:ok, account, token}`; the token is only ever available here. Names
   used by configured tokens are reserved.
+
+  With `ip:` (the client's address, `OcrRunnerWeb.ClientIP`) at most
+  `registrations_per_ip_per_hour/0` attempts per address and hour are
+  allowed; beyond that it's `{:error, {:rate_limited, retry_after_seconds}}`.
+  Options: `:ip`, `:now` (milliseconds, tests).
   """
-  def register(name), do: create_account(name, %Account{})
+  def register(name, opts \\ []) do
+    case opts[:ip] do
+      nil ->
+        create_account(name, %Account{})
+
+      ip ->
+        now = Keyword.get_lazy(opts, :now, &RateLimiter.now_ms/0)
+
+        case RateLimiter.hit({:register, ip}, registrations_per_ip_per_hour(), @hour_ms, now) do
+          :ok -> create_account(name, %Account{})
+          {:error, ms} -> {:error, {:rate_limited, RateLimiter.retry_after_seconds(ms)}}
+        end
+    end
+  end
 
   @doc """
   An admin issues a command-line worker token (`admin_issued`: may lease
@@ -324,23 +370,51 @@ defmodule OcrRunner.Volunteer do
     * `:item_id`, `:gold` (force/skip a hidden test page), `:now` (tests).
 
   Every call also records the worker's presence (what it hosts, when it was
-  last seen). Returns `{:ok, unit}` or `:none`.
+  last seen). Returns `{:ok, unit}`, `:none`, or `{:error, {:rate_limited,
+  retry_after_seconds}}` past `leases_per_hour/1`.
+
+  A worker holds at most `max_leases/1` live leases: a new one releases its
+  oldest others back to the queue (rather than refusing, so a worker that
+  crashed and lost track of its pages isn't locked out until they expire).
+  Pages are picked with `FOR UPDATE SKIP LOCKED`, so concurrent leases never
+  get the same page.
   """
   def lease(worker, opts \\ []) do
     now = Keyword.get(opts, :now, DateTime.utc_now()) |> DateTime.truncate(:second)
+    browser_only? = Keyword.get(opts, :browser_only, false)
+    key = {:lease, worker}
+    limit = leases_per_hour(browser_only?)
+    now_ms = DateTime.to_unix(now, :millisecond)
+
+    case RateLimiter.check(key, limit, @hour_ms, now_ms) do
+      {:error, ms} ->
+        {:error, {:rate_limited, RateLimiter.retry_after_seconds(ms)}}
+
+      :ok ->
+        result = do_lease(worker, now, browser_only?, opts)
+        # only granted leases count toward the hourly limit
+        if result != :none, do: RateLimiter.hit(key, limit, @hour_ms, now_ms)
+        result
+    end
+  end
+
+  defp do_lease(worker, now, browser_only?, opts) do
     tasks = opts |> Keyword.get(:tasks, ["ocr"]) |> known_tasks()
-    pipelines = opts[:pipelines] |> capped() |> leasable(Keyword.get(opts, :browser_only, false))
+    pipelines = opts[:pipelines] |> capped() |> leasable(browser_only?)
     record_presence(worker, pipelines, tasks, now)
 
     gold? = Keyword.get_lazy(opts, :gold, fn -> :rand.uniform() < gold_rate() end)
 
+    # Each pick locks its page row (FOR UPDATE SKIP LOCKED): a concurrent
+    # lease skips it instead of reading it as free, so two leases never get
+    # the same page.
     Repo.transaction(fn ->
       pick =
         cond do
           "ocr" not in tasks ->
             nil
 
-          page = gold? && is_nil(opts[:item_id]) && next_gold(worker, pipelines) ->
+          page = gold? && is_nil(opts[:item_id]) && next_gold(worker, now, pipelines) ->
             {"ocr", page}
 
           page = next_page(worker, now, opts[:item_id], opts[:scripts], pipelines) ->
@@ -373,12 +447,49 @@ defmodule OcrRunner.Volunteer do
               ]
             )
 
+          release_extra_leases(worker, page.id, now, max_leases(browser_only?))
           page = %{Repo.preload(page, :item) | lease_expires_at: expires, leased_by: worker}
           {:ok, unit(page, task)}
       end
     end)
     # nothing in the transaction rolls back; failures raise
     |> then(fn {:ok, result} -> result end)
+  end
+
+  # A worker holds at most `max` live leases: taking one more releases its
+  # oldest others (they go back to the queue), so leasing with a different
+  # item_id can't pile up pages. Rows another transaction has locked (the
+  # same worker leasing concurrently) are skipped rather than waited for,
+  # so two of its leases can't deadlock.
+  defp release_extra_leases(worker, keep_id, now, max) do
+    held =
+      Repo.all(
+        from p in Page,
+          where: p.leased_by == ^worker and p.lease_expires_at > ^now and p.id != ^keep_id,
+          order_by: [desc: p.lease_expires_at, desc: p.id],
+          select: p.id,
+          lock: "FOR UPDATE SKIP LOCKED"
+      )
+
+    case Enum.drop(held, max - 1) do
+      [] -> :ok
+      ids -> release_leases(ids)
+    end
+  end
+
+  defp release_leases(ids) do
+    from(p in Page,
+      where: p.id in ^ids,
+      update: [
+        set: [
+          leased_by: nil,
+          lease_expires_at: nil,
+          # gold pages keep their own status
+          status: fragment("CASE WHEN ? = 'leased' THEN 'offered' ELSE ? END", p.status, p.status)
+        ]
+      ]
+    )
+    |> Repo.update_all([])
   end
 
   @tasks ~w(route ocr)
@@ -450,6 +561,7 @@ defmodule OcrRunner.Volunteer do
     |> hosted(pipelines)
     |> maybe_item(item_id)
     |> maybe_scripts(scripts)
+    |> lock_pick()
     |> Repo.one()
   end
 
@@ -478,8 +590,12 @@ defmodule OcrRunner.Volunteer do
     )
     |> free_or_mine(worker, now)
     |> maybe_item(item_id)
+    |> lock_pick()
     |> Repo.one()
   end
+
+  # lock only the page row (not joined items, which concurrent leases share)
+  defp lock_pick(q), do: lock(q, [p], fragment("FOR UPDATE OF ? SKIP LOCKED", p))
 
   defp maybe_scripts(q, nil), do: q
 
@@ -502,7 +618,7 @@ defmodule OcrRunner.Volunteer do
   # A gold page this worker hasn't done yet (random, so order can't be
   # learned), routed to a pipeline it hosts, so a gold unit always looks
   # like the work that worker normally gets.
-  defp next_gold(worker, pipelines) do
+  defp next_gold(worker, now, pipelines) do
     from(p in Page,
       where: not is_nil(p.gold_text) and p.id not in subquery(done_by(worker)),
       # pages currently in normal volunteer work are never used as gold
@@ -510,7 +626,9 @@ defmodule OcrRunner.Volunteer do
       order_by: fragment("random()"),
       limit: 1
     )
+    |> free_or_mine(worker, now)
     |> hosted(pipelines)
+    |> lock_pick()
     |> Repo.one()
   end
 
@@ -781,10 +899,16 @@ defmodule OcrRunner.Volunteer do
   A `browser_only` (untrusted) reading raises the page's replication to
   `untrusted_replication/0`, so it is only accepted once another reading
   agrees. Returns `{:ok, contribution}` or `{:error, reason}`.
+
+  The CER comparisons a submission needs (against a gold page's known
+  text, or against the page's other readings) are bounded
+  (`OcrRunner.Metrics.bounded_cer/2`) and computed before the transaction,
+  so no row lock or connection is held while they run.
   """
   def submit(worker, page_id, attrs, opts \\ []) do
     now = Keyword.get(opts, :now, DateTime.utc_now())
     untrusted? = Keyword.get(opts, :browser_only, false)
+    scores = precompute_scores(page_id, worker, attrs, untrusted?, now)
 
     Repo.transaction(fn ->
       page = locked_page(page_id) || Repo.rollback(:not_found)
@@ -816,8 +940,8 @@ defmodule OcrRunner.Volunteer do
             end
 
           if gold?,
-            do: score_gold(page, worker, attrs),
-            else: record_reading(page, worker, attrs, untrusted?)
+            do: score_gold(page, worker, attrs, scores),
+            else: record_reading(page, worker, attrs, untrusted?, scores)
       end
     end)
     |> tap(fn
@@ -831,6 +955,69 @@ defmodule OcrRunner.Volunteer do
       _ ->
         :ok
     end)
+  end
+
+  # The comparisons submit/4 will make, computed outside its transaction:
+  # `%{{ref, hyp} => cer}`. Whatever is missing by then (another reading
+  # arrived meanwhile, or the submission is refused anyway) is computed
+  # where it's needed (`cer/4`). Only for a live lease on open work, so a
+  # submission that will be refused costs no comparison.
+  defp precompute_scores(page_id, worker, attrs, untrusted?, now) do
+    with %Page{} = page <- is_integer(page_id) && Repo.get(Page, page_id),
+         nil <- lease_problem(page, worker, now),
+         true <- gold_unit?(page) or page.status in @workable,
+         {:ok, valid} <-
+           OcrRunner.Volunteer.Submission.validate(
+             attrs,
+             OcrRunner.Volunteer.Submission.bounds(page)
+           ) do
+      text = clean(valid)["text"]
+
+      if gold_unit?(page) do
+        %{{page.gold_text, text} => score_text(page.gold_text, text, :gold)}
+      else
+        readings =
+          Repo.all(
+            from c in Contribution,
+              where: c.page_id == ^page.id and c.status not in ["rejected", "superseded"],
+              order_by: c.id,
+              select: c.text
+          ) ++ [text]
+
+        needed =
+          if untrusted?,
+            do: max(page.replication, untrusted_replication()),
+            else: page.replication
+
+        case readings do
+          [first | rest] when length(readings) >= needed ->
+            Map.new(rest, &{{first, &1}, score_text(first, &1, :agreement)})
+
+          _ ->
+            %{}
+        end
+      end
+    else
+      _ -> %{}
+    end
+  end
+
+  defp cer(scores, ref, hyp, kind \\ :agreement),
+    do: Map.get_lazy(scores, {ref, hyp}, fn -> score_text(ref, hyp, kind) end)
+
+  # Bounded CER, reported as telemetry (`[:ocr_runner, :volunteer, :score]`:
+  # characters compared, the outcome, and whether a transaction was open,
+  # which it shouldn't be for submissions).
+  defp score_text(ref, hyp, kind) do
+    result = Metrics.bounded_cer(hyp, ref)
+
+    :telemetry.execute(
+      [:ocr_runner, :volunteer, :score],
+      %{compared: result.compared},
+      %{kind: kind, outcome: result.outcome, in_transaction: Repo.in_transaction?()}
+    )
+
+    result.cer
   end
 
   defp route_pipeline(%{"pipeline" => p}) when is_binary(p), do: p
@@ -848,7 +1035,7 @@ defmodule OcrRunner.Volunteer do
     end
   end
 
-  defp record_reading(page, worker, attrs, untrusted?) do
+  defp record_reading(page, worker, attrs, untrusted?, scores) do
     c = insert_contribution(page, worker, attrs)
 
     # an untrusted reading waits for another that agrees
@@ -858,7 +1045,7 @@ defmodule OcrRunner.Volunteer do
     from(p in Page, where: p.id == ^page.id)
     |> Repo.update_all(set: [leased_by: nil, lease_expires_at: nil, replication: replication])
 
-    settle(Repo.reload!(page))
+    settle(Repo.reload!(page), scores)
     Repo.reload!(c)
   end
 
@@ -914,8 +1101,8 @@ defmodule OcrRunner.Volunteer do
   defdelegate clean_regions(regions), to: OcrRunner.PageData, as: :sanitize_regions
 
   # Score against the known text; never touches the page's own OCR.
-  defp score_gold(page, worker, attrs) do
-    cer = Metrics.score(page.gold_text, attrs["text"]).cer
+  defp score_gold(page, worker, attrs, scores) do
+    cer = cer(scores, page.gold_text, attrs["text"], :gold)
 
     c =
       insert_contribution(
@@ -946,11 +1133,13 @@ defmodule OcrRunner.Volunteer do
   end
 
   @doc """
-  Create hidden gold pages from eval pages with ground truth. Reuses the
-  real item/page when it's already in the library (so gold units look like
-  any other page); otherwise creates a hidden item (status "gold").
+  Create hidden gold pages from eval pages with ground truth: by default
+  the eval pages designated as gold (`OcrRunner.Evals.gold_pages/0`, whose
+  answers the public eval pages don't show). Reuses the real item/page when
+  it's already in the library (so gold units look like any other page);
+  otherwise creates a hidden item (status "gold").
   """
-  def import_gold(eval_pages \\ OcrRunner.Evals.pages()) do
+  def import_gold(eval_pages \\ OcrRunner.Evals.gold_pages()) do
     for ep <- eval_pages, is_binary(ep[:ground_truth]) and ep.ground_truth != "", reduce: 0 do
       n ->
         item =
@@ -996,7 +1185,7 @@ defmodule OcrRunner.Volunteer do
   defp gold_language(category), do: @languages[category |> String.split("_") |> hd()]
 
   @doc false
-  def settle(%Page{} = page) do
+  def settle(%Page{} = page, scores \\ %{}) do
     cs =
       Repo.all(
         from c in Contribution,
@@ -1013,7 +1202,8 @@ defmodule OcrRunner.Volunteer do
 
       true ->
         [first | rest] = cs
-        cers = Enum.map(rest, &Metrics.score(first.text, &1.text).cer)
+        # bounded: readings are untrusted and may be long
+        cers = Enum.map(rest, &cer(scores, first.text, &1.text))
         worst = Enum.max(cers)
 
         if worst <= agree_cer() do

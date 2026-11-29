@@ -2,17 +2,31 @@ defmodule OcrRunnerWeb.EvalRunLive do
   use OcrRunnerWeb, :live_view
 
   alias OcrRunner.Evals
+  alias OcrRunnerWeb.UserAuth
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
     run = Evals.get_run!(id)
+
+    # volunteer gold pages: per-page rows for admins; the public gets a count
+    # and their mean (the run's totals include them)
+    gold = if UserAuth.admin?(socket), do: MapSet.new(), else: Evals.gold_ids()
+    {hidden, shown} = Enum.split_with(run.results, &MapSet.member?(gold, &1.page_key))
 
     {:ok,
      socket
      |> assign(:page_title, "Run ##{run.id} · #{run.pipeline}")
      |> assign(:run, run)
      |> assign(:by_category, (run.summary["by_category"] || %{}) |> Enum.sort())
-     |> stream(:results, run.results)}
+     |> assign(:hidden, hidden_summary(hidden))
+     |> stream(:results, shown)}
+  end
+
+  defp hidden_summary([]), do: nil
+
+  defp hidden_summary(results) do
+    cers = for %{cer: c} <- results, is_number(c), do: c
+    %{pages: length(results), cer: if(cers != [], do: Enum.sum(cers) / length(cers))}
   end
 
   defp layout_label(run),
@@ -77,6 +91,17 @@ defmodule OcrRunnerWeb.EvalRunLive do
             </div>
           </div>
         </section>
+
+        <p
+          :if={@hidden}
+          id="results-hidden"
+          class="flex items-center gap-2 rounded-lg bg-stone-100 px-3 py-2 text-sm text-stone-600"
+        >
+          <.icon name="hero-eye-slash" class="size-4 text-stone-400" />
+          {@hidden.pages} {if @hidden.pages == 1, do: "page is", else: "pages are"} hidden: used to check volunteers · mean CER {pct(
+            @hidden.cer
+          )}
+        </p>
 
         <div class="overflow-x-auto rounded-lg border border-stone-200 bg-white shadow-sm">
           <table class="w-full text-sm">

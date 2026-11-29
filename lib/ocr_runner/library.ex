@@ -297,11 +297,13 @@ defmodule OcrRunner.Library do
     )
   end
 
-  @doc "Ids of the items in a collection (by collection id)."
+  @doc "Ids of the items in a collection (by collection id); never hidden gold holders."
   def collection_item_ids(collection_id) do
     Repo.all(
       from ci in CollectionItem,
-        where: ci.collection_id == ^collection_id,
+        join: i in Item,
+        on: i.id == ci.item_id,
+        where: ci.collection_id == ^collection_id and i.status != "gold",
         order_by: ci.item_id,
         select: ci.item_id
     )
@@ -384,8 +386,13 @@ defmodule OcrRunner.Library do
 
   # ---- lightweight queries for the web UI --------------------------------------
 
-  @doc "An item without its pages preloaded."
-  def get_item_summary!(id), do: Repo.get!(Item, id)
+  @doc """
+  An item without its pages preloaded. Items that only hold hidden gold
+  pages (status "gold") don't exist for the public: `Ecto.NoResultsError`
+  (a 404) like an unknown id.
+  """
+  def get_item_summary!(id),
+    do: Repo.one!(from i in Item, where: i.id == ^id and i.status != "gold")
 
   @doc "Page metadata (no text/regions) for an item, in canvas order."
   def list_page_summaries(item_id) do
