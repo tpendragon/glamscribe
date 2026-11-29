@@ -193,7 +193,8 @@ defmodule OcrRunnerWeb.GoldVisibilityTest do
     end
 
     test "nor do listings or the activity feed", %{conn: conn} do
-      refute Enum.any?(Library.list_items(), fn {i, _, _} -> i.id == "gold-holder" end)
+      ids = Enum.map(Library.Browse.list(Library.Browse.parse(%{})).entries, & &1.id)
+      refute "gold-holder" in ids
       {:ok, _view, html} = live(conn, ~p"/")
       refute html =~ "gold-holder"
       assert Volunteer.summary().recent == []

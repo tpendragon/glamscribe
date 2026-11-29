@@ -173,50 +173,6 @@ defmodule OcrRunner.DigitalCollectionsTest do
     test "fetch_page/3 past the end" do
       assert DC.fetch_page(%{filter: Stub.filter()}, 9, 2) == {:ok, %{ids: [], total: 0}}
     end
-
-    test "stream_items/2 pages lazily, skips repeats and stops after a short page" do
-      c = %{filter: Stub.filter()}
-
-      assert DC.stream_items(c, per_page: 2) |> Enum.take(1) == [hd(Stub.ids())]
-      assert_received {:stub_request, _, "/search", %{"page" => "1"}}
-      refute_received {:stub_request, _, "/search", %{"page" => "2"}}
-
-      assert DC.stream_items(c, per_page: 2) |> Enum.to_list() == Stub.ids()
-      refute_received {:stub_request, _, "/search", %{"page" => "4"}}
-    end
-
-    test "stream_items/2 stops on an empty page and can start later" do
-      Stub.install(
-        search: fn page -> if page == 3, do: {200, Stub.fixture("search_empty.html")} end
-      )
-
-      c = %{filter: Stub.filter()}
-
-      assert DC.stream_items(c, per_page: 2) |> Enum.to_list() == Enum.take(Stub.ids(), 3)
-
-      assert DC.stream_items(c, per_page: 2, start_page: 2) |> Enum.to_list() ==
-               Enum.slice(Stub.ids(), 1, 2)
-    end
-
-    test "stream_items/1 pages by the configured page size" do
-      # the stub's first page is shorter than a real page size, so it stops there
-      ids = DC.stream_items(%{filter: Stub.filter()}) |> Enum.to_list()
-      assert ids != [] and ids == Enum.take(Stub.ids(), length(ids))
-      assert_received {:stub_request, _, "/search", %{"per_page" => per_page}}
-      assert per_page == to_string(DC.per_page())
-    end
-
-    test "an empty collection streams nothing" do
-      assert DC.stream_items(%{filter: "Empty"}, per_page: 2) |> Enum.to_list() == []
-    end
-
-    test "stream_items/2 raises on HTTP errors" do
-      Stub.install(search: fn page -> if page == 2, do: {502, "bad gateway"} end)
-
-      assert_raise RuntimeError, ~r/page 2.*502/, fn ->
-        DC.stream_items(%{filter: Stub.filter()}, per_page: 2) |> Enum.to_list()
-      end
-    end
   end
 
   describe "scraping helpers" do

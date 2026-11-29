@@ -202,40 +202,6 @@ defmodule OcrRunner.DigitalCollections do
     end
   end
 
-  @doc """
-  Lazily page through a collection, yielding Figgy item UUIDs (each a valid
-  input to `OcrRunner.IIIF.manifest_url/1` / `OcrRunner.Library.ingest/2`).
-  Raises on HTTP errors; `OcrRunner.Workers.IngestCollection` uses
-  `fetch_page/3` instead so it can resume. Options: `:start_page`,
-  `:per_page`.
-  """
-  def stream_items(collection, opts \\ []) do
-    per_page = Keyword.get(opts, :per_page, per_page())
-
-    Stream.resource(
-      fn -> {Keyword.get(opts, :start_page, 1), MapSet.new()} end,
-      fn
-        :halt ->
-          {:halt, :halt}
-
-        {page, seen} ->
-          case fetch_page(collection, page, per_page) do
-            {:ok, %{ids: []}} ->
-              {:halt, :halt}
-
-            {:ok, %{ids: ids}} ->
-              new = Enum.reject(ids, &MapSet.member?(seen, &1))
-              next = if length(ids) < per_page, do: :halt, else: {page + 1, Enum.into(new, seen)}
-              {new, next}
-
-            {:error, e} ->
-              raise "digital collections search failed on page #{page}: #{inspect(e)}"
-          end
-      end,
-      fn _ -> :ok end
-    )
-  end
-
   @doc "The search URL for a collection facet value."
   def search_url(filter, page \\ nil, per_page \\ nil) do
     params =

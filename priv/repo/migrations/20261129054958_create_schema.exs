@@ -1,8 +1,7 @@
 defmodule OcrRunner.Repo.Migrations.CreateSchema do
   use Ecto.Migration
 
-  # The whole schema for Postgres, squashed from the SQLite-era migrations
-  # (dev data is copied over with `mix ocr.import_sqlite`, not replayed).
+  # The whole schema for Postgres, squashed from the SQLite-era migrations.
   #
   # Free-form and URL columns are `text` (Postgres `varchar(255)` would cut
   # long labels and IIIF URLs). Map columns are `jsonb`; region lists are a

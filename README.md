@@ -60,7 +60,7 @@ mix ocr.eval chandra-page-gguf-q4 --only en
 
 A coordinator offers pages; authorized workers lease them, OCR locally and
 post results with provenance (`OcrRunner.Volunteer`). Anyone can read
-finished pages as JSON Lines (dataset format `ocr_runner.page/1`).
+finished pages as JSON Lines (dataset format `ocr_runner.page/2`).
 How it could grow from here (phases, trust model, decisions): `docs/COLLABORATIVE.md`.
 
 **The coordinator runs no models.** It hosts model files (`/models/router/*`,
@@ -112,9 +112,17 @@ mix ocr.ingest <figgy-id> [--pages 0-9] [--replication 2]
 # routed to models it hosts (with OCR_RUNTIME=gguf: the pipelines whose GGUF
 # weights are downloaded)
 OCR_RUNTIME=gguf mix ocr.volunteer --server https://coordinator.example --token $TOKEN [--once]
-# public results
-curl https://coordinator.example/api/v1/items/<item_id>/pages.jsonl
 ```
+
+Finished pages are public, readable from any origin (documented at `/data`):
+
+| URL | what |
+|---|---|
+| `/items/:id/pages.jsonl` | one `ocr_runner.page/2` record per finished page |
+| `/items/:id/text.txt` | reading text, page by page |
+| `/items/:id/annotations.json` | W3C AnnotationCollection of the OCR |
+| `/iiif/items/:id/manifest.json` | IIIF manifest with the OCR as annotations |
+| `/collections/:slug/pages.jsonl(.gz)` | every finished page of a collection |
 
 Browser worker (`browser_worker/`): in dev, Phoenix serves it at
 `/volunteer/` (used by `/contribute`; `/volunteer/index.html` is the bare
@@ -162,15 +170,6 @@ mix test        # creates and migrates ocr_runner_test on :5441
 defaults; `MIX_TEST_PARTITION` is appended to the test database name.
 Production reads `DATABASE_URL` (plus `POOL_SIZE`, `ECTO_IPV6`); a release
 migrates with `bin/ocr_runner eval "OcrRunner.Release.migrate()"`.
-
-Eval runs, eval results and routing approvals from the old SQLite dev
-database can be copied in once (ids kept; library items and volunteer
-accounts start fresh; needs the `sqlite3` CLI; the target tables must be
-empty):
-
-```sh
-mix ocr.import_sqlite path/to/ocr_runner_dev.db
-```
 
 ## Usage
 

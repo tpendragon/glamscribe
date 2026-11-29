@@ -1,9 +1,8 @@
 defmodule OcrRunner.PageData do
   @moduledoc """
-  Best-effort cleanup of stored page data (`regions`, `stats`) with the same
-  rules that validate new volunteer submissions
-  (`OcrRunner.Volunteer.Region`, `OcrRunner.Volunteer.Provenance`), for
-  rows stored before those rules existed:
+  Best-effort cleanup of stored page data (`regions`, `stats`) at display
+  and export time, with the same rules that validate new volunteer
+  submissions (`OcrRunner.Volunteer.Region`, `OcrRunner.Volunteer.Provenance`):
 
     * a region without a well-formed `bbox` and short `label` is dropped;
       a field with the wrong type is dropped (and an over-long `text`
@@ -12,13 +11,10 @@ defmodule OcrRunner.PageData do
       dropped; on volunteer pages (`pipeline` "volunteer:…") unknown keys
       are dropped too, as they came from an untrusted worker.
 
-  Used by `mix ocr.clean_page_data` and by pages that render stored rows.
+  Used by pages that render stored rows and for stored contributions.
   """
 
-  import Ecto.Query
-  alias OcrRunner.Repo
-  alias OcrRunner.Library.Page
-  alias OcrRunner.Volunteer.{Contribution, Embedded, Provenance, Region, Submission}
+  alias OcrRunner.Volunteer.{Embedded, Provenance, Region, Submission}
 
   @doc "Regions that can be rendered, exported and aggregated safely (at most 500)."
   def sanitize_regions(regions) when is_list(regions) do
@@ -36,7 +32,7 @@ defmodule OcrRunner.PageData do
 
   @doc """
   One region: `{:ok, region}` or `:drop`. A region that passes as it is
-  comes back unchanged (so clean rows aren't rewritten).
+  comes back unchanged.
   """
   def sanitize_region(%{} = r) do
     r = Embedded.stringify(r)
@@ -161,70 +157,6 @@ defmodule OcrRunner.PageData do
 
   defp volunteer?("volunteer:" <> _), do: true
   defp volunteer?(_), do: false
-
-  @doc """
-  Sanitize every stored page and contribution in place (`mix
-  ocr.clean_page_data`), in batches by id. Only rows that change are
-  written; `dry_run: true` counts them without writing. Returns
-  `%{pages: n, contributions: n}`.
-  """
-  def clean_stored(opts \\ []) do
-    dry? = Keyword.get(opts, :dry_run, false)
-    batch = Keyword.get(opts, :batch, 500)
-
-    pages =
-      each_batch(Page, [:id, :regions, :stats, :pipeline], batch, fn p ->
-        regions = sanitize_regions(p.regions)
-        stats = sanitize_stats(p.stats, p.pipeline)
-
-        if regions != p.regions or stats != p.stats do
-          unless dry?,
-            do:
-              Repo.update_all(from(x in Page, where: x.id == ^p.id),
-                set: [regions: regions, stats: stats]
-              )
-
-          true
-        end
-      end)
-
-    contributions =
-      each_batch(Contribution, [:id, :regions, :provenance], batch, fn c ->
-        regions = sanitize_regions(c.regions)
-        prov = sanitize_provenance(c.provenance)
-
-        if regions != c.regions or prov != c.provenance do
-          unless dry?,
-            do:
-              Repo.update_all(from(x in Contribution, where: x.id == ^c.id),
-                set: [regions: regions, provenance: prov]
-              )
-
-          true
-        end
-      end)
-
-    %{pages: pages, contributions: contributions}
-  end
-
-  # rows changed, walking the table by id
-  defp each_batch(schema, fields, size, fun, after_id \\ 0, n \\ 0) do
-    rows =
-      Repo.all(
-        from x in schema,
-          where: x.id > ^after_id,
-          order_by: x.id,
-          limit: ^size,
-          select: struct(x, ^fields)
-      )
-
-    n = n + Enum.count(rows, &(fun.(&1) == true))
-
-    case List.last(rows) do
-      nil -> n
-      last -> each_batch(schema, fields, size, fun, last.id, n)
-    end
-  end
 
   @doc "A page with regions and stats safe to render (for LiveViews)."
   def display(nil), do: nil

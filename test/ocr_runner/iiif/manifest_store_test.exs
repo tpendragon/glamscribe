@@ -343,7 +343,7 @@ defmodule OcrRunner.IIIF.ManifestStoreTest do
       HTTPStub.stub(fn conn -> Plug.Conn.send_resp(conn, 200, "[1, 2]") end)
       assert {:error, :not_a_manifest} = IIIF.fetch_document("https://example.org/m")
       HTTPStub.stub(fn conn -> Plug.Conn.send_resp(conn, 200, "<html>") end)
-      assert {:error, :not_a_manifest} = IIIF.fetch_json("https://example.org/m")
+      assert {:error, :not_a_manifest} = IIIF.fetch_document("https://example.org/m")
       HTTPStub.stub(fn conn -> Req.Test.transport_error(conn, :econnrefused) end)
       assert {:error, %Req.TransportError{}} = IIIF.fetch_document("https://example.org/m")
       HTTPStub.stub(fn _conn -> raise "boom" end)

@@ -59,11 +59,6 @@ defmodule OcrRunner.IIIF do
     with {:ok, doc} <- fetch_document(url), do: {:ok, Map.put(parse(doc.json, url), :source, doc)}
   end
 
-  @doc "GET a IIIF JSON document (manifest), decoded but not parsed."
-  def fetch_json(url) do
-    with {:ok, doc} <- fetch_document(url), do: {:ok, doc.json}
-  end
-
   @max_bytes 20 * 1024 * 1024
 
   @doc """

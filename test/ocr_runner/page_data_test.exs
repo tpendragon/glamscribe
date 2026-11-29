@@ -1,14 +1,13 @@
 defmodule OcrRunner.PageDataTest do
   @moduledoc """
   Rows stored before submissions were validated: the best-effort cleanup
-  (`OcrRunner.PageData`, `mix ocr.clean_page_data`) and the rendering and
+  (`OcrRunner.PageData`) and the rendering and
   export helpers that must not crash on them.
   """
   use OcrRunner.DataCase, async: true
 
   alias OcrRunner.{Dataset, Library, PageData, Repo}
   alias OcrRunner.Library.{Item, Page}
-  alias OcrRunner.Volunteer.Contribution
   alias OcrRunnerWeb.UI
 
   # what a vandal could store before validation existed
@@ -154,60 +153,6 @@ defmodule OcrRunner.PageDataTest do
       shown = PageData.display(page)
       assert length(shown.regions) == 3
       assert shown.stats["elapsed_ms"] == 2
-    end
-  end
-
-  describe "cleaning stored rows" do
-    setup %{page: page} do
-      c =
-        Repo.insert!(%Contribution{
-          page_id: page.id,
-          worker: "vandal",
-          text: "x",
-          regions: @bad_regions,
-          provenance: %{"elapsed_ms" => "slow", "runtime" => "ok"}
-        })
-
-      clean =
-        Repo.insert!(%Page{
-          item_id: "item-bad",
-          canvas_index: 1,
-          status: "done",
-          pipeline: "glm",
-          regions: [%{"bbox" => [0, 0, 1, 1], "label" => "text", "text" => "fine"}],
-          stats: %{"elapsed_ms" => 5}
-        })
-
-      %{contribution: c, clean: clean}
-    end
-
-    test "clean_stored rewrites only rows that change; dry runs count", ctx do
-      assert PageData.clean_stored(dry_run: true) == %{pages: 1, contributions: 1}
-      assert Repo.reload!(ctx.page).regions == @bad_regions
-
-      assert PageData.clean_stored(batch: 1) == %{pages: 1, contributions: 1}
-      page = Repo.reload!(ctx.page)
-      assert length(page.regions) == 3
-      assert page.stats == %{"elapsed_ms" => 2, "models" => [%{"name" => "glm"}]}
-      assert Repo.reload!(ctx.contribution).provenance == %{"runtime" => "ok"}
-      assert Repo.reload!(ctx.clean).updated_at == ctx.clean.updated_at
-
-      # idempotent
-      assert PageData.clean_stored() == %{pages: 0, contributions: 0}
-    end
-
-    test "mix ocr.clean_page_data", ctx do
-      Mix.shell(Mix.Shell.Process)
-      on_exit(fn -> Mix.shell(Mix.Shell.IO) end)
-
-      assert %{pages: 1} = Mix.Tasks.Ocr.CleanPageData.run(["--dry-run"])
-      assert_received {:mix_shell, :info, ["would change 1 pages and 1 contributions"]}
-      assert Repo.reload!(ctx.page).regions == @bad_regions
-
-      assert %{pages: 1} = Mix.Tasks.Ocr.CleanPageData.run([])
-      assert_received {:mix_shell, :info, ["changed 1 pages and 1 contributions"]}
-
-      assert_raise Mix.Error, fn -> Mix.Tasks.Ocr.CleanPageData.run(["--bogus"]) end
     end
   end
 end

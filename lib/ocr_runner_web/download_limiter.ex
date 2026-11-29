@@ -43,7 +43,8 @@ defmodule OcrRunnerWeb.DownloadLimiter do
     end
   end
 
-  @doc "Slots in use: `%{total: n, by_ip: %{ip => n}}`."
+  # test helper: slots in use, `%{total: n, by_ip: %{ip => n}}`
+  @doc false
   def usage, do: GenServer.call(__MODULE__, :usage)
 
   @impl true
