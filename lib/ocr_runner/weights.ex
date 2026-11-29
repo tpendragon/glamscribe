@@ -1,7 +1,10 @@
 defmodule OcrRunner.Weights do
   @moduledoc """
-  Downloads the GGUF model files listed in `llama/weights.json` into
-  `gguf/`, verifying each file's SHA-256 (pinned in the manifest).
+  Downloads the model files listed in `llama/weights.json`, verifying each
+  file's SHA-256 (pinned in the manifest). GGUF weights for `bin/llama` land
+  in `gguf/`; an entry with a `"dest"` (a path from the repo root) lands
+  there instead: the page models the coordinator serves to its workers
+  (`router/model/`, `model_server/models/`, group `page-models`).
 
   Files that already exist with the right size and hash are skipped;
   downloads go to a `.part` file and are renamed only after verification.
@@ -13,8 +16,13 @@ defmodule OcrRunner.Weights do
 
   def manifest_path, do: Path.join(@root, "llama/weights.json")
   def dir, do: Application.get_env(:ocr_runner, :gguf_dir, Path.join(@root, "gguf"))
+  def root, do: Application.get_env(:ocr_runner, :weights_root, @root)
 
-  @doc "Manifest entries as `{local_name, %{repo, file, sha256, size, group}}`."
+  @doc "Where a manifest entry's file lives locally."
+  def path(file, %{"dest" => dest}) when is_binary(dest), do: Path.join([root(), dest, file])
+  def path(file, _e), do: Path.join(dir(), file)
+
+  @doc "Manifest entries as `{local_name, %{repo, file, sha256, size, group[, dest]}}`."
   def manifest(path \\ manifest_path()) do
     path
     |> File.read!()
@@ -37,8 +45,6 @@ defmodule OcrRunner.Weights do
 
   @doc "Ensure `entries` are present and verified. Returns `:ok` or `{:error, [{file, reason}]}`."
   def fetch(entries, opts \\ []) do
-    File.mkdir_p!(dir())
-
     entries
     |> Enum.map(fn {file, e} -> {file, ensure(file, e, opts)} end)
     |> Enum.flat_map(fn
@@ -52,7 +58,8 @@ defmodule OcrRunner.Weights do
   end
 
   defp ensure(file, e, opts) do
-    path = Path.join(dir(), file)
+    path = path(file, e)
+    File.mkdir_p!(Path.dirname(path))
 
     if verified?(path, e) do
       Logger.info("weights: #{file} ok")

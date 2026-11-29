@@ -1,11 +1,15 @@
 defmodule Mix.Tasks.Ocr.FetchModels do
-  @shortdoc "Download and verify GGUF model weights for bin/llama"
+  @shortdoc "Download and verify model weights (GGUF for bin/llama, page models)"
   @moduledoc """
       mix ocr.fetch_models                  # everything in llama/weights.json
       mix ocr.fetch_models chandra2-q8      # one preset (plus its projector)
+      mix ocr.fetch_models page-models      # router, script and layout models for workers
       mix ocr.fetch_models --list
 
-  Files land in gguf/ and are checked against the pinned SHA-256.
+  GGUF files land in gguf/; page models in router/model/ and
+  model_server/models/ (from tpendragon/ocr-runner-page-models), where the
+  coordinator serves them at /models/router/ and /models/layout/. Every file
+  is checked against the pinned SHA-256.
   """
   use Mix.Task
   alias OcrRunner.Weights
@@ -30,7 +34,7 @@ defmodule Mix.Tasks.Ocr.FetchModels do
 
       true ->
         case Weights.fetch(entries) do
-          :ok -> Mix.shell().info("all #{length(entries)} file(s) verified in #{Weights.dir()}")
+          :ok -> Mix.shell().info("all #{length(entries)} file(s) verified")
           {:error, errs} -> Mix.raise("failed: #{inspect(errs)}")
         end
     end

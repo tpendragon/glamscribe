@@ -68,6 +68,37 @@ defmodule OcrRunner.WeightsTest do
     assert {:ok, %{type: :regular}} = File.lstat(Path.join(dir, "local.gguf"))
   end
 
+  test "an entry with a dest lands at that path from the weights root", %{dir: dir, entry: e} do
+    root = Path.join(dir, "repo")
+    Application.put_env(:ocr_runner, :weights_root, root)
+    on_exit(fn -> Application.delete_env(:ocr_runner, :weights_root) end)
+    e = Map.merge(e, %{"dest" => "router/model", "group" => "page-models"})
+
+    opts = serve()
+    assert :ok = Weights.fetch([{"script_crops.onnx", e}], opts)
+    assert_received {:get, "/org/repo/resolve/main/m.gguf"}
+    assert File.read!(Path.join(root, "router/model/script_crops.onnx")) == @body
+    refute File.exists?(Path.join(dir, "script_crops.onnx"))
+
+    assert :ok = Weights.fetch([{"script_crops.onnx", e}], opts)
+    refute_received {:get, _}
+  end
+
+  test "the manifest's page models are every model file the coordinator serves" do
+    page = Weights.select(Weights.manifest(), ["page-models"])
+    files = for {f, e} <- page, into: MapSet.new(), do: Path.join(e["dest"], f)
+
+    # OcrRunnerWeb.Endpoint serves these to workers at /models/router and /models/layout
+    for f <-
+          ~w(router/model/labels.json router/model/router_uint8.onnx router/model/script_labels.json
+             router/model/script_crops.onnx model_server/models/pp_doclayout_v3.onnx
+             model_server/models/pp_doclayout_v3_fp16.onnx) do
+      assert f in files, "#{f} missing from the page-models entries"
+    end
+
+    for {_, e} <- page, do: assert(e["repo"] == "tpendragon/ocr-runner-page-models")
+  end
+
   test "select/2 matches presets and their shared projectors" do
     entries = [
       {"a.gguf", %{"group" => "chandra2-q8"}},
