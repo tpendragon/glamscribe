@@ -40,7 +40,9 @@ defmodule OcrRunner.Volunteer.Region do
     |> cast(
       stringify(params),
       [:bbox, :label, :raw_label, :score, :order, :text, :model] ++
-        [:tier, :flags, :area], empty_values: [])
+        [:tier, :flags, :area],
+      empty_values: []
+    )
     |> validate_required([:bbox, :label])
     |> validate_bbox(bounds)
     |> validate_length(:label, max: 40)
