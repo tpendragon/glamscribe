@@ -101,6 +101,8 @@ defmodule OcrRunner.PageProcessorProcessTest do
       "t-plain" => model("t-plain", %{prompts: %{table: "TABLE PROMPT"}}),
       "t-html" => model("t-html", %{postprocess: :html}),
       "t-nemo" => model("t-nemo", %{postprocess: :nemotron}),
+      "t-dots" => model("t-dots", %{postprocess: :dots_layout}),
+      "t-lighton" => model("t-lighton", %{postprocess: :lighton}),
       "t-bad" => model("t-bad", %{}),
       "t-conf" => model("t-conf", %{logprobs: true, confidence_threshold: 0.08}),
       "t-page" => model("t-page", %{mode: :page}),
@@ -115,6 +117,12 @@ defmodule OcrRunner.PageProcessorProcessTest do
       "t-plain" => ["t-plain"],
       "t-html" => ["t-html"],
       "t-nemo" => ["t-nemo"],
+      "t-dots" => ["t-dots"],
+      "t-lighton" => ["t-lighton"],
+      # the routed pipelines "auto" picks below
+      "nemotron-page" => ["t-plain"],
+      "chandra-page" => ["t-plain"],
+      "lighton4b" => ["t-html"],
       "t-bad>plain" => ["t-bad", "t-plain"],
       "t-bad>bad" => ["t-bad", "t-bad"],
       "t-conf>plain" => ["t-conf", "t-plain"],
@@ -167,6 +175,14 @@ defmodule OcrRunner.PageProcessorProcessTest do
           if opts[:image_status],
             do: Plug.Conn.send_resp(conn, opts[:image_status], ""),
             else: Plug.Conn.send_resp(conn, 200, "JPEG:" <> conn.request_path)
+
+        conn.request_path == "/route" ->
+          send(test_pid, :routed)
+
+          case opts[:route] do
+            %{} = c -> Req.Test.json(conn, c)
+            _ -> Plug.Conn.send_resp(conn, 400, "no")
+          end
 
         conn.request_path == "/layout" ->
           if opts[:layout_status] do
@@ -503,5 +519,83 @@ defmodule OcrRunner.PageProcessorProcessTest do
 
   test "unknown pipeline raises" do
     assert_raise ArgumentError, fn -> PageProcessor.process(@page, "nope") end
+  end
+
+  test ":dots_layout and :lighton postprocessors" do
+    dots = ~s([{"bbox": [0, 0, 1, 1], "category": "Text", "text": "## Dots"}])
+    stub_servers(%{"t-dots" => dots}, regions: [region(0, [0, 0, 100, 100])])
+    assert {:ok, %{text: "Dots"}} = PageProcessor.process(@page, "t-dots")
+
+    lighton = ~s(<p>Text</p><div data-label="Image">a cat</div>)
+    stub_servers(%{"t-lighton" => lighton}, regions: [region(0, [0, 0, 100, 100])])
+    assert {:ok, %{text: "Text"}} = PageProcessor.process(@page, "t-lighton")
+  end
+
+  test "\"none\" segments the page without recognizing it" do
+    stub_servers(%{})
+
+    assert {:ok, r} = PageProcessor.process(@page, "none")
+    assert r.text == "" and r.tiers_used == %{} and r.flagged == 0
+    assert r.layout_model == "stub-layout"
+    assert [%{bbox: bbox, text: nil, model: nil, tier: nil}, _] = r.regions
+    assert Enum.map(bbox, &round/1) == [200, 200, 600, 400]
+    assert ocr_calls() == []
+  end
+
+  test "process_route/3 rotates a sideways page upright and reads it whole" do
+    stub_servers(%{"t-plain" => "Upright."}, layout_status: 599)
+
+    assert {:ok, r} =
+             PageProcessor.process_route(@page, %{"pipeline" => "t-plain", "rotate" => 90})
+
+    assert r.text == "Upright." and r.layout_model == "none"
+    assert r.route == %{"pipeline" => "t-plain", "rotate" => 90}
+    assert_received {:image, "/iiif/2/page/0,0,2000,4000/!1600,1600/270/default.jpg"}
+
+    # an unknown rotation counts as upright
+    assert {:ok, %{route: %{rotate: 45}}} =
+             PageProcessor.process_route(@page, %{pipeline: "t-plain", rotate: 45}, layout: false)
+  end
+
+  describe "auto (routed)" do
+    setup do
+      prev = Application.get_env(:ocr_runner, :router_backend)
+      Application.put_env(:ocr_runner, :router_backend, :http)
+
+      on_exit(fn ->
+        if prev,
+          do: Application.put_env(:ocr_runner, :router_backend, prev),
+          else: Application.delete_env(:ocr_runner, :router_backend)
+      end)
+    end
+
+    @printed %{
+      "scripts" => ["latin"],
+      "material" => "printed",
+      "layout" => "simple",
+      "has_text" => true,
+      "rotate" => 0
+    }
+
+    test "routes the page, then runs the chosen pipeline" do
+      stub_servers(%{"t-plain" => "Routed."}, route: @printed)
+
+      for name <- ["auto", "auto-accurate"] do
+        assert {:ok, r} = PageProcessor.process(@page, name)
+        assert_received :routed
+        assert r.route.pipeline in ["nemotron-page", "chandra-page"]
+      end
+    end
+
+    test "falls back to lighton4b when routing fails" do
+      stub_servers(%{"t-html" => "<p>Fallback.</p>"})
+
+      log =
+        capture_log(fn ->
+          assert {:ok, %{text: "Fallback.\n\nFallback."}} = PageProcessor.process(@page, "auto")
+        end)
+
+      assert log =~ "router failed"
+    end
   end
 end

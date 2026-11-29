@@ -129,6 +129,7 @@ defmodule OcrRunnerWeb.EvalQueueLive do
           <p :if={@running == []} class="text-sm text-stone-500">Nothing running.</p>
           <div
             :for={{run, done} <- @running}
+            id={"running-#{run.id}"}
             class="mb-2 rounded-md border border-stone-200 bg-white p-3"
           >
             <div class="flex items-baseline justify-between text-sm">
@@ -159,7 +160,7 @@ defmodule OcrRunnerWeb.EvalQueueLive do
               </tr>
             </thead>
             <tbody>
-              <tr :for={j <- @jobs} class="border-t border-stone-100">
+              <tr :for={j <- @jobs} id={"job-#{j.id}"} class="border-t border-stone-100">
                 <td class="py-1 tabular-nums">{j.id}</td>
                 <td class="font-medium">{j.args["pipeline"]}</td>
                 <td>{if j.args["layout"] == false, do: "whole page", else: "layout"}</td>
@@ -181,8 +182,12 @@ defmodule OcrRunnerWeb.EvalQueueLive do
 
         <section>
           <h2 class="mb-2 text-sm font-semibold">Recently finished</h2>
-          <ul class="text-sm">
-            <li :for={r <- @recent} class="flex justify-between border-t border-stone-100 py-1">
+          <ul id="recent-runs" class="text-sm">
+            <li
+              :for={r <- @recent}
+              id={"recent-#{r.id}"}
+              class="flex justify-between border-t border-stone-100 py-1"
+            >
               <.link navigate={~p"/evals/runs/#{r.id}"} class="hover:underline">#{r.id} {r.pipeline}</.link>
               <span class="tabular-nums text-stone-600">
                 cer_w {get_in(r.summary, ["overall", "cer_w"]) || "–"} · {get_in(r.summary, [

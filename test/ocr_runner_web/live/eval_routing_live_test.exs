@@ -81,6 +81,44 @@ defmodule OcrRunnerWeb.EvalRoutingLiveTest do
     refute has_element?(view, "#approve-all")
   end
 
+  @tag :admin
+  test "approving a cell that agrees already approves nothing", %{conn: conn} do
+    {:ok, view, _} = live(conn, ~p"/evals/routing")
+    render_click(view, "approve", %{"cell" => "cjk-other"})
+    assert has_element?(view, "#flash-info", "Nothing to approve.")
+  end
+
+  test "browser candidates show their read options, whatever they are", %{conn: conn} do
+    pages =
+      Evals.pages() |> Enum.filter(&(&1.ground_truth && &1.category in ~w(en_print en_pamphlet)))
+
+    for {pipeline, read, cer} <- [
+          {"browser-x", nil, 0.03},
+          {"browser-y", %{"mode" => "odd", "max_new_tokens" => 500}, 0.04}
+        ] do
+      run =
+        Repo.insert!(%Run{
+          pipeline: pipeline,
+          status: "done",
+          config: %{"browser" => true, "read" => read}
+        })
+
+      for p <- pages do
+        Repo.insert!(%Result{
+          eval_run_id: run.id,
+          page_key: p.id,
+          category: p.category,
+          cer: cer,
+          stats: %{"ref_chars" => 100}
+        })
+      end
+    end
+
+    {:ok, view, _} = live(conn, ~p"/evals/routing")
+    assert has_element?(view, "#cell-english-print li", "(browser, )")
+    assert has_element?(view, "#cell-english-print li", "· ≤500 tok)")
+  end
+
   test "approve events sent by hand are refused for the public", %{conn: conn} do
     {:ok, view, _} = live(conn, ~p"/evals/routing")
     render_click(view, "approve", %{"cell" => "english-print"})

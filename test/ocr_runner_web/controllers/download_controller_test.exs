@@ -230,6 +230,16 @@ defmodule OcrRunnerWeb.DownloadControllerTest do
       assert empty.status == 200
       assert empty.resp_body == ""
     end
+
+    test "stream_pages/3 stops streaming once the client has gone", %{id: id} do
+      conn =
+        DownloadController.stream_pages(OcrRunnerWeb.ClosedConnAdapter.conn(self()), "x", [id])
+
+      assert conn.state == :chunked
+      # the first chunk fails and nothing more is attempted
+      assert_received {:chunk_attempt, _}
+      refute_received {:chunk_attempt, _}
+    end
   end
 
   test "CORS preflight", %{id: id} do

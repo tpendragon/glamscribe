@@ -76,6 +76,33 @@ defmodule OcrRunner.ModelLimiterTest do
     assert_receive {:running, ^b}
   end
 
+  test "when a running caller dies, later waiters stay queued in order", %{lim: lim} do
+    a = hold(lim, "k", 1)
+    assert_receive {:running, ^a}
+    b = hold(lim, "k", 1)
+    await_waiting(lim, "k", 1)
+    c = hold(lim, "k", 1)
+    await_waiting(lim, "k", 2)
+
+    ref = Process.monitor(a)
+    Process.exit(a, :kill)
+    assert_receive {:DOWN, ^ref, :process, ^a, :killed}
+    assert_receive {:running, ^b}
+    refute_received {:running, ^c}
+    await_waiting(lim, "k", 1)
+
+    send(b, :finish)
+    assert_receive {:running, ^c}
+    send(c, :finish)
+    assert_receive {:finished, ^c}
+  end
+
+  test "a release from a caller holding no slot is ignored", %{lim: lim} do
+    GenServer.cast(lim, {:release, "k", self()})
+    assert %{running: running} = :sys.get_state(lim)
+    assert running == %{}
+  end
+
   test "max above 1 allows that many", %{lim: lim} do
     a = hold(lim, "k", 2)
     b = hold(lim, "k", 2)

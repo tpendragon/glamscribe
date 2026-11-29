@@ -321,8 +321,6 @@ defmodule OcrRunnerWeb.Admin.CollectionsLive do
     """
   end
 
-  defp number(nil), do: "0"
-
   defp number(n) when is_integer(n) do
     n
     |> Integer.to_string()

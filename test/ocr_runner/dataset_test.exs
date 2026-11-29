@@ -210,4 +210,31 @@ defmodule OcrRunner.DatasetTest do
   test "collection_item_ids: every slug is unknown until collections land" do
     assert Dataset.collection_item_ids("anything") == :error
   end
+
+  test "item_freshness: an item with no finished pages dates from the item", %{item: item} do
+    Repo.update_all(Page, set: [status: "pending"])
+    assert %{pages: 0, last_modified: lm} = Dataset.item_freshness(item.id)
+    assert lm == item.updated_at
+  end
+
+  test "record/2 on unsaved pages: no timestamps, unordered regions, model names in stats" do
+    item = %OcrRunner.Library.Item{id: "i", route: %{"language" => ["English", "French"]}}
+
+    page = %Page{
+      canvas_index: 0,
+      text: "a b",
+      regions: [
+        %{"bbox" => [0, 0, 1, 1], "label" => "text", "order" => 5, "model" => "m1"},
+        %{"bbox" => [0, 2, 1, 3], "label" => "text"}
+      ],
+      stats: %{"models" => ["m2", %{"name" => "m3"}]}
+    }
+
+    r = Dataset.record(item, page)
+    assert r["created_at"] == nil and r["updated_at"] == nil
+    assert r["languages"] == ["en", "fr"]
+    # a region without a stored order sorts by its position
+    assert [%{"bbox" => [0, 2, 1, 1]}, %{"model" => "m1"}] = r["regions"]
+    assert r["provenance"]["models"] == ["m1", "m2", "m3"]
+  end
 end

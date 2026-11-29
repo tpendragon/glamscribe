@@ -135,6 +135,4 @@ defmodule OcrRunner.RawClassification do
       "height" => h,
       "regions" => Enum.map(rs, &%{"bbox" => &1.bbox, "label" => &1.label, "score" => &1.score})
     }
-
-  def layout_map(other), do: other
 end

@@ -32,14 +32,7 @@ defmodule Mix.Tasks.Ocr.Eval do
     Logger.configure(level: :info)
 
     if opts[:enqueue] do
-      Mix.Task.run("app.config")
-      {:ok, _} = Application.ensure_all_started([:ecto_sql, :postgrex, :oban])
-      {:ok, _} = OcrRunner.Repo.start_link()
-
-      {:ok, _} =
-        Oban.start_link(
-          Keyword.merge(Application.fetch_env!(:ocr_runner, Oban), queues: false, plugins: false)
-        )
+      Mix.Ocr.Boot.start([:oban])
 
       {:ok, job} =
         OcrRunner.Evals.enqueue(pipeline,

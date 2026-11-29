@@ -341,13 +341,9 @@ defmodule OcrRunner.Library do
   @page_num_line ~r/^\s*[-–—(\[]?\s*(\d{1,4}|[ivxlcdm]{1,7})\s*[-–—)\]]?\s*$/iu
 
   defp strip_page_number_lines(text) do
-    lines = String.split(text, "\n")
-
-    lines =
-      case lines do
-        [first | rest] -> if Regex.match?(@page_num_line, first), do: rest, else: lines
-        [] -> []
-      end
+    # String.split/2 always gives at least one line
+    [first | rest] = lines = String.split(text, "\n")
+    lines = if Regex.match?(@page_num_line, first), do: rest, else: lines
 
     lines =
       case Enum.reverse(lines) do

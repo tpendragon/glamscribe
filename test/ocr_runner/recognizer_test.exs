@@ -223,5 +223,61 @@ defmodule OcrRunner.RecognizerHTTPTest do
 
       assert {:error, {:http, 500, %{"error" => "oom"}}} = Recognizer.recognize(@ollama, "I")
     end
+
+    test "transport errors are returned" do
+      HTTPStub.stub(&Req.Test.transport_error(&1, :econnrefused))
+
+      assert {:error, %Req.TransportError{reason: :econnrefused}} =
+               Recognizer.recognize(@ollama, "I")
+    end
+  end
+
+  describe "server URLs, concurrency caps and Gemini" do
+    setup do
+      saved = for k <- [:ollama_url, :openai_url], do: {k, Application.get_env(:ocr_runner, k)}
+      Application.put_env(:ocr_runner, :ollama_url, "http://ollama.invalid")
+      Application.put_env(:ocr_runner, :openai_url, "http://openai.invalid")
+
+      on_exit(fn ->
+        for {k, v} <- saved,
+            do:
+              if(v,
+                do: Application.put_env(:ocr_runner, k, v),
+                else: Application.delete_env(:ocr_runner, k)
+              )
+      end)
+    end
+
+    test "specs without a url use the configured server for their backend" do
+      test_pid = self()
+
+      HTTPStub.stub(fn conn ->
+        send(test_pid, {:host, conn.host})
+
+        Req.Test.json(conn, %{
+          "message" => %{"content" => "o"},
+          "choices" => [%{"message" => %{"content" => "c"}}]
+        })
+      end)
+
+      assert {:ok, %{text: "o"}} = Recognizer.recognize(Map.delete(@ollama, :url), "I")
+      assert_received {:host, "ollama.invalid"}
+      assert {:ok, %{text: "c"}} = Recognizer.recognize(Map.delete(@openai, :url), "I")
+      assert_received {:host, "openai.invalid"}
+    end
+
+    test "a spec with concurrency runs through the node's limiter" do
+      HTTPStub.stub(&Req.Test.json(&1, %{"choices" => [%{"message" => %{"content" => "c"}}]}))
+      spec = Map.merge(@openai, %{name: "capped-#{System.unique_integer()}", concurrency: 1})
+      assert {:ok, %{text: "c", elapsed_ms: _}} = Recognizer.recognize(spec, "I")
+    end
+
+    test "the gemini backend goes through the spend guard" do
+      Application.put_env(:ocr_runner, :gemini_budget_usd, 0.0)
+      on_exit(fn -> Application.delete_env(:ocr_runner, :gemini_budget_usd) end)
+
+      spec = %{name: "g", backend: :gemini, model: "gemini-x", prompt: "OCR"}
+      assert {:error, :budget_exceeded} = Recognizer.recognize(spec, "I")
+    end
   end
 end

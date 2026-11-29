@@ -62,6 +62,19 @@ defmodule OcrRunner.PageRouterTest do
       )
     end
 
+    test "no text skips OCR on the accurate/volunteer profiles too" do
+      assert %{pipeline: "none"} = PageRouter.decide(c(%{"has_text" => false}), nil, :accurate)
+    end
+
+    test "an unknown rotation counts as upright" do
+      assert PageRouter.decide(c(%{"rotate" => 45}), nil).rotate == 0
+      assert PageRouter.decide(c(%{"rotate" => 90}), nil).rotate == 90
+    end
+
+    test "a missing reason reads as unspecified" do
+      assert PageRouter.describe_reason(nil) == "Unspecified"
+    end
+
     test "names one pipeline (canonical, not runtime-specific) and no stand-in" do
       r = PageRouter.decide(c(%{}), nil, :accurate)
       assert r.pipeline == "chandra-page" and r.scripts == [:latin]

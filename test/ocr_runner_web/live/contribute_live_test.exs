@@ -299,6 +299,98 @@ defmodule OcrRunnerWeb.ContributeLiveTest do
     assert has_element?(view, "#lb-someone")
   end
 
+  describe "the feed and leaderboard" do
+    setup %{item: item} do
+      [p0, p1] = Repo.all(from p in Page, where: p.item_id == ^item.id, order_by: p.canvas_index)
+      Repo.update!(Ecto.Changeset.change(p1, image_service: nil))
+      now = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+
+      contributions =
+        for {pipeline, status, secs_ago, page} <- [
+              {"browser-lighton1b", "accepted", 5, p0},
+              {"browser-lighton3-1b", "disputed", 120, p1},
+              {"browser-lighton3-4b", "submitted", 2 * 3600, p0},
+              {"browser-chandra2", "submitted", 3 * 86_400, p0},
+              {"browser-nemotron", "submitted", 10, p0},
+              {nil, "submitted", 10, p0}
+            ] do
+          at = NaiveDateTime.add(now, -secs_ago)
+
+          Repo.insert!(%OcrRunner.Volunteer.Contribution{
+            page_id: page.id,
+            worker: "w-#{pipeline || "none"}",
+            pipeline: pipeline,
+            text: "abc",
+            status: status,
+            inserted_at: at,
+            updated_at: at
+          })
+        end
+
+      Repo.insert!(%OcrRunner.Volunteer.Contribution{
+        page_id: p0.id,
+        worker: "goldie",
+        text: "gold",
+        status: "gold",
+        agreement_cer: 0.1
+      })
+
+      # an item whose volunteer pages are all settled one way or another
+      other =
+        Repo.insert!(%Item{id: "item-settled", label: "Settled", manifest_url: "https://e/m"})
+
+      Repo.insert!(%Page{
+        item_id: other.id,
+        canvas_index: 0,
+        status: "disputed",
+        pipeline: "volunteer:browser-glm"
+      })
+
+      %{contributions: contributions}
+    end
+
+    test "names models, says when, and badges the status", %{conn: conn, contributions: cs} do
+      {:ok, view, _} = live(conn, ~p"/contribute")
+      [lighton1b, lighton3, lighton4b, chandra, nemotron, unknown] = cs
+
+      assert has_element?(view, "#activity-#{lighton1b.id}", "LightOn 1B in a browser")
+      assert has_element?(view, "#activity-#{lighton1b.id}", "just now")
+      assert has_element?(view, "#activity-#{lighton3.id}", "LightOn 3 1B in a browser")
+      assert has_element?(view, "#activity-#{lighton3.id}", "2 min ago")
+      assert has_element?(view, "#activity-#{lighton3.id} span.bg-rose-50", "disputed")
+      assert has_element?(view, "#activity-#{lighton3.id} img:not([src])")
+      assert has_element?(view, "#activity-#{lighton4b.id}", "LightOn 3 4B in a browser")
+      assert has_element?(view, "#activity-#{lighton4b.id}", "2 h ago")
+      assert has_element?(view, "#activity-#{lighton4b.id} span.bg-stone-100", "2nd reader")
+      assert has_element?(view, "#activity-#{chandra.id}", "Chandra 2 in a browser")
+      assert has_element?(view, "#activity-#{chandra.id}", "3 d ago")
+      assert has_element?(view, "#activity-#{nemotron.id}", "Nemotron Parse in a browser")
+      assert has_element?(view, "#activity-#{unknown.id}", "unknown model")
+
+      assert has_element?(view, "#lb-goldie", "90%")
+      assert has_element?(view, "#open-item-settled", "0 done · 0 to go")
+    end
+  end
+
+  test "typing a name, signing out, and worker errors", %{conn: conn} do
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    view |> form("#join-form", join: %{name: "Ad"}) |> render_change()
+    assert has_element?(view, "#join-form input[value='Ad']")
+
+    {:ok, _, token} = Volunteer.register("Ada")
+    render_hook(view, "restore", %{"token" => token})
+    assert has_element?(view, "#me", "Ada")
+
+    render_hook(view, "worker", %{"type" => "error", "msg" => "out of memory"})
+    assert render(view) =~ "Stopped: out of memory"
+    # unknown worker messages are ignored
+    render_hook(view, "worker", %{"type" => "mystery"})
+
+    view |> element("#forget") |> render_click()
+    refute has_element?(view, "#me")
+    assert_push_event(view, "forget_token", %{})
+  end
+
   test "closed registration hides the join form", %{conn: conn} do
     Application.put_env(:ocr_runner, Volunteer, registration: :closed)
     {:ok, view, _} = live(conn, ~p"/contribute")

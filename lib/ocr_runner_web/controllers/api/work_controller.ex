@@ -34,7 +34,6 @@ defmodule OcrRunnerWeb.Api.WorkController do
   """
   use OcrRunnerWeb, :controller
 
-  require Logger
   alias OcrRunner.Volunteer
   alias OcrRunner.Volunteer.Submission
 
@@ -43,15 +42,8 @@ defmodule OcrRunnerWeb.Api.WorkController do
       opts = Keyword.put(opts, :browser_only, not conn.assigns.worker_cli?)
 
       case Volunteer.lease(conn.assigns.worker, opts) do
-        {:ok, unit} ->
-          json(conn, unit)
-
-        :none ->
-          send_resp(conn, 204, "")
-
-        {:error, e} ->
-          Logger.error("lease failed for #{conn.assigns.worker}: #{inspect(e)}")
-          conn |> put_status(500) |> json(%{error: "internal_error"})
+        {:ok, unit} -> json(conn, unit)
+        :none -> send_resp(conn, 204, "")
       end
     else
       {:error, field} ->
@@ -150,9 +142,4 @@ defmodule OcrRunnerWeb.Api.WorkController do
 
   defp error_response(conn, {:error, %Ecto.Changeset{} = cs}),
     do: conn |> put_status(422) |> json(%{error: "invalid_submission", details: Submission.errors(cs)})
-
-  defp error_response(conn, other) do
-    Logger.error("volunteer submission failed for #{conn.assigns.worker}: #{inspect(other)}")
-    conn |> put_status(500) |> json(%{error: "internal_error"})
-  end
 end

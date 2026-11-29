@@ -125,6 +125,19 @@ defmodule OcrRunner.DigitalCollectionsTest do
     test "a failing count request" do
       Stub.install(collection: "collection_no_count.html", search: fn _ -> {500, "oops"} end)
       assert DC.resolve("ethiopic_manuscripts") == {:error, {:http, 500}}
+      assert DC.resolve(DC.search_url(Stub.filter())) == {:error, {:http, 500}}
+    end
+
+    test "a blank og:title falls back to the page heading" do
+      OcrRunner.HTTPStub.stub(fn conn ->
+        Req.Test.html(conn, """
+        <html><head><meta property="og:title" content="  "></head>
+        <body><h1>Psalters</h1><span> 3 Items </span></body></html>
+        """)
+      end)
+
+      assert {:ok, %{title: "Psalters", filter: "Psalters", item_count: 3}} =
+               DC.resolve("psalters")
     end
   end
 
@@ -183,6 +196,14 @@ defmodule OcrRunner.DigitalCollectionsTest do
 
       assert DC.stream_items(c, per_page: 2, start_page: 2) |> Enum.to_list() ==
                Enum.slice(Stub.ids(), 1, 2)
+    end
+
+    test "stream_items/1 pages by the configured page size" do
+      # the stub's first page is shorter than a real page size, so it stops there
+      ids = DC.stream_items(%{filter: Stub.filter()}) |> Enum.to_list()
+      assert ids != [] and ids == Enum.take(Stub.ids(), length(ids))
+      assert_received {:stub_request, _, "/search", %{"per_page" => per_page}}
+      assert per_page == to_string(DC.per_page())
     end
 
     test "an empty collection streams nothing" do

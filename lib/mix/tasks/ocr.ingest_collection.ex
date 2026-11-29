@@ -38,7 +38,7 @@ defmodule Mix.Tasks.Ocr.IngestCollection do
   @impl true
   def run(args) do
     {opts, input} = parse_args(args)
-    start()
+    Mix.Ocr.Boot.start([:pubsub, :oban])
 
     cond do
       opts[:preview] -> preview(input)
@@ -103,25 +103,4 @@ defmodule Mix.Tasks.Ocr.IngestCollection do
     Mix.shell().error("failed #{input}: #{Collections.error_message(e)}")
     exit({:shutdown, 1})
   end
-
-  # Repo, PubSub and Oban (without queues), as in `mix ocr.ingest`; already
-  # running ones (the app under test) are reused.
-  defp start do
-    Mix.Task.run("app.config")
-
-    {:ok, _} =
-      Application.ensure_all_started([:ecto_sql, :postgrex, :req, :phoenix_pubsub, :oban])
-
-    ok(OcrRunner.Repo.start_link())
-    ok(Phoenix.PubSub.Supervisor.start_link(name: OcrRunner.PubSub))
-
-    ok(
-      Oban.start_link(
-        Keyword.merge(Application.fetch_env!(:ocr_runner, Oban), queues: false, plugins: false)
-      )
-    )
-  end
-
-  defp ok({:ok, _}), do: :ok
-  defp ok({:error, {:already_started, _}}), do: :ok
 end

@@ -765,8 +765,6 @@ defmodule OcrRunnerWeb.ContributeLive do
   defp model_name(nil), do: "unknown model"
   defp model_name(p), do: p
 
-  defp ago(nil), do: ""
-
   defp ago(%NaiveDateTime{} = at) do
     s = NaiveDateTime.diff(NaiveDateTime.utc_now(), at)
 

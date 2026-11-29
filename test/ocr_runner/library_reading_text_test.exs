@@ -23,6 +23,9 @@ defmodule OcrRunner.LibraryReadingTextTest do
 
     page = %Page{regions: [], text: "7\nChapter text"}
     assert Library.reading_text(page) == "Chapter text"
+
+    # a page that is only a page number reads as empty
+    assert Library.reading_text(%Page{regions: [], text: "12"}) == ""
   end
 
   test "keeps numbers that are part of the text" do

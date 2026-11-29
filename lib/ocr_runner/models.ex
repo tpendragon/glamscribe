@@ -223,13 +223,9 @@ defmodule OcrRunner.Models do
   end
 
   # llama-server's name for the repetition penalty
-  defp llama_sampling(nil), do: nil
-
   defp llama_sampling(body) do
-    case Map.pop(body, :repetition_penalty) do
-      {nil, b} -> b
-      {v, b} -> Map.put(b, :repeat_penalty, v)
-    end
+    {v, b} = Map.pop(body, :repetition_penalty)
+    if v, do: Map.put(b, :repeat_penalty, v), else: b
   end
 
   defp native_models do

@@ -28,6 +28,9 @@ defmodule OcrRunner.RouterModelTest do
 
       assert RouterModel.preprocess(gray, @pp)[[0, 256, 256]] |> Nx.to_flat_list() == [7, 7, 7]
       assert RouterModel.preprocess(rgba, @pp)[[0, 256, 256]] |> Nx.to_flat_list() == [1, 2, 3]
+
+      gray_alpha = StbImage.new(:binary.copy(<<9, 0>>, 4 * 4), {4, 4, 2})
+      assert RouterModel.to_rgb(gray_alpha).data == :binary.copy(<<9, 9, 9>>, 4 * 4)
     end
   end
 

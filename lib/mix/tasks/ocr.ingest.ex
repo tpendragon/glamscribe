@@ -43,19 +43,7 @@ defmodule Mix.Tasks.Ocr.Ingest do
   @impl true
   def run(args) do
     {opts, inputs} = parse_args(args)
-    Mix.Task.run("app.config")
-    Logger.configure(level: :info)
-
-    {:ok, _} =
-      Application.ensure_all_started([:ecto_sql, :postgrex, :req, :phoenix_pubsub, :oban])
-
-    {:ok, _} = OcrRunner.Repo.start_link()
-    {:ok, _} = Phoenix.PubSub.Supervisor.start_link(name: OcrRunner.PubSub)
-
-    {:ok, _} =
-      Oban.start_link(
-        Keyword.merge(Application.fetch_env!(:ocr_runner, Oban), queues: false, plugins: false)
-      )
+    Mix.Ocr.Boot.start([:pubsub, :oban])
 
     pages = opts[:pages]
 

@@ -44,5 +44,7 @@ defmodule OcrRunner.TableKindTest do
 
     assert TableKind.from_regions([], 1000, 1000) == nil
     assert TableKind.from_layout(nil) == nil
+    # a zero-size page can't have area fractions
+    assert TableKind.from_layout(%{width: 0, height: 10, regions: []}) == nil
   end
 end

@@ -49,8 +49,6 @@ defmodule OcrRunner.Dataset do
   @schema "ocr_runner.page/2"
   @route_keys ~w(pipeline reason scripts language rotate layout table_kind material has_text orthography)
 
-  def schema, do: @schema
-
   @doc "Records for an item's finished pages, or nil if the item doesn't exist."
   def item_records(item_id) do
     case Repo.get(Item, item_id) do
@@ -288,8 +286,7 @@ defmodule OcrRunner.Dataset do
   end
 
   defp public_route(route) when map_size(route) == 0, do: nil
-  defp public_route(route) when is_map(route), do: Map.take(route, @route_keys)
-  defp public_route(_), do: nil
+  defp public_route(route), do: Map.take(route, @route_keys)
 
   # stored rows may hold anything (see OcrRunner.PageData): records are total
   defp map_or_empty(m) when is_map(m), do: m

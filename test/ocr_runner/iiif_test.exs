@@ -107,6 +107,10 @@ defmodule OcrRunner.IIIFTest do
       assert m.canvases == []
       assert m.metadata == %{}
     end
+
+    test "a non-string label (e.g. a number) becomes a string" do
+      assert IIIF.parse(%{"items" => [], "label" => 1925}, "https://x/manifest").label == "1925"
+    end
   end
 
   describe "image_url/2 and region_url/3" do
@@ -242,5 +246,15 @@ defmodule OcrRunner.IIIFHTTPTest do
       assert {:error, {:http, 404, ^url}} = IIIF.fetch_image(url)
       refute File.exists?(IIIF.cache_path(url))
     end
+  end
+
+  test "transport errors are returned (manifests and images)" do
+    Req.default_options(plug: {Req.Test, OcrRunner.HTTPStub}, max_retries: 0)
+    HTTPStub.stub(&Req.Test.transport_error(&1, :econnrefused))
+
+    assert {:error, %Req.TransportError{}} = IIIF.resolve("https://example.org/iiif/x/manifest")
+    url = "https://iiif.invalid/down.jpg"
+    assert {:error, %Req.TransportError{}} = IIIF.fetch_image(url)
+    refute File.exists?(IIIF.cache_path(url))
   end
 end

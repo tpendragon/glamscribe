@@ -170,6 +170,8 @@ defmodule OcrRunner.ModelsTest do
     assert Models.hostable_pipelines(:gguf) == ["ovis"]
     native = Models.hostable_pipelines(:native)
     assert "genizah-v21b" in native and "chandra-page" in native
+    # the configured runtime (native in tests) by default
+    assert Models.hostable_pipelines() == native
     refute Enum.any?(Models.browser_pipelines(), &(&1 in native))
   end
 

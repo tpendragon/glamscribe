@@ -278,6 +278,60 @@ defmodule OcrRunner.RoutingPolicyTest do
     assert %{^page => {0.1, 100}} = RoutingPolicy.evidence()[{"tesseract", nil}]
   end
 
+  test "pages no cell claims are routed as unclassified" do
+    a = %{scripts: [], material: "none", layout: "simple", language: nil, has_text: true}
+    assert RoutingPolicy.choose(a, :accurate) == {"chandra-page", "Unclassified", nil}
+  end
+
+  test "a browser pipeline in the table names itself in the route's reason", %{path: path} do
+    print = %{scripts: [:latin], material: "printed", layout: "simple", has_text: true}
+
+    for {p, label} <- [{"browser-nemotron", "Nemotron Parse"}, {"browser-new", "browser-new"}] do
+      File.write!(path, Jason.encode!(%{"cells" => %{"print" => %{"volunteer" => p}}}))
+      assert {^p, reason, nil} = RoutingPolicy.choose(print, :volunteer)
+      assert reason == "Print (#{label} in a browser)"
+    end
+  end
+
+  test "the table is cached per node for :routing_cache_ms", %{path: path} do
+    Application.put_env(:ocr_runner, :routing_cache_ms, 60_000)
+
+    on_exit(fn ->
+      Application.put_env(:ocr_runner, :routing_cache_ms, 0)
+      RoutingPolicy.invalidate()
+    end)
+
+    RoutingPolicy.invalidate()
+    File.write!(path, Jason.encode!(%{"cells" => %{"print" => %{"accurate" => "ovis"}}}))
+    assert RoutingPolicy.approved()["print"]["accurate"] == "ovis"
+    File.write!(path, Jason.encode!(%{"cells" => %{}}))
+    assert RoutingPolicy.approved()["print"]["accurate"] == "ovis"
+    RoutingPolicy.invalidate()
+    assert RoutingPolicy.approved()["print"] == nil
+  end
+
+  test "runs of pipelines nothing routes to are not evidence" do
+    [page] = ids(~w(el_print)) |> Enum.take(1)
+    r = OcrRunner.Repo.insert!(%Evals.Run{pipeline: "retired-model", status: "done"})
+
+    OcrRunner.Repo.insert!(%Evals.Result{
+      eval_run_id: r.id,
+      page_key: page,
+      category: "el_print",
+      cer: 0.1,
+      output: ""
+    })
+
+    refute Enum.any?(Map.keys(RoutingPolicy.evidence()), &match?({"retired-model", _}, &1))
+  end
+
+  test "every browser bench file is checked in" do
+    for %{pipeline: p, files: files} <- RoutingPolicy.browser_benches(), f <- files do
+      assert p in OcrRunner.Models.browser_pipelines(), p
+      assert File.regular?(Path.join(OcrRunner.Paths.source_root(), f)), f
+    end
+  end
+
   test "browser imports of other models carry no regions (the bench runs no layout)" do
     [page] = ids(~w(el_print)) |> Enum.take(1)
     gt = Evals.pages() |> Enum.find(&(&1.id == page))

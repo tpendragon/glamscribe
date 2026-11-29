@@ -14,7 +14,8 @@ defmodule OcrRunnerWeb.ModelsLive do
   defp where(:cli), do: "command-line volunteers (MLX or llama.cpp)"
   defp where(_), do: "—"
 
-  defp source_link(source) do
+  @doc false
+  def source_link(source) do
     case Regex.run(~r{^([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)}, source) do
       [_, repo] when not is_nil(repo) ->
         if String.starts_with?(source, "github.com"),
@@ -61,13 +62,16 @@ defmodule OcrRunnerWeb.ModelsLive do
               <dd :if={m.maker != ""}>{m.maker}</dd>
               <dt :if={m.source != ""} class="text-stone-500">Source</dt>
               <dd :if={m.source != ""} class="break-all font-mono text-xs leading-5">
-                <%= if url = source_link(m.source) do %>
-                  <a href={url} class="underline decoration-stone-300 hover:decoration-stone-600">
-                    {m.source}
-                  </a>
-                <% else %>
+                <%!-- without a known host the source is plain text (no href) --%>
+                <a
+                  href={source_link(m.source)}
+                  class={
+                    source_link(m.source) &&
+                      "underline decoration-stone-300 hover:decoration-stone-600"
+                  }
+                >
                   {m.source}
-                <% end %>
+                </a>
               </dd>
               <dt :if={m.size != ""} class="text-stone-500">Size</dt>
               <dd :if={m.size != ""}>{m.size}</dd>

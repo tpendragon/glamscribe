@@ -57,6 +57,25 @@ defmodule OcrRunner.WeightsTest do
     assert File.ls!(dir) == []
   end
 
+  test "HTTP and transport failures leave nothing behind", %{dir: dir, entry: e} do
+    opts = serve()
+    Req.Test.stub(__MODULE__, &Plug.Conn.send_resp(&1, 404, "nope"))
+    assert {:error, [{"local.gguf", {:http, 404}}]} = Weights.fetch([{"local.gguf", e}], opts)
+
+    Req.Test.stub(__MODULE__, &Req.Test.transport_error(&1, :timeout))
+
+    assert {:error, [{"local.gguf", %Req.TransportError{reason: :timeout}}]} =
+             Weights.fetch([{"local.gguf", e}], opts)
+
+    assert File.ls!(dir) == []
+  end
+
+  test "fetch/1: verified files need no download options", %{dir: dir, entry: e} do
+    File.mkdir_p!(dir)
+    File.write!(Path.join(dir, "local.gguf"), @body)
+    assert :ok = Weights.fetch([{"local.gguf", e}])
+  end
+
   test "a placeholder symlink is replaced by the verified file", %{dir: dir, entry: e} do
     File.mkdir_p!(dir)
     target = Path.join(dir, "elsewhere")

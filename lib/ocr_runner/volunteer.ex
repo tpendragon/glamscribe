@@ -379,10 +379,8 @@ defmodule OcrRunner.Volunteer do
           {:ok, unit(page, task)}
       end
     end)
-    |> case do
-      {:ok, result} -> result
-      {:error, e} -> {:error, e}
-    end
+    # nothing in the transaction rolls back; failures raise
+    |> then(fn {:ok, result} -> result end)
   end
 
   @tasks ~w(route ocr)
@@ -520,7 +518,7 @@ defmodule OcrRunner.Volunteer do
   defp maybe_item(q, id), do: where(q, [p], p.item_id == ^id)
 
   @doc "The work unit sent to a worker: everything needed to route or OCR the page."
-  def unit(%Page{} = page, task \\ "ocr") do
+  def unit(%Page{} = page, task) do
     hints = OcrRunner.Router.page_hints(page.item)
 
     %{
