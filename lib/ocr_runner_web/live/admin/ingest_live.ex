@@ -1,8 +1,9 @@
 defmodule OcrRunnerWeb.Admin.IngestLive do
   @moduledoc """
   The admin landing page (`/admin`): ingest an item from a IIIF manifest
-  (with an optional pipeline), issue command-line worker tokens, and links
-  to the operator dashboards.
+  (with an optional pipeline), issue command-line worker tokens, moderate
+  volunteers (suspend an account, roll back everything a worker
+  contributed), and links to the operator dashboards.
 
   Admins only: the route is behind `UserAuth.require_admin/2` and the
   `:require_admin` on_mount hook, and every event checks again.
@@ -24,7 +25,11 @@ defmodule OcrRunnerWeb.Admin.IngestLive do
      |> assign(:pipeline_options, pipeline_options())
      |> assign(:token_form, to_form(%{"name" => ""}, as: :cli_token))
      |> assign(:new_token, nil)
-     |> load_tokens()}
+     |> assign(:volunteer_query, "")
+     |> assign(:volunteer_form, to_form(%{"q" => ""}, as: :volunteers))
+     |> stream_configure(:volunteers, dom_id: &"volunteer-#{&1.account.id}")
+     |> load_tokens()
+     |> load_volunteers()}
   end
 
   defp blank_ingest_form, do: to_form(%{"input" => "", "pipeline" => "auto"}, as: :ingest)
@@ -42,6 +47,14 @@ defmodule OcrRunnerWeb.Admin.IngestLive do
     socket
     |> assign(:token_count, length(accounts))
     |> stream(:cli_accounts, accounts, reset: true)
+  end
+
+  defp load_volunteers(socket) do
+    rows = Volunteer.list_accounts(socket.assigns.volunteer_query)
+
+    socket
+    |> assign(:volunteer_count, length(rows))
+    |> stream(:volunteers, rows, reset: true)
   end
 
   @impl true
@@ -113,6 +126,51 @@ defmodule OcrRunnerWeb.Admin.IngestLive do
 
       _ ->
         {:noreply, put_flash(socket, :error, "No such token.")}
+    end
+  end
+
+  # --- volunteer moderation -----------------------------------------------------
+
+  defp admin_event("search_volunteers", %{"volunteers" => %{"q" => q}}, socket) do
+    q = q |> to_string() |> String.slice(0, 40)
+
+    {:noreply,
+     socket
+     |> assign(:volunteer_query, q)
+     |> assign(:volunteer_form, to_form(%{"q" => q}, as: :volunteers))
+     |> load_volunteers()}
+  end
+
+  defp admin_event("suspend_volunteer", %{"id" => id}, socket) do
+    with_account(socket, id, fn a ->
+      {:ok, _} = Volunteer.suspend_account(a.id, socket.assigns.current_scope.email)
+      "Suspended #{a.name}: their token no longer works."
+    end)
+  end
+
+  defp admin_event("unsuspend_volunteer", %{"id" => id}, socket) do
+    with_account(socket, id, fn a ->
+      {:ok, _} = Volunteer.unsuspend_account(a.id)
+      "#{a.name} may contribute again."
+    end)
+  end
+
+  defp admin_event("rollback_volunteer", %{"id" => id}, socket) do
+    with_account(socket, id, fn a ->
+      {:ok, r} = Volunteer.rollback_worker(a.name)
+
+      "Rolled back #{a.name}: #{r.readings} readings rejected, #{r.pages} pages re-settled, " <>
+        "#{r.routes} routes undone."
+    end)
+  end
+
+  defp with_account(socket, id, fun) do
+    with {id, ""} <- Integer.parse(to_string(id)),
+         %Volunteer.Account{} = a <- OcrRunner.Repo.get(Volunteer.Account, id) do
+      msg = fun.(a)
+      {:noreply, socket |> put_flash(:info, msg) |> load_volunteers()}
+    else
+      _ -> {:noreply, put_flash(socket, :error, "No such volunteer.")}
     end
   end
 
@@ -318,6 +376,108 @@ defmodule OcrRunnerWeb.Admin.IngestLive do
                       class="text-xs text-red-700 transition hover:underline"
                     >
                       revoke
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section
+            id="volunteers"
+            class="rounded-lg border border-stone-200 bg-white p-4 shadow-sm"
+          >
+            <h2 class="mb-1 flex items-center gap-2 text-sm font-semibold text-stone-700">
+              <.icon name="hero-user-group" class="size-4" /> Volunteers
+            </h2>
+            <p class="mb-3 max-w-2xl text-xs text-stone-500">
+              A suspended account's token is refused at once. Rolling back rejects every live
+              reading the worker made and settles their pages again from the remaining readings
+              (pages without enough agreeing readings go back to volunteers, text cleared); pages
+              they routed are sorted again.
+            </p>
+
+            <.form
+              for={@volunteer_form}
+              id="volunteer-search"
+              phx-change="search_volunteers"
+              phx-submit="search_volunteers"
+              class="mb-3 w-72"
+            >
+              <.input
+                field={@volunteer_form[:q]}
+                type="search"
+                placeholder="Find a volunteer by name"
+                autocomplete="off"
+                phx-debounce="300"
+              />
+            </.form>
+
+            <table class="w-full text-sm">
+              <thead class="border-b border-stone-200 text-left text-[11px] uppercase tracking-wide text-stone-500">
+                <tr>
+                  <th class="py-1.5 font-medium">Worker</th>
+                  <th class="py-1.5 font-medium">Token</th>
+                  <th class="py-1.5 text-right font-medium">Live readings</th>
+                  <th class="py-1.5 font-medium">Joined</th>
+                  <th class="py-1.5"></th>
+                </tr>
+              </thead>
+              <tbody id="volunteer-rows" phx-update="stream" class="divide-y divide-stone-100">
+                <tr id="volunteers-empty" class="hidden only:table-row">
+                  <td colspan="5" class="py-4 text-center text-xs text-stone-400">
+                    No volunteers found.
+                  </td>
+                </tr>
+                <tr
+                  :for={{dom_id, %{account: a, readings: n}} <- @streams.volunteers}
+                  id={dom_id}
+                  class={["transition-colors", a.suspended_at && "bg-red-50/60"]}
+                >
+                  <td class="py-1.5 font-medium">
+                    {a.name}
+                    <span
+                      :if={a.suspended_at}
+                      id={"suspended-#{a.id}"}
+                      title={"by #{a.suspended_by}"}
+                      class="ml-1 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-700"
+                    >
+                      suspended
+                    </span>
+                  </td>
+                  <td class="py-1.5 text-xs text-stone-500">
+                    {if a.admin_issued, do: "command line", else: "browser"}
+                  </td>
+                  <td class="py-1.5 text-right text-xs tabular-nums text-stone-600">{n}</td>
+                  <td class="py-1.5 text-xs tabular-nums text-stone-500">{date(a.inserted_at)}</td>
+                  <td class="space-x-3 py-1.5 text-right">
+                    <button
+                      :if={is_nil(a.suspended_at)}
+                      id={"suspend-#{a.id}"}
+                      phx-click="suspend_volunteer"
+                      phx-value-id={a.id}
+                      data-confirm={"Suspend #{a.name}? Their token stops working."}
+                      class="text-xs text-red-700 transition hover:underline"
+                    >
+                      suspend
+                    </button>
+                    <button
+                      :if={a.suspended_at}
+                      id={"unsuspend-#{a.id}"}
+                      phx-click="unsuspend_volunteer"
+                      phx-value-id={a.id}
+                      class="text-xs text-stone-700 transition hover:underline"
+                    >
+                      unsuspend
+                    </button>
+                    <button
+                      id={"rollback-#{a.id}"}
+                      phx-click="rollback_volunteer"
+                      phx-value-id={a.id}
+                      data-confirm={"Roll back all of #{a.name}'s readings and routes? This can't be undone."}
+                      class="text-xs text-red-700 transition hover:underline"
+                    >
+                      roll back
                     </button>
                   </td>
                 </tr>

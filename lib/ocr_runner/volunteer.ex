@@ -8,12 +8,29 @@ defmodule OcrRunner.Volunteer do
     1. `lease/2` — a worker asks for work and gets one page (IIIF image
        service + catalog hints) that it hasn't already done. The lease
        expires after `lease_seconds`, so crashed workers don't strand pages.
-    2. `submit/3` — the worker posts its text, regions and provenance.
+    2. `submit/4` — the worker posts its text, regions and provenance. It
+       must hold a live lease on the page, the page must be routed to a
+       pipeline its token may run, and the submission names that pipeline
+       and passes `OcrRunner.Volunteer.Submission`'s validation.
     3. When a page has `replication` contributions it is settled:
        * 1 contribution (trusted collaborators): accepted as-is;
        * 2+: compared pairwise with CER; if they agree within
          `agree_cer` the page is accepted, otherwise it's marked
          `disputed` for a trusted re-run.
+
+  ## Trust
+
+  Operator-configured and admin-issued tokens are trusted. Self-registered
+  (browser-only) tokens aren't: a page one of them reads needs at least
+  `untrusted_replication/0` agreeing readings (default 2), so their
+  submission raises the page's `replication` to that and waits for a second,
+  independent reading (`settle/1` then compares them as usual). Likewise an
+  untrusted router's "no text here" (`none`) decision, the only route that
+  finishes a page without a reading, is held as a `route_proposal` until a
+  second router agrees (`submit_route/4`).
+
+  Admins can suspend accounts (`suspend_account/2`) and roll back
+  everything a worker contributed (`rollback_worker/1`).
 
   Accepted text is written to the page like a local run (pipeline prefixed
   `volunteer:`), so the reader, exports and dataset all see it.
@@ -46,6 +63,13 @@ defmodule OcrRunner.Volunteer do
   def gold_rate, do: Keyword.get(config(), :gold_rate, 0.0)
 
   @doc """
+  Agreeing readings a page needs when an untrusted (self-registered,
+  browser-only) token reads it (`config :ocr_runner, OcrRunner.Volunteer,
+  untrusted_replication: 2`). 1 trusts every volunteer's single reading.
+  """
+  def untrusted_replication, do: Keyword.get(config(), :untrusted_replication, 2)
+
+  @doc """
   Whether anyone may self-register (`register/1`). `:open` for public
   volunteering, `:closed` (default) when only configured tokens may work.
   """
@@ -58,7 +82,7 @@ defmodule OcrRunner.Volunteer do
   def worker_for_token(token) do
     case authenticate(token) do
       {:ok, %{name: name}} -> {:ok, name}
-      :error -> :error
+      _ -> :error
     end
   end
 
@@ -67,7 +91,8 @@ defmodule OcrRunner.Volunteer do
   `{:ok, %{name: name, cli?: boolean}}` or `:error`. `cli?` tokens may
   lease pages for pipelines that don't run in a browser (the command-line
   worker's): operator-configured tokens (`OCR_VOLUNTEER_TOKENS`) and
-  admin-issued accounts. Self-registered tokens are browser-only.
+  admin-issued accounts. Self-registered tokens are browser-only. A
+  suspended account's token is `{:error, :suspended}`.
   """
   def authenticate(token) when is_binary(token) and token != "" do
     tokens = Keyword.get(config(), :tokens, %{})
@@ -79,6 +104,7 @@ defmodule OcrRunner.Volunteer do
 
     configured ||
       case Repo.get_by(Account, token_hash: Account.hash(token)) do
+        %Account{suspended_at: %DateTime{}} -> {:error, :suspended}
         %Account{name: name, admin_issued: cli?} -> {:ok, %{name: name, cli?: cli?}}
         nil -> :error
       end
@@ -114,6 +140,56 @@ defmodule OcrRunner.Volunteer do
     end
   end
 
+  @doc """
+  Volunteer accounts for the admin page, newest first (at most `limit`),
+  optionally filtered by a name fragment, with each worker's live
+  (`submitted`/`accepted`/`disputed`) readings counted:
+  `[%{account: account, readings: n}]`.
+  """
+  def list_accounts(query \\ "", limit \\ 50) do
+    readings =
+      from c in Contribution,
+        where: c.status in ["submitted", "accepted", "disputed"],
+        group_by: c.worker,
+        select: %{worker: c.worker, n: count(c.id)}
+
+    from(a in Account,
+      left_join: r in subquery(readings),
+      on: r.worker == a.name,
+      order_by: [desc: a.id],
+      limit: ^limit,
+      select: %{account: a, readings: coalesce(r.n, 0)}
+    )
+    |> then(fn q ->
+      case String.trim(to_string(query)) do
+        "" -> q
+        text -> where(q, [a], ilike(a.name, ^"%#{escape_like(text)}%"))
+      end
+    end)
+    |> Repo.all()
+  end
+
+  defp escape_like(text), do: String.replace(text, ~r/[\\%_]/, "\\\\\\0")
+
+  @doc "Suspend an account: its token stops authenticating. `by` is the admin's email."
+  def suspend_account(id, by) when is_binary(by) do
+    with %Account{} = a <- Repo.get(Account, id) || {:error, :not_found} do
+      a
+      |> Ecto.Changeset.change(
+        suspended_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        suspended_by: by
+      )
+      |> Repo.update()
+    end
+  end
+
+  @doc "Lift a suspension."
+  def unsuspend_account(id) do
+    with %Account{} = a <- Repo.get(Account, id) || {:error, :not_found} do
+      a |> Ecto.Changeset.change(suspended_at: nil, suspended_by: nil) |> Repo.update()
+    end
+  end
+
   defp create_account(name, %Account{} = account) do
     token = :crypto.strong_rand_bytes(24) |> Base.url_encode64(padding: false)
     reserved = config() |> Keyword.get(:tokens, %{}) |> Map.values()
@@ -131,10 +207,8 @@ defmodule OcrRunner.Volunteer do
   @doc "Subscribe to `{:contribution, event}` messages for every non-gold submission."
   def subscribe, do: Phoenix.PubSub.subscribe(OcrRunner.PubSub, @topic)
 
-  # Gold (hidden test) pages never appear in the public feed, or workers
-  # could learn which pages are tests.
-  defp broadcast(%Contribution{status: "gold"}), do: :ok
-
+  # (gold submissions are never broadcast: submit/4 skips them, so workers
+  # can't learn which pages are tests)
   defp broadcast(%Contribution{} = c) do
     c = Repo.preload(c, page: :item)
     Phoenix.PubSub.broadcast(OcrRunner.PubSub, @topic, {:contribution, event(c)})
@@ -254,8 +328,8 @@ defmodule OcrRunner.Volunteer do
   """
   def lease(worker, opts \\ []) do
     now = Keyword.get(opts, :now, DateTime.utc_now()) |> DateTime.truncate(:second)
-    tasks = Keyword.get(opts, :tasks, ["ocr"])
-    pipelines = opts[:pipelines] |> leasable(Keyword.get(opts, :browser_only, false))
+    tasks = opts |> Keyword.get(:tasks, ["ocr"]) |> known_tasks()
+    pipelines = opts[:pipelines] |> capped() |> leasable(Keyword.get(opts, :browser_only, false))
     record_presence(worker, pipelines, tasks, now)
 
     gold? = Keyword.get_lazy(opts, :gold, fn -> :rand.uniform() < gold_rate() end)
@@ -306,6 +380,26 @@ defmodule OcrRunner.Volunteer do
     # nothing in the transaction rolls back; failures raise
     |> then(fn {:ok, result} -> result end)
   end
+
+  @tasks ~w(route ocr)
+  @max_pipelines 32
+
+  # what a worker says about itself is stored (presence): keep it small
+  defp known_tasks(tasks) when is_list(tasks),
+    do: tasks |> Enum.filter(&(&1 in @tasks)) |> Enum.uniq()
+
+  defp known_tasks(_), do: ["ocr"]
+
+  defp capped(nil), do: nil
+
+  defp capped(pipelines) when is_list(pipelines) do
+    pipelines
+    |> Enum.filter(&(is_binary(&1) and byte_size(&1) <= 64))
+    |> Enum.uniq()
+    |> Enum.take(@max_pipelines)
+  end
+
+  defp capped(_), do: []
 
   # a browser-only token only ever gets browser pipelines' pages
   defp leasable(pipelines, false), do: pipelines
@@ -373,6 +467,8 @@ defmodule OcrRunner.Volunteer do
     from(p in Page,
       join: i in assoc(p, :item),
       where: unrouted(p.route),
+      # an untrusted "none" needs a second, different router
+      where: fragment("(?->>'routed_by') IS DISTINCT FROM ?", p.route_proposal, ^worker),
       where:
         (p.status in @workable and
            (is_nil(i.pipeline) or i.pipeline in ["auto", "auto-accurate"])) or
@@ -443,8 +539,8 @@ defmodule OcrRunner.Volunteer do
   end
 
   # what an OCR worker needs from the stored route (not who routed it)
-  defp public_route(nil), do: nil
-  defp public_route(route), do: Map.drop(route, ["routed_by"])
+  defp public_route(route) when is_map(route), do: Map.drop(route, ["routed_by", "proposed_by"])
+  defp public_route(_), do: nil
 
   @router_keys ~w(scripts material material_p layout has_text rotate rotate_source table_kind)
 
@@ -537,77 +633,94 @@ defmodule OcrRunner.Volunteer do
   catalog hints (the `:volunteer` table: most accurate, or a fast browser
   model where evals show it's as good) and stores the route; the page
   then goes only to workers hosting that pipeline. Older workers send this; current ones send raw
-  model outputs (`submit_route_raw/4`). Returns `{:ok, route}` or
+  model outputs (`submit_route_raw/4`).
+
+  The caller must hold a live lease on the unrouted page (a route unit from
+  `lease/2`), and the page must be open volunteer work (`offered`/`leased`)
+  or a hidden gold page (whose status and text a route never changes).
+
+  A route to `none` (no text on the page) finishes the page without a
+  reading. From an untrusted token (`browser_only: true`) it is only a
+  proposal (`page.route_proposal`): the page stays unrouted for a second,
+  different router; if that one (or any trusted token) also says `none`
+  the page is done, and if it says there's text, its route stands (a
+  reading still needs agreement). Any other route is stored at once.
+
+  Returns `{:ok, route}` (with `"status"` `"routed"` or `"proposed"`) or
   `{:error, reason}`.
   """
   def submit_route(worker, page_id, classification, opts \\ []) do
     now = Keyword.get(opts, :now, DateTime.utc_now())
+    untrusted? = Keyword.get(opts, :browser_only, false)
 
     Repo.transaction(fn ->
-      page = Repo.get(Page, page_id) || Repo.rollback(:not_found)
+      page = locked_page(page_id) || Repo.rollback(:not_found)
       page = Repo.preload(page, :item)
+      gold? = gold_unit?(page)
+      proposal = page.route_proposal
 
       cond do
         not is_nil(page.route) ->
           Repo.rollback(:already_routed)
 
-        page.leased_by != worker and
-            not (is_nil(page.leased_by) or DateTime.compare(page.lease_expires_at, now) == :lt) ->
-          Repo.rollback(:not_leased)
+        (reason = lease_problem(page, worker, now)) != nil ->
+          Repo.rollback(reason)
+
+        not gold? and page.status not in @workable ->
+          Repo.rollback(:not_workable)
+
+        is_map(proposal) and proposal["routed_by"] == worker ->
+          Repo.rollback(:already_routed)
 
         not is_map(classification) or not is_list(classification["scripts"]) ->
           Repo.rollback(:invalid_classification)
 
         true ->
-          hints = OcrRunner.Router.page_hints(page.item)
-          # the most accurate pick, or a fast browser model where our evals
-          # show it's about as accurate (PageRouter.choose/2, :volunteer)
-          # the catalog record: language, and (for Greek) title and date
-          catalog = %{
-            language: (page.item.route || %{})["language"],
-            metadata: page.item.metadata
-          }
+          route = decide_route(page, worker, classification)
+          none? = route["pipeline"] == "none"
 
-          route =
-            classification
-            |> Map.take(@router_keys)
-            |> OcrRunner.PageRouter.decide(hints.expected_scripts, :volunteer, catalog)
-            |> OcrRunner.Evals.json_safe()
-            |> Map.new(fn {k, v} -> {to_string(k), v} end)
-            |> Map.put("routed_by", worker)
-            # raw model outputs (decided here) or a worker-made classification
-            |> Map.put("input", classification["input"] || "classification")
-
-          # "none" (no text on the page) needs no reader: the page is done
-          finish =
+          {status, set, route} =
             cond do
-              page.gold_text ->
-                [status: page.status]
+              # a gold page's status and text are never touched
+              gold? ->
+                {"routed", [route: route], route}
 
-              route["pipeline"] == "none" ->
-                [status: "done", text: "", pipeline: "volunteer:none"]
+              # an untrusted "none" with nobody to agree yet: a proposal
+              none? and untrusted? and not is_map(proposal) ->
+                {"proposed", [status: "offered", route_proposal: route], route}
+
+              none? ->
+                route =
+                  if is_map(proposal),
+                    do: Map.put(route, "proposed_by", proposal["routed_by"]),
+                    else: route
+
+                {"routed",
+                 [
+                   status: "done",
+                   text: "",
+                   regions: [],
+                   pipeline: "volunteer:none",
+                   route: route,
+                   route_proposal: nil
+                 ], route}
 
               true ->
-                [status: "offered"]
+                {"routed", [status: "offered", route: route, route_proposal: nil], route}
             end
 
           from(p in Page, where: p.id == ^page.id)
           |> Repo.update_all(
             set:
-              finish ++
-                [
-                  route: route,
-                  leased_by: nil,
-                  lease_expires_at: nil,
-                  updated_at: NaiveDateTime.utc_now()
-                ]
+              set ++
+                [leased_by: nil, lease_expires_at: nil, updated_at: NaiveDateTime.utc_now()]
           )
 
-          route
+          Map.put(route, "status", status)
       end
     end)
     |> tap(fn
-      {:ok, %{"pipeline" => "none"}} ->
+      {:ok, %{"pipeline" => "none", "status" => "routed"}} ->
         Library.refresh_item_status(Repo.get!(Page, page_id).item_id)
 
       _ ->
@@ -615,48 +728,102 @@ defmodule OcrRunner.Volunteer do
     end)
   end
 
+  defp decide_route(page, worker, classification) do
+    hints = OcrRunner.Router.page_hints(page.item)
+    # the catalog record: language, and (for Greek) title and date
+    catalog = %{
+      language: (page.item.route || %{})["language"],
+      metadata: page.item.metadata
+    }
+
+    classification
+    |> Map.take(@router_keys)
+    # the most accurate pick, or a fast browser model where our evals show
+    # it's about as accurate (PageRouter.choose/2, :volunteer)
+    |> OcrRunner.PageRouter.decide(hints.expected_scripts, :volunteer, catalog)
+    |> OcrRunner.Evals.json_safe()
+    |> Map.new(fn {k, v} -> {to_string(k), v} end)
+    |> Map.put("routed_by", worker)
+    # raw model outputs (decided here) or a worker-made classification
+    |> Map.put("input", if(classification["input"] == "raw", do: "raw", else: "classification"))
+  end
+
+  defp locked_page(id) when is_integer(id),
+    do: Repo.one(from p in Page, where: p.id == ^id, lock: "FOR UPDATE")
+
+  defp locked_page(_), do: nil
+
+  # a hidden test page (its own status, never in normal volunteer work)
+  defp gold_unit?(%Page{gold_text: g, status: s}), do: is_binary(g) and s not in @workable
+
+  # nil when `worker` holds a live lease on the page
+  defp lease_problem(%Page{leased_by: w, lease_expires_at: exp}, worker, now) do
+    cond do
+      w != worker -> :not_leased
+      is_nil(exp) or DateTime.compare(exp, now) != :gt -> :lease_expired
+      true -> nil
+    end
+  end
+
   @doc """
-  Record `worker`'s result for `page_id`. The worker must hold the lease
-  (or the lease must have lapsed with nobody else holding it).
-  Returns `{:ok, contribution}` or `{:error, reason}`.
+  Record `worker`'s result for `page_id`. Checked, in order:
+
+    * the worker holds a live lease on the page (`:not_leased`,
+      `:lease_expired`);
+    * the page is open volunteer work, or a hidden gold page
+      (`:already_settled`);
+    * the page is routed (`:unrouted`) to a pipeline the token may run:
+      browser pipelines only for `browser_only: true` (`:pipeline_not_allowed`);
+    * the submission is well-formed (`OcrRunner.Volunteer.Submission`;
+      `{:error, changeset}`) and names the route's pipeline
+      (`:pipeline_mismatch`).
+
+  A `browser_only` (untrusted) reading raises the page's replication to
+  `untrusted_replication/0`, so it is only accepted once another reading
+  agrees. Returns `{:ok, contribution}` or `{:error, reason}`.
   """
   def submit(worker, page_id, attrs, opts \\ []) do
     now = Keyword.get(opts, :now, DateTime.utc_now())
+    untrusted? = Keyword.get(opts, :browser_only, false)
 
     Repo.transaction(fn ->
-      page = Repo.get(Page, page_id) || Repo.rollback(:not_found)
+      page = locked_page(page_id) || Repo.rollback(:not_found)
+      gold? = gold_unit?(page)
+      routed = route_pipeline(page.route)
 
       cond do
-        page.gold_text && page.leased_by == worker && page.status not in @workable ->
-          score_gold(page, worker, attrs)
+        (reason = lease_problem(page, worker, now)) != nil ->
+          Repo.rollback(reason)
 
-        page.leased_by != worker and
-            not (is_nil(page.leased_by) or DateTime.compare(page.lease_expires_at, now) == :lt) ->
-          Repo.rollback(:not_leased)
-
-        page.status not in @workable ->
+        not gold? and page.status not in @workable ->
           Repo.rollback(:already_settled)
 
-        true ->
-          attrs = attrs |> Map.new(fn {k, v} -> {to_string(k), v} end) |> clean()
+        is_nil(routed) ->
+          Repo.rollback(:unrouted)
 
-          c =
-            %Contribution{page_id: page.id, worker: worker}
-            |> Contribution.changeset(attrs)
-            |> Repo.insert()
-            |> case do
-              {:ok, c} -> c
+        untrusted? and routed not in OcrRunner.Models.browser_pipelines() ->
+          Repo.rollback(:pipeline_not_allowed)
+
+        true ->
+          attrs =
+            case OcrRunner.Volunteer.Submission.validate(
+                   attrs,
+                   OcrRunner.Volunteer.Submission.bounds(page)
+                 ) do
+              {:ok, %{"pipeline" => ^routed} = attrs} -> clean(attrs)
+              {:ok, _} -> Repo.rollback(:pipeline_mismatch)
               {:error, cs} -> Repo.rollback(cs)
             end
 
-          from(p in Page, where: p.id == ^page.id)
-          |> Repo.update_all(set: [leased_by: nil, lease_expires_at: nil])
-
-          settle(Repo.reload!(page))
-          Repo.reload!(c)
+          if gold?,
+            do: score_gold(page, worker, attrs),
+            else: record_reading(page, worker, attrs, untrusted?)
       end
     end)
     |> tap(fn
+      {:ok, %Contribution{status: "gold"}} ->
+        :ok
+
       {:ok, c} ->
         Library.refresh_item_status(Repo.get!(Page, c.page_id).item_id)
         broadcast(c)
@@ -664,6 +831,35 @@ defmodule OcrRunner.Volunteer do
       _ ->
         :ok
     end)
+  end
+
+  defp route_pipeline(%{"pipeline" => p}) when is_binary(p), do: p
+  defp route_pipeline(_), do: nil
+
+  # (cleanup can leave no text, e.g. a LightOn reading that was only an
+  # invented figure description: refused like any invalid submission)
+  defp insert_contribution(page, worker, attrs) do
+    %Contribution{page_id: page.id, worker: worker}
+    |> Contribution.changeset(attrs)
+    |> Repo.insert()
+    |> case do
+      {:ok, c} -> c
+      {:error, cs} -> Repo.rollback(cs)
+    end
+  end
+
+  defp record_reading(page, worker, attrs, untrusted?) do
+    c = insert_contribution(page, worker, attrs)
+
+    # an untrusted reading waits for another that agrees
+    replication =
+      if untrusted?, do: max(page.replication, untrusted_replication()), else: page.replication
+
+    from(p in Page, where: p.id == ^page.id)
+    |> Repo.update_all(set: [leased_by: nil, lease_expires_at: nil, replication: replication])
+
+    settle(Repo.reload!(page))
+    Repo.reload!(c)
   end
 
   @doc """
@@ -709,51 +905,24 @@ defmodule OcrRunner.Volunteer do
   defp text_cleaner("browser-nemotron"), do: &OcrRunner.PageProcessor.nemotron_text/1
   defp text_cleaner(_), do: & &1
 
-  @max_regions 500
-  @region_keys ~w(bbox label raw_label score order text model tier flags attempts area)
-
   @doc """
-  Regions from volunteers are untrusted: keep at most #{@max_regions} that
-  have a four-number `bbox` and a short string `label`, and only the keys the
-  reader and exports use (#{Enum.join(@region_keys, ", ")}).
+  Regions from volunteers are untrusted: best-effort cleanup with the rules
+  of `OcrRunner.Volunteer.Region` (see `OcrRunner.PageData.sanitize_regions/1`):
+  at most 500 regions with a four-number `bbox` and a short string `label`,
+  typed fields only. (`submit/4` rejects malformed submissions outright.)
   """
-  def clean_regions(regions) when is_list(regions) do
-    regions
-    |> Enum.filter(&region?/1)
-    |> Enum.take(@max_regions)
-    |> Enum.map(&(&1 |> Map.new(fn {k, v} -> {to_string(k), v} end) |> Map.take(@region_keys)))
-  end
-
-  def clean_regions(_), do: []
-
-  defp region?(%{} = r) do
-    bbox = r["bbox"] || r[:bbox]
-    label = r["label"] || r[:label]
-
-    match?([_, _, _, _], bbox) and Enum.all?(bbox, &is_number/1) and
-      is_binary(label) and byte_size(label) <= 40
-  end
-
-  defp region?(_), do: false
+  defdelegate clean_regions(regions), to: OcrRunner.PageData, as: :sanitize_regions
 
   # Score against the known text; never touches the page's own OCR.
   defp score_gold(page, worker, attrs) do
-    attrs = attrs |> Map.new(fn {k, v} -> {to_string(k), v} end) |> clean()
-
-    cer =
-      case attrs["text"] do
-        t when is_binary(t) -> Metrics.score(page.gold_text, t).cer
-        _ -> nil
-      end
+    cer = Metrics.score(page.gold_text, attrs["text"]).cer
 
     c =
-      %Contribution{page_id: page.id, worker: worker}
-      |> Contribution.changeset(Map.merge(attrs, %{"status" => "gold", "agreement_cer" => cer}))
-      |> Repo.insert()
-      |> case do
-        {:ok, c} -> c
-        {:error, cs} -> Repo.rollback(cs)
-      end
+      insert_contribution(
+        page,
+        worker,
+        Map.merge(attrs, %{"status" => "gold", "agreement_cer" => cer})
+      )
 
     from(p in Page, where: p.id == ^page.id)
     |> Repo.update_all(set: [leased_by: nil, lease_expires_at: nil])
@@ -874,9 +1043,13 @@ defmodule OcrRunner.Volunteer do
       regions: winner.regions,
       error: nil,
       stats:
-        Map.merge(winner.provenance || %{}, %{
+        winner.provenance
+        |> OcrRunner.PageData.sanitize_provenance()
+        |> Map.merge(%{
           "worker" => winner.worker,
-          "contributions" => length(others) + 1
+          "contributions" => length(others) + 1,
+          # the route the page was leased under, not what the worker echoed
+          "route" => public_route(page.route)
         })
     })
     |> Repo.update!()
@@ -927,8 +1100,121 @@ defmodule OcrRunner.Volunteer do
     |> Repo.update_all(set: [status: "superseded"])
 
     from(p in Page, where: p.id in subquery(page_ids))
-    |> Repo.update_all(set: [status: "queued", route: nil])
+    |> Repo.update_all(set: [status: "queued", route: nil, route_proposal: nil])
 
     offer_item(item_id, replication)
+  end
+
+  @doc """
+  Undo everything `worker` contributed (an admin action, e.g. after
+  suspending a vandal). Their live readings (`submitted`, `accepted`,
+  `disputed`) become `rejected`, and every volunteer page they took part in
+  is settled again from the readings that remain: the page goes back to
+  `offered` with its text cleared, and is accepted again at once only if
+  the remaining readings still meet its replication and agree (e.g. another
+  trusted reading). Pages re-read since by our own pipeline, and hidden
+  gold pages, are left alone.
+
+  Their routing is undone too: open pages they routed are unrouted (readings
+  made under that route are superseded), pages they finished as `none` are
+  offered again, and their pending `none` proposals are dropped.
+
+  Returns `{:ok, %{readings: n, pages: n, routes: n}}`.
+  """
+  def rollback_worker(worker) when is_binary(worker) do
+    Repo.transaction(fn ->
+      readings =
+        Repo.all(
+          from c in Contribution,
+            where: c.worker == ^worker and c.status in ["submitted", "accepted", "disputed"],
+            select: {c.id, c.page_id}
+        )
+
+      ids = Enum.map(readings, &elem(&1, 0))
+      page_ids = readings |> Enum.map(&elem(&1, 1)) |> Enum.uniq()
+
+      from(c in Contribution, where: c.id in ^ids) |> Repo.update_all(set: [status: "rejected"])
+
+      pages =
+        Repo.all(from p in Page, where: p.id in ^page_ids, lock: "FOR UPDATE")
+        |> Enum.filter(&volunteer_page?/1)
+
+      Enum.each(pages, &resettle/1)
+
+      routed =
+        Repo.all(
+          from p in Page,
+            where:
+              route_field(p.route, "routed_by") == ^worker or
+                route_field(p.route, "proposed_by") == ^worker,
+            where:
+              (p.status in @workable or p.status == "disputed" or
+                 (p.status == "done" and p.pipeline == "volunteer:none")) and
+                is_nil(p.gold_text),
+            lock: "FOR UPDATE"
+        )
+
+      Enum.each(routed, &unroute/1)
+
+      from(p in Page, where: route_field(p.route_proposal, "routed_by") == ^worker)
+      |> Repo.update_all(set: [route_proposal: nil])
+
+      (pages ++ routed)
+      |> Enum.map(& &1.item_id)
+      |> Enum.uniq()
+      |> Enum.each(&Library.refresh_item_status/1)
+
+      %{readings: length(ids), pages: length(pages), routes: length(routed)}
+    end)
+  end
+
+  # pages whose text (if any) came from volunteers, and open volunteer work
+  defp volunteer_page?(%Page{gold_text: g}) when is_binary(g), do: false
+  defp volunteer_page?(%Page{status: s}) when s in ["offered", "leased", "disputed"], do: true
+  defp volunteer_page?(%Page{status: "done", pipeline: "volunteer:" <> _}), do: true
+  defp volunteer_page?(_), do: false
+
+  # start the page's decision over from its remaining readings
+  defp resettle(%Page{} = page) do
+    from(c in Contribution,
+      where: c.page_id == ^page.id and c.status in ["accepted", "disputed"]
+    )
+    |> Repo.update_all(set: [status: "submitted", agreement_cer: nil])
+
+    page
+    |> Ecto.Changeset.change(
+      status: "offered",
+      text: nil,
+      regions: [],
+      pipeline: nil,
+      stats: %{},
+      error: nil,
+      leased_by: nil,
+      lease_expires_at: nil
+    )
+    |> Repo.update!()
+    |> settle()
+  end
+
+  defp unroute(%Page{} = page) do
+    from(c in Contribution,
+      where: c.page_id == ^page.id and c.status in ["submitted", "disputed"]
+    )
+    |> Repo.update_all(set: [status: "superseded"])
+
+    page
+    |> Ecto.Changeset.change(
+      status: "offered",
+      route: nil,
+      route_proposal: nil,
+      text: nil,
+      regions: [],
+      pipeline: nil,
+      stats: %{},
+      error: nil,
+      leased_by: nil,
+      lease_expires_at: nil
+    )
+    |> Repo.update!()
   end
 end

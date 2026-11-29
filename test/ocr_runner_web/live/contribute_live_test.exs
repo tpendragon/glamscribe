@@ -289,6 +289,10 @@ defmodule OcrRunnerWeb.ContributeLiveTest do
   test "contributions from anyone appear live", %{conn: conn} do
     {:ok, view, _} = live(conn, ~p"/contribute")
 
+    OcrRunner.Repo.update_all(OcrRunner.Library.Page,
+      set: [route: %{"pipeline" => "browser-glm"}]
+    )
+
     {:ok, u} = Volunteer.lease("someone")
     {:ok, c} = Volunteer.submit("someone", u.page_id, %{text: "Read it", pipeline: "browser-glm"})
 

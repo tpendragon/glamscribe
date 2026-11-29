@@ -186,8 +186,8 @@ defmodule OcrRunner.Dataset do
   @doc "One `ocr_runner.page/2` record."
   def record(%Item{} = item, %Page{} = page) do
     text = Library.reading_text(page)
-    route = page.route || (page.stats || %{})["route"] || %{}
-    item_route = item.route || %{}
+    route = map_or_empty(page.route || map_or_empty(page.stats)["route"])
+    item_route = map_or_empty(item.route)
     language_name = route["language"] || item_route["language"]
 
     %{
@@ -226,7 +226,8 @@ defmodule OcrRunner.Dataset do
   0..n-1, with boxes converted from `[x1, y1, x2, y2]` to `[x, y, w, h]`.
   """
   def regions(%Page{} = page) do
-    (page.regions || [])
+    page
+    |> map_regions()
     |> Enum.with_index()
     |> Enum.sort_by(fn {r, i} -> {order_key(r["order"], i), i} end)
     |> Enum.with_index()
@@ -234,12 +235,12 @@ defmodule OcrRunner.Dataset do
       %{
         "id" => "r#{n}",
         "bbox" => xywh(r["bbox"], page.width, page.height),
-        "label" => r["label"],
+        "label" => string_or_nil(r["label"]),
         "order" => n,
         "text" => blank_to_nil(r["text"]),
         "confidence" => confidence(r),
         "layout_score" => number_or_nil(r["score"]),
-        "model" => r["model"]
+        "model" => string_or_nil(r["model"])
       }
     end)
   end
@@ -257,7 +258,8 @@ defmodule OcrRunner.Dataset do
       iex> OcrRunner.Dataset.xywh([-5, 0, 2000, 50], 1000, 800)
       [0, 0, 1000, 50]
   """
-  def xywh([x1, y1, x2, y2], width, height) do
+  def xywh([x1, y1, x2, y2], width, height)
+      when is_number(x1) and is_number(y1) and is_number(x2) and is_number(y2) do
     x = x1 |> round() |> clamp(width)
     y = y1 |> round() |> clamp(height)
     w = (x2 |> round() |> clamp(width)) - x
@@ -290,7 +292,7 @@ defmodule OcrRunner.Dataset do
   # ---- provenance ----------------------------------------------------------
 
   defp provenance(page, route) do
-    stats = page.stats || %{}
+    stats = map_or_empty(page.stats)
 
     %{
       "pipeline" => page.pipeline,
@@ -320,7 +322,7 @@ defmodule OcrRunner.Dataset do
   def worker_type(_, _), do: "coordinator"
 
   defp models(page, stats) do
-    from_regions = Enum.map(page.regions || [], & &1["model"])
+    from_regions = Enum.map(map_regions(page), & &1["model"])
 
     from_stats =
       List.wrap(stats["models"])
@@ -337,6 +339,13 @@ defmodule OcrRunner.Dataset do
 
   defp public_route(route) when map_size(route) == 0, do: nil
   defp public_route(route), do: Map.take(route, @route_keys)
+
+  # stored rows may hold anything (see OcrRunner.PageData): records are total
+  defp map_or_empty(m) when is_map(m), do: m
+  defp map_or_empty(_), do: %{}
+
+  defp map_regions(%Page{regions: rs}) when is_list(rs), do: Enum.filter(rs, &is_map/1)
+  defp map_regions(_), do: []
 
   defp string_or_nil(s) when is_binary(s), do: s
   defp string_or_nil(_), do: nil

@@ -15,87 +15,134 @@ defmodule OcrRunnerWeb.Api.WorkController do
       GET /api/v1/demand                -> {"to_route": n, "sorters": n,
                                             "pipelines": [{"pipeline", "waiting", "hosts"}]}
 
-      POST /api/v1/leases/:page_id      -> 201 | 409 | 422
-        OCR result:   {"text": "...", "regions": [...], "pipeline": "auto", "provenance": {...}}
-        route result: {"task": "route", "classification": {"scripts", "material", "layout",
+      POST /api/v1/leases/:page_id      -> 201 | 403 | 404 | 409 | 422
+        OCR result:   {"text": "...", "regions": [...], "pipeline": "<the route's pipeline>",
+                       "provenance": {...}}
+          (the caller must hold the page's lease; see Volunteer.submit/4 and
+           OcrRunner.Volunteer.Submission for the checks and field types)
+          201 {"id", "status": "accepted" | "submitted"}
+          409 {"error": "not_leased" | "lease_expired" | "already_settled" | "unrouted"}
+          403 {"error": "pipeline_not_allowed"}   browser-only token, non-browser route
+          422 {"error": "pipeline_mismatch"} | {"error": "invalid_submission", "details": {...}}
+        route result: {"task": "route", "raw": {...}} or
+                      {"task": "route", "classification": {"scripts", "material", "layout",
                                                            "has_text", "rotate", ...}}
+          201 {"status": "routed" | "proposed", "pipeline"}  ("proposed": an untrusted
+              "none" waiting for a second router)
+
+      Unknown tokens get 401, suspended ones 403; malformed lease bodies 422.
   """
   use OcrRunnerWeb, :controller
 
   alias OcrRunner.Volunteer
+  alias OcrRunner.Volunteer.Submission
 
   def lease(conn, params) do
-    opts = [
-      item_id: params["item_id"],
-      scripts: if(is_list(params["scripts"]), do: params["scripts"]),
-      # a worker that doesn't say what it hosts gets no reading work
-      pipelines: if(is_list(params["pipelines"]), do: params["pipelines"], else: []),
-      tasks: if(is_list(params["tasks"]), do: params["tasks"], else: ["ocr"]),
-      browser_only: not conn.assigns.worker_cli?
-    ]
+    with {:ok, opts} <- lease_opts(params) do
+      opts = Keyword.put(opts, :browser_only, not conn.assigns.worker_cli?)
 
-    case Volunteer.lease(conn.assigns.worker, opts) do
-      {:ok, unit} -> json(conn, unit)
-      :none -> send_resp(conn, 204, "")
+      case Volunteer.lease(conn.assigns.worker, opts) do
+        {:ok, unit} -> json(conn, unit)
+        :none -> send_resp(conn, 204, "")
+      end
+    else
+      {:error, field} ->
+        conn |> put_status(422) |> json(%{error: "invalid_#{field}"})
     end
   end
+
+  @max_list 32
+
+  # lease bodies are small and typed: anything else is a 422
+  defp lease_opts(params) do
+    with {:ok, item_id} <- optional_string(params["item_id"], :item_id),
+         {:ok, scripts} <- string_list(params["scripts"], :scripts, nil),
+         # a worker that doesn't say what it hosts gets no reading work
+         {:ok, pipelines} <- string_list(params["pipelines"], :pipelines, []),
+         {:ok, tasks} <- string_list(params["tasks"], :tasks, ["ocr"]) do
+      {:ok, [item_id: item_id, scripts: scripts, pipelines: pipelines, tasks: tasks]}
+    end
+  end
+
+  defp optional_string(nil, _), do: {:ok, nil}
+  defp optional_string(s, _) when is_binary(s) and byte_size(s) <= 200, do: {:ok, s}
+  defp optional_string(_, field), do: {:error, field}
+
+  defp string_list(nil, _, default), do: {:ok, default}
+
+  defp string_list(list, field, _) when is_list(list) do
+    if length(list) <= @max_list and Enum.all?(list, &(is_binary(&1) and byte_size(&1) <= 64)),
+      do: {:ok, list},
+      else: {:error, field}
+  end
+
+  defp string_list(_, field, _), do: {:error, field}
 
   # browser-only tokens see browser pipelines and a count of the rest
   def demand(%{assigns: %{worker_cli?: true}} = conn, _params), do: json(conn, Volunteer.demand())
   def demand(conn, _params), do: json(conn, Volunteer.public_demand(Volunteer.demand()))
 
   def submit(conn, %{"page_id" => page_id, "task" => "route"} = params) do
+    opts = [browser_only: not conn.assigns.worker_cli?]
+
     # raw model outputs (current workers) or a classification (older ones)
     submit_route =
       case params do
-        %{"raw" => raw} -> &Volunteer.submit_route_raw(&1, &2, raw)
-        _ -> &Volunteer.submit_route(&1, &2, params["classification"])
+        %{"raw" => raw} -> &Volunteer.submit_route_raw(&1, &2, raw, opts)
+        _ -> &Volunteer.submit_route(&1, &2, params["classification"], opts)
       end
 
-    with {id, ""} <- Integer.parse(page_id),
+    with {:ok, id} <- parse_id(page_id),
          {:ok, route} <- submit_route.(conn.assigns.worker, id) do
       conn
       |> put_status(201)
-      |> json(%{status: "routed", pipeline: route["pipeline"]})
+      |> json(%{status: route["status"], pipeline: route["pipeline"]})
     else
-      :error ->
-        conn |> put_status(404) |> json(%{error: "not_found"})
-
-      {:error, :not_found} ->
-        conn |> put_status(404) |> json(%{error: "not_found"})
-
-      {:error, :invalid_classification} ->
-        conn |> put_status(422) |> json(%{error: "invalid_classification"})
-
-      {:error, r} ->
-        conn |> put_status(409) |> json(%{error: r})
+      error -> error_response(conn, error)
     end
   end
 
   def submit(conn, %{"page_id" => page_id} = params) do
     attrs = Map.take(params, ~w(text regions pipeline provenance))
+    opts = [browser_only: not conn.assigns.worker_cli?]
 
-    with {id, ""} <- Integer.parse(page_id),
-         {:ok, c} <- Volunteer.submit(conn.assigns.worker, id, attrs) do
+    with {:ok, id} <- parse_id(page_id),
+         {:ok, c} <- Volunteer.submit(conn.assigns.worker, id, attrs, opts) do
       # a gold (hidden test) page reports like any fresh submission
       status = if c.status == "gold", do: "submitted", else: c.status
       conn |> put_status(201) |> json(%{id: c.id, status: status})
     else
-      :error ->
-        conn |> put_status(404) |> json(%{error: "not_found"})
-
-      {:error, :not_found} ->
-        conn |> put_status(404) |> json(%{error: "not_found"})
-
-      {:error, r} when r in [:not_leased, :already_settled] ->
-        conn |> put_status(409) |> json(%{error: r})
-
-      {:error, %Ecto.Changeset{} = cs} ->
-        conn |> put_status(422) |> json(%{error: errors(cs)})
+      error -> error_response(conn, error)
     end
   end
 
-  defp errors(cs) do
-    Ecto.Changeset.traverse_errors(cs, fn {msg, _} -> msg end)
+  defp parse_id(s) do
+    case Integer.parse(s) do
+      {id, ""} when id > 0 and id < 9_223_372_036_854_775_807 -> {:ok, id}
+      _ -> :error
+    end
   end
+
+  @conflicts [:not_leased, :lease_expired, :already_settled, :already_routed] ++
+               [:not_workable, :unrouted]
+
+  defp error_response(conn, :error), do: error_response(conn, {:error, :not_found})
+
+  defp error_response(conn, {:error, :not_found}),
+    do: conn |> put_status(404) |> json(%{error: "not_found"})
+
+  defp error_response(conn, {:error, r}) when r in @conflicts,
+    do: conn |> put_status(409) |> json(%{error: r})
+
+  defp error_response(conn, {:error, :pipeline_not_allowed}),
+    do: conn |> put_status(403) |> json(%{error: "pipeline_not_allowed"})
+
+  defp error_response(conn, {:error, r}) when r in [:pipeline_mismatch, :invalid_classification],
+    do: conn |> put_status(422) |> json(%{error: r})
+
+  defp error_response(conn, {:error, %Ecto.Changeset{} = cs}),
+    do:
+      conn
+      |> put_status(422)
+      |> json(%{error: "invalid_submission", details: Submission.errors(cs)})
 end

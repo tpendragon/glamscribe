@@ -8,6 +8,11 @@ defmodule OcrRunner.Volunteer.Account do
   that run in a browser. `admin_issued` tokens (made by an admin on
   `/admin`, `issued_by` their email) may also lease pages for the
   command-line worker's non-browser pipelines.
+
+  An admin can suspend an account (`suspended_at`): its token is refused
+  until it is unsuspended. Names that look official (`reserved_names/0`,
+  case-insensitive, ignoring spaces, dots, dashes and underscores) can't be
+  taken.
   """
   use Ecto.Schema
   import Ecto.Changeset
@@ -17,6 +22,9 @@ defmodule OcrRunner.Volunteer.Account do
     field :token_hash, :string
     field :admin_issued, :boolean, default: false
     field :issued_by, :string
+    # suspended accounts' tokens no longer authenticate
+    field :suspended_at, :utc_datetime
+    field :suspended_by, :string
     timestamps()
   end
 
@@ -29,8 +37,30 @@ defmodule OcrRunner.Volunteer.Account do
     |> validate_format(:name, ~r/^[\p{L}\p{N} ._-]+$/u,
       message: "letters, numbers, spaces, dots, dashes and underscores only"
     )
+    |> validate_change(:name, fn :name, name ->
+      if reserved?(name), do: [name: "is reserved"], else: []
+    end)
     |> unique_constraint(:name, message: "is taken")
   end
+
+  @reserved ~w(admin administrator administrators root system sysadmin moderator mod
+               staff support operator owner princeton library librarian ocr ocrrunner
+               coordinator official volunteer)
+
+  @doc "Names nobody may register (plus `:reserved_names` in the Volunteer config)."
+  def reserved_names do
+    extra =
+      :ocr_runner
+      |> Application.get_env(OcrRunner.Volunteer, [])
+      |> Keyword.get(:reserved_names, [])
+
+    Enum.map(@reserved ++ extra, &normalize/1)
+  end
+
+  @doc "Whether `name` is (a spelling of) a reserved name."
+  def reserved?(name) when is_binary(name), do: normalize(name) in reserved_names()
+
+  defp normalize(name), do: name |> String.downcase() |> String.replace(~r/[\s._-]+/u, "")
 
   def hash(token), do: :crypto.hash(:sha256, token) |> Base.encode16(case: :lower)
 end

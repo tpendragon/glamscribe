@@ -21,7 +21,7 @@ defmodule OcrRunner.Volunteer.Contribution do
     c
     |> cast(attrs, [:text, :regions, :provenance, :pipeline, :status, :agreement_cer])
     |> validate_required([:text])
-    |> validate_length(:text, max: 500_000)
+    |> validate_length(:text, max: OcrRunner.Volunteer.Submission.max_text())
     |> validate_inclusion(:status, @statuses)
     |> unique_constraint([:page_id, :worker])
   end

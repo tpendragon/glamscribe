@@ -324,19 +324,28 @@ defmodule OcrRunner.Library do
   removed.
   """
   def reading_text(%Page{} = page) do
-    regions = page.regions || []
+    # total over whatever is stored: non-map regions, non-string texts and
+    # non-numeric orders are ignored (see OcrRunner.PageData)
+    regions = if is_list(page.regions), do: Enum.filter(page.regions, &is_map/1), else: []
 
-    if Enum.any?(regions, &(&1["text"] not in [nil, ""])) do
+    if Enum.any?(regions, &text?(&1["text"])) do
       regions
-      |> Enum.sort_by(&(&1["order"] || 0))
+      |> Enum.with_index()
+      |> Enum.sort_by(fn {r, i} -> {reading_order(r["order"]), i} end)
+      |> Enum.map(&elem(&1, 0))
       |> Enum.reject(&(&1["label"] in @furniture))
       |> Enum.map(& &1["text"])
-      |> Enum.reject(&(&1 in [nil, ""]))
+      |> Enum.filter(&text?/1)
       |> Enum.join("\n\n")
     else
-      strip_page_number_lines(page.text || "")
+      strip_page_number_lines(if is_binary(page.text), do: page.text, else: "")
     end
   end
+
+  defp text?(t), do: is_binary(t) and t != ""
+
+  defp reading_order(o) when is_number(o), do: o
+  defp reading_order(_), do: 0
 
   @page_num_line ~r/^\s*[-–—(\[]?\s*(\d{1,4}|[ivxlcdm]{1,7})\s*[-–—)\]]?\s*$/iu
 

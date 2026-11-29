@@ -2,8 +2,10 @@ defmodule OcrRunnerWeb.Plugs.WorkerAuth do
   @moduledoc """
   Bearer-token auth for volunteer workers; assigns `:worker` (the name)
   and `:worker_cli?` (whether the token may lease non-browser pipelines'
-  pages: admin-issued or operator-configured, see
-  `OcrRunner.Volunteer.authenticate/1`).
+  pages and is trusted with single readings: admin-issued or
+  operator-configured, see `OcrRunner.Volunteer.authenticate/1`).
+
+  Unknown tokens get 401; a suspended account's token gets 403.
   """
   import Plug.Conn
 
@@ -15,11 +17,15 @@ defmodule OcrRunnerWeb.Plugs.WorkerAuth do
            OcrRunner.Volunteer.authenticate(String.trim(token)) do
       conn |> assign(:worker, worker) |> assign(:worker_cli?, cli?)
     else
-      _ ->
-        conn
-        |> put_resp_content_type("application/json")
-        |> send_resp(401, ~s({"error":"unauthorized"}))
-        |> halt()
+      {:error, :suspended} -> refuse(conn, 403, ~s({"error":"suspended"}))
+      _ -> refuse(conn, 401, ~s({"error":"unauthorized"}))
     end
+  end
+
+  defp refuse(conn, status, body) do
+    conn
+    |> put_resp_content_type("application/json")
+    |> send_resp(status, body)
+    |> halt()
   end
 end

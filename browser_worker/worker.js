@@ -242,7 +242,9 @@ async function run({ coordinator, token, models, model, device = "webgpu", maxSi
       regions: seg?.regions || [],
       pipeline: MODELS[hosting].pipeline,
       provenance: {
-        runtime: ocr.runtime || RUNTIME, model: hosting, device, dtype: ocr.dtype,
+        // provenance is typed server-side (OcrRunner.Volunteer.Provenance): dtype is a string
+        runtime: ocr.runtime || RUNTIME, model: hosting, device,
+        dtype: typeof ocr.dtype === "string" ? ocr.dtype : JSON.stringify(ocr.dtype),
         elapsed_ms: Math.round(r.elapsed_ms),
         image_size: r.image_size,
         new_tokens: r.new_tokens,

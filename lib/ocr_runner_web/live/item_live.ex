@@ -151,7 +151,9 @@ defmodule OcrRunnerWeb.ItemLive do
   end
 
   defp load_page(_item_id, _index, 0), do: nil
-  defp load_page(item_id, index, _), do: Library.get_page!(item_id, index)
+  # stored regions/stats are sanitized for display, so bad rows can't crash the page
+  defp load_page(item_id, index, _),
+    do: item_id |> Library.get_page!(index) |> OcrRunner.PageData.display()
 
   defp parse_int(nil, d), do: d
 
@@ -257,7 +259,12 @@ defmodule OcrRunnerWeb.ItemLive do
 
     socket =
       if current && current.id == page_id,
-        do: assign(socket, :current, Library.get_page_by_id!(page_id)),
+        do:
+          assign(
+            socket,
+            :current,
+            page_id |> Library.get_page_by_id!() |> OcrRunner.PageData.display()
+          ),
         else: socket
 
     socket =
@@ -798,17 +805,24 @@ defmodule OcrRunnerWeb.ItemLive do
     end)
   end
 
+  # stored attempts are sanitized for display (OcrRunner.PageData.display/1)
   defp attempts_title(r) do
     r
     |> Map.get("attempts", [])
     |> List.wrap()
+    |> Enum.filter(&is_map/1)
     |> Enum.map(fn a ->
-      flags = a |> Map.get("flags", []) |> List.wrap() |> Enum.join(",")
+      flags = a |> Map.get("flags", []) |> List.wrap() |> Enum.map(&scalar/1) |> Enum.join(",")
 
-      "t#{a["tier"]} #{a["model"]}: #{if a["ok"], do: "ok", else: "rejected"} #{a["ms"]}ms #{a["tokens"]}tok #{flags}"
+      "t#{scalar(a["tier"])} #{scalar(a["model"])}: #{if a["ok"] == true, do: "ok", else: "rejected"} " <>
+        "#{scalar(a["ms"])}ms #{scalar(a["tokens"])}tok #{flags}"
     end)
     |> Enum.join("\n")
   end
+
+  # (load_page/3 sanitizes regions, so attempt values are scalars)
+  defp scalar(v) when is_binary(v), do: String.slice(v, 0, 100)
+  defp scalar(v), do: to_string(v)
 
   defp requeued_message(n, pipeline) do
     if Library.process_with() == :volunteers,
