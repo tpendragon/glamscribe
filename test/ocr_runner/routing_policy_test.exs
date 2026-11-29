@@ -248,5 +248,16 @@ defmodule OcrRunner.RoutingPolicyTest do
       Evals.import_browser(file, "browser-nemotron", %{"mode" => "page", "max_side" => 2048})
 
     assert res.cer < 0.01
+
+    # Nemotron's own block is the region the eval page draws, in page pixels
+    assert [%{"label" => "text", "bbox" => [x0, y0, x1, y1]}] = res.regions
+    assert {round(x0), round(y1)} == {round(0.1 * gt.width), round(0.9 * gt.height)}
+    assert y0 < y1 and x0 < x1
+  end
+
+  test "browser imports of other models carry no regions (the bench runs no layout)" do
+    [page] = ids(~w(el_print)) |> Enum.take(1)
+    gt = Evals.pages() |> Enum.find(&(&1.id == page))
+    assert Evals.browser_regions("browser-lighton3-1b", "anything", gt) == []
   end
 end

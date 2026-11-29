@@ -434,6 +434,56 @@ defmodule OcrRunner.PageProcessor do
 
   defp letters(text), do: length(Regex.scan(~r/\p{L}/u, text))
 
+  # Nemotron Parse classes → the layout labels the page viewer colours
+  @nemotron_labels %{
+    "Page-header" => "header",
+    "Page-footer" => "footer",
+    "Section-header" => "paragraph_title",
+    "Title" => "doc_title",
+    "Text" => "text",
+    "List-item" => "text",
+    "Picture" => "picture",
+    "Table" => "table",
+    "Caption" => "caption",
+    "Footnote" => "footnote",
+    "Formula" => "formula"
+  }
+
+  @doc """
+  Nemotron Parse's own blocks as page regions: each
+  `<x_..><y_..>text<x_..><y_..><class_..>` block gives a box (corners
+  normalised to the page, scaled here to `width` × `height` pixels), its
+  class as a layout label, its reading order and its text. Blocks without
+  both corners are skipped.
+
+      iex> [r] = OcrRunner.PageProcessor.nemotron_regions("<x_0.1><y_0.2>Hi<x_0.5><y_0.3><class_Title>", 1000, 2000)
+      iex> {r["label"], r["bbox"], r["text"]}
+      {"doc_title", [100.0, 400.0, 500.0, 600.0], "Hi"}
+  """
+  def nemotron_regions(raw, width, height) when is_binary(raw) do
+    ~r/<x_([0-9.]+)><y_([0-9.]+)>(.*?)<x_([0-9.]+)><y_([0-9.]+)><class_([A-Za-z_-]+)>/su
+    |> Regex.scan(raw, capture: :all_but_first)
+    |> Enum.with_index()
+    |> Enum.map(fn {[x0, y0, text, x1, y1, class], i} ->
+      [x0, y0, x1, y1] = Enum.map([x0, y0, x1, y1], &parse_float/1)
+
+      %{
+        "label" => Map.get(@nemotron_labels, class, String.downcase(class)),
+        "bbox" => [x0 * width, y0 * height, x1 * width, y1 * height],
+        "order" => i,
+        "model" => "nemotron",
+        "text" => text |> String.replace(~r/\\([*_#\[\]()`~>|-])/u, "\\1") |> String.trim()
+      }
+    end)
+  end
+
+  def nemotron_regions(_raw, _width, _height), do: []
+
+  defp parse_float(s) do
+    {f, _} = Float.parse(if String.starts_with?(s, "."), do: "0" <> s, else: s)
+    f
+  end
+
   @doc "Strip wrappers models like to add."
   def clean(text) do
     text

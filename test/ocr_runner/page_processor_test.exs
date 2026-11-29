@@ -2,6 +2,7 @@ defmodule OcrRunner.PageProcessorHelpersTest do
   use ExUnit.Case, async: true
 
   alias OcrRunner.PageProcessor
+  doctest PageProcessor, only: [nemotron_regions: 3]
 
   describe "clean/1" do
     test "strips code fences with or without a language" do
@@ -286,6 +287,26 @@ defmodule OcrRunner.PageProcessorProcessTest do
         "<x_0.1><y_0.95>end<x_0.2><y_0.99><class_Text>"
 
     assert PageProcessor.nemotron_text(raw) == String.trim_trailing(poster) <> "\n\nend"
+  end
+
+  test "nemotron_regions/3 turns Nemotron's blocks into page regions in reading order" do
+    raw =
+      "<x_0.6543><y_0.2305>Στην Ελλάδα<x_0.8154><y_0.2953><class_Page-header>\n\n" <>
+        "<x_0.1><y_0.4>a \\* b<x_0.5><y_0.6><class_Section-header>\n\n" <>
+        "<x_0.1><y_0.7>logo<x_0.2><y_0.8><class_Picture>\n\n" <>
+        "<x_0.1><y_0.9>no end corner<class_Text>"
+
+    assert [header, heading, picture] = PageProcessor.nemotron_regions(raw, 2000, 1000)
+
+    assert header["label"] == "header" and header["order"] == 0
+    assert header["text"] == "Στην Ελλάδα"
+    assert Enum.map(header["bbox"], &round/1) == [1309, 231, 1631, 295]
+
+    # Markdown escapes undone, classes mapped to the viewer's labels
+    assert {heading["label"], heading["text"]} == {"paragraph_title", "a * b"}
+    assert {picture["label"], picture["order"]} == {"picture", 2}
+
+    assert PageProcessor.nemotron_regions(nil, 10, 10) == []
   end
 
   test "table regions get the table prompt; non-text regions are not recognized" do

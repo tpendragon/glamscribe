@@ -123,7 +123,7 @@ defmodule OcrRunner.Evals do
           bow_f1: m.bow_f1,
           elapsed_ms: round(r["elapsed_ms"] || 0),
           output: text,
-          regions: [],
+          regions: browser_regions(pipeline, r["text"], p),
           stats: stats
         })
       end
@@ -134,6 +134,16 @@ defmodule OcrRunner.Evals do
     write_json(run, results)
     {:ok, run, results}
   end
+
+  @doc """
+  Regions for an imported browser result, for the eval page viewer. The
+  benches don't run the layout model, so only a model that reports its own
+  blocks has any: Nemotron Parse (boxes from its raw output).
+  """
+  def browser_regions("browser-nemotron", raw, page),
+    do: PageProcessor.nemotron_regions(raw, page.width, page.height)
+
+  def browser_regions(_pipeline, _raw, _page), do: []
 
   @doc """
   Where the router sends each eval category's pages today: for every page,
