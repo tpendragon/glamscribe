@@ -9,6 +9,11 @@ defmodule Mix.Tasks.Ocr.Volunteer do
   (default: every pipeline whose models are present; with OCR_RUNTIME=gguf,
   the ones whose GGUF weights are downloaded). `--once` stops when there's
   no work. The token can also come from `OCR_VOLUNTEER_TOKEN`.
+
+  Pages for pipelines that don't run in a browser only go to command-line
+  tokens: issued by an admin on `/admin` (or configured with
+  `OCR_VOLUNTEER_TOKENS`). A self-registered `/contribute` token only gets
+  browser pipelines' pages, so this task would mostly sort.
   """
   use Mix.Task
 

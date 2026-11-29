@@ -8,6 +8,8 @@ defmodule OcrRunnerWeb.Api.WorkController do
            "tasks": ["route", "ocr"],           default ["ocr"]
            "scripts": ["latin"],                (optional) writing systems it reads
            "item_id": "..."}                    (optional)
+        Self-registered (browser) tokens only get pages for browser
+        pipelines; admin-issued tokens may also get the others.
         unit: {"task": "ocr" | "route", "page_id", "image_service", "route", ...}
 
       GET /api/v1/demand                -> {"to_route": n, "sorters": n,
@@ -28,7 +30,8 @@ defmodule OcrRunnerWeb.Api.WorkController do
       scripts: if(is_list(params["scripts"]), do: params["scripts"]),
       # a worker that doesn't say what it hosts gets no reading work
       pipelines: if(is_list(params["pipelines"]), do: params["pipelines"], else: []),
-      tasks: if(is_list(params["tasks"]), do: params["tasks"], else: ["ocr"])
+      tasks: if(is_list(params["tasks"]), do: params["tasks"], else: ["ocr"]),
+      browser_only: not conn.assigns.worker_cli?
     ]
 
     case Volunteer.lease(conn.assigns.worker, opts) do
@@ -38,7 +41,9 @@ defmodule OcrRunnerWeb.Api.WorkController do
     end
   end
 
-  def demand(conn, _params), do: json(conn, Volunteer.demand())
+  # browser-only tokens see browser pipelines and a count of the rest
+  def demand(%{assigns: %{worker_cli?: true}} = conn, _params), do: json(conn, Volunteer.demand())
+  def demand(conn, _params), do: json(conn, Volunteer.public_demand(Volunteer.demand()))
 
   def submit(conn, %{"page_id" => page_id, "task" => "route"} = params) do
     # raw model outputs (current workers) or a classification (older ones)

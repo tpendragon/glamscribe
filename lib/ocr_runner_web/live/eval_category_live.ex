@@ -29,7 +29,7 @@ defmodule OcrRunnerWeb.EvalCategoryLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} section={:evals}>
+    <Layouts.app flash={@flash} current_scope={@current_scope} section={:evals}>
       <div class="flex flex-col gap-6">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
           <h1 class="text-lg font-semibold tracking-tight">{String.replace(@category, "_", " ")}</h1>

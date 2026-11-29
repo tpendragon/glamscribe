@@ -12,6 +12,9 @@ defmodule OcrRunnerWeb.Admin.CollectionsLiveTest do
 
   @url "https://digital-collections.princeton.edu/collections/ethiopic_manuscripts"
 
+  # admin-only page: every test runs signed in, except the gate tests below
+  @moduletag :admin
+
   setup do
     Stub.install()
     :ok
@@ -151,6 +154,21 @@ defmodule OcrRunnerWeb.Admin.CollectionsLiveTest do
       {:stub_request, _, _, _} = m -> flush([m | acc])
     after
       0 -> acc
+    end
+  end
+
+  describe "for non-admins" do
+    @describetag admin: false
+
+    test "anonymous visitors are sent away", %{conn: conn} do
+      assert {:error, {:redirect, %{to: "/", flash: %{"error" => _}}}} =
+               live(conn, ~p"/admin/collections")
+    end
+
+    test "a signed-in email that isn't on the admin list is sent away", %{conn: conn} do
+      conn = log_in_admin(conn, "someone@example.com")
+
+      assert {:error, {:redirect, %{to: "/"}}} = live(conn, ~p"/admin/collections")
     end
   end
 end

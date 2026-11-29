@@ -496,4 +496,43 @@ defmodule OcrRunnerWeb.VolunteerApiTest do
       Mix.Tasks.Ocr.Volunteer.parse_args(~w(--server http://x --bogus))
     end
   end
+
+  describe "browser-only vs command-line tokens" do
+    test "a self-registered token gets no pages for non-browser pipelines", %{conn: conn} do
+      {:ok, _, token} = Volunteer.register("tabby")
+      assert conn |> authed(token) |> post(~p"/api/v1/leases", @hosts) |> response(204)
+
+      # the demand it sees names no non-browser pipeline
+      demand = build_conn() |> authed(token) |> get(~p"/api/v1/demand") |> json_response(200)
+      assert demand["pipelines"] == []
+      assert demand["non_browser_waiting"] == 2
+    end
+
+    test "an admin-issued token leases them", %{conn: conn} do
+      {:ok, _, token} = Volunteer.issue_cli_token("lab", "admin@example.com")
+      unit = conn |> authed(token) |> post(~p"/api/v1/leases", @hosts) |> json_response(200)
+      assert unit["route"]["pipeline"] == "glm-gguf"
+
+      demand = build_conn() |> authed(token) |> get(~p"/api/v1/demand") |> json_response(200)
+      assert [%{"pipeline" => "glm-gguf"}] = demand["pipelines"]
+      refute Map.has_key?(demand, "non_browser_waiting")
+    end
+
+    test "operator-configured tokens count as command-line tokens", %{conn: conn} do
+      assert conn |> authed() |> post(~p"/api/v1/leases", @hosts) |> json_response(200)
+    end
+
+    test "a self-registered token still gets browser pipelines' pages", %{conn: conn} do
+      Repo.update_all(Page, set: [route: %{"pipeline" => "browser-lighton3-1b"}])
+      {:ok, _, token} = Volunteer.register("tabby")
+
+      unit =
+        conn
+        |> authed(token)
+        |> post(~p"/api/v1/leases", %{"pipelines" => ["browser-lighton3-1b"]})
+        |> json_response(200)
+
+      assert unit["route"]["pipeline"] == "browser-lighton3-1b"
+    end
+  end
 end

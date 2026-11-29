@@ -42,6 +42,7 @@ defmodule OcrRunnerWeb.EvalRoutingLiveTest do
     %{path: path}
   end
 
+  @tag :admin
   test "shows approved vs proposed per kind of page and approves a change", %{
     conn: conn,
     path: path
@@ -59,10 +60,40 @@ defmodule OcrRunnerWeb.EvalRoutingLiveTest do
     refute has_element?(view, "#approve-english-print")
     assert has_element?(view, "#cell-english-print", "agrees")
 
-    assert [%{volunteer: "chandra-page", approved_by: "web"}] =
+    assert [%{volunteer: "chandra-page", approved_by: "web:admin@example.com"}] =
              OcrRunner.RoutingPolicy.history("english-print")
 
     refute File.exists?(path)
+  end
+
+  @tag :admin
+  test "admins can approve everything at once", %{conn: conn} do
+    {:ok, view, _} = live(conn, ~p"/evals/routing")
+    view |> element("#approve-all") |> render_click()
+    assert render(view) =~ "Approved: "
+    refute has_element?(view, "#approve-all")
+  end
+
+  test "the public sees the evidence but no approve buttons", %{conn: conn} do
+    {:ok, view, _} = live(conn, ~p"/evals/routing")
+    assert has_element?(view, "#cell-english-print", "0.050")
+    refute has_element?(view, "#approve-english-print")
+    refute has_element?(view, "#approve-all")
+  end
+
+  test "approve events sent by hand are refused for the public", %{conn: conn} do
+    {:ok, view, _} = live(conn, ~p"/evals/routing")
+    render_click(view, "approve", %{"cell" => "english-print"})
+    assert has_element?(view, "#flash-error", "Only admins")
+    render_click(view, "approve-all", %{})
+    assert OcrRunner.RoutingPolicy.history("english-print") == []
+  end
+
+  test "a session for an email no longer on the admin list is anonymous", %{conn: conn} do
+    {:ok, view, _} = live(log_in_admin(conn, "former@example.com"), ~p"/evals/routing")
+    refute has_element?(view, "#approve-all")
+    render_click(view, "approve-all", %{})
+    assert OcrRunner.RoutingPolicy.history("english-print") == []
   end
 
   test "the evals dashboard links to the review", %{conn: conn} do

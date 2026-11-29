@@ -56,7 +56,7 @@ defmodule OcrRunnerWeb.EvalsLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} section={:evals}>
+    <Layouts.app flash={@flash} current_scope={@current_scope} section={:evals}>
       <div class="flex flex-col gap-8">
         <section>
           <div class="mb-2 flex items-baseline justify-between">

@@ -75,6 +75,8 @@ defmodule OcrRunner.MixProject do
       {:ortex, "~> 0.1.10"},
       {:stb_image, "~> 0.6"},
       {:oban_web, "~> 2.11"},
+      {:ueberauth, "~> 0.10"},
+      {:ueberauth_google, "~> 0.12"},
       {:igniter, "~> 0.5", only: [:dev]}
     ]
   end

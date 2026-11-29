@@ -2,6 +2,8 @@ defmodule OcrRunnerWeb.Router do
   use OcrRunnerWeb, :router
 
   import Oban.Web.Router
+  import Phoenix.LiveDashboard.Router
+  import OcrRunnerWeb.UserAuth, only: [fetch_current_scope: 2, require_admin: 2]
 
   pipeline :browser do
     plug :accepts, ["html"]
@@ -10,6 +12,11 @@ defmodule OcrRunnerWeb.Router do
     plug :put_root_layout, html: {OcrRunnerWeb.Layouts, :root}
     plug :protect_from_forgery
     plug :put_secure_browser_headers
+    plug :fetch_current_scope
+  end
+
+  pipeline :admin do
+    plug :require_admin
   end
 
   pipeline :api do
@@ -29,23 +36,36 @@ defmodule OcrRunnerWeb.Router do
   scope "/", OcrRunnerWeb do
     pipe_through :browser
 
-    live "/", LibraryLive, :index
-    live "/items/:id", ItemLive, :show
+    # data formats and downloads (see OcrRunnerWeb.DownloadController)
     get "/data", DataController, :show
-    live "/evals", EvalsLive, :index
-    live "/models", ModelsLive, :index
-    live "/evals/queue", EvalQueueLive, :index
-    live "/evals/routing", EvalRoutingLive, :index
-    live "/evals/categories/:category", EvalCategoryLive, :show
-    live "/evals/runs/:id", EvalRunLive, :show
-    live "/evals/pages/:key", EvalPageLive, :show
+
+    # admin sign-in (Google); see OcrRunnerWeb.AuthController
+    get "/auth/:provider", AuthController, :request
+    get "/auth/:provider/callback", AuthController, :callback
+    delete "/logout", AuthController, :logout
+
+    # public pages; admin-only controls in them check the scope again in
+    # handle_event
+    live_session :default, on_mount: [{OcrRunnerWeb.UserAuth, :mount_current_scope}] do
+      live "/", LibraryLive, :index
+      live "/items/:id", ItemLive, :show
+      live "/evals", EvalsLive, :index
+      live "/models", ModelsLive, :index
+      live "/evals/queue", EvalQueueLive, :index
+      live "/evals/routing", EvalRoutingLive, :index
+      live "/evals/categories/:category", EvalCategoryLive, :show
+      live "/evals/runs/:id", EvalRunLive, :show
+      live "/evals/pages/:key", EvalPageLive, :show
+    end
   end
 
-  # admin-only: move into the :admin live_session on merge
   scope "/admin", OcrRunnerWeb.Admin do
-    pipe_through :browser
+    pipe_through [:browser, :admin]
 
-    live "/collections", CollectionsLive, :index
+    live_session :admin, on_mount: [{OcrRunnerWeb.UserAuth, :require_admin}] do
+      live "/", IngestLive, :index
+      live "/collections", CollectionsLive, :index
+    end
   end
 
   # its own live_session, so navigating here is a full page load and the
@@ -53,7 +73,7 @@ defmodule OcrRunnerWeb.Router do
   scope "/", OcrRunnerWeb do
     pipe_through [:browser, :cross_origin_isolated]
 
-    live_session :contribute do
+    live_session :contribute, on_mount: [{OcrRunnerWeb.UserAuth, :mount_current_scope}] do
       live "/contribute", ContributeLive, :index
     end
   end
@@ -99,25 +119,22 @@ defmodule OcrRunnerWeb.Router do
     get "/items/:id/pages.jsonl", DatasetController, :pages
   end
 
-  # Enable LiveDashboard in development
-  if Application.compile_env(:ocr_runner, :dev_routes) do
-    # If you want to use the LiveDashboard in production, you should put
-    # it behind authentication and allow only admins to access it.
-    # If your application does not have an admins-only section yet,
-    # you can use Plug.BasicAuth to set up some basic authentication
-    # as long as you are also using SSL (which you should anyway).
-    import Phoenix.LiveDashboard.Router
+  # Operator dashboards, admins only (plug on the HTTP request, on_mount on
+  # the socket, and Oban Web's own resolver)
+  scope "/dev" do
+    pipe_through [:browser, :admin]
 
-    scope "/dev" do
-      pipe_through :browser
+    live_dashboard "/dashboard",
+      metrics: OcrRunnerWeb.Telemetry,
+      on_mount: [{OcrRunnerWeb.UserAuth, :require_admin}]
+  end
 
-      live_dashboard "/dashboard", metrics: OcrRunnerWeb.Telemetry
-    end
+  scope "/" do
+    pipe_through [:browser, :admin]
 
-    scope "/" do
-      pipe_through :browser
-
-      oban_dashboard("/oban")
-    end
+    oban_dashboard("/oban",
+      resolver: OcrRunnerWeb.ObanResolver,
+      on_mount: [{OcrRunnerWeb.UserAuth, :require_admin}]
+    )
   end
 end

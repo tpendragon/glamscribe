@@ -28,6 +28,18 @@ config :ocr_runner, Oban,
     {Oban.Plugins.Lifeline, rescue_after: :timer.hours(7)}
   ]
 
+# Admin sign-in: Google only (OcrRunnerWeb.AuthController). Client id and
+# secret come from GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET (runtime.exs);
+# admins are ADMIN_EMAILS (comma-separated).
+config :ueberauth, Ueberauth,
+  providers: [
+    google: {Ueberauth.Strategy.Google, [default_scope: "email", prompt: "select_account"]}
+  ]
+
+config :ueberauth, Ueberauth.Strategy.Google.OAuth, client_id: nil, client_secret: nil
+
+config :ocr_runner, :admin_emails, ["treydt@gmail.com"]
+
 # Configure the endpoint
 config :ocr_runner, OcrRunnerWeb.Endpoint,
   url: [host: "localhost"],

@@ -85,8 +85,19 @@ to run; the browser always helps sort, and downloads a reading model only
 while pages are waiting for it. Self-registration is open in dev
 (`OCR_VOLUNTEER_REGISTRATION=open|closed`).
 
-**Everything goes to volunteers by default.** Items ingested from the Library
-page or `mix ocr.ingest`, and re-runs from an item page, are offered at
+**Admins.** Admins sign in with Google (`Sign in` in the header; env
+`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `ADMIN_EMAILS`, comma-separated,
+default `treydt@gmail.com`; only Google-verified emails on that list get in).
+Only admins ingest items (`/admin`), re-run items, queue or cancel evals,
+approve routing, open `/oban` and `/dev/dashboard`, and issue command-line
+worker tokens (`/admin`). Pages for pipelines that don't run in a browser
+only go to those admin-issued (or `OCR_VOLUNTEER_TOKENS`) tokens; the public
+sees just a count of them. Google OAuth client: authorized redirect URI
+`https://<host>/auth/google/callback` (and `http://localhost:4000/auth/google/callback`
+for dev).
+
+**Everything goes to volunteers by default.** Items ingested on `/admin`
+or with `mix ocr.ingest`, and re-runs from an item page, are offered at
 `/contribute`: browsers and command-line volunteers (`mix ocr.volunteer`)
 sort and read them. An item with a hand-picked pipeline skips sorting and
 waits for a volunteer hosting that pipeline. `OCR_PROCESS_WITH=local` opts
@@ -97,8 +108,9 @@ mix ocr.ingest <figgy-id> [--pages 0-9] [--replication 2]
 ```
 
 ```sh
-# command-line worker: sorts pages and reads those routed to models it hosts
-# (with OCR_RUNTIME=gguf: the pipelines whose GGUF weights are downloaded)
+# command-line worker (token issued on /admin): sorts pages and reads those
+# routed to models it hosts (with OCR_RUNTIME=gguf: the pipelines whose GGUF
+# weights are downloaded)
 OCR_RUNTIME=gguf mix ocr.volunteer --server https://coordinator.example --token $TOKEN [--once]
 # public results
 curl https://coordinator.example/api/v1/items/<item_id>/pages.jsonl

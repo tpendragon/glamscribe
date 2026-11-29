@@ -65,7 +65,8 @@ defmodule OcrRunnerWeb.LibraryLiveTest do
 
     test "lists items with progress", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/")
-      assert has_element?(view, "#ingest-form")
+      # ingesting moved to /admin
+      refute has_element?(view, "#ingest-form")
       assert has_element?(view, "#items-#{@item_id}", "Test Book")
       assert has_element?(view, "#items-#{@item_id}", "1/2")
     end
@@ -77,15 +78,16 @@ defmodule OcrRunnerWeb.LibraryLiveTest do
       assert has_element?(view, "#items-#{@item_id}", "Renamed Book")
     end
 
-    test "rejects empty and unparseable input without fetching", %{conn: conn} do
+    test "the public doesn't see non-browser pipeline names", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/")
+      assert has_element?(view, "#items-#{@item_id}", "other model")
+      refute has_element?(view, "#items-#{@item_id}", "glm")
+    end
 
-      view |> form("#ingest-form", ingest: %{input: ""}) |> render_submit()
-      assert has_element?(view, "#ingest-form", "enter a manifest URL")
-
-      view |> form("#ingest-form", ingest: %{input: "not a manifest"}) |> render_submit()
-      render_async(view)
-      assert has_element?(view, "#flash-error", "Ingest failed")
+    @tag :admin
+    test "admins see every pipeline name", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/")
+      assert has_element?(view, "#items-#{@item_id}", "glm")
     end
   end
 

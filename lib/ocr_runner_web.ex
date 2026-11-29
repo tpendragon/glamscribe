@@ -50,6 +50,10 @@ defmodule OcrRunnerWeb do
     quote do
       use Phoenix.LiveView
 
+      # every LiveView has `current_scope`, even if mounted outside its
+      # live_session (the router's live_sessions assign it too)
+      on_mount {OcrRunnerWeb.UserAuth, :mount_current_scope}
+
       unquote(html_helpers())
     end
   end

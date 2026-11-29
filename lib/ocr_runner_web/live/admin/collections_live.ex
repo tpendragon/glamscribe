@@ -6,7 +6,11 @@ defmodule OcrRunnerWeb.Admin.CollectionsLive do
   """
   use OcrRunnerWeb, :live_view
 
+  # refused outside the :admin live_session too; every event checks again
+  on_mount {OcrRunnerWeb.UserAuth, :require_admin}
+
   alias OcrRunner.{Collections, DigitalCollections}
+  alias OcrRunnerWeb.UserAuth
   alias OcrRunner.Library.Collection
 
   @impl true
@@ -30,7 +34,13 @@ defmodule OcrRunnerWeb.Admin.CollectionsLive do
   # ---- events -------------------------------------------------------------------
 
   @impl true
-  def handle_event("validate", %{"collection" => params}, socket) do
+  def handle_event(event, params, socket) do
+    if UserAuth.admin?(socket),
+      do: admin_event(event, params, socket),
+      else: UserAuth.refuse(socket)
+  end
+
+  defp admin_event("validate", %{"collection" => params}, socket) do
     preview =
       case socket.assigns.preview do
         %{input: input} = p -> if input == String.trim(params["input"] || ""), do: p
@@ -41,7 +51,7 @@ defmodule OcrRunnerWeb.Admin.CollectionsLive do
      socket |> assign(:form, to_form(params, as: :collection)) |> assign(:preview, preview)}
   end
 
-  def handle_event("preview", %{"collection" => %{"input" => input} = params}, socket) do
+  defp admin_event("preview", %{"collection" => %{"input" => input} = params}, socket) do
     input = String.trim(input)
 
     case DigitalCollections.parse_input(input) do
@@ -57,7 +67,7 @@ defmodule OcrRunnerWeb.Admin.CollectionsLive do
     end
   end
 
-  def handle_event("queue", _params, socket) do
+  defp admin_event("queue", _params, socket) do
     params = socket.assigns.form.params
     input = String.trim(params["input"] || "")
 
@@ -144,7 +154,7 @@ defmodule OcrRunnerWeb.Admin.CollectionsLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash}>
+    <Layouts.app flash={@flash} current_scope={@current_scope} section={:admin}>
       <:crumbs>
         <span class="font-medium text-stone-700">Admin</span>
         <.icon name="hero-chevron-right-mini" class="size-4 shrink-0 text-stone-300" />

@@ -50,3 +50,10 @@ config :ocr_runner, routing_cache_ms: 0
 # digital-collections scraping: no retry backoff, no politeness pauses
 config :ocr_runner, OcrRunner.DigitalCollections, req_options: [retry: false]
 config :ocr_runner, OcrRunner.Collections, item_delay_ms: 0
+
+# admin sign-in: a fake Google client and test admins
+config :ueberauth, Ueberauth.Strategy.Google.OAuth,
+  client_id: "test-client-id",
+  client_secret: "test-client-secret"
+
+config :ocr_runner, :admin_emails, ["admin@example.com", "Second.Admin@Example.com"]

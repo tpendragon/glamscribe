@@ -1,6 +1,8 @@
 defmodule OcrRunner.VolunteerTest do
   use OcrRunner.DataCase, async: true
 
+  import Ecto.Query
+
   alias OcrRunner.{Repo, Volunteer}
   alias OcrRunner.Library.{Item, Page}
 
@@ -783,6 +785,80 @@ defmodule OcrRunner.VolunteerTest do
       reused = Repo.get_by!(Page, item_id: "item-1", canvas_index: 0)
       assert reused.gold_text == "Library page truth"
       assert reused.image_service == "https://iiif.example.org/p0"
+    end
+  end
+
+  describe "command-line (admin-issued) tokens" do
+    test "issue_cli_token makes a one-time token that may lease non-browser work" do
+      assert {:ok, account, token} = Volunteer.issue_cli_token("lab-mac", "admin@example.com")
+      assert account.admin_issued and account.issued_by == "admin@example.com"
+      assert account.token_hash == Volunteer.Account.hash(token)
+      assert Volunteer.authenticate(token) == {:ok, %{name: "lab-mac", cli?: true}}
+      assert Volunteer.worker_for_token(token) == {:ok, "lab-mac"}
+      assert [%{name: "lab-mac"}] = Volunteer.list_cli_accounts()
+    end
+
+    test "self-registered tokens are browser-only; bad tokens fail" do
+      {:ok, _, token} = Volunteer.register("Browser Bea")
+      assert Volunteer.authenticate(token) == {:ok, %{name: "Browser Bea", cli?: false}}
+      assert Volunteer.list_cli_accounts() == []
+      assert Volunteer.authenticate("nope") == :error
+      assert Volunteer.authenticate("") == :error
+      assert Volunteer.authenticate(nil) == :error
+    end
+
+    test "names are shared with self-registered accounts" do
+      {:ok, _, _} = Volunteer.register("taken")
+      assert {:error, cs} = Volunteer.issue_cli_token("taken", "admin@example.com")
+      assert "is taken" in errors_on(cs).name
+    end
+
+    test "revoking deletes only admin-issued accounts" do
+      {:ok, cli, token} = Volunteer.issue_cli_token("lab", "admin@example.com")
+      {:ok, browser, _} = Volunteer.register("tab")
+      assert {:error, :not_found} = Volunteer.revoke_cli_token(browser.id)
+      assert {:ok, _} = Volunteer.revoke_cli_token(cli.id)
+      assert Volunteer.authenticate(token) == :error
+      assert {:error, :not_found} = Volunteer.revoke_cli_token(cli.id)
+    end
+
+    test "browser_only leases never hand out non-browser pipelines' pages", %{item: item} do
+      Volunteer.offer_item(item.id)
+      Repo.update_all(Page, set: [route: %{"pipeline" => "chandra-page"}])
+
+      # a browser token claiming to host a command-line pipeline gets nothing
+      assert Volunteer.lease("tab", pipelines: ["chandra-page"], browser_only: true) == :none
+      assert Volunteer.lease("tab", pipelines: nil, browser_only: true) == :none
+      # and isn't counted as hosting it
+      assert [%{pipeline: "chandra-page", hosts: 0}] = Volunteer.demand().pipelines
+
+      assert {:ok, %{route: %{"pipeline" => "chandra-page"}}} =
+               Volunteer.lease("cli", pipelines: ["chandra-page"], browser_only: false)
+
+      # browser pipelines still go to browser tokens
+      Repo.update_all(Page, set: [route: %{"pipeline" => "browser-lighton3-1b"}])
+
+      assert {:ok, %{route: %{"pipeline" => "browser-lighton3-1b"}}} =
+               Volunteer.lease("tab2", pipelines: ["browser-lighton3-1b"], browser_only: true)
+    end
+
+    test "public_demand keeps browser rows and counts the rest without names", %{item: item} do
+      Volunteer.offer_item(item.id)
+      [p0 | rest] = Repo.all(from p in Page, order_by: p.canvas_index)
+
+      Repo.update_all(from(p in Page, where: p.id == ^p0.id),
+        set: [route: %{"pipeline" => "browser-lighton3-1b"}]
+      )
+
+      ids = Enum.map(rest, & &1.id)
+
+      Repo.update_all(from(p in Page, where: p.id in ^ids),
+        set: [route: %{"pipeline" => "ovis"}]
+      )
+
+      demand = Volunteer.public_demand(Volunteer.demand())
+      assert [%{pipeline: "browser-lighton3-1b", waiting: 1}] = demand.pipelines
+      assert demand.non_browser_waiting == 2
     end
   end
 end

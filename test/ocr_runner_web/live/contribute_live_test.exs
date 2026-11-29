@@ -172,7 +172,8 @@ defmodule OcrRunnerWeb.ContributeLiveTest do
     assert_push_event(view, "start", %{models: []})
   end
 
-  test "the queue shows models nobody is running", %{conn: conn} do
+  @tag :admin
+  test "admins see which models nobody is running", %{conn: conn} do
     OcrRunner.Repo.update_all(Page, set: [route: %{"pipeline" => "genizah-v21b"}])
     {:ok, view, _} = live(conn, ~p"/contribute")
     assert has_element?(view, "#demand-genizah-v21b", "nobody running it")
@@ -183,7 +184,8 @@ defmodule OcrRunnerWeb.ContributeLiveTest do
     refute has_element?(view, "#demand-genizah-v21b", "nobody running it")
   end
 
-  test "the queue separates browser work from command-line work, with the router's reasons",
+  @tag :admin
+  test "admins see browser work separated from command-line work, with the router's reasons",
        %{conn: conn} do
     [p0, p1] = Repo.all(Page)
 
@@ -205,6 +207,71 @@ defmodule OcrRunnerWeb.ContributeLiveTest do
     assert has_element?(view, "#demand-cli #demand-ovis", "Chinese table of contents · 1")
     refute has_element?(view, "#demand-browser #demand-ovis")
     refute has_element?(view, "#demand-cli-empty")
+    refute has_element?(view, "#demand-non-browser")
+    refute has_element?(view, "#queue-non-browser")
+    assert has_element?(view, "#cli-instructions")
+  end
+
+  describe "the public" do
+    setup do
+      [p0, p1] = Repo.all(from p in Page, order_by: p.id)
+
+      Repo.update_all(from(p in Page, where: p.id == ^p0.id),
+        set: [route: %{"pipeline" => "browser-lighton3-4b", "reason" => "Chinese table"}]
+      )
+
+      Repo.update_all(from(p in Page, where: p.id == ^p1.id),
+        set: [route: %{"pipeline" => "ovis", "reason" => "Chinese table of contents"}]
+      )
+
+      :ok
+    end
+
+    test "sees browser models and only a count of the rest", %{conn: conn} do
+      {:ok, view, _} = live(conn, ~p"/contribute")
+      assert has_element?(view, "#demand-browser #demand-browser-lighton3-4b")
+      refute has_element?(view, "#demand-cli")
+      refute has_element?(view, "#demand-ovis")
+      assert has_element?(view, "#demand-non-browser-count", "1")
+      assert has_element?(view, "#queue-non-browser", "1")
+      assert has_element?(view, "#queue-non-browser", "can't run in a browser yet")
+      refute render(view) =~ "ovis"
+      refute render(view) =~ "command-line"
+      refute has_element?(view, "#cli-instructions")
+    end
+
+    test "isn't pointed at the command-line worker", %{conn: conn} do
+      {:ok, view, _} = live(conn, ~p"/contribute")
+      view |> form("#join-form", join: %{name: "Ada"}) |> render_submit()
+      assert has_element?(view, "#new-token")
+      refute has_element?(view, "#new-token", "command-line")
+
+      render_hook(view, "capabilities", %{"webgpu" => false})
+      assert has_element?(view, "#no-webgpu")
+      refute has_element?(view, "#no-webgpu", "command-line")
+    end
+
+    test "sees readings by non-browser models without their names", %{conn: conn} do
+      {:ok, view, _} = live(conn, ~p"/contribute")
+      {:ok, u} = Volunteer.lease("lab", pipelines: ["ovis"])
+      {:ok, c} = Volunteer.submit("lab", u.page_id, %{text: "Read it", pipeline: "ovis"})
+      assert has_element?(view, "#activity-#{c.id}", "another model")
+      refute has_element?(view, "#activity-#{c.id}", "ovis")
+    end
+  end
+
+  @tag :admin
+  test "admins see non-browser model names in the feed and the CLI hints", %{conn: conn} do
+    Repo.update_all(Page, set: [route: %{"pipeline" => "ovis"}])
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    {:ok, u} = Volunteer.lease("lab", pipelines: ["ovis"])
+    {:ok, c} = Volunteer.submit("lab", u.page_id, %{text: "Read it", pipeline: "ovis"})
+    assert has_element?(view, "#activity-#{c.id}", "ovis")
+
+    {:ok, _, token} = Volunteer.register("Emmy")
+    render_hook(view, "restore", %{"token" => token})
+    render_hook(view, "capabilities", %{"webgpu" => false})
+    assert has_element?(view, "#no-webgpu", "command-line worker")
   end
 
   test "browsers without WebGPU get a fallback message", %{conn: conn} do

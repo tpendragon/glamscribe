@@ -23,7 +23,7 @@ defmodule OcrRunnerWeb.EvalRunLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} section={:evals}>
+    <Layouts.app flash={@flash} current_scope={@current_scope} section={:evals}>
       <:crumbs>
         <.link navigate={~p"/evals"} class="hover:text-stone-800">Evals</.link>
         <.icon name="hero-chevron-right-mini" class="size-4 text-stone-300" />

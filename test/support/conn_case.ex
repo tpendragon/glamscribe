@@ -33,6 +33,22 @@ defmodule OcrRunnerWeb.ConnCase do
 
   setup tags do
     OcrRunner.DataCase.setup_sandbox(tags)
-    {:ok, conn: Phoenix.ConnTest.build_conn()}
+    conn = Phoenix.ConnTest.build_conn()
+    conn = if tags[:admin], do: log_in_admin(conn), else: conn
+    {:ok, conn: conn}
+  end
+
+  @admin_email "admin@example.com"
+
+  @doc "The test admin (on the admin list in config/test.exs)."
+  def admin_email, do: @admin_email
+
+  @doc """
+  A conn whose session is signed in as `email` (what
+  `OcrRunnerWeb.UserAuth.log_in_admin/2` stores). Tag a test `@tag :admin`
+  to start signed in as the test admin.
+  """
+  def log_in_admin(conn, email \\ @admin_email) do
+    Phoenix.ConnTest.init_test_session(conn, %{"admin_email" => email})
   end
 end
