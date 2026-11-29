@@ -20,7 +20,8 @@ config :ocr_runner,
 config :ocr_runner, Oban,
   engine: Oban.Engines.Basic,
   repo: OcrRunner.Repo,
-  queues: [pages: 2, items: 1, evals: 1],
+  # collections: 1, so one collection at a time fetches Figgy manifests
+  queues: [pages: 2, items: 1, evals: 1, collections: 1],
   plugins: [
     {Oban.Plugins.Pruner, max_age: 7 * 24 * 3600},
     # rescue jobs orphaned by a killed node (evals can take hours)

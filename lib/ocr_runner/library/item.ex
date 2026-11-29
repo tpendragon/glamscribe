@@ -13,6 +13,8 @@ defmodule OcrRunner.Library.Item do
     field :page_count, :integer, default: 0
     field :route, :map, default: %{}
     has_many :pages, OcrRunner.Library.Page
+
+    many_to_many :collections, OcrRunner.Library.Collection, join_through: "collection_items"
     timestamps()
   end
 

@@ -8,7 +8,7 @@ defmodule OcrRunner.Library do
 
   import Ecto.Query
   alias OcrRunner.{IIIF, Repo, Router}
-  alias OcrRunner.Library.{Item, Page}
+  alias OcrRunner.Library.{Collection, CollectionItem, Item, Page}
   alias OcrRunner.Workers.ProcessPage
 
   @topic "library"
@@ -240,6 +240,61 @@ defmodule OcrRunner.Library do
         where: i.status != "gold",
         order_by: [desc: i.updated_at],
         select: {i, c.done, c.total}
+    )
+  end
+
+  @doc """
+  Collections with library counts, by title: each `%Collection{}` has its
+  virtual `items` / `items_done` (linked items, and those whose OCR is
+  done) and `pages` / `pages_done` filled in. For grouping/filtering items
+  by collection see `collection_item_ids/1`.
+  """
+  def list_collections do
+    item_counts =
+      from ci in CollectionItem,
+        join: i in Item,
+        on: i.id == ci.item_id,
+        group_by: ci.collection_id,
+        select: %{
+          collection_id: ci.collection_id,
+          items: count(ci.item_id),
+          items_done: filter(count(ci.item_id), i.status == "done")
+        }
+
+    page_counts =
+      from ci in CollectionItem,
+        join: p in Page,
+        on: p.item_id == ci.item_id,
+        group_by: ci.collection_id,
+        select: %{
+          collection_id: ci.collection_id,
+          pages: count(p.id),
+          pages_done: filter(count(p.id), p.status == "done")
+        }
+
+    Repo.all(
+      from c in Collection,
+        left_join: ic in subquery(item_counts),
+        on: ic.collection_id == c.id,
+        left_join: pc in subquery(page_counts),
+        on: pc.collection_id == c.id,
+        order_by: [asc: c.title, asc: c.id],
+        select_merge: %{
+          items: coalesce(ic.items, 0),
+          items_done: coalesce(ic.items_done, 0),
+          pages: coalesce(pc.pages, 0),
+          pages_done: coalesce(pc.pages_done, 0)
+        }
+    )
+  end
+
+  @doc "Ids of the items in a collection (by collection id)."
+  def collection_item_ids(collection_id) do
+    Repo.all(
+      from ci in CollectionItem,
+        where: ci.collection_id == ^collection_id,
+        order_by: ci.item_id,
+        select: ci.item_id
     )
   end
 
