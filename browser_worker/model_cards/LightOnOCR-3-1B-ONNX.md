@@ -23,7 +23,7 @@ LightOnOCR-3-1B's weights swapped into onnx-community's LightOnOCR-2-1B-ONNX gra
 
 ```js
 import { AutoProcessor, AutoModelForImageTextToText } from "@huggingface/transformers"; // 4.3.2
-const id = "ocr-runner/LightOnOCR-3-1B-ONNX";
+const id = "tpendragon/LightOnOCR-3-1B-ONNX";
 const processor = await AutoProcessor.from_pretrained(id);
 const model = await AutoModelForImageTextToText.from_pretrained(id, { device: "webgpu", dtype: "q4" });
 // no text prompt: the chat template takes just the image, (image, prompt) argument order

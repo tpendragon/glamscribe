@@ -191,8 +191,9 @@ async function run({ coordinator, token, models, model, device = "webgpu", maxSi
       const dtype = MODELS[hosting].dtype[device];
       say(`loading ${MODELS[hosting].label} (first time downloads it)…`);
       ocr = MODELS[hosting].runner === "nemotron"
-        ? await (await import("./nemotron.js")).loadNemotron({ device, dtype })
-        : await loadOcr({ model: hosting, device, dtype });
+        ? await (await import("./nemotron.js")).loadNemotron({ device, dtype, localOnly: false })
+        // the coordinator's copy if it serves one, else the Hugging Face CDN
+        : await loadOcr({ model: hosting, device, dtype, localOnly: false });
       say(`model ready in ${(ocr.load_ms / 1000).toFixed(1)} s`);
     }
     // how to read it: the route's `read` (PageRouter.read_options/2) wins

@@ -52,7 +52,7 @@ export const MODELS = {
     pipeline: "bench-qwen35-08b", dtype: { webgpu: "q4", wasm: "q4" },
     label: "Qwen3.5 0.8B (benchmark only)",
   },
-  "ocr-runner/LightOnOCR-3-0.8B-ONNX": {
+  "tpendragon/LightOnOCR-3-0.8B-ONNX": {
     prompt: "", imageFirst: false,
     pipeline: "browser-lighton3-08b", dtype: { webgpu: "q4", wasm: "q4" },
     label: "LightOnOCR-3 0.8B (smaller)",
@@ -60,12 +60,12 @@ export const MODELS = {
   // The 0.8B with its linear-attention prefill rewritten so WebGPU can run it
   // (model_server/scripts/chunk_gdn_prefill.py): chunked matmuls, or the fused
   // com.microsoft.LinearAttention op. Benchmark only.
-  "ocr-runner/LightOnOCR-3-0.8B-ONNX-chunked": {
+  "tpendragon/LightOnOCR-3-0.8B-ONNX-chunked": {
     prompt: "", imageFirst: false,
     pipeline: "browser-lighton3-08b", dtype: { webgpu: "q4", wasm: "q4" },
     label: "LightOnOCR-3 0.8B (chunked prefill)",
   },
-  "ocr-runner/LightOnOCR-3-0.8B-ONNX-linattn": {
+  "tpendragon/LightOnOCR-3-0.8B-ONNX-linattn": {
     prompt: "", imageFirst: false,
     pipeline: "browser-lighton3-08b", dtype: { webgpu: "q4", wasm: "q4" },
     label: "LightOnOCR-3 0.8B (LinearAttention prefill)",
@@ -73,7 +73,7 @@ export const MODELS = {
   // Our q4 export of LightOnOCR-3-4B (preset 4b, LinearAttention prefill).
   // Its decoder's weights are split over two files. Routed only Japanese
   // woodblock pages (0.104 vs 0.134 for the accurate pick); ~18 GB peak.
-  "ocr-runner/LightOnOCR-3-4B-ONNX": {
+  "tpendragon/LightOnOCR-3-4B-ONNX": {
     prompt: "", imageFirst: false,
     pipeline: "browser-lighton3-4b", dtype: { webgpu: "q4", wasm: "q4" },
     externalData: { decoder_model_merged: 2, embed_tokens: 1, vision_encoder: 1 },
@@ -82,7 +82,7 @@ export const MODELS = {
   // Our q4 export of Chandra OCR 2 (preset chandra2; a Qwen3.5-4B fine-tune,
   // LinearAttention prefill). Text prompt = vlm_server/prompts/chandra_ocr.txt;
   // answers in HTML, which the coordinator turns into text.
-  "ocr-runner/chandra-ocr-2-ONNX": {
+  "tpendragon/chandra-ocr-2-ONNX": {
     prompt: CHANDRA_PROMPT, imageFirst: false,
     pipeline: "browser-chandra2", dtype: { webgpu: "q4", wasm: "q4" },
     // its HTML (a data-bbox per block) takes ~2000 tokens on a full page
@@ -94,13 +94,13 @@ export const MODELS = {
   // transformers.js model: `runner: "nemotron"` loads nemotron.js
   // (onnxruntime-web). It reads the whole page at up to 2048x1664 and
   // answers in tagged blocks the coordinator turns into text.
-  "ocr-runner/Nemotron-3.5-Parse-ONNX": {
+  "tpendragon/Nemotron-3.5-Parse-ONNX": {
     runner: "nemotron",
     pipeline: "browser-nemotron", dtype: { webgpu: "q4", wasm: "q4" },
     maxNewTokens: 8192,
     label: "Nemotron Parse 0.6B (~880 MB download, ~3 GB memory)",
   },
-  "ocr-runner/LightOnOCR-3-1B-ONNX": {
+  "tpendragon/LightOnOCR-3-1B-ONNX": {
     prompt: "", imageFirst: true,
     pipeline: "browser-lighton3-1b", dtype: { webgpu: "q4", wasm: "q4" },
     label: "LightOnOCR-3 1B (~7 GB memory)",

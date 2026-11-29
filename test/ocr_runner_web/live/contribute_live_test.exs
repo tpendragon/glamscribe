@@ -111,24 +111,25 @@ defmodule OcrRunnerWeb.ContributeLiveTest do
 
     assert has_element?(
              view,
-             "#run-form input[value='ocr-runner/LightOnOCR-3-1B-ONNX'][checked]"
+             "#run-form input[value='tpendragon/LightOnOCR-3-1B-ONNX'][checked]"
            )
 
     # the 4B (~18 GB) is offered but only runs if the volunteer ticks it
-    assert has_element?(view, "#run-form input[value='ocr-runner/LightOnOCR-3-4B-ONNX']")
-    refute has_element?(view, "#run-form input[value='ocr-runner/LightOnOCR-3-4B-ONNX'][checked]")
+    assert has_element?(view, "#run-form input[value='tpendragon/LightOnOCR-3-4B-ONNX']")
+    refute has_element?(view, "#run-form input[value='tpendragon/LightOnOCR-3-4B-ONNX'][checked]")
 
     # so is Chandra 2 for Hebrew print (~15 GB)
-    assert has_element?(view, "#run-form input[value='ocr-runner/chandra-ocr-2-ONNX']")
-    refute has_element?(view, "#run-form input[value='ocr-runner/chandra-ocr-2-ONNX'][checked]")
+    assert has_element?(view, "#run-form input[value='tpendragon/chandra-ocr-2-ONNX']")
+    refute has_element?(view, "#run-form input[value='tpendragon/chandra-ocr-2-ONNX'][checked]")
+    assert has_element?(view, "#run-form input[value='tpendragon/Nemotron-3.5-Parse-ONNX']")
 
     view
-    |> form("#run-form", run: %{models: ["ocr-runner/LightOnOCR-3-1B-ONNX"]})
+    |> form("#run-form", run: %{models: ["tpendragon/LightOnOCR-3-1B-ONNX"]})
     |> render_submit()
 
     assert_push_event(view, "start", %{
       token: ^token,
-      models: ["ocr-runner/LightOnOCR-3-1B-ONNX"]
+      models: ["tpendragon/LightOnOCR-3-1B-ONNX"]
     })
 
     assert has_element?(view, "#stop")
@@ -136,7 +137,7 @@ defmodule OcrRunnerWeb.ContributeLiveTest do
     # the worker reports which model it decided to host (by demand)
     render_hook(view, "worker", %{
       "type" => "hosting",
-      "model" => "ocr-runner/LightOnOCR-3-1B-ONNX"
+      "model" => "tpendragon/LightOnOCR-3-1B-ONNX"
     })
 
     assert has_element?(view, "#hosting")

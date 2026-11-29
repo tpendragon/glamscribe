@@ -22,7 +22,7 @@ LightOnOCR-3-4B's weights swapped into onnx-community's Qwen3.5-4B ONNX graphs (
 ## Running it
 
 ```js
-const model = await AutoModelForImageTextToText.from_pretrained("ocr-runner/LightOnOCR-3-4B-ONNX", {
+const model = await AutoModelForImageTextToText.from_pretrained("tpendragon/LightOnOCR-3-4B-ONNX", {
   device: "webgpu", dtype: "q4",
   use_external_data_format: { decoder_model_merged: 2, embed_tokens: 1, vision_encoder: 1 },
 });

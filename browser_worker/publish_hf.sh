@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Publish our browser model builds to the Hugging Face Hub.
 #
-#   browser_worker/publish_hf.sh                 # all four, to ocr-runner/<name>
+#   browser_worker/publish_hf.sh                 # all four, to tpendragon/<name>
 #   HF_ORG=my-org browser_worker/publish_hf.sh Nemotron-3.5-Parse-ONNX
 #   PRIVATE=1 browser_worker/publish_hf.sh ...   # new repos start private
 #   DRY_RUN=1 browser_worker/publish_hf.sh ...   # stage and list, upload nothing
@@ -14,13 +14,13 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-ORG="${HF_ORG:-ocr-runner}"
+ORG="${HF_ORG:-tpendragon}"
 HF="$(command -v hf || echo "$HOME/.local/bin/hf")"
 BUILDS=("$@")
 [ ${#BUILDS[@]} -eq 0 ] && BUILDS=(LightOnOCR-3-1B-ONNX LightOnOCR-3-4B-ONNX chandra-ocr-2-ONNX Nemotron-3.5-Parse-ONNX)
 
 for name in "${BUILDS[@]}"; do
-  src="$HERE/models/ocr-runner/$name"
+  src="$HERE/models/tpendragon/$name"
   card="$HERE/model_cards/$name.md"
   [ -d "$src" ] || { echo "no build at $src" >&2; exit 1; }
   [ -f "$card" ] || { echo "no model card at $card" >&2; exit 1; }

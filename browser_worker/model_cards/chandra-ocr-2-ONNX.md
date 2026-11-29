@@ -22,7 +22,7 @@ Chandra OCR 2's weights (a Qwen3.5-4B fine-tune) swapped into onnx-community's Q
 ## Running it
 
 ```js
-const model = await AutoModelForImageTextToText.from_pretrained("ocr-runner/chandra-ocr-2-ONNX", {
+const model = await AutoModelForImageTextToText.from_pretrained("tpendragon/chandra-ocr-2-ONNX", {
   device: "webgpu", dtype: "q4",
   use_external_data_format: { decoder_model_merged: 2, embed_tokens: 1, vision_encoder: 1 },
 });

@@ -13,15 +13,17 @@ defmodule OcrRunnerWeb.ContributeLive do
   alias OcrRunner.Volunteer
 
   @models [
-    {"LightOnOCR-3 1B · 730 MB download · ~7 GB memory", "ocr-runner/LightOnOCR-3-1B-ONNX"},
+    {"LightOnOCR-3 1B · 730 MB download · ~7 GB memory", "tpendragon/LightOnOCR-3-1B-ONNX"},
     {"LightOnOCR-3 4B (Japanese woodblock, Chinese tables) · 3.3 GB download · ~18 GB memory · 32 GB+ machines",
-     "ocr-runner/LightOnOCR-3-4B-ONNX"},
+     "tpendragon/LightOnOCR-3-4B-ONNX"},
     {"Chandra OCR 2 (Hebrew print) · 3.3 GB download · ~15 GB memory · 32 GB+ machines",
-     "ocr-runner/chandra-ocr-2-ONNX"}
+     "tpendragon/chandra-ocr-2-ONNX"},
+    {"Nemotron Parse 0.6B (modern Greek) · 880 MB download · ~3 GB memory",
+     "tpendragon/Nemotron-3.5-Parse-ONNX"}
   ]
 
   # what's ticked to start with: the 4B only if the volunteer opts in
-  @default_models ["ocr-runner/LightOnOCR-3-1B-ONNX"]
+  @default_models ["tpendragon/LightOnOCR-3-1B-ONNX"]
 
   @impl true
   def mount(_params, _session, socket) do

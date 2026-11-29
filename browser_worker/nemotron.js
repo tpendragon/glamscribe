@@ -8,7 +8,7 @@
 import * as ort from "./node_modules/onnxruntime-web/dist/ort.webgpu.bundle.min.mjs";
 import { AutoTokenizer, env } from "./node_modules/@huggingface/transformers/dist/transformers.js";
 
-export const MODEL = "ocr-runner/Nemotron-3.5-Parse-ONNX";
+export const MODEL = "tpendragon/Nemotron-3.5-Parse-ONNX";
 export const RUNTIME = "onnxruntime-web@1.31.1";
 // "</s><s><predict_bbox><predict_classes><output_markdown><predict_text_in_pic>"
 const PROMPT_IDS = [2, 0, 50004, 50008, 50001, 50009];
@@ -95,11 +95,21 @@ async function upright(src, rotate) {
   return canvas.transferToImageBitmap();
 }
 
-export async function loadNemotron({ device = "webgpu", dtype = "q4", base = new URL(`./models/${MODEL}/`, import.meta.url).href } = {}) {
+// Model files: ./models/<id>/ when served there; otherwise (unless
+// `localOnly`) the published build on the Hugging Face CDN.
+async function modelBase(localOnly) {
+  const local = new URL(`./models/${MODEL}/`, import.meta.url).href;
+  if (localOnly) return local;
+  const here = await fetch(`${local}config.json`, { method: "HEAD" }).then((r) => r.ok, () => false);
+  return here ? local : `https://huggingface.co/${MODEL}/resolve/main/`;
+}
+
+export async function loadNemotron({ device = "webgpu", dtype = "q4", localOnly = true, base } = {}) {
   const t0 = performance.now();
+  base ??= await modelBase(localOnly);
   ort.env.wasm.wasmPaths = new URL("./node_modules/onnxruntime-web/dist/", import.meta.url).href;
   env.localModelPath = new URL("./models/", import.meta.url).pathname;
-  env.allowLocalModels = true; env.allowRemoteModels = false;
+  env.allowLocalModels = true; env.allowRemoteModels = !localOnly;
   const tokenizer = await AutoTokenizer.from_pretrained(MODEL);
   const ep = device === "webgpu" ? ["webgpu"] : ["wasm"];
   // dtype: "q4" for all graphs, or per graph like {"vision_encoder": "q8"} (others q4)
