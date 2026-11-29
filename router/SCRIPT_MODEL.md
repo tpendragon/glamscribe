@@ -110,7 +110,7 @@ python3 -I script_sample.py
   1600 px image when `router/model/script_crops.onnx` exists.
 - Browsers: the route task loads `script.js` lazily (served at `/models/router/`)
   and fetches the 1600 px image; without it, the page classifier's outputs are
-  sent alone. Bench: `node bench_script.mjs <port>` compares the raw window
+  sent alone. Bench: `node browser_worker/bench/bench_script.mjs <port>` compares the raw window
   outputs with `results/script_python.json`.
 - Either way the raw outputs go to `OcrRunner.RawClassification.classify/1`,
   which votes, merges with the page classifier (`PageRouter.merge_script/2`) and

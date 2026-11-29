@@ -1,7 +1,7 @@
 // OCR with a vision-language model in the browser via transformers.js.
-// Used by glm.html (benchmark) and worker.js (volunteer worker).
+// Used by worker.js (volunteer worker) and bench/bench_ocr.html (benchmark).
 //
-//   const ocr = await loadOcr({ model: "onnx-community/GLM-OCR-ONNX", device: "webgpu", dtype: "q4f16" })
+//   const ocr = await loadOcr({ model: "tpendragon/LightOnOCR-3-1B-ONNX", device: "webgpu", dtype: "q4" })
 //   const { text, ...timings } = await ocr.recognize(imageBlob, { maxSide: 1024 })
 import {
   AutoProcessor, AutoModelForImageTextToText, RawImage, TextStreamer, env,
@@ -31,45 +31,13 @@ export function configure({ localOnly = true } = {}) {
 // `pipeline` is the name results are submitted under; `dtype` is the
 // quantization that works on WebGPU (LightOn's q4f16 outputs "!!!!", so q4).
 // The coordinator only sends a page to a browser when the router picked that
-// browser pipeline for it.
+// browser pipeline for it, so this lists only the routable browser pipelines
+// (OcrRunner.Models.browser_pipelines/0); bench-only models are in
+// bench/models.js.
 // vlm_server/prompts/chandra_ocr.txt (keep in sync)
 const CHANDRA_PROMPT = "OCR this image to HTML.\n\nOnly use these tags ['math', 'br', 'i', 'b', 'u', 'del', 'sup', 'sub', 'table', 'tr', 'td', 'p', 'th', 'div', 'pre', 'h1', 'h2', 'h3', 'h4', 'h5', 'ul', 'ol', 'li', 'input', 'a', 'span', 'img', 'hr', 'tbody', 'small', 'caption', 'strong', 'thead', 'big', 'code', 'chem'], and these attributes ['class', 'colspan', 'rowspan', 'display', 'checked', 'type', 'border', 'value', 'style', 'href', 'alt', 'align', 'data-bbox', 'data-label'].\n\nGuidelines:\n* Inline math: Surround math with <math>...</math> tags. Math expressions should be rendered in KaTeX-compatible LaTeX. Use display for block math.\n* Tables: Use colspan and rowspan attributes to match table structure.\n* Formatting: Maintain consistent formatting with the image, including spacing, indentation, subscripts/superscripts, and special characters.\n* Images: Include a description of any images in the alt attribute of an <img> tag. Do not fill out the src property. Describe in detail inside the div tag. Also convert charts to high fidelity data, and convert diagrams to mermaid.\n* Forms: Mark checkboxes and radio buttons properly.\n* Text: join lines together properly into paragraphs using <p>...</p> tags.  Use <br> tags for line breaks within paragraphs, but only when absolutely necessary to maintain meaning.\n* Chemistry: Use <chem>...</chem> tags for chemical formulas with reactive SMILES.\n* Lists: Preserve indents and proper list markers.\n* Use the simplest possible HTML structure that accurately represents the content of the block.\n* Make sure the text is accurate and easy for a human to read and interpret.  Reading order should be correct and natural.";
 
 export const MODELS = {
-  "onnx-community/GLM-OCR-ONNX": {
-    prompt: "Text Recognition:", imageFirst: false,
-    pipeline: "browser-glm", dtype: { webgpu: "q4f16", wasm: "q4" },
-    label: "GLM-OCR 0.9B (650 MB download, ~3 GB memory)",
-  },
-  // Our q4 export (model_server/scripts/export_lighton3_onnx.py (preset 1b)): the
-  // LightOnOCR-2-1B graphs with LightOnOCR-3-1B's weights swapped in.
-  // Our q4 export of LightOnOCR-3-0.8B onto onnx-community's Qwen3.5-0.8B
-  // graphs (same script, preset 0.8b). Qwen-style processor: (text, image).
-  // Benchmark only (bench_ocr.mjs): onnx-community's own Qwen3.5-0.8B build,
-  // to compare speed with our exports of the same architecture.
-  "onnx-community/Qwen3.5-0.8B-ONNX": {
-    prompt: "Transcribe the text in this image.", imageFirst: false,
-    pipeline: "bench-qwen35-08b", dtype: { webgpu: "q4", wasm: "q4" },
-    label: "Qwen3.5 0.8B (benchmark only)",
-  },
-  "tpendragon/LightOnOCR-3-0.8B-ONNX": {
-    prompt: "", imageFirst: false,
-    pipeline: "browser-lighton3-08b", dtype: { webgpu: "q4", wasm: "q4" },
-    label: "LightOnOCR-3 0.8B (smaller)",
-  },
-  // The 0.8B with its linear-attention prefill rewritten so WebGPU can run it
-  // (model_server/scripts/chunk_gdn_prefill.py): chunked matmuls, or the fused
-  // com.microsoft.LinearAttention op. Benchmark only.
-  "tpendragon/LightOnOCR-3-0.8B-ONNX-chunked": {
-    prompt: "", imageFirst: false,
-    pipeline: "browser-lighton3-08b", dtype: { webgpu: "q4", wasm: "q4" },
-    label: "LightOnOCR-3 0.8B (chunked prefill)",
-  },
-  "tpendragon/LightOnOCR-3-0.8B-ONNX-linattn": {
-    prompt: "", imageFirst: false,
-    pipeline: "browser-lighton3-08b", dtype: { webgpu: "q4", wasm: "q4" },
-    label: "LightOnOCR-3 0.8B (LinearAttention prefill)",
-  },
   // Our q4 export of LightOnOCR-3-4B (preset 4b, LinearAttention prefill).
   // Its decoder's weights are split over two files. Routed only Japanese
   // woodblock pages (0.104 vs 0.134 for the accurate pick); ~18 GB peak.
@@ -100,15 +68,12 @@ export const MODELS = {
     maxNewTokens: 8192,
     label: "Nemotron Parse 0.6B (~470 MB download, ~3 GB memory)",
   },
+  // Our q4 export (model_server/scripts/export_lighton3_onnx.py (preset 1b)): the
+  // LightOnOCR-2-1B graphs with LightOnOCR-3-1B's weights swapped in.
   "tpendragon/LightOnOCR-3-1B-ONNX": {
     prompt: "", imageFirst: true,
     pipeline: "browser-lighton3-1b", dtype: { webgpu: "q4", wasm: "q4" },
     label: "LightOnOCR-3 1B (~7 GB memory)",
-  },
-  "onnx-community/LightOnOCR-2-1B-ONNX": {
-    prompt: "", imageFirst: true, // LightOnOCR wants no text prompt
-    pipeline: "browser-lighton1b", dtype: { webgpu: "q4", wasm: "q4" },
-    label: "LightOnOCR-2 1B (more accurate; ~7 GB memory)",
   },
 };
 

@@ -124,12 +124,6 @@ defmodule OcrRunnerWeb.DownloadControllerTest do
       assert json_response(conn, 404) == %{"error" => "not_found"}
       assert cors?(conn)
     end
-
-    test "the old /api/v1 URL redirects permanently", %{id: id} do
-      conn = get(build_conn(), ~p"/api/v1/items/#{id}/pages.jsonl")
-      assert redirected_to(conn, 301) == "/items/#{id}/pages.jsonl"
-      assert cors?(conn)
-    end
   end
 
   describe "GET /items/:id/text.txt" do

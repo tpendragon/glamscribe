@@ -1,11 +1,15 @@
-// node bench_layout.mjs <port>: run layout.js in Chromium (wasm and webgpu) on
+// node browser_worker/bench/bench_layout.mjs <port>: run layout.js in Chromium (wasm and webgpu) on
 // the eval images and compare with OcrRunner.LayoutModel's output
-// (results/layout_elixir.json, from `mix run browser_worker/layout_elixir.exs`).
+// (results/layout_elixir.json, from `mix run browser_worker/bench/layout_elixir.exs`).
 //   -> results/layout_browser_<device>.json
 import { chromium } from "playwright";
 import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+// browser_worker/results/<f>, whatever the working directory
+const results = (f) => path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "results", f);
 const port = process.argv[2] || 8642;
-const elixir = JSON.parse(fs.readFileSync("results/layout_elixir.json", "utf8"));
+const elixir = JSON.parse(fs.readFileSync(results("layout_elixir.json"), "utf8"));
 const ref = Object.fromEntries(elixir.map((r) => [r.page, r]));
 const iou = ([a, b, c, d], [e, f, g, h]) => {
   const i = Math.max(0, Math.min(c, g) - Math.max(a, e)) * Math.max(0, Math.min(d, h) - Math.max(b, f));
@@ -18,7 +22,7 @@ for (const device of (process.env.DEVICES || "wasm,webgpu").split(",")) {
                                           args: ["--enable-unsafe-webgpu"] });
   const page = await browser.newPage();
   page.on("console", (m) => process.env.DEBUG && console.log("console:", m.text()));
-  await page.goto(`http://127.0.0.1:${port}/browser_worker/layout.html?device=${device}${model ? "&model=/" + model : ""}&pages=${Object.keys(ref).join(",")}`);
+  await page.goto(`http://127.0.0.1:${port}/browser_worker/bench/layout.html?device=${device}${model ? "&model=/" + model : ""}&pages=${Object.keys(ref).join(",")}`);
   await page.waitForFunction(() => window.__done, null, { timeout: 900000, polling: 1000 });
   const res = await page.evaluate(() => window.__done);
   await browser.close();
@@ -42,5 +46,5 @@ for (const device of (process.env.DEVICES || "wasm,webgpu").split(",")) {
     median_ms: ms[ms.length >> 1], p90_ms: ms[Math.floor(ms.length * 0.9)],
   };
   console.log(JSON.stringify(summary));
-  fs.writeFileSync(`results/layout_browser_${device}${tag}.json`, JSON.stringify({ summary, ...res }, null, 1));
+  fs.writeFileSync(results(`layout_browser_${device}${tag}.json`), JSON.stringify({ summary, ...res }, null, 1));
 }

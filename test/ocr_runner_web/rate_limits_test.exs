@@ -126,9 +126,6 @@ defmodule OcrRunnerWeb.RateLimitsTest do
       [retry] = get_resp_header(conn, "retry-after")
       assert String.to_integer(retry) in 1..60
 
-      # the public dataset redirect under /api/v1 counts against it too
-      assert build_conn() |> get(~p"/api/v1/items/rl-item/pages.jsonl") |> response(429)
-
       # another address is fine
       assert %{remote_ip: {10, 9, 8, 7}}
              |> then(&Map.merge(build_conn(), &1))

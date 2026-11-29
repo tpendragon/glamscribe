@@ -100,7 +100,7 @@ defmodule OcrRunner.CollectionsTest do
 
       assert :ok = run_job(c)
 
-      c = Collections.get!(c.id)
+      c = Repo.get!(Collection, c.id)
       assert c.status == "done"
       assert c.next_page == 4
       assert c.completed_at
@@ -138,7 +138,7 @@ defmodule OcrRunner.CollectionsTest do
       assert c2.completed_at == nil
 
       :ok = run_job(c2)
-      c2 = Collections.get!(c.id)
+      c2 = Repo.get!(Collection, c.id)
 
       assert {c2.status, c2.ingested_count, c2.skipped_count, c2.failed_count} ==
                {"done", 0, 5, 0}
@@ -155,7 +155,7 @@ defmodule OcrRunner.CollectionsTest do
       c = queue!()
       :ok = run_job(c)
 
-      c = Collections.get!(c.id)
+      c = Repo.get!(Collection, c.id)
       assert {c.ingested_count, c.skipped_count} == {3, 2}
       assert first in Library.collection_item_ids(c.id)
       assert Repo.get!(Item, first).label == "Existing"
@@ -169,7 +169,7 @@ defmodule OcrRunner.CollectionsTest do
       c = queue!()
       :ok = run_job(c)
 
-      c = Collections.get!(c.id)
+      c = Repo.get!(Collection, c.id)
       assert {c.status, c.ingested_count, c.failed_count} == {"done", 3, 1}
       refute missing in Library.collection_item_ids(c.id)
       refute Repo.get(Item, missing)
@@ -196,7 +196,7 @@ defmodule OcrRunner.CollectionsTest do
 
       c = queue!()
       :ok = run_job(c)
-      c = Collections.get!(c.id)
+      c = Repo.get!(Collection, c.id)
       assert {c.status, c.ingested_count, c.failed_count, c.item_count} == {"done", 0, 1, 1}
     end
 
@@ -205,7 +205,7 @@ defmodule OcrRunner.CollectionsTest do
       c = queue!()
 
       assert {:error, "search page 2: HTTP 500"} = run_job(c)
-      c = Collections.get!(c.id)
+      c = Repo.get!(Collection, c.id)
       assert {c.status, c.next_page, c.ingested_count} == {"error", 2, 2}
       assert c.error =~ "HTTP 500"
 
@@ -216,7 +216,7 @@ defmodule OcrRunner.CollectionsTest do
 
       requests = receive_all()
       refute Enum.any?(requests, &match?({:stub_request, _, "/search", %{"page" => "1"}}, &1))
-      c = Collections.get!(c.id)
+      c = Repo.get!(Collection, c.id)
       assert {c.status, c.error, c.ingested_count, c.skipped_count} == {"done", nil, 4, 1}
     end
 
@@ -235,13 +235,13 @@ defmodule OcrRunner.CollectionsTest do
       Repo.delete_all(Oban.Job)
 
       assert :ok = run_job(c, %{"max_pages" => 1})
-      c = Collections.get!(c.id)
+      c = Repo.get!(Collection, c.id)
       assert {c.status, c.next_page} == {"running", 2}
       assert_enqueued(worker: IngestCollection, args: %{collection_id: c.id, max_pages: 1})
 
       :ok = run_job(c, %{"max_pages" => 1})
       :ok = run_job(c, %{"max_pages" => 1})
-      assert Collections.get!(c.id).status == "done"
+      assert Repo.get!(Collection, c.id).status == "done"
     end
 
     test "a job for a deleted collection is cancelled" do
@@ -256,7 +256,7 @@ defmodule OcrRunner.CollectionsTest do
 
       c = queue!()
       :ok = run_job(c)
-      c = Collections.get!(c.id)
+      c = Repo.get!(Collection, c.id)
       # the empty page reports no total, so the count from the site stays
       assert {c.status, c.next_page, c.item_count} == {"done", 3, 5}
     end

@@ -4,7 +4,7 @@
 <pre id="log"></pre>
 <script type="module">
   // Bench page: router.html?device=wasm|webgpu&quality=low|high&pages=a,b,c
-  import { loadRouter, classify } from "./router.js";
+  import { loadRouter, classify } from "../router.js";
   const q = new URLSearchParams(location.search);
   const device = q.get("device") || "wasm", quality = q.get("quality") || "high";
   const pages = q.get("pages").split(",");

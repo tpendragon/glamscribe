@@ -88,10 +88,6 @@ defmodule OcrRunnerWeb.Router do
     plug OcrRunnerWeb.Plugs.RateLimit, :token
   end
 
-  pipeline :api_ip_limit do
-    plug OcrRunnerWeb.Plugs.RateLimit, :ip
-  end
-
   # Distributed OCR: authorized volunteer workers lease pages and post results
   scope "/api/v1", OcrRunnerWeb.Api do
     pipe_through [:api, :worker_auth]
@@ -121,13 +117,6 @@ defmodule OcrRunnerWeb.Router do
     options "/items/:id/*rest", DownloadController, :preflight
     options "/collections/:slug/*rest", DownloadController, :preflight
     options "/iiif/*rest", DownloadController, :preflight
-  end
-
-  # the first dataset URL: redirects to /items/:id/pages.jsonl (page/2)
-  scope "/api/v1", OcrRunnerWeb.Api do
-    pipe_through [:public_data, :api_ip_limit]
-
-    get "/items/:id/pages.jsonl", DatasetController, :pages
   end
 
   # Operator dashboards, admins only (plug on the HTTP request, on_mount on

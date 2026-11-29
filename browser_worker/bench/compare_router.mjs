@@ -1,10 +1,14 @@
-// node compare_router.mjs results/router_browser_*.json -> raw-output agreement vs Elixir
+// node browser_worker/bench/compare_router.mjs browser_worker/results/router_browser_*.json -> raw-output agreement vs Elixir
 // The browser only runs the model; decisions are made from these outputs by the
 // coordinator (OcrRunner.RawClassification), so matching probabilities means
 // matching decisions.
 import fs from "node:fs";
-const spec = JSON.parse(fs.readFileSync("../router/model/labels.json", "utf8"));
-const ex = Object.fromEntries(JSON.parse(fs.readFileSync("results/router_elixir.json", "utf8")).map((r) => [r.page, r]));
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+// browser_worker/results/<f>, whatever the working directory
+const results = (f) => path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "results", f);
+const spec = JSON.parse(fs.readFileSync(results("../../router/model/labels.json"), "utf8"));
+const ex = Object.fromEntries(JSON.parse(fs.readFileSync(results("router_elixir.json"), "utf8")).map((r) => [r.page, r]));
 const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
 // Elixir probs are {head: {class: p}} or {head: p}; the browser sends {head: [p...]}
 const elixirVec = (probs, o) =>

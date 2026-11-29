@@ -89,10 +89,6 @@ curl -O <%= url(~p"/items/ITEM_ID/pages.jsonl") %>
 curl -s <%= url(~p"/items/ITEM_ID/pages.jsonl") %> | jq -r 'select(.text != "") | .text'
 # revalidate: 304 if nothing changed
 curl -s -o /dev/null -w "%{http_code}\n" -H 'If-None-Match: "ETAG"' <%= url(~p"/items/ITEM_ID/pages.jsonl") %></pre>
-      <p class="text-sm text-stone-500">
-        The old address <code class="font-mono">/api/v1/items/&lt;id&gt;/pages.jsonl</code>
-        (format <code>ocr_runner.page/1</code>) now redirects here.
-      </p>
     </section>
 
     <section id="record" class="space-y-4">

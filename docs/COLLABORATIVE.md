@@ -228,7 +228,7 @@ dataset without a second, independent match.
 ## Try it locally
 
 ```sh
-OCR_ROLE=web mix phx.server        # dev: registration open, 20% hidden test pages
+mix phx.server                     # dev: registration open, 20% hidden test pages
 MIX_BUILD_PATH=_build/adhoc mix ocr.ingest <figgy-id> --pages 0-11   # or the Library page
 open http://localhost:4000/contribute      # browser volunteer: sorts and reads print
 

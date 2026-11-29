@@ -196,7 +196,8 @@ defmodule OcrRunner.IIIF.ManifestStore do
     :ok
   end
 
-  @doc "Forget every remembered failure (tests)."
+  # test helper: resets the negative cache between tests
+  @doc false
   def clear_failures, do: :ets.delete_all_objects(@negative)
 
   defp negative_ttl,

@@ -68,7 +68,7 @@ defmodule OcrRunner.Evals do
   end
 
   @doc """
-  Import a browser benchmark (`browser_worker/bench_ocr.mjs` results, one or
+  Import a browser benchmark (`browser_worker/bench/bench_ocr.mjs` results, one or
   more files for the same model and read settings; later files win per page)
   as a finished eval run, so browser models sit in the matrix and serve as
   routing evidence (`OcrRunner.RoutingPolicy`) like any other pipeline.

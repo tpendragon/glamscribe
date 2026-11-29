@@ -1,5 +1,8 @@
 # Browser worker feasibility spike: findings
 
+A dated lab notebook: file names below are as they were at the time (bench scripts now
+live in `bench/`, see `README.md`).
+
 Measured 2026-11-26 on an Apple M1 Ultra (20 cores, 128 GB unified memory), macOS 26.
 **Timings are noisy.** Ollama and llama-server were running eval jobs on the same GPU for
 most of the session. The same GLM page took 25.9 s in the benchmark and 15.8 s later in the
@@ -208,14 +211,17 @@ cross-checks them.
 
 ## Files
 
-* Experiment 1: `router.js`, `router.html`, `bench_router.mjs`, `compare_router.mjs`
-  (`node compare_router.mjs results/router_browser_*.json`)
-* Experiment 2: `ocr.js`, `glm.html`, `bench_ocr.mjs`, `score.exs`
-  (`mix run --no-start browser_worker/score.exs browser_worker/results/ocr_*.json`)
-* Experiment 3: `index.html`, `worker.js`, `stub.mjs`, `e2e.mjs`
-* `serve.mjs`: zero-dependency static server (COOP/COEP headers) with the stub under `/stub/`.
-  Usage: `node serve.mjs [port]`, default port 8642.
-* `probe_gpu.mjs`: prints the WebGPU adapter for each launch mode
+The bench and parity tooling has since moved to `bench/` (see `README.md`); `glm.html` is
+now `bench/bench_ocr.html`. `score.exs`, `score_categories.exs` and `score_nemotron.exs` were
+replaced by `mix ocr.evals.import_browser`, and `probe_gpu.mjs` was dropped once the answer
+(use `channel: "chromium"`) was settled; they're in git history.
+
+* Experiment 1: `router.js`, `bench/router.html`, `bench/bench_router.mjs`, `bench/compare_router.mjs`
+  (`node browser_worker/bench/compare_router.mjs browser_worker/results/router_browser_*.json`)
+* Experiment 2: `ocr.js`, `bench/bench_ocr.html`, `bench/bench_ocr.mjs`
+* Experiment 3: `index.html`, `worker.js`, `bench/stub.mjs`, `bench/e2e.mjs`
+* `bench/serve.mjs`: zero-dependency static server (COOP/COEP headers) with the stub under `/stub/`.
+  Usage: `node browser_worker/bench/serve.mjs [port]`, default port 8642.
 * `results/`: raw JSON for every run (failed runs are suffixed `_FAILED`; `*_probe*` runs used
   capped tokens). In `router_browser_chromium-shell_*` files, "shell" means headless-shell mode.
 * `models/` (gitignored, 3.2 GB) and `node_modules/` (gitignored)

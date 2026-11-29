@@ -118,8 +118,6 @@ defmodule OcrRunner.Collections do
 
   def count, do: Repo.aggregate(Collection, :count)
 
-  def get!(id), do: Repo.get!(Collection, id)
-
   def get_by_slug(slug), do: Repo.get_by(Collection, slug: slug)
 
   # ---- the work loop ----------------------------------------------------------

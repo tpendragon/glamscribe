@@ -74,7 +74,8 @@ defmodule OcrRunner.ResponseCache do
     ) == :gt
   end
 
-  @doc "Drop everything (tests)."
+  # test helper: drops everything between tests
+  @doc false
   def clear, do: :ets.delete_all_objects(@table)
 
   @doc "`%{entries:, bytes:}`."
