@@ -274,6 +274,12 @@ def quantize(out, name, bits=4):
     q = MatMulNBitsQuantizer(onnx.load(f"{out}/onnx/{name}.onnx"), algo_config=cfg)
     q.process()
     dst = f"{out}/onnx/{name}_q{bits}.onnx"
+    # onnx appends to an existing external-data file (older versions) or
+    # refuses (newer): a re-run once left a dead second copy that doubled the
+    # download, so start from scratch
+    for f in (dst, f"{dst}_data"):
+        if os.path.exists(f):
+            os.remove(f)
     onnx.save(q.model.model, dst, save_as_external_data=True, location=f"{name}_q{bits}.onnx_data",
               all_tensors_to_one_file=True, size_threshold=0)
     print("quantized", dst)

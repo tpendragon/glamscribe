@@ -98,7 +98,7 @@ export const MODELS = {
     runner: "nemotron",
     pipeline: "browser-nemotron", dtype: { webgpu: "q4", wasm: "q4" },
     maxNewTokens: 8192,
-    label: "Nemotron Parse 0.6B (~880 MB download, ~3 GB memory)",
+    label: "Nemotron Parse 0.6B (~470 MB download, ~3 GB memory)",
   },
   "tpendragon/LightOnOCR-3-1B-ONNX": {
     prompt: "", imageFirst: true,

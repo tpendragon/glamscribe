@@ -24,7 +24,7 @@ A hand-written export (transformers.js has no class for `RadioMBartPrefixForCaus
 
 Run with onnxruntime-web 1.31 on WebGPU; the runner we use (`nemotron.js`) does preprocessing, the prompt (`</s><s><predict_bbox><predict_classes><output_markdown><predict_text_in_pic>`) and greedy decoding. Output is Nemotron Parse's tagged blocks (`<x_..><y_..>text<x_..><y_..><class_..>`).
 
-Size: ~880 MB download (q4; the q4 vision encoder is 555 MB, larger than the 492 MB q8 one), ~3 GB peak memory; 50–58 tokens/s on an Apple M-series GPU.
+Size: ~460 MB download (q4; the q8 vision encoder adds 516 MB if you load it instead), ~3 GB peak memory; 50–58 tokens/s on an Apple M-series GPU.
 
 ## Licence
 

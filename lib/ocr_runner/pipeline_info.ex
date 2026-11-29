@@ -126,7 +126,7 @@ defmodule OcrRunner.PipelineInfo do
       name: "NVIDIA Nemotron 3.5 Parse in the browser",
       maker: "NVIDIA (our ONNX build)",
       source: "nvidia/Nemotron-3.5-Parse → tpendragon/Nemotron-3.5-Parse-ONNX (q4)",
-      size: "0.63B parameters, ~880 MB download, ~3 GB memory",
+      size: "0.63B parameters, ~470 MB download, ~3 GB memory",
       reads:
         "the whole page at up to 2048×1664, in a volunteer's browser on WebGPU (onnxruntime-web)",
       runs: :browser,

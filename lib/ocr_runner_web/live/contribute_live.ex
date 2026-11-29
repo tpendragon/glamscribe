@@ -18,7 +18,7 @@ defmodule OcrRunnerWeb.ContributeLive do
      "tpendragon/LightOnOCR-3-4B-ONNX"},
     {"Chandra OCR 2 (Hebrew print) · 3.3 GB download · ~15 GB memory · 32 GB+ machines",
      "tpendragon/chandra-ocr-2-ONNX"},
-    {"Nemotron Parse 0.6B (modern Greek) · 880 MB download · ~3 GB memory",
+    {"Nemotron Parse 0.6B (modern Greek) · 470 MB download · ~3 GB memory",
      "tpendragon/Nemotron-3.5-Parse-ONNX"}
   ]
 

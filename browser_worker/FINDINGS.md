@@ -874,11 +874,13 @@ which applies PageProcessor's `:nemotron` post-processing to the raw output.
   LightOn-3 1B and about 18 GB for Chandra 2. It would fit on most volunteer machines.
 * Download: vision 291 MB + decoder 122 MB + embed 48 MB + tokenizer 7.6 MB
   = **~470 MB** (q4), or ~690 MB with q8 vision.
-  *Correction (publishing, 2026-11-29):* the q4 files on disk are vision
-  555 MB + decoder 233 MB + embed 91 MB = **~880 MB**, and the q8 vision
-  encoder (492 MB) is *smaller* than the q4 one, so the q4 vision graph is
-  probably not fully quantized (worth a look: it could roughly halve the
-  download).
+  *Note (publishing, 2026-11-29):* the q4 data files on disk had grown to
+  ~880 MB because onnx appends to an existing external-data file and the
+  quantize step had been re-run, leaving a dead second copy in each (vision
+  582 MB, decoder 244, embed 95). Repacked (bit-identical outputs): vision
+  291 MB + decoder 122 + embed 48 = **~460 MB**, as measured above.
+  `nemotron_export.py quantize` now deletes the old files first. The other
+  builds had no dead data.
 
 **Licence.** Weights are under OpenMDW-1.1 (permissive: "deal in the Model Materials
 without restriction"). Redistribution only requires shipping the licence text and
