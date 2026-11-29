@@ -1,8 +1,13 @@
 defmodule OcrRunner.Volunteer.Account do
   @moduledoc """
-  A self-registered volunteer. The bearer token is shown once at
-  registration; only its SHA-256 is stored, so a database leak doesn't
-  leak working tokens.
+  A volunteer's worker token. The bearer token is shown once when it's
+  made; only its SHA-256 is stored, so a database leak doesn't leak
+  working tokens.
+
+  Self-registered tokens (`/contribute`) only lease work for pipelines
+  that run in a browser. `admin_issued` tokens (made by an admin on
+  `/admin`, `issued_by` their email) may also lease pages for the
+  command-line worker's non-browser pipelines.
   """
   use Ecto.Schema
   import Ecto.Changeset
@@ -10,6 +15,8 @@ defmodule OcrRunner.Volunteer.Account do
   schema "volunteer_accounts" do
     field :name, :string
     field :token_hash, :string
+    field :admin_issued, :boolean, default: false
+    field :issued_by, :string
     timestamps()
   end
 

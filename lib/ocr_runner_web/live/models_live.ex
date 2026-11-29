@@ -29,7 +29,7 @@ defmodule OcrRunnerWeb.ModelsLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} section={:models}>
+    <Layouts.app flash={@flash} current_scope={@current_scope} section={:models}>
       <div class="flex flex-col gap-4">
         <div>
           <h1 class="text-lg font-semibold tracking-tight">Models</h1>

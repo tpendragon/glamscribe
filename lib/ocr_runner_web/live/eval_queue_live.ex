@@ -7,6 +7,8 @@ defmodule OcrRunnerWeb.EvalQueueLive do
   use OcrRunnerWeb, :live_view
 
   alias OcrRunner.{Evals, Models}
+  alias OcrRunner.Accounts.Scope
+  alias OcrRunnerWeb.UserAuth
 
   @refresh 3_000
 
@@ -36,26 +38,41 @@ defmodule OcrRunnerWeb.EvalQueueLive do
   @impl true
   def handle_info(:refresh, socket), do: {:noreply, load(socket)}
 
+  # starting and cancelling runs is for admins; everyone may watch
   @impl true
-  def handle_event("enqueue", params, socket) do
+  def handle_event(event, params, socket) do
+    if UserAuth.admin?(socket),
+      do: admin_event(event, params, socket),
+      else: UserAuth.refuse(socket)
+  end
+
+  defp admin_event("enqueue", params, socket) do
     cats =
       case String.trim(params["only"] || "") do
         "" -> nil
         s -> s |> String.split(",") |> Enum.map(&String.trim/1)
       end
 
-    {:ok, _} =
-      Evals.enqueue(params["pipeline"],
-        notes: blank_to_nil(params["notes"]),
-        layout: params["layout"] != "false",
-        categories: cats
-      )
+    if Map.has_key?(Models.pipelines(), params["pipeline"]) do
+      {:ok, _} =
+        Evals.enqueue(params["pipeline"],
+          notes: blank_to_nil(params["notes"]),
+          layout: params["layout"] != "false",
+          categories: cats
+        )
 
-    {:noreply, socket |> put_flash(:info, "Queued #{params["pipeline"]}") |> load()}
+      {:noreply, socket |> put_flash(:info, "Queued #{params["pipeline"]}") |> load()}
+    else
+      {:noreply, put_flash(socket, :error, "Unknown pipeline #{params["pipeline"]}")}
+    end
   end
 
-  def handle_event("cancel", %{"id" => id}, socket) do
-    Oban.cancel_job(String.to_integer(id))
+  defp admin_event("cancel", %{"id" => id}, socket) do
+    case Integer.parse(to_string(id)) do
+      {id, ""} -> Oban.cancel_job(id)
+      _ -> :ok
+    end
+
     {:noreply, load(socket)}
   end
 
@@ -65,14 +82,18 @@ defmodule OcrRunnerWeb.EvalQueueLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} section={:evals}>
+    <Layouts.app flash={@flash} current_scope={@current_scope} section={:evals}>
       <div class="flex flex-col gap-8">
         <div class="flex items-baseline justify-between">
           <h1 class="text-lg font-semibold tracking-tight">Eval queue</h1>
           <.link navigate={~p"/evals"} class="text-sm text-stone-600 hover:underline">← dashboard</.link>
         </div>
 
-        <section class="rounded-lg border border-stone-200 bg-white p-4">
+        <section
+          :if={Scope.admin?(@current_scope)}
+          id="start-run"
+          class="rounded-lg border border-stone-200 bg-white p-4"
+        >
           <h2 class="mb-3 text-sm font-semibold">Start a run</h2>
           <.form
             for={@form}
@@ -146,7 +167,8 @@ defmodule OcrRunnerWeb.EvalQueueLive do
                 <td>{j.state}</td>
                 <td class="text-right">
                   <button
-                    :if={j.state != "executing"}
+                    :if={j.state != "executing" and Scope.admin?(@current_scope)}
+                    id={"cancel-#{j.id}"}
                     phx-click="cancel"
                     phx-value-id={j.id}
                     class="text-xs text-red-700 hover:underline"

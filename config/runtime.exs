@@ -116,6 +116,29 @@ if config_env() == :prod do
   # Check `Plug.SSL` for all available options in `force_ssl`.
 end
 
+# Admin sign-in with Google. Without GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET
+# the "Sign in" link just says sign-in isn't configured. Admins are
+# ADMIN_EMAILS (comma-separated, case-insensitive; default treydt@gmail.com);
+# tests use their own list (config/test.exs).
+google_client_id = System.get_env("GOOGLE_CLIENT_ID")
+google_client_secret = System.get_env("GOOGLE_CLIENT_SECRET")
+
+if google_client_id && google_client_secret do
+  config :ueberauth, Ueberauth.Strategy.Google.OAuth,
+    client_id: google_client_id,
+    client_secret: google_client_secret
+end
+
+if config_env() != :test do
+  admin_emails =
+    System.get_env("ADMIN_EMAILS", "treydt@gmail.com")
+    |> String.split(",")
+    |> Enum.map(&(&1 |> String.trim() |> String.downcase()))
+    |> Enum.reject(&(&1 == ""))
+
+  config :ocr_runner, :admin_emails, admin_emails
+end
+
 # OCR_RUNTIME=gguf routes to llama-server (bin/llama) models where available.
 case System.get_env("OCR_RUNTIME") do
   "gguf" -> config :ocr_runner, ocr_runtime: :gguf

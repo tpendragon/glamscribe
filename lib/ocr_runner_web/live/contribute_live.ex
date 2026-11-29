@@ -11,6 +11,7 @@ defmodule OcrRunnerWeb.ContributeLive do
   use OcrRunnerWeb, :live_view
 
   alias OcrRunner.Volunteer
+  alias OcrRunnerWeb.{PipelineVisibility, UserAuth}
 
   @models [
     {"LightOnOCR-3 1B · 730 MB download · ~7 GB memory", "tpendragon/LightOnOCR-3-1B-ONNX"},
@@ -32,6 +33,9 @@ defmodule OcrRunnerWeb.ContributeLive do
     {:ok,
      socket
      |> assign(:page_title, "Contribute")
+     # admins see the command-line worker and every pipeline; the public
+     # sees browser models and a count of the rest
+     |> assign(:admin?, UserAuth.admin?(socket))
      |> assign(:registration, Volunteer.registration())
      |> assign(:browser_worker?, Application.get_env(:ocr_runner, :serve_browser_worker, false))
      |> assign(:models, @models)
@@ -52,8 +56,19 @@ defmodule OcrRunnerWeb.ContributeLive do
     s = Volunteer.summary()
 
     socket
-    |> assign(:summary, Map.delete(s, :recent))
+    |> assign_summary(s)
     |> stream(:activity, s.recent, reset: true)
+  end
+
+  defp assign_summary(socket, summary) do
+    summary = Map.delete(summary, :recent)
+
+    summary =
+      if socket.assigns.admin?,
+        do: summary,
+        else: Map.update!(summary, :demand, &Volunteer.public_demand/1)
+
+    assign(socket, :summary, summary)
   end
 
   # --- joining ----------------------------------------------------------
@@ -156,7 +171,7 @@ defmodule OcrRunnerWeb.ContributeLive do
     {:noreply,
      socket
      |> assign(:session, session)
-     |> assign(:summary, Map.delete(Volunteer.summary(recent: 0), :recent))}
+     |> assign_summary(Volunteer.summary(recent: 0))}
   end
 
   def handle_event("worker", %{"type" => "error", "msg" => msg}, socket),
@@ -171,7 +186,7 @@ defmodule OcrRunnerWeb.ContributeLive do
   def handle_info({:contribution, event}, socket) do
     {:noreply,
      socket
-     |> assign(:summary, Map.delete(Volunteer.summary(recent: 0), :recent))
+     |> assign_summary(Volunteer.summary(recent: 0))
      |> stream_insert(:activity, event, at: 0, limit: 20)}
   end
 
@@ -180,7 +195,7 @@ defmodule OcrRunnerWeb.ContributeLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} section={:contribute} full_bleed>
+    <Layouts.app flash={@flash} current_scope={@current_scope} section={:contribute} full_bleed>
       <section class="relative overflow-hidden bg-stone-900 text-stone-100">
         <div class="absolute inset-0 opacity-[0.07] [background-image:radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:18px_18px]">
         </div>
@@ -208,6 +223,14 @@ defmodule OcrRunnerWeb.ContributeLive do
               <span id="queue-route">{@summary.demand.to_route}</span>
               still to sort · <span id="queue-orphaned">{orphaned(@summary.demand)}</span>
               waiting for a model nobody is running
+            </p>
+            <p
+              :if={!@admin? and @summary.demand.non_browser_waiting > 0}
+              id="queue-non-browser"
+              class="mt-1 text-xs text-stone-400"
+            >
+              <span class="tabular-nums">{@summary.demand.non_browser_waiting}</span>
+              {if @summary.demand.non_browser_waiting == 1, do: "page is", else: "pages are"} waiting for {PipelineVisibility.neutral()}
             </p>
           </div>
         </div>
@@ -242,7 +265,7 @@ defmodule OcrRunnerWeb.ContributeLive do
               >
                 <p class="font-medium text-amber-900">Your volunteer token</p>
                 <p class="mt-1 text-amber-800">
-                  Saved in this browser. Copy it if you want to run the command-line worker
+                  Saved in this browser. Copy it if you want to read from another browser
                   too; it isn't shown again.
                 </p>
                 <code class="mt-2 block break-all rounded bg-white px-2 py-1 font-mono text-xs">
@@ -263,7 +286,7 @@ defmodule OcrRunnerWeb.ContributeLive do
                 class="mt-4 rounded-lg bg-stone-100 p-3 text-sm text-stone-600"
               >
                 This browser doesn't offer WebGPU, which in-browser reading needs. Try a recent
-                Chrome or Edge, or use the command-line worker below.
+                Chrome or Edge{if @admin?, do: ", or use the command-line worker below", else: ""}.
               </p>
 
               <p
@@ -385,9 +408,9 @@ defmodule OcrRunnerWeb.ContributeLive do
               <.token_form />
           <% end %>
 
-          <details class="mt-6 text-sm text-stone-600">
+          <details :if={@admin?} id="cli-instructions" class="mt-6 text-sm text-stone-600">
             <summary class="cursor-pointer font-medium text-stone-800">
-              Prefer the command line? (faster, more accurate models)
+              Command-line worker (admin-issued tokens; faster, more accurate models)
             </summary>
             <pre class="mt-2 overflow-x-auto rounded bg-stone-900 p-3 text-xs text-stone-100"><code phx-no-curly-interpolation>mix ocr.fetch_models chandra2-q4
     llama-server --models-preset llama/models.ini --port 8090 &amp;
@@ -424,7 +447,9 @@ defmodule OcrRunnerWeb.ContributeLive do
                   </.link>
                 </p>
                 <p class="text-xs text-stone-400">
-                  {e.chars} characters · {model_name(e.pipeline)} · {ago(e.at)}
+                  {e.chars} characters · {model_name(
+                    PipelineVisibility.label(e.pipeline, @current_scope)
+                  )} · {ago(e.at)}
                 </p>
               </div>
               <.status_badge status={e.status} />
@@ -440,8 +465,13 @@ defmodule OcrRunnerWeb.ContributeLive do
           </h2>
           <p class="mt-1 text-xs text-stone-500">
             The page picker sends a page to a browser model wherever our evaluations show one
-            reads that kind of page about as well as the best model. Everything else waits for
-            volunteers running the command-line worker, so it still gets the best reading.
+            reads that kind of page about as well as the best model.
+            <%= if @admin? do %>
+              Everything else waits for the command-line worker (admin-issued tokens), so it
+              still gets the best reading.
+            <% else %>
+              Pages no browser model reads well enough wait for a better model.
+            <% end %>
           </p>
           <table id="demand" class="mt-3 w-full text-sm">
             <thead class="text-left text-xs uppercase tracking-wide text-stone-400">
@@ -460,11 +490,15 @@ defmodule OcrRunnerWeb.ContributeLive do
             </tbody>
             <tbody
               :for={
-                {group, title, note} <- [
-                  {:browser, "Read in a browser", "start reading above"},
-                  {:cli, "Queued for the command-line worker",
-                   "no browser model is close enough on these"}
-                ]
+                {group, title, note} <-
+                  [{:browser, "Read in a browser", "start reading above"}] ++
+                    if(@admin?,
+                      do: [
+                        {:cli, "Queued for the command-line worker",
+                         "no browser model is close enough on these"}
+                      ],
+                      else: []
+                    )
               }
               id={"demand-#{group}"}
               class="divide-y divide-stone-100"
@@ -503,6 +537,20 @@ defmodule OcrRunnerWeb.ContributeLive do
                     {row.hosts}
                   <% end %>
                 </td>
+              </tr>
+            </tbody>
+            <tbody :if={!@admin?} id="demand-non-browser">
+              <tr>
+                <td class="pt-4 pb-1.5 text-xs text-stone-500">
+                  Waiting for {PipelineVisibility.neutral()}
+                </td>
+                <td
+                  id="demand-non-browser-count"
+                  class="pt-4 pb-1.5 text-right align-top tabular-nums"
+                >
+                  {@summary.demand.non_browser_waiting}
+                </td>
+                <td></td>
               </tr>
             </tbody>
           </table>
@@ -713,6 +761,7 @@ defmodule OcrRunnerWeb.ContributeLive do
   defp model_name("browser-lighton3-4b"), do: "LightOn 3 4B in a browser"
   defp model_name("browser-chandra2"), do: "Chandra 2 in a browser"
   defp model_name("browser-nemotron"), do: "Nemotron Parse in a browser"
+  defp model_name("other model"), do: "another model"
   defp model_name(nil), do: "unknown model"
   defp model_name(p), do: p
 

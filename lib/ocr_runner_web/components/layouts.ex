@@ -33,7 +33,7 @@ defmodule OcrRunnerWeb.Layouts do
 
   attr :section, :atom,
     default: nil,
-    doc: ":library, :evals, :models or :contribute; highlights the nav"
+    doc: ":library, :evals, :models, :contribute or :admin; highlights the nav"
 
   attr :full_bleed, :boolean, default: false, doc: "skip the max-width content wrapper"
 
@@ -67,10 +67,43 @@ defmodule OcrRunnerWeb.Layouts do
           >
             Contribute
           </.nav_link>
+          <.nav_link
+            :if={admin?(@current_scope)}
+            id="nav-admin"
+            navigate={~p"/admin"}
+            active={@section == :admin}
+            icon="hero-wrench-screwdriver"
+          >
+            Admin
+          </.nav_link>
         </nav>
         <div :if={@crumbs != []} class="flex min-w-0 items-center gap-2 text-sm text-stone-500">
           <.icon name="hero-chevron-right-mini" class="size-4 shrink-0 text-stone-300" />
           <div class="flex min-w-0 items-center gap-2 truncate">{render_slot(@crumbs)}</div>
+        </div>
+        <div id="session-links" class="ml-auto flex shrink-0 items-center gap-3 text-sm">
+          <%= if admin?(@current_scope) do %>
+            <span id="admin-email" class="hidden text-xs text-stone-500 sm:inline">
+              {@current_scope.email}
+            </span>
+            <.link
+              id="sign-out"
+              href={~p"/logout"}
+              method="delete"
+              class="rounded px-2 py-1 text-stone-500 transition-colors hover:bg-stone-50 hover:text-stone-900"
+            >
+              Sign out
+            </.link>
+          <% else %>
+            <.link
+              id="sign-in"
+              href={~p"/auth/google"}
+              class="rounded px-2 py-1 text-stone-400 transition-colors hover:bg-stone-50 hover:text-stone-900"
+              title="Admins sign in with Google"
+            >
+              Sign in
+            </.link>
+          <% end %>
         </div>
       </div>
     </header>
@@ -83,7 +116,10 @@ defmodule OcrRunnerWeb.Layouts do
     """
   end
 
+  defp admin?(scope), do: OcrRunner.Accounts.Scope.admin?(scope)
+
   attr :navigate, :string, required: true
+  attr :id, :string, default: nil
   attr :active, :boolean, default: false
   attr :icon, :string, required: true
   slot :inner_block, required: true
@@ -91,6 +127,7 @@ defmodule OcrRunnerWeb.Layouts do
   defp nav_link(assigns) do
     ~H"""
     <.link
+      id={@id}
       navigate={@navigate}
       class={[
         "flex items-center gap-1.5 rounded px-2 py-1 transition-colors",

@@ -53,31 +53,72 @@ defmodule OcrRunner.Volunteer do
 
   @doc """
   Map a bearer token to a worker name: configured collaborator tokens
-  (`OCR_VOLUNTEER_TOKENS`) first, then self-registered accounts.
+  (`OCR_VOLUNTEER_TOKENS`) first, then volunteer accounts.
   """
-  def worker_for_token(token) when is_binary(token) and token != "" do
+  def worker_for_token(token) do
+    case authenticate(token) do
+      {:ok, %{name: name}} -> {:ok, name}
+      :error -> :error
+    end
+  end
+
+  @doc """
+  Who a bearer token belongs to and what it may do:
+  `{:ok, %{name: name, cli?: boolean}}` or `:error`. `cli?` tokens may
+  lease pages for pipelines that don't run in a browser (the command-line
+  worker's): operator-configured tokens (`OCR_VOLUNTEER_TOKENS`) and
+  admin-issued accounts. Self-registered tokens are browser-only.
+  """
+  def authenticate(token) when is_binary(token) and token != "" do
     tokens = Keyword.get(config(), :tokens, %{})
 
-    Enum.find_value(tokens, fn {t, name} ->
-      if Plug.Crypto.secure_compare(t, token), do: {:ok, name}
-    end) ||
+    configured =
+      Enum.find_value(tokens, fn {t, name} ->
+        if Plug.Crypto.secure_compare(t, token), do: {:ok, %{name: name, cli?: true}}
+      end)
+
+    configured ||
       case Repo.get_by(Account, token_hash: Account.hash(token)) do
-        %Account{name: name} -> {:ok, name}
+        %Account{name: name, admin_issued: cli?} -> {:ok, %{name: name, cli?: cli?}}
         nil -> :error
       end
   end
 
-  def worker_for_token(_), do: :error
+  def authenticate(_), do: :error
 
   @doc """
-  Self-register a volunteer. Returns `{:ok, account, token}`; the token is
-  only ever available here. Names used by configured tokens are reserved.
+  Self-register a volunteer (a browser-only token). Returns
+  `{:ok, account, token}`; the token is only ever available here. Names
+  used by configured tokens are reserved.
   """
-  def register(name) do
+  def register(name), do: create_account(name, %Account{})
+
+  @doc """
+  An admin issues a command-line worker token (`admin_issued`: may lease
+  pages for non-browser pipelines). `issued_by` is the admin's email.
+  Returns `{:ok, account, token}`; the token is only ever available here.
+  """
+  def issue_cli_token(name, issued_by) when is_binary(issued_by),
+    do: create_account(name, %Account{admin_issued: true, issued_by: issued_by})
+
+  @doc "Admin-issued (command-line worker) accounts, newest first."
+  def list_cli_accounts do
+    Repo.all(from a in Account, where: a.admin_issued, order_by: [desc: a.id])
+  end
+
+  @doc "Revoke an admin-issued token (deletes the account; its readings stay)."
+  def revoke_cli_token(id) do
+    case Repo.get_by(Account, id: id, admin_issued: true) do
+      %Account{} = a -> Repo.delete(a)
+      nil -> {:error, :not_found}
+    end
+  end
+
+  defp create_account(name, %Account{} = account) do
     token = :crypto.strong_rand_bytes(24) |> Base.url_encode64(padding: false)
     reserved = config() |> Keyword.get(:tokens, %{}) |> Map.values()
 
-    %Account{token_hash: Account.hash(token)}
+    %{account | token_hash: Account.hash(token)}
     |> Account.changeset(%{name: name})
     |> Ecto.Changeset.validate_exclusion(:name, reserved, message: "is taken")
     |> Repo.insert()
@@ -201,6 +242,9 @@ defmodule OcrRunner.Volunteer do
       "anything, routed or not".
     * `:tasks` — what the worker accepts, default `["ocr"]`; `["route", "ocr"]`
       to also sort pages when there's no reading work for it.
+    * `:browser_only` — the worker's token is browser-only (self-registered):
+      reading work is limited to `OcrRunner.Models.browser_pipelines/0`,
+      whatever it claims to host. Default `false` (trusted callers).
     * `:scripts` — writing systems the worker reads; only items whose catalog
       hints fit.
     * `:item_id`, `:gold` (force/skip a hidden test page), `:now` (tests).
@@ -211,7 +255,7 @@ defmodule OcrRunner.Volunteer do
   def lease(worker, opts \\ []) do
     now = Keyword.get(opts, :now, DateTime.utc_now()) |> DateTime.truncate(:second)
     tasks = Keyword.get(opts, :tasks, ["ocr"])
-    pipelines = opts[:pipelines]
+    pipelines = opts[:pipelines] |> leasable(Keyword.get(opts, :browser_only, false))
     record_presence(worker, pipelines, tasks, now)
 
     gold? = Keyword.get_lazy(opts, :gold, fn -> :rand.uniform() < gold_rate() end)
@@ -264,6 +308,13 @@ defmodule OcrRunner.Volunteer do
       {:error, e} -> {:error, e}
     end
   end
+
+  # a browser-only token only ever gets browser pipelines' pages
+  defp leasable(pipelines, false), do: pipelines
+  defp leasable(nil, true), do: OcrRunner.Models.browser_pipelines()
+
+  defp leasable(pipelines, true),
+    do: Enum.filter(pipelines, &(&1 in OcrRunner.Models.browser_pipelines()))
 
   defp record_presence(worker, pipelines, tasks, now) do
     Repo.insert!(
@@ -453,6 +504,20 @@ defmodule OcrRunner.Volunteer do
         end)
         |> Enum.sort_by(&{-&1.waiting, &1.pipeline})
     }
+  end
+
+  @doc """
+  `demand/1` as the public (and browser-only tokens) may see it: only the
+  browser pipelines' rows, plus `non_browser_waiting`, the number of pages
+  waiting for a model that can't run in a browser yet (no names).
+  """
+  def public_demand(%{pipelines: rows} = demand) do
+    {browser, other} = Enum.split_with(rows, & &1.browser)
+
+    other_waiting =
+      other |> Enum.reject(&(&1.pipeline == "none")) |> Enum.map(& &1.waiting) |> Enum.sum()
+
+    demand |> Map.put(:pipelines, browser) |> Map.put(:non_browser_waiting, other_waiting)
   end
 
   @doc """

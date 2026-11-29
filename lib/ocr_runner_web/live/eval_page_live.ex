@@ -68,7 +68,7 @@ defmodule OcrRunnerWeb.EvalPageLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} section={:evals} full_bleed>
+    <Layouts.app flash={@flash} current_scope={@current_scope} section={:evals} full_bleed>
       <:crumbs>
         <.link navigate={~p"/evals"} class="hover:text-stone-800">Evals</.link>
         <%= if @selected do %>

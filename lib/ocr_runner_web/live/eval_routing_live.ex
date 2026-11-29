@@ -8,6 +8,8 @@ defmodule OcrRunnerWeb.EvalRoutingLive do
   use OcrRunnerWeb, :live_view
 
   alias OcrRunner.RoutingPolicy
+  alias OcrRunner.Accounts.Scope
+  alias OcrRunnerWeb.UserAuth
 
   @impl true
   def mount(_params, _session, socket) do
@@ -22,16 +24,25 @@ defmodule OcrRunnerWeb.EvalRoutingLive do
     |> assign(:changed, Enum.count(proposals, & &1.changed?))
   end
 
+  # approving is for admins (recorded under their email); viewing is public
   @impl true
-  def handle_event("approve", %{"cell" => id}, socket) do
-    approved = RoutingPolicy.approve([id], "web")
+  def handle_event(event, params, socket) do
+    if UserAuth.admin?(socket),
+      do: admin_event(event, params, socket),
+      else: UserAuth.refuse(socket)
+  end
+
+  defp admin_event("approve", %{"cell" => id}, socket) do
+    approved = RoutingPolicy.approve([id], approver(socket))
     {:noreply, socket |> put_flash(:info, approved_msg(approved)) |> load()}
   end
 
-  def handle_event("approve-all", _params, socket) do
-    approved = RoutingPolicy.approve(:all, "web")
+  defp admin_event("approve-all", _params, socket) do
+    approved = RoutingPolicy.approve(:all, approver(socket))
     {:noreply, socket |> put_flash(:info, approved_msg(approved)) |> load()}
   end
+
+  defp approver(socket), do: "web:" <> socket.assigns.current_scope.email
 
   defp approved_msg([]), do: "Nothing to approve."
   defp approved_msg(ids), do: "Approved: #{Enum.join(ids, ", ")}. The router uses it from now on."
@@ -86,7 +97,7 @@ defmodule OcrRunnerWeb.EvalRoutingLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} section={:evals}>
+    <Layouts.app flash={@flash} current_scope={@current_scope} section={:evals}>
       <div class="flex flex-col gap-4">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
           <h1 class="text-lg font-semibold tracking-tight">
@@ -99,7 +110,7 @@ defmodule OcrRunnerWeb.EvalRoutingLive do
             </.link>
           </h1>
           <button
-            :if={@changed > 0}
+            :if={@changed > 0 and Scope.admin?(@current_scope)}
             id="approve-all"
             phx-click="approve-all"
             data-confirm={"Approve all #{@changed} proposed changes?"}
@@ -203,7 +214,7 @@ defmodule OcrRunnerWeb.EvalRoutingLive do
                 </td>
                 <td class="px-3 py-2 text-right">
                   <button
-                    :if={p.changed?}
+                    :if={p.changed? and Scope.admin?(@current_scope)}
                     id={"approve-#{p.cell.id}"}
                     phx-click="approve"
                     phx-value-cell={p.cell.id}
@@ -211,6 +222,12 @@ defmodule OcrRunnerWeb.EvalRoutingLive do
                   >
                     Approve
                   </button>
+                  <span
+                    :if={p.changed? and not Scope.admin?(@current_scope)}
+                    class="text-[11px] text-amber-700"
+                  >
+                    proposed
+                  </span>
                   <span :if={!p.changed? and p.proposed} class="text-[11px] text-emerald-700">
                     agrees
                   </span>

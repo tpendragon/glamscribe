@@ -2,6 +2,7 @@ defmodule OcrRunnerWeb.ItemLive do
   use OcrRunnerWeb, :live_view
 
   alias OcrRunner.{Library, Models}
+  alias OcrRunnerWeb.{PipelineVisibility, UserAuth}
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
@@ -100,16 +101,22 @@ defmodule OcrRunnerWeb.ItemLive do
     end
   end
 
+  # admins only (the form is hidden from everyone else)
   def handle_event("reprocess", %{"reprocess" => %{"pipeline" => pipeline}}, socket) do
-    if Map.has_key?(Models.pipelines(), pipeline) do
-      Library.reprocess_item(socket.assigns.item.id, pipeline)
+    cond do
+      not UserAuth.admin?(socket) ->
+        UserAuth.refuse(socket)
 
-      {:noreply,
-       socket
-       |> put_flash(:info, requeued_message(socket.assigns.page_count, pipeline))
-       |> assign(:item, Library.get_item_summary!(socket.assigns.item.id))}
-    else
-      {:noreply, put_flash(socket, :error, "Unknown pipeline #{pipeline}")}
+      Map.has_key?(Models.pipelines(), pipeline) ->
+        Library.reprocess_item(socket.assigns.item.id, pipeline)
+
+        {:noreply,
+         socket
+         |> put_flash(:info, requeued_message(socket.assigns.page_count, pipeline))
+         |> assign(:item, Library.get_item_summary!(socket.assigns.item.id))}
+
+      true ->
+        {:noreply, put_flash(socket, :error, "Unknown pipeline #{pipeline}")}
     end
   end
 
@@ -149,7 +156,7 @@ defmodule OcrRunnerWeb.ItemLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} section={:library} full_bleed>
+    <Layouts.app flash={@flash} current_scope={@current_scope} section={:library} full_bleed>
       <:crumbs>
         <span class="truncate font-medium text-stone-800" dir="auto">{@item.label || @item.id}</span>
       </:crumbs>
@@ -219,11 +226,13 @@ defmodule OcrRunnerWeb.ItemLive do
             <span :if={@current} class="text-stone-400">{@current.label}</span>
             <span :if={@current} class="ml-auto flex items-center gap-2">
               <.status_pill status={@current.status} />
-              <.chip :if={@current.pipeline}>{@current.pipeline}</.chip>
+              <.chip :if={@current.pipeline} id="page-pipeline">
+                {PipelineVisibility.label(@current.pipeline, @current_scope)}
+              </.chip>
               <.chip
                 :if={is_map(@current.route) and @current.route["pipeline"]}
                 id="page-route"
-                title={"Routed to #{OcrRunner.PipelineInfo.tooltip(@current.route["pipeline"])}"}
+                title={route_title(@current.route["pipeline"], @current_scope)}
                 class="!font-sans"
               >
                 {OcrRunner.PageRouter.describe_reason(@current.route["reason"])}
@@ -292,6 +301,7 @@ defmodule OcrRunnerWeb.ItemLive do
               </div>
             </div>
             <.form
+              :if={admin?(@current_scope)}
               for={@reprocess_form}
               id="reprocess-form"
               phx-submit="reprocess"
@@ -325,6 +335,17 @@ defmodule OcrRunnerWeb.ItemLive do
                 manifest <.icon name="hero-arrow-top-right-on-square-mini" class="size-3" />
               </a>
             </.form>
+            <div :if={!admin?(@current_scope)} class="flex items-center">
+              <a
+                href={@item.manifest_url}
+                target="_blank"
+                rel="noopener"
+                class="ml-auto text-xs text-stone-400 hover:text-stone-700"
+                title="IIIF manifest"
+              >
+                manifest <.icon name="hero-arrow-top-right-on-square-mini" class="size-3" />
+              </a>
+            </div>
           </div>
 
           <div id="text-panel" class="flex-1 overflow-y-auto">
@@ -382,7 +403,7 @@ defmodule OcrRunnerWeb.ItemLive do
                 <div id="whole-page-text">
                   <div class="flex items-center gap-1.5 border-b border-stone-100 px-3 py-2 text-xs text-stone-500">
                     <.icon name="hero-document-text" class="size-4" /> Read as a whole page by
-                    <.chip>{page_model(@current)}</.chip>
+                    <.chip>{PipelineVisibility.label(page_model(@current), @current_scope)}</.chip>
                     <span class="text-stone-400">· boxes show layout only</span>
                   </div>
                   <div dir="auto" class="ocr-text whitespace-pre-wrap p-4 text-[15px]" phx-no-format>{@current.text}</div>
@@ -507,6 +528,14 @@ defmodule OcrRunnerWeb.ItemLive do
       </script>
     </Layouts.app>
     """
+  end
+
+  defp admin?(scope), do: OcrRunner.Accounts.Scope.admin?(scope)
+
+  defp route_title(pipeline, scope) do
+    if PipelineVisibility.public?(pipeline) or admin?(scope),
+      do: "Routed to #{OcrRunner.PipelineInfo.tooltip(pipeline)}",
+      else: "Routed to #{PipelineVisibility.neutral()}"
   end
 
   defp thumb_dot("done"), do: "bg-emerald-500"

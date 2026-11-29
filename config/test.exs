@@ -46,3 +46,10 @@ config :ocr_runner, eval_runs_dir: Path.join(System.tmp_dir!(), "ocr_runner_test
 
 # routing approvals: no cross-test caching
 config :ocr_runner, routing_cache_ms: 0
+
+# admin sign-in: a fake Google client and test admins
+config :ueberauth, Ueberauth.Strategy.Google.OAuth,
+  client_id: "test-client-id",
+  client_secret: "test-client-secret"
+
+config :ocr_runner, :admin_emails, ["admin@example.com", "Second.Admin@Example.com"]
