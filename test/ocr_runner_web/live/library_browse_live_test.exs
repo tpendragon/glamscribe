@@ -262,6 +262,33 @@ defmodule OcrRunnerWeb.LibraryBrowseLiveTest do
       refute has_element?(view, "#items-a")
       assert has_element?(view, "#status-all", "0")
     end
+
+    test "items off the page only recount; page-level updates are ignored", %{conn: conn} do
+      item!(id: "a", label: "Annals", pages: 1)
+      {:ok, view, _} = live(conn, ~p"/")
+
+      # a new item appears in the counts but not as a card until navigation
+      item!(id: "z", label: "Zodiac", pages: 1, done: 1)
+      send(view.pid, {:item_updated, "z"})
+      send(view.pid, {:page_updated, "a", 1})
+      send(view.pid, :recount)
+      refute has_element?(view, "#items-z")
+      assert has_element?(view, "#status-all", "2")
+    end
+  end
+
+  describe "page counts" do
+    test "a finished one-page item says 1 page", %{conn: conn} do
+      item!(id: "one", label: "Leaf", pages: 1, done: 1)
+      {:ok, view, _} = live(conn, ~p"/")
+      assert has_element?(view, "#items-one", "1 page")
+      refute has_element?(view, "#items-one", "1 pages")
+    end
+
+    test "delimit/1 groups thousands and treats missing counts as zero" do
+      assert OcrRunnerWeb.LibraryLive.delimit(1_234_567) == "1,234,567"
+      assert OcrRunnerWeb.LibraryLive.delimit(nil) == "0"
+    end
   end
 
   describe "collection filter" do

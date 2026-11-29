@@ -23,6 +23,12 @@ defmodule OcrRunnerWeb.HelpersTest do
     end
   end
 
+  test "Telemetry.metrics/0 lists the LiveDashboard metrics" do
+    names = Enum.map(OcrRunnerWeb.Telemetry.metrics(), & &1.name)
+    assert [:phoenix, :endpoint, :stop, :duration] in names
+    assert [:ocr_runner, :repo, :query, :total_time] in names
+  end
+
   test "Isolation.headers/0 makes the page cross-origin isolated" do
     assert Isolation.headers() == %{
              "cross-origin-opener-policy" => "same-origin",

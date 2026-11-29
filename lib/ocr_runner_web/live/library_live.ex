@@ -632,7 +632,6 @@ defmodule OcrRunnerWeb.LibraryLive do
 
   defp progress_pct(_), do: 0.0
 
-  defp pct_label(pct) when pct < 1, do: "<1%"
   defp pct_label(pct), do: "#{trunc(pct)}%"
 
   defp page_line(%{page_count: 1, pages_done: 1}), do: "1 page"
