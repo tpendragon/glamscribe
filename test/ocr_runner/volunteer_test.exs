@@ -140,6 +140,37 @@ defmodule OcrRunner.VolunteerTest do
     assert u.item_id == "item-ru"
   end
 
+  test "a mixed-script item needs a worker who reads every script; a null list matches anyone" do
+    mixed =
+      Repo.insert!(%Item{
+        id: "item-mixed",
+        label: "Polyglot",
+        manifest_url: "https://example.org/mixed.json",
+        route: %{"expected_scripts" => ["latin", "greek"]}
+      })
+
+    null =
+      Repo.insert!(%Item{
+        id: "item-null",
+        label: "Unknown",
+        manifest_url: "https://example.org/null.json",
+        route: %{"expected_scripts" => nil}
+      })
+
+    for it <- [mixed, null] do
+      Repo.insert!(%Page{item_id: it.id, canvas_index: 0, image_service: "https://x/#{it.id}"})
+      Volunteer.offer_item(it.id)
+    end
+
+    {:ok, u} = Volunteer.lease("latin-reader", scripts: ["latin"])
+    assert u.item_id == "item-null"
+    {:ok, _} = Volunteer.submit("latin-reader", u.page_id, %{text: "x", pipeline: "t"})
+    assert Volunteer.lease("latin-reader", scripts: ["latin"]) == :none
+
+    {:ok, u} = Volunteer.lease("both", scripts: ["greek", "latin"])
+    assert u.item_id == "item-mixed"
+  end
+
   test "leases go to different workers and expire", %{item: item} do
     Volunteer.offer_item(item.id)
     now = DateTime.utc_now()

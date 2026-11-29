@@ -24,7 +24,7 @@ defmodule Mix.Tasks.Ocr.Adjudicate do
     opts = parse_args(args)
     Mix.Task.run("app.config")
     Logger.configure(level: :info)
-    {:ok, _} = Application.ensure_all_started([:ecto_sql, :ecto_sqlite3, :req])
+    {:ok, _} = Application.ensure_all_started([:ecto_sql, :postgrex, :req])
     {:ok, _} = OcrRunner.Repo.start_link()
 
     judge = opts[:judge] || "gemini-4-neon"

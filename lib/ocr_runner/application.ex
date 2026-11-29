@@ -10,8 +10,6 @@ defmodule OcrRunner.Application do
     children = [
       OcrRunnerWeb.Telemetry,
       OcrRunner.Repo,
-      {Ecto.Migrator,
-       repos: Application.fetch_env!(:ocr_runner, :ecto_repos), skip: skip_migrations?()},
       {DNSCluster, query: Application.get_env(:ocr_runner, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: OcrRunner.PubSub},
       OcrRunner.ModelLimiter,
@@ -34,10 +32,5 @@ defmodule OcrRunner.Application do
   def config_change(changed, _new, removed) do
     OcrRunnerWeb.Endpoint.config_change(changed, removed)
     :ok
-  end
-
-  defp skip_migrations?() do
-    # By default, sqlite migrations are run when using a release
-    System.get_env("RELEASE_NAME") == nil
   end
 end

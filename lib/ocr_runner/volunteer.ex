@@ -26,9 +26,13 @@ defmodule OcrRunner.Volunteer do
 
   @topic "volunteer:activity"
 
-  # a JSON map column set to nil through update_all holds the text 'null'
+  # no route: SQL NULL, or a JSON null written into the jsonb column
   defmacrop unrouted(route) do
-    quote do: fragment("(? IS NULL OR ? = 'null')", unquote(route), unquote(route))
+    quote do: fragment("(? IS NULL OR ? = 'null'::jsonb)", unquote(route), unquote(route))
+  end
+
+  defmacrop route_field(route, key) do
+    quote do: fragment("?->>?", unquote(route), unquote(key))
   end
 
   # only pages explicitly offered to volunteers (`offer_item/2`); locally
@@ -310,7 +314,7 @@ defmodule OcrRunner.Volunteer do
   defp hosted(q, nil), do: q
 
   defp hosted(q, pipelines) when is_list(pipelines) do
-    where(q, [p], fragment("json_extract(?, '$.pipeline')", p.route) in ^pipelines)
+    where(q, [p], route_field(p.route, "pipeline") in ^pipelines)
   end
 
   # A page nobody has routed yet: open volunteer work on an item that uses
@@ -335,16 +339,18 @@ defmodule OcrRunner.Volunteer do
   defp maybe_scripts(q, nil), do: q
 
   defp maybe_scripts(q, scripts) do
-    accepted = scripts |> OcrRunner.Scripts.parse() |> Enum.map(&to_string/1) |> Jason.encode!()
+    accepted = scripts |> OcrRunner.Scripts.parse() |> Enum.map(&to_string/1)
 
-    # every expected script of the item must be one the worker reads
+    # every expected script of the item must be one the worker reads (an
+    # item without an expected_scripts list matches anyone)
     from p in q,
       join: i in assoc(p, :item),
       where:
         fragment(
-          "NOT EXISTS (SELECT 1 FROM json_each(json_extract(?, '$.expected_scripts')) WHERE value NOT IN (SELECT value FROM json_each(?)))",
+          "(jsonb_typeof(?->'expected_scripts') IS DISTINCT FROM 'array' OR to_jsonb(?::text[]) @> (?->'expected_scripts'))",
           i.route,
-          ^accepted
+          ^accepted,
+          i.route
         )
   end
 
@@ -356,7 +362,7 @@ defmodule OcrRunner.Volunteer do
       where: not is_nil(p.gold_text) and p.id not in subquery(done_by(worker)),
       # pages currently in normal volunteer work are never used as gold
       where: p.status not in @workable,
-      order_by: fragment("RANDOM()"),
+      order_by: fragment("random()"),
       limit: 1
     )
     |> hosted(pipelines)
@@ -413,13 +419,8 @@ defmodule OcrRunner.Volunteer do
     by_reason =
       from(p in Page,
         where: p.status in @workable and not unrouted(p.route),
-        group_by: [
-          fragment("json_extract(?, '$.pipeline')", p.route),
-          fragment("json_extract(?, '$.reason')", p.route)
-        ],
-        select:
-          {fragment("json_extract(?, '$.pipeline')", p.route),
-           fragment("json_extract(?, '$.reason')", p.route), count()}
+        group_by: [route_field(p.route, "pipeline"), route_field(p.route, "reason")],
+        select: {route_field(p.route, "pipeline"), route_field(p.route, "reason"), count()}
       )
       |> Repo.all()
       |> Enum.group_by(&elem(&1, 0), fn {_, reason, n} ->

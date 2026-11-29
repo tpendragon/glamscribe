@@ -33,7 +33,7 @@ defmodule Mix.Tasks.Ocr.Eval do
 
     if opts[:enqueue] do
       Mix.Task.run("app.config")
-      {:ok, _} = Application.ensure_all_started([:ecto_sql, :ecto_sqlite3, :oban])
+      {:ok, _} = Application.ensure_all_started([:ecto_sql, :postgrex, :oban])
       {:ok, _} = OcrRunner.Repo.start_link()
 
       {:ok, _} =

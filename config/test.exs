@@ -1,13 +1,18 @@
 import Config
 
-# Configure your database
+# Configure your database: the Lando `test_database` service (port 5441),
+# overridable with DATABASE_HOST/DATABASE_PORT/... env vars (e.g. in CI).
 #
 # The MIX_TEST_PARTITION environment variable can be used
 # to provide built-in test partitioning in CI environment.
 # Run `mix help test` for more information.
 config :ocr_runner, OcrRunner.Repo,
-  database: Path.expand("../ocr_runner_test.db", __DIR__),
-  pool_size: 5,
+  username: System.get_env("DATABASE_USER", "postgres"),
+  password: System.get_env("DATABASE_PASSWORD", ""),
+  hostname: System.get_env("DATABASE_HOST", "localhost"),
+  port: String.to_integer(System.get_env("DATABASE_TEST_PORT", "5441")),
+  database: "ocr_runner_test#{System.get_env("MIX_TEST_PARTITION")}",
+  pool_size: System.schedulers_online() * 2,
   pool: Ecto.Adapters.SQL.Sandbox
 
 # We don't run a server during test. If one is required,

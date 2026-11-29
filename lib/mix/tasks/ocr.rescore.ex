@@ -6,7 +6,7 @@ defmodule Mix.Tasks.Ocr.Rescore do
   def run(_args) do
     Mix.Task.run("app.config")
     Logger.configure(level: :info)
-    {:ok, _} = Application.ensure_all_started([:ecto_sql, :ecto_sqlite3])
+    {:ok, _} = Application.ensure_all_started([:ecto_sql, :postgrex])
     {:ok, _} = OcrRunner.Repo.start_link()
     n = OcrRunner.Evals.rescore_all()
     Mix.shell().info("rescored #{n} runs")

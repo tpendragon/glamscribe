@@ -19,7 +19,7 @@ config :ocr_runner,
   eval_dir: Path.expand("../evals", __DIR__)
 
 config :ocr_runner, Oban,
-  engine: Oban.Engines.Lite,
+  engine: Oban.Engines.Basic,
   repo: OcrRunner.Repo,
   queues: [pages: 2, items: 1, evals: 1],
   plugins: [

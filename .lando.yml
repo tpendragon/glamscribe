@@ -1,0 +1,8 @@
+name: ocr-runner
+services:
+  database:
+    type: postgres:16
+    portforward: 5440
+  test_database:
+    type: postgres:16
+    portforward: 5441

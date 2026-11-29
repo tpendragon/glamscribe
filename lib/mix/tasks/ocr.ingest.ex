@@ -47,7 +47,7 @@ defmodule Mix.Tasks.Ocr.Ingest do
     Logger.configure(level: :info)
 
     {:ok, _} =
-      Application.ensure_all_started([:ecto_sql, :ecto_sqlite3, :req, :phoenix_pubsub, :oban])
+      Application.ensure_all_started([:ecto_sql, :postgrex, :req, :phoenix_pubsub, :oban])
 
     {:ok, _} = OcrRunner.Repo.start_link()
     {:ok, _} = Phoenix.PubSub.Supervisor.start_link(name: OcrRunner.PubSub)

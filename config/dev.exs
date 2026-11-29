@@ -1,8 +1,13 @@
 import Config
 
-# Configure your database
+# Configure your database: Postgres from Lando (`lando start`, see
+# .lando.yml), overridable with DATABASE_HOST/DATABASE_PORT/... env vars.
 config :ocr_runner, OcrRunner.Repo,
-  database: Path.expand("../ocr_runner_dev.db", __DIR__),
+  username: System.get_env("DATABASE_USER", "postgres"),
+  password: System.get_env("DATABASE_PASSWORD", ""),
+  hostname: System.get_env("DATABASE_HOST", "localhost"),
+  port: String.to_integer(System.get_env("DATABASE_PORT", "5440")),
+  database: System.get_env("DATABASE_NAME", "ocr_runner_dev"),
   pool_size: 5,
   stacktrace: true,
   show_sensitive_data_on_connection_error: true
