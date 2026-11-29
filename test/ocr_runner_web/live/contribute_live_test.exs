@@ -39,7 +39,7 @@ defmodule OcrRunnerWeb.ContributeLiveTest do
     assert has_element?(view, "#demand-route", "2")
     assert has_element?(view, "#stat-done", "0")
     assert has_element?(view, "#open-item-c", "Pamphlet")
-    assert has_element?(view, "#open-item-c a[href='/api/v1/items/item-c/pages.jsonl']")
+    assert has_element?(view, "#open-item-c a[href='/items/item-c/pages.jsonl']")
     assert has_element?(view, "#join-form")
     assert has_element?(view, "#activity #no-activity")
     refute has_element?(view, "#activity li[id^='activity-']")

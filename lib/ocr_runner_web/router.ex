@@ -31,7 +31,7 @@ defmodule OcrRunnerWeb.Router do
 
     live "/", LibraryLive, :index
     live "/items/:id", ItemLive, :show
-    get "/items/:id/text.txt", ItemTextController, :show
+    get "/data", DataController, :show
     live "/evals", EvalsLive, :index
     live "/models", ModelsLive, :index
     live "/evals/queue", EvalQueueLive, :index
@@ -71,9 +71,30 @@ defmodule OcrRunnerWeb.Router do
     get "/demand", WorkController, :demand
   end
 
-  # Public dataset access
+  # Public data: downloads and IIIF, no session, readable from any origin
+  # (documented at /data)
+  pipeline :public_data do
+    plug OcrRunnerWeb.Plugs.CORS
+  end
+
+  scope "/", OcrRunnerWeb do
+    pipe_through :public_data
+
+    get "/items/:id/pages.jsonl", DownloadController, :pages
+    get "/items/:id/text.txt", DownloadController, :text
+    get "/items/:id/annotations.json", DownloadController, :annotations
+    get "/collections/:slug/pages.jsonl", DownloadController, :collection_pages
+    get "/iiif/items/:id/manifest.json", IIIFController, :manifest
+    get "/iiif/items/:id/canvas/:n/annotations.json", IIIFController, :canvas_annotations
+
+    options "/items/:id/*rest", DownloadController, :preflight
+    options "/collections/:slug/*rest", DownloadController, :preflight
+    options "/iiif/*rest", DownloadController, :preflight
+  end
+
+  # the first dataset URL: redirects to /items/:id/pages.jsonl (page/2)
   scope "/api/v1", OcrRunnerWeb.Api do
-    pipe_through :api
+    pipe_through :public_data
 
     get "/items/:id/pages.jsonl", DatasetController, :pages
   end

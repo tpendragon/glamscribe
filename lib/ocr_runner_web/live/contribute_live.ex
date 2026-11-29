@@ -555,7 +555,7 @@ defmodule OcrRunnerWeb.ContributeLive do
                   {i.label || i.id}
                 </.link>
                 <a
-                  href={~p"/api/v1/items/#{i.id}/pages.jsonl"}
+                  href={~p"/items/#{i.id}/pages.jsonl"}
                   class="shrink-0 text-xs text-amber-700 hover:underline"
                 >
                   pages.jsonl

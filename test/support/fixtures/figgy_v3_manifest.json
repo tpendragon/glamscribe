@@ -1,0 +1,46 @@
+{
+  "@context": "http://iiif.io/api/presentation/3/context.json",
+  "id": "https://figgy.princeton.edu/concern/ephemera_folders/9c1d2e3f-2222-4b5c-8d7e-0f1a2b3c4d5e/manifest",
+  "type": "Manifest",
+  "label": {"en": ["Protest flyer"]},
+  "summary": {"en": ["A flyer."]},
+  "rights": "http://rightsstatements.org/vocab/InC-EDU/1.0/",
+  "requiredStatement": {"label": {"en": ["Attribution"]}, "value": {"en": ["Princeton University Library"]}},
+  "provider": [{"id": "https://library.princeton.edu", "type": "Agent", "label": {"en": ["Princeton University Library"]}}],
+  "homepage": [{"id": "https://dpul.princeton.edu/catalog/9c1d2e3f", "type": "Text", "label": {"en": ["Digital collections"]}, "format": "text/html"}],
+  "behavior": ["individuals"],
+  "metadata": [
+    {"label": {"en": ["Language"]}, "value": {"en": ["Spanish"]}}
+  ],
+  "items": [
+    {
+      "id": "https://figgy.princeton.edu/concern/ephemera_folders/9c1d2e3f-2222-4b5c-8d7e-0f1a2b3c4d5e/manifest/canvas/c1",
+      "type": "Canvas",
+      "label": {"none": ["recto"]},
+      "width": 2400,
+      "height": 3600,
+      "items": [
+        {
+          "id": "https://figgy.princeton.edu/concern/ephemera_folders/9c1d2e3f-2222-4b5c-8d7e-0f1a2b3c4d5e/manifest/page/c1",
+          "type": "AnnotationPage",
+          "items": [
+            {
+              "id": "https://figgy.princeton.edu/concern/ephemera_folders/9c1d2e3f-2222-4b5c-8d7e-0f1a2b3c4d5e/manifest/annotation/c1",
+              "type": "Annotation",
+              "motivation": "painting",
+              "body": {
+                "id": "https://iiif-cloud.princeton.edu/iiif/3/cc%2Fdd%2Fc1/full/max/0/default.jpg",
+                "type": "Image",
+                "format": "image/jpeg",
+                "width": 2400,
+                "height": 3600,
+                "service": [{"id": "https://iiif-cloud.princeton.edu/iiif/3/cc%2Fdd%2Fc1", "type": "ImageService3", "profile": "level2"}]
+              },
+              "target": "https://figgy.princeton.edu/concern/ephemera_folders/9c1d2e3f-2222-4b5c-8d7e-0f1a2b3c4d5e/manifest/canvas/c1"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

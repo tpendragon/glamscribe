@@ -53,6 +53,13 @@ defmodule OcrRunnerWeb.Endpoint do
       only: ~w(pp_doclayout_v3.onnx pp_doclayout_v3_fp16.onnx)
   end
 
+  # published JSON Schemas (see /data), readable from any origin
+  plug Plug.Static,
+    at: "/schema",
+    from: {:ocr_runner, "priv/static/schema"},
+    only: ~w(ocr_runner.page.v2.json),
+    headers: %{"access-control-allow-origin" => "*"}
+
   # Serve at "/" the static files from "priv/static" directory.
   #
   # When code reloading is disabled (e.g., in production),

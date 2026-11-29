@@ -289,6 +289,7 @@ defmodule OcrRunnerWeb.ItemLive do
                 >
                   <.icon name="hero-arrow-down-tray" class="size-3.5" /> .txt
                 </a>
+                <OcrRunnerWeb.DataLinks.item_links item_id={@item.id} />
               </div>
             </div>
             <.form

@@ -1,0 +1,95 @@
+defmodule OcrRunnerWeb.DataLinks do
+  @moduledoc """
+  Absolute URLs of an item's public outputs (they go into IIIF documents and
+  must resolve from anywhere), and the "Open in Clover" link.
+  """
+  use OcrRunnerWeb, :verified_routes
+  use Phoenix.Component
+
+  import OcrRunnerWeb.CoreComponents, only: [icon: 1]
+
+  @clover "https://clover.iiif.library.northwestern.edu/"
+
+  attr :item_id, :string, required: true
+
+  @doc "Download / IIIF links for an item page (the `.txt` link sits beside them)."
+  def item_links(assigns) do
+    assigns = assign(assigns, :manifest, manifest(assigns.item_id))
+
+    ~H"""
+    <a
+      id="download-jsonl"
+      href={~p"/items/#{@item_id}/pages.jsonl"}
+      title="OCR records, one JSON object per page (ocr_runner.page/2)"
+      class="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-stone-600 ring-1 ring-stone-200 transition hover:bg-stone-50"
+    >
+      <.icon name="hero-arrow-down-tray" class="size-3.5" /> .jsonl
+    </a>
+    <a
+      id="iiif-manifest"
+      href={@manifest}
+      target="_blank"
+      rel="noopener"
+      title="IIIF manifest with the OCR as annotations"
+      class="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-stone-600 ring-1 ring-stone-200 transition hover:bg-stone-50"
+    >
+      IIIF
+    </a>
+    <a
+      id="open-in-clover"
+      href={clover_url(@manifest)}
+      target="_blank"
+      rel="noopener"
+      title="Open in the Clover IIIF viewer"
+      class="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-stone-600 ring-1 ring-stone-200 transition hover:bg-stone-50"
+    >
+      Clover <.icon name="hero-arrow-top-right-on-square-mini" class="size-3" />
+    </a>
+    <.link
+      id="data-docs-link"
+      navigate={~p"/data"}
+      title="Formats and downloads"
+      class="text-stone-400 transition hover:text-stone-700"
+    >
+      <.icon name="hero-question-mark-circle" class="size-4" />
+    </.link>
+    """
+  end
+
+  def iiif_base(item_id), do: url(~p"/iiif/items/#{item_id}")
+  def manifest(item_id), do: url(~p"/iiif/items/#{item_id}/manifest.json")
+  def annotations(item_id), do: url(~p"/items/#{item_id}/annotations.json")
+
+  @doc "The `urls` map `OcrRunner.IIIF.Fork.build/5` takes."
+  def fork_urls(item_id) do
+    %{
+      manifest: manifest(item_id),
+      base: iiif_base(item_id),
+      homepage: url(~p"/items/#{item_id}"),
+      jsonl: url(~p"/items/#{item_id}/pages.jsonl"),
+      text: url(~p"/items/#{item_id}/text.txt"),
+      schema: OcrRunnerWeb.Endpoint.url() <> "/schema/ocr_runner.page.v2.json"
+    }
+  end
+
+  @doc """
+  Clover's viewer (its homepage; the old samvera-labs.github.io demo page
+  now points there) opened on a manifest through the IIIF Content State API:
+  `?iiif-content=` carries the content state `{"id": manifest, "type":
+  "Manifest"}`, URI-component-encoded then base64url-encoded without
+  padding, as the Content State spec and Clover's docs describe.
+
+      iex> OcrRunnerWeb.DataLinks.clover_url("https://x.org/m.json")
+      "https://clover.iiif.library.northwestern.edu/?iiif-content=" <>
+        OcrRunnerWeb.DataLinks.content_state("https://x.org/m.json")
+  """
+  def clover_url(manifest_url), do: @clover <> "?iiif-content=" <> content_state(manifest_url)
+
+  @doc "A base64url-encoded IIIF Content State naming a manifest."
+  def content_state(manifest_url) do
+    %{"id" => manifest_url, "type" => "Manifest"}
+    |> Jason.encode!()
+    |> URI.encode(&URI.char_unreserved?/1)
+    |> Base.url_encode64(padding: false)
+  end
+end

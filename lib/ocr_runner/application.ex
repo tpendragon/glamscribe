@@ -13,6 +13,7 @@ defmodule OcrRunner.Application do
       {DNSCluster, query: Application.get_env(:ocr_runner, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: OcrRunner.PubSub},
       OcrRunner.ModelLimiter,
+      OcrRunner.IIIF.ManifestCache,
       {Oban, Application.fetch_env!(:ocr_runner, Oban)},
       # Start a worker by calling: OcrRunner.Worker.start_link(arg)
       # {OcrRunner.Worker, arg},

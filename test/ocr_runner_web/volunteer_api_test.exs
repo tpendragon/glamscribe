@@ -68,13 +68,15 @@ defmodule OcrRunnerWeb.VolunteerApiTest do
     again = build_conn() |> authed() |> post(~p"/api/v1/leases/#{unit["page_id"]}", body)
     assert json_response(again, 409)
 
-    data = build_conn() |> get(~p"/api/v1/items/#{item.id}/pages.jsonl") |> response(200)
+    data = build_conn() |> get(~p"/items/#{item.id}/pages.jsonl") |> response(200)
     [record] = data |> String.split("\n", trim: true) |> Enum.map(&Jason.decode!/1)
-    assert record["schema"] == "ocr_runner.page/1"
+    assert record["schema"] == "ocr_runner.page/2"
     assert record["canvas_id"] == "c0"
     assert record["text"] == "Page zero"
-    assert record["pipeline"] == "volunteer:auto"
-    assert record["provenance"]["worker"] == "alice"
+    assert record["provenance"]["pipeline"] == "volunteer:auto"
+    assert record["provenance"]["worker_type"] == "browser"
+    # the volunteer's name is not published
+    refute data =~ "alice"
     assert [%{"bbox" => [0, 0, 10, 10]}] = record["regions"]
   end
 
@@ -423,7 +425,7 @@ defmodule OcrRunnerWeb.VolunteerApiTest do
   end
 
   test "dataset 404s for unknown items" do
-    assert build_conn() |> get(~p"/api/v1/items/nope/pages.jsonl") |> json_response(404)
+    assert build_conn() |> get(~p"/items/nope/pages.jsonl") |> json_response(404)
   end
 
   test "the volunteer client drains offered pages end to end (in-process endpoint)", %{item: item} do
