@@ -126,6 +126,14 @@ defmodule OcrRunner.CollectionsTest do
 
       assert_receive {:collection_updated, %Collection{status: "running"}}
       assert_receive {:collection_updated, %Collection{status: "done"}}
+
+      # each item's source manifest was stored as it was ingested
+      assert Repo.aggregate(OcrRunner.IIIF.ItemManifest, :count) == 4
+
+      # and the collection's bulk download is due now, not after the debounce
+      assert [export] = all_enqueued(worker: OcrRunner.Workers.ExportCollection)
+      assert export.args == %{"collection_id" => c.id}
+      assert DateTime.compare(export.scheduled_at, DateTime.utc_now()) != :gt
     end
 
     test "re-queueing a finished collection skips items already present" do

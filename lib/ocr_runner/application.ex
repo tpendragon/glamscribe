@@ -13,8 +13,10 @@ defmodule OcrRunner.Application do
       {DNSCluster, query: Application.get_env(:ocr_runner, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: OcrRunner.PubSub},
       OcrRunner.ModelLimiter,
-      OcrRunner.IIIF.ManifestCache,
-      {Oban, Application.fetch_env!(:ocr_runner, Oban)},
+      OcrRunner.IIIF.ManifestStore,
+      OcrRunner.ResponseCache,
+      OcrRunnerWeb.DownloadLimiter,
+      {Oban, oban_config()},
       # Start a worker by calling: OcrRunner.Worker.start_link(arg)
       # {OcrRunner.Worker, arg},
       # Start to serve requests, typically the last entry
@@ -25,6 +27,19 @@ defmodule OcrRunner.Application do
     # for other strategies and supported options
     opts = [strategy: :one_for_one, name: OcrRunner.Supervisor]
     Supervisor.start_link(children, opts)
+  end
+
+  @doc false
+  # Oban's config with the node role's queue list (`:oban_queues`, set in
+  # config/runtime.exs), which replaces config.exs's list instead of being
+  # merged into it.
+  def oban_config do
+    config = Application.fetch_env!(:ocr_runner, Oban)
+
+    case Application.fetch_env(:ocr_runner, :oban_queues) do
+      {:ok, queues} -> Keyword.put(config, :queues, queues)
+      :error -> config
+    end
   end
 
   # Tell Phoenix to update the endpoint configuration

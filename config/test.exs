@@ -38,6 +38,10 @@ config :phoenix,
 
 config :ocr_runner, Oban, testing: :manual
 
+# collection download files (tests point it at their own tmp dirs)
+config :ocr_runner,
+  collection_exports_dir: Path.join(System.tmp_dir!(), "ocr_runner_test_exports")
+
 # tests stub the layout service over HTTP; the ONNX backend has its own tests
 config :ocr_runner, layout_backend: :http
 
@@ -49,6 +53,7 @@ config :ocr_runner, routing_cache_ms: 0
 
 # digital-collections scraping: no retry backoff, no politeness pauses
 config :ocr_runner, OcrRunner.DigitalCollections, req_options: [retry: false]
+config :ocr_runner, OcrRunner.IIIF, req_options: [retry: false]
 config :ocr_runner, OcrRunner.Collections, item_delay_ms: 0
 
 # admin sign-in: a fake Google client and test admins

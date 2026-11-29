@@ -171,13 +171,18 @@ defmodule OcrRunner.Collections do
   end
 
   defp finish(c, total) do
+    c =
+      c
+      |> update!(%{
+        status: "done",
+        item_count: if(total > 0, do: total, else: c.item_count),
+        completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      })
+      |> broadcast()
+
+    # the bulk download picks up the new items now, not after the debounce
+    OcrRunner.CollectionExports.request_now(c.id)
     c
-    |> update!(%{
-      status: "done",
-      item_count: if(total > 0, do: total, else: c.item_count),
-      completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
-    })
-    |> broadcast()
   end
 
   @doc """

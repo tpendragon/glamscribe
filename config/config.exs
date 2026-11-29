@@ -15,13 +15,25 @@ config :ocr_runner,
   layout_url: System.get_env("LAYOUT_URL", "http://localhost:8765"),
   ollama_url: System.get_env("OLLAMA_URL", "http://localhost:11434"),
   openai_url: System.get_env("OPENAI_URL", "http://localhost:8080"),
-  image_cache: Path.expand("../priv/cache/images", __DIR__)
+  image_cache: Path.expand("../priv/cache/images", __DIR__),
+  # pre-generated collection downloads (OcrRunner.CollectionExports)
+  collection_exports_dir: Path.expand("../priv/cache/exports", __DIR__),
+  # header carrying the real client IP behind a proxy (OcrRunnerWeb.ClientIP);
+  # nil: use the socket's peer address
+  client_ip_header: nil
+
+# regenerate a collection's export at most every 10 minutes while it changes
+config :ocr_runner, OcrRunner.CollectionExports, debounce_s: 600
+
+# concurrent collection downloads per client IP / in total
+config :ocr_runner, OcrRunnerWeb.DownloadLimiter, per_ip: 2, total: 32
 
 config :ocr_runner, Oban,
   engine: Oban.Engines.Basic,
   repo: OcrRunner.Repo,
-  # collections: 1, so one collection at a time fetches Figgy manifests
-  queues: [pages: 2, items: 1, evals: 1, collections: 1],
+  # collections: 1, so one collection at a time fetches Figgy manifests;
+  # exports: collection download files, written where they are served
+  queues: [pages: 2, items: 1, evals: 1, collections: 1, exports: 1],
   plugins: [
     {Oban.Plugins.Pruner, max_age: 7 * 24 * 3600},
     # rescue jobs orphaned by a killed node (evals can take hours)
@@ -49,7 +61,16 @@ config :ocr_runner, OcrRunnerWeb.Endpoint,
     layout: false
   ],
   pubsub_server: OcrRunner.PubSub,
-  live_view: [signing_salt: "9WB9uixl"]
+  live_view: [signing_salt: "9WB9uixl"],
+  # a client that stops reading is dropped after send_timeout (a stalled
+  # download can't hold its connection forever), an idle one after
+  # read_timeout
+  http: [
+    thousand_island_options: [
+      read_timeout: 60_000,
+      transport_options: [send_timeout: 30_000, send_timeout_close: true]
+    ]
+  ]
 
 # Configure LiveView
 config :phoenix_live_view,

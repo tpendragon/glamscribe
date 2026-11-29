@@ -5,40 +5,59 @@ defmodule OcrRunnerWeb.IIIFController do
       GET /iiif/items/:id/manifest.json                     forked manifest (OcrRunner.IIIF.Fork)
       GET /iiif/items/:id/canvas/:n/annotations.json        canvas n's supplementing AnnotationPage
 
-  The source manifest comes from `OcrRunner.IIIF.ManifestCache` (TTL'd);
-  if it can't be fetched the canvases are rebuilt from the stored pages.
+  The source manifest is the one stored at ingest
+  (`OcrRunner.IIIF.ManifestStore`; fetched once for older items); if there
+  is none the canvases are rebuilt from the stored pages. Built manifests
+  are kept in `OcrRunner.ResponseCache`, keyed by the item's freshness and
+  the source manifest's version.
   """
   use OcrRunnerWeb, :controller
 
-  alias OcrRunner.{Dataset, Library}
-  alias OcrRunner.IIIF.{Annotations, Fork, ManifestCache}
+  alias OcrRunner.{Dataset, Library, ResponseCache}
+  alias OcrRunner.IIIF.{Annotations, Fork, ManifestStore}
   alias OcrRunnerWeb.{DataLinks, DownloadController, Freshness}
 
   @iiif ~s(application/ld+json; profile="http://iiif.io/api/presentation/3/context.json")
 
   def manifest(conn, %{"id" => id}) do
     DownloadController.with_item(conn, id, fn %{item: item} = fresh ->
-      source =
-        case ManifestCache.fetch(item.manifest_url) do
-          {:ok, json} -> json
-          {:error, _} -> nil
-        end
+      version = {fresh.last_modified, fresh.pages, ManifestStore.version(id)}
+
+      settled? = ResponseCache.settled?(fresh.last_modified)
 
       body =
-        source
-        |> Fork.build(
-          item,
-          Library.list_page_summaries(id),
-          Dataset.item_records(id),
-          DataLinks.fork_urls(id)
-        )
-        |> Jason.encode!()
+        ResponseCache.fetch({:manifest, id}, version, fn ->
+          {cache, body} = build_manifest(item)
+          {if(settled?, do: cache, else: :nocache), body}
+        end)
 
       conn
       |> put_resp_content_type(@iiif, nil)
       |> DownloadController.disposition("inline", "#{id}.manifest.json")
       |> Freshness.send_fresh(body, fresh.last_modified)
     end)
+  end
+
+  # Built from the stored source manifest; without one (not fetchable right
+  # now) from the stored pages, and not cached, so a later request retries.
+  defp build_manifest(item) do
+    {source, cache} =
+      case ManifestStore.source_json(item) do
+        {:ok, json} -> {json, :cache}
+        {:error, _} -> {nil, :nocache}
+      end
+
+    body =
+      source
+      |> Fork.build(
+        item,
+        Library.list_page_summaries(item.id),
+        Dataset.item_records(item.id),
+        DataLinks.fork_urls(item.id)
+      )
+      |> Jason.encode!()
+
+    {cache, body}
   end
 
   def canvas_annotations(conn, %{"id" => id, "n" => n}) do

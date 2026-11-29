@@ -43,6 +43,17 @@ if config_env() == :prod do
   # point it at a mounted volume to keep the cache across restarts
   if dir = System.get_env("IMAGE_CACHE_DIR"), do: config(:ocr_runner, image_cache: dir)
 
+  # collection download files (OcrRunner.CollectionExports); on fly, a
+  # volume (e.g. /data/exports) keeps them across deploys
+  if dir = System.get_env("COLLECTION_EXPORTS_DIR"),
+    do: config(:ocr_runner, collection_exports_dir: dir)
+
+  # the real client IP behind the proxy, for per-client download limits:
+  # Fly's edge sets Fly-Client-IP. Set CLIENT_IP_HEADER="" when not behind
+  # a proxy that always sets the header (it would be spoofable).
+  config :ocr_runner,
+    client_ip_header: System.get_env("CLIENT_IP_HEADER", "fly-client-ip")
+
   database_url =
     System.get_env("DATABASE_URL") ||
       raise """
@@ -198,20 +209,33 @@ end
 #   OCR_ROLE unset or web — UI/tasks; enqueues jobs but runs no queues,
 #                           except in prod, where the web node also runs the
 #                           light :collections queue (admin collection ingests:
-#                           HTTP only), since a deployment is usually one node
-#   OCR_ROLE=worker       — runs Oban queues; no HTTP endpoint (bin/worker)
+#                           HTTP only) and :exports (collection download
+#                           files, served from this node's disk), since a
+#                           deployment is usually one node
+#   OCR_ROLE=worker       — runs Oban queues; no HTTP endpoint (bin/worker).
+#                           In prod not :exports: the files belong on the
+#                           web node (unless both share the exports volume)
 #   OCR_ROLE=all          — single node: UI and queues
 # A separate worker node keeps long evals/OCR jobs safe from dev code reloads.
+#
+# The queue list goes in :oban_queues (applied by OcrRunner.Application),
+# not under Oban's own config: config files deep-merge keyword lists, so
+# `queues: [collections: 1]` here would be merged into config.exs's list
+# and leave every queue running.
 if config_env() != :test do
   case System.get_env("OCR_ROLE") do
     "worker" ->
       config :ocr_runner, OcrRunnerWeb.Endpoint, server: false
 
+      if config_env() == :prod,
+        do: config(:ocr_runner, :oban_queues, pages: 2, items: 1, evals: 1, collections: 1)
+
     "all" ->
       :ok
 
     _ ->
-      config :ocr_runner, Oban,
-        queues: if(config_env() == :prod, do: [collections: 1], else: false)
+      config :ocr_runner,
+             :oban_queues,
+             if(config_env() == :prod, do: [collections: 1, exports: 1], else: false)
   end
 end
