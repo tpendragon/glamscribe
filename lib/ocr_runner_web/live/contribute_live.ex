@@ -57,6 +57,9 @@ defmodule OcrRunnerWeb.ContributeLive do
      |> assign(:session, %{pages: 0, sorted: 0, last: nil})
      |> assign(:join_form, to_form(%{"name" => ""}, as: :join))
      |> assign(:allowed, @default_models)
+     # institution domains this volunteer prefers ([]: any, in queue order);
+     # remembered in localStorage by the hook
+     |> assign(:chosen_institutions, [])
      |> assign(:hosting, nil)
      |> assign(:refresh_scheduled, false)
      # events only arrive over the websocket, where this is set
@@ -155,15 +158,30 @@ defmodule OcrRunnerWeb.ContributeLive do
     known = Enum.map(@models, &elem(&1, 1))
     models = params |> get_in(["run", "models"]) |> List.wrap() |> Enum.filter(&(&1 in known))
 
+    institutions = params |> get_in(["run", "institutions"]) |> domains()
+
     if socket.assigns.token do
       {:noreply,
        socket
-       |> assign(running: true, allowed: models, status: "Checking what's needed…")
-       |> push_event("start", %{token: socket.assigns.token, models: models})}
+       |> assign(
+         running: true,
+         allowed: models,
+         chosen_institutions: institutions,
+         status: "Checking what's needed…"
+       )
+       |> push_event("start", %{
+         token: socket.assigns.token,
+         models: models,
+         institutions: institutions
+       })}
     else
       {:noreply, socket}
     end
   end
+
+  # the preference saved in this browser (the hook sends it on mount)
+  def handle_event("institutions_pref", %{"institutions" => list}, socket),
+    do: {:noreply, assign(socket, :chosen_institutions, domains(list))}
 
   def handle_event("worker", %{"type" => "hosting", "model" => model}, socket),
     do: {:noreply, assign(socket, :hosting, model)}
@@ -242,7 +260,7 @@ defmodule OcrRunnerWeb.ContributeLive do
         <div class="relative mx-auto grid max-w-7xl gap-8 px-4 py-12 md:grid-cols-[1.4fr_1fr] md:items-end">
           <div>
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">
-              Princeton Digital Collections
+              Collections from university libraries
             </p>
             <h1 class="mt-3 font-serif text-4xl leading-tight tracking-tight md:text-5xl">
               Help read the collections.
@@ -372,6 +390,39 @@ defmodule OcrRunnerWeb.ContributeLive do
                       hosting now
                     </span>
                   </label>
+                </fieldset>
+                <fieldset id="institution-choice">
+                  <legend class="text-sm font-medium text-stone-800">Whose pages?</legend>
+                  <p id="institution-hint" class="text-xs text-stone-500">
+                    Leave every box empty to read pages from any library, in the order they
+                    arrived. Tick some to read only their pages.
+                  </p>
+                  <label
+                    :for={inst <- institution_choices(@summary.institutions, @chosen_institutions)}
+                    id={"institution-#{inst.domain}"}
+                    class="mt-2 flex items-center gap-2 text-sm"
+                  >
+                    <input
+                      type="checkbox"
+                      name="run[institutions][]"
+                      value={inst.domain}
+                      checked={inst.domain in @chosen_institutions}
+                      disabled={@running}
+                      aria-describedby="institution-hint"
+                      class="size-4 rounded border-stone-300 accent-stone-900"
+                    />
+                    {inst.name}
+                    <span class="text-xs tabular-nums text-stone-500">
+                      {inst.waiting} {if inst.waiting == 1, do: "page", else: "pages"} waiting
+                    </span>
+                  </label>
+                  <p
+                    :if={institution_choices(@summary.institutions, @chosen_institutions) == []}
+                    id="no-institutions"
+                    class="mt-2 text-xs text-stone-500"
+                  >
+                    No pages are waiting right now.
+                  </p>
                 </fieldset>
                 <div class="flex items-center gap-3">
                   <button
@@ -672,12 +723,18 @@ defmodule OcrRunnerWeb.ContributeLive do
         const KEY = "ocr_volunteer_token"
         const read = () => { try { return localStorage.getItem(KEY) } catch { return null } }
         const write = (v) => { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY) } catch {} }
+        // which institutions' pages this volunteer prefers ([] = any, queue order)
+        const INST = "ocr_volunteer_institutions"
+        const readInst = () => { try { const v = JSON.parse(localStorage.getItem(INST) || "[]"); return Array.isArray(v) ? v : [] } catch { return [] } }
+        const writeInst = (v) => { try { localStorage.setItem(INST, JSON.stringify(v || [])) } catch {} }
 
         export default {
           mounted() {
             this.pushEvent("capabilities", { webgpu: !!navigator.gpu })
             const saved = read()
             if (saved) this.pushEvent("restore", { token: saved })
+            const prefs = readInst()
+            if (prefs.length) this.pushEvent("institutions_pref", { institutions: prefs })
 
             this.el.addEventListener("submit", (e) => {
               if (e.target.id !== "token-form") return
@@ -689,11 +746,14 @@ defmodule OcrRunnerWeb.ContributeLive do
             this.handleEvent("store_token", ({ token }) => write(token))
             this.handleEvent("forget_token", () => write(null))
             this.handleEvent("stop", () => this.stop())
-            this.handleEvent("start", ({ token, models }) => this.start(token, models))
+            this.handleEvent("start", ({ token, models, institutions }) => {
+              writeInst(institutions)
+              this.start(token, models, institutions)
+            })
           },
           destroyed() { this.stop() },
 
-          start(token, models) {
+          start(token, models, institutions = []) {
             this.stop()
             this.worker = new Worker("/volunteer/worker.js", { type: "module" })
             this.worker.onerror = (e) => this.pushEvent("worker", { type: "error", msg: e.message || "worker failed to load" })
@@ -708,7 +768,7 @@ defmodule OcrRunnerWeb.ContributeLive do
                 this.pushEvent("worker", data)
               }
             }
-            this.worker.postMessage({ coordinator: location.origin, token, models, device: "webgpu", maxSide: 1024, once: false })
+            this.worker.postMessage({ coordinator: location.origin, token, models, institutions, device: "webgpu", maxSide: 1024, once: false })
           },
           stop() { this.worker?.terminate(); this.worker = null },
         }
@@ -804,6 +864,25 @@ defmodule OcrRunnerWeb.ContributeLive do
   defp model_name("other model"), do: "another model"
   defp model_name(nil), do: "unknown model"
   defp model_name(p), do: p
+
+  # institution domains from the client: strings, short, at most 32 (the
+  # coordinator ignores ones it doesn't know)
+  defp domains(list) when is_list(list) do
+    list
+    |> Enum.filter(&(is_binary(&1) and &1 != "" and byte_size(&1) <= 64))
+    |> Enum.uniq()
+    |> Enum.take(32)
+  end
+
+  defp domains(_), do: []
+
+  # the choices: institutions with waiting pages, plus any this volunteer
+  # chose earlier (so they can untick one whose pages ran out)
+  defp institution_choices(waiting, chosen) do
+    known = MapSet.new(waiting, & &1.domain)
+    extra = for d <- chosen, not MapSet.member?(known, d), do: %{domain: d, name: d, waiting: 0}
+    waiting ++ extra
+  end
 
   defp wait(secs) when secs < 90, do: "#{secs} seconds"
   defp wait(secs), do: "#{div(secs + 59, 60)} minutes"

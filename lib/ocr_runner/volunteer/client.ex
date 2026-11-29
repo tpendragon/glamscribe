@@ -28,7 +28,8 @@ defmodule OcrRunner.Volunteer.Client do
   Process one unit. Returns `{:ok, page_id}`, `:no_work`,
   `{:rate_limited, seconds}` (leasing; ask again after that long), or
   `{:error, reason}`. Options: `:server`, `:token`, `:pipelines` (what we
-  host; default `Models.hostable_pipelines/0`), `:item_id`, `:classify`,
+  host; default `Models.hostable_pipelines/0`), `:item_id`, `:institutions`
+  (domains whose items we prefer; empty: any), `:classify`,
   `:process_route` and `:sleep` (funs, for tests).
   """
   def run_once(opts) do
@@ -139,6 +140,12 @@ defmodule OcrRunner.Volunteer.Client do
     pipelines = opts[:pipelines] || Models.hostable_pipelines()
     body = %{pipelines: pipelines, tasks: ["route", "ocr"]}
     body = if id = opts[:item_id], do: Map.put(body, :item_id, id), else: body
+
+    body =
+      case opts[:institutions] do
+        [_ | _] = domains -> Map.put(body, :institutions, domains)
+        _ -> body
+      end
 
     case Req.post(req(opts), url: "/api/v1/leases", json: body) do
       {:ok, %{status: 200, body: unit}} -> {:ok, unit}

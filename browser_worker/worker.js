@@ -26,7 +26,10 @@
 // which costs a 10 MB download instead of ~1 GB.
 //
 // The page sends one message to start:
-//   {coordinator, token, models: [model id, ...], device, maxSide, once, layout}
+//   {coordinator, token, models: [model id, ...], device, maxSide, once, layout,
+//    institutions: [domain, ...]}
+// `institutions` (e.g. ["princeton.edu"]) limits demand and leases to those
+// institutions' items; empty or absent means any, in queue order.
 // and we report back with
 //   {type: "log" | "hosting" | "result" | "routed" | "done" | "error", ...}.
 import { loadOcr, RUNTIME, MODELS } from "./ocr.js";
@@ -135,8 +138,12 @@ export function choose(models, demand) {
 }
 
 async function run({ coordinator, token, models, model, device = "webgpu", maxSide = 1024, once = false,
-                     layout: withLayout = true }) {
+                     layout: withLayout = true, institutions = [] }) {
   models = (models || (model ? [model] : [])).filter((id) => MODELS[id]);
+  // the volunteer's institution preference (empty: any)
+  const prefer = (institutions || []).filter((d) => typeof d === "string" && d);
+  const demandQuery = prefer.length ? "?institutions=" + encodeURIComponent(prefer.join(",")) : "";
+  const preferBody = prefer.length ? { institutions: prefer } : {};
   const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
   const post = (path, body = {}) =>
     polite(() => fetch(coordinator + path, { method: "POST", headers, body: JSON.stringify(body) }));
@@ -146,7 +153,7 @@ async function run({ coordinator, token, models, model, device = "webgpu", maxSi
 
   while (true) {
     // 1. what's needed? host the allowed model with the most waiting pages
-    const demand = await (await polite(() => fetch(coordinator + "/api/v1/demand", { headers }))).json();
+    const demand = await (await polite(() => fetch(coordinator + "/api/v1/demand" + demandQuery, { headers }))).json();
     const want = choose(models, demand);
     if (want !== hosting) {
       hosting = want;
@@ -158,7 +165,7 @@ async function run({ coordinator, token, models, model, device = "webgpu", maxSi
 
     // 2. lease: reading work for what we host, else a page to sort
     const lease = await post("/api/v1/leases", {
-      pipelines: hosting ? [MODELS[hosting].pipeline] : [], tasks: ["route", "ocr"],
+      pipelines: hosting ? [MODELS[hosting].pipeline] : [], tasks: ["route", "ocr"], ...preferBody,
     });
     if (lease.status === 204) {
       if (once) break;

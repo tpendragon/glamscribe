@@ -23,7 +23,7 @@ defmodule OcrRunner.Library.Browse do
 
   import Ecto.Query
   alias OcrRunner.Repo
-  alias OcrRunner.Library.{Item, Page}
+  alias OcrRunner.Library.{Institution, Item, Page}
 
   @per_page 24
   @states ~w(done in_progress waiting)
@@ -45,6 +45,7 @@ defmodule OcrRunner.Library.Browse do
           status: String.t() | nil,
           lang: String.t() | nil,
           collection: String.t() | nil,
+          institution: String.t() | nil,
           sort: String.t(),
           after: String.t() | nil,
           before: String.t() | nil
@@ -63,6 +64,7 @@ defmodule OcrRunner.Library.Browse do
       status: if(str(params, "status") in @states, do: params["status"]),
       lang: blank_to_nil(str(params, "lang")),
       collection: blank_to_nil(str(params, "collection")),
+      institution: params |> str("institution") |> String.downcase() |> blank_to_nil(),
       sort: if(str(params, "sort") in @sorts, do: params["sort"], else: "recent"),
       after: blank_to_nil(str(params, "after")),
       before: blank_to_nil(str(params, "before"))
@@ -87,6 +89,7 @@ defmodule OcrRunner.Library.Browse do
       status: filters[:status],
       lang: filters[:lang],
       collection: filters[:collection],
+      institution: filters[:institution],
       sort: if(filters[:sort] not in [nil, "recent"], do: filters.sort),
       after: filters[:after],
       before: filters[:before]
@@ -96,7 +99,9 @@ defmodule OcrRunner.Library.Browse do
 
   @doc "True when any search/filter (not sort or page) is active."
   def filtered?(f),
-    do: f.q != "" or f.status != nil or f.lang != nil or f[:collection] != nil
+    do:
+      f.q != "" or f.status != nil or f.lang != nil or f[:collection] != nil or
+        f[:institution] != nil
 
   # ---- index -------------------------------------------------------------------
 
@@ -203,7 +208,7 @@ defmodule OcrRunner.Library.Browse do
 
   @doc "A single index entry (for live updates), or nil if hidden/missing."
   def get_entry(id) do
-    %{q: "", status: nil, lang: nil, collection: nil}
+    %{q: "", status: nil, lang: nil, collection: nil, institution: nil}
     |> filtered_items()
     |> where([item: i], i.id == ^id)
     |> entry_select()
@@ -252,6 +257,17 @@ defmodule OcrRunner.Library.Browse do
     )
   end
 
+  # by institution domain (items.institution_id is indexed)
+  defp apply_filter({:institution, domain}, query) when is_binary(domain) do
+    where(
+      query,
+      [item: i],
+      i.institution_id in subquery(
+        from inst in "institutions", where: inst.domain == ^domain, select: inst.id
+      )
+    )
+  end
+
   defp apply_filter(_other, query), do: query
 
   defp escape_like(term), do: String.replace(term, ["\\", "%", "_"], &("\\" <> &1))
@@ -260,7 +276,11 @@ defmodule OcrRunner.Library.Browse do
     from [item: i] in query,
       left_join: p in Page,
       on: p.item_id == i.id and p.canvas_index == 0,
+      left_join: inst in Institution,
+      on: inst.id == i.institution_id,
       select: %{
+        institution: inst.name,
+        institution_domain: inst.domain,
         id: i.id,
         label: i.label,
         page_count: i.page_count,

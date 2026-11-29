@@ -7,7 +7,7 @@ defmodule OcrRunner.Library do
   """
 
   import Ecto.Query
-  alias OcrRunner.{IIIF, Repo, Router}
+  alias OcrRunner.{IIIF, Institutions, Repo, Router}
   alias OcrRunner.Library.{Collection, CollectionItem, Item, Page}
 
   @topic "library"
@@ -29,75 +29,103 @@ defmodule OcrRunner.Library do
   volunteer leases it), `:pages` (a range/list of canvas indexes to limit
   processing), `:replication` (independent readings per page, default 1),
   `:enqueue` (default true; false only creates the item and pages).
+
+  The item belongs to its manifest host's institution
+  (`OcrRunner.Institutions`): ingesting is an admin's (or an admin task's)
+  decision, so that institution is approved if it wasn't already
+  (`Institutions.ensure_approved/2`; `:approved_by`, default
+  `"admin ingest"`). `:institution` gives the institution instead.
   """
   def ingest(input, opts \\ []) do
-    with {:ok, m} <- IIIF.resolve(input) do
-      url = m.manifest_url
+    with {:ok, m} <- IIIF.resolve(input), do: ingest_manifest(m, opts)
+  end
 
-      route = Router.route_item(m)
-      pipeline = Keyword.get(opts, :pipeline) || route.pipeline
+  @doc "`ingest/2` for a manifest already fetched and parsed (`OcrRunner.IIIF.fetch_manifest/2`)."
+  def ingest_manifest(m, opts \\ []) do
+    url = m.manifest_url
 
-      {:ok, item} =
-        %Item{}
-        |> Item.changeset(%{
-          id: m.id,
-          label: m.label,
-          manifest_url: url,
-          metadata: m.metadata,
-          viewing_direction: m.viewing_direction,
-          pipeline: pipeline,
-          status: "queued",
-          page_count: length(m.canvases),
-          route: Map.new(route, fn {k, v} -> {to_string(k), json(v)} end)
-        })
-        |> Repo.insert(
-          on_conflict:
-            {:replace, [:label, :metadata, :pipeline, :status, :page_count, :route, :updated_at]},
-          conflict_target: :id
-        )
+    route = Router.route_item(m)
+    pipeline = Keyword.get(opts, :pipeline) || route.pipeline
 
-      # the source manifest, so public requests never refetch it from Figgy
-      if source = m[:source], do: {:ok, _} = IIIF.ManifestStore.put(item.id, source)
+    institution =
+      Keyword.get_lazy(opts, :institution, fn ->
+        url
+        |> Institutions.domain_for_url()
+        |> Institutions.ensure_approved(Keyword.get(opts, :approved_by, "admin ingest"))
+      end)
 
-      selected =
-        case Keyword.get(opts, :pages) do
-          nil -> m.canvases
-          sel -> Enum.filter(m.canvases, &(&1.index in sel))
-        end
+    institution_id = institution && institution.id
 
-      pages =
-        for c <- m.canvases do
-          {:ok, p} =
-            %Page{}
-            |> Page.changeset(%{
-              item_id: item.id,
-              canvas_index: c.index,
-              canvas_id: c.canvas_id,
-              label: c.label,
-              image_service: c.image_service,
-              width: c.width,
-              height: c.height
-            })
-            |> Repo.insert(
-              on_conflict:
-                {:replace, [:canvas_id, :label, :image_service, :width, :height, :updated_at]},
-              conflict_target: [:item_id, :canvas_index],
-              returning: true
-            )
+    {:ok, item} =
+      %Item{institution_id: institution_id}
+      |> Item.changeset(%{
+        id: m.id,
+        label: m.label,
+        manifest_url: url,
+        metadata: m.metadata,
+        viewing_direction: m.viewing_direction,
+        pipeline: pipeline,
+        status: "queued",
+        page_count: length(m.canvases),
+        route: Map.new(route, fn {k, v} -> {to_string(k), json(v)} end)
+      })
+      |> Repo.insert(
+        on_conflict:
+          {:replace,
+           [
+             :label,
+             :metadata,
+             :pipeline,
+             :status,
+             :page_count,
+             :route,
+             :institution_id,
+             :updated_at
+           ]},
+        conflict_target: :id
+      )
 
-          p
-        end
+    # the source manifest, so public requests never refetch it from Figgy
+    if source = m[:source], do: {:ok, _} = IIIF.ManifestStore.put(item.id, source)
 
-      if Keyword.get(opts, :enqueue, true) do
-        sel_idx = MapSet.new(selected, & &1.index)
-
-        Enum.filter(pages, &(&1.canvas_index in sel_idx))
-        |> then(&dispatch(item, &1, Keyword.get(opts, :replication, 1)))
+    selected =
+      case Keyword.get(opts, :pages) do
+        nil -> m.canvases
+        sel -> Enum.filter(m.canvases, &(&1.index in sel))
       end
 
-      broadcast(item.id, {:item_updated, item.id})
-      {:ok, item}
+    pages =
+      for c <- m.canvases do
+        {:ok, p} =
+          %Page{}
+          |> Page.changeset(%{
+            item_id: item.id,
+            canvas_index: c.index,
+            canvas_id: c.canvas_id,
+            label: c.label,
+            image_service: c.image_service,
+            width: c.width,
+            height: c.height
+          })
+          |> Repo.insert(
+            on_conflict:
+              {:replace, [:canvas_id, :label, :image_service, :width, :height, :updated_at]},
+            conflict_target: [:item_id, :canvas_index],
+            returning: true
+          )
+
+        p
+      end
+
+    if Keyword.get(opts, :enqueue, true) do
+      sel_idx = MapSet.new(selected, & &1.index)
+
+      Enum.filter(pages, &(&1.canvas_index in sel_idx))
+      |> then(&dispatch(item, &1, Keyword.get(opts, :replication, 1)))
     end
+
+    broadcast(item.id, {:item_updated, item.id})
+    {:ok, item}
   end
 
   defp json(v) when is_atom(v) and not is_boolean(v) and not is_nil(v), do: to_string(v)
@@ -298,7 +326,8 @@ defmodule OcrRunner.Library do
   (a 404) like an unknown id.
   """
   def get_item_summary!(id),
-    do: Repo.one!(from i in Item, where: i.id == ^id and i.status != "gold")
+    do:
+      Repo.one!(from i in Item, where: i.id == ^id and i.status != "gold", preload: :institution)
 
   @doc "Page metadata (no text/regions) for an item, in canvas order."
   def list_page_summaries(item_id) do

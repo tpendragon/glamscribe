@@ -1,7 +1,9 @@
 defmodule OcrRunnerWeb.LibraryLive do
   @moduledoc """
   The public library index: searchable, filterable, keyset-paginated grid of
-  items. All state lives in the URL (`?q=&status=&lang=&sort=&after=|before=`),
+  items, under a plain-language introduction to the project (this is the
+  home page). All state lives in the URL
+  (`?q=&status=&lang=&collection=&institution=&sort=&after=|before=`),
   so every view is linkable; form changes `push_patch/2` and `handle_params/3`
   re-queries (see `OcrRunner.Library.Browse`).
   """
@@ -35,6 +37,7 @@ defmodule OcrRunnerWeb.LibraryLive do
      |> assign(:page_title, "Library")
      |> assign(:languages, Browse.languages())
      |> assign(:collections, Library.list_collections())
+     |> assign(:institutions, OcrRunner.Institutions.with_items())
      |> assign(:counts, nil)
      |> assign(:counts_key, nil)
      |> assign(:recount_scheduled?, false)
@@ -61,7 +64,7 @@ defmodule OcrRunnerWeb.LibraryLive do
   # status-tab counts depend on the search and language only, so paging and
   # switching tabs reuse them
   defp maybe_count(socket, filters, force? \\ false) do
-    key = {filters.q, filters.lang, filters.collection}
+    key = {filters.q, filters.lang, filters.collection, filters.institution}
 
     if force? or socket.assigns.counts_key != key do
       socket |> assign(:counts, Browse.counts(filters)) |> assign(:counts_key, key)
@@ -75,6 +78,7 @@ defmodule OcrRunnerWeb.LibraryLive do
       "q" => f.q,
       "lang" => f.lang || "",
       "collection" => f.collection || "",
+      "institution" => f.institution || "",
       "sort" => f.sort,
       "status" => f.status || ""
     })
@@ -149,6 +153,142 @@ defmodule OcrRunnerWeb.LibraryLive do
     [{"All languages", ""} | known ++ extra]
   end
 
+  defp institution_options(institutions, selected) do
+    known = Enum.map(institutions, &{"#{&1.name} (#{delimit(&1.items)})", &1.domain})
+
+    extra =
+      if selected && not Enum.any?(institutions, &(&1.domain == selected)),
+        do: [{selected, selected}],
+        else: []
+
+    [{"All libraries", ""} | known ++ extra]
+  end
+
+  # ---- introduction (the home page) ------------------------------------------------
+
+  # Plain language first; technical terms only in the last, collapsed section.
+  defp intro(assigns) do
+    ~H"""
+    <section
+      id="intro"
+      aria-labelledby="intro-heading"
+      class="relative -mx-4 -mt-6 overflow-hidden border-b border-stone-200 bg-gradient-to-b from-amber-50/80 to-stone-50 px-4 pb-10 pt-10 sm:pt-14"
+    >
+      <div class="mx-auto max-w-7xl">
+        <div class="max-w-3xl">
+          <p class="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-amber-800">
+            <span class="h-px w-6 bg-amber-700/60" /> Free and open to everyone
+          </p>
+          <h1
+            id="intro-heading"
+            class="font-text text-3xl leading-tight tracking-tight text-stone-900 sm:text-5xl"
+          >
+            Turning old pages into text anyone can search
+          </h1>
+          <div class="mt-4 space-y-3 text-base leading-relaxed text-stone-700 sm:text-lg">
+            <p>
+              Libraries have put pictures of millions of old books, letters and manuscripts online.
+              But a picture of a page can't be searched, copied, translated or read aloud.
+            </p>
+            <p>
+              This project reads those pictures and turns them into text, one page at a time,
+              with the help of volunteers. It is for anyone who wants to read, study or share
+              these collections: students, teachers, researchers, family historians and the
+              simply curious.
+            </p>
+          </div>
+        </div>
+
+        <ul id="intro-ways" role="list" class="mt-8 grid gap-4 md:grid-cols-3">
+          <li id="intro-help">
+            <.way icon="hero-cpu-chip" title="Lend your computer for a while">
+              Open the volunteer page and press Start. While that page stays open, your web
+              browser reads pages using your computer's spare power. There is nothing to install,
+              and you can stop at any time.
+              <:action navigate={~p"/contribute"} id="intro-contribute-link">
+                Start helping from your browser
+              </:action>
+            </.way>
+          </li>
+          <li id="intro-request">
+            <.way icon="hero-building-library" title="Ask for a collection">
+              Know of digitized books at a university library? Send us the link. Once we have
+              checked the library, its pages join the queue for volunteers to read.
+              <:action navigate={~p"/request"} id="intro-request-link">
+                Request pages from a university library
+              </:action>
+            </.way>
+          </li>
+          <li id="intro-use">
+            <.way icon="hero-arrow-down-tray" title="Use the text">
+              Every finished page can be read here and downloaded for free. You can use the text
+              for research, teaching, accessibility tools or anything else.
+              <:action href={~p"/data"} id="intro-data-link">How to download the text</:action>
+            </.way>
+          </li>
+        </ul>
+
+        <details
+          id="intro-technical"
+          class="group mt-6 max-w-3xl rounded-lg border border-stone-200 bg-white/70 px-4 py-3 text-sm text-stone-700"
+        >
+          <summary class="cursor-pointer font-medium text-stone-900 marker:text-amber-700">
+            For librarians and developers
+          </summary>
+          <div class="mt-3 space-y-2 leading-relaxed">
+            <p>
+              We work from IIIF manifests: the standard description of a digitized item that most
+              library image servers publish. The text recognition (OCR) runs in volunteers'
+              browsers with WebGPU, or on command-line workers, and pages are checked against
+              each other and against pages with known text.
+            </p>
+            <p>
+              Anyone may ask us to queue a manifest from a <code class="font-mono">.edu</code>
+              website. We fetch nothing from a new institution until an admin has approved its
+              domain. Results are published as JSON Lines records and as IIIF annotations on a
+              copy of each manifest; see <.link
+                href={~p"/data"}
+                class="text-amber-900 underline underline-offset-2"
+              >the data formats page</.link>.
+            </p>
+          </div>
+        </details>
+      </div>
+    </section>
+    """
+  end
+
+  attr :icon, :string, required: true
+  attr :title, :string, required: true
+  slot :inner_block, required: true
+
+  slot :action do
+    attr :navigate, :string
+    attr :href, :string
+    attr :id, :string
+  end
+
+  defp way(assigns) do
+    ~H"""
+    <div class="flex h-full flex-col rounded-xl border border-stone-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <span class="grid size-10 place-items-center rounded-full bg-amber-100 text-amber-800 ring-1 ring-amber-200">
+        <.icon name={@icon} class="size-5" />
+      </span>
+      <h2 class="mt-3 font-text text-xl text-stone-900">{@title}</h2>
+      <p class="mt-2 flex-1 text-sm leading-relaxed text-stone-700">{render_slot(@inner_block)}</p>
+      <.link
+        :for={a <- @action}
+        id={a[:id]}
+        navigate={a[:navigate]}
+        href={a[:href]}
+        class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-amber-900 underline decoration-amber-600/50 underline-offset-4 transition hover:decoration-amber-700"
+      >
+        {render_slot(a)} <.icon name="hero-arrow-right-mini" class="size-4" />
+      </.link>
+    </div>
+    """
+  end
+
   @impl true
   def render(assigns) do
     assigns =
@@ -160,18 +300,22 @@ defmodule OcrRunnerWeb.LibraryLive do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope} section={:library}>
       <div class="flex flex-col gap-6">
+        <.intro />
+
         <header
           id="library-header"
           class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-stone-200 pb-6"
         >
           <div class="max-w-2xl">
-            <p class="mb-1 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-700">
+            <p class="mb-1 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-800">
               <span class="h-px w-6 bg-amber-600/60" /> Reading room
             </p>
-            <h1 class="font-text text-3xl tracking-tight text-stone-900 sm:text-4xl">Library</h1>
+            <h2 id="library-heading" class="font-text text-3xl tracking-tight text-stone-900">
+              Browse the library
+            </h2>
             <p class="mt-2 text-sm leading-relaxed text-stone-600">
-              Digitized books and manuscripts, transcribed page by page by volunteers' computers.
-              Open any item to read its text alongside the scans.
+              Old books, letters and manuscripts from university libraries. Open any of them to
+              read the text next to the pictures of the pages.
             </p>
           </div>
           <div class="flex w-full flex-col items-start gap-3 sm:w-auto sm:items-end">
@@ -278,6 +422,24 @@ defmodule OcrRunnerWeb.LibraryLive do
                 class={select_class()}
               />
             </div>
+            <div
+              :if={length(@institutions) > 1 or @filters.institution != nil}
+              class="flex flex-col gap-1 [&_.fieldset]:mb-0 [&_.fieldset]:p-0"
+            >
+              <label
+                for="library-institution"
+                class="text-[11px] font-medium uppercase tracking-wide text-stone-500"
+              >
+                Library
+              </label>
+              <.input
+                field={@form[:institution]}
+                id="library-institution"
+                type="select"
+                options={institution_options(@institutions, @filters.institution)}
+                class={select_class()}
+              />
+            </div>
             <div class="flex flex-col gap-1 [&_.fieldset]:mb-0 [&_.fieldset]:p-0">
               <label
                 for="library-sort"
@@ -341,6 +503,7 @@ defmodule OcrRunnerWeb.LibraryLive do
                     status: nil,
                     lang: nil,
                     collection: nil,
+                    institution: nil,
                     after: nil,
                     before: nil
                 })
@@ -368,7 +531,7 @@ defmodule OcrRunnerWeb.LibraryLive do
             <span class="grid size-12 place-items-center rounded-full bg-amber-50 text-amber-700 ring-1 ring-amber-200">
               <.icon name="hero-book-open" class="size-6" />
             </span>
-            <h2 class="font-text text-xl text-stone-900">The shelves are empty</h2>
+            <h3 class="font-text text-xl text-stone-900">The shelves are empty</h3>
             <p class="max-w-sm text-sm text-stone-500">
               No items have been added to the library yet. Check back soon.
             </p>
@@ -382,7 +545,7 @@ defmodule OcrRunnerWeb.LibraryLive do
             <span class="grid size-12 place-items-center rounded-full bg-stone-100 text-stone-500 ring-1 ring-stone-200">
               <.icon name="hero-magnifying-glass" class="size-6" />
             </span>
-            <h2 class="font-text text-xl text-stone-900">Nothing matches</h2>
+            <h3 class="font-text text-xl text-stone-900">Nothing matches</h3>
             <p class="max-w-sm text-sm text-stone-500">
               <%= if @filters.q != "" do %>
                 No titles contain “<span dir="auto" class="font-medium text-stone-700">{@filters.q}</span>”
@@ -399,6 +562,7 @@ defmodule OcrRunnerWeb.LibraryLive do
                     status: nil,
                     lang: nil,
                     collection: nil,
+                    institution: nil,
                     after: nil,
                     before: nil
                 })
@@ -574,13 +738,22 @@ defmodule OcrRunnerWeb.LibraryLive do
           />
         </div>
       </div>
-      <h2
+      <h3
         dir="auto"
         class="mt-3 line-clamp-2 font-text text-[15px] leading-snug text-stone-900 decoration-amber-500/60 underline-offset-2 group-hover:underline"
       >
         {@entry.label || "Untitled"}
-      </h2>
+      </h3>
     </.link>
+    <p
+      :if={@entry.institution}
+      id={"institution-#{@entry.id}"}
+      class="mt-1 flex items-center gap-1 truncate text-xs text-stone-600"
+    >
+      <.icon name="hero-building-library-mini" class="size-3.5 shrink-0 text-stone-500" />
+      <span class="sr-only">From</span>
+      {@entry.institution}
+    </p>
     <p :if={@byline != ""} dir="auto" class="mt-1 truncate text-xs text-stone-500">{@byline}</p>
     <div class="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-stone-500">
       <span class="tabular-nums">

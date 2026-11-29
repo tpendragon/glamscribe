@@ -29,6 +29,7 @@ defmodule OcrRunner.LibraryBrowseTest do
                  status: nil,
                  lang: nil,
                  collection: nil,
+                 institution: nil,
                  sort: "recent",
                  after: nil,
                  before: nil
@@ -58,6 +59,7 @@ defmodule OcrRunner.LibraryBrowseTest do
           q: "a b",
           status: "in_progress",
           lang: "Arabic; Persian",
+          institution: "yale.edu",
           sort: "progress",
           after: "c"
         })

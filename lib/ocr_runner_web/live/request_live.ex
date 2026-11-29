@@ -1,0 +1,277 @@
+defmodule OcrRunnerWeb.RequestLive do
+  @moduledoc """
+  Anyone can ask us to queue an item from a university library
+  (`/request`), and follow what happened to the request
+  (`/request/:public_id`). See `OcrRunner.ManifestRequests` for the checks
+  (an `https` link on a `.edu` website, a per-address limit) and why
+  nothing is fetched before an admin approves the institution.
+
+  No sign-in: the status page's address is the requester's handle on it.
+  Their email and note are never shown here.
+  """
+  use OcrRunnerWeb, :live_view
+
+  alias OcrRunner.ManifestRequests
+  alias OcrRunnerWeb.ClientIP
+
+  @impl true
+  def mount(_params, session, socket) do
+    {:ok,
+     socket
+     # events only arrive over the websocket, where this is set
+     |> assign(:client_ip, if(connected?(socket), do: ClientIP.from_socket(socket, session)))}
+  end
+
+  @impl true
+  def handle_params(params, _uri, socket), do: {:noreply, apply_action(socket, params)}
+
+  defp apply_action(%{assigns: %{live_action: :new}} = socket, _params) do
+    socket
+    |> assign(:page_title, "Request a collection")
+    |> assign(:form, to_form(ManifestRequests.change(), as: :request))
+  end
+
+  defp apply_action(%{assigns: %{live_action: :show}} = socket, %{"public_id" => id}) do
+    # an unknown id is a 404 (Ecto.NoResultsError)
+    socket
+    |> assign(:page_title, "Your request")
+    |> assign(:request, ManifestRequests.get_by_public_id!(id))
+  end
+
+  @impl true
+  def handle_event("validate", %{"request" => params}, socket) do
+    form = params |> ManifestRequests.change() |> Map.put(:action, :validate)
+    {:noreply, assign(socket, :form, to_form(form, as: :request))}
+  end
+
+  def handle_event("submit", %{"request" => params}, socket) do
+    case ManifestRequests.create(params, ip: socket.assigns.client_ip) do
+      {:ok, req} ->
+        {:noreply,
+         socket
+         |> put_flash(:info, "Thank you. We've received your request.")
+         |> push_navigate(to: ~p"/request/#{req.public_id}")}
+
+      {:error, {:rate_limited, secs}} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           "You've sent a lot of requests recently. Please try again in about #{div(secs + 59, 60)} min."
+         )}
+
+      {:error, %Ecto.Changeset{} = cs} ->
+        {:noreply, assign(socket, :form, to_form(cs, as: :request))}
+    end
+  end
+
+  @impl true
+  def render(%{live_action: :new} = assigns) do
+    ~H"""
+    <Layouts.app flash={@flash} current_scope={@current_scope}>
+      <div class="mx-auto grid max-w-5xl gap-10 py-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <section aria-labelledby="request-heading">
+          <p class="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-amber-800">
+            <span class="h-px w-6 bg-amber-700/60" /> Ask for a collection
+          </p>
+          <h1 id="request-heading" class="font-text text-3xl tracking-tight text-stone-900">
+            Request pages from a university library
+          </h1>
+          <p class="mt-3 text-base leading-relaxed text-stone-700">
+            Many university libraries show old books and papers online as pictures. Send us the
+            link to one of them and we'll add it to the queue, so volunteers can turn its pages
+            into text that anyone can search and read.
+          </p>
+
+          <.form
+            for={@form}
+            id="request-form"
+            phx-change="validate"
+            phx-submit="submit"
+            class="mt-6 space-y-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm"
+          >
+            <.input
+              field={@form[:url]}
+              type="url"
+              label="Link to the item"
+              hint="Copy the address of the item's IIIF manifest from the library's website. It must start with https:// and come from a website ending in .edu."
+              placeholder="https://library.example.edu/iiif/item/manifest"
+              autocomplete="off"
+              required
+              class={field_class()}
+              error_class="border-rose-600 ring-2 ring-rose-600/20"
+            />
+            <.input
+              field={@form[:note]}
+              type="textarea"
+              label="Anything we should know? (optional)"
+              hint="For example, what the item is, or why it matters to you."
+              rows="3"
+              maxlength="1000"
+              class={field_class()}
+              error_class="border-rose-600 ring-2 ring-rose-600/20"
+            />
+            <.input
+              field={@form[:email]}
+              type="email"
+              label="Your email (optional)"
+              hint="Only used if we need to ask you about this request. It is never shown publicly."
+              autocomplete="email"
+              class={field_class()}
+              error_class="border-rose-600 ring-2 ring-rose-600/20"
+            />
+            <button
+              id="request-submit"
+              type="submit"
+              phx-disable-with="Sending…"
+              class="inline-flex items-center gap-2 rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-px hover:bg-stone-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+            >
+              <.icon name="hero-paper-airplane-mini" class="size-4" /> Send request
+            </button>
+          </.form>
+        </section>
+
+        <aside aria-labelledby="request-what-next" class="space-y-6 text-sm text-stone-700">
+          <div>
+            <h2 id="request-what-next" class="font-text text-xl text-stone-900">
+              What happens next
+            </h2>
+            <ol class="mt-3 space-y-3">
+              <li class="flex gap-3">
+                <span class="grid size-6 shrink-0 place-items-center rounded-full bg-amber-100 text-xs font-semibold text-amber-900">
+                  1
+                </span>
+                <span>
+                  If we already work with that library, the item joins the queue within a few minutes.
+                </span>
+              </li>
+              <li class="flex gap-3">
+                <span class="grid size-6 shrink-0 place-items-center rounded-full bg-amber-100 text-xs font-semibold text-amber-900">
+                  2
+                </span>
+                <span>
+                  If it's a library we haven't worked with yet, a person checks it first. We don't
+                  visit the link until then.
+                </span>
+              </li>
+              <li class="flex gap-3">
+                <span class="grid size-6 shrink-0 place-items-center rounded-full bg-amber-100 text-xs font-semibold text-amber-900">
+                  3
+                </span>
+                <span>
+                  You get a page that shows how your request is doing. Keep its address to check
+                  back later.
+                </span>
+              </li>
+            </ol>
+          </div>
+          <details class="rounded-lg border border-stone-200 bg-white/70 px-4 py-3">
+            <summary class="cursor-pointer font-medium text-stone-900">
+              What is a IIIF manifest?
+            </summary>
+            <p class="mt-2 leading-relaxed">
+              IIIF (say "triple-eye-eff") is a standard many libraries use to share images. A
+              manifest is a small file that lists the pictures of an item's pages. Look for a IIIF
+              logo or a "manifest" link near the item's viewer or download options.
+            </p>
+          </details>
+        </aside>
+      </div>
+    </Layouts.app>
+    """
+  end
+
+  def render(%{live_action: :show} = assigns) do
+    ~H"""
+    <Layouts.app flash={@flash} current_scope={@current_scope}>
+      <section aria-labelledby="request-status-heading" class="mx-auto max-w-2xl py-4">
+        <p class="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-amber-800">
+          <span class="h-px w-6 bg-amber-700/60" /> Your request
+        </p>
+        <h1 id="request-status-heading" class="font-text text-3xl tracking-tight text-stone-900">
+          {status_title(@request)}
+        </h1>
+        <div
+          id="request-status"
+          data-status={@request.status}
+          class={[
+            "mt-5 rounded-xl border p-5 text-base leading-relaxed",
+            status_class(@request.status)
+          ]}
+        >
+          <p>{status_text(@request)}</p>
+          <p :if={@request.status == "failed" && @request.error} id="request-error" class="mt-2">
+            {@request.error}
+          </p>
+          <.link
+            :if={@request.item}
+            id="request-item-link"
+            navigate={~p"/items/#{@request.item_id}"}
+            class="mt-3 inline-flex items-center gap-1 font-medium text-stone-900 underline underline-offset-4"
+          >
+            Open “{@request.item.label || @request.item_id}” in the library
+            <.icon name="hero-arrow-right-mini" class="size-4" />
+          </.link>
+        </div>
+
+        <dl class="mt-6 grid gap-3 text-sm sm:grid-cols-[9rem_minmax(0,1fr)]">
+          <dt class="font-medium text-stone-600">Link</dt>
+          <dd id="request-url" class="break-all text-stone-900">{@request.url}</dd>
+          <dt class="font-medium text-stone-600">Library</dt>
+          <dd id="request-institution" class="text-stone-900">
+            {@request.institution.name}
+            <span class="text-stone-600">({@request.institution.domain})</span>
+          </dd>
+          <dt class="font-medium text-stone-600">Sent</dt>
+          <dd class="text-stone-900">{Calendar.strftime(@request.inserted_at, "%-d %B %Y")}</dd>
+        </dl>
+
+        <p class="mt-8 flex flex-wrap gap-4 text-sm">
+          <.link
+            id="request-another"
+            navigate={~p"/request"}
+            class="font-medium text-amber-900 underline underline-offset-4"
+          >
+            Request another item
+          </.link>
+          <.link navigate={~p"/"} class="font-medium text-amber-900 underline underline-offset-4">
+            Go to the library
+          </.link>
+        </p>
+      </section>
+    </Layouts.app>
+    """
+  end
+
+  defp field_class,
+    do:
+      "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 shadow-xs transition placeholder:text-stone-500 hover:border-stone-400 focus:border-amber-600 focus:outline-none focus:ring-4 focus:ring-amber-500/15"
+
+  defp status_title(%{status: "queued"}), do: "Added to the queue"
+  defp status_title(%{status: "rejected"}), do: "We can't add this one"
+  defp status_title(%{status: "failed"}), do: "We couldn't read this link"
+  defp status_title(%{institution: %{status: "approved"}}), do: "Adding it to the queue"
+  defp status_title(_), do: "Waiting for a check"
+
+  defp status_text(%{status: "queued"}),
+    do: "The item is in the library. Volunteers will turn its pages into text as they go."
+
+  defp status_text(%{status: "rejected"}),
+    do: "We looked at this request and decided not to add it. Thank you for suggesting it."
+
+  defp status_text(%{status: "failed"}),
+    do:
+      "We tried to read the link, but it didn't work. Check that it leads to a IIIF manifest and send it again."
+
+  defp status_text(%{institution: %{status: "approved"}}),
+    do: "We work with this library already. The item should appear in a few minutes."
+
+  defp status_text(%{institution: inst}),
+    do:
+      "We haven't worked with #{inst.name} (#{inst.domain}) before, so a person will check it first. We won't visit the link until then."
+
+  defp status_class("queued"), do: "border-emerald-200 bg-emerald-50 text-emerald-950"
+  defp status_class("rejected"), do: "border-stone-300 bg-stone-100 text-stone-900"
+  defp status_class("failed"), do: "border-rose-200 bg-rose-50 text-rose-950"
+  defp status_class(_), do: "border-amber-200 bg-amber-50 text-amber-950"
+end

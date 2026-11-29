@@ -25,6 +25,20 @@ defmodule OcrRunnerWeb.BrowserWorkerFilesTest do
     assert src =~ ~S|polite(() => fetch(coordinator + path, { method: "POST"|
   end
 
+  test "the volunteer's institution preference reaches demand and leases" do
+    worker = File.read!(Path.join(@dir, "worker.js"))
+    assert worker =~ ~S|institutions = [] }|
+    assert worker =~ ~S|"?institutions=" + encodeURIComponent(prefer.join(","))|
+    assert worker =~ ~S|"/api/v1/demand" + demandQuery|
+    assert worker =~ ~S|tasks: ["route", "ocr"], ...preferBody|
+
+    # the contribute page's hook remembers it and hands it to the worker
+    hook = File.read!(Path.expand("../../lib/ocr_runner_web/live/contribute_live.ex", __DIR__))
+    assert hook =~ ~S|const INST = "ocr_volunteer_institutions"|
+    assert hook =~ ~S|this.pushEvent("institutions_pref", { institutions: prefs })|
+    assert hook =~ ~S|postMessage({ coordinator: location.origin, token, models, institutions,|
+  end
+
   test "the served files are the top-level .js files the Dockerfile copies" do
     js = @dir |> Path.join("*.js") |> Path.wildcard() |> Enum.map(&Path.basename/1)
     served = OcrRunnerWeb.Endpoint.browser_worker_files()

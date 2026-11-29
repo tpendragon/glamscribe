@@ -149,8 +149,14 @@ defmodule Mix.Tasks.Ocr.EvalIngestVolunteerTest do
                pipelines: nil,
                item_id: "i",
                max_pages: 3,
-               once: false
+               once: false,
+               institutions: []
              ]
+
+      # --institution is repeatable
+      assert Volunteer.parse_args(
+               ~w(--server s --token t --institution princeton.edu --institution yale.edu)
+             )[:institutions] == ["princeton.edu", "yale.edu"]
 
       System.delete_env("OCR_VOLUNTEER_TOKEN")
       assert_raise Mix.Error, ~r/--server and --token/, fn -> Volunteer.parse_args([]) end

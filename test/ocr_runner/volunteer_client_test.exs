@@ -142,6 +142,23 @@ defmodule OcrRunner.Volunteer.ClientTest do
     end
   end
 
+  test "an institution preference goes in the lease body; none leaves it out" do
+    test_pid = self()
+
+    HTTPStub.stub(fn conn ->
+      {body, conn} = HTTPStub.json_body(conn)
+      send(test_pid, {:lease_body, body})
+      Plug.Conn.send_resp(conn, 204, "")
+    end)
+
+    assert Client.run_once(@opts ++ [institutions: ["princeton.edu", "yale.edu"]]) == :no_work
+    assert_received {:lease_body, %{"institutions" => ["princeton.edu", "yale.edu"]}}
+
+    assert Client.run_once(@opts ++ [institutions: []]) == :no_work
+    assert_received {:lease_body, body}
+    refute Map.has_key?(body, "institutions")
+  end
+
   test "a lease transport failure is an error" do
     coordinator(:transport)
     assert {:error, %Req.TransportError{}} = Client.run_once(@opts)

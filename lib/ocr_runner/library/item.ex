@@ -20,6 +20,8 @@ defmodule OcrRunner.Library.Item do
     field :sort_title, :string, writable: :never
     field :languages, {:array, :string}, writable: :never
     has_many :pages, OcrRunner.Library.Page
+    # set at ingest from the manifest URL's host (OcrRunner.Institutions)
+    belongs_to :institution, OcrRunner.Library.Institution
 
     many_to_many :collections, OcrRunner.Library.Collection, join_through: "collection_items"
     timestamps()

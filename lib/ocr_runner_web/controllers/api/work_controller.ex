@@ -7,13 +7,20 @@ defmodule OcrRunnerWeb.Api.WorkController do
           {"pipelines": ["chandra-page", ...],  routed pipelines this worker hosts
            "tasks": ["route", "ocr"],           default ["ocr"]
            "scripts": ["latin"],                (optional) writing systems it reads
-           "item_id": "..."}                    (optional)
+           "item_id": "...",                    (optional)
+           "institutions": ["princeton.edu"]}   (optional) only these institutions'
+                                                items, in queue order; absent/[]: any
         Self-registered (browser) tokens only get pages for browser
         pipelines; admin-issued tokens may also get the others.
         unit: {"task": "ocr" | "route", "page_id", "image_service", "route", ...}
 
       GET /api/v1/demand                -> {"to_route": n, "sorters": n,
                                             "pipelines": [{"pipeline", "waiting", "hosts"}]}
+        ?institutions=princeton.edu,yale.edu   (optional) counts for those only
+
+      Institution domains that aren't approved are ignored (a preference
+      naming none of ours means no work: 204); a malformed list is a 422
+      {"error": "invalid_institutions"}.
 
       POST /api/v1/leases/:page_id      -> 201 | 403 | 404 | 409 | 422
         OCR result:   {"text": "...", "regions": [...], "pipeline": "<the route's pipeline>",
@@ -67,8 +74,16 @@ defmodule OcrRunnerWeb.Api.WorkController do
          {:ok, scripts} <- string_list(params["scripts"], :scripts, nil),
          # a worker that doesn't say what it hosts gets no reading work
          {:ok, pipelines} <- string_list(params["pipelines"], :pipelines, []),
-         {:ok, tasks} <- string_list(params["tasks"], :tasks, ["ocr"]) do
-      {:ok, [item_id: item_id, scripts: scripts, pipelines: pipelines, tasks: tasks]}
+         {:ok, tasks} <- string_list(params["tasks"], :tasks, ["ocr"]),
+         {:ok, institutions} <- string_list(params["institutions"], :institutions, nil) do
+      {:ok,
+       [
+         item_id: item_id,
+         scripts: scripts,
+         pipelines: pipelines,
+         tasks: tasks,
+         institutions: institutions
+       ]}
     end
   end
 
@@ -87,8 +102,25 @@ defmodule OcrRunnerWeb.Api.WorkController do
   defp string_list(_, field, _), do: {:error, field}
 
   # browser-only tokens see browser pipelines and a count of the rest
-  def demand(%{assigns: %{worker_cli?: true}} = conn, _params), do: json(conn, Volunteer.demand())
-  def demand(conn, _params), do: json(conn, Volunteer.public_demand(Volunteer.demand()))
+  def demand(conn, params) do
+    case demand_institutions(params["institutions"]) do
+      {:ok, institutions} ->
+        demand = Volunteer.demand(DateTime.utc_now(), institutions: institutions)
+
+        if conn.assigns.worker_cli?,
+          do: json(conn, demand),
+          else: json(conn, Volunteer.public_demand(demand))
+
+      {:error, field} ->
+        conn |> put_status(422) |> json(%{error: "invalid_#{field}"})
+    end
+  end
+
+  # ?institutions=a.edu,b.edu (or institutions[]=a.edu&institutions[]=b.edu)
+  defp demand_institutions(s) when is_binary(s),
+    do: string_list(String.split(s, ",", trim: true), :institutions, nil)
+
+  defp demand_institutions(other), do: string_list(other, :institutions, nil)
 
   def submit(conn, %{"page_id" => page_id, "task" => "route"} = params) do
     opts = [browser_only: not conn.assigns.worker_cli?]

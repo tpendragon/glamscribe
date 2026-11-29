@@ -7,7 +7,7 @@ defmodule OcrRunnerWeb.Admin.AdminEventsTest do
   """
   use ExUnit.Case, async: true
 
-  alias OcrRunnerWeb.Admin.{CollectionsLive, IngestLive}
+  alias OcrRunnerWeb.Admin.{CollectionsLive, IngestLive, RequestsLive}
 
   defp socket(scope \\ nil),
     do: %Phoenix.LiveView.Socket{assigns: %{__changed__: %{}, flash: %{}, current_scope: scope}}
@@ -15,7 +15,7 @@ defmodule OcrRunnerWeb.Admin.AdminEventsTest do
   defp flash(socket, key), do: Phoenix.Flash.get(socket.assigns.flash, key)
 
   test "events from a non-admin scope are refused" do
-    for mod <- [IngestLive, CollectionsLive] do
+    for mod <- [IngestLive, CollectionsLive, RequestsLive] do
       assert {:noreply, s} = mod.handle_event("anything", %{}, socket())
       assert flash(s, :error) =~ "Only admins"
     end

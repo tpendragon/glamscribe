@@ -55,8 +55,9 @@ defmodule OcrRunner.IIIF do
   `:source`, the fetched document (`fetch_document/2`), so the caller can
   store it (`OcrRunner.IIIF.ManifestStore.put/2`).
   """
-  def fetch_manifest(url) do
-    with {:ok, doc} <- fetch_document(url), do: {:ok, Map.put(parse(doc.json, url), :source, doc)}
+  def fetch_manifest(url, opts \\ []) do
+    with {:ok, doc} <- fetch_document(url, opts),
+         do: {:ok, Map.put(parse(doc.json, url), :source, doc)}
   end
 
   @max_bytes 20 * 1024 * 1024
@@ -73,6 +74,10 @@ defmodule OcrRunner.IIIF do
 
   With `:etag` / `:last_modified` (from an earlier response) it is a
   conditional GET, and an unchanged document gives `:not_modified`.
+
+  With `redirect: false` redirects aren't followed: a 3xx with a `Location`
+  is `{:error, {:redirect, location}}`, for callers that check where they
+  are sent (`OcrRunner.ManifestRequests`).
 
   Returns `{:ok, %{url:, body: raw_binary, json: map, etag:, last_modified:}}`.
   """
@@ -100,7 +105,8 @@ defmodule OcrRunner.IIIF do
             connect_options: [timeout: 5_000],
             receive_timeout: 15_000,
             retry: :transient,
-            max_retries: 1
+            max_retries: 1,
+            redirect: Keyword.get(opts, :redirect, true)
           ]
           |> OcrRunner.HTTP.new()
           |> Req.get(url: url)
@@ -166,6 +172,14 @@ defmodule OcrRunner.IIIF do
   end
 
   defp document(%{status: 304}, _url), do: :not_modified
+
+  defp document(%{status: s} = resp, _url) when s in [301, 302, 303, 307, 308] do
+    case header(resp, "location") do
+      nil -> {:error, {:http, s}}
+      location -> {:error, {:redirect, location}}
+    end
+  end
+
   defp document(%{status: s}, _url), do: {:error, {:http, s}}
 
   defp header(resp, name), do: resp |> Req.Response.get_header(name) |> List.first()
