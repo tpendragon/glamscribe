@@ -4,7 +4,7 @@ defmodule OcrRunnerWeb.AdminGatesTest do
   visitors, a session whose email isn't an admin's, and admins: controls
   hidden, events sent by hand refused, routes redirected.
   """
-  use OcrRunnerWeb.ConnCase
+  use OcrRunnerWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 
@@ -146,9 +146,13 @@ defmodule OcrRunnerWeb.AdminGatesTest do
 
     @tag :admin
     test "admins get past the gates into Oban Web", %{conn: conn} do
-      # in tests Oban runs without its metrics (testing: :manual), so the
-      # dashboard itself can't start; reaching it means every gate let us in
-      assert_raise RuntimeError, ~r/Oban\.Met/, fn -> get(conn, "/oban") end
+      # the route's pipelines without the dashboard itself, which can't start
+      # in tests (Oban runs without its metrics, testing: :manual)
+      conn = conn |> bypass_through(OcrRunnerWeb.Router, [:browser, :admin]) |> get("/oban")
+      refute conn.halted
+
+      scope = OcrRunnerWeb.ObanResolver.resolve_user(conn)
+      assert OcrRunnerWeb.ObanResolver.resolve_access(scope) == :all
     end
 
     test "Oban Web's resolver forbids non-admins" do

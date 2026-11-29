@@ -107,8 +107,8 @@ defmodule OcrRunner.IIIF do
             retry: :transient,
             max_retries: 1
           ]
-          |> Keyword.merge(Application.get_env(:ocr_runner, __MODULE__, [])[:req_options] || [])
-          |> then(&Req.get(url, &1))
+          |> OcrRunner.HTTP.new()
+          |> Req.get(url: url)
         rescue
           e -> {:error, e}
         end
@@ -279,17 +279,25 @@ defmodule OcrRunner.IIIF do
     "#{service}/#{x},#{y},#{w},#{h}/#{size}/#{rotation}/default.jpg"
   end
 
-  @doc "Download (with a disk cache) and return binary jpg data."
+  @doc """
+  Download (with a disk cache, unless `config :ocr_runner, :image_cache` is
+  nil) and return binary jpg data.
+  """
   def fetch_image(url) do
-    path = cache_path(url)
+    path = cache_dir() && cache_path(url)
 
-    if File.exists?(path) do
+    if path && File.exists?(path) do
       {:ok, File.read!(path)}
     else
-      case Req.get(url, receive_timeout: 120_000, retry: :transient, decode_body: false) do
+      req = OcrRunner.HTTP.new(receive_timeout: 120_000, retry: :transient, decode_body: false)
+
+      case Req.get(req, url: url) do
         {:ok, %{status: 200, body: body}} ->
-          File.mkdir_p!(Path.dirname(path))
-          File.write!(path, body)
+          if path do
+            File.mkdir_p!(Path.dirname(path))
+            File.write!(path, body)
+          end
+
           {:ok, body}
 
         {:ok, %{status: s}} ->

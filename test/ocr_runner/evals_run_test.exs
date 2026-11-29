@@ -1,8 +1,7 @@
 defmodule OcrRunner.EvalsRunTest do
   @moduledoc """
   `Evals.run/2`, `rescore_all/0`, `import_browser/4` and the UI queries over
-  a small eval set in a temp dir, with the IIIF, layout, router and model
-  servers stubbed.
+  a small eval set in a temp dir, with the IIIF and model servers stubbed.
   """
   use OcrRunner.DataCase, async: false
   use OcrRunner.HTTPStub
@@ -51,30 +50,10 @@ defmodule OcrRunner.EvalsRunTest do
       logprobs: false
     }
 
-    saved =
-      for k <- [:eval_dir, :models, :pipelines, :router_backend],
-          do: {k, Application.get_env(:ocr_runner, k)}
-
-    Application.put_env(:ocr_runner, :eval_dir, dir)
-    Application.put_env(:ocr_runner, :models, %{"t-ev" => model})
-
-    Application.put_env(:ocr_runner, :pipelines, %{
-      "t-ev" => ["t-ev"],
-      "nemotron-page" => ["t-ev"]
-    })
-
-    Application.put_env(:ocr_runner, :router_backend, :http)
-
-    on_exit(fn ->
-      for {k, v} <- saved,
-          do:
-            if(v,
-              do: Application.put_env(:ocr_runner, k, v),
-              else: Application.delete_env(:ocr_runner, k)
-            )
-
-      File.rm_rf(dir)
-    end)
+    OcrRunner.TestEnv.put_env(:eval_dir, dir)
+    OcrRunner.TestEnv.put_env(:models, %{"t-ev" => model})
+    OcrRunner.TestEnv.put_env(:pipelines, %{"t-ev" => ["t-ev"]})
+    on_exit(fn -> File.rm_rf(dir) end)
 
     HTTPStub.stub(fn conn ->
       cond do
@@ -83,18 +62,6 @@ defmodule OcrRunner.EvalsRunTest do
 
         String.ends_with?(conn.request_path, "/default.jpg") ->
           Plug.Conn.send_resp(conn, 200, "JPEG")
-
-        conn.request_path == "/layout" ->
-          Req.Test.json(conn, %{"width" => 500, "height" => 1000, "model" => "l", "regions" => []})
-
-        conn.request_path == "/route" ->
-          Req.Test.json(conn, %{
-            "scripts" => ["latin"],
-            "material" => "printed",
-            "layout" => "simple",
-            "has_text" => true,
-            "rotate" => 0
-          })
 
         conn.request_path == "/v1/chat/completions" ->
           Req.Test.json(conn, %{
@@ -121,18 +88,17 @@ defmodule OcrRunner.EvalsRunTest do
     assert a.page_key == "en_a" and a.cer == 0.0
     assert a.stats.cer_diplomatic == 0.0
     assert a.stats.table.row_f1 == 1.0
-    assert a.stats.route == nil
 
     assert b.page_key == "en_b" and b.output == ""
     assert b.stats.error =~ "404"
   end
 
-  test "run/2 on the routed pipeline keeps the route; categories filter pages" do
-    {{:ok, run, results}, _log} = with_log(fn -> Evals.run("auto", categories: ["en_"]) end)
+  test "run/2: categories filter pages; layout runs by default" do
+    OcrRunner.FakeLayout.put(OcrRunner.FakeLayout.result([]))
+    {{:ok, run, results}, _log} = with_log(fn -> Evals.run("t-ev", categories: ["en_"]) end)
     assert run.config.categories == ["en_"]
     assert [r] = Enum.filter(results, &(&1.page_key == "en_a"))
-    assert r.stats.route.pipeline == "nemotron-page"
-    assert r.stats.route.scripts == [:latin]
+    assert r.cer == 0.0
   end
 
   test "rescore_all/0 re-scores saved outputs against the current ground truth", %{dir: dir} do

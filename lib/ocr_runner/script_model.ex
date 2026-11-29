@@ -21,21 +21,10 @@ defmodule OcrRunner.ScriptModel do
   def available?, do: File.regular?(path())
 
   @doc """
-  Classify a page image binary. Returns `{:ok, %{"scripts", "has_text",
-  "orientation", "orientation_p", "rotate", "shares", "text_windows", "elapsed_ms"}}`;
-  `"scripts"` uses the router's script names (Japanese text is han + kana).
-  """
-  def classify(image) when is_binary(image) do
-    with {:ok, raw} <- raw(image) do
-      res = aggregate(raw["script"], raw["orientation"], spec())
-      {:ok, Map.put(res, "elapsed_ms", raw["elapsed_ms"])}
-    end
-  end
-
-  @doc """
   The model's per-window outputs for a page image: `%{"script" => [[14 floats]],
   "orientation" => [[4 floats]], "elapsed_ms"}`, exactly what a browser sends
-  in a raw route submission (`OcrRunner.PageRouter.classification_from_raw/1`).
+  in a raw route submission (`OcrRunner.RawClassification`), voted by
+  `aggregate/3`.
   """
   def raw(image) when is_binary(image) do
     {model, spec} = load()

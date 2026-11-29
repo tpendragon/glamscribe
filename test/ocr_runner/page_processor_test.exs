@@ -67,15 +67,15 @@ end
 
 defmodule OcrRunner.PageProcessorProcessTest do
   @moduledoc """
-  Drives `PageProcessor.process/3` end-to-end against stubbed IIIF, layout
-  and model servers. This is the only public path to the private
+  Drives `PageProcessor.process/3` end-to-end against stubbed IIIF and model
+  servers and a fake layout detector. This is the only public path to the private
   postprocessors (:html, :nemotron, default) and to tier escalation.
   """
   use ExUnit.Case, async: false
   use OcrRunner.HTTPStub
 
   import ExUnit.CaptureLog
-  alias OcrRunner.{HTTPStub, PageProcessor}
+  alias OcrRunner.{FakeLayout, HTTPStub, PageProcessor}
 
   @svc "https://iiif.invalid/iiif/2/page"
   # full-res page is 2x the working-size layout image
@@ -119,10 +119,6 @@ defmodule OcrRunner.PageProcessorProcessTest do
       "t-nemo" => ["t-nemo"],
       "t-dots" => ["t-dots"],
       "t-lighton" => ["t-lighton"],
-      # the routed pipelines "auto" picks below
-      "nemotron-page" => ["t-plain"],
-      "chandra-page" => ["t-plain"],
-      "lighton4b" => ["t-html"],
       "t-bad>plain" => ["t-bad", "t-plain"],
       "t-bad>bad" => ["t-bad", "t-bad"],
       "t-conf>plain" => ["t-conf", "t-plain"],
@@ -131,25 +127,8 @@ defmodule OcrRunner.PageProcessorProcessTest do
       "t-script" => ["t-script"]
     }
 
-    prev =
-      {Application.get_env(:ocr_runner, :models), Application.get_env(:ocr_runner, :pipelines)}
-
-    Application.put_env(:ocr_runner, :models, models)
-    Application.put_env(:ocr_runner, :pipelines, pipelines)
-
-    on_exit(fn ->
-      {m, p} = prev
-
-      if m,
-        do: Application.put_env(:ocr_runner, :models, m),
-        else: Application.delete_env(:ocr_runner, :models)
-
-      if p,
-        do: Application.put_env(:ocr_runner, :pipelines, p),
-        else: Application.delete_env(:ocr_runner, :pipelines)
-    end)
-
-    :ok
+    OcrRunner.TestEnv.put_env(:models, models)
+    OcrRunner.TestEnv.put_env(:pipelines, pipelines)
   end
 
   defp region(order, bbox, label \\ "text", score \\ 0.9),
@@ -165,7 +144,18 @@ defmodule OcrRunner.PageProcessorProcessTest do
   #          | {:fail_first, counters, text} (500 on the first call only)
   defp stub_servers(replies, opts \\ []) do
     test_pid = self()
-    layout_regions = Keyword.get(opts, :regions, @two_regions)
+
+    FakeLayout.put(
+      if opts[:layout_error] do
+        {:error, :layout_failed}
+      else
+        opts
+        |> Keyword.get(:regions, @two_regions)
+        |> Enum.sort_by(& &1["order"])
+        |> Enum.map(fn r -> Map.new(r, fn {k, v} -> {String.to_existing_atom(k), v} end) end)
+        |> FakeLayout.result(1000, 2000)
+      end
+    )
 
     HTTPStub.stub(fn conn ->
       cond do
@@ -175,27 +165,6 @@ defmodule OcrRunner.PageProcessorProcessTest do
           if opts[:image_status],
             do: Plug.Conn.send_resp(conn, opts[:image_status], ""),
             else: Plug.Conn.send_resp(conn, 200, "JPEG:" <> conn.request_path)
-
-        conn.request_path == "/route" ->
-          send(test_pid, :routed)
-
-          case opts[:route] do
-            %{} = c -> Req.Test.json(conn, c)
-            _ -> Plug.Conn.send_resp(conn, 400, "no")
-          end
-
-        conn.request_path == "/layout" ->
-          if opts[:layout_status] do
-            Plug.Conn.send_resp(conn, opts[:layout_status], "")
-          else
-            Req.Test.json(conn, %{
-              "width" => 1000,
-              "height" => 2000,
-              "model" => "stub-layout",
-              "elapsed_ms" => 3,
-              "regions" => layout_regions
-            })
-          end
 
         conn.request_path == "/v1/chat/completions" ->
           {body, conn} = HTTPStub.json_body(conn)
@@ -485,7 +454,7 @@ defmodule OcrRunner.PageProcessorProcessTest do
   end
 
   test "layout: false recognizes the whole page as one region without calling layout" do
-    stub_servers(%{"t-plain" => Enum.map_join(1..300, " ", &"w#{&1}")}, layout_status: 599)
+    stub_servers(%{"t-plain" => Enum.map_join(1..300, " ", &"w#{&1}")}, layout_error: true)
 
     assert {:ok, r} = PageProcessor.process(@page, "t-plain", layout: false)
     assert r.layout_model == "none"
@@ -494,7 +463,7 @@ defmodule OcrRunner.PageProcessorProcessTest do
   end
 
   test "layout failure falls back to the whole page" do
-    stub_servers(%{"t-plain" => "x"}, layout_status: 404)
+    stub_servers(%{"t-plain" => "x"}, layout_error: true)
 
     log =
       capture_log(fn ->
@@ -543,7 +512,7 @@ defmodule OcrRunner.PageProcessorProcessTest do
   end
 
   test "process_route/3 rotates a sideways page upright and reads it whole" do
-    stub_servers(%{"t-plain" => "Upright."}, layout_status: 599)
+    stub_servers(%{"t-plain" => "Upright."}, layout_error: true)
 
     assert {:ok, r} =
              PageProcessor.process_route(@page, %{"pipeline" => "t-plain", "rotate" => 90})
@@ -555,47 +524,5 @@ defmodule OcrRunner.PageProcessorProcessTest do
     # an unknown rotation counts as upright
     assert {:ok, %{route: %{rotate: 45}}} =
              PageProcessor.process_route(@page, %{pipeline: "t-plain", rotate: 45}, layout: false)
-  end
-
-  describe "auto (routed)" do
-    setup do
-      prev = Application.get_env(:ocr_runner, :router_backend)
-      Application.put_env(:ocr_runner, :router_backend, :http)
-
-      on_exit(fn ->
-        if prev,
-          do: Application.put_env(:ocr_runner, :router_backend, prev),
-          else: Application.delete_env(:ocr_runner, :router_backend)
-      end)
-    end
-
-    @printed %{
-      "scripts" => ["latin"],
-      "material" => "printed",
-      "layout" => "simple",
-      "has_text" => true,
-      "rotate" => 0
-    }
-
-    test "routes the page, then runs the chosen pipeline" do
-      stub_servers(%{"t-plain" => "Routed."}, route: @printed)
-
-      for name <- ["auto", "auto-accurate"] do
-        assert {:ok, r} = PageProcessor.process(@page, name)
-        assert_received :routed
-        assert r.route.pipeline in ["nemotron-page", "chandra-page"]
-      end
-    end
-
-    test "falls back to lighton4b when routing fails" do
-      stub_servers(%{"t-html" => "<p>Fallback.</p>"})
-
-      log =
-        capture_log(fn ->
-          assert {:ok, %{text: "Fallback.\n\nFallback."}} = PageProcessor.process(@page, "auto")
-        end)
-
-      assert log =~ "router failed"
-    end
   end
 end

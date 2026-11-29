@@ -84,21 +84,19 @@ defmodule Mix.Tasks.Ocr.EvalIngestVolunteerTest do
       assert [{:info, "offered " <> msg}] = shell_output()
       assert msg =~ "of #{id}"
       assert Repo.get!(Item, id)
-      assert Repo.get_by!(Page, item_id: id, canvas_index: 0).status == "offered"
+
+      assert %{status: "offered", replication: 2} =
+               Repo.get_by!(Page, item_id: id, canvas_index: 0)
     end
 
-    test "queues Oban jobs when processing locally", %{id: id} do
-      put_env(:process_with, :local)
+    test "without --pages every page is offered, read once", %{id: id} do
       Ingest.run([id, "--pipeline", "t-page"])
-      assert [{:info, "queued " <> msg}] = shell_output()
-      assert msg =~ "pipeline=t-page"
-      assert_enqueued(worker: OcrRunner.Workers.ProcessPage)
-    end
-
-    test "--volunteer offers pages even when processing locally", %{id: id} do
-      put_env(:process_with, :local)
-      Ingest.run([id, "--volunteer"])
       assert [{:info, "offered " <> _}] = shell_output()
+      item = Repo.get!(Item, id)
+      assert item.pipeline == "t-page"
+      pages = Repo.all(from p in Page, where: p.item_id == ^id)
+      assert length(pages) == item.page_count
+      assert Enum.all?(pages, &(&1.status == "offered" and &1.replication == 1))
     end
 
     test "reports items that can't be ingested" do
@@ -161,16 +159,8 @@ defmodule Mix.Tasks.Ocr.EvalIngestVolunteerTest do
   end
 
   describe "ocr.fetch_models" do
-    setup do
-      prev = Application.fetch_env(:ocr_runner, :weights_root)
-
-      on_exit(fn ->
-        case prev do
-          {:ok, v} -> Application.put_env(:ocr_runner, :weights_root, v)
-          :error -> Application.delete_env(:ocr_runner, :weights_root)
-        end
-      end)
-    end
+    # --root sets :weights_root
+    setup do: OcrRunner.TestEnv.delete_env(:weights_root)
 
     test "--list prints the matching manifest entries" do
       FetchModels.run(~w(page-models --list))

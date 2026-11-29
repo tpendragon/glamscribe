@@ -62,7 +62,7 @@ defmodule OcrRunner.PipelineInfo do
       reads: "the whole page, with language packs chosen from the page's script",
       runs: :cli,
       runtimes: ["tesseract"],
-      note: "The fast profile's Hebrew print reader."
+      note: ""
     },
     "nemotron-page" => %{
       short: "Nemotron Parse",

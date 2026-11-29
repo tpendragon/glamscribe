@@ -2,9 +2,8 @@ defmodule OcrRunner.RawClassification do
   @moduledoc """
   The one place a page's routing classification is made from model outputs.
 
-  Whoever runs the models (a volunteer's browser, the command-line worker,
-  or the coordinator itself in `PageRouter.classify_page/1`) sends what the
-  models produced, and this module turns it into the classification
+  Whoever runs the models (a volunteer's browser, or the command-line worker
+  via `PageRouter.raw_page/1`) sends what the models produced, and this module turns it into the classification
   `PageRouter.decide/4` routes on:
 
       %{"v" => 1,
@@ -43,12 +42,9 @@ defmodule OcrRunner.RawClassification do
 
   def classify(_), do: {:error, :invalid_classification}
 
-  @doc """
-  Apply the script and layout parts of a (validated) raw map to an already
-  decoded page classification (also used when the page classifier ran
-  elsewhere, e.g. the model server's `/route`).
-  """
-  def refine(c, raw) do
+  # the script and layout parts of a (validated) raw map, applied to the
+  # decoded page classification
+  defp refine(c, raw) do
     c
     |> then(fn c ->
       case raw["script"] do

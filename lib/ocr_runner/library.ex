@@ -1,15 +1,14 @@
 defmodule OcrRunner.Library do
   @moduledoc """
-  Items (IIIF manifests) and their pages, plus bulk processing via Oban.
+  Items (IIIF manifests) and their pages.
 
       Library.ingest("https://digital-collections.princeton.edu/i/.../item/<uuid>")
-      # => fetches manifest, creates item + pages, enqueues one job per page
+      # => fetches manifest, creates item + pages, offers the pages to volunteers
   """
 
   import Ecto.Query
   alias OcrRunner.{IIIF, Repo, Router}
   alias OcrRunner.Library.{Collection, CollectionItem, Item, Page}
-  alias OcrRunner.Workers.ProcessPage
 
   @topic "library"
   def subscribe, do: Phoenix.PubSub.subscribe(OcrRunner.PubSub, @topic)
@@ -21,14 +20,15 @@ defmodule OcrRunner.Library do
   end
 
   @doc """
-  Ingest an item and send every page for OCR (`dispatch/3`).
+  Ingest an item and offer its pages to volunteers (`dispatch/3`).
 
   The fetched source manifest is stored (`OcrRunner.IIIF.ManifestStore`),
   replacing an earlier copy: re-ingesting is how an admin refreshes it.
 
-  Options: `:pipeline` (default: chosen by `OcrRunner.Router`), `:pages`
-  (a range/list of canvas indexes to limit processing), `:enqueue` (default
-  true; false only creates the item and pages).
+  Options: `:pipeline` (default `"auto"`: each page is routed when a
+  volunteer leases it), `:pages` (a range/list of canvas indexes to limit
+  processing), `:replication` (independent readings per page, default 1),
+  `:enqueue` (default true; false only creates the item and pages).
   """
   def ingest(input, opts \\ []) do
     with {:ok, m} <- IIIF.resolve(input) do
@@ -91,7 +91,8 @@ defmodule OcrRunner.Library do
       if Keyword.get(opts, :enqueue, true) do
         sel_idx = MapSet.new(selected, & &1.index)
 
-        dispatch(item, Enum.filter(pages, &(&1.canvas_index in sel_idx)), pipeline)
+        Enum.filter(pages, &(&1.canvas_index in sel_idx))
+        |> then(&dispatch(item, &1, Keyword.get(opts, :replication, 1)))
       end
 
       broadcast(item.id, {:item_updated, item.id})
@@ -103,92 +104,18 @@ defmodule OcrRunner.Library do
   defp json(v) when is_list(v), do: Enum.map(v, &json/1)
   defp json(v), do: v
 
-  @doc """
-  Where queued pages are read (`config :ocr_runner, :process_with`):
-
-    * `:volunteers` (default): offered at `/contribute`, read on volunteers'
-      machines (browsers, and command-line workers via `mix ocr.volunteer`);
-    * `:local`: an Oban job per page, run by our own worker node
-      (`OCR_ROLE=worker`); opt in with `OCR_PROCESS_WITH=local`.
-  """
-  def process_with, do: Application.get_env(:ocr_runner, :process_with, :volunteers)
-
-  defp dispatch(item, pages, pipeline) do
-    case process_with() do
-      :volunteers ->
-        OcrRunner.Volunteer.offer_item(item.id, 1, Enum.map(pages, & &1.canvas_index))
-
-      _ ->
-        Enum.each(pages, &enqueue_page(&1, pipeline))
-    end
-  end
-
-  def enqueue_page(%Page{} = page, pipeline) do
-    page |> Page.changeset(%{status: "queued", pipeline: pipeline}) |> Repo.update!()
-    %{page_id: page.id, pipeline: pipeline} |> ProcessPage.new() |> Oban.insert!()
-  end
+  # every page is read by volunteers (browsers, and command-line workers via
+  # `mix ocr.volunteer`): offered at `/contribute`
+  defp dispatch(item, pages, replication),
+    do: OcrRunner.Volunteer.offer_item(item.id, replication, Enum.map(pages, & &1.canvas_index))
 
   def reprocess_item(item_id, pipeline) do
-    item = get_item!(item_id)
-    item |> Item.changeset(%{pipeline: pipeline, status: "queued"}) |> Repo.update!()
+    Repo.get!(Item, item_id)
+    |> Item.changeset(%{pipeline: pipeline, status: "queued"})
+    |> Repo.update!()
+
     OcrRunner.Workers.RefreshManifest.enqueue(item_id)
-
-    case process_with() do
-      :volunteers -> OcrRunner.Volunteer.reoffer_item(item_id)
-      _ -> Enum.each(item.pages, &enqueue_page(&1, pipeline))
-    end
-  end
-
-  @doc "Run the pipeline for one page and persist results."
-  def process_page(page_id, pipeline) do
-    # keep the updated struct: changesets against the old one would see
-    # status "done" as unchanged when re-processing a finished page
-    page =
-      Repo.get!(Page, page_id)
-      |> Repo.preload(:item)
-      |> Page.changeset(%{status: "processing"})
-      |> Repo.update!()
-
-    broadcast(page.item_id, {:page_updated, page.item_id, page.id})
-
-    hints = Router.page_hints(page.item)
-
-    input =
-      Map.merge(
-        %{image_service: page.image_service, width: page.width, height: page.height},
-        hints
-      )
-
-    result =
-      case OcrRunner.PageProcessor.process(input, pipeline) do
-        {:ok, r} ->
-          page
-          |> Page.changeset(%{
-            status: "done",
-            pipeline: pipeline,
-            text: r.text,
-            regions: OcrRunner.Evals.json_safe(r.regions),
-            error: nil,
-            stats: %{
-              "elapsed_ms" => r.elapsed_ms,
-              "layout_ms" => r.layout_ms,
-              "layout_model" => r.layout_model,
-              "tiers_used" => r.tiers_used,
-              "flagged" => r.flagged
-            }
-          })
-          |> Repo.update!()
-
-          :ok
-
-        {:error, e} ->
-          page |> Page.changeset(%{status: "error", error: inspect(e)}) |> Repo.update!()
-          {:error, e}
-      end
-
-    refresh_item_status(page.item_id)
-    broadcast(page.item_id, {:page_updated, page.item_id, page.id})
-    result
+    OcrRunner.Volunteer.reoffer_item(item_id)
   end
 
   def refresh_item_status(item_id) do

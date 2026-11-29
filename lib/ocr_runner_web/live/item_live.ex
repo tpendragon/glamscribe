@@ -33,7 +33,7 @@ defmodule OcrRunnerWeb.ItemLive do
      |> assign(:current, nil)
      |> assign(:mode, :regions)
      |> assign(:win, %{pages: nil, ft_pages: nil})
-     |> assign(:pipeline_options, Models.pipelines() |> Map.keys() |> Enum.sort())
+     |> assign(:pipeline_options, ["auto" | Models.pipelines() |> Map.keys() |> Enum.sort()])
      |> assign(:reprocess_form, to_form(%{"pipeline" => item.pipeline}, as: :reprocess))
      |> stream_configure(:pages, dom_id: &"thumb-#{&1.id}")
      |> stream_configure(:ft_pages, dom_id: &"ft-page-#{&1.index}")
@@ -231,12 +231,15 @@ defmodule OcrRunnerWeb.ItemLive do
       not UserAuth.admin?(socket) ->
         UserAuth.refuse(socket)
 
-      Map.has_key?(Models.pipelines(), pipeline) ->
+      pipeline == "auto" or Map.has_key?(Models.pipelines(), pipeline) ->
         Library.reprocess_item(socket.assigns.item.id, pipeline)
 
         {:noreply,
          socket
-         |> put_flash(:info, requeued_message(socket.assigns.page_count, pipeline))
+         |> put_flash(
+           :info,
+           "Offered #{socket.assigns.page_count} pages to volunteers again (#{pipeline})"
+         )
          |> assign(:item, Library.get_item_summary!(socket.assigns.item.id))}
 
       true ->
@@ -823,10 +826,4 @@ defmodule OcrRunnerWeb.ItemLive do
   # (load_page/3 sanitizes regions, so attempt values are scalars)
   defp scalar(v) when is_binary(v), do: String.slice(v, 0, 100)
   defp scalar(v), do: to_string(v)
-
-  defp requeued_message(n, pipeline) do
-    if Library.process_with() == :volunteers,
-      do: "Offered #{n} pages to volunteers again (#{pipeline})",
-      else: "Re-queued #{n} pages with #{pipeline}"
-  end
 end

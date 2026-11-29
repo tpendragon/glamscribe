@@ -206,11 +206,10 @@ defmodule OcrRunner.Gemini do
   end
 
   defp do_post(url, body, token) do
-    Req.post(url,
+    Req.post(OcrRunner.HTTP.new(receive_timeout: 600_000, retry: :transient),
+      url: url,
       json: body,
-      headers: [{"authorization", "Bearer " <> token}],
-      receive_timeout: 600_000,
-      retry: :transient
+      headers: [{"authorization", "Bearer " <> token}]
     )
   end
 

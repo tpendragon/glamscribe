@@ -1,10 +1,9 @@
 defmodule OcrRunner.Volunteer.ClientTest do
   @moduledoc """
   The volunteer client's error paths and loop against a stubbed coordinator
-  (`Req.Test`, via `OcrRunner.HTTPStub`, which also stubs IIIF and the model
-  server for the routing models).
+  (`Req.Test`, via `OcrRunner.HTTPStub`, which also stubs IIIF).
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use OcrRunner.HTTPStub
 
   import ExUnit.CaptureLog
@@ -57,12 +56,6 @@ defmodule OcrRunner.Volunteer.ClientTest do
           send(test_pid, {:posted, body})
           respond(conn, next.(posts))
 
-        "/route" ->
-          Req.Test.json(conn, @classification)
-
-        "/layout" ->
-          Req.Test.json(conn, %{"width" => 10, "height" => 10, "regions" => []})
-
         path ->
           if String.ends_with?(path, "/default.jpg"),
             do: Plug.Conn.send_resp(conn, 200, "JPEG"),
@@ -92,18 +85,12 @@ defmodule OcrRunner.Volunteer.ClientTest do
     do: @unit |> Map.put("task", "ocr") |> Map.put("route", route)
 
   describe "route units" do
-    test "a remote page classifier: the classification is sent, not raw outputs" do
-      prev = Application.get_env(:ocr_runner, :router_backend)
-      Application.put_env(:ocr_runner, :router_backend, :http)
-
-      on_exit(fn ->
-        if prev,
-          do: Application.put_env(:ocr_runner, :router_backend, prev),
-          else: Application.delete_env(:ocr_runner, :router_backend)
-      end)
-
+    test "a :classify function: the classification is sent, not raw outputs" do
       coordinator(route_unit())
-      assert {:ok, 1} = Client.run_once(@opts)
+
+      assert {:ok, 1} =
+               Client.run_once(Keyword.put(@opts, :classify, fn _ -> {:ok, @classification} end))
+
       assert_received {:posted, %{"task" => "route", "classification" => c}}
       assert c["material"] == "printed" and c["scripts"] == ["latin"]
     end
@@ -239,16 +226,28 @@ defmodule OcrRunner.Volunteer.ClientTest do
       refute Client.retry?(req, %RuntimeError{})
     end
   end
+end
+
+defmodule OcrRunner.Volunteer.ClientModelsTest do
+  # the layout model's path comes from app env
+  use ExUnit.Case, async: false
+  use OcrRunner.HTTPStub
+
+  alias OcrRunner.HTTPStub
+  alias OcrRunner.Volunteer.Client
+
+  @opts [
+    server: "http://ocr.test",
+    token: "t",
+    pipelines: ["lighton4b"],
+    req_options: [retry: false]
+  ]
 
   describe "ensure_models/1" do
     setup do
       path = Path.join(System.tmp_dir!(), "layout_#{System.unique_integer([:positive])}.onnx")
-      Application.put_env(:ocr_runner, :layout_onnx, path)
-
-      on_exit(fn ->
-        File.rm(path)
-        Application.delete_env(:ocr_runner, :layout_onnx)
-      end)
+      OcrRunner.TestEnv.put_env(:layout_onnx, path)
+      on_exit(fn -> File.rm(path) end)
 
       %{path: path}
     end

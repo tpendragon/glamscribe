@@ -18,25 +18,11 @@ defmodule OcrRunner.OrtexLoadFailureTest do
 
     dir = Path.join(System.tmp_dir!(), "no_models_#{System.unique_integer([:positive])}")
 
-    saved =
-      for k <- [:data_root, :script_onnx, :layout_onnx],
-          do: {k, Application.get_env(:ocr_runner, k)}
-
-    Application.put_env(:ocr_runner, :data_root, dir)
-    Application.put_env(:ocr_runner, :script_onnx, Path.join(dir, "script.onnx"))
-    Application.put_env(:ocr_runner, :layout_onnx, Path.join(dir, "layout.onnx"))
+    OcrRunner.TestEnv.put_env(:data_root, dir)
+    OcrRunner.TestEnv.put_env(:script_onnx, Path.join(dir, "script.onnx"))
+    OcrRunner.TestEnv.put_env(:layout_onnx, Path.join(dir, "layout.onnx"))
     erase_models()
-
-    on_exit(fn ->
-      for {k, v} <- saved,
-          do:
-            if(v,
-              do: Application.put_env(:ocr_runner, k, v),
-              else: Application.delete_env(:ocr_runner, k)
-            )
-
-      erase_models()
-    end)
+    on_exit(&erase_models/0)
   end
 
   defp erase_models,

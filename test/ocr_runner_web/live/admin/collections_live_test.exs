@@ -1,5 +1,5 @@
 defmodule OcrRunnerWeb.Admin.CollectionsLiveTest do
-  use OcrRunnerWeb.ConnCase, async: false
+  use OcrRunnerWeb.ConnCase, async: true
   use OcrRunner.HTTPStub
   use Oban.Testing, repo: OcrRunner.Repo
 
@@ -22,7 +22,7 @@ defmodule OcrRunnerWeb.Admin.CollectionsLiveTest do
 
   defp preview(view, input) do
     view |> form("#collection-form", collection: %{input: input}) |> render_submit()
-    render_async(view)
+    render_async(view, 2_000)
   end
 
   test "renders the form and an empty list", %{conn: conn} do
@@ -80,7 +80,7 @@ defmodule OcrRunnerWeb.Admin.CollectionsLiveTest do
     assert flush() != []
 
     view |> element("#queue-collection") |> render_click()
-    render_async(view)
+    render_async(view, 2_000)
 
     refute_received {:stub_request, _, _, _}
     [c] = Collections.list()
@@ -100,7 +100,7 @@ defmodule OcrRunnerWeb.Admin.CollectionsLiveTest do
     |> render_change()
 
     view |> element("#queue-collection") |> render_click()
-    render_async(view)
+    render_async(view, 2_000)
 
     assert [%Collection{slug: "ethiopic_manuscripts"}] = Collections.list()
     assert has_element?(view, "#flash-info", "Queued")
@@ -110,7 +110,7 @@ defmodule OcrRunnerWeb.Admin.CollectionsLiveTest do
     {:ok, view, _html} = live(conn, ~p"/admin/collections")
     view |> form("#collection-form", collection: %{input: "nope"}) |> render_change()
     view |> element("#queue-collection") |> render_click()
-    render_async(view)
+    render_async(view, 2_000)
 
     assert has_element?(view, "#flash-error", "Queueing failed")
     assert Collections.count() == 0

@@ -1,5 +1,5 @@
 defmodule OcrRunner.DigitalCollectionsTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use OcrRunner.HTTPStub
 
   alias OcrRunner.DigitalCollections, as: DC

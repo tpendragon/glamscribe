@@ -145,22 +145,10 @@ defmodule OcrRunner.IIIFTest do
       assert IIIF.region_url("s", [5, 5, 5, 5]) == "s/5,5,1,1/full/0/default.jpg"
     end
   end
-
-  describe "cache_path/1" do
-    test "is stable, content-addressed, and under cache_dir" do
-      url = "https://s/iiif/2/a/full/!2000,2000/0/default.jpg"
-      p = IIIF.cache_path(url)
-      assert p == IIIF.cache_path(url)
-      refute p == IIIF.cache_path(url <> "?x")
-
-      h = :crypto.hash(:sha256, url) |> Base.encode16(case: :lower)
-      assert p == Path.join([IIIF.cache_dir(), binary_part(h, 0, 2), h <> ".jpg"])
-    end
-  end
 end
 
 defmodule OcrRunner.IIIFHTTPTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use OcrRunner.HTTPStub
 
   alias OcrRunner.{HTTPStub, IIIF}
@@ -222,39 +210,70 @@ defmodule OcrRunner.IIIFHTTPTest do
     end
   end
 
-  describe "fetch_image/1" do
-    test "downloads once, then serves from the disk cache", %{cache_dir: dir} do
-      test_pid = self()
+  test "fetch_image/1 returns the image, or the error" do
+    HTTPStub.stub(fn conn ->
+      if conn.request_path =~ "missing",
+        do: Plug.Conn.send_resp(conn, 404, ""),
+        else: Plug.Conn.send_resp(conn, 200, <<0xFF, 0xD8, 1>>)
+    end)
 
-      HTTPStub.stub(fn conn ->
-        send(test_pid, :hit)
-        Plug.Conn.send_resp(conn, 200, <<0xFF, 0xD8, 1, 2, 3>>)
-      end)
-
-      url = IIIF.image_url("https://iiif.invalid/iiif/2/a")
-      assert {:ok, <<0xFF, 0xD8, 1, 2, 3>>} = IIIF.fetch_image(url)
-      assert {:ok, <<0xFF, 0xD8, 1, 2, 3>>} = IIIF.fetch_image(url)
-      assert_received :hit
-      refute_received :hit
-      assert String.starts_with?(IIIF.cache_path(url), dir)
-      assert File.exists?(IIIF.cache_path(url))
-    end
-
-    test "errors are not cached" do
-      HTTPStub.stub(&Plug.Conn.send_resp(&1, 404, ""))
-      url = "https://iiif.invalid/missing.jpg"
-      assert {:error, {:http, 404, ^url}} = IIIF.fetch_image(url)
-      refute File.exists?(IIIF.cache_path(url))
-    end
+    assert {:ok, <<0xFF, 0xD8, 1>>} = IIIF.fetch_image("https://iiif.invalid/a.jpg")
+    url = "https://iiif.invalid/missing.jpg"
+    assert {:error, {:http, 404, ^url}} = IIIF.fetch_image(url)
   end
 
   test "transport errors are returned (manifests and images)" do
-    Req.default_options(plug: {Req.Test, OcrRunner.HTTPStub}, max_retries: 0)
     HTTPStub.stub(&Req.Test.transport_error(&1, :econnrefused))
 
     assert {:error, %Req.TransportError{}} = IIIF.resolve("https://example.org/iiif/x/manifest")
-    url = "https://iiif.invalid/down.jpg"
-    assert {:error, %Req.TransportError{}} = IIIF.fetch_image(url)
+    assert {:error, %Req.TransportError{}} = IIIF.fetch_image("https://iiif.invalid/down.jpg")
+  end
+end
+
+defmodule OcrRunner.IIIFImageCacheTest do
+  # turns the image cache on (app env: off under test)
+  use ExUnit.Case, async: false
+  use OcrRunner.HTTPStub
+
+  alias OcrRunner.{HTTPStub, IIIF}
+
+  setup do
+    dir = Path.join(System.tmp_dir!(), "ocr_runner_cache_#{System.unique_integer([:positive])}")
+    OcrRunner.TestEnv.put_env(:image_cache, dir)
+    on_exit(fn -> File.rm_rf(dir) end)
+    %{cache_dir: dir}
+  end
+
+  test "cache_path/1 is stable, content-addressed, and under cache_dir", %{cache_dir: dir} do
+    url = "https://s/iiif/2/a/full/!2000,2000/0/default.jpg"
+    p = IIIF.cache_path(url)
+    assert p == IIIF.cache_path(url)
+    refute p == IIIF.cache_path(url <> "?x")
+
+    h = :crypto.hash(:sha256, url) |> Base.encode16(case: :lower)
+    assert p == Path.join([dir, binary_part(h, 0, 2), h <> ".jpg"])
+  end
+
+  test "fetch_image/1 downloads once, then serves from the disk cache" do
+    test_pid = self()
+
+    HTTPStub.stub(fn conn ->
+      send(test_pid, :hit)
+      Plug.Conn.send_resp(conn, 200, <<0xFF, 0xD8, 1, 2, 3>>)
+    end)
+
+    url = IIIF.image_url("https://iiif.invalid/iiif/2/a")
+    assert {:ok, <<0xFF, 0xD8, 1, 2, 3>>} = IIIF.fetch_image(url)
+    assert {:ok, <<0xFF, 0xD8, 1, 2, 3>>} = IIIF.fetch_image(url)
+    assert_received :hit
+    refute_received :hit
+    assert File.exists?(IIIF.cache_path(url))
+  end
+
+  test "errors are not cached" do
+    HTTPStub.stub(&Plug.Conn.send_resp(&1, 404, ""))
+    url = "https://iiif.invalid/missing.jpg"
+    assert {:error, {:http, 404, ^url}} = IIIF.fetch_image(url)
     refute File.exists?(IIIF.cache_path(url))
   end
 end

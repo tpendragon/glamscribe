@@ -573,7 +573,7 @@ defmodule OcrRunner.Volunteer do
   end
 
   # A page nobody has routed yet: open volunteer work on an item that uses
-  # the router (pipeline auto/auto-accurate), or a gold page, so test pages
+  # the router (pipeline auto), or a gold page, so test pages
   # get routed like everything else and their units look the same.
   defp next_unrouted(worker, now, item_id) do
     from(p in Page,
@@ -583,7 +583,7 @@ defmodule OcrRunner.Volunteer do
       where: fragment("(?->>'routed_by') IS DISTINCT FROM ?", p.route_proposal, ^worker),
       where:
         (p.status in @workable and
-           (is_nil(i.pipeline) or i.pipeline in ["auto", "auto-accurate"])) or
+           (is_nil(i.pipeline) or i.pipeline == "auto")) or
           (not is_nil(p.gold_text) and p.status not in @workable),
       order_by: [asc: p.item_id, asc: p.canvas_index],
       limit: 1
@@ -857,7 +857,7 @@ defmodule OcrRunner.Volunteer do
     classification
     |> Map.take(@router_keys)
     # the most accurate pick, or a fast browser model where our evals show
-    # it's about as accurate (PageRouter.choose/2, :volunteer)
+    # it's about as accurate (OcrRunner.RoutingPolicy, :volunteer)
     |> OcrRunner.PageRouter.decide(hints.expected_scripts, :volunteer, catalog)
     |> OcrRunner.Evals.json_safe()
     |> Map.new(fn {k, v} -> {to_string(k), v} end)
@@ -1249,7 +1249,7 @@ defmodule OcrRunner.Volunteer do
   Make pages of an item available to volunteers (`replication` copies
   each). `pages` limits it to those canvas indexes.
 
-  Items on `auto`/`auto-accurate` (or no pipeline) are sorted by volunteers
+  Items on `auto` (or no pipeline) are sorted by volunteers
   ("route" tasks). An item whose pipeline was chosen by hand skips that:
   its pages are routed to that pipeline here.
   """
@@ -1264,7 +1264,7 @@ defmodule OcrRunner.Volunteer do
       )
 
     case Repo.get(OcrRunner.Library.Item, item_id) do
-      %{pipeline: p} when is_binary(p) and p not in ["auto", "auto-accurate"] ->
+      %{pipeline: p} when is_binary(p) and p != "auto" ->
         route = %{"pipeline" => p, "reason" => "chosen for this item", "routed_by" => "operator"}
         from(p in pages_q, where: unrouted(p.route)) |> Repo.update_all(set: [route: route])
 

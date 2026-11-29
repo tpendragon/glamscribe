@@ -12,7 +12,6 @@ config :ocr_runner,
   generators: [timestamp_type: :utc_datetime]
 
 config :ocr_runner,
-  layout_url: System.get_env("LAYOUT_URL", "http://localhost:8765"),
   ollama_url: System.get_env("OLLAMA_URL", "http://localhost:11434"),
   openai_url: System.get_env("OPENAI_URL", "http://localhost:8080"),
   image_cache: Path.expand("../priv/cache/images", __DIR__),
@@ -49,7 +48,7 @@ config :ocr_runner, Oban,
   repo: OcrRunner.Repo,
   # collections: 1, so one collection at a time fetches Figgy manifests;
   # exports: collection download files, written where they are served
-  queues: [pages: 2, items: 1, evals: 1, collections: 1, exports: 1],
+  queues: [evals: 1, collections: 1, exports: 1],
   plugins: [
     {Oban.Plugins.Pruner, max_age: 7 * 24 * 3600},
     # rescue jobs orphaned by a killed node (evals can take hours)

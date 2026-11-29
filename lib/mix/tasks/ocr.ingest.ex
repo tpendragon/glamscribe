@@ -1,16 +1,13 @@
 defmodule Mix.Tasks.Ocr.Ingest do
-  @shortdoc "Ingest items and offer them to volunteers: mix ocr.ingest URL_OR_UUID... [--pipeline glm] [--pages 0-9] [--replication 2] [--volunteer]"
+  @shortdoc "Ingest items and offer them to volunteers: mix ocr.ingest URL_OR_UUID... [--pipeline glm] [--pages 0-9] [--replication 2]"
   @moduledoc """
   Inserts items and pages without starting the web server, and offers the
   pages to volunteers (`/contribute`, `mix ocr.volunteer`).
   `--replication 2` asks for two independent readings per page.
-
-  With `OCR_PROCESS_WITH=local` it inserts Oban jobs for a worker node
-  instead, unless `--volunteer` is given.
   """
   use Mix.Task
 
-  @switches [pipeline: :string, pages: :string, volunteer: :boolean, replication: :integer]
+  @switches [pipeline: :string, pages: :string, replication: :integer]
 
   @doc "Parse CLI args (pure). Raises Mix.Error on unknown flags or missing inputs."
   def parse_args(args) do
@@ -48,21 +45,14 @@ defmodule Mix.Tasks.Ocr.Ingest do
     pages = opts[:pages]
 
     for input <- inputs do
-      volunteer? = opts[:volunteer] == true or OcrRunner.Library.process_with() == :volunteers
-
       case OcrRunner.Library.ingest(input,
              pipeline: opts[:pipeline],
              pages: pages,
-             enqueue: not volunteer?
+             replication: opts[:replication] || 1
            ) do
-        {:ok, item} when volunteer? ->
-          {n, _} = OcrRunner.Volunteer.offer_item(item.id, opts[:replication] || 1, pages)
-          Mix.shell().info("offered #{n} pages of #{item.id} \"#{item.label}\" to volunteers")
-
         {:ok, item} ->
-          Mix.shell().info(
-            "queued #{item.id} \"#{item.label}\" (#{item.page_count} pages, pipeline=#{item.pipeline})"
-          )
+          n = if pages, do: length(pages), else: item.page_count
+          Mix.shell().info("offered #{n} pages of #{item.id} \"#{item.label}\" to volunteers")
 
         {:error, e} ->
           Mix.shell().error("failed #{input}: #{inspect(e)}")

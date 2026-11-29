@@ -1,5 +1,5 @@
 defmodule OcrRunnerWeb.LibraryBrowseLiveTest do
-  use OcrRunnerWeb.ConnCase
+  use OcrRunnerWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
   import Ecto.Query

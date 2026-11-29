@@ -183,13 +183,8 @@ defmodule OcrRunnerWeb.DownloadControllerTest do
       dir =
         Path.join(System.tmp_dir!(), "ocr_runner_exports_#{System.unique_integer([:positive])}")
 
-      prev = Application.get_env(:ocr_runner, :collection_exports_dir)
-      Application.put_env(:ocr_runner, :collection_exports_dir, dir)
-
-      on_exit(fn ->
-        Application.put_env(:ocr_runner, :collection_exports_dir, prev)
-        File.rm_rf(dir)
-      end)
+      OcrRunner.TestEnv.put_env(:collection_exports_dir, dir)
+      on_exit(fn -> File.rm_rf(dir) end)
 
       other = insert_item(id: "other-item", manifest_url: "https://example.org/m2", route: %{})
       Repo.insert!(%Page{item_id: other.id, canvas_index: 0, status: "done", text: "other"})
@@ -213,11 +208,7 @@ defmodule OcrRunnerWeb.DownloadControllerTest do
       export
     end
 
-    defp with_limits(limits) do
-      prev = Application.get_env(:ocr_runner, DownloadLimiter)
-      Application.put_env(:ocr_runner, DownloadLimiter, limits)
-      on_exit(fn -> Application.put_env(:ocr_runner, DownloadLimiter, prev) end)
-    end
+    defp with_limits(limits), do: OcrRunner.TestEnv.put_env(DownloadLimiter, limits)
 
     # a process holding a download slot for `ip` until told to stop
     defp hold_slot(ip) do
@@ -439,9 +430,7 @@ defmodule OcrRunnerWeb.DownloadControllerTest do
     test "the client IP comes from the configured proxy header", %{collection: c} do
       exported(c)
       with_limits(per_ip: 1, total: 10)
-      prev = Application.get_env(:ocr_runner, :client_ip_header)
-      Application.put_env(:ocr_runner, :client_ip_header, "fly-client-ip")
-      on_exit(fn -> Application.put_env(:ocr_runner, :client_ip_header, prev) end)
+      OcrRunner.TestEnv.put_env(:client_ip_header, "fly-client-ip")
 
       path = ~p"/collections/greek-papers/pages.jsonl"
       holder = hold_slot("203.0.113.9")

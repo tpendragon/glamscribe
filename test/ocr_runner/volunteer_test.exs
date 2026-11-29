@@ -2,19 +2,20 @@ defmodule OcrRunner.VolunteerTest do
   use OcrRunner.DataCase, async: true
 
   import Ecto.Query
+  import OcrRunner.LibraryFixtures, only: [item!: 1]
 
   alias OcrRunner.{Repo, Volunteer}
   alias OcrRunner.Library.{Item, Page}
 
   setup do
     item =
-      Repo.insert!(%Item{
+      item!(
         id: "item-1",
         label: "Book",
-        manifest_url: "https://example.org/m.json",
+        pages: 0,
         pipeline: "auto",
         route: %{"expected_scripts" => ["latin"], "direction" => "ltr"}
-      })
+      )
 
     pages =
       for i <- 0..2 do
@@ -110,15 +111,10 @@ defmodule OcrRunner.VolunteerTest do
     Volunteer.offer_item(item.id)
 
     ru =
-      Repo.insert!(%Item{
-        id: "item-ru",
-        label: "Журнал",
-        manifest_url: "https://example.org/ru.json",
-        route: %{"expected_scripts" => ["cyrillic"]}
-      })
+      item!(id: "item-ru", pages: 0, route: %{"expected_scripts" => ["cyrillic"]})
 
     nohints =
-      Repo.insert!(%Item{id: "item-x", label: "?", manifest_url: "https://example.org/x.json"})
+      item!(id: "item-x", pages: 0)
 
     for it <- [ru, nohints] do
       Repo.insert!(%Page{
@@ -151,20 +147,10 @@ defmodule OcrRunner.VolunteerTest do
 
   test "a mixed-script item needs a worker who reads every script; a null list matches anyone" do
     mixed =
-      Repo.insert!(%Item{
-        id: "item-mixed",
-        label: "Polyglot",
-        manifest_url: "https://example.org/mixed.json",
-        route: %{"expected_scripts" => ["latin", "greek"]}
-      })
+      item!(id: "item-mixed", pages: 0, route: %{"expected_scripts" => ["latin", "greek"]})
 
     null =
-      Repo.insert!(%Item{
-        id: "item-null",
-        label: "Unknown",
-        manifest_url: "https://example.org/null.json",
-        route: %{"expected_scripts" => nil}
-      })
+      item!(id: "item-null", pages: 0, route: %{"expected_scripts" => nil})
 
     for it <- [mixed, null] do
       Repo.insert!(%Page{item_id: it.id, canvas_index: 0, image_service: "https://x/#{it.id}"})

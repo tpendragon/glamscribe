@@ -20,7 +20,7 @@ defmodule OcrRunner.DigitalCollections do
 
   Only this site is ever fetched (inputs naming another host are refused).
   Configure with `config :ocr_runner, OcrRunner.DigitalCollections`:
-  `:base_url`, `:per_page` (default 100), `:req_options` (extra Req options).
+  `:base_url`, `:per_page` (default 100).
   """
 
   @default_base "https://digital-collections.princeton.edu"
@@ -345,16 +345,15 @@ defmodule OcrRunner.DigitalCollections do
   # ---- HTTP -------------------------------------------------------------------
 
   defp get(url) do
-    opts =
-      [
+    req =
+      OcrRunner.HTTP.new(
         headers: [{"user-agent", @user_agent}],
         receive_timeout: 60_000,
         retry: :transient,
         decode_body: false
-      ]
-      |> Keyword.merge(config(:req_options, []))
+      )
 
-    case Req.get(url, opts) do
+    case Req.get(req, url: url) do
       {:ok, %{status: 200, body: body}} -> {:ok, body}
       {:ok, %{status: 404}} -> {:error, :not_found}
       {:ok, %{status: s}} -> {:error, {:http, s}}

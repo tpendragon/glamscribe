@@ -3,45 +3,6 @@ defmodule OcrRunner.PageRouterTest do
   alias OcrRunner.PageRouter
   doctest PageRouter, only: [describe_reason: 1]
 
-  defp a(over),
-    do:
-      Map.merge(%{scripts: [:latin], material: "printed", layout: "simple", has_text: true}, over)
-
-  test "no text or image-only pages skip OCR" do
-    assert {"none", _} = PageRouter.choose(a(%{has_text: false}))
-    assert {"none", _} = PageRouter.choose(a(%{layout: "image_only"}))
-  end
-
-  test "script-specific routes" do
-    assert {"genizah-v21b", _} =
-             PageRouter.choose(a(%{scripts: [:hebrew], material: "manuscript_premodern"}))
-
-    assert {"tesseract", _} = PageRouter.choose(a(%{scripts: [:hebrew]}))
-    assert {"chandra-page", _} = PageRouter.choose(a(%{scripts: [:hebrew]}), :accurate)
-    assert {"ovis", _} = PageRouter.choose(a(%{scripts: [:han, :kana], material: "woodblock"}))
-
-    assert {"lighton4b", _} =
-             PageRouter.choose(a(%{scripts: [:arabic], material: "manuscript_premodern"}))
-
-    assert {"qwen35-4b>chandra", _} = PageRouter.choose(a(%{scripts: [:arabic]}))
-    # typewritten / modern handwriting Arabic script is not a manuscript
-    assert {"qwen35-4b>chandra", _} =
-             PageRouter.choose(a(%{scripts: [:arabic], material: "handwritten_modern"}))
-  end
-
-  test "Latin-script material and layout routes" do
-    assert {"nemotron-page", _} = PageRouter.choose(a(%{}))
-    # printed pages go to Nemotron whole-page regardless of the (noisy) layout label
-    assert {"nemotron-page", _} = PageRouter.choose(a(%{layout: "complex"}))
-    assert {"chandra-page", _} = PageRouter.choose(a(%{}), :accurate)
-    assert {"lighton4b", _} = PageRouter.choose(a(%{layout: "table_or_toc"}))
-
-    for m <- ~w(typewritten handwritten_modern mixed_form manuscript_premodern),
-        do: assert({"lighton4b", _} = PageRouter.choose(a(%{material: m})))
-
-    assert {"lighton4b", "fallback"} = PageRouter.choose(a(%{material: "none"}))
-  end
-
   test "catalog-language scripts win over the classifier" do
     assert PageRouter.resolve_scripts([:arabic], ["latin"]) == [:arabic]
     assert PageRouter.resolve_scripts(nil, ["cyrillic", "none"]) == [:cyrillic]
@@ -62,13 +23,19 @@ defmodule OcrRunner.PageRouterTest do
       )
     end
 
-    test "no text skips OCR on the accurate/volunteer profiles too" do
-      assert %{pipeline: "none"} = PageRouter.decide(c(%{"has_text" => false}), nil, :accurate)
+    test "no text or image-only pages skip OCR" do
+      for profile <- [:accurate, :volunteer] do
+        assert %{pipeline: "none", reason: "no text detected"} =
+                 PageRouter.decide(c(%{"has_text" => false}), nil, profile)
+
+        assert %{pipeline: "none", reason: "image only"} =
+                 PageRouter.decide(c(%{"layout" => "image_only"}), nil, profile)
+      end
     end
 
     test "an unknown rotation counts as upright" do
-      assert PageRouter.decide(c(%{"rotate" => 45}), nil).rotate == 0
-      assert PageRouter.decide(c(%{"rotate" => 90}), nil).rotate == 90
+      assert PageRouter.decide(c(%{"rotate" => 45}), nil, :accurate).rotate == 0
+      assert PageRouter.decide(c(%{"rotate" => 90}), nil, :accurate).rotate == 90
     end
 
     test "a missing reason reads as unspecified" do
@@ -80,7 +47,7 @@ defmodule OcrRunner.PageRouterTest do
       assert r.pipeline == "chandra-page" and r.scripts == [:latin]
       refute Map.has_key?(r, :browser_ok)
 
-      assert PageRouter.decide(c(%{"material" => "manuscript_premodern"}), [:hebrew]).pipeline ==
+      assert PageRouter.decide(c(%{"material" => "manuscript_premodern"}), [:hebrew], :accurate).pipeline ==
                "genizah-v21b"
     end
 
@@ -182,11 +149,11 @@ defmodule OcrRunner.PageRouterTest do
     end
 
     test "catalog hints win and bogus input is sanitized" do
-      r = PageRouter.decide(c(%{"scripts" => ["bogus"], "rotate" => 45}), [:hebrew])
+      r = PageRouter.decide(c(%{"scripts" => ["bogus"], "rotate" => 45}), [:hebrew], :accurate)
       assert r.scripts == [:hebrew]
       assert r.rotate == 0
-      assert r.pipeline == "tesseract"
-      assert PageRouter.decide(c(%{"rotate" => 180}), nil).rotate == 180
+      assert r.pipeline == "chandra-page"
+      assert PageRouter.decide(c(%{"rotate" => 180}), nil, :accurate).rotate == 180
     end
   end
 
@@ -199,18 +166,14 @@ defmodule OcrRunner.PageRouterTest do
       assert v.pipeline == "browser-lighton3-4b" and v.read == %{max_side: 1024, mode: "page"}
       assert v.layout == "table_or_toc" and v.table_kind == "table"
       assert PageRouter.decide(t, [:han], :accurate).pipeline == "chandra-page"
-      assert PageRouter.decide(t, [:han], :fast).pipeline == "chandra-page"
     end
 
     test "Chinese TOCs: Chandra for accuracy, the browser 4B for volunteers (approved 2026-11-28)" do
       toc = zh(%{"layout" => "table_or_toc", "table_kind" => "toc"})
 
-      # approvals set accurate and volunteer; :fast keeps the hand-made choice
-      for {profile, pipeline} <- [accurate: "chandra-page", fast: "ovis"] do
-        r = PageRouter.decide(toc, [:han], profile, "Chinese")
-        assert r.pipeline == pipeline, "#{profile} -> #{r.pipeline}"
-        refute Map.has_key?(r, :read)
-      end
+      r = PageRouter.decide(toc, [:han], :accurate, "Chinese")
+      assert r.pipeline == "chandra-page"
+      refute Map.has_key?(r, :read)
 
       r = PageRouter.decide(toc, [:han], :volunteer, "Chinese")
       assert r.pipeline == "browser-lighton3-4b" and r.read == %{max_side: 1024, mode: "page"}
@@ -244,7 +207,7 @@ defmodule OcrRunner.PageRouterTest do
       es = PageRouter.decide(en, nil, :volunteer, "Spanish")
       assert es.pipeline == "browser-lighton3-1b" and es.read.max_side == 1540
       # bogus values are ignored
-      assert PageRouter.decide(c(%{"table_kind" => "chart"}), nil).table_kind == nil
+      assert PageRouter.decide(c(%{"table_kind" => "chart"}), nil, :volunteer).table_kind == nil
     end
 
     test "merge_layout/2 adds the call from a layout result" do
@@ -287,19 +250,19 @@ defmodule OcrRunner.PageRouterTest do
       assert m["script_model"]["shares"] == %{"hebrew" => 0.9}
 
       # and the decision uses them
-      assert PageRouter.decide(m, nil).scripts == [:hebrew]
+      assert PageRouter.decide(m, nil, :volunteer).scripts == [:hebrew]
     end
 
     test "Hebrew pages rotate only on the script model's say-so" do
       he = %{@page | "scripts" => ["hebrew"]}
       # the page classifier's 180 on Hebrew is its known false positive
-      assert PageRouter.decide(he, nil).rotate == 0
-      assert PageRouter.decide(he, [:hebrew]).rotate == 0
+      assert PageRouter.decide(he, nil, :volunteer).rotate == 0
+      assert PageRouter.decide(he, [:hebrew], :volunteer).rotate == 0
 
       s = %{"has_text" => true, "scripts" => ["hebrew"], "rotate" => 180}
       m = PageRouter.merge_script(he, s)
       assert m["rotate_source"] == "script_model"
-      assert PageRouter.decide(m, [:hebrew]).rotate == 180
+      assert PageRouter.decide(m, [:hebrew], :volunteer).rotate == 180
     end
 
     test "no text from the script model leaves the page classifier's answer" do

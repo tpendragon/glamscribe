@@ -161,13 +161,6 @@ case System.get_env("OCR_RUNTIME") do
   _ -> :ok
 end
 
-# OCR_LAYOUT_BACKEND=ortex|http overrides the layout backend.
-case System.get_env("OCR_LAYOUT_BACKEND") do
-  "ortex" -> config :ocr_runner, layout_backend: :ortex
-  "http" -> config :ocr_runner, layout_backend: :http
-  _ -> :ok
-end
-
 # Volunteer coordinator: OCR_VOLUNTEER_TOKENS="token1:alice,token2:bob",
 # OCR_VOLUNTEER_GOLD_RATE=0.1 (share of leases that are hidden gold pages).
 if tokens = System.get_env("OCR_VOLUNTEER_TOKENS") do
@@ -235,47 +228,22 @@ case System.get_env("OCR_VOLUNTEER_REGISTRATION") do
   _ -> :ok
 end
 
-# Where queued pages are read: volunteers (default: offered at /contribute,
-# read by browsers and command-line volunteers) or OCR_PROCESS_WITH=local
-# (Oban jobs for our own OCR_ROLE=worker node).
-case System.get_env("OCR_PROCESS_WITH") do
-  "local" -> config :ocr_runner, :process_with, :local
-  "volunteers" -> config :ocr_runner, :process_with, :volunteers
-  _ -> :ok
-end
-
 # Node roles. Only a node that asks for it runs Oban queues, so ad-hoc
 # `mix run` / `mix ocr.*` commands never pick up (and then orphan) jobs.
-#   OCR_ROLE unset or web — UI/tasks; enqueues jobs but runs no queues,
-#                           except in prod, where the web node also runs the
-#                           light :collections queue (admin collection ingests:
-#                           HTTP only) and :exports (collection download
-#                           files, served from this node's disk), since a
-#                           deployment is usually one node
-#   OCR_ROLE=worker       — runs Oban queues; no HTTP endpoint (bin/worker).
-#                           In prod not :exports: the files belong on the
-#                           web node (unless both share the exports volume)
-#   OCR_ROLE=all          — single node: UI and queues
-# A separate worker node keeps long evals/OCR jobs safe from dev code reloads.
+#   OCR_ROLE unset — UI/tasks; enqueues jobs but runs no queues, except in
+#                    prod, where the node runs the light :collections queue
+#                    (admin collection ingests: HTTP only) and :exports
+#                    (collection download files, served from its disk)
+#   OCR_ROLE=all   — every queue, :evals included (eval runs can take hours:
+#                    in dev, `OCR_ROLE=all mix run --no-halt` keeps them safe
+#                    from code reloads in the web node)
 #
 # The queue list goes in :oban_queues (applied by OcrRunner.Application),
 # not under Oban's own config: config files deep-merge keyword lists, so
 # `queues: [collections: 1]` here would be merged into config.exs's list
 # and leave every queue running.
-if config_env() != :test do
-  case System.get_env("OCR_ROLE") do
-    "worker" ->
-      config :ocr_runner, OcrRunnerWeb.Endpoint, server: false
-
-      if config_env() == :prod,
-        do: config(:ocr_runner, :oban_queues, pages: 2, items: 1, evals: 1, collections: 1)
-
-    "all" ->
-      :ok
-
-    _ ->
-      config :ocr_runner,
-             :oban_queues,
-             if(config_env() == :prod, do: [collections: 1, exports: 1], else: false)
-  end
+if config_env() != :test and System.get_env("OCR_ROLE") != "all" do
+  config :ocr_runner,
+         :oban_queues,
+         if(config_env() == :prod, do: [collections: 1, exports: 1], else: false)
 end

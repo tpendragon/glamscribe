@@ -47,8 +47,8 @@ defmodule OcrRunner.Volunteer.Client do
   end
 
   # the routing models run here; the coordinator makes the decision from
-  # their raw outputs (PageRouter.raw_page/1). A `:classify` function (tests,
-  # or a model-server router) sends a ready classification instead.
+  # their raw outputs (PageRouter.raw_page/1). A `:classify` function (tests)
+  # sends a ready classification instead.
   defp route(unit, opts) do
     with {:ok, body} <- route_body(page_input(unit), opts) do
       case post(opts, "/api/v1/leases/#{unit["page_id"]}", body) do
@@ -67,17 +67,8 @@ defmodule OcrRunner.Volunteer.Client do
         with {:ok, c} <- classify.(input), do: {:ok, classification_body(c)}
 
       :error ->
-        case Keyword.get(opts, :raw_page, &OcrRunner.PageRouter.raw_page/1).(input) do
-          {:ok, raw} ->
-            {:ok, %{task: "route", raw: raw}}
-
-          {:error, :router_on_http} ->
-            with {:ok, c} <- OcrRunner.PageRouter.classify_page(input),
-                 do: {:ok, classification_body(c)}
-
-          error ->
-            error
-        end
+        with {:ok, raw} <- Keyword.get(opts, :raw_page, &OcrRunner.PageRouter.raw_page/1).(input),
+             do: {:ok, %{task: "route", raw: raw}}
     end
   end
 
@@ -132,14 +123,16 @@ defmodule OcrRunner.Volunteer.Client do
   defp sleep(opts, ms), do: Keyword.get(opts, :sleep, &Process.sleep/1).(ms)
 
   defp req(opts) do
-    Req.new(
-      base_url: Keyword.fetch!(opts, :server),
-      auth: {:bearer, Keyword.fetch!(opts, :token)},
-      receive_timeout: 60_000,
-      retry: &retry?/2
+    # tests point :req_options at the Phoenix endpoint in-process
+    OcrRunner.HTTP.new(
+      [
+        base_url: Keyword.fetch!(opts, :server),
+        auth: {:bearer, Keyword.fetch!(opts, :token)},
+        receive_timeout: 60_000,
+        retry: &retry?/2
+      ],
+      Keyword.get(opts, :req_options, [])
     )
-    # tests point this at the Phoenix endpoint in-process
-    |> Req.merge(Keyword.get(opts, :req_options, []))
   end
 
   defp lease(opts) do

@@ -188,7 +188,7 @@ defmodule OcrRunnerWeb.Admin.IngestLive do
      |> assign(:form, blank_ingest_form())
      |> put_flash(
        :info,
-       "Ingested “#{item.label || item.id}” — #{item.page_count} pages #{queued_where()}"
+       "Ingested “#{item.label || item.id}” — #{item.page_count} pages offered to volunteers (see Contribute)"
      )}
   end
 
@@ -209,12 +209,6 @@ defmodule OcrRunnerWeb.Admin.IngestLive do
   defp format_error(msg) when is_binary(msg), do: msg
   defp format_error({:http, status}), do: "manifest request returned HTTP #{status}"
   defp format_error(other), do: inspect(other) |> String.slice(0, 200)
-
-  defp queued_where do
-    if Library.process_with() == :volunteers,
-      do: "offered to volunteers (see Contribute)",
-      else: "queued"
-  end
 
   @impl true
   def render(assigns) do
@@ -248,7 +242,7 @@ defmodule OcrRunnerWeb.Admin.IngestLive do
               <.icon name="hero-arrow-down-tray" class="size-4" /> Ingest an item
             </h2>
             <p class="mb-3 text-xs text-stone-500">
-              Pages are {queued_where()} once the manifest is read.
+              Pages are offered to volunteers (see Contribute) once the manifest is read.
             </p>
             <.form
               for={@form}

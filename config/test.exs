@@ -42,8 +42,9 @@ config :ocr_runner, Oban, testing: :manual
 config :ocr_runner,
   collection_exports_dir: Path.join(System.tmp_dir!(), "ocr_runner_test_exports")
 
-# tests stub the layout service over HTTP; the ONNX backend has its own tests
-config :ocr_runner, layout_backend: :http
+# tests say what layout detection returns (OcrRunner.FakeLayout); the ONNX
+# model (OcrRunner.LayoutModel) has its own tests
+config :ocr_runner, layout_detector: OcrRunner.FakeLayout
 
 # eval runs made in tests write their JSON copies outside the repo
 config :ocr_runner, eval_runs_dir: Path.join(System.tmp_dir!(), "ocr_runner_test_runs")
@@ -63,9 +64,12 @@ config :ocr_runner, OcrRunner.Volunteer,
   leases_per_hour: [browser: 1_000_000, trusted: 1_000_000],
   registrations_per_ip_per_hour: 1_000_000
 
-# digital-collections scraping: no retry backoff, no politeness pauses
-config :ocr_runner, OcrRunner.DigitalCollections, req_options: [retry: false]
-config :ocr_runner, OcrRunner.IIIF, req_options: [retry: false]
+# every HTTP request (OcrRunner.HTTP) goes to the test's Req.Test stub
+# (OcrRunner.HTTPStub), without retry backoff; fetched images aren't cached
+config :ocr_runner, req_options: [plug: {Req.Test, OcrRunner.HTTPStub}, retry: false]
+config :ocr_runner, image_cache: nil
+
+# digital-collections scraping: no politeness pauses
 config :ocr_runner, OcrRunner.Collections, item_delay_ms: 0
 
 # admin sign-in: a fake Google client and test admins

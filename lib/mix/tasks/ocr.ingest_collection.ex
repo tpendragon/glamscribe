@@ -11,7 +11,7 @@ defmodule Mix.Tasks.Ocr.IngestCollection do
   already in the library are skipped, so an interrupted run can just be
   started again). `--enqueue` instead inserts an
   `OcrRunner.Workers.IngestCollection` job for a node running the
-  `:collections` queue (`OCR_ROLE=worker` or `all`). `--preview` only
+  `:collections` queue (in prod, the web node; in dev, `OCR_ROLE=all`). `--preview` only
   prints the collection's title and item count.
   """
   use Mix.Task

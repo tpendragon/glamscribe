@@ -1,12 +1,11 @@
 defmodule OcrRunnerWeb.ItemLiveEdgesTest do
-  # :process_with app env for the re-queue message
-  use OcrRunnerWeb.ConnCase, async: false
+  use OcrRunnerWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
   import OcrRunner.LibraryFixtures
   import Ecto.Query
 
-  alias OcrRunner.{Library, Repo}
+  alias OcrRunner.Repo
   alias OcrRunner.Library.Page
 
   defp page(item_id, i), do: Repo.get_by!(Page, item_id: item_id, canvas_index: i)
@@ -65,27 +64,5 @@ defmodule OcrRunnerWeb.ItemLiveEdgesTest do
     assert has_element?(view, "#item-viewer", "2 flagged")
     assert has_element?(view, "#thumb-#{page("odd", 1).id} span.bg-sky-500")
     assert has_element?(view, "#thumb-#{page("odd", 1).id} img[width='100'][height='150']")
-  end
-
-  @tag :admin
-  test "re-processing locally says the pages were re-queued", %{conn: conn} do
-    prev = Application.get_env(:ocr_runner, :process_with)
-    Application.put_env(:ocr_runner, :process_with, :local)
-
-    on_exit(fn ->
-      if prev,
-        do: Application.put_env(:ocr_runner, :process_with, prev),
-        else: Application.delete_env(:ocr_runner, :process_with)
-    end)
-
-    item!(id: "rq", pages: 2)
-    {:ok, view, _} = live(conn, ~p"/items/rq")
-
-    view
-    |> form("#reprocess-form", reprocess: %{pipeline: "glm"})
-    |> render_submit()
-
-    assert has_element?(view, "#flash-info", "Re-queued 2 pages with glm")
-    assert Library.process_with() == :local
   end
 end

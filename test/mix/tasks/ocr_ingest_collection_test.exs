@@ -15,16 +15,7 @@ defmodule Mix.Tasks.Ocr.IngestCollectionTest do
     Mix.shell(Mix.Shell.Process)
     on_exit(fn -> Mix.shell(Mix.Shell.IO) end)
 
-    prev = Application.get_env(:ocr_runner, OcrRunner.DigitalCollections)
-
-    Application.put_env(
-      :ocr_runner,
-      OcrRunner.DigitalCollections,
-      Keyword.put(prev || [], :per_page, 2)
-    )
-
-    on_exit(fn -> Application.put_env(:ocr_runner, OcrRunner.DigitalCollections, prev) end)
-    :ok
+    OcrRunner.TestEnv.put_env(OcrRunner.DigitalCollections, per_page: 2)
   end
 
   defp output do
@@ -75,8 +66,7 @@ defmodule Mix.Tasks.Ocr.IngestCollectionTest do
 
   test "runs in chunks when the collection is longer than a job's share" do
     prev = Application.get_env(:ocr_runner, OcrRunner.Collections)
-    Application.put_env(:ocr_runner, OcrRunner.Collections, Keyword.put(prev, :pages_per_job, 1))
-    on_exit(fn -> Application.put_env(:ocr_runner, OcrRunner.Collections, prev) end)
+    OcrRunner.TestEnv.put_env(OcrRunner.Collections, Keyword.put(prev, :pages_per_job, 1))
 
     Task.run(["ethiopic_manuscripts"])
     out = output()

@@ -5,17 +5,12 @@ defmodule OcrRunner.VolunteerLeaseCapTest do
   import Ecto.Query
 
   alias OcrRunner.{Repo, Volunteer}
-  alias OcrRunner.Library.{Item, Page}
+  alias OcrRunner.Library.Page
 
   setup do
     for n <- 1..4 do
       item =
-        Repo.insert!(%Item{
-          id: "cap-#{n}",
-          label: "Book #{n}",
-          manifest_url: "https://example.org/#{n}.json",
-          pipeline: "auto"
-        })
+        OcrRunner.LibraryFixtures.item!(id: "cap-#{n}", pages: 0, pipeline: "auto")
 
       for i <- 0..1 do
         Repo.insert!(%Page{

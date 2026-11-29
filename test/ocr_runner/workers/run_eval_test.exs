@@ -1,4 +1,4 @@
-defmodule OcrRunner.Workers.ProcessPageAndRunEvalTest do
+defmodule OcrRunner.Workers.RunEvalTest do
   # global Req stub and app env (models, pipelines, eval set)
   use OcrRunner.DataCase, async: false
   use OcrRunner.HTTPStub
@@ -6,35 +6,13 @@ defmodule OcrRunner.Workers.ProcessPageAndRunEvalTest do
 
   import OcrRunner.TaskHelpers
   alias OcrRunner.Evals.Run
-  alias OcrRunner.Library.Page
-  alias OcrRunner.Workers.{ProcessPage, RunEval}
+  alias OcrRunner.Workers.RunEval
 
   @moduletag :capture_log
 
   setup do
     t_page_pipeline()
-    item = OcrRunner.LibraryFixtures.item!(pages: 1)
-    %{page: Repo.get_by!(Page, item_id: item.id)}
-  end
-
-  describe "ProcessPage" do
-    test "OCRs the page with the job's pipeline", %{page: page} do
-      stub_ocr("Hello page.")
-      assert :ok = perform_job(ProcessPage, %{page_id: page.id, pipeline: "t-page"})
-      assert %{status: "done", text: "Hello page."} = Repo.get!(Page, page.id)
-    end
-
-    test "a failed page is an error for Oban to retry", %{page: page} do
-      stub_ocr(:error)
-
-      assert {:error, msg} = perform_job(ProcessPage, %{page_id: page.id, pipeline: "t-page"})
-      assert msg =~ "model_failed"
-      assert Repo.get!(Page, page.id).status == "error"
-    end
-
-    test "gives a page up to 30 minutes" do
-      assert ProcessPage.timeout(%Oban.Job{}) == :timer.minutes(30)
-    end
+    :ok
   end
 
   describe "RunEval" do

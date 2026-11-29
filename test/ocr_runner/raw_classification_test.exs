@@ -57,7 +57,7 @@ defmodule OcrRunner.RawClassificationTest do
 
     assert c["table_kind"] == "toc"
     # and it routes like any classification
-    assert PageRouter.decide(c, [:hebrew]).rotate == 180
+    assert PageRouter.decide(c, [:hebrew], :volunteer).rotate == 180
   end
 
   test "untrusted input: wrong shapes, out-of-range values and oversize payloads are rejected" do
@@ -117,13 +117,7 @@ defmodule OcrRunner.RawClassificationTest do
 
       assert {:ok, c} = RawClassification.classify(raw)
 
-      {:ok, old} = RouterModel.classify(img)
-      {:ok, sm} = ScriptModel.classify(img)
-      want = old |> PageRouter.merge_script(sm) |> PageRouter.merge_layout(l)
-
-      for k <- ~w(scripts material layout has_text rotate table_kind),
-          do: assert(c[k] == want[k], k)
-
+      assert "han" in c["scripts"] and c["rotate_source"] == "script_model"
       assert c["table_kind"] == "toc"
       assert PageRouter.decide(c, [:han], :volunteer, "Chinese").pipeline == "browser-lighton3-4b"
     end

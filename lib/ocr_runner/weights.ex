@@ -96,7 +96,7 @@ defmodule OcrRunner.Weights do
 
     result =
       [url: url, into: File.stream!(part), receive_timeout: 600_000, retry: :transient]
-      |> Keyword.merge(Keyword.get(opts, :req_options, []))
+      |> OcrRunner.HTTP.new(Keyword.get(opts, :req_options, []))
       |> Req.get()
 
     case result do
