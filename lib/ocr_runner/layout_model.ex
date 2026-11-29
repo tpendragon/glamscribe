@@ -16,7 +16,6 @@ defmodule OcrRunner.LayoutModel do
   """
 
   @model_name "PP-DocLayoutV3"
-  @default_path Path.expand("../../model_server/models/pp_doclayout_v3.onnx", __DIR__)
   @default_threshold 0.3
   @max_detections 300
 
@@ -46,7 +45,13 @@ defmodule OcrRunner.LayoutModel do
   @head_labels ~w(header)
   @tail_labels ~w(aside_text footnote footer page_number)
 
-  def path, do: Application.get_env(:ocr_runner, :layout_onnx, @default_path)
+  def path,
+    do:
+      Application.get_env(
+        :ocr_runner,
+        :layout_onnx,
+        OcrRunner.Paths.path("model_server/models/pp_doclayout_v3.onnx")
+      )
 
   @doc "Is the exported ONNX file present?"
   def available?, do: File.regular?(path())

@@ -10,7 +10,7 @@ defmodule OcrRunner.Evals do
   alias OcrRunner.{Metrics, PageProcessor, Repo}
   alias OcrRunner.Evals.{Result, Run}
 
-  def eval_dir, do: Application.get_env(:ocr_runner, :eval_dir, "evals")
+  def eval_dir, do: Application.get_env(:ocr_runner, :eval_dir, OcrRunner.Paths.path("evals"))
 
   def pages do
     Path.wildcard(Path.join(eval_dir(), "pages*.json"))
@@ -186,7 +186,7 @@ defmodule OcrRunner.Evals do
   end
 
   defp eval_key do
-    path = Path.expand("../../router/data/eval_key.json", __DIR__)
+    path = OcrRunner.Paths.path("router/data/eval_key.json")
     if File.exists?(path), do: path |> File.read!() |> Jason.decode!(), else: %{}
   end
 

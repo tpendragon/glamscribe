@@ -1,0 +1,127 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MIX_ENV: test
+  # Ortex compiles a Rust NIF; matches devbox.json and the Dockerfile.
+  # renovate: datasource=github-tags depName=rust packageName=rust-lang/rust
+  RUST_VERSION: "1.98.1"
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Elixir/OTP (.tool-versions)
+        uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          version-file: .tool-versions
+          version-type: strict
+      - name: Restore deps
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: deps
+          key: ${{ runner.os }}-deps-${{ hashFiles('.tool-versions', 'mix.lock') }}
+          restore-keys: ${{ runner.os }}-deps-
+      - run: mix deps.get
+      - name: Check formatting
+        run: mix format --check-formatted
+
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Elixir/OTP (.tool-versions)
+        uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          version-file: .tool-versions
+          version-type: strict
+      - name: Set up Rust
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+      # deps + _build (including the compiled Ortex NIF, the slow part)
+      - name: Restore deps and build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            deps
+            _build
+          key: ${{ runner.os }}-mix-${{ env.MIX_ENV }}-rust${{ env.RUST_VERSION }}-${{ hashFiles('.tool-versions', 'mix.lock') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-mix-${{ env.MIX_ENV }}-rust${{ env.RUST_VERSION }}-${{ hashFiles('.tool-versions', 'mix.lock') }}-
+            ${{ runner.os }}-mix-${{ env.MIX_ENV }}-rust${{ env.RUST_VERSION }}-
+      - run: mix deps.get
+      - name: Check for unused locked deps
+        run: mix deps.unlock --check-unused
+      - name: Compile (warnings as errors)
+        run: mix compile --warnings-as-errors
+
+  test:
+    needs: compile
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # config/test.exs reads these (standard libpq names)
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Elixir/OTP (.tool-versions)
+        uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          version-file: .tool-versions
+          version-type: strict
+      - name: Set up Rust
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+      - name: Restore deps and build
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            deps
+            _build
+          key: ${{ runner.os }}-mix-${{ env.MIX_ENV }}-rust${{ env.RUST_VERSION }}-${{ hashFiles('.tool-versions', 'mix.lock') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-mix-${{ env.MIX_ENV }}-rust${{ env.RUST_VERSION }}-${{ hashFiles('.tool-versions', 'mix.lock') }}-
+      - run: mix deps.get
+      # Page models (router, script, layout ONNX) aren't in git; the tests
+      # run them through Ortex. Keyed by the manifest, which pins every hash.
+      - name: Restore page models
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            router/model
+            model_server/models
+          key: page-models-${{ hashFiles('llama/weights.json') }}
+      - name: Fetch page models (sha256-verified, skips cached files)
+        run: mix ocr.fetch_models page-models
+      # TODO(P8): once excoveralls is added, replace with
+      #   run: mix coveralls.github
+      # (env GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}) and add
+      # `test_coverage: [tool: ExCoveralls]` + preferred_envs in mix.exs.
+      - name: Run tests
+        run: mix test

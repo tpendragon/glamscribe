@@ -10,10 +10,13 @@ defmodule OcrRunner.ScriptModel do
   (and `router/script_infer.py`) exactly.
   """
 
-  @dir Path.expand("../../router/model", __DIR__)
-
   def path,
-    do: Application.get_env(:ocr_runner, :script_onnx, Path.join(@dir, "script_crops.onnx"))
+    do:
+      Application.get_env(
+        :ocr_runner,
+        :script_onnx,
+        OcrRunner.Paths.path("router/model/script_crops.onnx")
+      )
 
   def available?, do: File.regular?(path())
 

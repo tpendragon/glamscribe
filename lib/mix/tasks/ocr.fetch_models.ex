@@ -5,19 +5,25 @@ defmodule Mix.Tasks.Ocr.FetchModels do
       mix ocr.fetch_models chandra2-q8      # one preset (plus its projector)
       mix ocr.fetch_models page-models      # router, script and layout models for workers
       mix ocr.fetch_models --list
+      mix ocr.fetch_models page-models --root priv/data   # into another tree
 
   GGUF files land in gguf/; page models in router/model/ and
   model_server/models/ (from tpendragon/ocr-runner-page-models), where the
   coordinator serves them at /models/router/ and /models/layout/. Every file
   is checked against the pinned SHA-256.
+
+  `--root DIR` puts the `dest` entries (page models) under DIR instead of the
+  repo root: the Docker build fetches them into `priv/data`, where a release
+  reads them (`OcrRunner.Paths`).
   """
   use Mix.Task
   alias OcrRunner.Weights
 
   @impl true
   def run(argv) do
-    {opts, names, _} = OptionParser.parse(argv, strict: [list: :boolean])
+    {opts, names, _} = OptionParser.parse(argv, strict: [list: :boolean, root: :string])
     Mix.Task.run("app.config")
+    if root = opts[:root], do: Application.put_env(:ocr_runner, :weights_root, Path.expand(root))
     Application.ensure_all_started([:req, :logger])
     entries = Weights.select(Weights.manifest(), names)
 

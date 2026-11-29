@@ -1,0 +1,44 @@
+# Allowlist: the checkout holds tens of GB the image must never see (gguf/,
+# browser_worker/models/, router/data/, vlm_server/models/, python venvs,
+# SQLite files, the image cache), so ignore everything and re-include only
+# what the Dockerfile copies.
+*
+
+!mix.exs
+!mix.lock
+!config/
+!lib/
+!priv/
+!assets/
+!rel/
+# prompts compiled into OcrRunner.Models
+!vlm_server/prompts/
+
+# model manifest (page models are downloaded and sha256-verified at build)
+!llama/weights.json
+
+# eval set read at runtime by OcrRunner.Evals / the evals UI and routing
+# policy: page lists and ground truth only (page images come from IIIF;
+# evals/images/, runs/, manifests/ and adjudication/ are dev-only)
+!evals/pages*.json
+!evals/ground_truth/
+!router/data/eval_key.json
+
+# volunteer browser worker: its modules and npm manifest (node_modules is
+# rebuilt; model folders are fetched by browsers from Hugging Face)
+!browser_worker/*.js
+!browser_worker/index.html
+!browser_worker/package.json
+!browser_worker/package-lock.json
+
+# never, even inside re-included directories
+**/.DS_Store
+**/node_modules
+**/.venv
+**/__pycache__
+**/*.db
+**/*.db-*
+priv/cache/
+priv/data/
+priv/static/assets/
+priv/static/cache_manifest.json
