@@ -1,0 +1,67 @@
+# fly.io deployment of the OCR coordinator (see docs/deploy.md).
+# The image is the plain Dockerfile; nothing here is fly-specific beyond
+# this file, so the same image runs on any container host.
+#
+# Secrets (set with `fly secrets set NAME=value`, never committed):
+#   SECRET_KEY_BASE       mix phx.gen.secret
+#   DATABASE_URL          set by `fly postgres attach` (or any Postgres URL)
+#   GOOGLE_CLIENT_ID      admin sign-in (Google OAuth)
+#   GOOGLE_CLIENT_SECRET
+#   ADMIN_EMAILS          comma-separated admin accounts
+# Optional:
+#   OCR_VOLUNTEER_REGISTRATION=open   let anyone register at /contribute
+
+app = "ocr-runner"
+primary_region = "ewr"
+kill_signal = "SIGTERM"
+kill_timeout = "30s"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[deploy]
+  # runs in a temporary machine with the new image before it goes live
+  release_command = "/app/bin/migrate"
+
+[env]
+  PHX_HOST = "ocr-runner.fly.dev"
+  PORT = "8080"
+  # Fly Postgres is reached over the private IPv6 network
+  ECTO_IPV6 = "true"
+  # One machine: no Erlang clustering. To run more, cluster them first
+  # (rel/env.sh.eex RELEASE_NODE + DNS_CLUSTER_QUERY = "ocr-runner.internal")
+  # so PubSub reaches every LiveView.
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # volunteers hold leases and LiveView sockets: keep one machine up
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["app"]
+
+  [http_service.concurrency]
+    type = "connections"
+    hard_limit = 1000
+    soft_limit = 800
+
+  [[http_service.checks]]
+    grace_period = "30s"
+    interval = "15s"
+    method = "GET"
+    path = "/health"
+    timeout = "5s"
+
+# Ortex keeps the router, script and layout models (~150 MB on disk, more
+# once loaded) resident; 1 GB is too tight next to the BEAM.
+[[vm]]
+  size = "shared-cpu-2x"
+  memory = "2gb"
+
+# Optional: keep the IIIF image cache across deploys on a volume
+# (`fly volumes create ocr_cache --size 5`), and point the app at it with
+# IMAGE_CACHE_DIR=/data/images. Without it the cache lives in /tmp.
+# [[mounts]]
+#   source = "ocr_cache"
+#   destination = "/data"

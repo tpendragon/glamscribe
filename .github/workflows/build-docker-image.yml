@@ -1,0 +1,135 @@
+name: Build, scan and publish the Docker image
+
+# Builds the image on every pull request (not pushed) and on main (pushed to
+# GHCR), and scans it with Grype either way. Nothing is deployed from here.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+  SCAN_TAG: ocr-runner:scan
+
+jobs:
+  build-scan-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      # tags: branch, pr-N, sha-xxxxxxx (same scheme as dpul-collections)
+      - name: Extract metadata (tags, labels) for Docker
+        id: meta
+        uses: docker/metadata-action@9ec57ed1fcdbf14dcef7dfbe97b2010124a938b7
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=ref,event=branch
+            type=ref,event=pr
+            type=sha
+        env:
+          DOCKER_METADATA_PR_HEAD_SHA: true
+      # Build once into the local daemon so it can be scanned before any push.
+      - name: Build Docker image
+        uses: docker/build-push-action@f2a1d5e99d037542a71f64918e516c093c6f3fc4
+        with:
+          context: .
+          file: Dockerfile
+          load: true
+          push: false
+          tags: ${{ env.SCAN_TAG }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Run Grype vulnerability scanner
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        id: runscanner
+        continue-on-error: true
+        with:
+          image: ${{ env.SCAN_TAG }}
+          fail-build: true
+          severity-cutoff: high
+          output-format: table
+          output-file: vulnerabilities.table
+          only-fixed: true
+      - name: Show scan results
+        if: ${{ always() }}
+        run: cat vulnerabilities.table || true
+      - name: Find comment for scan
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: peter-evans/find-comment@b30e6a3c0ed37e7c023ccd3f1db5c6c0b0c23aad # v4.0.0
+        id: fc
+        with:
+          issue-number: ${{ github.event.pull_request.number }}
+          comment-author: "github-actions[bot]"
+          body-includes: "Container Scanning Status: "
+      - name: Write scan comment body
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          OUTCOME: ${{ steps.runscanner.outcome }}
+        run: |
+          if [ "$OUTCOME" = "success" ]; then status="✅ Success"; else status="❌ Failure"; fi
+          {
+            echo "## Container Scanning Status: $status"
+            echo '```'
+            cat vulnerabilities.table 2>/dev/null || echo "(no scanner output)"
+            echo '```'
+          } > scan-comment.md
+      - name: Create or update scan comment
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+        with:
+          comment-id: ${{ steps.fc.outputs.comment-id }}
+          issue-number: ${{ github.event.pull_request.number }}
+          body-path: scan-comment.md
+          edit-mode: replace
+      # On main: open (or update) an issue when the scan fails, close it when it passes.
+      - name: Track scan result in an issue
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OUTCOME: ${{ steps.runscanner.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Container Vulnerability Scanner Failed"
+          existing=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          if [ "$OUTCOME" != "success" ]; then
+            { echo "Grype found fixable high/critical vulnerabilities on main: $RUN_URL"; echo; echo '```'; cat vulnerabilities.table 2>/dev/null; echo '```'; } > issue.md
+            if [ -n "$existing" ]; then gh issue comment "$existing" --body-file issue.md
+            else gh issue create --title "$title" --body-file issue.md; fi
+          elif [ -n "$existing" ]; then
+            gh issue close "$existing" --comment "Container scan passing on main: $RUN_URL"
+          fi
+      - name: Log in to the Container registry
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@65b78e6e13532edd9afa3aa52ac7964289d1a9c1
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Same build (all layers come from the cache), pushed with the real tags.
+      - name: Push Docker image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/build-push-action@f2a1d5e99d037542a71f64918e516c093c6f3fc4
+        with:
+          context: .
+          file: Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
