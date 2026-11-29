@@ -13,14 +13,12 @@ defmodule Mix.Tasks.OcrTasksTest do
 
   test "ocr.ingest documents its flags" do
     doc = Mix.Task.shortdoc(Mix.Tasks.Ocr.Ingest)
-    for flag <- ~w(--pipeline --pages --volunteer), do: assert(doc =~ flag)
+    for flag <- ~w(--pipeline --pages --replication), do: assert(doc =~ flag)
   end
 
-  test "ocr.ingest parses --volunteer and --replication" do
-    {opts, ["abc"]} =
-      Mix.Tasks.Ocr.Ingest.parse_args(~w(abc --volunteer --replication 2 --pages 0-2))
+  test "ocr.ingest parses --replication and --pages" do
+    {opts, ["abc"]} = Mix.Tasks.Ocr.Ingest.parse_args(~w(abc --replication 2 --pages 0-2))
 
-    assert opts[:volunteer] == true
     assert opts[:replication] == 2
     assert opts[:pages] == [0, 1, 2]
   end

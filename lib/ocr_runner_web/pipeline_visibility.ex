@@ -15,14 +15,14 @@ defmodule OcrRunnerWeb.PipelineVisibility do
 
   @doc """
   Whether `pipeline` (a name, optionally `volunteer:`-prefixed) may be
-  named to the public: a browser pipeline, `auto`/`auto-accurate`, `none`,
+  named to the public: a browser pipeline, `auto`, `none`,
   or nothing at all.
   """
   def public?(nil), do: true
   def public?("volunteer:" <> pipeline), do: public?(pipeline)
 
   def public?(pipeline) when is_binary(pipeline),
-    do: pipeline in ["auto", "auto-accurate", "none"] or browser?(pipeline)
+    do: pipeline in ["auto", "none"] or browser?(pipeline)
 
   @doc """
   Whether `pipeline` runs in a browser (today's browser pipelines, or an

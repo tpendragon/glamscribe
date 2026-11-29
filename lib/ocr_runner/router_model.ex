@@ -4,25 +4,16 @@ defmodule OcrRunner.RouterModel do
   ONNX Runtime via Ortex: no Python service needed.
 
   Follows `router/model/labels.json` exactly (same preprocessing and decoding
-  rules as `model_server/router_infer.py`), and returns the same map shape as
-  the model server's `/route` endpoint, so `OcrRunner.PageRouter` can use
-  either.
+  rules as the browsers' router): `raw/1` gives the head outputs, `decode/2`
+  the classification (`OcrRunner.RawClassification`).
   """
 
   defp dir, do: OcrRunner.Paths.path("router/model")
 
-  @doc "Classify a page image (jpeg/png binary). Returns `{:ok, map}` with string keys."
-  def classify(image) when is_binary(image) do
-    with {:ok, raw} <- raw(image) do
-      {ms, raw} = Map.pop(raw, "elapsed_ms")
-      {:ok, raw |> decode(spec()) |> Map.put("elapsed_ms", ms)}
-    end
-  end
-
   @doc """
   The model's raw head outputs for a page image: `%{head name => [floats]}`
   (plus `"elapsed_ms"`), exactly what a browser sends in a raw route
-  submission (`OcrRunner.PageRouter.classification_from_raw/1`).
+  submission (`OcrRunner.RawClassification`).
   """
   def raw(image) when is_binary(image) do
     {model, spec} = load()

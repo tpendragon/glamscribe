@@ -11,10 +11,12 @@ defmodule OcrRunner.ScriptModelParityTest do
   test "Elixir decisions match the Python reference on the eval pages" do
     if ScriptModel.available?() and File.exists?(@ref) do
       ref = @ref |> File.read!() |> Jason.decode!()
+      spec = ScriptModel.spec()
 
       diffs =
         for r <- ref,
-            {:ok, e} = ScriptModel.classify(File.read!(Path.join(@images, r["page"] <> ".jpg"))),
+            {:ok, w} = ScriptModel.raw(File.read!(Path.join(@images, r["page"] <> ".jpg"))),
+            e = ScriptModel.aggregate(w["script"], w["orientation"], spec),
             e["scripts"] != r["router_scripts"] or e["rotate"] != r["rotate"],
             do: {r["page"], r["router_scripts"], r["shares"], e["scripts"], e["shares"]}
 

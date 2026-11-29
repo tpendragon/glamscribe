@@ -26,7 +26,7 @@ defmodule OcrRunner.RoutingPolicy do
     approved on `/evals/routing` or with `mix ocr.routing approve`;
     `mix ocr.routing export` folds approvals back into the baseline file.
 
-  The `:fast` profile and no-text pages stay hand-written in `PageRouter`.
+  No-text pages stay hand-written in `PageRouter`.
   """
 
   import Ecto.Query

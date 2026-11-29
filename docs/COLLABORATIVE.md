@@ -171,9 +171,7 @@ dataset without a second, independent match.
 - CER agreement and disputed status.
 - Hidden gold pages that are indistinguishable from real work.
 - Self-registration with hashed tokens.
-- Everything ingested or re-run is offered to volunteers
-  (`config :ocr_runner, :process_with`; `OCR_PROCESS_WITH=local` brings back
-  our own Oban worker).
+- Everything ingested or re-run is offered to volunteers.
 - A live `/contribute` page: totals, the activity feed, a leaderboard with gold
   accuracy, open items with progress and dataset links, and a one-click
   browser worker that remembers its token.

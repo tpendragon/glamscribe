@@ -42,8 +42,9 @@ config :ocr_runner, Oban, testing: :manual
 config :ocr_runner,
   collection_exports_dir: Path.join(System.tmp_dir!(), "ocr_runner_test_exports")
 
-# tests stub the layout service over HTTP; the ONNX backend has its own tests
-config :ocr_runner, layout_backend: :http
+# tests say what layout detection returns (OcrRunner.FakeLayout); the ONNX
+# model (OcrRunner.LayoutModel) has its own tests
+config :ocr_runner, layout_detector: OcrRunner.FakeLayout
 
 # eval runs made in tests write their JSON copies outside the repo
 config :ocr_runner, eval_runs_dir: Path.join(System.tmp_dir!(), "ocr_runner_test_runs")

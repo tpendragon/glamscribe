@@ -105,14 +105,15 @@ defmodule OcrRunner.RouterModelTest do
 
   test "classifies a real eval page in-process" do
     img = File.read!(Path.expand("../../evals/images/el_print__72a9f7ec_000.jpg", __DIR__))
-    assert {:ok, r} = RouterModel.classify(img)
+    assert {:ok, raw} = RouterModel.raw(img)
+    assert is_float(raw["elapsed_ms"])
+    r = RouterModel.decode(Map.delete(raw, "elapsed_ms"), RouterModel.spec())
     assert r["has_text"]
     assert r["material"] in hd(tl(@spec_json["outputs"]))["classes"]
     assert is_list(r["scripts"]) and r["scripts"] != []
-    assert is_float(r["elapsed_ms"])
   end
 
   test "garbage input is an error, not a crash" do
-    assert {:error, _} = RouterModel.classify("not an image")
+    assert {:error, _} = RouterModel.raw("not an image")
   end
 end

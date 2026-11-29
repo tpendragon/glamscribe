@@ -307,10 +307,7 @@ defmodule OcrRunner.Evals do
                  tiers_used: r.tiers_used,
                  flagged: r.flagged,
                  layout_ms: r.layout_ms,
-                 confidence: r.confidence,
-                 route:
-                   r[:route] &&
-                     Map.take(r.route, [:pipeline, :reason, :material, :layout, :rotate, :scripts])
+                 confidence: r.confidence
                }, r.elapsed_ms}
 
             {:error, e} ->

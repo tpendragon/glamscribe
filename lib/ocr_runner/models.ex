@@ -530,9 +530,6 @@ defmodule OcrRunner.Models do
   end
 
   @pipelines %{
-    # routed per page by OcrRunner.PageRouter (handled in PageProcessor)
-    "auto" => [],
-    "auto-accurate" => [],
     # layout/segmentation only, no OCR
     "none" => [],
     "glm" => ["glm-ocr"],

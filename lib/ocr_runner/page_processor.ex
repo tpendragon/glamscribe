@@ -26,12 +26,7 @@ defmodule OcrRunner.PageProcessor do
           optional(:direction) => String.t() | nil
         }
 
-  # "auto": classify the page, pick a pipeline (OcrRunner.PageRouter), fix
-  # orientation via IIIF rotation, then run that pipeline.
   def process(page, pipeline_name, opts \\ [])
-
-  def process(page, "auto", opts), do: process_routed(page, :fast, opts)
-  def process(page, "auto-accurate", opts), do: process_routed(page, :accurate, opts)
 
   # "none": segmentation only (no text expected).
   def process(page, "none", opts) do
@@ -247,17 +242,6 @@ defmodule OcrRunner.PageProcessor do
 
     with {:ok, r} <- process(page, pipeline, opts) do
       {:ok, Map.put(r, :route, route)}
-    end
-  end
-
-  defp process_routed(page, profile, opts) do
-    case OcrRunner.PageRouter.route(page, profile) do
-      {:ok, route} ->
-        process_route(page, route, opts)
-
-      {:error, e} ->
-        Logger.warning("router failed (#{inspect(e)}), falling back to lighton4b")
-        process(page, "lighton4b", opts)
     end
   end
 

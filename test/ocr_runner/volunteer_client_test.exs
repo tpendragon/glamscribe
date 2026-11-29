@@ -1,8 +1,7 @@
 defmodule OcrRunner.Volunteer.ClientTest do
   @moduledoc """
   The volunteer client's error paths and loop against a stubbed coordinator
-  (`Req.Test`, via `OcrRunner.HTTPStub`, which also stubs IIIF and the model
-  server for the routing models).
+  (`Req.Test`, via `OcrRunner.HTTPStub`, which also stubs IIIF).
   """
   use ExUnit.Case, async: false
   use OcrRunner.HTTPStub
@@ -57,12 +56,6 @@ defmodule OcrRunner.Volunteer.ClientTest do
           send(test_pid, {:posted, body})
           respond(conn, next.(posts))
 
-        "/route" ->
-          Req.Test.json(conn, @classification)
-
-        "/layout" ->
-          Req.Test.json(conn, %{"width" => 10, "height" => 10, "regions" => []})
-
         path ->
           if String.ends_with?(path, "/default.jpg"),
             do: Plug.Conn.send_resp(conn, 200, "JPEG"),
@@ -92,18 +85,12 @@ defmodule OcrRunner.Volunteer.ClientTest do
     do: @unit |> Map.put("task", "ocr") |> Map.put("route", route)
 
   describe "route units" do
-    test "a remote page classifier: the classification is sent, not raw outputs" do
-      prev = Application.get_env(:ocr_runner, :router_backend)
-      Application.put_env(:ocr_runner, :router_backend, :http)
-
-      on_exit(fn ->
-        if prev,
-          do: Application.put_env(:ocr_runner, :router_backend, prev),
-          else: Application.delete_env(:ocr_runner, :router_backend)
-      end)
-
+    test "a :classify function: the classification is sent, not raw outputs" do
       coordinator(route_unit())
-      assert {:ok, 1} = Client.run_once(@opts)
+
+      assert {:ok, 1} =
+               Client.run_once(Keyword.put(@opts, :classify, fn _ -> {:ok, @classification} end))
+
       assert_received {:posted, %{"task" => "route", "classification" => c}}
       assert c["material"] == "printed" and c["scripts"] == ["latin"]
     end

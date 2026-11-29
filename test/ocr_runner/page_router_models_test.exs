@@ -1,13 +1,12 @@
 defmodule OcrRunner.PageRouterModelsTest do
   @moduledoc """
-  `PageRouter.route/2`, `classify_page/1` and `raw_page/1` over stubbed IIIF
-  and model-server HTTP: the in-process page and script models (real ONNX
-  files) for `:ortex`, the model server's `/route` for `:http`.
+  `PageRouter.raw_page/1` over stubbed IIIF: the in-process page and script
+  models (real ONNX files) and a fake layout detector.
   """
   use ExUnit.Case, async: false
   use OcrRunner.HTTPStub
 
-  alias OcrRunner.{HTTPStub, PageRouter}
+  alias OcrRunner.{FakeLayout, HTTPStub, PageRouter, RawClassification}
 
   @svc "https://iiif.invalid/iiif/2/page"
   @page %{image_service: @svc, width: 600, height: 800}
@@ -24,35 +23,11 @@ defmodule OcrRunner.PageRouterModelsTest do
            StbImage.new(data, {h, w, 3}) |> StbImage.to_binary(:jpg)
          end).()
 
-  @layout %{
-    "width" => 1200,
-    "height" => 1600,
-    "model" => "stub-layout",
-    "elapsed_ms" => 1,
-    "regions" => [%{"bbox" => [10, 10, 500, 200], "label" => "text", "score" => 0.9}]
-  }
-
-  @http_classification %{
-    "scripts" => ["latin"],
-    "material" => "printed",
-    "layout" => "simple",
-    "has_text" => true,
-    "rotate" => 0
-  }
-
   setup do
-    prev = Application.get_env(:ocr_runner, :router_backend)
-
-    on_exit(fn ->
-      if prev,
-        do: Application.put_env(:ocr_runner, :router_backend, prev),
-        else: Application.delete_env(:ocr_runner, :router_backend)
-    end)
-
-    :ok
+    FakeLayout.put(FakeLayout.result([%{bbox: [10, 10, 500, 200], label: "text"}], 1200, 1600))
   end
 
-  # opts: :image (body or status per size), :route (status or body)
+  # opts: :image_512 / :image_1600 (body or status)
   defp stub(opts \\ []) do
     test_pid = self()
 
@@ -66,31 +41,12 @@ defmodule OcrRunner.PageRouterModelsTest do
             status when is_integer(status) -> Plug.Conn.send_resp(conn, status, "")
             body -> Plug.Conn.send_resp(conn, 200, body)
           end
-
-        conn.request_path == "/layout" ->
-          Req.Test.json(conn, @layout)
-
-        conn.request_path == "/route" ->
-          case Keyword.get(opts, :route, @http_classification) do
-            status when is_integer(status) -> Plug.Conn.send_resp(conn, status, "nope")
-            body -> Req.Test.json(conn, body)
-          end
       end
     end)
   end
 
-  describe ":ortex (in-process models)" do
-    setup do
-      Application.put_env(:ocr_runner, :router_backend, :ortex)
-      :ok
-    end
-
-    test "classify/1 runs the page classifier" do
-      assert {:ok, %{"material" => _, "scripts" => _, "elapsed_ms" => _}} =
-               PageRouter.classify(@jpeg)
-    end
-
-    test "raw_page/1 collects the page, script and layout model outputs" do
+  describe "raw_page/1" do
+    test "collects the page, script and layout model outputs" do
       stub()
       assert {:ok, raw} = PageRouter.raw_page(@page)
       assert raw["v"] == 1
@@ -102,11 +58,15 @@ defmodule OcrRunner.PageRouterModelsTest do
       assert_received {:image, "/iiif/2/page/full/!1600,1600/0/default.jpg"}
     end
 
-    test "route/2 decides a pipeline from the models' outputs" do
+    test "the coordinator decides a pipeline from the raw outputs" do
       stub()
-      assert {:ok, %{pipeline: p, reason: _, rotate: r}} = PageRouter.route(@page)
-      assert is_binary(p) and r in [0, 90, 180, 270]
-      assert {:ok, %{pipeline: _}} = PageRouter.route(@page, :accurate)
+      assert {:ok, raw} = PageRouter.raw_page(@page)
+      assert {:ok, c} = RawClassification.classify(raw)
+
+      for profile <- [:volunteer, :accurate] do
+        assert %{pipeline: p, reason: _, rotate: r} = PageRouter.decide(c, nil, profile)
+        assert is_binary(p) and r in [0, 90, 180, 270]
+      end
     end
 
     test "without the 1600 px image the page classifier decides alone" do
@@ -125,47 +85,6 @@ defmodule OcrRunner.PageRouterModelsTest do
     test "an image fetch failure is returned" do
       stub(image_512: 404)
       assert {:error, {:http, 404, _}} = PageRouter.raw_page(@page)
-      assert {:error, {:http, 404, _}} = PageRouter.route(@page)
-    end
-  end
-
-  describe ":http (the model server's /route)" do
-    setup do
-      Application.put_env(:ocr_runner, :router_backend, :http)
-      :ok
-    end
-
-    test "classify/1 posts the image to /route" do
-      stub()
-      assert {:ok, @http_classification} = PageRouter.classify(@jpeg)
-    end
-
-    test "raw_page/1 says the page classifier is remote" do
-      assert {:error, :router_on_http} = PageRouter.raw_page(@page)
-    end
-
-    test "classify_page/1 refines /route's answer with the local script and layout models" do
-      stub()
-      assert {:ok, c} = PageRouter.classify_page(@page)
-      assert c["material"] == "printed"
-      assert Map.has_key?(c, "table_kind")
-      assert {:ok, %{pipeline: "nemotron-page"}} = PageRouter.route(@page)
-    end
-
-    test "/route errors are returned" do
-      stub(route: 400)
-      assert {:error, {:route_http, 400, "nope"}} = PageRouter.classify_page(@page)
-    end
-
-    test "an image fetch failure is returned" do
-      stub(image_512: 404)
-      assert {:error, {:http, 404, _}} = PageRouter.classify_page(@page)
-    end
-
-    test "transport errors are returned" do
-      Req.default_options(plug: {Req.Test, OcrRunner.HTTPStub}, max_retries: 0)
-      HTTPStub.stub(&Req.Test.transport_error(&1, :econnrefused))
-      assert {:error, %Req.TransportError{reason: :econnrefused}} = PageRouter.classify("img")
     end
   end
 end

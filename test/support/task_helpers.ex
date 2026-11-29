@@ -65,25 +65,18 @@ defmodule OcrRunner.TaskHelpers do
   end
 
   @doc """
-  Stub the image, layout and chat endpoints: `reply` is the transcription,
+  Stub the image and chat endpoints and the layout detector: `reply` is the transcription,
   or `:error` for a failing model. Other requests go to `fallback`.
   """
   def stub_ocr(reply, fallback \\ fn conn -> Plug.Conn.send_resp(conn, 599, "unstubbed") end) do
+    OcrRunner.FakeLayout.put(
+      OcrRunner.FakeLayout.result([%{bbox: [10, 10, 200, 100], label: "text"}])
+    )
+
     OcrRunner.HTTPStub.stub(fn conn ->
       cond do
         String.ends_with?(conn.request_path, "/default.jpg") ->
           Plug.Conn.send_resp(conn, 200, "JPEG")
-
-        conn.request_path == "/layout" ->
-          Req.Test.json(conn, %{
-            "width" => 500,
-            "height" => 1000,
-            "model" => "stub",
-            "elapsed_ms" => 1,
-            "regions" => [
-              %{"bbox" => [10, 10, 200, 100], "label" => "text", "score" => 0.9, "order" => 0}
-            ]
-          })
 
         conn.request_path == "/v1/chat/completions" and reply == :error ->
           conn |> Plug.Conn.put_status(500) |> Req.Test.json(%{"detail" => "failed"})

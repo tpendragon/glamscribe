@@ -1,33 +1,22 @@
 defmodule OcrRunner.Router do
   @moduledoc """
-  Chooses a pipeline for an item (and language hints for its pages).
-
-  v0: rule-based on IIIF metadata (language, format/type). This is the
-  slot where the learned page/resource classifier will plug in.
+  An item's route from its catalog record: the language's expected scripts
+  and reading direction (hints for its pages). The pipeline is `"auto"`:
+  each page is routed when a volunteer leases it (`OcrRunner.PageRouter`).
   """
 
   alias OcrRunner.Quality
-
-  # per-page routing (OcrRunner.PageRouter) unless a rule picks a fixed pipeline
-  @default "auto"
 
   def route_item(manifest) do
     md = manifest.metadata || %{}
     lang = md["Language"] || md["language"]
     scripts = Quality.scripts_for_language(lang)
-    type = String.downcase("#{md["Type"]} #{md["Format"]} #{md["Genre"]}")
-
-    pipeline =
-      Application.get_env(:ocr_runner, :route_rules, [])
-      |> Enum.find_value(@default, fn {pred, p} ->
-        if pred.(%{scripts: scripts, type: type, lang: lang}), do: p
-      end)
 
     %{
-      pipeline: pipeline,
+      pipeline: "auto",
       language: lang,
       expected_scripts: scripts,
-      direction: direction(scripts, manifest.viewing_direction),
+      direction: direction(scripts),
       reason: "rules v0 (language=#{inspect(lang)})"
     }
   end
@@ -43,12 +32,9 @@ defmodule OcrRunner.Router do
     }
   end
 
-  defp direction(scripts, vd) do
-    cond do
-      vd == "right-to-left" and scripts in [[:han], [:han, :kana]] -> "vertical_rtl"
-      scripts in [[:han], [:han, :kana]] -> "vertical_rtl"
-      scripts in [[:arabic], [:hebrew]] -> "rtl"
-      true -> "ltr"
-    end
-  end
+  # Chinese and Japanese read in vertical columns, right to left, whatever
+  # the manifest's viewingDirection says
+  defp direction(scripts) when scripts in [[:han], [:han, :kana]], do: "vertical_rtl"
+  defp direction(scripts) when scripts in [[:arabic], [:hebrew]], do: "rtl"
+  defp direction(_scripts), do: "ltr"
 end
