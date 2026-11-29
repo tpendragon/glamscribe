@@ -97,9 +97,9 @@ defmodule OcrRunnerWeb.Layouts do
           <% else %>
             <.link
               id="sign-in"
-              href={~p"/auth/google"}
+              href={sign_in_path()}
               class="rounded px-2 py-1 text-stone-400 transition-colors hover:bg-stone-50 hover:text-stone-900"
-              title="Admins sign in with Google"
+              title={sign_in_title()}
             >
               Sign in
             </.link>
@@ -191,4 +191,17 @@ defmodule OcrRunnerWeb.Layouts do
     </div>
     """
   end
+
+  # dev builds sign admins in locally (OcrRunnerWeb.DevAuthController)
+  @dev_admin_login Application.compile_env(:ocr_runner, :dev_admin_login, false)
+
+  @doc false
+  def sign_in_path(dev_login? \\ @dev_admin_login)
+  def sign_in_path(true), do: "/dev/sign-in"
+  def sign_in_path(false), do: ~p"/auth/google"
+
+  @doc false
+  def sign_in_title(dev_login? \\ @dev_admin_login)
+  def sign_in_title(true), do: "Sign in as the local admin (dev only)"
+  def sign_in_title(false), do: "Admins sign in with Google"
 end

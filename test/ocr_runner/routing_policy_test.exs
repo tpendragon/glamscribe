@@ -43,13 +43,22 @@ defmodule OcrRunner.RoutingPolicyTest do
              RoutingPolicy.choose(a, :volunteer)
   end
 
-  test "the checked-in approved table matches the cells' defaults until something is approved" do
+  test "the checked-in table: seeded cells match their defaults, approved ones carry evidence" do
     Application.delete_env(:ocr_runner, :routing_approved)
     table = RoutingPolicy.approved()
 
-    for c <- RoutingPolicy.cells() do
-      assert Map.take(table[c.id] || c.default, ~w(accurate volunteer read)) == c.default, c.id
+    for c <- RoutingPolicy.cells(), entry = table[c.id] || c.default do
+      if String.starts_with?(entry["approved_by"] || "seed", "seed") do
+        assert Map.take(entry, ~w(accurate volunteer read)) == c.default, c.id
+      else
+        assert %{"pages" => pages} = entry["evidence"], c.id
+        assert pages > 0 and is_binary(entry["accurate"]) and is_binary(entry["volunteer"]), c.id
+      end
     end
+
+    # approved 2026-11-29: browser Nemotron reads monotonic Greek for volunteers
+    assert %{"volunteer" => "browser-nemotron", "accurate" => "nemotron-page"} =
+             table["greek-monotonic"]
   end
 
   test "proposes the lowest cer_w for accurate, a browser model only within the bar" do

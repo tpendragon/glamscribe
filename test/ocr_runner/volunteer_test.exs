@@ -511,7 +511,7 @@ defmodule OcrRunner.VolunteerTest do
       assert route["reason"] =~ "polytonic or undated"
     end
 
-    test "Chinese tables go to browsers running the 4B; Chinese TOCs queue for Ovis",
+    test "Chinese tables and (since 2026-11-28) Chinese TOCs go to browsers running the 4B",
          %{item: item} do
       Repo.update_all(Item,
         set: [route: %{"expected_scripts" => ["han"], "language" => "Chinese"}]
@@ -530,14 +530,18 @@ defmodule OcrRunner.VolunteerTest do
       {:ok, route} =
         Volunteer.submit_route("ada", u2.page_id, Map.merge(zh, %{"table_kind" => "toc"}))
 
-      assert route["pipeline"] == "ovis" and route["reason"] =~ "table of contents"
+      assert route["pipeline"] == "browser-lighton3-4b" and route["table_kind"] == "toc"
 
-      {:ok, b} = Volunteer.lease("big", pipelines: ["browser-lighton3-4b"])
-      assert b.page_id == u.page_id and b.route["read"] == %{"max_side" => 1024, "mode" => "page"}
-      # the TOC isn't offered to another 4B host: it waits for someone running Ovis
-      assert Volunteer.lease("big2", pipelines: ["browser-lighton3-4b"]) == :none
-      assert {:ok, %{page_id: id}} = Volunteer.lease("cli", pipelines: ["ovis"])
-      assert id == u2.page_id
+      # both are offered to 4B hosts at 1024 px; nothing waits for Ovis
+      leased =
+        for host <- ["big", "big2"] do
+          {:ok, l} = Volunteer.lease(host, pipelines: ["browser-lighton3-4b"])
+          assert l.route["read"] == %{"max_side" => 1024, "mode" => "page"}
+          l.page_id
+        end
+
+      assert Enum.sort(leased) == Enum.sort([u.page_id, u2.page_id])
+      assert Volunteer.lease("cli", pipelines: ["ovis"]) == :none
     end
 
     test "work for a model nobody hosts waits, and demand says so", %{item: item} do

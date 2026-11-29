@@ -57,6 +57,11 @@ config :ocr_runner, OcrRunnerWeb.Endpoint,
 # Enable dev routes for dashboard and mailbox
 config :ocr_runner, dev_routes: true
 
+# Local admin sign-in without Google: `GET /dev/sign-in` signs you in as the
+# first ADMIN_EMAILS address (OcrRunnerWeb.DevAuthController). Compile-time,
+# and set ONLY here: test and prod builds don't even have the route.
+config :ocr_runner, dev_admin_login: true
+
 # Do not include metadata nor timestamps in development logs
 config :logger, :default_formatter, format: "[$level] $message\n"
 

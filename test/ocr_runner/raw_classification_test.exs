@@ -125,7 +125,7 @@ defmodule OcrRunner.RawClassificationTest do
           do: assert(c[k] == want[k], k)
 
       assert c["table_kind"] == "toc"
-      assert PageRouter.decide(c, [:han], :volunteer, "Chinese").pipeline == "ovis"
+      assert PageRouter.decide(c, [:han], :volunteer, "Chinese").pipeline == "browser-lighton3-4b"
     end
   end
 end

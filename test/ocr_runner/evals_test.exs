@@ -75,8 +75,9 @@ defmodule OcrRunner.EvalsTest do
     test "Chinese tables vs tables of contents", %{routes: r} do
       assert picks(r, "table_zh", :volunteer) == ["browser-lighton3-4b"]
       assert picks(r, "table_zh", :accurate) == ["chandra-page"]
-      assert picks(r, "zh_toc", :volunteer) == ["ovis"]
-      assert picks(r, "zh_toc", :accurate) == ["ovis"]
+      # approved 2026-11-28
+      assert picks(r, "zh_toc", :volunteer) == ["browser-lighton3-4b"]
+      assert picks(r, "zh_toc", :accurate) == ["chandra-page"]
     end
 
     test "every eval category is covered, and catalogue languages are set", %{routes: r} do

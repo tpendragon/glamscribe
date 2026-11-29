@@ -118,12 +118,14 @@ defmodule OcrRunner.PageRouterTest do
       assert en.pipeline == browser
       assert en.read == %{max_side: 1024, mode: "page"}
 
-      # Spanish print and tables: 1540 px
-      for attrs <- [%{}, %{"layout" => "table_or_toc"}] do
-        es = vol.(attrs, nil, "Spanish")
-        assert es.pipeline == browser
-        assert es.read == %{max_side: 1540, mode: "page"}
-      end
+      # Spanish print: 1540 px; Spanish tables (approved 2026-11-28): 1540 px
+      # with room for 8192 tokens
+      es = vol.(%{}, nil, "Spanish")
+      assert es.pipeline == browser and es.read == %{max_side: 1540, mode: "page"}
+
+      es = vol.(%{"layout" => "table_or_toc"}, nil, "Spanish")
+      assert es.pipeline == browser
+      assert es.read == %{max_side: 1540, mode: "page", max_new_tokens: 8192}
 
       # Russian (also with English in the catalog): 1540 px
       for lang <- ["Russian", "Russian; English"] do
@@ -200,14 +202,18 @@ defmodule OcrRunner.PageRouterTest do
       assert PageRouter.decide(t, [:han], :fast).pipeline == "chandra-page"
     end
 
-    test "Chinese TOCs stay on Ovis everywhere (no browser model is close)" do
+    test "Chinese TOCs: Chandra for accuracy, the browser 4B for volunteers (approved 2026-11-28)" do
       toc = zh(%{"layout" => "table_or_toc", "table_kind" => "toc"})
 
-      for profile <- [:volunteer, :accurate, :fast] do
+      # approvals set accurate and volunteer; :fast keeps the hand-made choice
+      for {profile, pipeline} <- [accurate: "chandra-page", fast: "ovis"] do
         r = PageRouter.decide(toc, [:han], profile, "Chinese")
-        assert r.pipeline == "ovis", "#{profile} -> #{r.pipeline}"
+        assert r.pipeline == pipeline, "#{profile} -> #{r.pipeline}"
         refute Map.has_key?(r, :read)
       end
+
+      r = PageRouter.decide(toc, [:han], :volunteer, "Chinese")
+      assert r.pipeline == "browser-lighton3-4b" and r.read == %{max_side: 1024, mode: "page"}
     end
 
     test "table-or-TOC the layout model couldn't call is treated as a table" do
@@ -219,8 +225,12 @@ defmodule OcrRunner.PageRouterTest do
       # plain Chinese text and Japanese tables keep Ovis
       assert PageRouter.decide(zh(%{}), [:han], :volunteer, "Chinese").pipeline == "ovis"
 
+      # Japanese tables fall in the CJK table-of-contents cell, approved for the
+      # browser 4B on 2026-11-28
       ja = Map.merge(unk, %{"scripts" => ["han", "kana"]})
-      assert PageRouter.decide(ja, [:han, :kana], :volunteer, "Japanese").pipeline == "ovis"
+
+      assert PageRouter.decide(ja, [:han, :kana], :volunteer, "Japanese").pipeline ==
+               "browser-lighton3-4b"
     end
 
     test "a table the page classifier missed takes English print off the 1024 px browser read" do

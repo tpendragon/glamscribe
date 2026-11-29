@@ -36,11 +36,20 @@
       "volunteer": "browser-lighton3-4b"
     },
     "chinese-toc": {
-      "accurate": "ovis",
-      "approved_at": "2026-11-28T00:00:00Z",
-      "approved_by": "seed: the hand-made table",
-      "read": null,
-      "volunteer": "ovis"
+      "accurate": "chandra-page",
+      "approved_at": "2026-11-28T10:30:55Z",
+      "approved_by": "web",
+      "evidence": {
+        "accurate_cer_w": 0.0243,
+        "flags": [],
+        "pages": 6,
+        "volunteer_cer_w": 0.0216
+      },
+      "read": {
+        "max_side": 1024,
+        "mode": "page"
+      },
+      "volunteer": "browser-lighton3-4b"
     },
     "cjk-woodblock": {
       "accurate": "ovis",
@@ -74,10 +83,19 @@
       "volunteer": "chandra-page"
     },
     "spanish-table": {
-      "accurate": "lighton4b",
-      "approved_at": "2026-11-28T00:00:00Z",
-      "approved_by": "seed: the hand-made table",
+      "accurate": "qwen35-4b>chandra",
+      "approved_at": "2026-11-28T10:31:05Z",
+      "approved_by": "web",
+      "evidence": {
+        "accurate_cer_w": 0.0335,
+        "flags": [
+          "accurate pick within 0.01 of the runner-up"
+        ],
+        "pages": 3,
+        "volunteer_cer_w": 0.0085
+      },
       "read": {
+        "max_new_tokens": 8192,
         "max_side": 1540,
         "mode": "page"
       },
@@ -152,15 +170,20 @@
       "volunteer": "browser-lighton3-1b"
     },
     "greek-monotonic": {
-      "accurate": "chandra-page",
-      "approved_at": "2026-11-28T00:00:00Z",
-      "approved_by": "seed: the hand-made table",
-      "read": {
-        "max_side": 1540,
-        "mode": "regions",
-        "page_max_side": 1024
+      "accurate": "nemotron-page",
+      "approved_at": "2026-11-29T06:31:06Z",
+      "approved_by": "cli:treydt@gmail.com",
+      "evidence": {
+        "accurate_cer_w": 0.0088,
+        "flags": [],
+        "pages": 11,
+        "volunteer_cer_w": 0.0127
       },
-      "volunteer": "browser-lighton3-1b"
+      "read": {
+        "max_side": 2048,
+        "mode": "page"
+      },
+      "volunteer": "browser-nemotron"
     },
     "greek-polytonic": {
       "accurate": "chandra-page",

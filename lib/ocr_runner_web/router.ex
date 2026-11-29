@@ -121,6 +121,16 @@ defmodule OcrRunnerWeb.Router do
   end
 
   # Operator dashboards, admins only (plug on the HTTP request, on_mount on
+  # Dev-only admin sign-in without Google (config/dev.exs sets
+  # :dev_admin_login; the route isn't compiled into test or prod builds)
+  if Application.compile_env(:ocr_runner, :dev_admin_login, false) do
+    scope "/dev", OcrRunnerWeb do
+      pipe_through :browser
+
+      get "/sign-in", DevAuthController, :sign_in
+    end
+  end
+
   # the socket, and Oban Web's own resolver)
   scope "/dev" do
     pipe_through [:browser, :admin]
