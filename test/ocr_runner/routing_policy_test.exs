@@ -255,6 +255,29 @@ defmodule OcrRunner.RoutingPolicyTest do
     assert y0 < y1 and x0 < x1
   end
 
+  test "only runs marked INVALID (upper case) are left out of the evidence" do
+    [page] = ids(~w(el_print)) |> Enum.take(1)
+
+    run = fn notes, cer ->
+      r = OcrRunner.Repo.insert!(%Evals.Run{pipeline: "tesseract", notes: notes, status: "done"})
+
+      OcrRunner.Repo.insert!(%Evals.Result{
+        eval_run_id: r.id,
+        page_key: page,
+        category: "el_print",
+        cer: cer,
+        output: "",
+        stats: %{"ref_chars" => 100}
+      })
+    end
+
+    run.("a rerun of invalid run 159", 0.1)
+    run.("INVALID: the server was down", 1.0)
+
+    # the later run is INVALID, so the rerun (whose note says "invalid") counts
+    assert %{^page => {0.1, 100}} = RoutingPolicy.evidence()[{"tesseract", nil}]
+  end
+
   test "browser imports of other models carry no regions (the bench runs no layout)" do
     [page] = ids(~w(el_print)) |> Enum.take(1)
     gt = Evals.pages() |> Enum.find(&(&1.id == page))

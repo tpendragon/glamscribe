@@ -506,7 +506,12 @@ defmodule OcrRunner.RoutingPolicy do
     runs =
       Repo.all(
         from r in Run,
-          where: r.status == "done" and (is_nil(r.notes) or not like(r.notes, "%INVALID%")),
+          # a run is marked bad with "INVALID" in its notes; instr is
+          # case-sensitive (SQLite's LIKE isn't, and "invalid" in an
+          # ordinary note must not drop a run)
+          where:
+            r.status == "done" and
+              (is_nil(r.notes) or fragment("instr(?, 'INVALID') = 0", r.notes)),
           select: %{id: r.id, pipeline: r.pipeline, config: r.config}
       )
 
