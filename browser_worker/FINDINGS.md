@@ -769,3 +769,135 @@ default until approved. Proposals:
   Nemotron Parse (0.63B, a command-line model).
 * Greek print, polytonic or undated (3 pages): Qwen 4B → Chandra 0.049,
   Chandra 2 0.053 (flagged: within 0.01); every browser read 0.33 or worse.
+
+### Chandra 2 in the browser on Greek (2026-11-28)
+
+It had only been benched on Hebrew print. On the 8 Greek pages (1540 px,
+1.2 MP cap, q4 WebGPU; ~2 min/page, peak RSS 18.8 GB):
+
+| page | orthography | 2048 tokens | 8192 tokens | native Chandra 2 |
+|---|---|---|---|---|
+| 43624dee book (1884) | polytonic | 0.054 | (same) | 0.039 |
+| 32a01019 table (1909) | polytonic | 0.595 (cut off) | 0.093 | 0.052 |
+| 90bfc96f poster (1980–86) | polytonic | 0.116 | (same) | 0.111 |
+| 72a9f7ec poster | monotonic | 0.011 | (same) | 0.006 |
+| 957ac153 poster | monotonic | 0.005 | (same) | 0.009 |
+| 335b4bc8 poster | monotonic | 0.046 | (same) | 0.034 |
+| 84d844c6 poster | monotonic | 0.353 (cut off) | 0.012 | 0.006 |
+| 14338316 leaflet | monotonic | 0.619 (cut off) | 1.617 (loops) | 0.041 |
+
+"(same)": pages that stopped under 2048 tokens read identically with a
+higher cap, so the 8192 read (run 155) reuses them. With 8192 tokens browser
+Chandra is the only browser read that handles polytonic Greek (cer_w 0.080
+vs Qwen 4B → Chandra 0.049, outside the bar), but on the dense leaflet
+(16k chars, small type at 1.2 MP) it misreads and then repeats one sentence
+to the token limit. Monotonic cer_w is dominated by that page. Neither cell
+changes: modern Greek → Nemotron Parse, polytonic → Qwen 4B → Chandra.
+
+## Nemotron 3.5 Parse in the browser (2026-11-28)
+
+**Verdict: feasible, and it already runs.** A hand-written ONNX export runs in
+onnxruntime-web 1.31.1 on WebGPU in our bench harness: 461 MB download (q4),
+**2.7 GB peak RSS**, 42–58 tok/s, 26–188 s a page. On the 5 monotonic Greek
+pages, browser q4 scores cer_w **0.046** with production post-processing, against
+0.006 native. All of the gap is one page whose text came out labelled
+`<class_Picture>`, and production drops those blocks. If Picture text is kept,
+cer_w is **0.012**, better than Chandra 2 (0.031) and LightOn-3 1B region mode
+(0.057). Quantization makes the reads noisy, so this needs more eval pages
+before routing changes.
+
+**Architecture.** `RadioMBartPrefixForCausalLM`: a C-RADIOv4-SO400M ViT (27
+blocks, 1152 wide, 16 heads, patch 16) runs on NaViT-packed patches of the page
+at up to 2048×1664 (H×W, never upscaled, padded white to 16 rows and 64
+columns). Its learned 128×128 position grid is resampled to the content size.
+The neck merges 4 patches per row and adds 1 summary token, so the decoder
+gets rows·cols/4 + 1 prefix embeddings (1411–2882 on these pages). The decoder
+is 10 mBART layers used as a causal prefix LM: no cross-attention, no position
+embeddings, GQA 16/8, tied embeddings, vocab 72512, Nougat byte-level BPE.
+There is no transformers.js class for it, and no Florence/Donut relative fits,
+because there is no encoder-decoder cross-attention. On HF, `XDcobra/Nemotron-3.5-Parse-ONNX`
+(fp16/int8, react-native onnxruntime, 0 downloads) is not a transformers.js build.
+We did not use it.
+
+**Export** (`nemotron_export.py`; weights from the local MLX bf16 build, so no
+download). We reimplemented the model in torch (~150 lines, mirroring
+mlx-vlm's `nemotron_parse_v3_5`) and exported it with the legacy `torch.onnx.export` as
+three graphs:
+`vision_encoder` (patches[N,768] plus the position-resampling matrices
+pos_wy[R,128] and pos_wx[C,128], which the caller computes) → `image_embeds`; `embed_tokens`;
+`decoder_model_merged` (inputs_embeds, attention_bias[T,S], KV cache →
+last-position logits only). Quantized like our other builds (MatMulNBits block
+32 asymmetric). The torch module and the ONNX fp32 graphs give identical
+tokens (first 300 on 335b4bc8); against MLX they reach the same CER on 4 of 5
+pages. Two things mattered for the browser:
+* Vision attention is unrolled per head. At 11.5k tokens a [16,N,N] score
+  tensor would be 8.5 GB per layer; one head's is 0.5 GB.
+* The decoder takes its causal mask as an input and does GQA by reshaping,
+  without repeat_interleave. The first graph built the mask from shape ops
+  inside the graph and ran per head, and decoded at **7 tok/s**. With these
+  changes it decodes at **51–58 tok/s**.
+
+Browser runner: `nemotron.js` (onnxruntime-web directly; the tokenizer comes from
+transformers.js; KV cache stays on the GPU), wired into `glm.html` when the
+model name contains "Nemotron". So `bench_ocr.mjs 8777 webgpu q4 0 <pages> ocr-runner/Nemotron-3.5-Parse-ONNX`
+works, and so does the dtype `{"vision_encoder":"q8"}`. Score the runs with `score_nemotron.exs`,
+which applies PageProcessor's `:nemotron` post-processing to the raw output.
+
+| CER (production post-processing) | native MLX bf16 (run 141) | ONNX fp32 (CPU) | **browser q4** | browser q4, vision q8 | ref chars |
+|---|---|---|---|---|---|
+| el_print__14338316_001 | 0.0041 | 0.0042 | 0.0051 | 0.0315 (skipped a paragraph) | 8915 |
+| el_print__335b4bc8_001 | 0.0082 | 0.0340 | 0.0095 | 0.0109 | 1476 |
+| el_print__72a9f7ec_000 | 0.0049 | 0.0049 | 0.0049 | 0.0065 | 640 |
+| el_print__84d844c6_001 | 0.0034 | 0.0034 | 0.0164 | 0.0042 | 2656 |
+| el_print__957ac153_000 | 0.0457 | 0.0457 | **0.8598** (text inside a Picture block) | 0.0425 | 642 |
+| **cer_w, 5 monotonic Greek** | **0.006** | 0.009 | **0.046** (0.012 keeping Picture text) | 0.024 | |
+| en_print__df64d289_008 | 0.0032 | | | 0.0032 | 1252 |
+| en_print__df64d289_017 | 0.0984 | | | 0.0931 | 769 |
+
+* q4 in the browser matches onnxruntime CPU q4 almost exactly (0.0051 vs
+  0.0044 on the big page; the other four are identical). So WebGPU is faithful,
+  and the gap comes from quantization. A swap test on 957ac153 found the
+  cause: vision q4 with an fp32 decoder still fails (0.82), while fp32 vision
+  with a q4 decoder is fine (0.043). The q4 decoder is lossless enough.
+* q8 vision (MatMulNBits 8-bit; it runs on WebGPU, 516 MB instead of 291 MB)
+  fixes 957ac153 but skips a paragraph on the big page. Each quantization
+  shifts which pages a greedy 0.6B read derails on. Even the fp32 ONNX graph
+  (from bf16 weights) differs from MLX on 335b4bc8 (0.034 vs 0.008). Five
+  pages cannot separate q4 from q8. Both are within noise of Chandra 2, and
+  better than every other browser read.
+* Speed (M1 Ultra, WebGPU): vision encoder 4.8 s for 54×104 patches (a
+  landscape page fitted to 1664 wide) and 23.5 s for 125×92 (portrait, 2000 px
+  tall). Decoding runs 55–58 tok/s, falling to 42 tok/s at 7.3k tokens. Pages
+  take 26–56 s; the 8.9k-char leaflet takes 188 s (7289 tokens). Native MLX
+  takes 4–20 s a page. Model load (session creation, local server) takes 16–19 s.
+* Memory: peak RSS **2.7 GB** (q4) and 3.0 GB (q8 vision), against about 7 GB for
+  LightOn-3 1B and about 18 GB for Chandra 2. It would fit on most volunteer machines.
+* Download: vision 291 MB + decoder 122 MB + embed 48 MB + tokenizer 7.6 MB
+  = **~470 MB** (q4), or ~690 MB with q8 vision.
+
+**Licence.** Weights are under OpenMDW-1.1 (permissive: "deal in the Model Materials
+without restriction"). Redistribution only requires shipping the licence text and
+NVIDIA's notices: `LICENSE`, `THIRD_PARTY_NOTICES.md`, and
+`TOKENIZER_ATTRIBUTION.md` (the tokenizer is MIT, from Nougat). The export copies all
+three, so `ocr-runner/Nemotron-3.5-Parse-ONNX` is fine to publish. For a published
+build, re-export from NVIDIA's fp32 safetensors instead of the bf16 MLX copy
+(same script, different loader).
+
+**Not done.**
+* WASM/CPU: not tried. The vision encoder's 0.5 GB per-head scores would fit,
+  but it would be slow.
+* worker.js / coordinator wiring: not done (no `browser-nemotron` pipeline,
+  no routing changes).
+* The `<class_Picture>` drop: post-processing could keep Picture blocks whose
+  text is long. That is an Elixir change and is not made here, but it is what
+  turns q4 from 0.046 into 0.012.
+* fp16 vision weights (fp32 compute) as a middle ground.
+* More monotonic Greek and English pages, to measure q4 against q8 properly.
+
+Files: `nemotron_export.py` (export, quantize `[bits] [graphs]`, CPU reference
+runs `torch|ort|ort_q4 IMAGES` with `SFX_<graph>` overrides), `nemotron.js`,
+`score_nemotron.exs` (`KEEP_PICTURE=1` what-if), `glm.html` (Nemotron hook),
+and results `results/ocr_Nemotron-3.5-Parse-ONNX_webgpu_{q4_0_el_mono,mixed_0_el_mono_en}.json`
+and `results/nemotron_ort_*_cpu.jsonl`. Weights are in
+`models/ocr-runner/Nemotron-3.5-Parse-ONNX/` (gitignored; 4.0 GB including
+the fp32 graphs kept for re-quantizing).

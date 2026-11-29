@@ -115,7 +115,25 @@ defmodule OcrRunner.RoutingPolicy do
       %{
         pipeline: "browser-chandra2",
         read: %{"mode" => "page", "max_side" => 1540, "max_pixels" => 1_200_000},
-        files: [r.("ocr_chandra-ocr-2-ONNX_webgpu_q4_1540_he_1200k.json")]
+        files: [
+          r.("ocr_chandra-ocr-2-ONNX_webgpu_q4_1540_he_1200k.json"),
+          r.("ocr_chandra-ocr-2-ONNX_webgpu_q4_1540_el.json")
+        ]
+      },
+      # pages that stopped under 2048 tokens read the same with a higher cap
+      # (greedy decoding), so the 2048 run fills in for them
+      %{
+        pipeline: "browser-chandra2",
+        read: %{
+          "mode" => "page",
+          "max_side" => 1540,
+          "max_pixels" => 1_200_000,
+          "max_new_tokens" => 8192
+        },
+        files: [
+          r.("ocr_chandra-ocr-2-ONNX_webgpu_q4_1540_el.json"),
+          r.("ocr_chandra-ocr-2-ONNX_webgpu_q4_1540_el_tok8k.json")
+        ]
       }
     ]
   end

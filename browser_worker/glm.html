@@ -35,7 +35,10 @@
   }
 
   try {
-    const ocr = await loadOcr(opts);
+    // Nemotron Parse has its own runner (nemotron.js: onnxruntime-web, no transformers.js model class)
+    const ocr = opts.model.includes("Nemotron")
+      ? await (await import("./nemotron.js")).loadNemotron({ device: opts.device, dtype: opts.dtype })
+      : await loadOcr(opts);
     log(`loaded ${opts.model} ${opts.device}/${opts.dtype} in ${ocr.load_ms.toFixed(0)} ms`);
     const results = [];
     // split on "," except the commas inside a crop's numbers
