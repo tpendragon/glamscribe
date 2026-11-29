@@ -37,11 +37,11 @@ defmodule OcrRunnerWeb.UI do
   def pct(nil), do: "—"
   def pct(v) when is_number(v), do: :erlang.float_to_binary(v * 100.0, decimals: 1) <> "%"
 
-  def num(nil, _), do: "—"
   def num(v, d) when is_number(v), do: :erlang.float_to_binary(v * 1.0, decimals: d)
+  def num(_, _), do: "—"
 
-  def secs(nil), do: "—"
-  def secs(ms) when is_integer(ms), do: num(ms / 1000, 1) <> "s"
+  def secs(ms) when is_number(ms), do: num(ms / 1000, 1) <> "s"
+  def secs(_), do: "—"
 
   def date(nil), do: "—"
   def date(%NaiveDateTime{} = dt), do: Calendar.strftime(dt, "%Y-%m-%d %H:%M")
@@ -265,13 +265,16 @@ defmodule OcrRunnerWeb.UI do
   def bbox(%{"bbox" => [x1, y1, x2, y2]}), do: [x1, y1, x2, y2]
   def bbox(_), do: [0, 0, 0, 0]
 
-  def flags(r), do: List.wrap(r["flags"])
+  def flags(%{"flags" => fs}), do: fs |> List.wrap() |> Enum.filter(&is_binary/1)
+  def flags(_), do: []
 
   @doc "Regions sorted by reading order (regions without order keep their position)."
   def in_reading_order(regions) do
     regions
+    |> List.wrap()
+    |> Enum.filter(&is_map/1)
     |> Enum.with_index()
-    |> Enum.sort_by(fn {r, i} -> {r["order"] || i, i} end)
+    |> Enum.sort_by(fn {r, i} -> {if(is_number(r["order"]), do: r["order"], else: i), i} end)
     |> Enum.map(&elem(&1, 0))
   end
 end

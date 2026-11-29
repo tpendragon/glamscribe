@@ -31,6 +31,10 @@ defmodule OcrRunner.VolunteerTest do
 
   defp result(text), do: %{text: text, pipeline: "auto", provenance: %{"runtime" => "test"}}
 
+  # a page must be routed before anyone may read it (gold pages too)
+  defp route_pages(pipeline \\ "auto"),
+    do: Repo.update_all(Page, set: [route: %{"pipeline" => pipeline}])
+
   describe "offering items" do
     test "an item with a hand-picked pipeline skips sorting: its pages are routed to it",
          %{item: item} do
@@ -49,6 +53,7 @@ defmodule OcrRunner.VolunteerTest do
     test "re-offering supersedes earlier readings and lets their readers read again",
          %{item: item} do
       Volunteer.offer_item(item.id, 1, [0])
+      route_pages()
       {:ok, u} = Volunteer.lease("alice")
       {:ok, c} = Volunteer.submit("alice", u.page_id, result("First"))
       assert Repo.get!(Page, u.page_id).status == "done"
@@ -77,7 +82,7 @@ defmodule OcrRunner.VolunteerTest do
       route_pipeline = Repo.get!(Page, id).route["pipeline"]
       {:ok, again} = Volunteer.lease("alice", pipelines: [route_pipeline], item_id: item.id)
       assert again.page_id == id
-      {:ok, c2} = Volunteer.submit("alice", id, result("Second"))
+      {:ok, c2} = Volunteer.submit("alice", id, %{result("Second") | pipeline: route_pipeline})
       assert c2.status == "accepted"
       assert Repo.get!(Page, id).text == "Second"
     end
@@ -125,6 +130,8 @@ defmodule OcrRunner.VolunteerTest do
       Volunteer.offer_item(it.id)
     end
 
+    route_pages("t")
+
     items = fn worker, scripts ->
       Stream.repeatedly(fn -> Volunteer.lease(worker, scripts: scripts) end)
       |> Stream.take_while(&match?({:ok, _}, &1))
@@ -164,6 +171,7 @@ defmodule OcrRunner.VolunteerTest do
       Volunteer.offer_item(it.id)
     end
 
+    route_pages("t")
     {:ok, u} = Volunteer.lease("latin-reader", scripts: ["latin"])
     assert u.item_id == "item-null"
     {:ok, _} = Volunteer.submit("latin-reader", u.page_id, %{text: "x", pipeline: "t"})
@@ -192,6 +200,7 @@ defmodule OcrRunner.VolunteerTest do
 
   test "a single trusted contribution is accepted onto the page", %{item: item} do
     Volunteer.offer_item(item.id)
+    route_pages()
     {:ok, unit} = Volunteer.lease("alice")
     assert {:ok, c} = Volunteer.submit("alice", unit.page_id, result("Hello world"))
     assert c.status == "accepted"
@@ -201,11 +210,14 @@ defmodule OcrRunner.VolunteerTest do
     assert page.text == "Hello world"
     assert page.pipeline == "volunteer:auto"
     assert page.stats["worker"] == "alice" and page.stats["runtime"] == "test"
+    # the route it was leased under, not one the worker sent
+    assert page.stats["route"] == %{"pipeline" => "auto"}
     assert is_nil(page.leased_by)
   end
 
   test "browser LightOn output is cleaned like the local pipeline", %{item: item} do
     Volunteer.offer_item(item.id)
+    route_pages("browser-lighton3-1b")
     {:ok, unit} = Volunteer.lease("alice")
 
     {:ok, c} =
@@ -218,12 +230,13 @@ defmodule OcrRunner.VolunteerTest do
     assert Repo.get!(Page, unit.page_id).text == "Real text"
   end
 
-  test "browser layout regions are kept; malformed ones and unknown keys are dropped",
+  test "browser layout regions are kept, unknown keys dropped; malformed regions are refused",
        %{item: item} do
     Volunteer.offer_item(item.id)
+    route_pages("browser-glm")
     {:ok, unit} = Volunteer.lease("alice")
 
-    regions = [
+    good = [
       %{"order" => -1, "label" => "page", "bbox" => [0, 0, 1000, 1400], "model" => "browser-glm"},
       %{
         "order" => 0,
@@ -233,21 +246,27 @@ defmodule OcrRunner.VolunteerTest do
         "text" => nil,
         "tier" => 1,
         "evil" => String.duplicate("x", 10_000)
-      },
-      %{"label" => "text", "bbox" => [1, 2, 3]},
-      %{"label" => "text", "bbox" => ["a", 2, 3, 4]},
-      %{"label" => String.duplicate("l", 41), "bbox" => [1, 2, 3, 4]},
-      %{"bbox" => [1, 2, 3, 4]},
-      "not a region"
+      }
     ]
 
-    {:ok, c} =
-      Volunteer.submit("alice", unit.page_id, %{
-        text: "T",
-        pipeline: "browser-glm",
-        regions: regions
-      })
+    submit = fn regions ->
+      Volunteer.submit("alice", unit.page_id, %{text: "T", pipeline: "browser-glm", regions: regions})
+    end
 
+    for bad <- [
+          %{"label" => "text", "bbox" => [1, 2, 3]},
+          %{"label" => "text", "bbox" => ["a", 2, 3, 4]},
+          %{"label" => String.duplicate("l", 41), "bbox" => [1, 2, 3, 4]},
+          %{"bbox" => [1, 2, 3, 4]},
+          "not a region"
+        ] do
+      assert {:error, %Ecto.Changeset{}} = submit.(good ++ [bad])
+    end
+
+    # nothing was stored and the lease is still alice's
+    assert Repo.get!(Page, unit.page_id).leased_by == "alice"
+
+    {:ok, c} = submit.(good)
     assert [%{"label" => "page"}, %{"label" => "text", "score" => 0.9} = text] = c.regions
     refute Map.has_key?(text, "evil")
     assert Repo.get!(Page, unit.page_id).regions == c.regions
@@ -314,15 +333,18 @@ defmodule OcrRunner.VolunteerTest do
 
   test "only the lease holder can submit; settled pages refuse more", %{item: item} do
     Volunteer.offer_item(item.id)
+    route_pages()
     {:ok, unit} = Volunteer.lease("alice")
     assert {:error, :not_leased} = Volunteer.submit("mallory", unit.page_id, result("spam"))
     {:ok, _} = Volunteer.submit("alice", unit.page_id, result("ok"))
-    assert {:error, :already_settled} = Volunteer.submit("bob", unit.page_id, result("late"))
+    # nobody holds a lease on a settled page
+    assert {:error, :not_leased} = Volunteer.submit("bob", unit.page_id, result("late"))
     assert {:error, :not_found} = Volunteer.submit("alice", -1, result("x"))
   end
 
   test "replicated pages are accepted when workers agree", %{item: item} do
     Volunteer.offer_item(item.id, 2)
+    route_pages()
     {:ok, u} = Volunteer.lease("alice", item_id: item.id)
     {:ok, c1} = Volunteer.submit("alice", u.page_id, result("The quick brown fox"))
     assert c1.status == "submitted"
@@ -343,6 +365,7 @@ defmodule OcrRunner.VolunteerTest do
 
   test "replicas that disagree mark the page disputed", %{item: item} do
     Volunteer.offer_item(item.id, 2)
+    route_pages()
     {:ok, u} = Volunteer.lease("alice")
     {:ok, _} = Volunteer.submit("alice", u.page_id, result("The quick brown fox jumps"))
     {:ok, _} = Volunteer.lease("bob")
@@ -355,6 +378,7 @@ defmodule OcrRunner.VolunteerTest do
 
   test "a rejected reading doesn't block re-reading the page", %{item: item} do
     Volunteer.offer_item(item.id)
+    route_pages()
     {:ok, u} = Volunteer.lease("alice", item_id: item.id)
     {:ok, c} = Volunteer.submit("alice", u.page_id, result("garbage"))
 
@@ -374,6 +398,7 @@ defmodule OcrRunner.VolunteerTest do
 
   test "invalid submissions are rejected without consuming the lease", %{item: item} do
     Volunteer.offer_item(item.id)
+    route_pages()
     {:ok, u} = Volunteer.lease("alice")
     assert {:error, %Ecto.Changeset{}} = Volunteer.submit("alice", u.page_id, %{text: nil})
     assert Repo.get!(Page, u.page_id).leased_by == "alice"
@@ -655,6 +680,7 @@ defmodule OcrRunner.VolunteerTest do
     test "submissions broadcast and show up in the summary", %{item: item} do
       Volunteer.subscribe()
       Volunteer.offer_item(item.id)
+      route_pages()
       {:ok, u} = Volunteer.lease("alice")
       {:ok, _} = Volunteer.submit("alice", u.page_id, result("Hello world"))
 
@@ -685,6 +711,7 @@ defmodule OcrRunner.VolunteerTest do
       })
 
       Volunteer.subscribe()
+      route_pages()
       {:ok, u} = Volunteer.lease("carol", gold: true)
       {:ok, %{status: "gold"}} = Volunteer.submit("carol", u.page_id, result("Known text"))
       refute_receive {:contribution, _}
@@ -711,6 +738,7 @@ defmodule OcrRunner.VolunteerTest do
 
     test "gold leases look like normal units and score the worker", %{gold: gold, item: item} do
       Volunteer.offer_item(item.id)
+      route_pages()
       {:ok, unit} = Volunteer.lease("alice", gold: true)
       assert unit.page_id == gold.id
       assert Map.keys(unit) == Map.keys(elem(Volunteer.lease("bob", gold: false), 1))

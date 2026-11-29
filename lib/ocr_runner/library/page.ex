@@ -22,6 +22,8 @@ defmodule OcrRunner.Library.Page do
     field :gold_text, :string
     # volunteer routing decision (see OcrRunner.Volunteer.submit_route/3)
     field :route, :map
+    # an untrusted "none" route waiting for a second router to agree
+    field :route_proposal, :map
     has_many :contributions, OcrRunner.Volunteer.Contribution
     timestamps()
   end

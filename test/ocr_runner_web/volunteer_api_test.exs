@@ -57,7 +57,8 @@ defmodule OcrRunnerWeb.VolunteerApiTest do
       "regions" => [
         %{"bbox" => [0, 0, 10, 10], "label" => "text", "order" => 0, "text" => "Page zero"}
       ],
-      "pipeline" => "auto",
+      # the leased route's pipeline
+      "pipeline" => "glm-gguf",
       "provenance" => %{"models" => [%{"name" => "glm-ocr-gguf"}]}
     }
 
@@ -73,7 +74,7 @@ defmodule OcrRunnerWeb.VolunteerApiTest do
     assert record["schema"] == "ocr_runner.page/2"
     assert record["canvas_id"] == "c0"
     assert record["text"] == "Page zero"
-    assert record["provenance"]["pipeline"] == "volunteer:auto"
+    assert record["provenance"]["pipeline"] == "volunteer:glm-gguf"
     assert record["provenance"]["worker_type"] == "browser"
     # the volunteer's name is not published
     refute data =~ "alice"
@@ -104,15 +105,20 @@ defmodule OcrRunnerWeb.VolunteerApiTest do
       canvas_index: 9,
       image_service: "https://iiif.example.org/gold",
       status: "gold",
-      gold_text: "Known"
+      gold_text: "Known",
+      route: %{"pipeline" => "browser-lighton3-1b"}
     })
 
-    {:ok, unit} = Volunteer.lease("dora", gold: true)
+    {:ok, unit} =
+      Volunteer.lease("dora", gold: true, pipelines: ["browser-lighton3-1b"], browser_only: true)
 
     resp =
       build_conn()
       |> authed(token)
-      |> post(~p"/api/v1/leases/#{unit.page_id}", %{"text" => "Known"})
+      |> post(~p"/api/v1/leases/#{unit.page_id}", %{
+        "text" => "Known",
+        "pipeline" => "browser-lighton3-1b"
+      })
 
     # the worker must not be able to tell it was a test page
     assert %{"status" => "submitted"} = json_response(resp, 201)
