@@ -1,7 +1,30 @@
 defmodule OcrRunnerWeb.LibraryLive do
+  @moduledoc """
+  The public library index: searchable, filterable, keyset-paginated grid of
+  items. All state lives in the URL (`?q=&status=&lang=&sort=&after=|before=`),
+  so every view is linkable; form changes `push_patch/2` and `handle_params/3`
+  re-queries (see `OcrRunner.Library.Browse`).
+  """
   use OcrRunnerWeb, :live_view
 
-  alias OcrRunner.{Library, Models}
+  alias OcrRunner.Library
+  alias OcrRunner.Library.Browse
+
+  # how long to coalesce live "item changed" messages before recounting tabs
+  @recount_after 1_500
+
+  @status_tabs [
+    {nil, "All", :all},
+    {"done", "Transcribed", :done},
+    {"in_progress", "In progress", :in_progress},
+    {"waiting", "Waiting", :waiting}
+  ]
+
+  @sort_options [
+    {"Recently added", "recent"},
+    {"Title A–Z", "title"},
+    {"Most complete", "progress"}
+  ]
 
   @impl true
   def mount(_params, _session, socket) do
@@ -10,206 +33,571 @@ defmodule OcrRunnerWeb.LibraryLive do
     {:ok,
      socket
      |> assign(:page_title, "Library")
-     |> assign(:form, to_form(%{"input" => "", "pipeline" => "auto"}, as: :ingest))
-     |> assign(:ingesting, nil)
-     |> assign(:pipeline_options, pipeline_options())
-     |> load_items()}
-  end
-
-  defp pipeline_options do
-    [
-      {"auto (router decides)", "auto"}
-      | Models.pipelines() |> Map.keys() |> Enum.sort() |> Enum.map(&{&1, &1})
-    ]
-  end
-
-  defp load_items(socket) do
-    rows =
-      Library.list_items()
-      |> Enum.map(fn {item, done, total} ->
-        %{id: item.id, item: item, done: done || 0, total: total || 0}
-      end)
-
-    socket
-    |> assign(:item_count, length(rows))
-    |> stream(:items, rows, reset: true)
+     |> assign(:languages, Browse.languages())
+     |> assign(:counts, nil)
+     |> assign(:counts_key, nil)
+     |> assign(:recount_scheduled?, false)
+     |> stream_configure(:items, dom_id: &"items-#{&1.id}")}
   end
 
   @impl true
-  def handle_event("validate", %{"ingest" => params}, socket) do
-    {:noreply, assign(socket, :form, to_form(params, as: :ingest))}
+  def handle_params(params, _uri, socket) do
+    filters = Browse.parse(params)
+    page = Browse.list(filters)
+
+    {:noreply,
+     socket
+     |> assign(:filters, filters)
+     |> assign(:form, filter_form(filters))
+     |> assign(:prev, page.prev)
+     |> assign(:next, page.next)
+     |> assign(:result_count, length(page.entries))
+     |> assign(:visible_ids, MapSet.new(page.entries, & &1.id))
+     |> maybe_count(filters)
+     |> stream(:items, page.entries, reset: true)}
   end
 
-  def handle_event("ingest", %{"ingest" => %{"input" => input} = params}, socket) do
-    input = String.trim(input)
+  # status-tab counts depend on the search and language only, so paging and
+  # switching tabs reuse them
+  defp maybe_count(socket, filters, force? \\ false) do
+    key = {filters.q, filters.lang}
 
-    if input == "" do
-      {:noreply,
-       assign(
-         socket,
-         :form,
-         to_form(params, as: :ingest, errors: [input: {"enter a manifest URL or Figgy id", []}])
-       )}
+    if force? or socket.assigns.counts_key != key do
+      socket |> assign(:counts, Browse.counts(filters)) |> assign(:counts_key, key)
     else
-      pipeline = if params["pipeline"] in [nil, "", "auto"], do: nil, else: params["pipeline"]
-
-      {:noreply,
-       socket
-       |> assign(:ingesting, input)
-       |> start_async(:ingest, fn -> safe_ingest(input, pipeline) end)}
+      socket
     end
   end
 
-  defp safe_ingest(input, pipeline) do
-    Library.ingest(input, pipeline: pipeline)
-  rescue
-    e in ArgumentError -> {:error, Exception.message(e)}
+  defp filter_form(f) do
+    to_form(%{
+      "q" => f.q,
+      "lang" => f.lang || "",
+      "sort" => f.sort,
+      "status" => f.status || ""
+    })
   end
 
   @impl true
-  def handle_async(:ingest, {:ok, {:ok, item}}, socket) do
-    {:noreply,
-     socket
-     |> assign(:ingesting, nil)
-     |> assign(:form, to_form(%{"input" => "", "pipeline" => "auto"}, as: :ingest))
-     |> put_flash(
-       :info,
-       "Ingested “#{item.label || item.id}” — #{item.page_count} pages #{queued_where()}"
-     )
-     |> load_items()}
+  def handle_event("filter", params, socket) do
+    filters = Browse.parse(params)
+    # e.g. a trailing space: nothing changed, so stay on the current page
+    if filters == %{socket.assigns.filters | after: nil, before: nil} do
+      {:noreply, socket}
+    else
+      {:noreply, push_patch(socket, to: path(filters))}
+    end
   end
-
-  def handle_async(:ingest, {:ok, {:error, reason}}, socket) do
-    {:noreply,
-     socket
-     |> assign(:ingesting, nil)
-     |> put_flash(:error, "Ingest failed: #{format_error(reason)}")}
-  end
-
-  def handle_async(:ingest, {:exit, reason}, socket) do
-    {:noreply,
-     socket
-     |> assign(:ingesting, nil)
-     |> put_flash(:error, "Ingest crashed: #{inspect(reason) |> String.slice(0, 200)}")}
-  end
-
-  defp format_error(msg) when is_binary(msg), do: msg
-  defp format_error({:http, status}), do: "manifest request returned HTTP #{status}"
-  defp format_error(other), do: inspect(other) |> String.slice(0, 200)
 
   @impl true
-  def handle_info({:item_updated, _id}, socket), do: {:noreply, load_items(socket)}
+  def handle_info({:item_updated, id}, socket) do
+    socket =
+      if MapSet.member?(socket.assigns.visible_ids, id) do
+        case Browse.get_entry(id) do
+          nil -> stream_delete_by_dom_id(socket, :items, "items-#{id}")
+          entry -> stream_insert(socket, :items, entry)
+        end
+      else
+        socket
+      end
+
+    {:noreply, schedule_recount(socket)}
+  end
+
+  def handle_info(:recount, socket) do
+    {:noreply,
+     socket
+     |> assign(:recount_scheduled?, false)
+     |> maybe_count(socket.assigns.filters, true)}
+  end
+
   def handle_info({:page_updated, _item_id, _page_id}, socket), do: {:noreply, socket}
+
+  defp schedule_recount(%{assigns: %{recount_scheduled?: true}} = socket), do: socket
+
+  defp schedule_recount(socket) do
+    Process.send_after(self(), :recount, @recount_after)
+    assign(socket, :recount_scheduled?, true)
+  end
+
+  defp path(filters) do
+    case Browse.to_params(filters) do
+      [] -> ~p"/"
+      params -> ~p"/?#{params}"
+    end
+  end
+
+  defp with_filter(filters, changes),
+    do: filters |> Map.merge(changes) |> Map.merge(%{after: nil, before: nil})
+
+  defp language_options(languages, selected) do
+    known = Enum.map(languages, fn {l, n} -> {"#{l} (#{delimit(n)})", l} end)
+
+    extra =
+      if selected && not Enum.any?(languages, &(elem(&1, 0) == selected)),
+        do: [{selected, selected}],
+        else: []
+
+    [{"All languages", ""} | known ++ extra]
+  end
 
   @impl true
   def render(assigns) do
+    assigns =
+      assigns
+      |> assign(:status_tabs, @status_tabs)
+      |> assign(:sort_options, @sort_options)
+      |> assign(:filtered?, Browse.filtered?(assigns.filters))
+
     ~H"""
     <Layouts.app flash={@flash} section={:library}>
       <div class="flex flex-col gap-6">
-        <section class="rounded-lg border border-stone-200 bg-white p-4 shadow-sm">
-          <h2 class="mb-3 flex items-center gap-2 text-sm font-semibold text-stone-700">
-            <.icon name="hero-arrow-down-tray" class="size-4" /> Ingest an item
-          </h2>
+        <header
+          id="library-header"
+          class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-stone-200 pb-6"
+        >
+          <div class="max-w-2xl">
+            <p class="mb-1 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-700">
+              <span class="h-px w-6 bg-amber-600/60" /> Reading room
+            </p>
+            <h1 class="font-text text-3xl tracking-tight text-stone-900 sm:text-4xl">Library</h1>
+            <p class="mt-2 text-sm leading-relaxed text-stone-600">
+              Digitized books and manuscripts, transcribed page by page by volunteers' computers.
+              Open any item to read its text alongside the scans.
+            </p>
+          </div>
+          <div class="flex w-full flex-col items-start gap-3 sm:w-auto sm:items-end">
+            <%!-- Admin actions slot: the "Add items" link (for admins, via
+                 @current_scope) goes here. --%>
+            <div id="library-admin-actions" class="flex items-center gap-2 empty:hidden"></div>
+            <.overall_progress :if={@counts && @counts.pages > 0} counts={@counts} />
+          </div>
+        </header>
+
+        <section aria-label="Search and filter" class="flex flex-col gap-4">
           <.form
             for={@form}
-            id="ingest-form"
-            phx-change="validate"
-            phx-submit="ingest"
-            class="flex flex-wrap items-start gap-3"
+            id="library-filters"
+            phx-change={JS.push("filter", loading: "#library-results")}
+            phx-submit="filter"
+            class="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_11rem] sm:items-end"
           >
-            <div class="min-w-72 flex-1">
-              <.input
-                field={@form[:input]}
-                type="text"
-                placeholder="IIIF manifest URL, digital-collections URL, or Figgy UUID"
-                autocomplete="off"
-                class="w-full rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm shadow-xs placeholder:text-stone-400 focus:border-stone-500 focus:outline-none focus:ring-2 focus:ring-stone-200"
-              />
-            </div>
-            <div class="w-56">
-              <.input
-                field={@form[:pipeline]}
-                type="select"
-                options={@pipeline_options}
-                class="w-full rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm shadow-xs focus:border-stone-500 focus:outline-none"
-              />
-            </div>
-            <div class="fieldset mb-2">
-              <button
-                type="submit"
-                id="ingest-submit"
-                disabled={@ingesting != nil}
-                class="inline-flex items-center gap-1.5 rounded-md bg-stone-900 px-3 py-1.5 text-sm font-medium text-white shadow-sm transition hover:bg-stone-700 disabled:cursor-wait disabled:opacity-60"
+            <div class="flex flex-col gap-1">
+              <label
+                for="library-search"
+                class="text-[11px] font-medium uppercase tracking-wide text-stone-500"
               >
-                <.icon
-                  name={if(@ingesting, do: "hero-arrow-path", else: "hero-plus")}
-                  class={["size-4", @ingesting && "animate-spin"]}
+                Search titles
+              </label>
+              <div class="relative [&_.fieldset]:mb-0 [&_.fieldset]:p-0">
+                <span class="pointer-events-none absolute inset-y-0 left-3 z-10 flex items-center text-stone-400">
+                  <.icon name="hero-magnifying-glass" class="size-4 phx-change-loading:hidden" />
+                  <.icon
+                    name="hero-arrow-path"
+                    class="hidden size-4 animate-spin text-amber-600 phx-change-loading:inline-block"
+                  />
+                </span>
+                <.input
+                  field={@form[:q]}
+                  id="library-search"
+                  type="search"
+                  placeholder="e.g. chronicle, sermons, Ottoman…"
+                  autocomplete="off"
+                  phx-debounce="300"
+                  maxlength="200"
+                  class="h-10 w-full rounded-lg border border-stone-300 bg-white pl-9 pr-9 text-sm text-stone-900 shadow-xs transition placeholder:text-stone-400 hover:border-stone-400 focus:border-amber-500 focus:outline-none focus:ring-4 focus:ring-amber-500/15 [&::-webkit-search-cancel-button]:hidden"
                 />
-                {if @ingesting, do: "Fetching manifest…", else: "Ingest & queue OCR"}
-              </button>
+                <.link
+                  :if={@filters.q != ""}
+                  id="clear-search"
+                  patch={path(with_filter(@filters, %{q: ""}))}
+                  class="absolute inset-y-0 right-2 z-10 my-auto grid size-6 place-items-center rounded text-stone-400 transition hover:bg-stone-100 hover:text-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                  aria-label="Clear search"
+                >
+                  <.icon name="hero-x-mark" class="size-4" />
+                </.link>
+              </div>
             </div>
+            <div class="flex flex-col gap-1 [&_.fieldset]:mb-0 [&_.fieldset]:p-0">
+              <label
+                for="library-lang"
+                class="text-[11px] font-medium uppercase tracking-wide text-stone-500"
+              >
+                Language
+              </label>
+              <.input
+                field={@form[:lang]}
+                id="library-lang"
+                type="select"
+                options={language_options(@languages, @filters.lang)}
+                class={select_class()}
+              />
+            </div>
+            <div class="flex flex-col gap-1 [&_.fieldset]:mb-0 [&_.fieldset]:p-0">
+              <label
+                for="library-sort"
+                class="text-[11px] font-medium uppercase tracking-wide text-stone-500"
+              >
+                Sort by
+              </label>
+              <.input
+                field={@form[:sort]}
+                id="library-sort"
+                type="select"
+                options={@sort_options}
+                class={select_class()}
+              />
+            </div>
+            <input type="hidden" name="status" value={@filters.status || ""} />
           </.form>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <nav
+              id="status-tabs"
+              aria-label="Filter by transcription status"
+              class="-mx-1 flex flex-wrap gap-1"
+            >
+              <.link
+                :for={{value, label, key} <- @status_tabs}
+                id={"status-#{value || "all"}"}
+                patch={path(with_filter(@filters, %{status: value}))}
+                aria-current={@filters.status == value && "page"}
+                class={[
+                  "group inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500",
+                  if(@filters.status == value,
+                    do: "bg-stone-900 text-white shadow-sm",
+                    else: "text-stone-600 hover:bg-stone-200/60 hover:text-stone-900"
+                  )
+                ]}
+              >
+                <span :if={key != :all} class={["size-2 rounded-full", state_dot(key)]} />
+                {label}
+                <span
+                  :if={@counts}
+                  class={[
+                    "rounded-full px-1.5 text-[11px] tabular-nums",
+                    if(@filters.status == value,
+                      do: "bg-white/15 text-stone-100",
+                      else: "bg-stone-200/70 text-stone-500"
+                    )
+                  ]}
+                >
+                  {delimit(Map.fetch!(@counts, key))}
+                </span>
+              </.link>
+            </nav>
+            <.link
+              :if={@filtered?}
+              id="clear-filters"
+              patch={path(%{@filters | q: "", status: nil, lang: nil, after: nil, before: nil})}
+              class="inline-flex items-center gap-1 rounded text-xs font-medium text-stone-500 underline decoration-stone-300 underline-offset-4 transition hover:text-stone-900 hover:decoration-stone-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+            >
+              <.icon name="hero-x-mark-mini" class="size-3.5" /> Clear filters
+            </.link>
+          </div>
         </section>
 
-        <section>
-          <div class="mb-2 flex items-baseline justify-between">
-            <h1 class="text-lg font-semibold tracking-tight">Library</h1>
-            <span class="text-xs text-stone-500">{@item_count} items</span>
+        <section
+          id="library-results"
+          aria-label="Items"
+          class="transition-opacity duration-200 phx-change-loading:opacity-50 phx-click-loading:opacity-50"
+        >
+          <p :if={@counts} id="results-summary" class="sr-only" aria-live="polite">
+            {delimit(matching(@counts, @filters))} items
+          </p>
+          <div
+            :if={@result_count == 0 and not @filtered?}
+            id="library-empty"
+            class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-stone-300 bg-white/60 px-6 py-20 text-center"
+          >
+            <span class="grid size-12 place-items-center rounded-full bg-amber-50 text-amber-700 ring-1 ring-amber-200">
+              <.icon name="hero-book-open" class="size-6" />
+            </span>
+            <h2 class="font-text text-xl text-stone-900">The shelves are empty</h2>
+            <p class="max-w-sm text-sm text-stone-500">
+              No items have been added to the library yet. Check back soon.
+            </p>
           </div>
-          <div class="overflow-hidden rounded-lg border border-stone-200 bg-white shadow-sm">
-            <table class="w-full text-sm">
-              <thead class="border-b border-stone-200 bg-stone-50 text-left text-[11px] uppercase tracking-wide text-stone-500">
-                <tr>
-                  <th class="px-3 py-2 font-medium">Item</th>
-                  <th class="px-3 py-2 font-medium">Pipeline</th>
-                  <th class="px-3 py-2 font-medium">Status</th>
-                  <th class="px-3 py-2 font-medium">Pages</th>
-                  <th class="px-3 py-2 font-medium">Updated</th>
-                </tr>
-              </thead>
-              <tbody id="items" phx-update="stream" class="divide-y divide-stone-100">
-                <tr id="items-empty" class="hidden only:table-row">
-                  <td colspan="5" class="px-3 py-10 text-center text-stone-400">
-                    No items yet — ingest a manifest above.
-                  </td>
-                </tr>
-                <tr
-                  :for={{dom_id, row} <- @streams.items}
-                  id={dom_id}
-                  class="group cursor-pointer transition-colors hover:bg-amber-50/50"
-                  phx-click={JS.navigate(~p"/items/#{row.id}")}
-                >
-                  <td class="max-w-md px-3 py-2">
-                    <.link
-                      navigate={~p"/items/#{row.id}"}
-                      class="block truncate font-medium text-stone-900 group-hover:underline"
-                      dir="auto"
-                    >
-                      {row.item.label || "(untitled)"}
-                    </.link>
-                    <div class="font-mono text-[11px] text-stone-400">{row.id}</div>
-                  </td>
-                  <td class="px-3 py-2">
-                    <.chip>{row.item.pipeline || "—"}</.chip>
-                  </td>
-                  <td class="px-3 py-2"><.status_pill status={row.item.status} /></td>
-                  <td class="px-3 py-2"><.progress done={row.done} total={row.total} /></td>
-                  <td class="px-3 py-2 text-xs tabular-nums text-stone-500">
-                    {date(row.item.updated_at)}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+
+          <div
+            :if={@result_count == 0 and @filtered?}
+            id="no-results"
+            class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-stone-300 bg-white/60 px-6 py-20 text-center"
+          >
+            <span class="grid size-12 place-items-center rounded-full bg-stone-100 text-stone-500 ring-1 ring-stone-200">
+              <.icon name="hero-magnifying-glass" class="size-6" />
+            </span>
+            <h2 class="font-text text-xl text-stone-900">Nothing matches</h2>
+            <p class="max-w-sm text-sm text-stone-500">
+              <%= if @filters.q != "" do %>
+                No titles contain “<span dir="auto" class="font-medium text-stone-700">{@filters.q}</span>”
+                with these filters.
+              <% else %>
+                No items have these filters.
+              <% end %>
+            </p>
+            <.link
+              patch={path(%{@filters | q: "", status: nil, lang: nil, after: nil, before: nil})}
+              class="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-stone-900 px-3 py-1.5 text-sm font-medium text-white shadow-sm transition hover:bg-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+            >
+              Show all items
+            </.link>
           </div>
+
+          <ul
+            id="items"
+            phx-update="stream"
+            role="list"
+            class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 xl:grid-cols-6"
+          >
+            <li
+              :for={{dom_id, e} <- @streams.items}
+              id={dom_id}
+              class="group relative flex min-w-0 flex-col"
+            >
+              <.item_card entry={e} />
+            </li>
+          </ul>
+
+          <nav
+            :if={@prev || @next}
+            id="library-pagination"
+            aria-label="Pagination"
+            class="mt-10 flex items-center justify-between border-t border-stone-200 pt-5"
+          >
+            <.page_link id="page-prev" to={@prev && path(%{@filters | before: @prev, after: nil})}>
+              <.icon name="hero-arrow-left-mini" class="size-4" /> Previous
+            </.page_link>
+            <span class="text-xs tabular-nums text-stone-500">
+              {delimit(@result_count)} shown<span :if={@counts}> of {delimit(
+                matching(@counts, @filters)
+              )}</span>
+            </span>
+            <.page_link id="page-next" to={@next && path(%{@filters | after: @next, before: nil})}>
+              Next <.icon name="hero-arrow-right-mini" class="size-4" />
+            </.page_link>
+          </nav>
         </section>
       </div>
     </Layouts.app>
     """
   end
 
-  defp queued_where do
-    if Library.process_with() == :volunteers,
-      do: "offered to volunteers (see Contribute)",
-      else: "queued"
+  defp select_class,
+    do:
+      "h-10 w-full cursor-pointer rounded-lg border border-stone-300 bg-white px-3 text-sm text-stone-800 shadow-xs transition hover:border-stone-400 focus:border-amber-500 focus:outline-none focus:ring-4 focus:ring-amber-500/15"
+
+  defp matching(counts, %{status: "done"}), do: counts.done
+  defp matching(counts, %{status: "in_progress"}), do: counts.in_progress
+  defp matching(counts, %{status: "waiting"}), do: counts.waiting
+  defp matching(counts, _), do: counts.all
+
+  attr :id, :string, required: true
+  attr :to, :string, default: nil
+  slot :inner_block, required: true
+
+  defp page_link(%{to: nil} = assigns) do
+    ~H"""
+    <span
+      id={@id}
+      aria-disabled="true"
+      class="inline-flex cursor-not-allowed items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-stone-300"
+    >
+      {render_slot(@inner_block)}
+    </span>
+    """
   end
+
+  defp page_link(assigns) do
+    ~H"""
+    <.link
+      id={@id}
+      patch={@to}
+      phx-page-loading
+      class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-stone-700 ring-1 ring-stone-200 transition hover:bg-white hover:shadow-sm hover:ring-stone-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+    >
+      {render_slot(@inner_block)}
+    </.link>
+    """
+  end
+
+  attr :counts, :map, required: true
+
+  defp overall_progress(assigns) do
+    assigns = assign(assigns, :pct, assigns.counts.pages_done / assigns.counts.pages * 100)
+
+    ~H"""
+    <div id="library-totals" class="w-full sm:w-64 sm:text-right">
+      <p class="text-xs text-stone-500">
+        <span class="font-text text-lg text-stone-900 tabular-nums">
+          {delimit(@counts.pages_done)}
+        </span>
+        of {delimit(@counts.pages)} pages transcribed
+      </p>
+      <div
+        class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-stone-200"
+        role="progressbar"
+        aria-label="Pages transcribed"
+        aria-valuemin="0"
+        aria-valuemax={@counts.pages}
+        aria-valuenow={@counts.pages_done}
+      >
+        <div
+          class="h-full rounded-full bg-gradient-to-r from-amber-400 to-emerald-500 transition-[width] duration-700"
+          style={"width: #{@pct}%"}
+        />
+      </div>
+    </div>
+    """
+  end
+
+  # ---- item card -----------------------------------------------------------------
+
+  # IIIF thumbnail box (CSS px); a 2x variant goes in srcset
+  @thumb_w 200
+  @thumb_h 250
+
+  attr :entry, :map, required: true
+
+  defp item_card(assigns) do
+    e = assigns.entry
+    {w, h} = thumb_size(e.thumb_width, e.thumb_height)
+
+    assigns =
+      assign(assigns,
+        tw: w,
+        th: h,
+        pct: progress_pct(e),
+        byline: [e.creator, e.date] |> Enum.reject(&(&1 in [nil, ""])) |> Enum.join(" · ")
+      )
+
+    ~H"""
+    <.link
+      navigate={~p"/items/#{@entry.id}"}
+      class="block rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-4 focus-visible:ring-offset-stone-50"
+    >
+      <div class="relative aspect-[4/5] overflow-hidden rounded-lg bg-gradient-to-b from-stone-100 to-stone-200/70 ring-1 ring-stone-200 transition duration-300 group-hover:shadow-lg group-hover:shadow-stone-300/40 group-hover:ring-stone-300">
+        <div class="absolute inset-0 flex items-center justify-center px-4 pb-5 pt-9">
+          <img
+            :if={@entry.thumb}
+            src={thumb_url(@entry.thumb, 1)}
+            srcset={"#{thumb_url(@entry.thumb, 2)} 2x"}
+            width={@tw}
+            height={@th}
+            loading="lazy"
+            decoding="async"
+            alt=""
+            class="h-auto max-h-full w-auto max-w-full bg-stone-300/50 shadow-[0_1px_2px_rgba(41,37,36,.12),0_6px_14px_-6px_rgba(41,37,36,.35)] transition duration-500 ease-out group-hover:-translate-y-1 group-hover:rotate-[-0.6deg]"
+          />
+          <.icon :if={!@entry.thumb} name="hero-book-open" class="size-10 text-stone-300" />
+        </div>
+        <.state_badge entry={@entry} pct={@pct} />
+        <div
+          class="absolute inset-x-0 bottom-0 h-1 bg-stone-300/60"
+          role="progressbar"
+          aria-label="Pages transcribed"
+          aria-valuemin="0"
+          aria-valuemax={@entry.page_count}
+          aria-valuenow={@entry.pages_done}
+        >
+          <div
+            class={[
+              "h-full transition-[width] duration-700",
+              if(@entry.ocr_state == "done", do: "bg-emerald-500", else: "bg-amber-500")
+            ]}
+            style={"width: #{@pct}%"}
+          />
+        </div>
+      </div>
+      <h2
+        dir="auto"
+        class="mt-3 line-clamp-2 font-text text-[15px] leading-snug text-stone-900 decoration-amber-500/60 underline-offset-2 group-hover:underline"
+      >
+        {@entry.label || "Untitled"}
+      </h2>
+    </.link>
+    <p :if={@byline != ""} dir="auto" class="mt-1 truncate text-xs text-stone-500">{@byline}</p>
+    <div class="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-stone-500">
+      <span class="tabular-nums">
+        {page_line(@entry)}
+      </span>
+      <span
+        :if={@entry.languages not in [nil, []]}
+        class="truncate rounded bg-stone-100 px-1.5 py-0.5 text-stone-600"
+        title={Enum.join(@entry.languages, ", ")}
+      >
+        {hd(@entry.languages)}<span :if={length(@entry.languages) > 1}> +{length(@entry.languages) - 1}</span>
+      </span>
+    </div>
+    """
+  end
+
+  attr :entry, :map, required: true
+  attr :pct, :float, required: true
+
+  defp state_badge(assigns) do
+    ~H"""
+    <span class={[
+      "absolute left-2 top-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide shadow-sm ring-1 ring-inset backdrop-blur",
+      case @entry.ocr_state do
+        "done" -> "bg-emerald-50/90 text-emerald-800 ring-emerald-200"
+        "in_progress" -> "bg-amber-50/90 text-amber-800 ring-amber-200"
+        _ -> "bg-white/80 text-stone-500 ring-stone-200"
+      end
+    ]}>
+      <%= case @entry.ocr_state do %>
+        <% "done" -> %>
+          <.icon name="hero-check-mini" class="size-3" /> Transcribed
+        <% "in_progress" -> %>
+          <span class="size-1.5 animate-pulse rounded-full bg-amber-500" />
+          {pct_label(@pct)}
+        <% _ -> %>
+          Waiting
+      <% end %>
+    </span>
+    """
+  end
+
+  defp state_dot(:done), do: "bg-emerald-500"
+  defp state_dot(:in_progress), do: "bg-amber-500"
+  defp state_dot(:waiting), do: "bg-stone-300"
+
+  defp progress_pct(%{page_count: total, pages_done: done}) when total > 0 and done > 0,
+    do: max(done / total * 100, 2.0)
+
+  defp progress_pct(_), do: 0.0
+
+  defp pct_label(pct) when pct < 1, do: "<1%"
+  defp pct_label(pct), do: "#{trunc(pct)}%"
+
+  defp page_line(%{page_count: 1, pages_done: 1}), do: "1 page"
+  defp page_line(%{page_count: total, ocr_state: "done"}), do: "#{delimit(total)} pages"
+  defp page_line(%{page_count: 1}), do: "1 page"
+
+  defp page_line(%{page_count: total, pages_done: 0}), do: "#{delimit(total)} pages"
+
+  defp page_line(%{page_count: total, pages_done: done}),
+    do: "#{delimit(done)} of #{delimit(total)} pages"
+
+  defp thumb_url(service, scale),
+    do: "#{service}/full/!#{@thumb_w * scale},#{@thumb_h * scale}/0/default.jpg"
+
+  # the IIIF best-fit (!w,h) size of the thumbnail, for width/height attrs
+  defp thumb_size(w, h) when is_integer(w) and is_integer(h) and w > 0 and h > 0 do
+    scale = min(@thumb_w / w, @thumb_h / h)
+    {max(round(w * scale), 1), max(round(h * scale), 1)}
+  end
+
+  defp thumb_size(_, _), do: {@thumb_w, @thumb_h}
+
+  @doc false
+  def delimit(n) when is_integer(n) do
+    n
+    |> Integer.to_string()
+    |> String.reverse()
+    |> String.replace(~r/(\d{3})(?=\d)/, "\\1,")
+    |> String.reverse()
+  end
+
+  def delimit(_), do: "0"
 end

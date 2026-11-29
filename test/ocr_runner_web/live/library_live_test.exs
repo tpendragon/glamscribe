@@ -65,9 +65,9 @@ defmodule OcrRunnerWeb.LibraryLiveTest do
 
     test "lists items with progress", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/")
-      assert has_element?(view, "#ingest-form")
       assert has_element?(view, "#items-#{@item_id}", "Test Book")
-      assert has_element?(view, "#items-#{@item_id}", "1/2")
+      assert has_element?(view, "#items-#{@item_id}", "1 of 2 pages")
+      assert has_element?(view, "#items-#{@item_id} [role=progressbar][aria-valuenow='1']")
     end
 
     test "updates live when an item changes", %{conn: conn} do
@@ -75,17 +75,6 @@ defmodule OcrRunnerWeb.LibraryLiveTest do
       Repo.update_all(Item, set: [label: "Renamed Book"])
       Library.broadcast(@item_id, {:item_updated, @item_id})
       assert has_element?(view, "#items-#{@item_id}", "Renamed Book")
-    end
-
-    test "rejects empty and unparseable input without fetching", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/")
-
-      view |> form("#ingest-form", ingest: %{input: ""}) |> render_submit()
-      assert has_element?(view, "#ingest-form", "enter a manifest URL")
-
-      view |> form("#ingest-form", ingest: %{input: "not a manifest"}) |> render_submit()
-      render_async(view)
-      assert has_element?(view, "#flash-error", "Ingest failed")
     end
   end
 

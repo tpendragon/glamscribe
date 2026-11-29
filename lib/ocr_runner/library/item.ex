@@ -12,6 +12,13 @@ defmodule OcrRunner.Library.Item do
     field :status, :string, default: "pending"
     field :page_count, :integer, default: 0
     field :route, :map, default: %{}
+    # maintained by database triggers/generated columns (see the
+    # LibraryBrowsing migration); never written from Elixir
+    field :pages_done, :integer, default: 0, writable: :never
+    field :ocr_state, :string, writable: :never
+    field :progress_bp, :integer, default: 0, writable: :never
+    field :sort_title, :string, writable: :never
+    field :languages, {:array, :string}, writable: :never
     has_many :pages, OcrRunner.Library.Page
     timestamps()
   end
