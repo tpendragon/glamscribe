@@ -41,6 +41,9 @@ defmodule OcrRunnerWeb.IIIFController do
   # Built from the stored source manifest; without one (not fetchable right
   # now) from the stored pages, and not cached, so a later request retries.
   defp build_manifest(item) do
+    # attribution in the fork
+    item = OcrRunner.Repo.preload(item, :institution)
+
     {source, cache} =
       case ManifestStore.source_json(item) do
         {:ok, json} -> {json, :cache}

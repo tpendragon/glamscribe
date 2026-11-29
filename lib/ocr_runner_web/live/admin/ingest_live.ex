@@ -225,6 +225,9 @@ defmodule OcrRunnerWeb.Admin.IngestLive do
           <.admin_link navigate={~p"/admin/collections"} icon="hero-rectangle-stack">
             Collections
           </.admin_link>
+          <.admin_link navigate={~p"/admin/requests"} icon="hero-inbox-arrow-down">
+            Requests
+          </.admin_link>
           <.admin_link navigate={~p"/evals/queue"} icon="hero-queue-list">Eval queue</.admin_link>
           <.admin_link navigate={~p"/evals/routing"} icon="hero-arrows-right-left">
             Routing review
@@ -243,6 +246,8 @@ defmodule OcrRunnerWeb.Admin.IngestLive do
             </h2>
             <p class="mb-3 text-xs text-stone-500">
               Pages are offered to volunteers (see Contribute) once the manifest is read.
+              Ingesting from a new institution's website also approves that institution for
+              public requests (see Requests).
             </p>
             <.form
               for={@form}

@@ -337,6 +337,8 @@ defmodule OcrRunner.Volunteer do
         Repo.one(from p in Page, where: like(p.pipeline, "volunteer:%"), select: count()),
       pages_open: Repo.one(from p in Page, where: p.status in @workable, select: count()),
       demand: demand(),
+      # for the volunteer's "whose pages" choice
+      institutions: OcrRunner.Institutions.with_waiting_pages(),
       volunteers: length(leaderboard),
       leaderboard: leaderboard,
       recent: recent,
@@ -367,6 +369,13 @@ defmodule OcrRunner.Volunteer do
       whatever it claims to host. Default `false` (trusted callers).
     * `:scripts` — writing systems the worker reads; only items whose catalog
       hints fit.
+    * `:institutions` — the volunteer's preference: domains
+      (`["princeton.edu", "yale.edu"]`) whose items it reads and sorts,
+      still in queue order. Absent or empty: anything. Unknown or
+      unapproved domains are ignored, so a preference naming none of ours
+      gets no work (`OcrRunner.Institutions.preference_ids/1`). Hidden test
+      (gold) pages aren't any institution's and are served regardless, so a
+      preference can't be used to dodge them.
     * `:item_id`, `:gold` (force/skip a hidden test page), `:now` (tests).
 
   Every call also records the worker's presence (what it hosts, when it was
@@ -402,6 +411,7 @@ defmodule OcrRunner.Volunteer do
     tasks = opts |> Keyword.get(:tasks, ["ocr"]) |> known_tasks()
     pipelines = opts[:pipelines] |> capped() |> leasable(browser_only?)
     record_presence(worker, pipelines, tasks, now)
+    institutions = OcrRunner.Institutions.preference_ids(opts[:institutions])
 
     gold? = Keyword.get_lazy(opts, :gold, fn -> :rand.uniform() < gold_rate() end)
 
@@ -417,14 +427,16 @@ defmodule OcrRunner.Volunteer do
           page = gold? && is_nil(opts[:item_id]) && next_gold(worker, now, pipelines) ->
             {"ocr", page}
 
-          page = next_page(worker, now, opts[:item_id], opts[:scripts], pipelines) ->
+          page =
+              next_page(worker, now, opts[:item_id], opts[:scripts], pipelines, institutions) ->
             {"ocr", page}
 
           true ->
             nil
         end ||
           if "route" in tasks do
-            if page = next_unrouted(worker, now, opts[:item_id]), do: {"route", page}
+            if page = next_unrouted(worker, now, opts[:item_id], institutions),
+              do: {"route", page}
           end
 
       case pick do
@@ -541,7 +553,7 @@ defmodule OcrRunner.Volunteer do
         select: c.page_id
       )
 
-  defp next_page(worker, now, item_id, scripts, pipelines) do
+  defp next_page(worker, now, item_id, scripts, pipelines, institutions) do
     # rejected readings don't count toward a page's replication
     contribution_count =
       from(c in Contribution,
@@ -561,9 +573,19 @@ defmodule OcrRunner.Volunteer do
     |> hosted(pipelines)
     |> maybe_item(item_id)
     |> maybe_scripts(scripts)
+    |> from_institutions(institutions)
     |> lock_pick()
     |> Repo.one()
   end
+
+  # pages of items from the preferred institutions (nil: any)
+  defp from_institutions(q, nil), do: q
+
+  defp from_institutions(q, ids) when is_list(ids),
+    do: where(q, [p], p.item_id in subquery(institution_items(ids)))
+
+  defp institution_items(ids),
+    do: from(i in OcrRunner.Library.Item, where: i.institution_id in ^ids, select: i.id)
 
   # only pages routed to a pipeline this worker hosts (nil: anything)
   defp hosted(q, nil), do: q
@@ -575,7 +597,7 @@ defmodule OcrRunner.Volunteer do
   # A page nobody has routed yet: open volunteer work on an item that uses
   # the router (pipeline auto), or a gold page, so test pages
   # get routed like everything else and their units look the same.
-  defp next_unrouted(worker, now, item_id) do
+  defp next_unrouted(worker, now, item_id, institutions) do
     from(p in Page,
       join: i in assoc(p, :item),
       where: unrouted(p.route),
@@ -588,11 +610,19 @@ defmodule OcrRunner.Volunteer do
       order_by: [asc: p.item_id, asc: p.canvas_index],
       limit: 1
     )
+    |> unrouted_from_institutions(institutions)
     |> free_or_mine(worker, now)
     |> maybe_item(item_id)
     |> lock_pick()
     |> Repo.one()
   end
+
+  # sorting work from the preferred institutions; gold pages (hidden tests)
+  # are sorted whatever the preference
+  defp unrouted_from_institutions(q, nil), do: q
+
+  defp unrouted_from_institutions(q, ids),
+    do: where(q, [p, i], i.institution_id in ^ids or not is_nil(p.gold_text))
 
   # lock only the page row (not joined items, which concurrent leases share)
   defp lock_pick(q), do: lock(q, [p], fragment("FOR UPDATE OF ? SKIP LOCKED", p))
@@ -671,11 +701,17 @@ defmodule OcrRunner.Volunteer do
   contents"). A pipeline with waiting pages and no hosts is work nobody is
   running right now. Browsers use this to decide which model, if any, is
   worth loading.
+
+  With `institutions: domains` (a volunteer's preference, as in `lease/2`)
+  the page counts only cover those institutions' items.
   """
-  def demand(now \\ DateTime.utc_now()) do
+  def demand(now \\ DateTime.utc_now(), opts \\ []) do
+    institutions = OcrRunner.Institutions.preference_ids(opts[:institutions])
+
     to_route =
       Repo.one(
-        from p in Page, where: p.status in @workable and unrouted(p.route), select: count()
+        from(p in Page, where: p.status in @workable and unrouted(p.route), select: count())
+        |> from_institutions(institutions)
       )
 
     # pages waiting per pipeline, and why the router sent them there
@@ -685,6 +721,7 @@ defmodule OcrRunner.Volunteer do
         group_by: [route_field(p.route, "pipeline"), route_field(p.route, "reason")],
         select: {route_field(p.route, "pipeline"), route_field(p.route, "reason"), count()}
       )
+      |> from_institutions(institutions)
       |> Repo.all()
       |> Enum.group_by(&elem(&1, 0), fn {_, reason, n} ->
         %{reason: reason || "unspecified", pages: n}

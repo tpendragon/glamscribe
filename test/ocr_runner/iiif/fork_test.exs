@@ -195,6 +195,21 @@ defmodule OcrRunner.IIIF.ForkTest do
     assert [%{"items" => [_ | _]}] = c0["annotations"]
   end
 
+  test "the item's institution is credited in metadata", %{item: item} do
+    src = %{"@id" => "x", "label" => "L", "sequences" => [%{"canvases" => []}]}
+    inst = %OcrRunner.Library.Institution{name: "Yale University", domain: "yale.edu"}
+
+    m = Fork.build(src, %{item | institution: inst}, [], [], @urls)
+
+    assert %{
+             "label" => %{"en" => ["Contributing institution"]},
+             "value" => %{"none" => ["Yale University (yale.edu)"]}
+           } in m["metadata"]
+
+    # not loaded (or none): nothing added
+    refute Fork.build(src, item, [], [], @urls)["metadata"]
+  end
+
   test "license that isn't a rights URI goes to metadata", %{item: item} do
     src = %{
       "@id" => "x",

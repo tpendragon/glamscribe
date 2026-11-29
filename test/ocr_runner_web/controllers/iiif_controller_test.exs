@@ -52,6 +52,17 @@ defmodule OcrRunnerWeb.IIIFControllerTest do
     assert fetches(fetches) == 0
   end
 
+  test "the fork credits the item's institution", %{id: id} do
+    store_fixture_manifest(id)
+    inst = OcrRunner.Institutions.get_by_domain("princeton.edu")
+    Repo.update_all(Item, set: [institution_id: inst.id])
+
+    m = build_conn() |> get(~p"/iiif/items/#{id}/manifest.json") |> json_response(200)
+
+    assert %{"value" => %{"none" => ["Princeton University (princeton.edu)"]}} =
+             Enum.find(m["metadata"], &(&1["label"] == %{"en" => ["Contributing institution"]}))
+  end
+
   test "built manifests are cached while the item's data is unchanged", %{id: id} do
     store_fixture_manifest(id)
     old = ~N[2020-01-01 00:00:00]

@@ -12,7 +12,8 @@ defmodule OcrRunner.IIIF.Fork do
   metadata entry), `viewingDirection`, `behavior` (v2 `viewingHint`),
   `navDate`, `provider`, `homepage`, thumbnails. The source is linked with
   `seeAlso` (type `Manifest`), next to our JSON Lines dataset; the plain text
-  is a `rendering`.
+  is a `rendering`. The item's institution (`OcrRunner.Institutions`), when
+  loaded, is added as a "Contributing institution" metadata entry.
 
   Canvas `n` is the source canvas at position `n` (the same numbering as
   `canvas_index` in the dataset); OCR records are matched to source canvases
@@ -57,7 +58,7 @@ defmodule OcrRunner.IIIF.Fork do
       "type" => "Manifest",
       "label" => lang_map(src["label"]) || lang_map(item.label || item.id),
       "summary" => lang_map(if(v2?, do: src["description"], else: src["summary"])),
-      "metadata" => metadata(src["metadata"], v2?) ++ license_md,
+      "metadata" => metadata(src["metadata"], v2?) ++ license_md ++ institution_md(item),
       "requiredStatement" => required_statement(src, v2?),
       "rights" => rights,
       "viewingDirection" => src["viewingDirection"] || item.viewing_direction,
@@ -107,6 +108,18 @@ defmodule OcrRunner.IIIF.Fork do
     |> Enum.reject(fn {_k, v} -> v in [nil, [], %{}] end)
     |> Map.new()
   end
+
+  # attribution: the institution the source manifest comes from (when the
+  # item's `institution` is loaded)
+  defp institution_md(%{institution: %{name: name, domain: domain}}) when is_binary(name),
+    do: [
+      %{
+        "label" => %{"en" => ["Contributing institution"]},
+        "value" => %{"none" => ["#{name} (#{domain})"]}
+      }
+    ]
+
+  defp institution_md(_item), do: []
 
   # ---- canvases --------------------------------------------------------------
 

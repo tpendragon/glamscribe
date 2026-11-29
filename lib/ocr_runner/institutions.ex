@@ -1,0 +1,316 @@
+defmodule OcrRunner.Institutions do
+  @moduledoc """
+  The institutions whose manifests the library accepts.
+
+  Every item belongs to the institution of its manifest URL's host, keyed by
+  registrable domain (`domain_for_host/1`): `figgy.princeton.edu` and
+  `iiif.harvardx.harvard.edu` are `princeton.edu` and `harvard.edu`.
+
+  Where an institution comes from:
+
+    * an admin ingest (`OcrRunner.Library.ingest/2`, collections, mix tasks)
+      approves its domain implicitly (`ensure_approved/2`): admins are
+      trusted, and ingesting from a domain is approving it;
+    * a public request (`OcrRunner.ManifestRequests`) for a `.edu` URL
+      creates it as `"pending"` (`ensure_requested/1`). Nothing is fetched
+      from a pending or rejected domain; `approve/2` enqueues its waiting
+      requests, `reject/2` rejects them.
+
+  Public requests are limited to `.edu` hosts (`validate_request_url/1`),
+  which is also the SSRF guard: a host that must end in `.edu` can't be an
+  IP literal, `localhost`, or an internal name, and redirects are only
+  followed within the same approved domain (`OcrRunner.ManifestRequests`).
+  """
+
+  import Ecto.Query
+  alias OcrRunner.{ManifestRequests, Repo}
+  alias OcrRunner.Library.{Institution, Item, ManifestRequest, Page}
+
+  # ---- domains and URLs --------------------------------------------------------
+
+  @doc """
+  The registrable domain of a host: the last two labels of a `.edu` host,
+  otherwise the host without a leading `www.` (admins may ingest from
+  anywhere; those domains are only ever approved by an admin ingest).
+
+      iex> OcrRunner.Institutions.domain_for_host("figgy.princeton.edu")
+      "princeton.edu"
+      iex> OcrRunner.Institutions.domain_for_host("IIIF.HarvardX.Harvard.EDU")
+      "harvard.edu"
+      iex> OcrRunner.Institutions.domain_for_host("www.e-codices.ch")
+      "e-codices.ch"
+      iex> OcrRunner.Institutions.domain_for_host("")
+      nil
+  """
+  def domain_for_host(host) when is_binary(host) and host != "" do
+    host = String.downcase(host)
+
+    if String.ends_with?(host, ".edu") do
+      host |> String.split(".") |> Enum.take(-2) |> Enum.join(".")
+    else
+      String.replace_prefix(host, "www.", "")
+    end
+  end
+
+  def domain_for_host(_), do: nil
+
+  @doc "The domain (`domain_for_host/1`) of a URL's host, or nil."
+  def domain_for_url(url) when is_binary(url) do
+    case URI.new(url) do
+      {:ok, %URI{host: host}} -> domain_for_host(host)
+      {:error, _} -> nil
+    end
+  end
+
+  def domain_for_url(_), do: nil
+
+  # one or more DNS labels, then "edu": no IP literal, port, or trailing dot
+  @edu_host ~r/\A(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+edu\z/
+
+  @doc """
+  Check a URL someone asks us to queue: `{:ok, %{url:, host:, domain:}}`
+  (the URL normalised: host lowercased, fragment dropped) or
+  `{:error, reason}` with reason one of `:blank`, `:invalid`, `:not_https`,
+  `:credentials`, `:port`, `:not_edu` (`error_message/1`).
+
+      iex> OcrRunner.Institutions.validate_request_url("https://Figgy.Princeton.edu/concern/x/manifest#top")
+      {:ok, %{url: "https://figgy.princeton.edu/concern/x/manifest", host: "figgy.princeton.edu", domain: "princeton.edu"}}
+      iex> OcrRunner.Institutions.validate_request_url("https://evil.edu.example.com/manifest")
+      {:error, :not_edu}
+  """
+  def validate_request_url(url) when is_binary(url) do
+    url = String.trim(url)
+
+    with :ok <- if(url == "", do: {:error, :blank}, else: :ok),
+         :ok <- if(byte_size(url) > 2000, do: {:error, :invalid}, else: :ok),
+         {:ok, %URI{} = uri} <- parse(url),
+         :ok <- if(uri.scheme == "https", do: :ok, else: {:error, :not_https}),
+         :ok <- if(is_nil(uri.userinfo), do: :ok, else: {:error, :credentials}),
+         :ok <- if(uri.port in [nil, 443], do: :ok, else: {:error, :port}),
+         host = String.downcase(uri.host || ""),
+         :ok <- if(Regex.match?(@edu_host, host), do: :ok, else: {:error, :not_edu}) do
+      normalised = %URI{uri | host: host, fragment: nil, port: nil} |> URI.to_string()
+      {:ok, %{url: normalised, host: host, domain: domain_for_host(host)}}
+    end
+  end
+
+  def validate_request_url(_), do: {:error, :blank}
+
+  defp parse(url) do
+    case URI.new(url) do
+      {:ok, %URI{scheme: s, host: h} = uri} when is_binary(s) and is_binary(h) and h != "" ->
+        {:ok, %URI{uri | scheme: String.downcase(s)}}
+
+      _ ->
+        {:error, :invalid}
+    end
+  end
+
+  @doc "Plain-language message for a `validate_request_url/1` error."
+  def error_message(:blank), do: "Enter the link to the item."
+  def error_message(:invalid), do: "This doesn't look like a web address."
+  def error_message(:not_https), do: "The link must start with https://."
+  def error_message(:credentials), do: "The link can't contain a user name or password."
+  def error_message(:port), do: "The link can't include a port number (like :8080)."
+
+  def error_message(:not_edu),
+    do: "We can only accept links to university and college websites (addresses ending in .edu)."
+
+  # ---- lookups -------------------------------------------------------------------
+
+  def get!(id), do: Repo.get!(Institution, id)
+  def get_by_domain(domain), do: Repo.get_by(Institution, domain: domain)
+
+  @doc """
+  A name to start with: the domain's first label, capitalised ("yale.edu" →
+  "Yale"). Admins can rename it (`rename/2`).
+
+      iex> OcrRunner.Institutions.default_name("yale.edu")
+      "Yale"
+  """
+  def default_name(domain), do: domain |> String.split(".") |> hd() |> String.capitalize()
+
+  @doc """
+  The institution for a requested domain, created `"pending"` if it's new.
+  """
+  def ensure_requested(domain) do
+    get_by_domain(domain) || insert!(domain, "pending", nil)
+  end
+
+  @doc """
+  The institution for a domain an admin ingests from: created approved if
+  new, approved if pending or rejected (`approve/2`, which also enqueues
+  its waiting requests). Nil for a nil domain.
+  """
+  def ensure_approved(nil, _by), do: nil
+
+  def ensure_approved(domain, by) do
+    case get_by_domain(domain) do
+      nil -> insert!(domain, "approved", by)
+      %Institution{status: "approved"} = i -> i
+      i -> elem(approve(i, by), 1)
+    end
+  end
+
+  defp insert!(domain, status, by) do
+    approved? = status == "approved"
+
+    %Institution{
+      domain: domain,
+      status: status,
+      approved_by: if(approved?, do: by),
+      approved_at: if(approved?, do: now())
+    }
+    |> Institution.changeset(%{name: default_name(domain)})
+    |> Repo.insert!(on_conflict: :nothing, conflict_target: :domain)
+
+    # a concurrent insert of the same domain wins: read back whichever row exists
+    get_by_domain(domain)
+  end
+
+  defp now, do: DateTime.utc_now() |> DateTime.truncate(:second)
+
+  # ---- admin decisions -----------------------------------------------------------
+
+  @doc """
+  Approve an institution: its pending requests are enqueued for ingest.
+  Returns `{:ok, institution}`.
+  """
+  def approve(%Institution{} = i, by) when is_binary(by) do
+    {:ok, i} =
+      i
+      |> Ecto.Changeset.change(status: "approved", approved_by: by, approved_at: now())
+      |> Repo.update()
+
+    ManifestRequests.enqueue_pending(i)
+    {:ok, i}
+  end
+
+  @doc "Reject an institution: its pending requests are rejected too."
+  def reject(%Institution{} = i, by) when is_binary(by) do
+    {:ok, i} =
+      i
+      |> Ecto.Changeset.change(status: "rejected", approved_by: nil, approved_at: nil)
+      |> Repo.update()
+
+    from(r in ManifestRequest, where: r.institution_id == ^i.id and r.status == "pending")
+    |> Repo.update_all(
+      set: [status: "rejected", decided_by: by, updated_at: NaiveDateTime.utc_now(:second)]
+    )
+
+    {:ok, i}
+  end
+
+  @doc "Change an institution's display name."
+  def rename(%Institution{} = i, name) do
+    i |> Institution.changeset(%{name: name}) |> Repo.update()
+  end
+
+  # ---- listings --------------------------------------------------------------------
+
+  @doc """
+  Every institution with its number of `items` and of `pending` requests,
+  pending institutions first, then by name.
+  """
+  def list_all do
+    items =
+      from i in Item,
+        where: i.status != "gold" and not is_nil(i.institution_id),
+        group_by: i.institution_id,
+        select: %{id: i.institution_id, n: count(i.id)}
+
+    pending =
+      from r in ManifestRequest,
+        where: r.status == "pending",
+        group_by: r.institution_id,
+        select: %{id: r.institution_id, n: count(r.id)}
+
+    Repo.all(
+      from inst in Institution,
+        left_join: it in subquery(items),
+        on: it.id == inst.id,
+        left_join: p in subquery(pending),
+        on: p.id == inst.id,
+        order_by: [
+          asc:
+            fragment(
+              "CASE ? WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END",
+              inst.status
+            ),
+          asc: inst.name,
+          asc: inst.id
+        ],
+        select: %{institution: inst, items: coalesce(it.n, 0), pending: coalesce(p.n, 0)}
+    )
+  end
+
+  @doc """
+  Pending institutions with their pending request count and up to
+  `samples` of their requested URLs (newest first).
+  """
+  def list_pending(samples \\ 3) do
+    for %{institution: %{status: "pending"} = inst, pending: n} <- list_all() do
+      urls =
+        Repo.all(
+          from r in ManifestRequest,
+            where: r.institution_id == ^inst.id and r.status == "pending",
+            order_by: [desc: r.id],
+            limit: ^samples,
+            select: r.url
+        )
+
+      %{institution: inst, pending: n, sample_urls: urls}
+    end
+  end
+
+  @doc "Approved institutions that have items, with their item counts, by name (library filter)."
+  def with_items do
+    list_all()
+    |> Enum.filter(&(&1.institution.status == "approved" and &1.items > 0))
+    |> Enum.map(&%{domain: &1.institution.domain, name: &1.institution.name, items: &1.items})
+  end
+
+  @doc """
+  Approved institutions with pages waiting for volunteers
+  (`%{domain, name, waiting}`), most waiting first.
+  """
+  def with_waiting_pages do
+    Repo.all(
+      from p in Page,
+        join: i in Item,
+        on: i.id == p.item_id,
+        join: inst in Institution,
+        on: inst.id == i.institution_id,
+        where: p.status in ["offered", "leased"] and inst.status == "approved",
+        group_by: [inst.domain, inst.name],
+        order_by: [desc: count(p.id), asc: inst.name],
+        select: %{domain: inst.domain, name: inst.name, waiting: count(p.id)}
+    )
+  end
+
+  @max_preferences 32
+
+  @doc """
+  Ids of the approved institutions among `domains` (a volunteer's
+  preference): `nil` for no preference (nil or empty: anything, in queue
+  order); unknown and unapproved domains are dropped, so a preference that
+  names none of ours is `[]` (only those, i.e. nothing).
+  """
+  def preference_ids(nil), do: nil
+  def preference_ids([]), do: nil
+
+  def preference_ids(domains) when is_list(domains) do
+    domains =
+      domains
+      |> Enum.filter(&is_binary/1)
+      |> Enum.map(&String.downcase(String.trim(&1)))
+      |> Enum.uniq()
+      |> Enum.take(@max_preferences)
+
+    Repo.all(
+      from i in Institution,
+        where: i.domain in ^domains and i.status == "approved",
+        select: i.id
+    )
+  end
+end

@@ -47,8 +47,9 @@ config :ocr_runner, Oban,
   engine: Oban.Engines.Basic,
   repo: OcrRunner.Repo,
   # collections: 1, so one collection at a time fetches Figgy manifests;
-  # exports: collection download files, written where they are served
-  queues: [evals: 1, collections: 1, exports: 1],
+  # exports: collection download files, written where they are served;
+  # requests: public manifest requests, one fetch each (OcrRunner.ManifestRequests)
+  queues: [evals: 1, collections: 1, exports: 1, requests: 1],
   plugins: [
     {Oban.Plugins.Pruner, max_age: 7 * 24 * 3600},
     # rescue jobs orphaned by a killed node (evals can take hours)

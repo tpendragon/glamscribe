@@ -236,9 +236,9 @@ defmodule OcrRunnerWeb.LibraryBrowseLiveTest do
       for i <- 1..30, do: item!(pages: 5, done: rem(i, 6), language: "English")
 
       {{:ok, _view, _}, queries} = QueryCounter.count(fn -> live(conn, ~p"/") end)
-      # dead render + connected mount: languages, collections, items page,
-      # counts — each twice
-      assert length(queries) == 8
+      # dead render + connected mount: languages, collections, institutions,
+      # items page, counts — each twice
+      assert length(queries) == 10
     end
   end
 

@@ -52,6 +52,9 @@ defmodule OcrRunnerWeb.Router do
     live_session :default, on_mount: [{OcrRunnerWeb.UserAuth, :mount_current_scope}] do
       live "/", LibraryLive, :index
       live "/items/:id", ItemLive, :show
+      # anyone may ask for a manifest to be queued (OcrRunner.ManifestRequests)
+      live "/request", RequestLive, :new
+      live "/request/:public_id", RequestLive, :show
       live "/evals", EvalsLive, :index
       live "/models", ModelsLive, :index
       live "/evals/queue", EvalQueueLive, :index
@@ -68,6 +71,7 @@ defmodule OcrRunnerWeb.Router do
     live_session :admin, on_mount: [{OcrRunnerWeb.UserAuth, :require_admin}] do
       live "/", IngestLive, :index
       live "/collections", CollectionsLive, :index
+      live "/requests", RequestsLive, :index
     end
   end
 

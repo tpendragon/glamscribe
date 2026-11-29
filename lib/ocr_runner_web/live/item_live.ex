@@ -292,6 +292,14 @@ defmodule OcrRunnerWeb.ItemLive do
     <Layouts.app flash={@flash} current_scope={@current_scope} section={:library} full_bleed>
       <:crumbs>
         <span class="truncate font-medium text-stone-800" dir="auto">{@item.label || @item.id}</span>
+        <span
+          :if={@item.institution}
+          id="item-institution"
+          class="hidden shrink-0 items-center gap-1 rounded bg-stone-100 px-1.5 py-0.5 text-xs text-stone-600 sm:inline-flex"
+        >
+          <.icon name="hero-building-library-mini" class="size-3.5" />
+          <span class="sr-only">From</span> {@item.institution.name}
+        </span>
       </:crumbs>
       <div
         id="item-viewer"

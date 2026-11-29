@@ -126,12 +126,17 @@ defmodule OcrRunnerWeb.CoreComponents do
   attr :id, :any, default: nil
   attr :name, :any
   attr :label, :string, default: nil
+
+  attr :hint, :string,
+    default: nil,
+    doc: "help text under the field, tied to it for screen readers"
+
   attr :value, :any
 
   attr :type, :string,
     default: "text",
     values: ~w(color date datetime-local email file month number password
-               search select tel text time url week)
+               search select tel text textarea time url week)
 
   attr :field, Phoenix.HTML.FormField,
     doc: "a form field struct retrieved from the form, for example: @form[:email]"
@@ -179,8 +184,34 @@ defmodule OcrRunnerWeb.CoreComponents do
     """
   end
 
+  def input(%{type: "textarea"} = assigns) do
+    assigns = assign(assigns, :describedby, describedby(assigns))
+
+    ~H"""
+    <div class="fieldset mb-2">
+      <label for={@id}>
+        <span :if={@label} class="label mb-1">{@label}</span>
+      </label>
+      <p :if={@hint} id={"#{@id}-hint"} class="mb-1 text-sm text-stone-600">{@hint}</p>
+      <textarea
+        id={@id}
+        name={@name}
+        class={[@class || "w-full textarea", @errors != [] && (@error_class || "textarea-error")]}
+        aria-invalid={@errors != [] && "true"}
+        aria-describedby={@describedby}
+        {@rest}
+      >{Phoenix.HTML.Form.normalize_value("textarea", @value)}</textarea>
+      <div :if={@errors != []} id={"#{@id}-error"}>
+        <.error :for={msg <- @errors}>{msg}</.error>
+      </div>
+    </div>
+    """
+  end
+
   # All other inputs text, datetime-local, url, password, etc. are handled here...
   def input(assigns) do
+    assigns = assign(assigns, :describedby, describedby(assigns))
+
     ~H"""
     <div class="fieldset mb-2">
       <label for={@id}>
@@ -194,12 +225,27 @@ defmodule OcrRunnerWeb.CoreComponents do
             @class || "w-full input",
             @errors != [] && (@error_class || "input-error")
           ]}
+          aria-invalid={@errors != [] && "true"}
+          aria-describedby={@describedby}
           {@rest}
         />
       </label>
-      <.error :for={msg <- @errors}>{msg}</.error>
+      <p :if={@hint} id={"#{@id}-hint"} class="mt-1 text-sm text-stone-600">{@hint}</p>
+      <div :if={@errors != []} id={"#{@id}-error"}>
+        <.error :for={msg <- @errors}>{msg}</.error>
+      </div>
     </div>
     """
+  end
+
+  # the hint and errors, read out with the field (aria-describedby)
+  defp describedby(%{id: id} = assigns) do
+    [assigns.hint && "#{id}-hint", assigns.errors != [] && "#{id}-error"]
+    |> Enum.filter(& &1)
+    |> case do
+      [] -> nil
+      ids -> Enum.join(ids, " ")
+    end
   end
 
   # Helper used by inputs to generate form errors
