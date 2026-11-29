@@ -927,9 +927,13 @@ the fp32 graphs kept for re-quantizing).
   e2e.mjs): loads in 17 s, reads the poster, submits (HTTP 201).
 * Routing: imported as run 157; the monotonic Greek cell proposes
   `browser-nemotron` for volunteers (0.012 vs native Nemotron Parse 0.006,
-  flagged: near the bar, 5 pages). Not approved yet. Weights are served from
-  `browser_worker/models/` like the other browser builds (dev only);
-  publishing `ocr-runner/Nemotron-3.5-Parse-ONNX` is still to do.
+  flagged: near the bar, 5 pages). Not approved yet.
+* Published as `tpendragon/Nemotron-3.5-Parse-ONNX` (with the other three
+  builds, `publish_hf.sh`). Volunteer check with no local copy
+  (`NO_LOCAL_MODELS=1 node serve.mjs`, e2e.mjs): the worker downloads the
+  q4 graphs and tokenizer from the Hub in 27 s, reads a monotonic Greek
+  page (el_print__335b4bc8_001) in 31 s with the same 1325 tokens as the
+  local build, and submits (HTTP 201).
 * Native check of the picture rule: `nemotron-page` rerun on all eval pages
   (run 156) against run 137: 3 of 70 pages change, all better (Genizah
   fragment 1.00 → 0.71, Urdu print 0.68 → 0.51, a Spanish table 0.20 →

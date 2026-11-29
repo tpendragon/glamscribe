@@ -35,6 +35,11 @@ http.createServer(async (req, res) => {
     .replace(/^\/models\/router\//, "/router/model/");
   const file = path.join(ROOT, pathname);
   if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+  // NO_LOCAL_MODELS=1: act like a coordinator without our builds, so the
+  // worker fetches them from the Hugging Face Hub as a volunteer would
+  if (process.env.NO_LOCAL_MODELS && pathname.startsWith("/browser_worker/models/tpendragon/")) {
+    res.writeHead(404); return res.end("not found");
+  }
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) { console.log("404", url.pathname); res.writeHead(404); return res.end("not found"); }
     res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream",
