@@ -5,16 +5,24 @@ defmodule OcrRunnerWeb.DownloadController do
       GET /items/:id/pages.jsonl              ocr_runner.page/2 records, one per finished page
       GET /items/:id/text.txt                 reading text, page by page
       GET /items/:id/annotations.json         W3C AnnotationCollection of the OCR
-      GET /collections/:slug/pages.jsonl      every finished page of a collection, streamed
+      GET /collections/:slug/pages.jsonl      every finished page of a collection
+      GET /collections/:slug/pages.jsonl.gz   the same, gzipped
 
   Per-item responses carry ETag / Last-Modified and answer 304s
-  (`OcrRunnerWeb.Freshness`).
+  (`OcrRunnerWeb.Freshness`); they are built in memory from queries that
+  finish (and return their connection) before the response is sent.
+
+  Collection downloads are pre-generated files (`OcrRunner.CollectionExports`)
+  sent with `send_file` — ETag from the file's SHA-256, Last-Modified from
+  its generation time, byte ranges — at most a few at a time per client
+  (`OcrRunnerWeb.DownloadLimiter`, `429` beyond that). Until a collection's
+  first export exists the answer is `202` with `Retry-After`.
   """
   use OcrRunnerWeb, :controller
 
-  alias OcrRunner.{Dataset, Library, Repo}
+  alias OcrRunner.{CollectionExports, Collections, Dataset, Library, ResponseCache}
   alias OcrRunner.IIIF.Annotations
-  alias OcrRunnerWeb.{DataLinks, Freshness}
+  alias OcrRunnerWeb.{ClientIP, DataLinks, DownloadLimiter, FileResponse, Freshness}
 
   @jsonl "application/x-ndjson"
   @anno ~s(application/ld+json; profile="http://www.w3.org/ns/anno.jsonld")
@@ -43,10 +51,15 @@ defmodule OcrRunnerWeb.DownloadController do
     with_item(conn, id, fn fresh ->
       label = "OCR of #{fresh.item.label || id}"
 
+      settled? = ResponseCache.settled?(fresh.last_modified)
+
       body =
-        DataLinks.annotations(id)
-        |> Annotations.collection(label, DataLinks.iiif_base(id), Dataset.item_records(id))
-        |> Jason.encode!()
+        ResponseCache.fetch({:annotations, id}, {fresh.last_modified, fresh.pages}, fn ->
+          {if(settled?, do: :cache, else: :nocache),
+           DataLinks.annotations(id)
+           |> Annotations.collection(label, DataLinks.iiif_base(id), Dataset.item_records(id))
+           |> Jason.encode!()}
+        end)
 
       conn
       |> put_resp_content_type(@anno, nil)
@@ -55,44 +68,80 @@ defmodule OcrRunnerWeb.DownloadController do
     end)
   end
 
-  def collection_pages(conn, %{"slug" => slug}) do
-    case Dataset.collection_item_ids(slug) do
-      {:ok, item_ids} -> stream_pages(conn, "#{slug}.jsonl", item_ids)
-      :error -> not_found(conn)
+  def collection_pages(conn, %{"slug" => slug}), do: collection_export(conn, slug, :jsonl)
+  def collection_pages_gz(conn, %{"slug" => slug}), do: collection_export(conn, slug, :gz)
+
+  # Served from a pre-generated file (OcrRunner.CollectionExports): one
+  # short query for the collection, then only the disk, so however slowly
+  # the client reads, no database connection is held.
+  defp collection_export(conn, slug, format) do
+    case Collections.get_by_slug(slug) do
+      nil ->
+        not_found(conn)
+
+      collection ->
+        case CollectionExports.current(collection) do
+          {:ok, export} -> send_export(conn, slug, export, format)
+          :none -> export_pending(conn, collection)
+        end
     end
   end
 
-  @doc """
-  Stream `ocr_runner.page/2` records for every finished page of `item_ids`
-  as a chunked JSON Lines download, from one `Repo.stream/2` inside a
-  transaction (no timeout: big collections take a while).
-  """
-  def stream_pages(conn, filename, item_ids) do
+  defp send_export(conn, slug, export, format) do
+    file = Map.fetch!(export, format)
+    etag = ~s("#{binary_part(file.sha256, 0, 32)}")
+
+    {type, charset, filename} =
+      case format do
+        :jsonl -> {@jsonl, "utf-8", "#{slug}.jsonl"}
+        :gz -> {"application/gzip", nil, "#{slug}.jsonl.gz"}
+      end
+
     conn =
       conn
-      |> put_resp_content_type(@jsonl, "utf-8")
+      |> put_resp_content_type(type, charset)
       |> disposition("attachment", filename)
-      |> put_resp_header("cache-control", "public, max-age=300")
-      |> send_chunked(200)
+      |> put_resp_header("x-records", to_string(export.records))
+      |> Freshness.put_validators(etag, export.generated_at, "public, max-age=300")
 
-    {:ok, conn} =
-      Repo.transaction(
-        fn ->
-          item_ids
-          |> Dataset.stream_records()
-          |> Stream.map(&(Jason.encode!(&1) <> "\n"))
-          |> Stream.chunk_every(100)
-          |> Enum.reduce_while(conn, fn lines, conn ->
-            case chunk(conn, lines) do
-              {:ok, conn} -> {:cont, conn}
-              {:error, :closed} -> {:halt, conn}
-            end
-          end)
-        end,
-        timeout: :infinity
-      )
+    if Freshness.not_modified?(conn, etag, export.generated_at) do
+      send_resp(conn, 304, "")
+    else
+      case DownloadLimiter.with_slot(ClientIP.get(conn), fn ->
+             FileResponse.send(conn, file.path, file.bytes, etag)
+           end) do
+        {:ok, conn} -> conn
+        {:error, _full} -> too_many(conn)
+      end
+    end
+  end
+
+  @retry_after 30
+
+  defp export_pending(conn, collection) do
+    CollectionExports.request_now(collection.id)
 
     conn
+    |> put_resp_header("retry-after", to_string(@retry_after))
+    |> put_resp_header("cache-control", "no-store")
+    |> put_status(202)
+    |> json(%{
+      status: "generating",
+      message: "This collection's download is being prepared; try again shortly.",
+      retry_after: @retry_after
+    })
+  end
+
+  defp too_many(conn) do
+    conn
+    |> delete_resp_header("content-disposition")
+    |> delete_resp_header("etag")
+    |> delete_resp_header("last-modified")
+    |> put_resp_header("cache-control", "no-store")
+    |> put_resp_content_type("application/json")
+    |> put_resp_header("retry-after", "10")
+    |> put_status(429)
+    |> json(%{error: "too_many_downloads"})
   end
 
   def preflight(conn, _params), do: OcrRunnerWeb.Plugs.CORS.preflight(conn)

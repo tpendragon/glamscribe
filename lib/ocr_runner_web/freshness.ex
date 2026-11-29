@@ -14,18 +14,29 @@ defmodule OcrRunnerWeb.Freshness do
     etag = ~s("#{binary_part(digest, 0, 27)}")
     last_modified = NaiveDateTime.truncate(last_modified, :second)
 
-    conn =
-      conn
-      |> put_resp_header("etag", etag)
-      |> put_resp_header("last-modified", http_date(last_modified))
-      |> put_resp_header("cache-control", "public, max-age=60")
+    conn = put_validators(conn, etag, last_modified, "public, max-age=60")
 
     if not_modified?(conn, etag, last_modified),
       do: send_resp(conn, 304, ""),
       else: send_resp(conn, 200, body)
   end
 
-  defp not_modified?(conn, etag, last_modified) do
+  @doc "Set `ETag`, `Last-Modified` (truncated to seconds) and `Cache-Control`."
+  def put_validators(conn, etag, %NaiveDateTime{} = last_modified, cache_control) do
+    conn
+    |> put_resp_header("etag", etag)
+    |> put_resp_header("last-modified", http_date(NaiveDateTime.truncate(last_modified, :second)))
+    |> put_resp_header("cache-control", cache_control)
+  end
+
+  @doc """
+  Whether the client already has this version: `If-None-Match` matches
+  `etag` (also weakly, or `*`), or — only without `If-None-Match` —
+  `If-Modified-Since` is not older than `last_modified`.
+  """
+  def not_modified?(conn, etag, %NaiveDateTime{} = last_modified) do
+    last_modified = NaiveDateTime.truncate(last_modified, :second)
+
     case get_req_header(conn, "if-none-match") do
       [_ | _] = values ->
         tags = values |> Enum.flat_map(&String.split(&1, ",")) |> Enum.map(&String.trim/1)

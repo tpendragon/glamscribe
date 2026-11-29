@@ -104,6 +104,7 @@ defmodule OcrRunnerWeb.Router do
     get "/items/:id/text.txt", DownloadController, :text
     get "/items/:id/annotations.json", DownloadController, :annotations
     get "/collections/:slug/pages.jsonl", DownloadController, :collection_pages
+    get "/collections/:slug/pages.jsonl.gz", DownloadController, :collection_pages_gz
     get "/iiif/items/:id/manifest.json", IIIFController, :manifest
     get "/iiif/items/:id/canvas/:n/annotations.json", IIIFController, :canvas_annotations
 

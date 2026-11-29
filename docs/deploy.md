@@ -22,6 +22,8 @@ CI builds the image on every pull request and pushes it to
 | `POOL_SIZE` | no | database connections |
 | `ECTO_IPV6` | no | `true` to reach Postgres over IPv6 (fly) |
 | `IMAGE_CACHE_DIR` | no | IIIF image cache, default `/tmp/ocr_runner/images` |
+| `COLLECTION_EXPORTS_DIR` | no | pre-generated collection downloads, default `/tmp/ocr_runner/exports` |
+| `CLIENT_IP_HEADER` | no | header with the real client IP behind the proxy (per-client download limits), default `fly-client-ip`; set it empty when not behind a proxy that always sets it |
 | `OCR_VOLUNTEER_REGISTRATION` | no | `open` lets anyone register at `/contribute` |
 
 Migrations run with `/app/bin/migrate`; the server starts with
@@ -48,6 +50,14 @@ The IIIF image cache lives in `/tmp` by default and is rebuilt on demand. To
 keep it across deploys, create a volume (`fly volumes create ocr_cache
 --size 5`), uncomment the `[[mounts]]` block in `fly.toml` and
 `fly secrets set IMAGE_CACHE_DIR=/data/images`.
+
+Collection downloads (`/collections/<slug>/pages.jsonl`) are files written
+by the `:exports` Oban queue on the web node and served from its disk. In
+`/tmp` they are regenerated after each deploy (clients get a `202` with
+`Retry-After` meanwhile); on the same volume
+(`fly secrets set COLLECTION_EXPORTS_DIR=/data/exports`) they survive
+deploys. With a separate `OCR_ROLE=worker` machine, keep `:exports` on the
+web node (the default) unless both mount the same exports directory.
 
 ## Any container host
 

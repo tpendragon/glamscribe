@@ -23,6 +23,9 @@ defmodule OcrRunner.Library do
   @doc """
   Ingest an item and send every page for OCR (`dispatch/3`).
 
+  The fetched source manifest is stored (`OcrRunner.IIIF.ManifestStore`),
+  replacing an earlier copy: re-ingesting is how an admin refreshes it.
+
   Options: `:pipeline` (default: chosen by `OcrRunner.Router`), `:pages`
   (a range/list of canvas indexes to limit processing), `:enqueue` (default
   true; false only creates the item and pages).
@@ -52,6 +55,9 @@ defmodule OcrRunner.Library do
             {:replace, [:label, :metadata, :pipeline, :status, :page_count, :route, :updated_at]},
           conflict_target: :id
         )
+
+      # the source manifest, so public requests never refetch it from Figgy
+      if source = m[:source], do: {:ok, _} = IIIF.ManifestStore.put(item.id, source)
 
       selected =
         case Keyword.get(opts, :pages) do
@@ -125,6 +131,7 @@ defmodule OcrRunner.Library do
   def reprocess_item(item_id, pipeline) do
     item = get_item!(item_id)
     item |> Item.changeset(%{pipeline: pipeline, status: "queued"}) |> Repo.update!()
+    OcrRunner.Workers.RefreshManifest.enqueue(item_id)
 
     case process_with() do
       :volunteers -> OcrRunner.Volunteer.reoffer_item(item_id)
@@ -217,6 +224,8 @@ defmodule OcrRunner.Library do
       set: [status: status]
     )
 
+    # its collections' bulk downloads are regenerated (debounced)
+    OcrRunner.CollectionExports.item_changed(item_id)
     broadcast(item_id, {:item_updated, item_id})
   end
 

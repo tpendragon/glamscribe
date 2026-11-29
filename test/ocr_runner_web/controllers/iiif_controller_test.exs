@@ -2,15 +2,19 @@ defmodule OcrRunnerWeb.IIIFControllerTest do
   use OcrRunnerWeb.ConnCase, async: false
   use OcrRunner.HTTPStub
 
+  @moduletag :capture_log
+
   import OcrRunner.DatasetFixtures
 
-  alias OcrRunner.HTTPStub
-  alias OcrRunner.IIIF.ManifestCache
+  alias OcrRunner.{HTTPStub, Repo, ResponseCache}
+  alias OcrRunner.IIIF.{ItemManifest, ManifestStore}
+  alias OcrRunner.Library.{Item, Page}
 
   @iiif ~s(application/ld+json; profile="http://iiif.io/api/presentation/3/context.json")
 
   setup do
-    ManifestCache.clear()
+    ResponseCache.clear()
+    ManifestStore.clear_failures()
     item = insert_item()
     insert_pages(item)
     {:ok, fetches} = Agent.start_link(fn -> 0 end)
@@ -29,7 +33,61 @@ defmodule OcrRunnerWeb.IIIFControllerTest do
 
   defp header(conn, h), do: conn |> get_resp_header(h) |> List.first()
 
-  test "forked manifest: v3, our ids, OCR annotations; source cached", %{id: id, fetches: fetches} do
+  defp store_fixture_manifest(id) do
+    body = File.read!(fixture_path("figgy_v2_manifest.json"))
+    {:ok, _} = ManifestStore.put(id, %{url: v2_url(), body: body, etag: ~s("v1")})
+  end
+
+  defp fetches(agent), do: Agent.get(agent, & &1)
+
+  test "a stored source manifest: the fork is built without asking Figgy",
+       %{id: id, fetches: fetches} do
+    store_fixture_manifest(id)
+    HTTPStub.stub(fn conn -> flunk("unexpected request #{conn.request_path}") end)
+
+    m = build_conn() |> get(~p"/iiif/items/#{id}/manifest.json") |> json_response(200)
+    assert m["rights"] == "http://rightsstatements.org/vocab/NKC/1.0/"
+    assert hd(m["seeAlso"])["id"] == v2_url()
+    assert fetches(fetches) == 0
+  end
+
+  test "built manifests are cached while the item's data is unchanged", %{id: id} do
+    store_fixture_manifest(id)
+    old = ~N[2020-01-01 00:00:00]
+    Repo.update_all(Item, set: [updated_at: old])
+    Repo.update_all(Page, set: [updated_at: old])
+
+    first = get(build_conn(), ~p"/iiif/items/#{id}/manifest.json")
+    assert ResponseCache.stats().entries == 1
+
+    {again, queries} =
+      OcrRunner.QueryCounter.count(fn ->
+        get(build_conn(), ~p"/iiif/items/#{id}/manifest.json")
+      end)
+
+    assert again.resp_body == first.resp_body
+    # freshness (item + page aggregate) and the manifest version, nothing else
+    assert length(queries) == 3
+
+    # a page change gives a new version: rebuilt
+    Repo.get_by!(Page, item_id: id, canvas_index: 1)
+    |> Ecto.Changeset.change(text: "new", updated_at: ~N[2021-01-01 00:00:00])
+    |> Repo.update!()
+
+    changed = get(build_conn(), ~p"/iiif/items/#{id}/manifest.json")
+    assert changed.resp_body != first.resp_body
+    assert changed.resp_body =~ ~s("value":"new")
+    assert ResponseCache.stats().entries == 1
+  end
+
+  test "data changed this second isn't cached (timestamps are whole seconds)", %{id: id} do
+    store_fixture_manifest(id)
+    assert get(build_conn(), ~p"/iiif/items/#{id}/manifest.json").status == 200
+    assert ResponseCache.stats().entries == 0
+  end
+
+  test "an item ingested before manifests were stored: fetched once, then stored",
+       %{id: id, fetches: fetches} do
     conn = get(build_conn(), ~p"/iiif/items/#{id}/manifest.json")
     assert conn.status == 200
     assert header(conn, "content-type") == @iiif
@@ -60,16 +118,38 @@ defmodule OcrRunnerWeb.IIIFControllerTest do
       |> get(~p"/iiif/items/#{id}/manifest.json")
 
     assert again.status == 304
-    assert Agent.get(fetches, & &1) == 1
+    assert fetches(fetches) == 1
+    assert %ItemManifest{source_url: source} = ManifestStore.get(id)
+    assert source == v2_url()
   end
 
-  test "source unavailable: manifest rebuilt from stored pages", %{id: id} do
-    HTTPStub.stub(fn conn -> Plug.Conn.send_resp(conn, 404, "") end)
-    conn = get(build_conn(), ~p"/iiif/items/#{id}/manifest.json")
-    assert conn.status == 200
-    m = Jason.decode!(conn.resp_body)
-    assert length(m["items"]) == 2
-    assert m["label"] == %{"none" => ["Ἡ Καθημερινή, 1925"]}
+  test "source unavailable: rebuilt from stored pages, and Figgy isn't asked again soon",
+       %{id: id} do
+    {:ok, misses} = Agent.start_link(fn -> 0 end)
+
+    HTTPStub.stub(fn conn ->
+      Agent.update(misses, &(&1 + 1))
+      Plug.Conn.send_resp(conn, 404, "")
+    end)
+
+    old = ~N[2020-01-01 00:00:00]
+    Repo.update_all(Item, set: [updated_at: old])
+    Repo.update_all(Page, set: [updated_at: old])
+
+    for _ <- 1..3 do
+      conn = get(build_conn(), ~p"/iiif/items/#{id}/manifest.json")
+      assert conn.status == 200
+      m = Jason.decode!(conn.resp_body)
+      assert length(m["items"]) == 2
+      assert m["label"] == %{"none" => ["Ἡ Καθημερινή, 1925"]}
+    end
+
+    assert fetches(misses) == 1
+    # the fallback isn't cached: once the failure is forgotten, it's retried
+    assert ResponseCache.stats().entries == 0
+    ManifestStore.clear_failures()
+    get(build_conn(), ~p"/iiif/items/#{id}/manifest.json")
+    assert fetches(misses) == 2
   end
 
   test "canvas annotation page", %{id: id} do
