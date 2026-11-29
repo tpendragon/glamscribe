@@ -53,6 +53,12 @@ defmodule OcrRunner.ScriptModelTest do
     # one Latin window among many Hebrew ones stays below the share threshold
     r = ScriptModel.aggregate(List.duplicate(he, 9) ++ [la], List.duplicate(up, 10), @spec_map)
     assert r["scripts"] == ["hebrew"]
+
+    # no script reaches the threshold (ten at 0.1): the top-ranked one is named
+    spread = ~w(latin cyrillic arabic greek hebrew ethiopic other bengali devanagari hangul)
+    rows = Enum.map(spread, &p(%{&1 => 1.0}))
+    r = ScriptModel.aggregate(rows, List.duplicate(up, length(rows)), @spec_map)
+    assert r["scripts"] == ["latin"]
   end
 
   test "too few text windows means no text; Japanese text is han + kana" do

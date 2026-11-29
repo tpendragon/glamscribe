@@ -3,7 +3,7 @@ defmodule OcrRunner.Volunteer.ClientTest do
   The volunteer client's error paths and loop against a stubbed coordinator
   (`Req.Test`, via `OcrRunner.HTTPStub`, which also stubs IIIF).
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use OcrRunner.HTTPStub
 
   import ExUnit.CaptureLog
@@ -226,16 +226,28 @@ defmodule OcrRunner.Volunteer.ClientTest do
       refute Client.retry?(req, %RuntimeError{})
     end
   end
+end
+
+defmodule OcrRunner.Volunteer.ClientModelsTest do
+  # the layout model's path comes from app env
+  use ExUnit.Case, async: false
+  use OcrRunner.HTTPStub
+
+  alias OcrRunner.HTTPStub
+  alias OcrRunner.Volunteer.Client
+
+  @opts [
+    server: "http://ocr.test",
+    token: "t",
+    pipelines: ["lighton4b"],
+    req_options: [retry: false]
+  ]
 
   describe "ensure_models/1" do
     setup do
       path = Path.join(System.tmp_dir!(), "layout_#{System.unique_integer([:positive])}.onnx")
-      Application.put_env(:ocr_runner, :layout_onnx, path)
-
-      on_exit(fn ->
-        File.rm(path)
-        Application.delete_env(:ocr_runner, :layout_onnx)
-      end)
+      OcrRunner.TestEnv.put_env(:layout_onnx, path)
+      on_exit(fn -> File.rm(path) end)
 
       %{path: path}
     end

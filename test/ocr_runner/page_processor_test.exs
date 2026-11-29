@@ -127,25 +127,8 @@ defmodule OcrRunner.PageProcessorProcessTest do
       "t-script" => ["t-script"]
     }
 
-    prev =
-      {Application.get_env(:ocr_runner, :models), Application.get_env(:ocr_runner, :pipelines)}
-
-    Application.put_env(:ocr_runner, :models, models)
-    Application.put_env(:ocr_runner, :pipelines, pipelines)
-
-    on_exit(fn ->
-      {m, p} = prev
-
-      if m,
-        do: Application.put_env(:ocr_runner, :models, m),
-        else: Application.delete_env(:ocr_runner, :models)
-
-      if p,
-        do: Application.put_env(:ocr_runner, :pipelines, p),
-        else: Application.delete_env(:ocr_runner, :pipelines)
-    end)
-
-    :ok
+    OcrRunner.TestEnv.put_env(:models, models)
+    OcrRunner.TestEnv.put_env(:pipelines, pipelines)
   end
 
   defp region(order, bbox, label \\ "text", score \\ 0.9),

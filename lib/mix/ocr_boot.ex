@@ -5,10 +5,10 @@ defmodule Mix.Ocr.Boot do
   are already running (the app under test, `mix run`) are reused.
   """
 
-  @doc "Start the Repo plus any of `:pubsub` and `:oban`; logs at :info."
+  @doc "Start the Repo plus any of `:pubsub` and `:oban`; logs at :info (not under test)."
   def start(services \\ []) do
     Mix.Task.run("app.config")
-    Logger.configure(level: :info)
+    if Mix.env() != :test, do: Logger.configure(level: :info)
 
     {:ok, _} =
       Application.ensure_all_started([:ecto_sql, :postgrex, :req, :phoenix_pubsub, :oban])

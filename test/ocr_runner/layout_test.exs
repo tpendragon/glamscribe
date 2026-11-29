@@ -14,9 +14,7 @@ defmodule OcrRunner.LayoutTest do
   end
 
   test "the default detector is the in-process ONNX model" do
-    prev = Application.fetch_env!(:ocr_runner, :layout_detector)
-    Application.delete_env(:ocr_runner, :layout_detector)
-    on_exit(fn -> Application.put_env(:ocr_runner, :layout_detector, prev) end)
+    OcrRunner.TestEnv.delete_env(:layout_detector)
 
     assert Layout.available?() == OcrRunner.LayoutModel.available?()
     # undecodable input fails in OcrRunner.LayoutModel before any model use

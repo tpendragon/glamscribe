@@ -1,6 +1,5 @@
 defmodule OcrRunnerWeb.Admin.IngestLiveTest do
-  # stubs Req globally for the manifest fetch (see OcrRunner.HTTPStub)
-  use OcrRunnerWeb.ConnCase, async: false
+  use OcrRunnerWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
 
@@ -61,17 +60,17 @@ defmodule OcrRunnerWeb.Admin.IngestLiveTest do
 
       view |> form("#ingest-form", ingest: %{input: "  "}) |> render_change()
       view |> form("#ingest-form", ingest: %{input: "not a manifest"}) |> render_submit()
-      render_async(view)
+      render_async(view, 2_000)
       assert has_element?(view, "#flash-error", "Ingest failed")
     end
 
     test "ingests a manifest with a chosen pipeline", %{conn: conn} do
-      HTTPStub.install()
-      Req.Test.set_req_test_to_shared()
       manifest = File.read!("test/support/fixtures/manifest_v3.json") |> Jason.decode!()
       HTTPStub.stub(fn conn -> Req.Test.json(conn, manifest) end)
 
       {:ok, view, _} = live(conn, ~p"/admin")
+      # the ingest runs in the LiveView's async task
+      Req.Test.allow(HTTPStub, self(), view.pid)
 
       view
       |> form("#ingest-form",
@@ -79,7 +78,7 @@ defmodule OcrRunnerWeb.Admin.IngestLiveTest do
       )
       |> render_submit()
 
-      render_async(view)
+      render_async(view, 2_000)
       assert has_element?(view, "#flash-info", "Ingested")
       assert [%Item{pipeline: "glm"}] = Repo.all(Item)
     end

@@ -50,27 +50,10 @@ defmodule OcrRunner.EvalsRunTest do
       logprobs: false
     }
 
-    saved =
-      for k <- [:eval_dir, :models, :pipelines],
-          do: {k, Application.get_env(:ocr_runner, k)}
-
-    Application.put_env(:ocr_runner, :eval_dir, dir)
-    Application.put_env(:ocr_runner, :models, %{"t-ev" => model})
-
-    Application.put_env(:ocr_runner, :pipelines, %{
-      "t-ev" => ["t-ev"]
-    })
-
-    on_exit(fn ->
-      for {k, v} <- saved,
-          do:
-            if(v,
-              do: Application.put_env(:ocr_runner, k, v),
-              else: Application.delete_env(:ocr_runner, k)
-            )
-
-      File.rm_rf(dir)
-    end)
+    OcrRunner.TestEnv.put_env(:eval_dir, dir)
+    OcrRunner.TestEnv.put_env(:models, %{"t-ev" => model})
+    OcrRunner.TestEnv.put_env(:pipelines, %{"t-ev" => ["t-ev"]})
+    on_exit(fn -> File.rm_rf(dir) end)
 
     HTTPStub.stub(fn conn ->
       cond do

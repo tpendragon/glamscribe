@@ -56,8 +56,7 @@ defmodule OcrRunner.RecognizerConfidenceTest do
 end
 
 defmodule OcrRunner.RecognizerHTTPTest do
-  # stubs Req globally (see OcrRunner.HTTPStub)
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use OcrRunner.HTTPStub
 
   alias OcrRunner.{HTTPStub, Recognizer}
@@ -231,21 +230,28 @@ defmodule OcrRunner.RecognizerHTTPTest do
                Recognizer.recognize(@ollama, "I")
     end
   end
+end
+
+defmodule OcrRunner.RecognizerConfigTest do
+  # server URLs and the Gemini budget come from app env
+  use ExUnit.Case, async: false
+  use OcrRunner.HTTPStub
+
+  alias OcrRunner.{HTTPStub, Recognizer}
+
+  @openai %{
+    name: "t",
+    backend: :openai,
+    url: "http://stub.invalid",
+    model: "m",
+    prompt: "OCR this"
+  }
+  @ollama %{name: "t", backend: :ollama, url: "http://stub.invalid", model: "m", prompt: "OCR"}
 
   describe "server URLs, concurrency caps and Gemini" do
     setup do
-      saved = for k <- [:ollama_url, :openai_url], do: {k, Application.get_env(:ocr_runner, k)}
-      Application.put_env(:ocr_runner, :ollama_url, "http://ollama.invalid")
-      Application.put_env(:ocr_runner, :openai_url, "http://openai.invalid")
-
-      on_exit(fn ->
-        for {k, v} <- saved,
-            do:
-              if(v,
-                do: Application.put_env(:ocr_runner, k, v),
-                else: Application.delete_env(:ocr_runner, k)
-              )
-      end)
+      OcrRunner.TestEnv.put_env(:ollama_url, "http://ollama.invalid")
+      OcrRunner.TestEnv.put_env(:openai_url, "http://openai.invalid")
     end
 
     test "specs without a url use the configured server for their backend" do
@@ -273,8 +279,7 @@ defmodule OcrRunner.RecognizerHTTPTest do
     end
 
     test "the gemini backend goes through the spend guard" do
-      Application.put_env(:ocr_runner, :gemini_budget_usd, 0.0)
-      on_exit(fn -> Application.delete_env(:ocr_runner, :gemini_budget_usd) end)
+      OcrRunner.TestEnv.put_env(:gemini_budget_usd, 0.0)
 
       spec = %{name: "g", backend: :gemini, model: "gemini-x", prompt: "OCR"}
       assert {:error, :budget_exceeded} = Recognizer.recognize(spec, "I")

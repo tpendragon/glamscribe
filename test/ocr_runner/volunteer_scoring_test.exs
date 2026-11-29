@@ -3,7 +3,7 @@ defmodule OcrRunner.VolunteerScoringTest do
   use OcrRunner.DataCase, async: true
 
   alias OcrRunner.{Metrics, Repo, Volunteer}
-  alias OcrRunner.Library.{Item, Page}
+  alias OcrRunner.Library.Page
   alias OcrRunner.Volunteer.Contribution
 
   @event [:ocr_runner, :volunteer, :score]
@@ -19,7 +19,7 @@ defmodule OcrRunner.VolunteerScoringTest do
     :telemetry.attach(id, @event, &__MODULE__.handle_event/4, self())
     on_exit(fn -> :telemetry.detach(id) end)
 
-    Repo.insert!(%Item{id: "sc-item", label: "Book", manifest_url: "https://example.org/m.json"})
+    OcrRunner.LibraryFixtures.item!(id: "sc-item", pages: 0)
 
     page =
       Repo.insert!(%Page{

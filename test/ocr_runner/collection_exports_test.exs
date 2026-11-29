@@ -38,17 +38,7 @@ defmodule OcrRunner.CollectionExportsTest do
     %{collection: c, item: item, dir: dir}
   end
 
-  defp put_env(key, value) do
-    prev = Application.fetch_env(:ocr_runner, key)
-    Application.put_env(:ocr_runner, key, value)
-
-    on_exit(fn ->
-      case prev do
-        {:ok, v} -> Application.put_env(:ocr_runner, key, v)
-        :error -> Application.delete_env(:ocr_runner, key)
-      end
-    end)
-  end
+  defdelegate put_env(key, value), to: OcrRunner.TestEnv
 
   defp sha(data), do: :crypto.hash(:sha256, data) |> Base.encode16(case: :lower)
 

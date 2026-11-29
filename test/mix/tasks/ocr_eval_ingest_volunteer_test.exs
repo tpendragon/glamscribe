@@ -159,16 +159,8 @@ defmodule Mix.Tasks.Ocr.EvalIngestVolunteerTest do
   end
 
   describe "ocr.fetch_models" do
-    setup do
-      prev = Application.fetch_env(:ocr_runner, :weights_root)
-
-      on_exit(fn ->
-        case prev do
-          {:ok, v} -> Application.put_env(:ocr_runner, :weights_root, v)
-          :error -> Application.delete_env(:ocr_runner, :weights_root)
-        end
-      end)
-    end
+    # --root sets :weights_root
+    setup do: OcrRunner.TestEnv.delete_env(:weights_root)
 
     test "--list prints the matching manifest entries" do
       FetchModels.run(~w(page-models --list))

@@ -6,17 +6,7 @@ defmodule OcrRunner.PathsTest do
 
   @source Path.expand("../..", __DIR__)
 
-  defp with_data_root(value) do
-    prev = Application.fetch_env(:ocr_runner, :data_root)
-    Application.put_env(:ocr_runner, :data_root, value)
-
-    on_exit(fn ->
-      case prev do
-        {:ok, v} -> Application.put_env(:ocr_runner, :data_root, v)
-        :error -> Application.delete_env(:ocr_runner, :data_root)
-      end
-    end)
-  end
+  defp with_data_root(value), do: OcrRunner.TestEnv.put_env(:data_root, value)
 
   test "dev and test read from the source tree" do
     assert Paths.source_root() == @source

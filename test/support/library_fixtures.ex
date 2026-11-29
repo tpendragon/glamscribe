@@ -11,8 +11,8 @@ defmodule OcrRunner.LibraryFixtures do
   Insert an item with `pages` pages, the first `done` of them done.
 
   Options: `:id`, `:label`, `:language` (metadata "Language"), `:metadata`,
-  `:inserted_at`, `:status`, `:pages` (default 2), `:done` (default 0),
-  `:text` (fun index -> text for done pages).
+  `:pipeline`, `:route`, `:inserted_at`, `:status`, `:pages` (default 2),
+  `:done` (default 0), `:text` (fun index -> text for done pages).
   """
   def item!(opts \\ []) do
     id = Keyword.get_lazy(opts, :id, fn -> "item-#{System.unique_integer([:positive])}" end)
@@ -35,6 +35,8 @@ defmodule OcrRunner.LibraryFixtures do
       label: Keyword.get(opts, :label, "Item #{id}"),
       manifest_url: "https://example.org/#{id}/manifest",
       metadata: metadata,
+      pipeline: Keyword.get(opts, :pipeline),
+      route: Keyword.get(opts, :route, %{}),
       status: Keyword.get(opts, :status, "processing"),
       page_count: n,
       inserted_at: at,

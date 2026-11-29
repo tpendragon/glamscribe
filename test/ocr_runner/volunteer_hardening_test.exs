@@ -25,13 +25,12 @@ defmodule OcrRunner.VolunteerHardeningTest do
 
   setup do
     item =
-      Repo.insert!(%Item{
+      OcrRunner.LibraryFixtures.item!(
         id: "item-h",
-        label: "Book",
-        manifest_url: "https://example.org/h.json",
+        pages: 0,
         pipeline: "auto",
         route: %{"expected_scripts" => ["latin"], "direction" => "ltr"}
-      })
+      )
 
     pages =
       for i <- 0..2 do

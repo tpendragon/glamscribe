@@ -123,14 +123,16 @@ defmodule OcrRunner.Volunteer.Client do
   defp sleep(opts, ms), do: Keyword.get(opts, :sleep, &Process.sleep/1).(ms)
 
   defp req(opts) do
-    Req.new(
-      base_url: Keyword.fetch!(opts, :server),
-      auth: {:bearer, Keyword.fetch!(opts, :token)},
-      receive_timeout: 60_000,
-      retry: &retry?/2
+    # tests point :req_options at the Phoenix endpoint in-process
+    OcrRunner.HTTP.new(
+      [
+        base_url: Keyword.fetch!(opts, :server),
+        auth: {:bearer, Keyword.fetch!(opts, :token)},
+        receive_timeout: 60_000,
+        retry: &retry?/2
+      ],
+      Keyword.get(opts, :req_options, [])
     )
-    # tests point this at the Phoenix endpoint in-process
-    |> Req.merge(Keyword.get(opts, :req_options, []))
   end
 
   defp lease(opts) do

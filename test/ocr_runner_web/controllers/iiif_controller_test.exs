@@ -1,4 +1,5 @@
 defmodule OcrRunnerWeb.IIIFControllerTest do
+  # the response cache is global
   use OcrRunnerWeb.ConnCase, async: false
   use OcrRunner.HTTPStub
 

@@ -14,16 +14,7 @@ defmodule OcrRunner.CollectionsTest do
     Stub.install()
 
     # two items per search page, so the fixtures span three pages
-    prev = Application.get_env(:ocr_runner, OcrRunner.DigitalCollections)
-
-    Application.put_env(
-      :ocr_runner,
-      OcrRunner.DigitalCollections,
-      Keyword.put(prev || [], :per_page, 2)
-    )
-
-    on_exit(fn -> Application.put_env(:ocr_runner, OcrRunner.DigitalCollections, prev) end)
-    :ok
+    OcrRunner.TestEnv.put_env(OcrRunner.DigitalCollections, per_page: 2)
   end
 
   defp queue! do
@@ -159,7 +150,7 @@ defmodule OcrRunner.CollectionsTest do
 
     test "items already in the library are linked without fetching their manifests" do
       [first | _] = Stub.ids()
-      Repo.insert!(%Item{id: first, label: "Existing", manifest_url: "https://x/manifest"})
+      OcrRunner.LibraryFixtures.item!(id: first, label: "Existing", pages: 0)
 
       c = queue!()
       :ok = run_job(c)

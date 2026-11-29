@@ -35,16 +35,7 @@ defmodule OcrRunner.IIIF.ManifestStoreTest do
     end)
   end
 
-  defp put_env(key, value) do
-    prev = Application.get_env(:ocr_runner, key)
-    Application.put_env(:ocr_runner, key, value)
-
-    on_exit(fn ->
-      if prev,
-        do: Application.put_env(:ocr_runner, key, prev),
-        else: Application.delete_env(:ocr_runner, key)
-    end)
-  end
+  defdelegate put_env(key, value), to: OcrRunner.TestEnv
 
   describe "ingest" do
     test "stores the fetched source manifest with its validators", %{requests: r} do

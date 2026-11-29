@@ -79,10 +79,10 @@ defmodule OcrRunner.Recognizer do
       messages: [%{role: "user", content: prompt, images: [Base.encode64(image)]}]
     }
 
-    case Req.post(base_url(spec) <> "/api/chat",
-           json: body,
-           receive_timeout: spec[:timeout] || 600_000,
-           retry: false
+    case Req.post(
+           OcrRunner.HTTP.new(receive_timeout: spec[:timeout] || 600_000, retry: false),
+           url: base_url(spec) <> "/api/chat",
+           json: body
          ) do
       {:ok, %{status: 200, body: %{"message" => %{"content" => text}} = b}} ->
         {:ok,
@@ -138,11 +138,11 @@ defmodule OcrRunner.Recognizer do
         k -> [{"authorization", "Bearer " <> k}]
       end
 
-    case Req.post(base_url(spec) <> "/v1/chat/completions",
+    case Req.post(
+           OcrRunner.HTTP.new(receive_timeout: spec[:timeout] || 600_000, retry: false),
+           url: base_url(spec) <> "/v1/chat/completions",
            json: body,
-           headers: headers,
-           receive_timeout: spec[:timeout] || 600_000,
-           retry: false
+           headers: headers
          ) do
       {:ok, %{status: 200, body: %{"choices" => [c | _]} = b}} ->
         text = get_in(c, ["message", "content"]) || ""

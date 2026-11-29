@@ -3,7 +3,7 @@ defmodule OcrRunner.PageRouterModelsTest do
   `PageRouter.raw_page/1` over stubbed IIIF: the in-process page and script
   models (real ONNX files) and a fake layout detector.
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   use OcrRunner.HTTPStub
 
   alias OcrRunner.{FakeLayout, HTTPStub, PageRouter, RawClassification}

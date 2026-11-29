@@ -7,6 +7,8 @@ defmodule OcrRunner.ScriptModelParityTest do
   @ref Path.expand("../../browser_worker/results/script_python.json", __DIR__)
   @images Path.expand("../../evals/images", __DIR__)
 
+  # ~16 s: `mix test --include parity`
+  @tag :parity
   @tag timeout: 300_000
   test "Elixir decisions match the Python reference on the eval pages" do
     if ScriptModel.available?() and File.exists?(@ref) do

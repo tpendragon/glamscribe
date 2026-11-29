@@ -4,19 +4,7 @@ defmodule OcrRunner.ModelsTest do
 
   alias OcrRunner.Models
 
-  setup do
-    prev =
-      {Application.get_env(:ocr_runner, :models), Application.get_env(:ocr_runner, :pipelines)}
-
-    on_exit(fn ->
-      {m, p} = prev
-      restore(:models, m)
-      restore(:pipelines, p)
-    end)
-  end
-
-  defp restore(k, nil), do: Application.delete_env(:ocr_runner, k)
-  defp restore(k, v), do: Application.put_env(:ocr_runner, k, v)
+  import OcrRunner.TestEnv, only: [put_env: 2]
 
   test "every pipeline references existing models" do
     for {name, tiers} <- Models.pipelines() do
@@ -75,7 +63,7 @@ defmodule OcrRunner.ModelsTest do
   end
 
   test "runtime model overrides merge into the base spec" do
-    Application.put_env(:ocr_runner, :models, %{
+    put_env(:models, %{
       "glm-ocr" => %{url: "http://cloud.invalid", backend: :openai},
       "new-model" => %{
         name: "new-model",
@@ -97,7 +85,7 @@ defmodule OcrRunner.ModelsTest do
   end
 
   test "runtime pipeline overrides add or replace pipelines" do
-    Application.put_env(:ocr_runner, :pipelines, %{
+    put_env(:pipelines, %{
       "custom" => ["glm-ocr", "qwen35-9b"],
       "glm" => ["qwen35-2b"]
     })
@@ -108,7 +96,7 @@ defmodule OcrRunner.ModelsTest do
   end
 
   test "a pipeline override referencing an unknown model raises when resolved" do
-    Application.put_env(:ocr_runner, :pipelines, %{"broken" => ["missing"]})
+    put_env(:pipelines, %{"broken" => ["missing"]})
     assert_raise ArgumentError, ~r/unknown model missing/, fn -> Models.pipeline("broken") end
   end
 
@@ -153,12 +141,8 @@ defmodule OcrRunner.ModelsTest do
 
   test "hostable_pipelines: GGUF pipelines with downloaded weights, canonical names" do
     dir = Path.join(System.tmp_dir!(), "gguf_host_#{System.unique_integer([:positive])}")
-    Application.put_env(:ocr_runner, :gguf_dir, dir)
-
-    on_exit(fn ->
-      File.rm_rf(dir)
-      Application.delete_env(:ocr_runner, :gguf_dir)
-    end)
+    put_env(:gguf_dir, dir)
+    on_exit(fn -> File.rm_rf(dir) end)
 
     assert Models.hostable_pipelines(:gguf) == []
 

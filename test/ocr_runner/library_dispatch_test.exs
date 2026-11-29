@@ -1,6 +1,5 @@
 defmodule OcrRunner.LibraryDispatchTest do
-  # global Req stub
-  use OcrRunner.DataCase, async: false
+  use OcrRunner.DataCase, async: true
   use OcrRunner.HTTPStub
 
   alias OcrRunner.{HTTPStub, Library, Repo}

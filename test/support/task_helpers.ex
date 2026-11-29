@@ -11,28 +11,12 @@ defmodule OcrRunner.TaskHelpers do
   alias OcrRunner.Evals.{Result, Run}
   alias OcrRunner.Repo
 
-  @doc "Put an :ocr_runner env value for this test; restored (or deleted) on exit."
-  def put_env(key, value) do
-    prev = Application.fetch_env(:ocr_runner, key)
-    Application.put_env(:ocr_runner, key, value)
+  defdelegate put_env(key, value), to: OcrRunner.TestEnv
 
-    on_exit(fn ->
-      case prev do
-        {:ok, v} -> Application.put_env(:ocr_runner, key, v)
-        :error -> Application.delete_env(:ocr_runner, key)
-      end
-    end)
-  end
-
-  @doc "Route Mix.shell output to this process, and restore the Logger level the tasks raise."
+  @doc "Route Mix.shell output to this process (Mix.shell is global: `async: false`)."
   def capture_shell do
-    level = Logger.level()
     Mix.shell(Mix.Shell.Process)
-
-    on_exit(fn ->
-      Mix.shell(Mix.Shell.IO)
-      Logger.configure(level: level)
-    end)
+    on_exit(fn -> Mix.shell(Mix.Shell.IO) end)
   end
 
   @doc "Everything the task printed so far, as {:info | :error, message}."
