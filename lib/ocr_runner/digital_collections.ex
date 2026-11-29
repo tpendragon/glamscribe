@@ -196,7 +196,7 @@ defmodule OcrRunner.DigitalCollections do
   `{:ok, %{ids: [uuid], total: n}}`. `collection` is anything with a
   `:filter` (a resolved map or an `OcrRunner.Library.Collection`).
   """
-  def fetch_page(%{filter: filter}, page, per_page \\ per_page()) do
+  def fetch_page(%{filter: filter}, page, per_page) do
     with {:ok, html} <- get(search_url(filter, page, per_page)) do
       {:ok, %{ids: item_ids(html), total: results_count(html)}}
     end

@@ -36,7 +36,7 @@ defmodule OcrRunner.Layout do
   end
 
   @doc false
-  def detect_http(image, opts \\ []) do
+  def detect_http(image, opts) do
     params = Keyword.take(opts, [:order, :direction])
 
     case Req.post(url() <> "/layout",

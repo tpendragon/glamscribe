@@ -33,7 +33,6 @@ defmodule OcrRunner.Paths do
   which Plug resolves against the app directory at request time, so an
   endpoint compiled in a builder still finds the files in the release.
   """
-  def static_from(rel, data_root \\ configured())
   def static_from(rel, :priv), do: {:ocr_runner, Path.join("priv/data", rel)}
   def static_from(rel, data_root), do: path(rel, data_root)
 

@@ -193,6 +193,13 @@ defmodule OcrRunner.MetricsTest do
       assert Metrics.score_reordered(ref, ref) == %{cer_ro: 0.0, order_tau: 1.0}
     end
 
+    test "a block found nowhere in the reference stays after the block before it" do
+      ref = Enum.join([@a, @b], "\n\n")
+      hyp = Enum.join([@a, "Zzzzzzzzzzzzzzzzzzzzzz qqqqqqqqqqqqqqq", @b], "\n\n")
+      assert %{order_tau: 1.0, cer_ro: cer_ro} = Metrics.score_reordered(hyp, ref)
+      assert cer_ro > 0
+    end
+
     test "swapped blocks: cer_ro 0 while plain cer is high" do
       ref = Enum.join([@a, @b], "\n\n")
       hyp = Enum.join([@b, @a], "\n\n")

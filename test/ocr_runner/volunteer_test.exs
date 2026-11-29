@@ -731,6 +731,17 @@ defmodule OcrRunner.VolunteerTest do
       refute next.page_id == gold.id
     end
 
+    test "a gold submission without text is refused and scores nothing", %{gold: gold} do
+      {:ok, %{page_id: id}} = Volunteer.lease("alice", gold: true)
+      assert id == gold.id
+
+      assert {:error, %Ecto.Changeset{errors: [text: _]}} =
+               Volunteer.submit("alice", id, %{"pipeline" => "lighton4b"})
+
+      assert Volunteer.worker_stats() == %{}
+      assert Repo.get!(Page, gold.id).leased_by == "alice"
+    end
+
     test "pages in normal volunteer work are never handed out as gold", %{gold: gold} do
       Repo.update_all(Page, set: [status: "offered"])
       {:ok, unit} = Volunteer.lease("alice", gold: true)
@@ -741,6 +752,17 @@ defmodule OcrRunner.VolunteerTest do
       Volunteer.offer_item(item.id)
       ids = for w <- ~w(a b c), do: elem(Volunteer.lease(w), 1).page_id
       refute gold.id in ids
+    end
+
+    test "import_gold/0 imports the checked-in eval set" do
+      gold_pages = fn ->
+        Repo.aggregate(from(p in Page, where: not is_nil(p.gold_text)), :count)
+      end
+
+      before = gold_pages.()
+      n = Volunteer.import_gold()
+      assert n > 0
+      assert gold_pages.() == before + n
     end
 
     test "import_gold creates hidden items and reuses library pages" do

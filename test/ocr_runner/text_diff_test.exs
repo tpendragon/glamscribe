@@ -45,6 +45,10 @@ defmodule OcrRunner.TextDiffTest do
     assert toks == ["一", "、", "阶", "级", "成", "份", "档", "案", "(49)"]
   end
 
+  test "no text has no tokens" do
+    assert OcrRunner.TextDiff.tokenize(nil) == []
+  end
+
   test "Latin words stay whole" do
     assert OcrRunner.TextDiff.tokenize("Hello world") |> Enum.map(& &1.text) == ["Hello", "world"]
   end

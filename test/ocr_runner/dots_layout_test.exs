@@ -31,4 +31,12 @@ defmodule OcrRunner.DotsLayoutTest do
     assert DotsLayout.to_text("  Plain transcription\n") == "Plain transcription"
     assert DotsLayout.to_text("[{\"bbox\": [1, 2") == ""
   end
+
+  test "a single element object counts; elements without text add nothing" do
+    one = ~s({"bbox": [0, 0, 1, 1], "category": "Text", "text": "Only one"})
+    assert DotsLayout.to_text(one) == "Only one"
+
+    no_text = ~s([{"bbox": [0, 0, 1, 1], "category": "Text"}, {"category": "Text", "text": "b"}])
+    assert DotsLayout.to_text(no_text) == "b"
+  end
 end

@@ -72,7 +72,7 @@ defmodule OcrRunner.LayoutModel do
   """
   def detect(image, opts \\ []) when is_binary(image) do
     with {:ok, img} <- StbImage.read_binary(image) do
-      %StbImage{shape: {h, w, 3}, data: data} = to_rgb(img)
+      %StbImage{shape: {h, w, 3}, data: data} = OcrRunner.RouterModel.to_rgb(img)
       model = load()
       t0 = System.monotonic_time(:microsecond)
       input = data |> Nx.from_binary(:u8) |> Nx.reshape({1, h, w, 3})
@@ -349,21 +349,6 @@ defmodule OcrRunner.LayoutModel do
       rem(trunc(f), 2) == 0 -> trunc(f)
       true -> trunc(f) + 1
     end
-  end
-
-  defp to_rgb(%StbImage{shape: {_, _, 3}} = img), do: img
-
-  defp to_rgb(%StbImage{shape: {h, w, c}, data: data}) do
-    rgb =
-      for <<pixel::binary-size(c) <- data>>, into: <<>> do
-        case {c, pixel} do
-          {1, <<g>>} -> <<g, g, g>>
-          {2, <<g, _a>>} -> <<g, g, g>>
-          {4, <<r, g, b, _a>>} -> <<r, g, b>>
-        end
-      end
-
-    StbImage.new(rgb, {h, w, 3})
   end
 
   # Load once per node; Ortex models are safe to share across processes.

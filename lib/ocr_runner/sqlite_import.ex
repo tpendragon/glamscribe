@@ -145,7 +145,6 @@ defmodule OcrRunner.SqliteImport do
   defp cast(:string, v), do: to_string(v)
   defp cast(:float, v) when is_number(v), do: v * 1.0
   defp cast(:map, v) when is_binary(v), do: Jason.decode!(v)
-  defp cast(:map, v), do: v
 
   # ecto_sqlite3 stored `{:array, :map}` as a JSON array of JSON-encoded
   # strings; accept plain objects too

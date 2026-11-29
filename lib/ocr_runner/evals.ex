@@ -232,7 +232,6 @@ defmodule OcrRunner.Evals do
       "el" <> _ -> "Greek, Modern (1453-)"
       "greek" <> _ -> "Greek, Ancient (to 1453)"
       "he" <> _ -> "Hebrew"
-      "hebrew" <> _ -> "Hebrew"
       "geniza" <> _ -> "Hebrew"
       "zh" <> _ -> "Chinese"
       "ja" <> _ -> "Japanese"
