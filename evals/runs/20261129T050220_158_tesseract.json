@@ -1,0 +1,351 @@
+{
+  "id": 158,
+  "at": "2026-11-29T05:02:20",
+  "config": {
+    "layout": true,
+    "categories": [
+      "el_print"
+    ],
+    "tiers": [
+      {
+        "name": "tesseract",
+        "backend": "openai",
+        "model": "tesseract:eng"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "category": "el_print",
+      "stats": {
+        "route": null,
+        "tiers_used": {
+          "1": 15
+        },
+        "cer_ro": 0.2488,
+        "order_tau": 1.0,
+        "ref_chars": 635,
+        "flagged": 0,
+        "layout_ms": 607.1,
+        "confidence": null,
+        "hyp_chars": 626
+      },
+      "cer": 0.2488,
+      "wer": 0.5155,
+      "bow_f1": 0.6563,
+      "elapsed_ms": 2385,
+      "page": "el_print__957ac153_000"
+    },
+    {
+      "category": "el_print",
+      "stats": {
+        "route": null,
+        "tiers_used": {
+          "1": 24
+        },
+        "cer_ro": 0.1246,
+        "order_tau": 0.738,
+        "ref_chars": 2617,
+        "flagged": 0,
+        "layout_ms": 507.6,
+        "confidence": null,
+        "hyp_chars": 2557
+      },
+      "cer": 0.1024,
+      "wer": 0.2507,
+      "bow_f1": 0.7737,
+      "elapsed_ms": 4386,
+      "page": "el_print__84d844c6_001"
+    },
+    {
+      "category": "el_print",
+      "stats": {
+        "route": null,
+        "tiers_used": {
+          "1": 4
+        },
+        "cer_ro": 0.1333,
+        "order_tau": 0.95,
+        "ref_chars": 2041,
+        "flagged": 0,
+        "layout_ms": 518.0,
+        "confidence": null,
+        "hyp_chars": 2049
+      },
+      "cer": 0.1034,
+      "wer": 0.2938,
+      "bow_f1": 0.7822,
+      "elapsed_ms": 3110,
+      "page": "el_print__43624dee_005"
+    },
+    {
+      "category": "el_print",
+      "stats": {
+        "table": {
+          "row_f1": 0.3721,
+          "page_acc": null,
+          "gt_rows": 31,
+          "hyp_rows": 45
+        },
+        "route": null,
+        "tiers_used": {
+          "1": 7
+        },
+        "cer_ro": 0.3449,
+        "order_tau": 1.0,
+        "ref_chars": 2357,
+        "flagged": 0,
+        "layout_ms": 526.1,
+        "confidence": null,
+        "hyp_chars": 1919
+      },
+      "cer": 0.3449,
+      "wer": 0.6773,
+      "bow_f1": 0.5324,
+      "elapsed_ms": 2854,
+      "page": "el_print__32a01019_025"
+    },
+    {
+      "category": "el_print",
+      "stats": {
+        "route": null,
+        "tiers_used": {
+          "1": 49
+        },
+        "cer_ro": 0.6821,
+        "order_tau": 0.429,
+        "ref_chars": 8856,
+        "flagged": 0,
+        "layout_ms": 510.6,
+        "confidence": null,
+        "hyp_chars": 8333
+      },
+      "cer": 0.7271,
+      "wer": 0.9077,
+      "bow_f1": 0.6591,
+      "elapsed_ms": 7309,
+      "page": "el_print__14338316_001"
+    },
+    {
+      "category": "el_print",
+      "stats": {
+        "route": null,
+        "tiers_used": {
+          "1": 17
+        },
+        "cer_ro": 0.1831,
+        "order_tau": 0.842,
+        "ref_chars": 1469,
+        "flagged": 0,
+        "layout_ms": 517.5,
+        "confidence": null,
+        "hyp_chars": 1405
+      },
+      "cer": 0.2083,
+      "wer": 0.5,
+      "bow_f1": 0.6202,
+      "elapsed_ms": 1907,
+      "page": "el_print__335b4bc8_001"
+    },
+    {
+      "category": "el_print",
+      "stats": {
+        "route": null,
+        "tiers_used": {
+          "1": 19
+        },
+        "cer_ro": 0.2561,
+        "order_tau": 1.0,
+        "ref_chars": 617,
+        "flagged": 0,
+        "layout_ms": 510.6,
+        "confidence": null,
+        "hyp_chars": 503
+      },
+      "cer": 0.2561,
+      "wer": 0.3626,
+      "bow_f1": 0.7394,
+      "elapsed_ms": 1830,
+      "page": "el_print__72a9f7ec_000"
+    },
+    {
+      "category": "el_print",
+      "stats": {
+        "route": null,
+        "tiers_used": {
+          "1": 6
+        },
+        "cer_ro": 0.2435,
+        "order_tau": 1.0,
+        "ref_chars": 542,
+        "flagged": 0,
+        "layout_ms": 512.5,
+        "confidence": null,
+        "hyp_chars": 465
+      },
+      "cer": 0.2435,
+      "wer": 0.5195,
+      "bow_f1": 0.585,
+      "elapsed_ms": 1763,
+      "page": "el_print__90bfc96f_000"
+    },
+    {
+      "category": "el_print",
+      "stats": {
+        "route": null,
+        "tiers_used": {
+          "1": 7
+        },
+        "cer_ro": 0.0314,
+        "order_tau": 1.0,
+        "ref_chars": 606,
+        "flagged": 0,
+        "layout_ms": 524.5,
+        "confidence": null,
+        "hyp_chars": 599
+      },
+      "cer": 0.0314,
+      "wer": 0.163,
+      "bow_f1": 0.8961,
+      "elapsed_ms": 3432,
+      "page": "el_print__afd94c7e_000"
+    },
+    {
+      "category": "el_print",
+      "stats": {
+        "route": null,
+        "tiers_used": {
+          "1": 8
+        },
+        "cer_ro": 0.1715,
+        "order_tau": 1.0,
+        "ref_chars": 449,
+        "flagged": 0,
+        "layout_ms": 519.5,
+        "confidence": null,
+        "hyp_chars": 385
+      },
+      "cer": 0.1715,
+      "wer": 0.303,
+      "bow_f1": 0.7833,
+      "elapsed_ms": 2319,
+      "page": "el_print__7bd2594e_000"
+    },
+    {
+      "category": "el_print",
+      "stats": {
+        "route": null,
+        "tiers_used": {
+          "1": 7
+        },
+        "cer_ro": 0.0643,
+        "order_tau": 1.0,
+        "ref_chars": 1026,
+        "flagged": 0,
+        "layout_ms": 527.1,
+        "confidence": null,
+        "hyp_chars": 991
+      },
+      "cer": 0.0643,
+      "wer": 0.2296,
+      "bow_f1": 0.8015,
+      "elapsed_ms": 4089,
+      "page": "el_print__e2f253c3_000"
+    },
+    {
+      "category": "el_print",
+      "stats": {
+        "route": null,
+        "tiers_used": {
+          "1": 19
+        },
+        "cer_ro": 0.0665,
+        "order_tau": 1.0,
+        "ref_chars": 2510,
+        "flagged": 0,
+        "layout_ms": 516.2,
+        "confidence": null,
+        "hyp_chars": 2543
+      },
+      "cer": 0.0665,
+      "wer": 0.3055,
+      "bow_f1": 0.7312,
+      "elapsed_ms": 6482,
+      "page": "el_print__ce87b1d5_000"
+    },
+    {
+      "category": "el_print",
+      "stats": {
+        "route": null,
+        "tiers_used": {
+          "1": 15
+        },
+        "cer_ro": 0.8534,
+        "order_tau": 1.0,
+        "ref_chars": 907,
+        "flagged": 0,
+        "layout_ms": 546.0,
+        "confidence": null,
+        "hyp_chars": 197
+      },
+      "cer": 0.8534,
+      "wer": 0.976,
+      "bow_f1": 0.0503,
+      "elapsed_ms": 3362,
+      "page": "el_print__9ebebb61_000"
+    },
+    {
+      "category": "el_print",
+      "stats": {
+        "route": null,
+        "tiers_used": {
+          "1": 7
+        },
+        "cer_ro": 1.0,
+        "order_tau": 1.0,
+        "ref_chars": 570,
+        "flagged": 0,
+        "layout_ms": 514.5,
+        "confidence": null,
+        "hyp_chars": 0
+      },
+      "cer": 1.0,
+      "wer": 1.0,
+      "bow_f1": 0.0,
+      "elapsed_ms": 2278,
+      "page": "el_print__1a721bb0_000"
+    }
+  ],
+  "pipeline": "tesseract",
+  "summary": {
+    "by_category": {
+      "el_print": {
+        "bow_f1": 0.615,
+        "cer": 0.3158,
+        "cer_dipl": null,
+        "cer_ro": 0.3145,
+        "cer_w": 0.4031,
+        "order_tau": 0.9256,
+        "pages": 14,
+        "sec_per_page": 3.4,
+        "table_row_f1": 0.3721,
+        "toc_page_acc": null,
+        "wer": 0.5003
+      }
+    },
+    "overall": {
+      "bow_f1": 0.615,
+      "cer": 0.3158,
+      "cer_dipl": null,
+      "cer_ro": 0.3145,
+      "cer_w": 0.4031,
+      "order_tau": 0.9256,
+      "pages": 14,
+      "sec_per_page": 3.4,
+      "table_row_f1": 0.3721,
+      "toc_page_acc": null,
+      "wer": 0.5003
+    }
+  },
+  "notes": "el_print 8 -> 14 pages: 6 monotonic posters added (2026-11-28)"
+}
