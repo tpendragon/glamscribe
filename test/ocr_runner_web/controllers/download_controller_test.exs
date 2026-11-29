@@ -2,16 +2,20 @@ defmodule OcrRunnerWeb.DownloadControllerTest do
   # app env (collection resolver) and the global Req stub: not async
   use OcrRunnerWeb.ConnCase, async: false
   use OcrRunner.HTTPStub
+  use Oban.Testing, repo: OcrRunner.Repo
 
   import OcrRunner.DatasetFixtures
 
-  alias OcrRunner.{JSONSchema, Repo}
-  alias OcrRunner.IIIF.ManifestCache
-  alias OcrRunner.Library.Page
-  alias OcrRunnerWeb.DownloadController
+  alias OcrRunner.{CollectionExports, JSONSchema, Repo, ResponseCache}
+  alias OcrRunner.IIIF.ManifestStore
+  alias OcrRunner.Library.{Collection, CollectionItem, Page}
+  alias OcrRunner.Workers.ExportCollection
+  alias OcrRunnerWeb.{DownloadLimiter, SendProbe}
 
   doctest OcrRunnerWeb.Freshness
   doctest OcrRunnerWeb.DataLinks
+  doctest OcrRunnerWeb.FileResponse
+  doctest OcrRunnerWeb.ClientIP
 
   @schema "../../../priv/static/schema/ocr_runner.page.v2.json"
           |> Path.expand(__DIR__)
@@ -19,7 +23,8 @@ defmodule OcrRunnerWeb.DownloadControllerTest do
           |> Jason.decode!()
 
   setup do
-    ManifestCache.clear()
+    ResponseCache.clear()
+    ManifestStore.clear_failures()
     item = insert_item()
     insert_pages(item)
     %{item: item, id: item.id}
@@ -174,18 +179,23 @@ defmodule OcrRunnerWeb.DownloadControllerTest do
   end
 
   describe "collections" do
-    test "unknown collection is 404" do
-      conn = get(build_conn(), ~p"/collections/greek-papers/pages.jsonl")
-      assert json_response(conn, 404)
-      assert cors?(conn)
-    end
+    setup %{id: id} do
+      dir =
+        Path.join(System.tmp_dir!(), "ocr_runner_exports_#{System.unique_integer([:positive])}")
 
-    test "streams every finished page of the collection's items", %{id: id} do
+      prev = Application.get_env(:ocr_runner, :collection_exports_dir)
+      Application.put_env(:ocr_runner, :collection_exports_dir, dir)
+
+      on_exit(fn ->
+        Application.put_env(:ocr_runner, :collection_exports_dir, prev)
+        File.rm_rf(dir)
+      end)
+
       other = insert_item(id: "other-item", manifest_url: "https://example.org/m2", route: %{})
       Repo.insert!(%Page{item_id: other.id, canvas_index: 0, status: "done", text: "other"})
 
       c =
-        Repo.insert!(%OcrRunner.Library.Collection{
+        Repo.insert!(%Collection{
           slug: "greek-papers",
           title: "Greek papers",
           filter: "Greek papers",
@@ -193,52 +203,297 @@ defmodule OcrRunnerWeb.DownloadControllerTest do
         })
 
       for item_id <- [id, other.id],
-          do:
-            Repo.insert!(%OcrRunner.Library.CollectionItem{collection_id: c.id, item_id: item_id})
+          do: Repo.insert!(%CollectionItem{collection_id: c.id, item_id: item_id})
+
+      %{collection: c}
+    end
+
+    defp exported(c) do
+      {:ok, export} = CollectionExports.generate(c)
+      export
+    end
+
+    defp with_limits(limits) do
+      prev = Application.get_env(:ocr_runner, DownloadLimiter)
+      Application.put_env(:ocr_runner, DownloadLimiter, limits)
+      on_exit(fn -> Application.put_env(:ocr_runner, DownloadLimiter, prev) end)
+    end
+
+    # a process holding a download slot for `ip` until told to stop
+    defp hold_slot(ip) do
+      test = self()
+
+      pid =
+        spawn(fn ->
+          {:ok, _ref} = DownloadLimiter.acquire(ip)
+          send(test, :holding)
+
+          receive do
+            :stop -> :ok
+          end
+        end)
+
+      assert_receive :holding
+      pid
+    end
+
+    defp stop_holder(pid) do
+      ref = Process.monitor(pid)
+      send(pid, :stop)
+      assert_receive {:DOWN, ^ref, :process, ^pid, _}
+      # the limiter has handled the holder's DOWN before our call
+      _ = :sys.get_state(DownloadLimiter)
+    end
+
+    test "unknown collection is 404" do
+      conn = get(build_conn(), ~p"/collections/nope/pages.jsonl")
+      assert json_response(conn, 404)
+      assert cors?(conn)
+      assert get(build_conn(), ~p"/collections/nope/pages.jsonl.gz") |> json_response(404)
+    end
+
+    test "before the first export: 202 + Retry-After, and generation is requested",
+         %{collection: c} do
+      conn = get(build_conn(), ~p"/collections/greek-papers/pages.jsonl")
+      assert conn.status == 202
+      assert header(conn, "retry-after") == "30"
+      assert header(conn, "cache-control") == "no-store"
+      assert cors?(conn)
+      assert json_response(conn, 202)["status"] == "generating"
+
+      assert_enqueued(worker: ExportCollection, args: %{collection_id: c.id})
+
+      # asking again doesn't stack jobs
+      get(build_conn(), ~p"/collections/greek-papers/pages.jsonl.gz")
+      assert length(all_enqueued(worker: ExportCollection)) == 1
+
+      # once the job ran, the file is served
+      assert :ok = perform_job(ExportCollection, %{collection_id: c.id})
+      assert get(build_conn(), ~p"/collections/greek-papers/pages.jsonl").status == 200
+    end
+
+    test "serves the export file: every finished page, schema-valid", %{id: id, collection: c} do
+      export = exported(c)
 
       conn = get(build_conn(), ~p"/collections/greek-papers/pages.jsonl")
       assert conn.status == 200
-      assert conn.state == :chunked
+      assert conn.state == :file
       assert header(conn, "content-type") == "application/x-ndjson; charset=utf-8"
       assert header(conn, "content-disposition") == ~s(attachment; filename="greek-papers.jsonl")
+      assert header(conn, "accept-ranges") == "bytes"
+      assert header(conn, "x-records") == "3"
+      assert header(conn, "cache-control") == "public, max-age=300"
+      assert header(conn, "etag") == ~s("#{binary_part(export.jsonl.sha256, 0, 32)}")
+
+      assert header(conn, "last-modified") ==
+               OcrRunnerWeb.Freshness.http_date(export.generated_at)
+
       assert cors?(conn)
+      assert header(conn, "access-control-expose-headers") =~ "content-range"
 
       records = conn.resp_body |> String.split("\n", trim: true) |> Enum.map(&Jason.decode!/1)
       assert Enum.map(records, & &1["record_id"]) == ["#{id}/0", "#{id}/1", "other-item/0"]
       for r <- records, do: assert(JSONSchema.validate(@schema, r) == :ok)
+      refute conn.resp_body =~ "alice"
     end
 
-    test "a known collection with no items yet streams nothing" do
-      Repo.insert!(%OcrRunner.Library.Collection{
-        slug: "empty",
-        title: "Empty",
-        filter: "Empty",
-        source_url: "https://digital-collections.princeton.edu/collections/empty"
-      })
+    test "gzipped variant", %{collection: c} do
+      export = exported(c)
+      conn = get(build_conn(), ~p"/collections/greek-papers/pages.jsonl.gz")
+      assert conn.status == 200
+      assert header(conn, "content-type") == "application/gzip"
 
+      assert header(conn, "content-disposition") ==
+               ~s(attachment; filename="greek-papers.jsonl.gz")
+
+      assert header(conn, "etag") == ~s("#{binary_part(export.gz.sha256, 0, 32)}")
+      assert :zlib.gunzip(conn.resp_body) == File.read!(export.jsonl.path)
+    end
+
+    test "conditional GET: ETag and Last-Modified give 304s", %{collection: c} do
+      exported(c)
+      path = ~p"/collections/greek-papers/pages.jsonl"
+      conn = get(build_conn(), path)
+      etag = header(conn, "etag")
+
+      not_modified = build_conn() |> put_req_header("if-none-match", etag) |> get(path)
+      assert not_modified.status == 304
+      assert not_modified.resp_body == ""
+      assert cors?(not_modified)
+
+      assert build_conn()
+             |> put_req_header("if-modified-since", header(conn, "last-modified"))
+             |> get(path)
+             |> Map.get(:status) == 304
+
+      assert build_conn()
+             |> put_req_header("if-none-match", ~s("stale"))
+             |> get(path)
+             |> Map.get(:status) == 200
+    end
+
+    test "a new export changes the ETag", %{id: id, collection: c} do
+      exported(c)
+      etag = build_conn() |> get(~p"/collections/greek-papers/pages.jsonl") |> header("etag")
+
+      Repo.get_by!(Page, item_id: id, canvas_index: 1)
+      |> Ecto.Changeset.change(text: "new text", updated_at: ~N[2030-01-01 00:00:00])
+      |> Repo.update!()
+
+      exported(c)
+
+      conn =
+        build_conn()
+        |> put_req_header("if-none-match", etag)
+        |> get(~p"/collections/greek-papers/pages.jsonl")
+
+      assert conn.status == 200
+      assert header(conn, "etag") != etag
+    end
+
+    test "byte ranges", %{collection: c} do
+      export = exported(c)
+      full = File.read!(export.jsonl.path)
+      size = byte_size(full)
+      path = ~p"/collections/greek-papers/pages.jsonl"
+      etag = build_conn() |> get(path) |> header("etag")
+
+      conn = build_conn() |> put_req_header("range", "bytes=0-9") |> get(path)
+      assert conn.status == 206
+      assert header(conn, "content-range") == "bytes 0-9/#{size}"
+      assert conn.resp_body == binary_part(full, 0, 10)
+
+      conn = build_conn() |> put_req_header("range", "bytes=-5") |> get(path)
+      assert conn.status == 206
+      assert conn.resp_body == binary_part(full, size - 5, 5)
+
+      conn = build_conn() |> put_req_header("range", "bytes=10-") |> get(path)
+      assert conn.resp_body == binary_part(full, 10, size - 10)
+
+      conn = build_conn() |> put_req_header("range", "bytes=#{size}-") |> get(path)
+      assert conn.status == 416
+      assert header(conn, "content-range") == "bytes */#{size}"
+
+      # resuming with If-Range: our ETag gives the range, a stale one the whole file
+      conn =
+        build_conn()
+        |> put_req_header("range", "bytes=0-9")
+        |> put_req_header("if-range", etag)
+        |> get(path)
+
+      assert conn.status == 206
+
+      conn =
+        build_conn()
+        |> put_req_header("range", "bytes=0-9")
+        |> put_req_header("if-range", ~s("old"))
+        |> get(path)
+
+      assert conn.status == 200
+      assert conn.resp_body == full
+    end
+
+    test "a known collection with no items exports nothing" do
+      c =
+        Repo.insert!(%Collection{
+          slug: "empty",
+          title: "Empty",
+          filter: "Empty",
+          source_url: "https://digital-collections.princeton.edu/collections/empty"
+        })
+
+      exported(c)
       conn = get(build_conn(), ~p"/collections/empty/pages.jsonl")
       assert conn.status == 200 and conn.resp_body == ""
+      assert header(conn, "x-records") == "0"
     end
 
-    test "stream_pages/3 with an item-id list (what the collection route calls)", %{id: id} do
-      conn = DownloadController.stream_pages(build_conn(), "x y.jsonl", [id, "missing"])
-      assert conn.status == 200
-      assert header(conn, "content-disposition") == ~s(attachment; filename="x_y.jsonl")
-      assert conn.resp_body |> String.split("\n", trim: true) |> length() == 2
+    test "per-IP limit on concurrent downloads: 429 while full, freed when holders end",
+         %{collection: c} do
+      exported(c)
+      with_limits(per_ip: 1, total: 10)
+      path = ~p"/collections/greek-papers/pages.jsonl"
 
-      empty = DownloadController.stream_pages(build_conn(), "e.jsonl", [])
-      assert empty.status == 200
-      assert empty.resp_body == ""
+      holder = hold_slot("127.0.0.1")
+      conn = get(build_conn(), path)
+      assert conn.status == 429
+      assert header(conn, "retry-after") == "10"
+      assert json_response(conn, 429) == %{"error" => "too_many_downloads"}
+      assert cors?(conn)
+
+      # 304s don't need a slot
+      etag =
+        ~s("#{binary_part(CollectionExports.current(c) |> elem(1) |> then(& &1.jsonl.sha256), 0, 32)}")
+
+      assert build_conn()
+             |> put_req_header("if-none-match", etag)
+             |> get(path)
+             |> Map.get(:status) == 304
+
+      stop_holder(holder)
+      assert get(build_conn(), path).status == 200
+      # and a finished download gives its slot back
+      assert DownloadLimiter.usage() == %{total: 0, by_ip: %{}}
     end
 
-    test "stream_pages/3 stops streaming once the client has gone", %{id: id} do
-      conn =
-        DownloadController.stream_pages(OcrRunnerWeb.ClosedConnAdapter.conn(self()), "x", [id])
+    test "the client IP comes from the configured proxy header", %{collection: c} do
+      exported(c)
+      with_limits(per_ip: 1, total: 10)
+      prev = Application.get_env(:ocr_runner, :client_ip_header)
+      Application.put_env(:ocr_runner, :client_ip_header, "fly-client-ip")
+      on_exit(fn -> Application.put_env(:ocr_runner, :client_ip_header, prev) end)
 
-      assert conn.state == :chunked
-      # the first chunk fails and nothing more is attempted
-      assert_received {:chunk_attempt, _}
-      refute_received {:chunk_attempt, _}
+      path = ~p"/collections/greek-papers/pages.jsonl"
+      holder = hold_slot("203.0.113.9")
+
+      busy = build_conn() |> put_req_header("fly-client-ip", "203.0.113.9") |> get(path)
+      assert busy.status == 429
+
+      other = build_conn() |> put_req_header("fly-client-ip", "198.51.100.7") |> get(path)
+      assert other.status == 200
+
+      stop_holder(holder)
+    end
+
+    test "a total limit across clients", %{collection: c} do
+      exported(c)
+      with_limits(per_ip: 5, total: 2)
+      holders = [hold_slot("192.0.2.1"), hold_slot("192.0.2.2")]
+      assert get(build_conn(), ~p"/collections/greek-papers/pages.jsonl").status == 429
+      Enum.each(holders, &stop_holder/1)
+    end
+
+    test "no database connection is held while a download is sent", %{collection: c} do
+      exported(c)
+      SendProbe.get(@endpoint, ~p"/collections/greek-papers/pages.jsonl")
+      assert_received {:send_probe, :send_file, %{checked_out: false, in_transaction: false}}
+
+      SendProbe.get(@endpoint, ~p"/collections/greek-papers/pages.jsonl.gz")
+      assert_received {:send_probe, :send_file, %{checked_out: false, in_transaction: false}}
+    end
+  end
+
+  describe "no database connection is held while sending" do
+    test "the probe sees a connection held inside a transaction (control)" do
+      conn = SendProbe.attach(build_conn()) |> Plug.Conn.send_chunked(200)
+      {:ok, _} = Repo.transaction(fn -> Plug.Conn.chunk(conn, "x") end)
+      assert_received {:send_probe, :chunk, %{in_transaction: true, checked_out: true}}
+
+      Plug.Conn.chunk(conn, "y")
+      assert_received {:send_probe, :chunk, %{in_transaction: false, checked_out: false}}
+    end
+
+    test "per-item downloads query, release the connection, then send", %{id: id} do
+      for path <- [
+            ~p"/items/#{id}/pages.jsonl",
+            ~p"/items/#{id}/text.txt",
+            ~p"/items/#{id}/annotations.json",
+            ~p"/iiif/items/#{id}/canvas/0/annotations.json"
+          ] do
+        conn = SendProbe.get(@endpoint, path)
+        assert conn.status == 200, path
+        assert_received {:send_probe, :send_resp, %{checked_out: false, in_transaction: false}}
+      end
     end
   end
 

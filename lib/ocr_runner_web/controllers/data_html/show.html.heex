@@ -48,7 +48,13 @@
             <tr>
               <td class="px-3 py-2 font-mono text-xs">/collections/&lt;slug&gt;/pages.jsonl</td>
               <td class="px-3 py-2">
-                Every finished page of a collection, streamed (same records)
+                Every finished page of a collection (same records), regenerated
+                every few minutes while the collection changes; also <code class="font-mono">.jsonl.gz</code>. Supports byte ranges for
+                resuming; answers <code>202</code>
+                with <code>Retry-After</code>
+                while a first export is prepared, and <code>429</code>
+                past two
+                downloads at a time per client.
               </td>
             </tr>
             <tr>

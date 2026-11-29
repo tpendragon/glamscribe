@@ -3,7 +3,7 @@ defmodule OcrRunner.DatasetTest do
 
   import OcrRunner.DatasetFixtures
 
-  alias OcrRunner.{Dataset, JSONSchema, Repo}
+  alias OcrRunner.{Dataset, JSONSchema, QueryCounter, Repo}
   alias OcrRunner.Library.Page
 
   doctest OcrRunner.Dataset
@@ -191,24 +191,47 @@ defmodule OcrRunner.DatasetTest do
     assert Dataset.item_freshness("nope") == nil
   end
 
-  test "stream_records: items in the given order, pages in canvas order", %{item: item} do
+  test "record_batches: by item id, then canvas; keyset batches outside a transaction",
+       %{item: item} do
     other = insert_item(id: "other-item", manifest_url: "https://example.org/m2")
 
     Repo.insert!(%Page{item_id: other.id, canvas_index: 0, status: "done", text: "o"})
     Repo.insert!(%Page{item_id: other.id, canvas_index: 1, status: "pending"})
+    Repo.insert!(%Page{item_id: other.id, canvas_index: 2, status: "done", text: "p"})
 
-    {:ok, ids} =
-      Repo.transaction(fn ->
-        [other.id, item.id, "missing"]
-        |> Dataset.stream_records()
-        |> Enum.map(& &1["record_id"])
-      end)
+    ids = [other.id, item.id, "missing"]
+    all = ["#{item.id}/0", "#{item.id}/1", "other-item/0", "other-item/2"]
 
-    assert ids == ["other-item/0", "#{item.id}/0", "#{item.id}/1"]
+    for size <- [1, 2, 3, 4, 500] do
+      batches = Dataset.record_batches(ids, size) |> Enum.to_list()
+      assert Enum.all?(batches, &(length(&1) <= size))
+      assert batches |> List.flatten() |> Enum.map(& &1["record_id"]) == all
+    end
+
+    # one query per batch (+1 for the empty page that ends an exact fit)
+    {_, queries} =
+      QueryCounter.count(fn -> ids |> Dataset.record_batches(2) |> Enum.to_list() end)
+
+    assert length(queries) == 3
+
+    refute Repo.in_transaction?()
+    assert Dataset.record_batches([], 10) |> Enum.to_list() == []
+    assert [batch] = ids |> Dataset.record_batches() |> Enum.to_list()
+    assert length(batch) == 4
   end
 
-  test "collection_item_ids: every slug is unknown until collections land" do
-    assert Dataset.collection_item_ids("anything") == :error
+  test "records_fingerprint changes with finished pages and items, not otherwise",
+       %{item: item, pages: [p0, _]} do
+    fp = Dataset.records_fingerprint([item.id])
+    assert fp == Dataset.records_fingerprint([item.id])
+    assert fp != Dataset.records_fingerprint([item.id, "other"])
+
+    p0 |> Ecto.Changeset.change(updated_at: ~N[2030-01-01 00:00:00]) |> Repo.update!()
+    fp2 = Dataset.records_fingerprint([item.id])
+    assert fp2 != fp
+
+    p0 |> Ecto.Changeset.change(status: "offered") |> Repo.update!()
+    assert Dataset.records_fingerprint([item.id]) not in [fp, fp2]
   end
 
   test "item_freshness: an item with no finished pages dates from the item", %{item: item} do

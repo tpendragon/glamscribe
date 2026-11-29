@@ -47,6 +47,10 @@ defmodule OcrRunner.Dataset do
   alias OcrRunner.Library.{Item, Page}
 
   @schema "ocr_runner.page/2"
+
+  @doc "The record format's name."
+  def schema, do: @schema
+
   @route_keys ~w(pipeline reason scripts language rotate layout table_kind material has_text orthography)
 
   @doc "Records for an item's finished pages, or nil if the item doesn't exist."
@@ -103,32 +107,80 @@ defmodule OcrRunner.Dataset do
   defp latest(a, b), do: if(NaiveDateTime.compare(a, b) == :lt, do: b, else: a)
 
   @doc """
-  A lazy stream of records for every finished page of `item_ids`, items in
-  the given order, pages in canvas order. Uses `Repo.stream/2`, so it must
-  be run inside `Repo.transaction/2`.
+  Records for every finished page of `item_ids`, as a lazy stream of
+  batches (lists of up to `batch_size` records), ordered by item id, then
+  canvas index.
+
+  Each batch is its own short query, paginated by key on
+  `(item_id, canvas_index)` (the pages' unique index): no transaction is
+  open and no connection is checked out between batches, so a consumer can
+  take as long as it likes over each one (`OcrRunner.CollectionExports`
+  writes them to a file).
   """
-  def stream_records(item_ids) when is_list(item_ids) do
-    from(p in Page,
-      join: i in Item,
-      on: i.id == p.item_id,
-      where: p.item_id in ^item_ids and p.status == "done",
-      order_by: [fragment("array_position(?::text[], ?)", ^item_ids, p.item_id), p.canvas_index],
-      select: {i, p}
-    )
-    |> Repo.stream(max_rows: 200)
-    |> Stream.map(fn {i, p} -> record(i, p) end)
+  def record_batches(item_ids, batch_size \\ 500)
+      when is_list(item_ids) and is_integer(batch_size) and batch_size > 0 do
+    Stream.unfold(:start, fn
+      :done ->
+        nil
+
+      cursor ->
+        case Repo.all(batch_query(item_ids, cursor, batch_size)) do
+          [] ->
+            nil
+
+          rows ->
+            {_item, last} = List.last(rows)
+
+            next =
+              if length(rows) < batch_size,
+                do: :done,
+                else: {last.item_id, last.canvas_index}
+
+            {Enum.map(rows, fn {i, p} -> record(i, p) end), next}
+        end
+    end)
+  end
+
+  defp batch_query(item_ids, cursor, limit) do
+    q =
+      from(p in Page,
+        join: i in Item,
+        on: i.id == p.item_id,
+        where: p.item_id in ^item_ids and p.status == "done",
+        order_by: [p.item_id, p.canvas_index],
+        limit: ^limit,
+        select: {i, p}
+      )
+
+    case cursor do
+      :start ->
+        q
+
+      {item_id, index} ->
+        where(q, [p], fragment("(?, ?) > (?, ?)", p.item_id, p.canvas_index, ^item_id, ^index))
+    end
   end
 
   @doc """
-  A collection's item ids by its slug (`collections` / `collection_items`):
-  `{:ok, ids}`, or `:error` for an unknown slug. A known collection with no
-  items yet gives `{:ok, []}`.
+  A cheap fingerprint of everything the records of `item_ids` depend on
+  (finished-page count and newest update, items' newest update, the item
+  list and the record format), without loading page bodies: when it hasn't
+  changed, neither have the records.
   """
-  def collection_item_ids(slug) do
-    case Repo.get_by(Library.Collection, slug: slug) do
-      nil -> :error
-      c -> {:ok, Library.collection_item_ids(c.id)}
-    end
+  def records_fingerprint(item_ids) when is_list(item_ids) do
+    {pages, max_page} =
+      Repo.one(
+        from p in Page,
+          where: p.item_id in ^item_ids and p.status == "done",
+          select: {count(p.id), max(p.updated_at)}
+      )
+
+    max_item = Repo.one(from i in Item, where: i.id in ^item_ids, select: max(i.updated_at))
+
+    [@schema, length(item_ids), :erlang.phash2(item_ids), pages, max_page, max_item]
+    |> Enum.map_join("|", &to_string/1)
+    |> then(&:crypto.hash(:sha256, &1))
+    |> Base.encode16(case: :lower)
   end
 
   @doc "One `ocr_runner.page/2` record."

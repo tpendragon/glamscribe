@@ -20,7 +20,8 @@ defmodule OcrRunnerWeb.Plugs.CORS do
   def call(conn, _opts) do
     merge_resp_headers(conn, [
       {"access-control-allow-origin", "*"},
-      {"access-control-expose-headers", "etag, last-modified, content-disposition"}
+      {"access-control-expose-headers",
+       "etag, last-modified, content-disposition, content-length, content-range, accept-ranges, retry-after, x-records"}
     ])
   end
 
@@ -29,7 +30,10 @@ defmodule OcrRunnerWeb.Plugs.CORS do
     conn
     |> call([])
     |> put_resp_header("access-control-allow-methods", "GET, HEAD, OPTIONS")
-    |> put_resp_header("access-control-allow-headers", "if-none-match, if-modified-since, accept")
+    |> put_resp_header(
+      "access-control-allow-headers",
+      "if-none-match, if-modified-since, if-range, range, accept"
+    )
     |> put_resp_header("access-control-max-age", "86400")
     |> send_resp(204, "")
   end

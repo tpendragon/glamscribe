@@ -50,19 +50,130 @@ defmodule OcrRunner.IIIF do
     end
   end
 
+  @doc """
+  Fetch and parse the manifest at `url`. The parsed map also carries
+  `:source`, the fetched document (`fetch_document/2`), so the caller can
+  store it (`OcrRunner.IIIF.ManifestStore.put/2`).
+  """
   def fetch_manifest(url) do
-    with {:ok, json} <- fetch_json(url), do: {:ok, parse(json, url)}
+    with {:ok, doc} <- fetch_document(url), do: {:ok, Map.put(parse(doc.json, url), :source, doc)}
   end
 
   @doc "GET a IIIF JSON document (manifest), decoded but not parsed."
   def fetch_json(url) do
-    case Req.get(url, receive_timeout: 60_000, retry: :transient) do
-      {:ok, %{status: 200, body: body}} when is_map(body) -> {:ok, body}
-      {:ok, %{status: 200, body: body}} -> Jason.decode(body)
-      {:ok, %{status: s}} -> {:error, {:http, s}}
-      {:error, e} -> {:error, e}
+    with {:ok, doc} <- fetch_document(url), do: {:ok, doc.json}
+  end
+
+  @max_bytes 20 * 1024 * 1024
+
+  @doc """
+  GET a IIIF JSON document, bounded:
+
+    * the body may be at most `:max_bytes` (default 20 MB,
+      `config :ocr_runner, :manifest_max_bytes`); a bigger one is abandoned
+      as it arrives: `{:error, :too_large}`;
+    * 5 s to connect, 15 s between packets, one retry on transient errors,
+      and `:deadline_ms` (default 45 s) for the whole thing:
+      `{:error, :timeout}`.
+
+  With `:etag` / `:last_modified` (from an earlier response) it is a
+  conditional GET, and an unchanged document gives `:not_modified`.
+
+  Returns `{:ok, %{url:, body: raw_binary, json: map, etag:, last_modified:}}`.
+  """
+  def fetch_document(url, opts \\ []) do
+    max =
+      Keyword.get(
+        opts,
+        :max_bytes,
+        Application.get_env(:ocr_runner, :manifest_max_bytes, @max_bytes)
+      )
+
+    deadline = Keyword.get(opts, :deadline_ms, 45_000)
+
+    headers =
+      [{"if-none-match", opts[:etag]}, {"if-modified-since", opts[:last_modified]}]
+      |> Enum.reject(fn {_, v} -> v in [nil, ""] end)
+
+    task =
+      Task.async(fn ->
+        try do
+          [
+            headers: headers,
+            into: capped_body(max),
+            decode_body: false,
+            connect_options: [timeout: 5_000],
+            receive_timeout: 15_000,
+            retry: :transient,
+            max_retries: 1
+          ]
+          |> Keyword.merge(Application.get_env(:ocr_runner, __MODULE__, [])[:req_options] || [])
+          |> then(&Req.get(url, &1))
+        rescue
+          e -> {:error, e}
+        end
+      end)
+
+    case Task.yield(task, deadline) || Task.shutdown(task, :brutal_kill) do
+      {:ok, {:ok, resp}} -> document(resp, url)
+      {:ok, {:error, e}} -> {:error, e}
+      nil -> {:error, :timeout}
     end
   end
+
+  # collect a 200's body, giving up once it passes `max` bytes
+  defp capped_body(max) do
+    fn {:data, data}, {req, resp} ->
+      if resp.status == 200 do
+        size = (Req.Response.get_private(resp, :size) || 0) + byte_size(data)
+
+        if size > max do
+          {:halt, {req, Req.Response.put_private(resp, :too_large, true)}}
+        else
+          chunks = [Req.Response.get_private(resp, :chunks) || [] | data]
+
+          {:cont,
+           {req,
+            resp
+            |> Req.Response.put_private(:size, size)
+            |> Req.Response.put_private(:chunks, chunks)}}
+        end
+      else
+        {:cont, {req, resp}}
+      end
+    end
+  end
+
+  defp document(%{status: 200} = resp, url) do
+    if Req.Response.get_private(resp, :too_large) do
+      {:error, :too_large}
+    else
+      body = IO.iodata_to_binary(Req.Response.get_private(resp, :chunks) || [])
+
+      case Jason.decode(body) do
+        {:ok, json} when is_map(json) ->
+          {:ok,
+           %{
+             url: url,
+             body: body,
+             json: json,
+             etag: header(resp, "etag"),
+             last_modified: header(resp, "last-modified")
+           }}
+
+        {:ok, _} ->
+          {:error, :not_a_manifest}
+
+        {:error, _} ->
+          {:error, :not_a_manifest}
+      end
+    end
+  end
+
+  defp document(%{status: 304}, _url), do: :not_modified
+  defp document(%{status: s}, _url), do: {:error, {:http, s}}
+
+  defp header(resp, name), do: resp |> Req.Response.get_header(name) |> List.first()
 
   @doc false
   def parse(%{"sequences" => [seq | _]} = m, url) do

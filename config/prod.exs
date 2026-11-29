@@ -34,6 +34,10 @@ config :ocr_runner, serve_browser_worker: true
 # points it at a volume (IMAGE_CACHE_DIR, see docs/deploy.md).
 config :ocr_runner, image_cache: "/tmp/ocr_runner/images"
 
+# Collection download files are regenerated on demand: tmp unless runtime
+# config points them at a volume (COLLECTION_EXPORTS_DIR).
+config :ocr_runner, collection_exports_dir: "/tmp/ocr_runner/exports"
+
 # Do not print debug messages in production
 config :logger, level: :info
 
