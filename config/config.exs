@@ -15,8 +15,7 @@ config :ocr_runner,
   layout_url: System.get_env("LAYOUT_URL", "http://localhost:8765"),
   ollama_url: System.get_env("OLLAMA_URL", "http://localhost:11434"),
   openai_url: System.get_env("OPENAI_URL", "http://localhost:8080"),
-  image_cache: Path.expand("../priv/cache/images", __DIR__),
-  eval_dir: Path.expand("../evals", __DIR__)
+  image_cache: Path.expand("../priv/cache/images", __DIR__)
 
 config :ocr_runner, Oban,
   engine: Oban.Engines.Lite,

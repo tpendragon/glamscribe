@@ -9,7 +9,7 @@ defmodule OcrRunner.RouterModel do
   either.
   """
 
-  @dir Path.expand("../../router/model", __DIR__)
+  defp dir, do: OcrRunner.Paths.path("router/model")
 
   @doc "Classify a page image (jpeg/png binary). Returns `{:ok, map}` with string keys."
   def classify(image) when is_binary(image) do
@@ -49,7 +49,7 @@ defmodule OcrRunner.RouterModel do
   def spec do
     case :persistent_term.get({__MODULE__, :spec}, nil) do
       nil ->
-        spec = Path.join(@dir, "labels.json") |> File.read!() |> Jason.decode!()
+        spec = Path.join(dir(), "labels.json") |> File.read!() |> Jason.decode!()
         :persistent_term.put({__MODULE__, :spec}, spec)
         spec
 
@@ -171,7 +171,7 @@ defmodule OcrRunner.RouterModel do
     case :persistent_term.get(__MODULE__, nil) do
       nil ->
         spec = spec()
-        model = Ortex.load(Path.join(@dir, "router_uint8.onnx"))
+        model = Ortex.load(Path.join(dir(), "router_uint8.onnx"))
         :persistent_term.put(__MODULE__, {model, spec})
         {model, spec}
 

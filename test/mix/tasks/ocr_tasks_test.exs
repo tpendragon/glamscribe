@@ -25,6 +25,25 @@ defmodule Mix.Tasks.OcrTasksTest do
     assert opts[:pages] == [0, 1, 2]
   end
 
+  test "ocr.fetch_models --root sends page models to another tree (the Docker build's priv/data)" do
+    assert Mix.Task.moduledoc(Mix.Tasks.Ocr.FetchModels) =~ "--root"
+    prev = Application.fetch_env(:ocr_runner, :weights_root)
+
+    on_exit(fn ->
+      case prev do
+        {:ok, v} -> Application.put_env(:ocr_runner, :weights_root, v)
+        :error -> Application.delete_env(:ocr_runner, :weights_root)
+      end
+    end)
+
+    # an unknown group fails before any download, after applying --root
+    assert_raise Mix.Error, ~r/no weights match/, fn ->
+      Mix.Tasks.Ocr.FetchModels.run(~w(no-such-group --root priv/data))
+    end
+
+    assert OcrRunner.Weights.root() == Path.expand("priv/data")
+  end
+
   test "ocr.eval with no pipeline argument fails before starting anything" do
     assert_raise Mix.Error, fn -> Mix.Tasks.Ocr.Eval.run(["--no-layout"]) end
   end

@@ -15,10 +15,24 @@ config :ocr_runner, OcrRunnerWeb.Endpoint,
   force_ssl: [
     rewrite_on: [:x_forwarded_proto],
     exclude: [
-      # paths: ["/health"],
+      # plain-HTTP health checks on the internal port (fly.io, Docker)
+      paths: ["/health"],
       hosts: ["localhost", "127.0.0.1"]
     ]
   ]
+
+# Page models, the eval set and the browser worker are read from priv/data in
+# the release (filled by the Dockerfile), not the source tree. See
+# OcrRunner.Paths.
+config :ocr_runner, data_root: :priv
+
+# Serve the volunteer browser worker at /volunteer: /contribute starts it as
+# a Web Worker.
+config :ocr_runner, serve_browser_worker: true
+
+# The IIIF image cache is disposable: keep it in tmp unless runtime config
+# points it at a volume (IMAGE_CACHE_DIR, see docs/deploy.md).
+config :ocr_runner, image_cache: "/tmp/ocr_runner/images"
 
 # Do not print debug messages in production
 config :logger, level: :info
