@@ -39,6 +39,10 @@ if config_env() == :dev do
 end
 
 if config_env() == :prod do
+  # where fetched IIIF images are cached (default in prod.exs: a tmp dir);
+  # point it at a mounted volume to keep the cache across restarts
+  if dir = System.get_env("IMAGE_CACHE_DIR"), do: config(:ocr_runner, image_cache: dir)
+
   database_url =
     System.get_env("DATABASE_URL") ||
       raise """

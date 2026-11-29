@@ -85,10 +85,11 @@ jobs:
           --health-retries 10
     env:
       # config/test.exs reads these (standard libpq names)
-      PGHOST: localhost
-      PGPORT: "5432"
-      PGUSER: postgres
-      PGPASSWORD: postgres
+      # config/test.exs reads these (the Lando defaults are localhost:5441)
+      DATABASE_HOST: localhost
+      DATABASE_TEST_PORT: "5432"
+      DATABASE_USER: postgres
+      DATABASE_PASSWORD: postgres
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up Elixir/OTP (.tool-versions)
