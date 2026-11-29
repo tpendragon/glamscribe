@@ -1,4 +1,4 @@
-# mix run browser_worker/layout_elixir.exs -> browser_worker/results/layout_elixir.json
+# mix run browser_worker/bench/layout_elixir.exs -> browser_worker/results/layout_elixir.json
 # Reference layout output (OcrRunner.LayoutModel via Ortex) for the eval images,
 # compared against the browser port by bench_layout.mjs.
 pages = Path.wildcard("evals/images/*.jpg") |> Enum.sort()

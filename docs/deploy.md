@@ -56,8 +56,7 @@ by the `:exports` Oban queue on the web node and served from its disk. In
 `/tmp` they are regenerated after each deploy (clients get a `202` with
 `Retry-After` meanwhile); on the same volume
 (`fly secrets set COLLECTION_EXPORTS_DIR=/data/exports`) they survive
-deploys. With a separate `OCR_ROLE=worker` machine, keep `:exports` on the
-web node (the default) unless both mount the same exports directory.
+deploys.
 
 ## Any container host
 

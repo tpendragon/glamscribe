@@ -3,9 +3,12 @@
 <title>VLM OCR bench</title>
 <pre id="log"></pre>
 <script type="module">
-  // glm.html?model=onnx-community/GLM-OCR-ONNX&device=webgpu&dtype=q4f16&maxSide=1024&pages=a,b
+  // bench_ocr.html?model=onnx-community/GLM-OCR-ONNX&device=webgpu&dtype=q4f16&maxSide=1024&pages=a,b
   // A page may be "page_id@x,y,w,h" (fractions of the image) to OCR a crop.
-  import { loadOcr } from "./ocr.js";
+  import { loadOcr, MODELS } from "../ocr.js";
+  import { BENCH_MODELS } from "./models.js";
+  // bench-only models next to the routable ones (loadOcr reads MODELS)
+  Object.assign(MODELS, BENCH_MODELS);
   const q = new URLSearchParams(location.search);
   const log = (s) => (document.getElementById("log").textContent += s + "\n", console.log(s));
   const opts = { model: q.get("model") || "onnx-community/GLM-OCR-ONNX", device: q.get("device") || "webgpu",
@@ -19,7 +22,7 @@
   const regionMode = q.get("regions") === "1", cropMax = Number(q.get("cropMax") || 1540);
   let layout;
   if (regionMode) {
-    layout = await import("./layout.js");
+    layout = await import("../layout.js");
     await layout.loadLayout("wasm", "/model_server/models/pp_doclayout_v3_fp16.onnx");
   }
 
@@ -37,7 +40,7 @@
   try {
     // Nemotron Parse has its own runner (nemotron.js: onnxruntime-web, no transformers.js model class)
     const ocr = opts.model.includes("Nemotron")
-      ? await (await import("./nemotron.js")).loadNemotron({ device: opts.device, dtype: opts.dtype })
+      ? await (await import("../nemotron.js")).loadNemotron({ device: opts.device, dtype: opts.dtype })
       : await loadOcr(opts);
     log(`loaded ${opts.model} ${opts.device}/${opts.dtype} in ${ocr.load_ms.toFixed(0)} ms`);
     const results = [];

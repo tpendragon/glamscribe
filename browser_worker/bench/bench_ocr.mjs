@@ -1,10 +1,14 @@
-// node bench_ocr.mjs <port> <device> <dtype> <maxSide> <pages> [model]
+// node browser_worker/bench/bench_ocr.mjs <port> <device> <dtype> <maxSide> <pages> [model]
 // env: MAX_RSS_MB=20000 (kill the browser above this), REGIONS=1 (layout, then each text region read separately) CROP_MAX=1540, BUFFER_CACHE=lazyRelease|disabled|simple|bucket, TAG, MAX_NEW, HEADED
-// Runs glm.html in Chromium (new headless, real GPU) and samples the browser's
-// total RSS with `ps` every 500 ms. Writes results/ocr_<tag>.json.
+// Runs bench_ocr.html in Chromium (new headless, real GPU) and samples the browser's
+// total RSS with `ps` every 500 ms. Writes browser_worker/results/ocr_<tag>.json.
 import { chromium } from "playwright";
 import { execSync } from "node:child_process";
 import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+// browser_worker/results/<f>, whatever the working directory
+const results = (f) => path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "results", f);
 const [port, device, dtype, maxSide, pages, model = "onnx-community/GLM-OCR-ONNX"] = process.argv.slice(2);
 const tag = `${model.split("/")[1]}_${device}_${dtype.startsWith("{") ? "mixed" : dtype}_${process.env.REGIONS ? "regions" + (process.env.CROP_MAX || 1540) : maxSide}${process.env.TAG ? "_" + process.env.TAG : ""}`;
 const dir = fs.mkdtempSync("/tmp/pw-ocr-");
@@ -43,7 +47,7 @@ const timer = setInterval(sample, 500);
 const page = ctx.pages()[0] || (await ctx.newPage());
 page.on("console", (m) => console.log("  [page]", m.text().slice(0, 300)));
 page.on("pageerror", (e) => console.log("  [pageerror]", String(e).slice(0, 500)));
-const url = `http://127.0.0.1:${port}/browser_worker/glm.html?` + new URLSearchParams({ model, device, dtype, maxSide, pages, maxNewTokens: process.env.MAX_NEW || 2048,
+const url = `http://127.0.0.1:${port}/browser_worker/bench/bench_ocr.html?` + new URLSearchParams({ model, device, dtype, maxSide, pages, maxNewTokens: process.env.MAX_NEW || 2048,
   regions: process.env.REGIONS || "", cropMax: process.env.CROP_MAX || 1540, bufferCache: process.env.BUFFER_CACHE || "",
   cropPixels: process.env.CROP_PIXELS || "", pageMax: process.env.PAGE_MAX || "", maxPixels: process.env.MAX_PIXELS || "" });
 await page.goto(url);
@@ -55,7 +59,7 @@ const tracer = setInterval(async () => {
     trace.push([Math.round((Date.now() - t0) / 1000), n, Math.round(curKB / 1024), curByType]);
     // save as we go, so a crash or the memory guard loses nothing
     const partial = await page.evaluate(() => window.__progress).catch(() => null);
-    if (partial) fs.writeFileSync(`results/ocr_${tag}.partial.json`, JSON.stringify({ results: partial, rss_trace: trace }, null, 2));
+    if (partial) fs.writeFileSync(results(`ocr_${tag}.partial.json`), JSON.stringify({ results: partial, rss_trace: trace }, null, 2));
   }
 }, 1000);
 page.on("crash", () => console.log("PAGE CRASHED"));
@@ -64,13 +68,13 @@ await page.waitForFunction(() => window.__done, null, { timeout: Number(process.
 });
 const res = (await page.evaluate(() => window.__done || { error: "timeout", results: window.__progress }).catch(() => null))
   ?? { error: killed ? "killed by memory guard" : "browser crashed",
-       ...JSON.parse(fs.existsSync(`results/ocr_${tag}.partial.json`) ? fs.readFileSync(`results/ocr_${tag}.partial.json`) : "{}") };
+       ...JSON.parse(fs.existsSync(results(`ocr_${tag}.partial.json`)) ? fs.readFileSync(results(`ocr_${tag}.partial.json`)) : "{}") };
 clearInterval(timer);
 clearInterval(tracer);
 res.rss_trace = trace; // [s, pages done, MB, {process type: MB}]
 res.peak_rss_mb = Math.round(peakKB / 1024);
 await ctx.close().catch(() => {});
 fs.rmSync(dir, { recursive: true, force: true });
-fs.writeFileSync(`results/ocr_${tag}.json`, JSON.stringify(res, null, 2));
-fs.rmSync(`results/ocr_${tag}.partial.json`, { force: true });
+fs.writeFileSync(results(`ocr_${tag}.json`), JSON.stringify(res, null, 2));
+fs.rmSync(results(`ocr_${tag}.partial.json`), { force: true });
 console.log(tag, res.error ? "ERROR " + res.error.slice(0, 400) : `load ${res.load_ms?.toFixed(0)} ms`, `peak RSS ${res.peak_rss_mb} MB`);

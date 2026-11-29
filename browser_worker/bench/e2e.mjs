@@ -1,4 +1,4 @@
-// node e2e.mjs <port> [device]: open index.html, press Start, wait until the
+// node browser_worker/bench/e2e.mjs <port> [device]: open index.html, press Start, wait until the
 // worker has drained the stub coordinator. Start the server with
 // STUB_PAGES=<page ids> so the stub has work to hand out (and STUB_PIPELINE,
 // MODEL for another model).

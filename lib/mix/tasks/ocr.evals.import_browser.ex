@@ -1,7 +1,7 @@
 defmodule Mix.Tasks.Ocr.Evals.ImportBrowser do
   @shortdoc "Import browser OCR bench results as an eval run"
   @moduledoc """
-  Import `browser_worker/bench_ocr.mjs` results as a finished eval run, so the
+  Import `browser_worker/bench/bench_ocr.mjs` results as a finished eval run, so the
   browser model shows in the evals matrix and counts as routing evidence.
 
       mix ocr.evals.import_browser --pipeline browser-lighton3-1b --read page:1540 \\

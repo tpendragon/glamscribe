@@ -1,6 +1,6 @@
-// Tiny static file server for the spike (no dependencies).
+// Tiny static file server for the benches (no dependencies).
 //
-//   node browser_worker/serve.mjs [port]
+//   node browser_worker/bench/serve.mjs [port]
 //
 // Serves the repo root read-only so pages can fetch router/model/*.onnx and
 // evals/images/*.jpg. Sends COOP/COEP headers so the browser enables
@@ -14,7 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { handleStub } from "./stub.mjs";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const PORT = Number(process.argv[2] || 8642);
 const TYPES = {
   ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript",

@@ -45,7 +45,7 @@ export function handleStub(req, res, url, port) {
 
   const iiif = p.match(/^\/iiif\/([^/]+)\//);
   if (iiif) {
-    const file = path.join(HERE, "..", "evals", "images", path.basename(iiif[1]) + ".jpg");
+    const file = path.join(HERE, "..", "..", "evals", "images", path.basename(iiif[1]) + ".jpg");
     if (!fs.existsSync(file)) return json(res, 404, { error: "not_found" });
     res.writeHead(200, { "Content-Type": "image/jpeg" });
     return fs.createReadStream(file).pipe(res);
@@ -80,7 +80,7 @@ export function handleStub(req, res, url, port) {
       const page = pages[Number(submit[1]) - 1];
       if (!page || !leased.has(page)) return json(res, 409, { error: "not_leased" });
       leased.delete(page); done.add(page);
-      const out = path.join(HERE, "results", "stub_submissions.json");
+      const out = path.join(HERE, "..", "results", "stub_submissions.json");
       const all = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out, "utf8")) : [];
       all.push({ page, received_at: new Date().toISOString(), ...JSON.parse(body) });
       fs.writeFileSync(out, JSON.stringify(all, null, 2));

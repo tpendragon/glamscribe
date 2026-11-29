@@ -4,7 +4,7 @@
 <pre id="log"></pre>
 <script type="module">
   // Bench page: script.html?device=wasm|webgpu&pages=a,b,c
-  import { loadScript, classify } from "./script.js";
+  import { loadScript, classify } from "../script.js";
   const q = new URLSearchParams(location.search);
   const device = q.get("device") || "wasm";
   const pages = q.get("pages").split(",");

@@ -7,9 +7,9 @@ defmodule OcrRunner.PageRouter do
      orientation, and a (weak) script guess.
   2. Script is taken from the catalog language when known (strong, cheap);
      the classifier's script guess is only a fallback.
-  3. `choose/1` — a routing table built from the eval matrix
-     (docs/FINDINGS.md, 2026-11-25): the cheapest pipeline that is near-best
-     for that kind of page.
+  3. `choose/1` — the routing table (`OcrRunner.RoutingPolicy`, built from
+     the eval matrix): the cheapest pipeline that is near-best for that kind
+     of page.
   """
 
   alias OcrRunner.{IIIF, Layout}

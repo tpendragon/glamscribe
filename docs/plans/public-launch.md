@@ -1,7 +1,9 @@
 # Plan: putting OCR runner on the internet
 
-Status: draft, 2026-11-29. Branch base: `collaborative-ocr`. Remote
-`github.com/tpendragon/ocr_runner` (never pushed by an agent).
+Status: **done, archived** (2026-11-29). Kept for the decisions it records;
+"What exists today" below describes the starting point (SQLite, 78.8%
+coverage), not the current app, which runs on Postgres with 100% line
+coverage enforced. Branch base: `collaborative-ocr`.
 
 ## What exists today (relevant facts)
 
