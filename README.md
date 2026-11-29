@@ -133,6 +133,33 @@ fails TLS to hex.pm); Python services and the Rust toolchain via devbox
 Run `mix` inside `devbox shell` (or `devbox run -- mix ...`) the first time you
 compile, or whenever deps change.
 
+## Database
+
+Postgres 16 from [Lando](https://lando.dev) (`.lando.yml`): `database` on
+localhost:5440 for dev, `test_database` on localhost:5441 for `mix test`
+(user `postgres`, no password).
+
+```sh
+lando start     # both databases
+mix setup       # deps, create + migrate the dev db, assets
+mix test        # creates and migrates ocr_runner_test on :5441
+```
+
+`DATABASE_HOST`, `DATABASE_PORT` (dev), `DATABASE_TEST_PORT` (test),
+`DATABASE_USER`, `DATABASE_PASSWORD` and `DATABASE_NAME` (dev) override the
+defaults; `MIX_TEST_PARTITION` is appended to the test database name.
+Production reads `DATABASE_URL` (plus `POOL_SIZE`, `ECTO_IPV6`); a release
+migrates with `bin/ocr_runner eval "OcrRunner.Release.migrate()"`.
+
+Eval runs, eval results and routing approvals from the old SQLite dev
+database can be copied in once (ids kept; library items and volunteer
+accounts start fresh; needs the `sqlite3` CLI; the target tables must be
+empty):
+
+```sh
+mix ocr.import_sqlite path/to/ocr_runner_dev.db
+```
+
 ## Usage
 
 With `OCR_PROCESS_WITH=local` (not the default; see the volunteer section),
