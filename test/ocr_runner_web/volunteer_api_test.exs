@@ -42,6 +42,17 @@ defmodule OcrRunnerWeb.VolunteerApiTest do
   defp authed(conn, token \\ "tok-alice"),
     do: put_req_header(conn, "authorization", "Bearer " <> token)
 
+  test "routing an unknown page is a 404" do
+    for id <- ["abc", "999999999"] do
+      resp =
+        build_conn()
+        |> authed()
+        |> post(~p"/api/v1/leases/#{id}", %{"task" => "route", "classification" => "x"})
+
+      assert json_response(resp, 404)["error"] == "not_found"
+    end
+  end
+
   test "rejects missing or bad tokens", %{conn: conn} do
     assert conn |> post(~p"/api/v1/leases") |> json_response(401)
     assert build_conn() |> authed("wrong") |> post(~p"/api/v1/leases") |> json_response(401)

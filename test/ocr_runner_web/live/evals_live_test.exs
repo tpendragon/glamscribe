@@ -130,6 +130,40 @@ defmodule OcrRunnerWeb.EvalsLiveTest do
     refute has_element?(view, "#word-diff span.bg-emerald-100")
   end
 
+  test "without a run the page shows the latest result; regions can be hidden", %{
+    conn: conn,
+    page: page
+  } do
+    run = Repo.insert!(%Run{pipeline: "boxes", status: "done", config: %{}, summary: %{}})
+
+    Repo.insert!(%Result{
+      eval_run_id: run.id,
+      page_key: page.id,
+      category: page.category,
+      cer: 0.5,
+      output: "boxed",
+      regions: [%{"bbox" => [0, 0, 10, 10], "label" => "text", "order" => 0}],
+      stats: %{"flagged" => 2, "error" => "timeout"}
+    })
+
+    {:ok, view, _html} = live(conn, ~p"/evals/pages/#{page.id}")
+    assert has_element?(view, "#run-output", "boxed")
+    assert has_element?(view, "#toggle-boxes .hero-eye")
+    view |> element("#toggle-boxes") |> render_click()
+    assert has_element?(view, "#toggle-boxes .hero-eye-slash")
+
+    {:ok, view, _html} = live(conn, ~p"/evals/runs/#{run.id}")
+    assert has_element?(view, "#results", "2 flagged")
+    assert has_element?(view, "#results span[title='timeout']", "error")
+  end
+
+  test "a page no run has read yet has nothing to compare", %{conn: conn, page: page} do
+    other = Evals.pages() |> Enum.find(&(&1.ground_truth && &1.id != page.id))
+    {:ok, view, _html} = live(conn, ~p"/evals/pages/#{other.id}?run=x")
+    assert has_element?(view, "#ground-truth")
+    refute has_element?(view, "#run-output")
+  end
+
   test "unknown eval page redirects to the dashboard", %{conn: conn} do
     assert {:error, {:live_redirect, %{to: "/evals"}}} = live(conn, ~p"/evals/pages/nope")
   end

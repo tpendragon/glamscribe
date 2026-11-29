@@ -27,11 +27,10 @@ defmodule OcrRunnerWeb.HealthPlug do
   def call(conn, _opts), do: conn
 
   @doc false
-  def db_ok? do
-    match?({:ok, _}, Ecto.Adapters.SQL.query(OcrRunner.Repo, "SELECT 1", []))
-  rescue
-    _ -> false
+  def db_ok?(repo \\ OcrRunner.Repo) do
+    match?({:ok, _}, Ecto.Adapters.SQL.query(repo, "SELECT 1", []))
   catch
-    :exit, _ -> false
+    # raised errors (repo not running) and exits (pool down) alike
+    _kind, _reason -> false
   end
 end

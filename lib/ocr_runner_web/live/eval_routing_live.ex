@@ -47,7 +47,6 @@ defmodule OcrRunnerWeb.EvalRoutingLive do
   defp approved_msg([]), do: "Nothing to approve."
   defp approved_msg(ids), do: "Approved: #{Enum.join(ids, ", ")}. The router uses it from now on."
 
-  defp label(nil), do: "–"
   defp label(p), do: p |> OcrRunner.PipelineInfo.short() |> String.replace(" · browser", "")
 
   defp browser?(p), do: is_binary(p) and String.starts_with?(p, "browser-")
@@ -66,7 +65,6 @@ defmodule OcrRunnerWeb.EvalRoutingLive do
     do:
       String.trim("#{label(p)} #{if browser?(p), do: "(browser, #{read_label(read)})", else: ""}")
 
-  defp fmt(nil), do: "–"
   defp fmt(x), do: :erlang.float_to_binary(x / 1, decimals: 3)
 
   attr :pipeline, :string, required: true

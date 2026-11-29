@@ -6,10 +6,7 @@ defmodule Mix.Tasks.Ocr.Report do
   @impl true
   def run(args) do
     {opts, _, _} = OptionParser.parse(args, strict: [metric: :string, runs: :string])
-    Mix.Task.run("app.config")
-    Logger.configure(level: :info)
-    {:ok, _} = Application.ensure_all_started([:ecto_sql, :postgrex])
-    {:ok, _} = OcrRunner.Repo.start_link()
+    Mix.Ocr.Boot.start()
     metric = opts[:metric] || "cer_w"
 
     runs =

@@ -37,7 +37,6 @@ defmodule OcrRunnerWeb.Api.WorkController do
     case Volunteer.lease(conn.assigns.worker, opts) do
       {:ok, unit} -> json(conn, unit)
       :none -> send_resp(conn, 204, "")
-      {:error, e} -> conn |> put_status(500) |> json(%{error: inspect(e)})
     end
   end
 

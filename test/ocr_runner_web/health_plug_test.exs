@@ -31,4 +31,15 @@ defmodule OcrRunnerWeb.HealthPlugTest do
   test "db_ok? is true against the test database" do
     assert HealthPlug.db_ok?()
   end
+
+  test "db_ok? is false when the query can't run" do
+    # a process the SQL sandbox hasn't allowed a connection (no $callers) raises
+    test_pid = self()
+    spawn(fn -> send(test_pid, {:db_ok?, HealthPlug.db_ok?()}) end)
+    assert_receive {:db_ok?, false}, 5_000
+  end
+
+  test "db_ok? is false when the repo isn't running" do
+    refute HealthPlug.db_ok?(OcrRunner.NotARunningRepo)
+  end
 end

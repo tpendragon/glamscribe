@@ -22,10 +22,7 @@ defmodule Mix.Tasks.Ocr.Adjudicate do
   @impl true
   def run(args) do
     opts = parse_args(args)
-    Mix.Task.run("app.config")
-    Logger.configure(level: :info)
-    {:ok, _} = Application.ensure_all_started([:ecto_sql, :postgrex, :req])
-    {:ok, _} = OcrRunner.Repo.start_link()
+    Mix.Ocr.Boot.start()
 
     judge = opts[:judge] || "gemini-4-neon"
     prefixes = if opts[:only], do: String.split(opts[:only], ","), else: nil
