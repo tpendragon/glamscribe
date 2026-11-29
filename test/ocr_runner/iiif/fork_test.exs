@@ -211,6 +211,31 @@ defmodule OcrRunner.IIIF.ForkTest do
            ]
   end
 
+  test "v2 odd shapes: thumbnails as strings or v3 maps, no license, canvases without records",
+       %{item: item} do
+    src = %{
+      "@id" => "x",
+      "label" => "L",
+      "license" => [%{"@id" => "not a string"}],
+      "thumbnail" => ["https://img/t.jpg", %{"id" => "https://img/v3.jpg", "type" => "Image"}, 7],
+      "sequences" => [
+        %{"canvases" => [%{"@id" => "c0", "label" => "p1", "width" => 10, "height" => 20}]}
+      ]
+    }
+
+    m = Fork.build(src, item, [], [], @urls)
+    refute Map.has_key?(m, "rights")
+
+    assert m["thumbnail"] == [
+             %{"id" => "https://img/t.jpg", "type" => "Image"},
+             %{"id" => "https://img/v3.jpg", "type" => "Image"}
+           ]
+
+    assert [c0] = m["items"]
+    # no record for the canvas: an empty annotation page
+    assert [%{"items" => []}] = c0["annotations"]
+  end
+
   test "no source: canvases rebuilt from stored pages", %{
     item: item,
     records: records,

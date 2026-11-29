@@ -1,0 +1,200 @@
+defmodule OcrRunner.Volunteer.ClientTest do
+  @moduledoc """
+  The volunteer client's error paths and loop against a stubbed coordinator
+  (`Req.Test`, via `OcrRunner.HTTPStub`, which also stubs IIIF and the model
+  server for the routing models).
+  """
+  use ExUnit.Case, async: false
+  use OcrRunner.HTTPStub
+
+  import ExUnit.CaptureLog
+  alias OcrRunner.HTTPStub
+  alias OcrRunner.Volunteer.Client
+
+  @unit %{
+    "page_id" => 1,
+    "image_service" => "https://iiif.invalid/iiif/2/p",
+    "width" => 1000,
+    "height" => 2000
+  }
+
+  @opts [
+    server: "http://ocr.test",
+    token: "t",
+    pipelines: ["lighton4b"],
+    req_options: [retry: false]
+  ]
+
+  @classification %{
+    "scripts" => ["latin"],
+    "material" => "printed",
+    "layout" => "simple",
+    "has_text" => true,
+    "rotate" => 0
+  }
+
+  # `lease`: what POST /api/v1/leases answers (a unit, a status, :transport,
+  # or a list of those, one per call); `post`: what POST /api/v1/leases/1 does
+  defp coordinator(lease, post \\ 201) do
+    test_pid = self()
+    {:ok, leases} = Agent.start_link(fn -> List.wrap(lease) end)
+
+    HTTPStub.stub(fn conn ->
+      case conn.request_path do
+        "/api/v1/leases" ->
+          reply =
+            Agent.get_and_update(leases, fn
+              [last] -> {last, [last]}
+              [r | rest] -> {r, rest}
+            end)
+
+          respond(conn, reply)
+
+        "/api/v1/leases/1" ->
+          {body, conn} = HTTPStub.json_body(conn)
+          send(test_pid, {:posted, body})
+          respond(conn, post)
+
+        "/route" ->
+          Req.Test.json(conn, @classification)
+
+        "/layout" ->
+          Req.Test.json(conn, %{"width" => 10, "height" => 10, "regions" => []})
+
+        path ->
+          if String.ends_with?(path, "/default.jpg"),
+            do: Plug.Conn.send_resp(conn, 200, "JPEG"),
+            else: Plug.Conn.send_resp(conn, 599, "unexpected #{path}")
+      end
+    end)
+  end
+
+  defp respond(conn, :transport), do: Req.Test.transport_error(conn, :econnrefused)
+  defp respond(conn, %{} = unit), do: Req.Test.json(conn, unit)
+
+  defp respond(conn, status) when is_integer(status),
+    do: conn |> Plug.Conn.put_status(status) |> Req.Test.json(%{"status" => status})
+
+  defp route_unit, do: Map.put(@unit, "task", "route")
+
+  defp ocr_unit(route \\ %{"pipeline" => "lighton4b", "rotate" => 0}),
+    do: @unit |> Map.put("task", "ocr") |> Map.put("route", route)
+
+  describe "route units" do
+    test "a remote page classifier: the classification is sent, not raw outputs" do
+      prev = Application.get_env(:ocr_runner, :router_backend)
+      Application.put_env(:ocr_runner, :router_backend, :http)
+
+      on_exit(fn ->
+        if prev,
+          do: Application.put_env(:ocr_runner, :router_backend, prev),
+          else: Application.delete_env(:ocr_runner, :router_backend)
+      end)
+
+      coordinator(route_unit())
+      assert {:ok, 1} = Client.run_once(@opts)
+      assert_received {:posted, %{"task" => "route", "classification" => c}}
+      assert c["material"] == "printed" and c["scripts"] == ["latin"]
+    end
+
+    test "a routing model failure is a classify error" do
+      coordinator(route_unit())
+
+      assert {:error, {:classify, :boom}} =
+               Client.run_once(Keyword.put(@opts, :raw_page, fn _ -> {:error, :boom} end))
+
+      refute_received {:posted, _}
+    end
+
+    test "a rejected or failed route submission is an error" do
+      opts = Keyword.put(@opts, :classify, fn _ -> {:ok, @classification} end)
+
+      coordinator(route_unit(), 409)
+      assert {:error, {:route, 409, %{"status" => 409}}} = Client.run_once(opts)
+
+      coordinator(route_unit(), :transport)
+      assert {:error, %Req.TransportError{reason: :econnrefused}} = Client.run_once(opts)
+    end
+  end
+
+  describe "ocr units" do
+    test "a unit without a route is refused" do
+      coordinator(ocr_unit(nil))
+      assert {:error, :unrouted_unit} = Client.run_once(@opts)
+    end
+
+    test "a processing failure is reported" do
+      coordinator(ocr_unit())
+      opts = Keyword.put(@opts, :process_route, fn _, _ -> {:error, :model_down} end)
+      assert {:error, {:process, :model_down}} = Client.run_once(opts)
+    end
+
+    test "a rejected or failed result submission is an error" do
+      ok = fn _, route ->
+        {:ok, %{text: "t", regions: [], route: route, elapsed_ms: 1}}
+      end
+
+      opts = Keyword.put(@opts, :process_route, ok)
+
+      coordinator(ocr_unit(), 422)
+      assert {:error, {:submit, 422, _}} = Client.run_once(opts)
+
+      coordinator(ocr_unit(), :transport)
+      assert {:error, %Req.TransportError{}} = Client.run_once(opts)
+    end
+  end
+
+  test "a lease transport failure is an error" do
+    coordinator(:transport)
+    assert {:error, %Req.TransportError{}} = Client.run_once(@opts)
+  end
+
+  test "page_input/1 ignores expected scripts that aren't a list" do
+    assert Client.page_input(Map.put(@unit, "expected_scripts", "latin")).expected_scripts == nil
+
+    assert Client.page_input(Map.put(@unit, "expected_scripts", ["latin"])).expected_scripts == [
+             :latin
+           ]
+  end
+
+  test "run/1 waits out idle and failed leases, then stops at :max_pages" do
+    coordinator([204, 500, route_unit()])
+
+    opts =
+      @opts
+      |> Keyword.put(:classify, fn _ -> {:ok, @classification} end)
+      |> Keyword.merge(max_pages: 1, idle_ms: 0)
+
+    log = capture_log(fn -> assert {:ok, 1} = Client.run(opts) end)
+    assert log =~ "{:lease, 500"
+    assert_received {:posted, %{"task" => "route"}}
+  end
+
+  describe "ensure_models/1" do
+    setup do
+      path = Path.join(System.tmp_dir!(), "layout_#{System.unique_integer([:positive])}.onnx")
+      Application.put_env(:ocr_runner, :layout_onnx, path)
+
+      on_exit(fn ->
+        File.rm(path)
+        Application.delete_env(:ocr_runner, :layout_onnx)
+      end)
+
+      %{path: path}
+    end
+
+    test "a missing model on the coordinator is an error and leaves no partial file", %{
+      path: path
+    } do
+      HTTPStub.stub(&Plug.Conn.send_resp(&1, 404, "no"))
+      assert {:error, {:layout_model, 404}} = Client.ensure_models(@opts)
+      refute File.exists?(path) or File.exists?(path <> ".part")
+    end
+
+    test "a failed download is an error and leaves no partial file", %{path: path} do
+      HTTPStub.stub(&Req.Test.transport_error(&1, :closed))
+      assert {:error, %Req.TransportError{reason: :closed}} = Client.ensure_models(@opts)
+      refute File.exists?(path) or File.exists?(path <> ".part")
+    end
+  end
+end

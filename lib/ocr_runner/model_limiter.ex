@@ -15,7 +15,7 @@ defmodule OcrRunner.ModelLimiter do
   """
   use GenServer
 
-  def start_link(opts \\ []),
+  def start_link(opts),
     do: GenServer.start_link(__MODULE__, :ok, Keyword.put_new(opts, :name, __MODULE__))
 
   @doc "Run `fun` once fewer than `max` calls for `key` are running."

@@ -38,7 +38,6 @@ defmodule OcrRunner.Library.Browse do
   @max_q 200
 
   def per_page, do: @per_page
-  def states, do: @states
   def sorts, do: @sorts
 
   @type filters :: %{
@@ -292,7 +291,7 @@ defmodule OcrRunner.Library.Browse do
     v =
       case Map.fetch!(row, key) do
         %NaiveDateTime{} = dt -> NaiveDateTime.to_iso8601(dt)
-        nil -> ""
+        # sort_title and progress_bp are non-null generated columns
         other -> other
       end
 

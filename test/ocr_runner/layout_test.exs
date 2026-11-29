@@ -41,4 +41,37 @@ defmodule OcrRunner.LayoutTest do
     # undecodable input fails in OcrRunner.LayoutModel before any model or network use
     assert {:error, _} = Layout.detect("not an image", direction: "ltr")
   end
+
+  describe "the :http backend" do
+    setup do
+      OcrRunner.HTTPStub.install()
+      Application.put_env(:ocr_runner, :layout_backend, :http)
+      :ok
+    end
+
+    test "regions without an order keep the service's order" do
+      OcrRunner.HTTPStub.stub(fn conn ->
+        Req.Test.json(conn, %{
+          "width" => 10,
+          "height" => 20,
+          "model" => "pp",
+          "elapsed_ms" => 1,
+          "regions" => [
+            %{"bbox" => [0, 0, 1, 1], "label" => "title", "score" => 0.9, "order" => 5},
+            %{"bbox" => [0, 5, 1, 6], "label" => "text", "score" => 0.5}
+          ]
+        })
+      end)
+
+      # the unordered region takes its position (1) as its order
+      assert {:ok, %{width: 10, regions: [%{label: "text", order: 1}, %{order: 5}]}} =
+               Layout.detect("img")
+    end
+
+    test "transport errors are returned" do
+      Req.default_options(plug: {Req.Test, OcrRunner.HTTPStub}, max_retries: 0)
+      OcrRunner.HTTPStub.stub(&Req.Test.transport_error(&1, :econnrefused))
+      assert {:error, %Req.TransportError{reason: :econnrefused}} = Layout.detect("img")
+    end
+  end
 end

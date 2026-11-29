@@ -12,8 +12,6 @@ defmodule OcrRunner.Scripts do
             gurmukhi ethiopic other)a
   @by_name Map.new(@known, &{Atom.to_string(&1), &1})
 
-  def known, do: @known
-
   @doc "Known script names to atoms; unknown names (and \"none\") are dropped."
   def parse(list) when is_list(list),
     do: Enum.flat_map(list, fn s -> List.wrap(@by_name[to_string(s)]) end)

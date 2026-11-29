@@ -131,6 +131,23 @@ defmodule OcrRunner.LibraryProcessPageTest do
       refute_enqueued(worker: OcrRunner.Workers.ProcessPage)
     end
 
+    test "ingest/2 with :pages queues only the selected canvases (local)" do
+      Application.put_env(:ocr_runner, :process_with, :local)
+      manifest = File.read!(Path.expand("../support/fixtures/manifest_v2.json", __DIR__))
+      url = "https://example.org/iiif/book/manifest"
+      HTTPStub.stub(&Req.Test.json(&1, Jason.decode!(manifest)))
+
+      [first | _] = OcrRunner.IIIF.parse(Jason.decode!(manifest), url).canvases
+
+      assert {:ok, item} = Library.ingest(url, pipeline: "t-page", pages: [first.index])
+      pages = Repo.all(from p in Page, where: p.item_id == ^item.id)
+      assert length(pages) == 3
+      [queued] = Enum.filter(pages, &(&1.status == "queued"))
+      assert queued.canvas_index == first.index
+
+      assert [_] = all_enqueued(worker: OcrRunner.Workers.ProcessPage)
+    end
+
     test "local: an Oban job per page", %{page: page} do
       Application.put_env(:ocr_runner, :process_with, :local)
       Library.reprocess_item(page.item_id, "t-page")

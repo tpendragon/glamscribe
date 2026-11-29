@@ -72,6 +72,11 @@ defmodule OcrRunner.RawClassificationTest do
       %{"page" => page(), "script" => windows("latin", 200)},
       %{"page" => page(), "script" => %{windows("latin", 3) | "orientation" => [[1, 0, 0, 0]]}},
       %{"page" => page(), "layout" => %{"width" => 0, "height" => 10, "regions" => []}},
+      %{"page" => page(), "script" => "latin"},
+      %{"page" => page(), "layout" => "simple"},
+      %{"page" => page(), "layout" => %{"width" => 10, "height" => 10, "regions" => ["x"]}},
+      # not decoded JSON at all
+      ~D[2026-01-01],
       %{
         "page" => page(),
         "layout" => %{

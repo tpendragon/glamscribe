@@ -160,6 +160,22 @@ defmodule OcrRunner.LayoutModelTest do
       assert labels(LayoutModel.xycut_order(ring, "ltr")) == ~w(left top right bottom)
     end
 
+    test "ltr is the default direction" do
+      assert LayoutModel.xycut_order(page()) == LayoutModel.xycut_order(page(), "ltr")
+    end
+
+    test "vertical text with no clean cut reads columns right to left, then down" do
+      ring = [
+        reg([100, 0, 1000, 100], "text", 0.9) |> Map.put(:label, "top"),
+        reg([0, 900, 900, 1000], "text", 0.9) |> Map.put(:label, "bottom"),
+        reg([900, 50, 1000, 1000], "text", 0.9) |> Map.put(:label, "right"),
+        reg([0, 0, 100, 950], "text", 0.9) |> Map.put(:label, "left")
+      ]
+
+      assert labels(LayoutModel.xycut_order(ring, "vertical_rtl")) ==
+               ~w(right top bottom left)
+    end
+
     test "rejects unknown directions" do
       assert_raise ArgumentError, fn -> LayoutModel.xycut_order(page(), "diagonal") end
     end
@@ -172,6 +188,11 @@ defmodule OcrRunner.LayoutModelTest do
 
   test "detect/2 returns an error for undecodable input" do
     assert {:error, _} = LayoutModel.detect("not an image")
+  end
+
+  test "postprocess/4 uses the default threshold" do
+    {s, b, v} = tensors([%{scores: %{"text" => 0.9}, box: [0.1, 0.1, 0.5, 0.5], vote: 1.0}])
+    assert [%{label: "text"}] = LayoutModel.postprocess(s, b, v, {100, 100})
   end
 
   describe "with the exported ONNX model" do

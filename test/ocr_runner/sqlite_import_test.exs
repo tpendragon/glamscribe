@@ -84,6 +84,18 @@ defmodule OcrRunner.SqliteImportTest do
     refute Repo.exists?(Result)
   end
 
+  test "a fractional value in an integer column is rounded", %{path: path} do
+    {_, 0} =
+      System.cmd("sqlite3", [
+        path,
+        "INSERT INTO eval_results VALUES (91, 3, 'k', 'c', 0, 0, 0, 12.6, '', '[]', '{}', " <>
+          "'2026-11-26T01:43:24', '2026-11-26T01:43:24')"
+      ])
+
+    {:ok, _} = SqliteImport.run(path)
+    assert Repo.get!(Result, 91).elapsed_ms == 13
+  end
+
   test "reports a missing file or sqlite3 binary" do
     assert {:error, "no SQLite database at" <> _} = SqliteImport.run("/nonexistent/x.db")
 
