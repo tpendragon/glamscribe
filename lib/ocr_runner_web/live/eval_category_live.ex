@@ -1,18 +1,31 @@
 defmodule OcrRunnerWeb.EvalCategoryLive do
-  @moduledoc "All eval pages in one category, with every pipeline's CER per page."
+  @moduledoc """
+  All eval pages in one category, with every pipeline's CER per page.
+  Volunteer gold pages (`OcrRunner.Evals.gold?/1`) are listed for admins
+  only; the public sees how many are hidden, and the means include them.
+  """
   use OcrRunnerWeb, :live_view
 
   alias OcrRunner.Evals
+  alias OcrRunnerWeb.UserAuth
 
   @impl true
   def mount(%{"category" => category}, _session, socket) do
     {pages, rows} = Evals.category_matrix(category)
+    gold = Evals.gold_ids()
+    admin? = UserAuth.admin?(socket)
+
+    {hidden, shown} =
+      if admin?, do: {[], pages}, else: Enum.split_with(pages, &MapSet.member?(gold, &1.id))
 
     {:ok,
      socket
      |> assign(:page_title, category)
      |> assign(:category, category)
-     |> assign(:pages, pages)
+     |> assign(:pages, shown)
+     |> assign(:hidden_pages, length(hidden))
+     # admins see which pages are gold
+     |> assign(:gold, if(admin?, do: gold, else: MapSet.new()))
      |> assign(:rows, rows)
      |> assign(:categories, Evals.categories())}
   end
@@ -50,6 +63,15 @@ defmodule OcrRunnerWeb.EvalCategoryLive do
           </.link>
         </nav>
 
+        <p
+          :if={@hidden_pages > 0}
+          id="category-hidden"
+          class="flex items-center gap-2 rounded-lg bg-stone-100 px-3 py-2 text-sm text-stone-600"
+        >
+          <.icon name="hero-eye-slash" class="size-4 text-stone-400" />
+          {@hidden_pages} {if @hidden_pages == 1, do: "page is", else: "pages are"} hidden: used to check volunteers (the means include them).
+        </p>
+
         <section id="category-pages" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <.link
             :for={p <- @pages}
@@ -64,7 +86,16 @@ defmodule OcrRunnerWeb.EvalCategoryLive do
               class="mx-auto max-h-64 w-auto rounded-sm"
             />
             <div class="mt-2 text-xs">
-              <div class="font-mono text-stone-700">{p.id}</div>
+              <div class="font-mono text-stone-700">
+                {p.id}
+                <span
+                  :if={MapSet.member?(@gold, p.id)}
+                  id={"gold-#{p.id}"}
+                  class="ml-1 rounded-full bg-amber-100 px-1.5 font-sans text-[10px] text-amber-800"
+                >
+                  gold
+                </span>
+              </div>
               <div class="text-stone-500">
                 canvas {p.canvas_label} · {String.length(p.ground_truth || "")} GT chars
               </div>

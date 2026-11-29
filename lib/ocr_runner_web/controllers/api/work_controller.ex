@@ -31,6 +31,13 @@ defmodule OcrRunnerWeb.Api.WorkController do
               "none" waiting for a second router)
 
       Unknown tokens get 401, suspended ones 403; malformed lease bodies 422.
+
+      A worker holds at most a few live leases (`Volunteer.max_leases/1`;
+      a new lease releases its oldest others) and is granted at most
+      `Volunteer.leases_per_hour/1` per hour; past that, and past the
+      per-token / per-IP request limits (`OcrRunnerWeb.Plugs.RateLimit`),
+      the answer is 429 {"error": "rate_limited", "retry_after": s} with a
+      `Retry-After` header (seconds).
   """
   use OcrRunnerWeb, :controller
 
@@ -44,6 +51,7 @@ defmodule OcrRunnerWeb.Api.WorkController do
       case Volunteer.lease(conn.assigns.worker, opts) do
         {:ok, unit} -> json(conn, unit)
         :none -> send_resp(conn, 204, "")
+        {:error, {:rate_limited, secs}} -> OcrRunnerWeb.Plugs.RateLimit.too_many(conn, secs)
       end
     else
       {:error, field} ->

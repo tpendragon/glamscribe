@@ -84,11 +84,16 @@ defmodule OcrRunner.Dataset do
   @doc """
   Freshness of an item's published outputs, without loading page bodies:
   `%{item: item, pages: done_count, last_modified: NaiveDateTime}`, or nil
-  for an unknown item. Used for ETag / Last-Modified.
+  for an unknown item, or one that only holds hidden gold pages (status
+  "gold": no download, IIIF document or annotation of it exists). Used for
+  ETag / Last-Modified, and as the gate for every per-item response.
   """
   def item_freshness(item_id) do
     case Repo.get(Item, item_id) do
       nil ->
+        nil
+
+      %Item{status: "gold"} ->
         nil
 
       item ->

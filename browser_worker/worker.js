@@ -7,6 +7,8 @@
 //   POST {coordinator}/api/v1/leases           -> 200 work unit | 204 nothing to do
 //        we send {pipelines: [the one we're hosting], tasks: ["route", "ocr"]}
 //   POST {coordinator}/api/v1/leases/:page_id  <- the result
+//   Any of them can answer 429 with Retry-After (seconds) when we're over a
+//   request or lease limit: we wait that long and ask again (`polite`).
 //
 // A unit's `task` is either
 //   "route": run the routing models (page classifier, crop script model,
@@ -31,6 +33,18 @@ import { loadOcr, RUNTIME, MODELS } from "./ocr.js";
 
 const say = (msg) => postMessage({ type: "log", msg });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// The coordinator rate-limits workers (429 + Retry-After, in seconds): wait
+// as asked and try again, a few times, then hand the 429 to the caller.
+async function polite(request, tries = 5) {
+  for (let i = 0; ; i++) {
+    const res = await request();
+    if (res.status !== 429 || i >= tries) return res;
+    const secs = parseInt(res.headers.get("retry-after"), 10) || 60;
+    say(`the coordinator asked us to slow down; waiting ${secs} s`);
+    await sleep(secs * 1000);
+  }
+}
 
 onmessage = async ({ data: cfg }) => {
   try {
@@ -125,14 +139,14 @@ async function run({ coordinator, token, models, model, device = "webgpu", maxSi
   models = (models || (model ? [model] : [])).filter((id) => MODELS[id]);
   const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
   const post = (path, body = {}) =>
-    fetch(coordinator + path, { method: "POST", headers, body: JSON.stringify(body) });
+    polite(() => fetch(coordinator + path, { method: "POST", headers, body: JSON.stringify(body) }));
 
   let hosting = null; // model id we're hosting, if any
   let ocr = null;     // its loaded pipeline (lazy)
 
   while (true) {
     // 1. what's needed? host the allowed model with the most waiting pages
-    const demand = await (await fetch(coordinator + "/api/v1/demand", { headers })).json();
+    const demand = await (await polite(() => fetch(coordinator + "/api/v1/demand", { headers }))).json();
     const want = choose(models, demand);
     if (want !== hosting) {
       hosting = want;
@@ -152,6 +166,7 @@ async function run({ coordinator, token, models, model, device = "webgpu", maxSi
       await sleep(30_000);
       continue;
     }
+    if (lease.status === 429) continue; // still limited after waiting: start over
     if (!lease.ok) throw new Error(`lease failed: HTTP ${lease.status}`);
     const unit = await lease.json();
 

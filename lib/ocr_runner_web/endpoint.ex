@@ -11,9 +11,11 @@ defmodule OcrRunnerWeb.Endpoint do
     same_site: "Lax"
   ]
 
+  # peer address and x- headers: the client's IP for per-client limits
+  # (OcrRunnerWeb.ClientIP.from_socket/2)
   socket "/live", Phoenix.LiveView.Socket,
-    websocket: [connect_info: [session: @session_options]],
-    longpoll: [connect_info: [session: @session_options]]
+    websocket: [connect_info: [:peer_data, :x_headers, session: @session_options]],
+    longpoll: [connect_info: [:peer_data, :x_headers, session: @session_options]]
 
   # GET /health (load balancer / fly.io checks), before anything else
   plug OcrRunnerWeb.HealthPlug

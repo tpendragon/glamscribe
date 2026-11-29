@@ -18,6 +18,13 @@ defmodule OcrRunnerWeb.BrowserWorkerFilesTest do
     for f <- imports, do: assert(f in served, "#{f} is imported but not served")
   end
 
+  test "the worker waits out the coordinator's 429s (Retry-After) on every API call" do
+    src = File.read!(Path.join(@dir, "worker.js"))
+    assert src =~ ~S|res.headers.get("retry-after")|
+    assert src =~ ~S|polite(() => fetch(coordinator + "/api/v1/demand"|
+    assert src =~ ~S|polite(() => fetch(coordinator + path, { method: "POST"|
+  end
+
   test "the served files are the top-level .js files the Dockerfile copies" do
     js = @dir |> Path.join("*.js") |> Path.wildcard() |> Enum.map(&Path.basename/1)
     served = OcrRunnerWeb.Endpoint.browser_worker_files()

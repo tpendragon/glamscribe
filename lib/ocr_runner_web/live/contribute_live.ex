@@ -7,11 +7,20 @@ defmodule OcrRunnerWeb.ContributeLive do
   leases pages, OCRs them with WebGPU and posts results back). The
   `.VolunteerWorker` hook below starts and stops it and relays its progress
   here; the server only ever sees results through the normal API.
+
+  The totals and leaderboard come from `OcrRunner.Volunteer.SummaryCache`
+  (computed at most once per interval for every viewer). Submissions and
+  the worker's "routed" events only schedule a refresh (at most one per
+  interval per viewer), so neither viewers nor a client looping events
+  multiply the queries. Registering is limited per client IP
+  (`Volunteer.register/2`), as is checking a pasted token (the API's
+  per-IP limit, `OcrRunnerWeb.Plugs.RateLimit`).
   """
   use OcrRunnerWeb, :live_view
 
   alias OcrRunner.Volunteer
-  alias OcrRunnerWeb.{PipelineVisibility, UserAuth}
+  alias OcrRunner.Volunteer.SummaryCache
+  alias OcrRunnerWeb.{ClientIP, PipelineVisibility, UserAuth}
 
   @models [
     {"LightOnOCR-3 1B · 730 MB download · ~7 GB memory", "tpendragon/LightOnOCR-3-1B-ONNX"},
@@ -27,7 +36,7 @@ defmodule OcrRunnerWeb.ContributeLive do
   @default_models ["tpendragon/LightOnOCR-3-1B-ONNX"]
 
   @impl true
-  def mount(_params, _session, socket) do
+  def mount(_params, session, socket) do
     if connected?(socket), do: Volunteer.subscribe()
 
     {:ok,
@@ -49,11 +58,14 @@ defmodule OcrRunnerWeb.ContributeLive do
      |> assign(:join_form, to_form(%{"name" => ""}, as: :join))
      |> assign(:allowed, @default_models)
      |> assign(:hosting, nil)
+     |> assign(:refresh_scheduled, false)
+     # events only arrive over the websocket, where this is set
+     |> assign(:client_ip, if(connected?(socket), do: ClientIP.from_socket(socket, session)))
      |> load_summary()}
   end
 
   defp load_summary(socket) do
-    s = Volunteer.summary()
+    s = SummaryCache.get()
 
     socket
     |> assign_summary(s)
@@ -80,12 +92,20 @@ defmodule OcrRunnerWeb.ContributeLive do
 
   def handle_event("join", %{"join" => %{"name" => name} = params}, socket) do
     if socket.assigns.registration == :open do
-      case Volunteer.register(name) do
+      case Volunteer.register(name, ip: socket.assigns.client_ip) do
         {:ok, account, token} ->
           {:noreply,
            socket
            |> assign(me: account.name, token: token, new_token: token)
            |> push_event("store_token", %{token: token})}
+
+        {:error, {:rate_limited, secs}} ->
+          {:noreply,
+           put_flash(
+             socket,
+             :error,
+             "Too many new volunteers from your network just now; try again in #{wait(secs)}."
+           )}
 
         {:error, cs} ->
           {:noreply, assign(socket, :join_form, to_form(cs, as: :join, action: :insert))}
@@ -97,12 +117,15 @@ defmodule OcrRunnerWeb.ContributeLive do
 
   # the hook offers a token saved in this browser (or pasted by the user)
   def handle_event("restore", %{"token" => token}, socket) when is_binary(token) do
-    case Volunteer.worker_for_token(String.trim(token)) do
-      {:ok, name} ->
-        {:noreply,
-         socket
-         |> assign(me: name, token: String.trim(token))
-         |> push_event("store_token", %{token: String.trim(token)})}
+    with :ok <- OcrRunnerWeb.Plugs.RateLimit.check_ip(socket.assigns.client_ip),
+         {:ok, name} <- Volunteer.worker_for_token(String.trim(token)) do
+      {:noreply,
+       socket
+       |> assign(me: name, token: String.trim(token))
+       |> push_event("store_token", %{token: String.trim(token)})}
+    else
+      {:error, secs} ->
+        {:noreply, put_flash(socket, :error, "Too many attempts; try again in #{wait(secs)}.")}
 
       :error ->
         {:noreply,
@@ -165,13 +188,10 @@ defmodule OcrRunnerWeb.ContributeLive do
     {:noreply, assign(socket, :session, session)}
   end
 
+  # a count for this browser; the totals catch up at the next refresh
   def handle_event("worker", %{"type" => "routed"}, socket) do
     session = Map.update!(socket.assigns.session, :sorted, &(&1 + 1))
-
-    {:noreply,
-     socket
-     |> assign(:session, session)
-     |> assign_summary(Volunteer.summary(recent: 0))}
+    {:noreply, socket |> assign(:session, session) |> schedule_refresh()}
   end
 
   def handle_event("worker", %{"type" => "error", "msg" => msg}, socket),
@@ -186,8 +206,28 @@ defmodule OcrRunnerWeb.ContributeLive do
   def handle_info({:contribution, event}, socket) do
     {:noreply,
      socket
-     |> assign_summary(Volunteer.summary(recent: 0))
-     |> stream_insert(:activity, event, at: 0, limit: 20)}
+     |> stream_insert(:activity, event, at: 0, limit: 20)
+     |> schedule_refresh()}
+  end
+
+  def handle_info(:refresh_summary, socket) do
+    {:noreply, socket |> assign(:refresh_scheduled, false) |> assign_summary(SummaryCache.get())}
+  end
+
+  # at most one refresh per interval per viewer, read from the shared cache
+  # (an interval of 0, in tests, refreshes at once)
+  defp schedule_refresh(socket) do
+    case SummaryCache.interval_ms() do
+      0 ->
+        assign_summary(socket, SummaryCache.get())
+
+      _ms when socket.assigns.refresh_scheduled ->
+        socket
+
+      ms ->
+        Process.send_after(self(), :refresh_summary, ms)
+        assign(socket, :refresh_scheduled, true)
+    end
   end
 
   # --- view -----------------------------------------------------------------
@@ -764,6 +804,9 @@ defmodule OcrRunnerWeb.ContributeLive do
   defp model_name("other model"), do: "another model"
   defp model_name(nil), do: "unknown model"
   defp model_name(p), do: p
+
+  defp wait(secs) when secs < 90, do: "#{secs} seconds"
+  defp wait(secs), do: "#{div(secs + 59, 60)} minutes"
 
   defp ago(%NaiveDateTime{} = at) do
     s = NaiveDateTime.diff(NaiveDateTime.utc_now(), at)

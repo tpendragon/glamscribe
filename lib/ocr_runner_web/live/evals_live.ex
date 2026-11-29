@@ -19,7 +19,14 @@ defmodule OcrRunnerWeb.EvalsLive do
      |> assign(:rows, rows)
      |> assign(:categories, categories)
      |> assign(:routes, Evals.routes())
-     |> assign(:page_groups, Evals.pages() |> Enum.group_by(& &1.category) |> Enum.sort())
+     # volunteer gold pages aren't pictured for the public
+     |> assign(
+       :page_groups,
+       Evals.pages()
+       |> Enum.reject(&(Evals.gold?(&1) and not OcrRunnerWeb.UserAuth.admin?(socket)))
+       |> Enum.group_by(& &1.category)
+       |> Enum.sort()
+     )
      |> stream(:runs, runs)}
   end
 

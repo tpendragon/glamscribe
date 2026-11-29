@@ -16,6 +16,8 @@ defmodule OcrRunner.Application do
       OcrRunner.IIIF.ManifestStore,
       OcrRunner.ResponseCache,
       OcrRunnerWeb.DownloadLimiter,
+      OcrRunner.RateLimiter,
+      OcrRunner.Volunteer.SummaryCache,
       {Oban, oban_config()},
       # Start a worker by calling: OcrRunner.Worker.start_link(arg)
       # {OcrRunner.Worker, arg},

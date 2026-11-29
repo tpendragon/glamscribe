@@ -135,6 +135,44 @@ defmodule OcrRunner.Metrics do
     end
   end
 
+  @max_compare 12_000
+  @hyp_factor 2
+  @hyp_slack 200
+  @outlier_factor 10
+  @outlier_slack 1_000
+
+  @doc """
+  CER of untrusted `hyp` against `ref` with the work bounded (Levenshtein
+  is O(n·m), and volunteer text may be 200k characters):
+
+    * `ref` is cut to #{@max_compare} characters;
+    * a `hyp` longer than #{@outlier_factor}× `ref` + #{@outlier_slack} isn't compared at
+      all: CER 1.0 (`:too_long`);
+    * otherwise `hyp` is cut to #{@hyp_factor}× `ref` + #{@hyp_slack} (`:truncated`), which
+      still scores ≥ ~1 for anything that long, so the verdict is the same.
+
+  Returns `%{cer: float, outcome: :scored | :truncated | :too_long,
+  compared: characters of hyp compared}`.
+  """
+  def bounded_cer(hyp, ref) do
+    ref = String.slice(ref || "", 0, @max_compare)
+    hyp = hyp || ""
+    ref_len = String.length(ref)
+    hyp_len = String.length(hyp)
+    cap = @hyp_factor * ref_len + @hyp_slack
+
+    cond do
+      hyp_len > @outlier_factor * ref_len + @outlier_slack ->
+        %{cer: 1.0, outcome: :too_long, compared: 0}
+
+      hyp_len > cap ->
+        %{cer: score(String.slice(hyp, 0, cap), ref).cer, outcome: :truncated, compared: cap}
+
+      true ->
+        %{cer: score(hyp, ref).cer, outcome: :scored, compared: hyp_len}
+    end
+  end
+
   @doc """
   The reading of `ref` that `score/2` scores `hyp` against: with or without
   its ⟦optional⟧ spans, whichever is closer (markers removed). For showing a

@@ -13,6 +13,8 @@ defmodule OcrRunnerWeb.Router do
     plug :protect_from_forgery
     plug :put_secure_browser_headers
     plug :fetch_current_scope
+    # the client's address, for LiveViews' per-IP limits
+    plug :put_client_ip
   end
 
   pipeline :admin do
@@ -32,6 +34,7 @@ defmodule OcrRunnerWeb.Router do
   end
 
   def put_isolation_headers(conn, _opts), do: OcrRunnerWeb.Isolation.put_headers(conn)
+  def put_client_ip(conn, opts), do: OcrRunnerWeb.ClientIP.put_session(conn, opts)
 
   scope "/", OcrRunnerWeb do
     pipe_through :browser
@@ -78,8 +81,15 @@ defmodule OcrRunnerWeb.Router do
     end
   end
 
+  # per-IP limit first (no database work for floods), then per account
   pipeline :worker_auth do
+    plug OcrRunnerWeb.Plugs.RateLimit, :ip
     plug OcrRunnerWeb.Plugs.WorkerAuth
+    plug OcrRunnerWeb.Plugs.RateLimit, :token
+  end
+
+  pipeline :api_ip_limit do
+    plug OcrRunnerWeb.Plugs.RateLimit, :ip
   end
 
   # Distributed OCR: authorized volunteer workers lease pages and post results
@@ -115,7 +125,7 @@ defmodule OcrRunnerWeb.Router do
 
   # the first dataset URL: redirects to /items/:id/pages.jsonl (page/2)
   scope "/api/v1", OcrRunnerWeb.Api do
-    pipe_through :public_data
+    pipe_through [:public_data, :api_ip_limit]
 
     get "/items/:id/pages.jsonl", DatasetController, :pages
   end

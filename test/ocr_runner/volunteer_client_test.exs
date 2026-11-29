@@ -38,22 +38,24 @@ defmodule OcrRunner.Volunteer.ClientTest do
   defp coordinator(lease, post \\ 201) do
     test_pid = self()
     {:ok, leases} = Agent.start_link(fn -> List.wrap(lease) end)
+    {:ok, posts} = Agent.start_link(fn -> List.wrap(post) end)
+
+    next = fn agent ->
+      Agent.get_and_update(agent, fn
+        [last] -> {last, [last]}
+        [r | rest] -> {r, rest}
+      end)
+    end
 
     HTTPStub.stub(fn conn ->
       case conn.request_path do
         "/api/v1/leases" ->
-          reply =
-            Agent.get_and_update(leases, fn
-              [last] -> {last, [last]}
-              [r | rest] -> {r, rest}
-            end)
-
-          respond(conn, reply)
+          respond(conn, next.(leases))
 
         "/api/v1/leases/1" ->
           {body, conn} = HTTPStub.json_body(conn)
           send(test_pid, {:posted, body})
-          respond(conn, post)
+          respond(conn, next.(posts))
 
         "/route" ->
           Req.Test.json(conn, @classification)
@@ -70,6 +72,15 @@ defmodule OcrRunner.Volunteer.ClientTest do
   end
 
   defp respond(conn, :transport), do: Req.Test.transport_error(conn, :econnrefused)
+
+  # a 429 with a Retry-After header (nil: without one)
+  defp respond(conn, {429, retry_after}) do
+    conn =
+      if retry_after, do: Plug.Conn.put_resp_header(conn, "retry-after", retry_after), else: conn
+
+    respond(conn, 429)
+  end
+
   defp respond(conn, %{} = unit), do: Req.Test.json(conn, unit)
 
   defp respond(conn, status) when is_integer(status),
@@ -168,6 +179,65 @@ defmodule OcrRunner.Volunteer.ClientTest do
     log = capture_log(fn -> assert {:ok, 1} = Client.run(opts) end)
     assert log =~ "{:lease, 500"
     assert_received {:posted, %{"task" => "route"}}
+  end
+
+  describe "rate limits (429 + Retry-After)" do
+    setup do
+      test = self()
+      %{opts: Keyword.put(@opts, :sleep, &send(test, {:slept, &1}))}
+    end
+
+    test "a limited lease says how long to wait", %{opts: opts} do
+      coordinator({429, "7"})
+      assert Client.run_once(opts) == {:rate_limited, 7}
+
+      # without a usable Retry-After: a minute
+      for header <- [nil, "soon"] do
+        coordinator({429, header})
+        assert Client.run_once(opts) == {:rate_limited, 60}
+      end
+
+      coordinator({429, "7"})
+      assert Client.run(Keyword.put(opts, :once, true)) == {:error, {:rate_limited, 7}}
+    end
+
+    test "run/1 waits it out, then carries on", %{opts: opts} do
+      coordinator([{429, "3"}, route_unit()])
+
+      opts =
+        opts
+        |> Keyword.put(:classify, fn _ -> {:ok, @classification} end)
+        |> Keyword.put(:max_pages, 1)
+
+      log = capture_log(fn -> assert {:ok, 1} = Client.run(opts) end)
+      assert log =~ "waiting 3 s"
+      assert_received {:slept, 3000}
+    end
+
+    test "a limited submission is sent again after the wait", %{opts: opts} do
+      ok = fn _, route -> {:ok, %{text: "t", regions: [], route: route, elapsed_ms: 1}} end
+      opts = Keyword.put(opts, :process_route, ok)
+
+      coordinator(ocr_unit(), [{429, "2"}, 201])
+      assert {:ok, 1} = Client.run_once(opts)
+      assert_received {:slept, 2000}
+      assert_received {:posted, _}
+      assert_received {:posted, _}
+
+      # limited twice: reported
+      coordinator(ocr_unit(), {429, "2"})
+      assert {:error, {:submit, 429, _}} = Client.run_once(opts)
+    end
+
+    test "Req retries transient failures but leaves 429s to us" do
+      req = Req.new()
+      assert Client.retry?(req, %Req.Response{status: 503})
+      refute Client.retry?(req, %Req.Response{status: 429})
+      refute Client.retry?(req, %Req.Response{status: 404})
+      assert Client.retry?(req, %Req.TransportError{reason: :closed})
+      refute Client.retry?(req, %Req.TransportError{reason: :nxdomain})
+      refute Client.retry?(req, %RuntimeError{})
+    end
   end
 
   describe "ensure_models/1" do

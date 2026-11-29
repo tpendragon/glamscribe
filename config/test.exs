@@ -51,6 +51,18 @@ config :ocr_runner, eval_runs_dir: Path.join(System.tmp_dir!(), "ocr_runner_test
 # routing approvals: no cross-test caching
 config :ocr_runner, routing_cache_ms: 0
 
+# request limits out of the way (their own tests set them); the contribute
+# page's summary uncached and refreshed at once
+config :ocr_runner, OcrRunnerWeb.Plugs.RateLimit,
+  per_ip_per_minute: 1_000_000,
+  per_token_per_minute: 1_000_000
+
+config :ocr_runner, OcrRunner.Volunteer.SummaryCache, interval_ms: 0
+
+config :ocr_runner, OcrRunner.Volunteer,
+  leases_per_hour: [browser: 1_000_000, trusted: 1_000_000],
+  registrations_per_ip_per_hour: 1_000_000
+
 # digital-collections scraping: no retry backoff, no politeness pauses
 config :ocr_runner, OcrRunner.DigitalCollections, req_options: [retry: false]
 config :ocr_runner, OcrRunner.IIIF, req_options: [retry: false]

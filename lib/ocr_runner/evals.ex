@@ -27,6 +27,20 @@ defmodule OcrRunner.Evals do
     end)
   end
 
+  @doc """
+  Whether an eval page serves as a hidden gold page for volunteers
+  (`"gold": true` in its `evals/pages*.json` entry; see
+  `OcrRunner.Volunteer.import_gold/1`). Its transcription and every model's
+  output on it are admin-only; only aggregate scores are public.
+  """
+  def gold?(page), do: Map.get(page, :gold) == true
+
+  @doc "The eval pages designated as volunteer gold (`gold?/1`)."
+  def gold_pages, do: Enum.filter(pages(), &gold?/1)
+
+  @doc "Ids of the gold eval pages."
+  def gold_ids, do: MapSet.new(gold_pages(), & &1.id)
+
   @doc "Language hints derived from the eval category prefix."
   def hints("med_" <> lang), do: hints(med_lang(lang))
   # table pages: the language after the prefix, as a real page's catalog
