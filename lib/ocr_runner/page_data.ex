@@ -42,8 +42,10 @@ defmodule OcrRunner.PageData do
     r = Embedded.stringify(r)
 
     case changeset_fields(Region.changeset(%Region{}, r)) do
-      {:ok, _} ->
-        {:ok, r}
+      # valid: keep it as stored, with values Ecto coerced (e.g. "2" -> 2)
+      # normalised; attempts are typed already and kept as they are
+      {:ok, struct} ->
+        {:ok, Map.merge(r, struct |> Embedded.to_map() |> Map.delete("attempts"))}
 
       {:error, _} ->
         repair_region(truncate_text(r))
@@ -61,10 +63,13 @@ defmodule OcrRunner.PageData do
         if Enum.any?(bad, &(&1 in [:bbox, :label])) do
           :drop
         else
-          case changeset_fields(Region.changeset(%Region{}, Map.drop(r, Enum.map(bad, &to_string/1)))) do
-            {:ok, struct} -> {:ok, Embedded.to_map(struct)}
-            {:error, _} -> :drop
-          end
+          # every error is on a field we drop, so this passes
+          {:ok, struct} =
+            changeset_fields(
+              Region.changeset(%Region{}, Map.drop(r, Enum.map(bad, &to_string/1)))
+            )
+
+          {:ok, Embedded.to_map(struct)}
         end
     end
   end
@@ -96,19 +101,21 @@ defmodule OcrRunner.PageData do
   Stats that can be rendered safely. `pipeline` decides whether unknown keys
   are kept (our own pipeline's) or dropped (a volunteer's).
   """
-  def sanitize_stats(stats, pipeline \\ nil)
-
   def sanitize_stats(%{} = stats, pipeline) do
     stats = Embedded.stringify(stats)
     known = Map.take(stats, Provenance.keys())
 
+    prov = Provenance.changeset(%Provenance{}, known)
+
     clean? =
-      Provenance.changeset(%Provenance{}, known).valid? and
+      prov.valid? and
         Enum.all?(Map.take(stats, @volunteer_keys), &own_stat?/1) and
         (not volunteer?(pipeline) or
            Enum.all?(Map.keys(stats), &(&1 in Provenance.keys() or &1 in @volunteer_keys)))
 
-    if clean?, do: stats, else: rebuild_stats(stats, known, pipeline)
+    if clean?,
+      do: Map.merge(stats, prov |> Ecto.Changeset.apply_changes() |> Embedded.to_map()),
+      else: rebuild_stats(stats, known, pipeline)
   end
 
   def sanitize_stats(_, _), do: %{}
@@ -145,12 +152,10 @@ defmodule OcrRunner.PageData do
         Embedded.to_map(struct)
 
       {:error, bad} ->
+        # every error is on a field we drop, so this passes
         params = Map.drop(params, Enum.map(bad, &to_string/1))
-
-        case changeset_fields(Provenance.changeset(%Provenance{}, params)) do
-          {:ok, struct} -> Embedded.to_map(struct)
-          {:error, _} -> %{}
-        end
+        {:ok, struct} = changeset_fields(Provenance.changeset(%Provenance{}, params))
+        Embedded.to_map(struct)
     end
   end
 

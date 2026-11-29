@@ -250,7 +250,11 @@ defmodule OcrRunner.VolunteerTest do
     ]
 
     submit = fn regions ->
-      Volunteer.submit("alice", unit.page_id, %{text: "T", pipeline: "browser-glm", regions: regions})
+      Volunteer.submit("alice", unit.page_id, %{
+        text: "T",
+        pipeline: "browser-glm",
+        regions: regions
+      })
     end
 
     for bad <- [
@@ -714,7 +718,9 @@ defmodule OcrRunner.VolunteerTest do
       route_pages()
       {:ok, u} = Volunteer.lease("carol", gold: true)
       {:ok, %{status: "gold"}} = Volunteer.submit("carol", u.page_id, result("Known text"))
-      refute_receive {:contribution, _}
+      # (the topic is global: other async tests may broadcast their own pages)
+      gold_id = u.page_id
+      refute_receive {:contribution, %{page_id: ^gold_id}}
 
       s = Volunteer.summary()
       assert s.recent == []
@@ -760,6 +766,7 @@ defmodule OcrRunner.VolunteerTest do
     end
 
     test "a gold submission without text is refused and scores nothing", %{gold: gold} do
+      route_pages("lighton4b")
       {:ok, %{page_id: id}} = Volunteer.lease("alice", gold: true)
       assert id == gold.id
 

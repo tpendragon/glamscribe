@@ -18,7 +18,7 @@ defmodule Mix.Tasks.Ocr.CleanPageData do
     {opts, _, invalid} = OptionParser.parse(args, strict: [dry_run: :boolean, batch: :integer])
     if invalid != [], do: Mix.raise("unknown options: #{inspect(invalid)}")
 
-    Mix.Task.run("app.start")
+    Mix.Ocr.Boot.start()
     r = OcrRunner.PageData.clean_stored(opts)
     verb = if opts[:dry_run], do: "would change", else: "changed"
     Mix.shell().info("#{verb} #{r.pages} pages and #{r.contributions} contributions")

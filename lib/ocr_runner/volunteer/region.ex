@@ -37,10 +37,10 @@ defmodule OcrRunner.Volunteer.Region do
 
   def changeset(region, params, bounds \\ nil) do
     region
-    |> cast(stringify(params), [:bbox, :label, :raw_label, :score, :order, :text, :model] ++
-      [:tier, :flags, :area],
-      empty_values: []
-    )
+    |> cast(
+      stringify(params),
+      [:bbox, :label, :raw_label, :score, :order, :text, :model] ++
+        [:tier, :flags, :area], empty_values: [])
     |> validate_required([:bbox, :label])
     |> validate_bbox(bounds)
     |> validate_length(:label, max: 40)
@@ -57,11 +57,16 @@ defmodule OcrRunner.Volunteer.Region do
 
   defp validate_attempts(cs) do
     case Map.get(cs.params, "attempts") do
-      list when is_list(list) and length(list) > 10 ->
-        add_error(cs, :attempts, "has more than 10 entries")
+      nil ->
+        cs
+
+      list when is_list(list) and length(list) <= 10 ->
+        if Enum.all?(list, &is_map/1),
+          do: cast_embed(cs, :attempts),
+          else: add_error(cs, :attempts, "must be a list of objects")
 
       _ ->
-        cast_embed(cs, :attempts)
+        add_error(cs, :attempts, "must be a list of at most 10 objects")
     end
   end
 

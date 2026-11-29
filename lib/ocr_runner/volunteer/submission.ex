@@ -42,7 +42,13 @@ defmodule OcrRunner.Volunteer.Submission do
     |> validate_length(:text, max: @max_text)
     |> validate_length(:pipeline, max: 100)
     |> cast_regions(bounds)
-    |> cast_embed(:provenance)
+    |> cast_provenance()
+  end
+
+  defp cast_provenance(cs) do
+    if is_map(cs.params["provenance"]),
+      do: cast_embed(cs, :provenance),
+      else: add_error(cs, :provenance, "must be an object")
   end
 
   defp default(params, key, value) do
@@ -51,11 +57,16 @@ defmodule OcrRunner.Volunteer.Submission do
 
   defp cast_regions(cs, bounds) do
     case cs.params["regions"] do
-      list when is_list(list) and length(list) > @max_regions ->
+      list when not is_list(list) ->
+        add_error(cs, :regions, "must be a list")
+
+      list when length(list) > @max_regions ->
         add_error(cs, :regions, "has more than #{@max_regions} regions")
 
-      _ ->
-        cast_embed(cs, :regions, with: &Region.changeset(&1, &2, bounds))
+      list ->
+        if Enum.all?(list, &is_map/1),
+          do: cast_embed(cs, :regions, with: &Region.changeset(&1, &2, bounds)),
+          else: add_error(cs, :regions, "must be a list of objects")
     end
   end
 

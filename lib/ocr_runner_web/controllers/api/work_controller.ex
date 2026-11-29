@@ -141,5 +141,8 @@ defmodule OcrRunnerWeb.Api.WorkController do
     do: conn |> put_status(422) |> json(%{error: r})
 
   defp error_response(conn, {:error, %Ecto.Changeset{} = cs}),
-    do: conn |> put_status(422) |> json(%{error: "invalid_submission", details: Submission.errors(cs)})
+    do:
+      conn
+      |> put_status(422)
+      |> json(%{error: "invalid_submission", details: Submission.errors(cs)})
 end

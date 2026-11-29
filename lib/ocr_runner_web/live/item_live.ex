@@ -805,7 +805,7 @@ defmodule OcrRunnerWeb.ItemLive do
     end)
   end
 
-  # total: stored attempts may be anything (see OcrRunner.PageData)
+  # stored attempts are sanitized for display (OcrRunner.PageData.display/1)
   defp attempts_title(r) do
     r
     |> Map.get("attempts", [])
@@ -820,9 +820,9 @@ defmodule OcrRunnerWeb.ItemLive do
     |> Enum.join("\n")
   end
 
+  # (load_page/3 sanitizes regions, so attempt values are scalars)
   defp scalar(v) when is_binary(v), do: String.slice(v, 0, 100)
-  defp scalar(v) when is_number(v) or is_atom(v), do: to_string(v)
-  defp scalar(_), do: ""
+  defp scalar(v), do: to_string(v)
 
   defp requeued_message(n, pipeline) do
     if Library.process_with() == :volunteers,

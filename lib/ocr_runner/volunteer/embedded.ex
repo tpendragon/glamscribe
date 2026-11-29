@@ -7,12 +7,12 @@ defmodule OcrRunner.Volunteer.Embedded do
   """
   import Ecto.Changeset
 
-  @doc "A validated embedded struct as a string-keyed map, without nil fields."
+  @doc "A validated embedded struct as a string-keyed map, without nil or empty-list fields."
   def to_map(%_{} = struct) do
     struct
     |> Map.from_struct()
     |> Map.delete(:__meta__)
-    |> Enum.reject(fn {_, v} -> is_nil(v) end)
+    |> Enum.reject(fn {_, v} -> v in [nil, []] end)
     |> Map.new(fn {k, v} -> {to_string(k), dump(v)} end)
   end
 
@@ -22,7 +22,6 @@ defmodule OcrRunner.Volunteer.Embedded do
 
   @doc "Params with string keys (JSON, or atom-keyed maps from Elixir callers)."
   def stringify(%{} = params), do: Map.new(params, fn {k, v} -> {to_string(k), v} end)
-  def stringify(other), do: other
 
   @doc "A list-of-strings field: at most `max` entries, each at most `len` bytes."
   def validate_short_strings(cs, field, max, len) do

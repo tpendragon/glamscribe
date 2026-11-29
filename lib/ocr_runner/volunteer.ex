@@ -207,10 +207,8 @@ defmodule OcrRunner.Volunteer do
   @doc "Subscribe to `{:contribution, event}` messages for every non-gold submission."
   def subscribe, do: Phoenix.PubSub.subscribe(OcrRunner.PubSub, @topic)
 
-  # Gold (hidden test) pages never appear in the public feed, or workers
-  # could learn which pages are tests.
-  defp broadcast(%Contribution{status: "gold"}), do: :ok
-
+  # (gold submissions are never broadcast: submit/4 skips them, so workers
+  # can't learn which pages are tests)
   defp broadcast(%Contribution{} = c) do
     c = Repo.preload(c, page: :item)
     Phoenix.PubSub.broadcast(OcrRunner.PubSub, @topic, {:contribution, event(c)})
@@ -387,7 +385,9 @@ defmodule OcrRunner.Volunteer do
   @max_pipelines 32
 
   # what a worker says about itself is stored (presence): keep it small
-  defp known_tasks(tasks) when is_list(tasks), do: tasks |> Enum.filter(&(&1 in @tasks)) |> Enum.uniq()
+  defp known_tasks(tasks) when is_list(tasks),
+    do: tasks |> Enum.filter(&(&1 in @tasks)) |> Enum.uniq()
+
   defp known_tasks(_), do: ["ocr"]
 
   defp capped(nil), do: nil
@@ -679,15 +679,15 @@ defmodule OcrRunner.Volunteer do
           route = decide_route(page, worker, classification)
           none? = route["pipeline"] == "none"
 
-          {status, set} =
+          {status, set, route} =
             cond do
               # a gold page's status and text are never touched
               gold? ->
-                {"routed", [route: route]}
+                {"routed", [route: route], route}
 
               # an untrusted "none" with nobody to agree yet: a proposal
               none? and untrusted? and not is_map(proposal) ->
-                {"proposed", [status: "offered", route_proposal: route]}
+                {"proposed", [status: "offered", route_proposal: route], route}
 
               none? ->
                 route =
@@ -703,10 +703,10 @@ defmodule OcrRunner.Volunteer do
                    pipeline: "volunteer:none",
                    route: route,
                    route_proposal: nil
-                 ]}
+                 ], route}
 
               true ->
-                {"routed", [status: "offered", route: route, route_proposal: nil]}
+                {"routed", [status: "offered", route: route, route_proposal: nil], route}
             end
 
           from(p in Page, where: p.id == ^page.id)
@@ -806,7 +806,10 @@ defmodule OcrRunner.Volunteer do
 
         true ->
           attrs =
-            case OcrRunner.Volunteer.Submission.validate(attrs, OcrRunner.Volunteer.Submission.bounds(page)) do
+            case OcrRunner.Volunteer.Submission.validate(
+                   attrs,
+                   OcrRunner.Volunteer.Submission.bounds(page)
+                 ) do
               {:ok, %{"pipeline" => ^routed} = attrs} -> clean(attrs)
               {:ok, _} -> Repo.rollback(:pipeline_mismatch)
               {:error, cs} -> Repo.rollback(cs)
@@ -833,15 +836,20 @@ defmodule OcrRunner.Volunteer do
   defp route_pipeline(%{"pipeline" => p}) when is_binary(p), do: p
   defp route_pipeline(_), do: nil
 
+  # (cleanup can leave no text, e.g. a LightOn reading that was only an
+  # invented figure description: refused like any invalid submission)
+  defp insert_contribution(page, worker, attrs) do
+    %Contribution{page_id: page.id, worker: worker}
+    |> Contribution.changeset(attrs)
+    |> Repo.insert()
+    |> case do
+      {:ok, c} -> c
+      {:error, cs} -> Repo.rollback(cs)
+    end
+  end
+
   defp record_reading(page, worker, attrs, untrusted?) do
-    c =
-      %Contribution{page_id: page.id, worker: worker}
-      |> Contribution.changeset(attrs)
-      |> Repo.insert()
-      |> case do
-        {:ok, c} -> c
-        {:error, cs} -> Repo.rollback(cs)
-      end
+    c = insert_contribution(page, worker, attrs)
 
     # an untrusted reading waits for another that agrees
     replication =
@@ -907,20 +915,14 @@ defmodule OcrRunner.Volunteer do
 
   # Score against the known text; never touches the page's own OCR.
   defp score_gold(page, worker, attrs) do
-    cer =
-      case attrs["text"] do
-        t when is_binary(t) -> Metrics.score(page.gold_text, t).cer
-        _ -> nil
-      end
+    cer = Metrics.score(page.gold_text, attrs["text"]).cer
 
     c =
-      %Contribution{page_id: page.id, worker: worker}
-      |> Contribution.changeset(Map.merge(attrs, %{"status" => "gold", "agreement_cer" => cer}))
-      |> Repo.insert()
-      |> case do
-        {:ok, c} -> c
-        {:error, cs} -> Repo.rollback(cs)
-      end
+      insert_contribution(
+        page,
+        worker,
+        Map.merge(attrs, %{"status" => "gold", "agreement_cer" => cer})
+      )
 
     from(p in Page, where: p.id == ^page.id)
     |> Repo.update_all(set: [leased_by: nil, lease_expires_at: nil])
@@ -1157,7 +1159,9 @@ defmodule OcrRunner.Volunteer do
       from(p in Page, where: route_field(p.route_proposal, "routed_by") == ^worker)
       |> Repo.update_all(set: [route_proposal: nil])
 
-      (pages ++ routed) |> Enum.map(& &1.item_id) |> Enum.uniq()
+      (pages ++ routed)
+      |> Enum.map(& &1.item_id)
+      |> Enum.uniq()
       |> Enum.each(&Library.refresh_item_status/1)
 
       %{readings: length(ids), pages: length(pages), routes: length(routed)}

@@ -81,9 +81,16 @@ defmodule OcrRunner.Volunteer.Provenance do
       {:ok, models} ->
         models = Enum.map(models, &stringify/1)
 
-        if Enum.all?(models, fn m -> Enum.all?(@model_ref, fn {k, ok?} -> m[k] == nil or ok?.(m[k]) end) end),
-          do: put_change(cs, :models, Enum.map(models, &(&1 |> Map.take(Map.keys(@model_ref)) |> drop_nils()))),
-          else: add_error(cs, :models, "must be a list of {name, backend, weights} strings")
+        if Enum.all?(models, fn m ->
+             Enum.all?(@model_ref, fn {k, ok?} -> m[k] == nil or ok?.(m[k]) end)
+           end),
+           do:
+             put_change(
+               cs,
+               :models,
+               Enum.map(models, &(&1 |> Map.take(Map.keys(@model_ref)) |> drop_nils()))
+             ),
+           else: add_error(cs, :models, "must be a list of {name, backend, weights} strings")
 
       :error ->
         cs
@@ -91,14 +98,4 @@ defmodule OcrRunner.Volunteer.Provenance do
   end
 
   defp drop_nils(m), do: m |> Enum.reject(fn {_, v} -> is_nil(v) end) |> Map.new()
-
-  @doc "Validated provenance as a string-keyed map (`{:ok, map}` or `{:error, changeset}`)."
-  def validate(nil), do: {:ok, %{}}
-
-  def validate(params) when is_map(params) do
-    cs = changeset(%__MODULE__{}, params)
-    if cs.valid?, do: {:ok, cs |> apply_changes() |> to_map()}, else: {:error, cs}
-  end
-
-  def validate(_), do: {:error, :invalid}
 end
