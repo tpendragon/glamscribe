@@ -28,6 +28,7 @@ defmodule OcrRunner.RuntimeConfigTest do
   end
 
   defp admins(env), do: Config.Reader.read!(@runtime, env: env)[:ocr_runner][:admin_emails]
+  defp queues(env), do: Config.Reader.read!(@runtime, env: env)[:ocr_runner][:oban_queues]
 
   test "prod refuses to start without ADMIN_EMAILS (no built-in admin)" do
     for unset <- [nil, "", " , "] do
@@ -49,5 +50,13 @@ defmodule OcrRunner.RuntimeConfigTest do
     with_env(%{"ADMIN_EMAILS" => "me@example.org"}, fn ->
       assert admins(:dev) == ["me@example.org"]
     end)
+  end
+
+  test "OCR_ROLE unset: dev and prod both pick queues by whether the node serves the site" do
+    env = Map.merge(@prod_env, %{"ADMIN_EMAILS" => "a@example.org", "OCR_ROLE" => nil})
+    with_env(env, fn -> for e <- [:dev, :prod], do: assert(queues(e) == :web) end)
+
+    # OCR_ROLE=all keeps config.exs's full list (no override)
+    with_env(%{env | "OCR_ROLE" => "all"}, fn -> assert queues(:dev) == nil end)
   end
 end

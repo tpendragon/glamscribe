@@ -238,12 +238,11 @@ end
 
 # Node roles. Only a node that asks for it runs Oban queues, so ad-hoc
 # `mix run` / `mix ocr.*` commands never pick up (and then orphan) jobs.
-#   OCR_ROLE unset — UI/tasks; enqueues jobs but runs no queues, except in
-#                    prod, where the node runs the light :collections queue
-#                    (admin collection ingests: HTTP only), :requests
-#                    (approved public manifest requests: one fetch each)
-#                    and :exports (collection download files, served from
-#                    its disk)
+#   OCR_ROLE unset — a node serving the site (`mix phx.server`, bin/server)
+#                    runs the light queues (OcrRunner.Application.web_queues:
+#                    :collections admin ingests, :requests approved public
+#                    manifest requests, :exports collection downloads); any
+#                    other node (mix run, mix ocr.*) runs none
 #   OCR_ROLE=all   — every queue, :evals included (eval runs can take hours:
 #                    in dev, `OCR_ROLE=all mix run --no-halt` keeps them safe
 #                    from code reloads in the web node)
@@ -253,7 +252,5 @@ end
 # `queues: [collections: 1]` here would be merged into config.exs's list
 # and leave every queue running.
 if config_env() != :test and System.get_env("OCR_ROLE") != "all" do
-  config :ocr_runner,
-         :oban_queues,
-         if(config_env() == :prod, do: [collections: 1, requests: 1, exports: 1], else: false)
+  config :ocr_runner, :oban_queues, :web
 end

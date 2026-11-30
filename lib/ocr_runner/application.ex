@@ -31,14 +31,23 @@ defmodule OcrRunner.Application do
     Supervisor.start_link(children, opts)
   end
 
+  # what a node that serves the site runs (OCR_ROLE unset): admin collection
+  # ingests, approved public manifest requests and collection download files
+  # (served from its disk). All light: HTTP fetches and file writes.
+  @web_queues [collections: 1, requests: 1, exports: 1]
+  def web_queues, do: @web_queues
+
   @doc false
   # Oban's config with the node role's queue list (`:oban_queues`, set in
   # config/runtime.exs), which replaces config.exs's list instead of being
-  # merged into it.
-  def oban_config do
+  # merged into it. `:web` means @web_queues on a node that serves HTTP
+  # (`mix phx.server`, a release's bin/server) and none otherwise, so ad-hoc
+  # `mix run` / `mix ocr.*` commands never pick up (and then orphan) jobs.
+  def oban_config(serving? \\ Phoenix.Endpoint.server?(:ocr_runner, OcrRunnerWeb.Endpoint)) do
     config = Application.fetch_env!(:ocr_runner, Oban)
 
     case Application.fetch_env(:ocr_runner, :oban_queues) do
+      {:ok, :web} -> Keyword.put(config, :queues, if(serving?, do: @web_queues, else: false))
       {:ok, queues} -> Keyword.put(config, :queues, queues)
       :error -> config
     end

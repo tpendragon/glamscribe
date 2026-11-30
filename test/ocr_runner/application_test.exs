@@ -17,4 +17,17 @@ defmodule OcrRunner.ApplicationTest do
     put_env(:oban_queues, false)
     assert OcrRunner.Application.oban_config()[:queues] == false
   end
+
+  test "OCR_ROLE unset (:web): the light queues on a node serving the site, none elsewhere" do
+    put_env(:oban_queues, :web)
+    light = OcrRunner.Application.web_queues()
+
+    # mix phx.server / bin/server
+    assert OcrRunner.Application.oban_config(true)[:queues] == light
+    assert Keyword.keys(light) == [:collections, :requests, :exports]
+    # mix run, mix ocr.*: nothing gets picked up and orphaned
+    assert OcrRunner.Application.oban_config(false)[:queues] == false
+    # the default asks the endpoint (not serving in tests)
+    assert OcrRunner.Application.oban_config()[:queues] == false
+  end
 end

@@ -179,8 +179,11 @@ mix ocr.ingest <figgy-uuid | item URL | manifest URL> [--pipeline browser-lighto
 mix ocr.eval <pipeline> [--only en,ru] [--no-layout] [--notes "..."]
 ```
 
-Oban queues only run on a node that asks for them (`OCR_ROLE`, see
-`config/runtime.exs`), so ad-hoc `mix ocr.*` commands never grab queued jobs.
+The server (`mix phx.server`, or `bin/server` in a release) runs the light
+Oban queues: collection imports, approved manifest requests, collection
+downloads. Evals run only on a node started with `OCR_ROLE=all` (see
+`config/runtime.exs`), and ad-hoc `mix run` / `mix ocr.*` commands run no
+queues, so they never grab queued jobs.
 Eval jobs carry Oban priorities (0 = first); progress: `/evals/queue`.
 
 UI: `/` library, `/items/:id` book viewer (region overlays, per-region
