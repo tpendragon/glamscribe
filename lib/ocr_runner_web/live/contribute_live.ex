@@ -23,8 +23,8 @@ defmodule OcrRunnerWeb.ContributeLive do
   alias OcrRunnerWeb.{ClientIP, PipelineVisibility, UserAuth}
 
   @models [
-    {"LightOnOCR-3 1B · 730 MB download · ~7 GB memory", "tpendragon/LightOnOCR-3-1B-ONNX"},
-    {"LightOnOCR-3 4B (Japanese woodblock, Chinese tables) · 3.3 GB download · ~18 GB memory · 32 GB+ machines",
+    {"LightOnOCR-3 1B · 730 MB download · ~4 GB memory", "tpendragon/LightOnOCR-3-1B-ONNX"},
+    {"LightOnOCR-3 4B (Japanese woodblock, Chinese tables) · 3.3 GB download · ~12 GB memory · 32 GB+ machines",
      "tpendragon/LightOnOCR-3-4B-ONNX"},
     {"Chandra OCR 2 (typescript, English and Hebrew print, Chinese contents pages, Latin manuscripts, more) · 3.3 GB download · ~12 GB memory · 32 GB+ machines",
      "tpendragon/chandra-ocr-2-ONNX"},

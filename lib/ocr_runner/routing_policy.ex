@@ -42,8 +42,8 @@ defmodule OcrRunner.RoutingPolicy do
   @near 0.005
 
   # how few volunteers can run a browser model, lowest first: download and
-  # peak memory (Nemotron Parse 0.5 GB / ~3 GB; LightOn 3 1B 0.7 GB / ~3-7 GB;
-  # LightOn 3 4B 3.3 GB / ~11-18 GB, opt-in; Chandra 2 3.3 GB / ~12 GB at
+  # peak memory (Nemotron Parse 0.5 GB / ~3 GB; LightOn 3 1B 0.7 GB / ~4 GB;
+  # LightOn 3 4B 3.3 GB / ~12 GB, opt-in; Chandra 2 3.3 GB / ~12 GB at
   # 2.6 MP, opt-in)
   @browser_cost %{
     "browser-nemotron" => 1,

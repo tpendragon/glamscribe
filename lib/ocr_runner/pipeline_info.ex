@@ -92,7 +92,7 @@ defmodule OcrRunner.PipelineInfo do
       name: "LightOnOCR-3 1B in the browser",
       maker: "LightOn (our ONNX build)",
       source: "lightonai/LightOnOCR-3-1B → tpendragon/LightOnOCR-3-1B-ONNX (q4)",
-      size: "1B parameters, ~730 MB download, ~7 GB memory",
+      size: "1B parameters, ~730 MB download, ~4 GB memory",
       reads:
         "the whole page (or region by region) at the size the route says, in a volunteer's browser on WebGPU",
       runs: :browser,
@@ -104,7 +104,7 @@ defmodule OcrRunner.PipelineInfo do
       name: "LightOnOCR-3 4B in the browser",
       maker: "LightOn (our ONNX build)",
       source: "lightonai/LightOnOCR-3-4B → tpendragon/LightOnOCR-3-4B-ONNX (q4)",
-      size: "4B parameters, 3.3 GB download, ~18 GB memory",
+      size: "4B parameters, 3.3 GB download, ~12 GB memory",
       reads: "the whole page at 1024 px in a volunteer's browser on WebGPU",
       runs: :browser,
       runtimes: [],

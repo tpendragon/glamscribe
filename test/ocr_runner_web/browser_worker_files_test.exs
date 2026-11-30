@@ -57,6 +57,19 @@ defmodule OcrRunnerWeb.BrowserWorkerFilesTest do
     assert File.read!(Path.join(@dir, "ocr.js")) =~ "fallbackPixels: 1_200_000"
   end
 
+  test "each transformers.js model is pinned to a Hub commit (cached old files aren't reused)" do
+    ocr = File.read!(Path.join(@dir, "ocr.js"))
+
+    for model <- ~w(LightOnOCR-3-1B-ONNX LightOnOCR-3-4B-ONNX chandra-ocr-2-ONNX) do
+      [entry] = Regex.run(~r/"tpendragon\/#{model}": \{.*?\n  \},/s, ocr)
+      assert entry =~ ~r/revision: "[0-9a-f]{40}"/, "#{model} has no pinned revision"
+    end
+
+    # and loadOcr passes it to both from_pretrained calls
+    assert ocr =~ ~S|AutoProcessor.from_pretrained(model, revision ? { revision } : {})|
+    assert ocr =~ ~S|...(revision ? { revision } : {}),|
+  end
+
   test "browsers fetch the page models from the Hub commit the manifest pins" do
     worker = File.read!(Path.join(@dir, "worker.js"))
     rev = OcrRunner.Weights.entry("pp_doclayout_v3_fp16.onnx")["revision"]

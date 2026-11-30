@@ -40,12 +40,15 @@ const CHANDRA_PROMPT = "OCR this image to HTML.\n\nOnly use these tags ['math', 
 export const MODELS = {
   // Our q4 export of LightOnOCR-3-4B (preset 4b, LinearAttention prefill).
   // Its decoder's weights are split over two files. Routed only Japanese
-  // woodblock pages (0.104 vs 0.134 for the accurate pick); ~18 GB peak.
+  // woodblock pages (0.104 vs 0.134 for the accurate pick); ~12 GB peak at 1024 px.
   "tpendragon/LightOnOCR-3-4B-ONNX": {
     prompt: "", imageFirst: false,
     pipeline: "browser-lighton3-4b", dtype: { webgpu: "q4", wasm: "q4" },
     externalData: { decoder_model_merged: 2, embed_tokens: 1, vision_encoder: 1 },
-    label: "LightOnOCR-3 4B (~18 GB memory)",
+    // the Hub commit with the last-token-logits decoder (a new URL, so a cached
+    // earlier decoder isn't reused)
+    revision: "f8f3020263fce298978ba3cb3e20c4d4d7c8b026",
+    label: "LightOnOCR-3 4B (~12 GB memory)",
   },
   // Our q4 export of Chandra OCR 2 (preset chandra2; a Qwen3.5-4B fine-tune,
   // LinearAttention prefill). Text prompt = vlm_server/prompts/chandra_ocr.txt;
@@ -80,7 +83,10 @@ export const MODELS = {
   "tpendragon/LightOnOCR-3-1B-ONNX": {
     prompt: "", imageFirst: true,
     pipeline: "browser-lighton3-1b", dtype: { webgpu: "q4", wasm: "q4" },
-    label: "LightOnOCR-3 1B (~7 GB memory)",
+    // the Hub commit with the last-token-logits decoder (a new URL, so a cached
+    // earlier decoder isn't reused)
+    revision: "04312e4143550a31f7cc920e37facb94ea3eba9d",
+    label: "LightOnOCR-3 1B (~4 GB memory)",
   },
 };
 

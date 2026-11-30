@@ -19,6 +19,8 @@ A 4-bit ONNX build of [lightonai/LightOnOCR-3-1B](https://huggingface.co/lighton
 
 LightOnOCR-3-1B's weights swapped into onnx-community's LightOnOCR-2-1B-ONNX graphs (the same architecture), then quantized like onnx-community's `*_q4` files: 4-bit MatMulNBits, asymmetric, block 32; embeddings as GatherBlockQuantized.
 
+The decoder returns logits for the **last position only** (`[batch, 1, vocab]`): a `Slice` sits in front of `lm_head`. Greedy generation only reads the last position, and returning the whole prompt's logits made the browser hold a buffer of prompt length × vocabulary in fp32 during prefill. Output is identical; weights are unchanged.
+
 ## Running it
 
 ```js
@@ -29,7 +31,7 @@ const model = await AutoModelForImageTextToText.from_pretrained(id, { device: "w
 // no text prompt: the chat template takes just the image, (image, prompt) argument order
 ```
 
-Size: ~730 MB download, ~7 GB peak memory in Chrome on WebGPU.
+Size: ~730 MB download, ~3.3 GB peak memory in Chrome on WebGPU for a page at 1540 px (it was ~10 GB before the last-token change).
 
 ## Licence
 
