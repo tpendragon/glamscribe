@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9140.980000019073,
+  "results": [
+    {
+      "spec": "el_print__e2f253c3_000",
+      "text": "<div data-bbox=\"65 52 402 349\" data-label=\"Image\"><img alt=\"A black and white political cartoon showing a Nazi soldier in a helmet with a swastika emblem, holding a rifle and aiming it at a small, round, smiling figure that looks like a child or a person in a hat. The soldier's helmet has a swastika emblem on the side. The background is a simple, light-colored rectangle.\"/></div><div data-bbox=\"467 52 895 362\" data-label=\"Section-Header\"><h1>Ουστ!<br/>παρακρατικά<br/>κοπρόσκυλα</h1></div><div data-bbox=\"61 374 922 589\" data-label=\"Text\"><p>Κάθε επίθεση στους παρακρατικούς φονιάδες που χτυπούν και μαχαίρωνουν μετανάστες, νεολαίους και αγωνιστές είναι δίκαιη. Στις 19 Νοέμβρη δεκάδες οργισμένοι αντιεξουσιαστές αντιφασίστες απαντώντας στις συνεχείς δολοφονικές επιθέσεις των παρακρατικών τραμπούκων αντεπιτέθηκαν και χτύπησαν τα γραφεία της νεοναζιστικής συμμορίας «χρυσή αυγή». Οι παρακρατικοί, οπλισμένοι με επαναληπτικές καραμπίνες, πυροβόλησαν προκαλώντας σοβαρούς τραυματισμούς. Η αστυνομία, που τους υποθάλπει και τους χρησιμοποιεί ως εφεδρεία στους τρομοκρατικούς σχεδιασμούς της ενάντια στους αγωνιστές, για μια ακόμα φορά τους συγκάλυψε και τα ΜΜΕ προωθώντας το παραπλανητικό ιδεολόγημα περί «ακροκινούμενων ομάδων» προσπαθούν να εξομοιώσουν τον κοινωνικό αγώνα των αναρχικών-αντιεξουσιαστών ενάντια στο κράτος και το κεφάλαιο με τη δολοφονική δράση μιας συμμορίας 50 παρακρατικών ρουφιάνων. Να μην τους αφήσουμε να συνεχίσουν...</p></div><div data-bbox=\"334 611 648 654\" data-label=\"Text\"><p><b>ΚΑΜΙΑ ΑΝΟΧΗ</b></p></div><div data-bbox=\"224 665 760 708\" data-label=\"Text\"><p>Η αλληλεγγύη είναι το όπλο μας</p></div><div data-bbox=\"149 739 837 793\" data-label=\"Text\"><p><b>ΝΑ ΤΟΥΣ ΤΣΑΚΙΣΟΥΜΕ !</b></p></div><div data-bbox=\"27 714 960 972\" data-label=\"Image\"><img alt=\"A black and white political cartoon showing a large, dense crowd of people, many with their fists raised in the air, symbolizing a protest or a battle. The crowd is composed of various figures, some with faces, some with just heads and shoulders. The style is a rough, expressive line drawing.\"/></div><div data-bbox=\"456 938 896 966\" data-label=\"Text\"><p>ΑΝΑΡΧΙΚΟΙ - ΑΝΤΙΕΞΟΥΣΙΑΣΤΕΣ</p></div><div data-bbox=\"908 938 948 966\" data-label=\"Image\"><img alt=\"A small circular logo containing a stylized symbol, possibly a globe or a compass rose, which is a common symbol for anarchist or anti-establishment movements.\"/></div>",
+      "image_size": [
+        1367,
+        1902
+      ],
+      "prompt_tokens": 2982,
+      "new_tokens": 871,
+      "preprocess_ms": 791.8899999856949,
+      "first_token_ms": 34375.24500000477,
+      "decode_ms": 52125.580000042915,
+      "tok_per_s": 16.690461765591554,
+      "elapsed_ms": 87292.71500003338
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10013
+}

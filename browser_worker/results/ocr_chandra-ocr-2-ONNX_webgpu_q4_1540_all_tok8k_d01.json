@@ -1,0 +1,82 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1540,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 10075.490000009537,
+  "results": [
+    {
+      "spec": "ja_woodblock__c4a336ce_030",
+      "text": "<div data-bbox=\"853 242 928 429\" data-label=\"Text\"><p>詠葉</p></div><div data-bbox=\"862 532 921 762\" data-label=\"Text\"><p>孔德紹</p></div><div data-bbox=\"565 137 839 936\" data-label=\"Text\"><p>早秋驚葉落飄零似<br/>客心翔飛未省下猶定<br/>惜故林</p></div><div data-bbox=\"490 432 544 788\" data-label=\"Text\"><p>關西許光祚</p></div><div data-bbox=\"495 822 541 882\" data-label=\"Image\"><img alt=\"Red square seal impression of Xu Guangzuo\"/></div><div data-bbox=\"32 140 490 947\" data-label=\"Image\"><img alt=\"A traditional Chinese woodblock print illustration of a landscape. In the foreground, a winding path leads through rocky terrain. Two figures are seated on the path, looking towards the right. A large, gnarled pine tree with sparse leaves dominates the middle ground. In the background, there are rolling hills and mountains. The style is characteristic of the Song or Yuan dynasties.\"/></div><div data-bbox=\"117 422 153 464\" data-label=\"Image\"><img alt=\"Red square seal impression of Li Sisi\"/></div><div data-bbox=\"82 309 107 466\" data-label=\"Text\"><p>倣李思訓筆意</p></div>",
+      "image_size": [
+        1200,
+        1000
+      ],
+      "prompt_tokens": 1623,
+      "new_tokens": 395,
+      "preprocess_ms": 450.49000000953674,
+      "first_token_ms": 15060.379999995232,
+      "decode_ms": 37744.14999997616,
+      "tok_per_s": 10.438703746150036,
+      "elapsed_ms": 53255.01999998093
+    },
+    {
+      "spec": "ar_manuscript__f28edcde_005",
+      "text": "<div data-bbox=\"100 135 800 885\" data-label=\"Text\">\n<p>\n        كما قد علمت: ولوط اواى داود والرهبر والنساي بحمد وراذوا فيه<br/>\n        العالمين انك حميد محمود لس حندي داود والسلام كما قد علم والحمد لله<br/>\n        على وسعود عقبه من عمره وقال اقبل رجل حتى خلص من يدى رسول الله<br/>\n        عليه وسلم ونحن عند فقال يا رسول الله اما السلم عليك فقد عرفناه فكيف صلى<br/>\n        عليك اخى صليت في صلواتنا قال فعمت رسول الله صلى الله عليه وسلم حتى<br/>\n        احببتنا ان اذحل لرسوله فقال اتم صلبي على قفولك اللهم صلى على محمد النبي<br/>\n        الالهي وعلى محمد كما صليت على ابراهيم وبارك على محمد المسمى الالهي وعلى محمد<br/>\n        ما باركت على ابراهيم وعلى الارهيم لمحمد محمد <b>خ</b> <b>فاددت نزلت</b><br/>\n        عن انى ليلى لقيتني كذب عن فقال لا اهدى لك هدية ان النحي صلى الله<br/>\n        عليه وسلم خرج علينا فقيلنا يا رسول الله قد علمنا كيف نسلم عليك فذهب صلى عليك<br/>\n        فاقولوا اللهم صلى على محمد وعلى محمد صلى على ابراهيم انك حميد محمد اخجاه<br/>\n        واحمد والنساي وان ما حبه واحبه اوداود والرهبر والنساي انما ولدكوا<br/>\n        الهده واولاده من ان قدس عجمه قال يا رسول الله وذكر الحديث والنساي<br/>\n        عن سعد بن عحن عن النبي صلى الله عليه وسلم انه كان يقول في الصلاة اللهم<br/>\n        صلى على محمد ودين <b>خ</b> <b>اشترى</b> عن ابي سعيد الخدري قال قلنا يا رسول الله<br/>\n        هذا السلام عليك قد علماه وكنت صلى عليك قال قولا اللهم صلى على محمد عبدك<br/>\n        ورسولك كما صليت على ابراهيم وبارك على محمد وعلى محمد ما باركت على ابراهيم<br/>\n        والاراهيم اخرجه البخاري ولحد والنساي وان ما حبه <b>خ</b> <b>طاد نزلت</b><br/>\n        عن ابي حميد الساعدي قال قالوا يا رسول الله كيف صلى عليك قال قولا اللهم صلى على<br/>\n        محمد وعلى اخيه وذرته كما باركت على ابراهيم انك حميد محمد اخجاه ولوط<br/>\n        واحمد وادود والنساي وان ما حبه لاننا عند احمد وادود وعلى الارهيم\n    </p>\n</div>\n<div data-bbox=\"800 455 890 595\" data-label=\"Text\">\n<p>\n        اللهم انك حميد محمد<br/>\n        ما باركت على ابراهيم<br/>\n        والاراهيم\n    </p>\n</div>\n<div data-bbox=\"800 765 960 890\" data-label=\"Text\">\n<p>\n        اللهم انك حميد محمد<br/>\n        ما باركت على ابراهيم<br/>\n        والاراهيم\n    </p>\n</div>\n<div data-bbox=\"135 910 170 935\" data-label=\"Page-Footer\">\n<p>٧</p>\n</div>",
+      "image_size": [
+        896,
+        1340
+      ],
+      "prompt_tokens": 1621,
+      "new_tokens": 790,
+      "preprocess_ms": 500.14000004529953,
+      "first_token_ms": 14613.674999952316,
+      "decode_ms": 66782.2350000143,
+      "tok_per_s": 11.814519235539676,
+      "elapsed_ms": 81896.05000001192
+    },
+    {
+      "spec": "zh_toc__37703c47_002",
+      "text": "<div data-bbox=\"0 0 440 210\" data-label=\"Image\"><img alt=\"A black and white photograph of traditional Chinese architecture, featuring a building with a tiled roof and a wooden structure, possibly a bridge or a pavilion, set against a background of trees and a body of water.\"/></div><div data-bbox=\"320 115 520 175\" data-label=\"Section-Header\"><h1>目录</h1><h2>CONTENTS</h2></div><div data-bbox=\"40 270 895 935\" data-label=\"Table-Of-Contents\"><table><tr><td>第一编 西城区档案馆概况 .....</td><td>1</td></tr><tr><td>第一节 历史沿革 .....</td><td>1</td></tr><tr><td>    一、原西城区档案馆基本情况 .....</td><td>1</td></tr><tr><td>    二、原宣武区档案馆基本情况 .....</td><td>3</td></tr><tr><td>    三、行政区划调整后新西城区档案馆概况 .....</td><td>5</td></tr><tr><td>第二节 馆藏档案综述 .....</td><td>6</td></tr><tr><td>    一、档案来源与进馆方式 .....</td><td>6</td></tr><tr><td>    二、西城区档案馆北馆（原西城区档案馆）馆藏档案综述 .....</td><td>7</td></tr><tr><td>    三、西城区档案馆南馆（原宣武区档案馆）馆藏档案综述 .....</td><td>7</td></tr><tr><td>    四、名人档案库与特色档案介绍 .....</td><td>7</td></tr><tr><td>    五、馆藏档案的种类与分类方法 .....</td><td>8</td></tr><tr><td>    六、馆藏档案的价值 .....</td><td>8</td></tr><tr><td>第三节 馆藏资料综述 .....</td><td>10</td></tr><tr><td>    一、资料来源与进馆方式 .....</td><td>10</td></tr><tr><td>    二、西城区档案馆南馆（A库、原宣武区档案馆）馆藏资料综述 .....</td><td>10</td></tr><tr><td>    三、西城区档案馆北馆（B库、原西城区档案馆）馆藏资料综述 .....</td><td>10</td></tr><tr><td>    四、图书资料中心（C库）馆藏资料综述 .....</td><td>11</td></tr><tr><td>    五、馆藏资料利用注意事项 .....</td><td>12</td></tr><tr><td>第四节 日常工作综述 .....</td><td>12</td></tr><tr><td>    一、接收征集工作 .....</td><td>12</td></tr><tr><td>    二、基础性工作 .....</td><td>13</td></tr><tr><td>    三、库房建设 .....</td><td>14</td></tr><tr><td>    四、开放利用工作 .....</td><td>15</td></tr><tr><td>    五、编研工作 .....</td><td>17</td></tr></table></div><div data-bbox=\"865 938 888 955\" data-label=\"Page-Footer\"><p>1</p></div>",
+      "image_size": [
+        898,
+        1336
+      ],
+      "prompt_tokens": 1621,
+      "new_tokens": 813,
+      "preprocess_ms": 401.7450000047684,
+      "first_token_ms": 15218.824999988079,
+      "decode_ms": 68135.83500003815,
+      "tok_per_s": 11.917370646438037,
+      "elapsed_ms": 83756.405000031
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      64,
+      1,
+      13774,
+      {
+        "browser": 196,
+        "gpu-process": 3478,
+        "utility": 92,
+        "renderer": 10007
+      }
+    ],
+    [
+      146,
+      2,
+      13950,
+      {
+        "browser": 197,
+        "gpu-process": 3560,
+        "utility": 92,
+        "renderer": 10102
+      }
+    ]
+  ],
+  "peak_rss_mb": 15097
+}

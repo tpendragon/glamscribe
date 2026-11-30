@@ -115,8 +115,8 @@ defmodule OcrRunner.PipelineInfo do
       name: "Chandra OCR 2 in the browser",
       maker: "Datalab (our ONNX build)",
       source: "datalab-to/chandra-ocr-2 → tpendragon/chandra-ocr-2-ONNX (q4)",
-      size: "≈5B parameters, 3.3 GB download, ~15 GB memory",
-      reads: "the whole page, area capped at 1.2 MP, in a volunteer's browser on WebGPU",
+      size: "≈5B parameters, 3.3 GB download, ~12 GB memory",
+      reads: "the whole page, area capped at 2.6 MP, in a volunteer's browser on WebGPU",
       runs: :browser,
       runtimes: [],
       note: "Opt-in, for machines with 32 GB+ of memory."

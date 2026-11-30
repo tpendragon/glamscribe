@@ -1,0 +1,82 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1540,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8880.285000026226,
+  "results": [
+    {
+      "spec": "table_zh__deda090d_009",
+      "text": "<div data-bbox=\"114 120 877 845\" data-label=\"Table\">\n<table border=\"1\">\n<thead>\n<tr>\n<th rowspan=\"2\">全宗号</th>\n<th rowspan=\"2\">全宗名称</th>\n<th rowspan=\"2\">案卷所属年代</th>\n<th colspan=\"4\">案卷数</th>\n<th rowspan=\"2\">最切进馆时间</th>\n</tr>\n<tr>\n<th>永久</th>\n<th>长期</th>\n<th>短期</th>\n<th>合计</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>20</td>\n<td>人事局</td>\n<td>50—85</td>\n<td>48</td>\n<td>49</td>\n<td></td>\n<td>97</td>\n<td>58.7</td>\n</tr>\n<tr>\n<td>21</td>\n<td>编委</td>\n<td>81—85</td>\n<td>1</td>\n<td>5</td>\n<td></td>\n<td>6</td>\n<td>86.4</td>\n</tr>\n<tr>\n<td>22</td>\n<td>劳动局</td>\n<td>73—84</td>\n<td>8</td>\n<td>22</td>\n<td></td>\n<td>30</td>\n<td>85.4</td>\n</tr>\n<tr>\n<td>23</td>\n<td>民政局</td>\n<td>50—85</td>\n<td>20</td>\n<td>44</td>\n<td></td>\n<td>64</td>\n<td>58.7</td>\n</tr>\n<tr>\n<td>24</td>\n<td>审计局</td>\n<td>84—85</td>\n<td>2</td>\n<td>5</td>\n<td></td>\n<td>7</td>\n<td>86.4</td>\n</tr>\n<tr>\n<td>25</td>\n<td>统计局</td>\n<td>82—85</td>\n<td>4</td>\n<td>5</td>\n<td></td>\n<td>9</td>\n<td>85.4</td>\n</tr>\n<tr>\n<td>26</td>\n<td>物价局</td>\n<td>72—84</td>\n<td>13</td>\n<td>26</td>\n<td></td>\n<td>39</td>\n<td>83.4</td>\n</tr>\n<tr>\n<td>27</td>\n<td>计委</td>\n<td>72—84</td>\n<td>37</td>\n<td>53</td>\n<td></td>\n<td>90</td>\n<td>83.4</td>\n</tr>\n<tr>\n<td>28</td>\n<td>项目办</td>\n<td>81—86</td>\n<td>17</td>\n<td>14</td>\n<td></td>\n<td>31</td>\n<td>83.4</td>\n</tr>\n<tr>\n<td>29</td>\n<td>科委</td>\n<td>74—85</td>\n<td>28</td>\n<td>14</td>\n<td></td>\n<td>42</td>\n<td>81.8</td>\n</tr>\n<tr>\n<td>30</td>\n<td>司法局</td>\n<td>81—85</td>\n<td>3</td>\n<td>5</td>\n<td></td>\n<td>8</td>\n<td>86.5</td>\n</tr>\n<tr>\n<td>31</td>\n<td>检察院</td>\n<td>56—83</td>\n<td>9</td>\n<td>25</td>\n<td></td>\n<td>34</td>\n<td>58.8</td>\n</tr>\n<tr>\n<td>32</td>\n<td>法院</td>\n<td>50—83</td>\n<td>24</td>\n<td>30</td>\n<td></td>\n<td>54</td>\n<td>58.8</td>\n</tr>\n<tr>\n<td>33</td>\n<td>能源办公室</td>\n<td>84—86</td>\n<td>3</td>\n<td>3</td>\n<td></td>\n<td>6</td>\n<td>87.5</td>\n</tr>\n<tr>\n<td>34</td>\n<td>档案局</td>\n<td>56—87</td>\n<td>30</td>\n<td>30</td>\n<td></td>\n<td>60</td>\n<td>58.8</td>\n</tr>\n<tr>\n<td>35</td>\n<td>城建局</td>\n<td>78—86</td>\n<td>43</td>\n<td>26</td>\n<td></td>\n<td>69</td>\n<td>87.5</td>\n</tr>\n<tr>\n<td>36</td>\n<td>文教局</td>\n<td>49—85</td>\n<td>180</td>\n<td>114</td>\n<td></td>\n<td>294</td>\n<td>58.8</td>\n</tr>\n<tr>\n<td>37</td>\n<td>文化局</td>\n<td>79—85</td>\n<td>5</td>\n<td>7</td>\n<td></td>\n<td>12</td>\n<td>86.4</td>\n</tr>\n<tr>\n<td>38</td>\n<td>广播局</td>\n<td>79—85</td>\n<td>7</td>\n<td>6</td>\n<td></td>\n<td>13</td>\n<td>86.7</td>\n</tr>\n<tr>\n<td>39</td>\n<td>计生办</td>\n<td>76—85</td>\n<td>4</td>\n<td>7</td>\n<td></td>\n<td>11</td>\n<td>82.5</td>\n</tr>\n</tbody>\n</table>\n</div>\n<div data-bbox=\"644 844 746 864\" data-label=\"Page-Footer\">\n<p>-200-</p>\n</div>",
+      "image_size": [
+        906,
+        1324
+      ],
+      "prompt_tokens": 1593,
+      "new_tokens": 1636,
+      "preprocess_ms": 458.42500001192093,
+      "first_token_ms": 13630.104999959469,
+      "decode_ms": 108118.12999999523,
+      "tok_per_s": 15.122348120524023,
+      "elapsed_ms": 122206.65999996662
+    },
+    {
+      "spec": "table_zh__7c6686ae_013",
+      "text": "<div data-bbox=\"67 131 152 158\" data-label=\"Section-Header\"><h2>附录</h2></div><div data-bbox=\"225 186 700 219\" data-label=\"Section-Header\"><h3>馆藏档案全宗一览表</h3></div><div data-bbox=\"234 226 687 250\" data-label=\"Text\"><p>(带*符号者,本指南有专文介绍)</p></div><div data-bbox=\"384 277 529 306\" data-label=\"Text\"><p>1989.11</p></div><div data-bbox=\"322 354 598 383\" data-label=\"Section-Header\"><h4>民国档案</h4></div><div data-bbox=\"221 410 435 432\" data-label=\"Text\"><p>全宗名称</p></div><div data-bbox=\"640 410 856 432\" data-label=\"Text\"><p>档案年代 案卷</p></div><div data-bbox=\"144 461 780 483\" data-label=\"Section-Header\"><h5>一、国民党党务机构、行政机构、社会团体档案</h5></div><div data-bbox=\"69 501 859 906\" data-label=\"Table\"><table><tbody><tr><td>* 中国国民党重庆市执行委员会</td><td>1938—1949</td><td>1293</td></tr><tr><td>中国国民党四川省直属北碚区执行委员会</td><td>1940—1947</td><td>4</td></tr><tr><td>三民主义青年团重庆支团</td><td>1941—1947</td><td>29</td></tr><tr><td>* 重庆市市政府</td><td>1929—1949</td><td>13988</td></tr><tr><td>* 四川省第三区行政督察专员公署</td><td>1935—1949</td><td>2718</td></tr><tr><td>* 江巴璧合四县特组峡防团练局</td><td>1923—1936</td><td>701</td></tr><tr><td>* 嘉陵江三峡乡村建设试验区署</td><td>1936—1942</td><td>853</td></tr><tr><td>* 北碚管理局</td><td>1942—1949</td><td>7930</td></tr><tr><td>* 重庆市社会局</td><td>1930—1949</td><td>7777</td></tr><tr><td>* 重庆市警察局</td><td>1929—1949</td><td>8345</td></tr><tr><td>* 重庆市民政局</td><td>1939—1949</td><td>1440</td></tr><tr><td>* 重庆市财政局</td><td>1929—1949</td><td>5602</td></tr><tr><td>* 重庆市教育局</td><td>1942—1949</td><td>4364</td></tr><tr><td>* 重庆市卫生局</td><td>1939—1949</td><td>192</td></tr><tr><td>* 重庆市工务局</td><td>1942—1949</td><td>5323</td></tr></tbody></table></div><div data-bbox=\"717 927 827 945\" data-label=\"Page-Footer\"><p>—323—</p></div>",
+      "image_size": [
+        897,
+        1337
+      ],
+      "prompt_tokens": 1621,
+      "new_tokens": 962,
+      "preprocess_ms": 499.6050000190735,
+      "first_token_ms": 14269.289999961853,
+      "decode_ms": 62040.20499998331,
+      "tok_per_s": 15.489955263691643,
+      "elapsed_ms": 76809.09999996424
+    },
+    {
+      "spec": "table_zh__398145be_011",
+      "text": "<div data-bbox=\"289 92 725 129\" data-label=\"Caption\">\n<p>泉州市档案馆接收单位、应移交档案门类一览表</p>\n</div>\n<div data-bbox=\"80 140 932 892\" data-label=\"Table\">\n<table border=\"1\">\n<thead>\n<tr>\n<th>序号</th>\n<th>全宗号</th>\n<th>全宗名称</th>\n<th>档案门类</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>31</td>\n<td>泉州市人大常委会</td>\n<td>文书档案、声像档案、实物档案、重大活动档案（换届选举）、专门档案（建议议案）、电子档案</td>\n</tr>\n<tr>\n<td>2</td>\n<td>32</td>\n<td>政协泉州市委员会</td>\n<td>文书档案、声像档案、实物档案、重大活动档案（换届选举）、（提案）、电子档案</td>\n</tr>\n<tr>\n<td>3</td>\n<td>33</td>\n<td>泉州市纪委监委（市监察局）</td>\n<td>文书档案、声像档案、实物档案、重大活动档案（换届选举）、专门档案（纪检监察机关案件、信访）、电子档案</td>\n</tr>\n<tr>\n<td>4</td>\n<td>34</td>\n<td>泉州市委办（含市委机要局）</td>\n<td>文书档案、声像档案、实物档案、重大活动档案、专门档案（机要）、电子档案</td>\n</tr>\n<tr>\n<td>5</td>\n<td>35</td>\n<td>中共泉州市委组织部</td>\n<td>文书档案、声像档案、实物档案、重大活动档案（党代会）、专门档案（死亡干部）、电子档案</td>\n</tr>\n<tr>\n<td>6</td>\n<td>36</td>\n<td>中共泉州市委宣传部</td>\n<td>文书档案、声像档案、实物档案、电子档案</td>\n</tr>\n<tr>\n<td>7</td>\n<td>37</td>\n<td>中共泉州市委文明办</td>\n<td>文书档案、声像档案、实物档案、电子档案</td>\n</tr>\n<tr>\n<td>8</td>\n<td>38</td>\n<td>中共泉州市委统战部</td>\n<td>文书档案、声像档案、实物档案、电子档案</td>\n</tr>\n<tr>\n<td>9</td>\n<td>39</td>\n<td>泉州市总工会</td>\n<td>文书档案、声像档案、实物档案、专门档案（劳模）、电子档案</td>\n</tr>\n<tr>\n<td>10</td>\n<td>40</td>\n<td>中共泉州市委台工办</td>\n<td>文书档案、声像档案、实物档案、电子档案</td>\n</tr>\n<tr>\n<td>11</td>\n<td>41</td>\n<td>共青团泉州市委</td>\n<td>文书档案、声像档案、实物档案、电子档案</td>\n</tr>\n<tr>\n<td>12</td>\n<td>42</td>\n<td>泉州市妇联</td>\n<td>文书档案、声像档案、实物档案、电子档案</td>\n</tr>\n<tr>\n<td>13</td>\n<td>43</td>\n<td>中共泉州市直机关工委</td>\n<td>文书档案、声像档案、实物档案、电子档案</td>\n</tr>\n<tr>\n<td>14</td>\n<td>44</td>\n<td>泉州市档案局</td>\n<td>文书档案、声像档案、实物档案、专门档案（行政执法）、电子档案</td>\n</tr>\n<tr>\n<td>15</td>\n<td>46</td>\n<td>中共泉州市委党校</td>\n<td>文书档案、声像档案、实物档案、科技档案（科研）、专门档案（学籍）、电子档</td>\n</tr>\n</tbody>\n</table>\n</div>\n<div data-bbox=\"486 902 532 922\" data-label=\"Page-Footer\">\n<p>- 224 -</p>\n</div>",
+      "image_size": [
+        1344,
+        893
+      ],
+      "prompt_tokens": 1621,
+      "new_tokens": 1021,
+      "preprocess_ms": 399.4599999785423,
+      "first_token_ms": 14132.79500001669,
+      "decode_ms": 67574.83499997854,
+      "tok_per_s": 15.094376479059457,
+      "elapsed_ms": 82107.08999997377
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      132,
+      1,
+      13831,
+      {
+        "browser": 197,
+        "gpu-process": 3484,
+        "utility": 92,
+        "renderer": 10058
+      }
+    ],
+    [
+      209,
+      2,
+      16980,
+      {
+        "browser": 198,
+        "gpu-process": 5022,
+        "utility": 92,
+        "renderer": 11668
+      }
+    ]
+  ],
+  "peak_rss_mb": 18446
+}

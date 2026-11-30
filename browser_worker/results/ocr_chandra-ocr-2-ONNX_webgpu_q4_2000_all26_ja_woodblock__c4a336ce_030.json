@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8825.049999952316,
+  "results": [
+    {
+      "spec": "ja_woodblock__c4a336ce_030",
+      "text": "<div data-bbox=\"854 241 928 425\" data-label=\"Text\"><p>詠葉</p></div><div data-bbox=\"864 531 921 759\" data-label=\"Text\"><p>孔德紹</p></div><div data-bbox=\"566 135 840 932\" data-label=\"Text\"><p>早秋驚葉落飄零似<br/>客心翺飛未省下猶<br/>定惜故林</p></div><div data-bbox=\"492 429 544 784\" data-label=\"Text\"><p>關西許光祚</p></div><div data-bbox=\"496 821 540 879\" data-label=\"Image\"><img alt=\"Red seal impression of Xu Guangzuo\"/></div><div data-bbox=\"31 139 492 944\" data-label=\"Image\"><img alt=\"A black and white woodblock print illustration of a landscape. In the foreground, a winding path leads through a rocky, wooded area. Two figures are depicted: one is seated on a rock, and the other is standing nearby. A large, gnarled tree with dense foliage dominates the middle ground. In the background, there are rolling hills and mountains. The style is characteristic of traditional Chinese landscape painting.\"/></div><div data-bbox=\"117 420 152 460\" data-label=\"Image\"><img alt=\"Red seal impression of Li Sini\"/></div><div data-bbox=\"82 306 106 463\" data-label=\"Text\"><p>倣李思訓筆意</p></div>",
+      "image_size": [
+        1766,
+        1473
+      ],
+      "prompt_tokens": 2975,
+      "new_tokens": 400,
+      "preprocess_ms": 751.2649999856949,
+      "first_token_ms": 34071.71000003815,
+      "decode_ms": 23806.930000007153,
+      "tok_per_s": 16.759825815419298,
+      "elapsed_ms": 58629.905000030994
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11141
+}

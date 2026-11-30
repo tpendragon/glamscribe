@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8712.294999957085,
+  "results": [
+    {
+      "spec": "en_print__df64d289_008",
+      "text": "<div data-bbox=\"421 202 644 223\" data-label=\"Section-Header\"><h2>BLACK OPALS</h2></div><div data-bbox=\"250 239 818 271\" data-label=\"Text\"><p>LEWIS ALEXANDER is a well known New Negro poet.<br/>He resides in Washington.</p></div><div data-bbox=\"250 276 818 307\" data-label=\"Text\"><p>VIOLA ARRINGTON is a senior in the Philadelphia High<br/>School for Girls.</p></div><div data-bbox=\"250 313 818 345\" data-label=\"Text\"><p>MARTHA BASCOM is a student in the Philadelphia School<br/>of Design for Women.</p></div><div data-bbox=\"250 351 817 381\" data-label=\"Text\"><p>NELLIE R. BRIGHT is associated with the Philadelphia<br/>Public Schools.</p></div><div data-bbox=\"245 388 755 407\" data-label=\"Text\"><p>LORRAINE CHAMBERS is a young Philadelphian.</p></div><div data-bbox=\"247 411 814 441\" data-label=\"Text\"><p>MAE V. COWDERY is a senior in the Philadelphia High<br/>School for Girls.</p></div><div data-bbox=\"248 447 815 480\" data-label=\"Text\"><p>HAROLD N. DINGWALD is a student in the University of<br/>Pennsylvania. His home is British Guiana.</p></div><div data-bbox=\"246 483 813 515\" data-label=\"Text\"><p>ARTHUR HUFF FAUSET is associated with the Phila-<br/>delphia Public Schools.</p></div><div data-bbox=\"245 521 814 553\" data-label=\"Text\"><p>ALLAN RANDALL FREELON designed the cover. He is<br/>associated with the Philadelphia Public Schools.</p></div><div data-bbox=\"243 558 811 577\" data-label=\"Text\"><p>LANGSTON HUGHES is the well known New Negro poet.</p></div><div data-bbox=\"245 581 812 612\" data-label=\"Text\"><p>ALAIN LOCKE, author of \"The New Negro,\" is the father<br/>of the New Negro movement.</p></div><div data-bbox=\"244 618 811 637\" data-label=\"Text\"><p>BEATRICE E. MILLER is a freshman in Temple University.</p></div><div data-bbox=\"244 640 811 670\" data-label=\"Text\"><p>ROSANNA J. PINKETT is associated with the Philadelphia<br/>Public Schools.</p></div><div data-bbox=\"244 677 811 710\" data-label=\"Text\"><p>MARGARET ROSELLE designed some of the decorations.<br/>She is a student in the Philadelphia Normal School.</p></div><div data-bbox=\"243 714 810 744\" data-label=\"Text\"><p>CARLYLE M. TUCKER is a junior in the University of<br/>Pennsylvania.</p></div><div data-bbox=\"242 751 809 781\" data-label=\"Text\"><p>MARION TURNER is a freshman in the University of<br/>Pennsylvania.</p></div><div data-bbox=\"238 787 809 817\" data-label=\"Text\"><p>JAMES H. YOUNG is associated with the Philadelphia<br/>Public Schools.</p></div>",
+      "image_size": [
+        1323,
+        1966
+      ],
+      "prompt_tokens": 2946,
+      "new_tokens": 909,
+      "preprocess_ms": 747.5699999928474,
+      "first_token_ms": 33042.535000026226,
+      "decode_ms": 54493.875,
+      "tok_per_s": 16.662423070482692,
+      "elapsed_ms": 88283.98000001907
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11078
+}

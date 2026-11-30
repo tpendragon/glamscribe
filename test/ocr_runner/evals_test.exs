@@ -64,7 +64,7 @@ defmodule OcrRunner.EvalsTest do
     test "browser models where they're as good; the rest queued for other runtimes", %{
       routes: r
     } do
-      assert picks(r, "en_print", :volunteer) == ["browser-lighton3-1b"]
+      assert picks(r, "en_print", :volunteer) == ["browser-chandra2"]
       assert picks(r, "en_print", :accurate) == ["chandra-page"]
       assert picks(r, "ru_print", :volunteer) == ["browser-lighton3-1b"]
       assert picks(r, "en_handwriting", :volunteer) == ["chandra-page"]
@@ -75,8 +75,8 @@ defmodule OcrRunner.EvalsTest do
     test "Chinese tables vs tables of contents", %{routes: r} do
       assert picks(r, "table_zh", :volunteer) == ["browser-lighton3-4b"]
       assert picks(r, "table_zh", :accurate) == ["chandra-page"]
-      # approved 2026-11-28
-      assert picks(r, "zh_toc", :volunteer) == ["browser-lighton3-4b"]
+      # approved 2026-11-29
+      assert picks(r, "zh_toc", :volunteer) == ["browser-chandra2"]
       assert picks(r, "zh_toc", :accurate) == ["chandra-page"]
     end
 

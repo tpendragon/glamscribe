@@ -116,6 +116,15 @@ defmodule OcrRunnerWeb.ContributeLimitsTest do
     end
   end
 
+  # pinned here (sync) because the describe below sets a 60 s interval in
+  # the app env, which async tests running meanwhile would also see
+  test "with no interval, an event refreshes the summary at once", %{conn: conn} do
+    put_config(SummaryCache, interval_ms: 0)
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    render_hook(view, "worker", %{"type" => "routed", "status" => 201})
+    refute :sys.get_state(view.pid).socket.assigns.refresh_scheduled
+  end
+
   describe "the summary is computed at most once per interval" do
     setup do
       put_config(SummaryCache, interval_ms: 60_000)

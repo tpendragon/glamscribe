@@ -1,0 +1,93 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1540,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9164.57999998331,
+  "results": [
+    {
+      "spec": "table_zh__37703c47_013",
+      "text": "<div data-bbox=\"129 58 166 72\" data-label=\"Page-Header\">824</div>\n<div data-bbox=\"646 57 884 74\" data-label=\"Page-Header\">北京市西城区档案馆南馆</div>\n<div data-bbox=\"262 148 780 170\" data-label=\"Section-Header\">北京市西城区档案馆南馆(原宣武区档案馆)</div>\n<div data-bbox=\"402 179 647 199\" data-label=\"Section-Header\">馆藏档案全宗一览表</div>\n<div data-bbox=\"130 221 920 932\" data-label=\"Table\">\n<table border=\"1\">\n<thead>\n<tr>\n<th>全宗号</th>\n<th>全宗名称</th>\n<th>案卷起止时间</th>\n<th>案卷数量(卷、件)</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>XW001</td>\n<td>中共北京市宣武区委员会</td>\n<td>1949~2010</td>\n<td>8863卷 11283 件</td>\n</tr>\n<tr>\n<td>XW002</td>\n<td>北京市宣武区人民政府</td>\n<td>1949~2010</td>\n<td>9296卷 10665 件</td>\n</tr>\n<tr>\n<td>XW003</td>\n<td>北京市宣武区革命委员会★</td>\n<td>1966~1980</td>\n<td>1981卷</td>\n</tr>\n<tr>\n<td>XW004</td>\n<td>北京市宣武区工商业联合会</td>\n<td>1952~1996</td>\n<td>422卷 466 件</td>\n</tr>\n<tr>\n<td>XW005</td>\n<td>北京市宣武区工业局</td>\n<td>1958~1972</td>\n<td>112卷</td>\n</tr>\n<tr>\n<td>XW006</td>\n<td>北京市宣武区“五·七”干校★</td>\n<td>1968~1978</td>\n<td>207卷</td>\n</tr>\n<tr>\n<td>XW007</td>\n<td>北京市宣武区电子工业公司、电器仪表工业公司、仪表工业公司联合全宗★</td>\n<td>1972~1978</td>\n<td>93卷</td>\n</tr>\n<tr>\n<td>XW008</td>\n<td>宣武区落实查封财物政策办公室★</td>\n<td>1968~1989</td>\n<td>7916卷</td>\n</tr>\n<tr>\n<td>XW009</td>\n<td>北京市宣武区环境卫生管理局</td>\n<td>1978~2010</td>\n<td>1107卷 1936 件</td>\n</tr>\n<tr>\n<td>XW010</td>\n<td>北京市宣武区工会</td>\n<td>1950~1992</td>\n<td>646卷 1623 件</td>\n</tr>\n<tr>\n<td>XW011</td>\n<td>北京市宣武区妇女联合会</td>\n<td>1950~1996</td>\n<td>371卷 1452 件</td>\n</tr>\n<tr>\n<td>XW012</td>\n<td>北京市宣武区财政局</td>\n<td>1949~2010</td>\n<td>1585卷 802 件</td>\n</tr>\n<tr>\n<td>XW013</td>\n<td>北京市宣武区大栅栏街道</td>\n<td>1958~2010</td>\n<td>5310卷 2093 件</td>\n</tr>\n<tr>\n<td>XW014</td>\n<td>北京市宣武区白纸坊街道</td>\n<td>1958~2010</td>\n<td>3961卷 4036 件</td>\n</tr>\n<tr>\n<td>XW015</td>\n<td>北京市宣武区椿树街道</td>\n<td>1958~2010</td>\n<td>5489卷 2104 件</td>\n</tr>\n<tr>\n<td>XW016</td>\n<td>北京市宣武区卫生局</td>\n<td>1958~2010</td>\n<td>3049卷 3306 件</td>\n</tr>\n<tr>\n<td>XW017</td>\n<td>共青团北京市宣武区委员会</td>\n<td>1950~1996</td>\n<td>523卷 1254 件</td>\n</tr>\n<tr>\n<td>XW018</td>\n<td>北京市宣武区城市建设局★</td>\n<td>1976~1981</td>\n<td>88卷</td>\n</tr>\n<tr>\n<td>XW019</td>\n<td>北京市宣武区知识青年上山下乡办公室★</td>\n<td>1965~1982</td>\n<td>260卷</td>\n</tr>\n<tr>\n<td>XW020</td>\n<td>北京市宣武区国土资源和房地产管理局</td>\n<td>1952~2010</td>\n<td>5610卷 2568 件</td>\n</tr>\n<tr>\n<td>XW021</td>\n<td>北京市宣武区天桥街道</td>\n<td>1958~2010</td>\n<td>4753卷 2977 件</td>\n</tr>\n<tr>\n<td>XW022</td>\n<td>北京市宣武区服务公司★</td>\n<td>1953~1999</td>\n<td>3419卷</td>\n</tr>\n<tr>\n<td>XW023</td>\n<td>北京市宣武区百货公司★</td>\n<td>1953~1999</td>\n<td>3195卷</td>\n</tr>\n</tbody>\n</table>\n</div>",
+      "image_size": [
+        928,
+        1294
+      ],
+      "prompt_tokens": 1605,
+      "new_tokens": 1634,
+      "preprocess_ms": 462.5999999642372,
+      "first_token_ms": 13903.755000054836,
+      "decode_ms": 108384.1099999547,
+      "tok_per_s": 15.066784236182615,
+      "elapsed_ms": 122750.46499997377
+    },
+    {
+      "spec": "ur_print__0121b4fe_005",
+      "text": "<div data-bbox=\"66 102 890 134\" data-label=\"Text\"><p>4- متعلقہ سرکاری اداروں اور سرکاری حکام/ اہلکاروں کی نشاندہی کریں، جن سے رابطہ کرنا اور ہولیات پر بات</p></div><div data-bbox=\"66 139 832 215\" data-label=\"Text\"><p>کرنا مطلوب ہے۔ اگر نکاتی آب کا مسئلہ ہے تو براہ راست اس محکمے اور اس عملے کی نشاندہی کریں بعض اوقات ایک مسئلے کھل کرنے کے لیے کسی محکمے کے مختلف شعبے ہو سکتے ہیں۔</p></div><div data-bbox=\"66 219 890 252\" data-label=\"Text\"><p>5- محکمے کے درست اہلکار کی نشاندہی کریں، جس سے رابطہ کیا جائے۔ ضروری نہیں ایسا شخص ادارے کا سربراہ ہو</p></div><div data-bbox=\"66 256 832 335\" data-label=\"Text\"><p>یا کوئی سینئر آفیسر ہو۔ بلکہ وہ شخص جو اداروں میں براہ راست آپ کے مسئلے کھل کرنے یا اس میں رہنمائی کرنے کی پوزیشن میں ہو۔ دیگر ذمہ داروں آفیسر ان کی بھی نشاندہی کریں۔</p></div><div data-bbox=\"315 360 872 397\" data-label=\"Text\"><p>6- متعلقہ محکمے کے متعلقہ آفیسر سے براہ راست رابطہ کریں۔</p></div><div data-bbox=\"19 412 882 690\" data-label=\"Image\"><img alt=\"A photograph showing three men in an office setting. One man is seated at a desk in the foreground, looking towards the left. Two other men are seated at a table in the background, one looking towards the camera and the other looking towards the man in the foreground. The office has wood-paneled walls and a computer monitor is visible on the desk.\"/></div><div data-bbox=\"136 632 719 666\" data-label=\"Text\"><p>ہوم ہیمنڈوک تصویر اور مسائل سے آگاہ کریں اور ان کے کام سے متعلق بتائیں۔</p></div><div data-bbox=\"385 670 721 704\" data-label=\"Text\"><p>انہیں ان کے شہری مسائل کے متعلق بتائیں۔</p></div><div data-bbox=\"471 712 720 746\" data-label=\"Text\"><p>انہیں متعلقہ میٹرپول فرائیم کریں۔</p></div><div data-bbox=\"68 754 718 787\" data-label=\"Text\"><p>ان سے مسائل کے حل کے لیے اس وقت تک خود سے مشورہ نہ دیں۔ جب تک وہ خود</p></div><div data-bbox=\"324 791 718 826\" data-label=\"Text\"><p>کچھ مشورہ نہ دیں انہیں خود سے کسی حل پر پہنچنے دیں۔</p></div><div data-bbox=\"68 832 718 866\" data-label=\"Text\"><p>سرکاری اہلکاروں کو میٹنگ اور دو کتھاب میں مدعو کریں انہیں خود سے مسئلے کی حساسیت کو</p></div><div data-bbox=\"505 871 720 905\" data-label=\"Text\"><p>محسوس کرنے کا موقع دیں۔</p></div><div data-bbox=\"892 927 910 944\" data-label=\"Page-Footer\"><p>3</p></div>",
+      "image_size": [
+        915,
+        1312
+      ],
+      "prompt_tokens": 1634,
+      "new_tokens": 909,
+      "preprocess_ms": 504.3299999833107,
+      "first_token_ms": 14048.144999980927,
+      "decode_ms": 60746.985000014305,
+      "tok_per_s": 14.947243883787586,
+      "elapsed_ms": 75299.45999997854
+    },
+    {
+      "spec": "ur_print__59877842_001",
+      "text": "<div data-bbox=\"493 53 528 69\" data-label=\"Page-Header\">(۲)</div>\n<div data-bbox=\"250 72 730 102\" data-label=\"Page-Header\">ڈیرہ اسماعیل خان میں تہذیب کے سماجی اسباب اور ان کا حل</div>\n<div data-bbox=\"142 112 743 142\" data-label=\"Text\">\n<p>اس مضمون میں چند مفروضات کے پیش نظر یہ معلوم کرنے کی کوشش کی گئی ہے۔</p>\n</div>\n<div data-bbox=\"136 144 828 239\" data-label=\"Text\">\n<p>کے ڈیرہ اسماعیل خان میں کہاں تک ان مفروضات کا ثبوت یا عدم ثبوت ملتا ہے۔ اس طرح فراہم شدہ معلومات کی روشنی میں چند سفارشات مرتب کی گئی ہیں۔ جو مضمون کے آخر میں درج ہیں۔ مفروضات کی تفصیل درج ذیل ہے =</p>\n</div>\n<div data-bbox=\"142 240 740 720\" data-label=\"List-Group\">\n<ol style=\"list-style-type: none;\">\n<li>۱- تہذیب (پھیپھڑوں کی دق) جدت کی بیماری ہے۔ اسلئے یہ بیماری ایک مریض سے کسی بڑی تدریست آدمی کو مختلف ذرائع، مثلاً ساتھ دینے یا ساتھ کھانے پینے سے لگ سکتی ہے۔</li>\n<li>۲- چونکہ یہ بیماری لیسے عرصہ کی ہے اسلئے اگر سر براہ خاندہ اسمیں مبتلا ہو جائے تو افراد خاندہ کے انفرادی کاموں کی نوعیت میں تبدیلی آجائی ہے اور وہ کام جو پہلے سر براہ خاندہ خود کیا کرتا تھا۔ اب یا تو کسی دوسرے فرد کو کرنا پڑتا ہے، یا پھر اس کام کو کوئی بڑی دوسرا فرد نہیں کر سکتا (مثلاً ملازمت یا خند) اس وجہ سے یا تو خاندان کی مجموعی استعداد کار میں کمی آجائی ہے یا پھر سر براہ خاندہ کا بدل مہیا نہ ہو سکے گی وجہ سے خاندان کی آمدنی میں خود کمی واقع ہو جاتی ہے۔ اگر سربراہ خاندہ کے علاوہ کوئی دوسرا فرد اس بیماری میں مبتلا ہو جائے تو بڑی اسی طرح کے حالات پیدا ہو سکتے ہیں۔</li>\n<li>۳- اس مرض کی وجہ سے مریضوں میں خاص طور پر اور اہل خاندہ میں عام طور پر یاسیت خوف اور تھکرات کی کیفیت پیدا ہو جاتی ہے۔ اور مستقبل کے متعلق طرح طرح کے خوف پیدا ہو جاتے ہیں، جو نفسیاتی طور پر علاج اور صحت یابی کے عمل میں رکاوٹ کا باعث بنتے ہیں۔</li>\n<li>۴- یہ بیماری عام طور پر ان خاندانوں میں پائی جاتی ہے۔ جہاں غربت اور لاعلمی (جہالت) عام ہوں۔</li>\n</ol>\n</div>\n<div data-bbox=\"114 716 799 853\" data-label=\"Text\">\n<p>مضمون کی تیاری کے لئے ضروری معلومات جمع کرنے کی غرض سے مندرجہ بالا مفروضات کو مد نظر رکھتے ہوئے سب سے پہلے ایک سوالنامہ مرتب کیا گیا۔ جو ۱۰۲ سوالات پر مشتمل تھا۔ اس کے بعد ڈسٹرکٹ ٹی بی ایسوسی ایشن ڈیرہ اسماعیل خان کے طلبہ میں جولائی ۱۹۸۰ء کے دوران درج شدہ ۷۵ مریضوں میں سے ایسے ۱۷ (۲۳ فیصد) مریضوں کا انتخاب کیا گیا جو مختلف پہلوؤں مثلاً عمر، جنس، جائے رہائش، تعلیم،</p>\n</div>",
+      "image_size": [
+        906,
+        1325
+      ],
+      "prompt_tokens": 1593,
+      "new_tokens": 953,
+      "preprocess_ms": 390.0600000023842,
+      "first_token_ms": 14180.495000004768,
+      "decode_ms": 64104.5,
+      "tok_per_s": 14.850751507304478,
+      "elapsed_ms": 78675.05500000715
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      132,
+      1,
+      13854,
+      {
+        "browser": 196,
+        "gpu-process": 3485,
+        "utility": 93,
+        "renderer": 10081
+      }
+    ],
+    [
+      208,
+      2,
+      17194,
+      {
+        "browser": 196,
+        "gpu-process": 5139,
+        "utility": 93,
+        "renderer": 11767
+      }
+    ],
+    [
+      286,
+      3,
+      17063,
+      {
+        "browser": 196,
+        "gpu-process": 5091,
+        "utility": 93,
+        "renderer": 11683
+      }
+    ]
+  ],
+  "peak_rss_mb": 18573
+}

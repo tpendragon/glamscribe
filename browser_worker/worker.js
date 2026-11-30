@@ -137,8 +137,17 @@ export function choose(models, demand) {
   return best;
 }
 
-async function run({ coordinator, token, models, model, device = "webgpu", maxSide = 1024, once = false,
-                     layout: withLayout = true, institutions = [] }) {
+// ORT WebGPU buffer allocation/mapping failures and wasm heap overruns: the
+// runtime's memory, not the page, so a fresh worker can usually read it.
+export function gpuFailure(e) {
+  return /Failed to (download data from buffer|allocate memory)|MapAsync|memory access out of bounds/i
+    .test(String(e?.stack || e?.message || e));
+}
+
+async function run(cfg) {
+  const { coordinator, token, model, device = "webgpu", maxSide = 1024, once = false,
+          layout: withLayout = true, institutions = [] } = cfg;
+  let { models, resume } = cfg;
   models = (models || (model ? [model] : [])).filter((id) => MODELS[id]);
   // the volunteer's institution preference (empty: any)
   const prefer = (institutions || []).filter((d) => typeof d === "string" && d);
@@ -152,9 +161,14 @@ async function run({ coordinator, token, models, model, device = "webgpu", maxSi
   let ocr = null;     // its loaded pipeline (lazy)
 
   while (true) {
+    // a page this worker's predecessor failed to read on the GPU (see below):
+    // read it again with the lease it already holds, before anything else
+    const resumed = resume;
+    resume = null;
     // 1. what's needed? host the allowed model with the most waiting pages
-    const demand = await (await polite(() => fetch(coordinator + "/api/v1/demand" + demandQuery, { headers }))).json();
-    const want = choose(models, demand);
+    const demand = resumed ? null
+      : await (await polite(() => fetch(coordinator + "/api/v1/demand" + demandQuery, { headers }))).json();
+    const want = resumed ? resumed.hosting : choose(models, demand);
     if (want !== hosting) {
       hosting = want;
       ocr = null; // drop the old model; the next OCR task loads the new one
@@ -164,18 +178,21 @@ async function run({ coordinator, token, models, model, device = "webgpu", maxSi
     }
 
     // 2. lease: reading work for what we host, else a page to sort
-    const lease = await post("/api/v1/leases", {
-      pipelines: hosting ? [MODELS[hosting].pipeline] : [], tasks: ["route", "ocr"], ...preferBody,
-    });
-    if (lease.status === 204) {
-      if (once) break;
-      say("nothing to do right now; checking again in 30 s");
-      await sleep(30_000);
-      continue;
+    let unit = resumed?.unit;
+    if (!unit) {
+      const lease = await post("/api/v1/leases", {
+        pipelines: hosting ? [MODELS[hosting].pipeline] : [], tasks: ["route", "ocr"], ...preferBody,
+      });
+      if (lease.status === 204) {
+        if (once) break;
+        say("nothing to do right now; checking again in 30 s");
+        await sleep(30_000);
+        continue;
+      }
+      if (lease.status === 429) continue; // still limited after waiting: start over
+      if (!lease.ok) throw new Error(`lease failed: HTTP ${lease.status}`);
+      unit = await lease.json();
     }
-    if (lease.status === 429) continue; // still limited after waiting: start over
-    if (!lease.ok) throw new Error(`lease failed: HTTP ${lease.status}`);
-    const unit = await lease.json();
 
     if (unit.task === "route") {
       // 3a. pick the model for the page: the router wants a 512 px image
@@ -242,8 +259,30 @@ async function run({ coordinator, token, models, model, device = "webgpu", maxSi
       seg = { regions: regionsInPageCoords(r.regions, l, unit, MODELS[hosting].pipeline), layout: l };
       say(`page ${unit.page_id}: ${l.regions.length} regions, ${r.new_tokens} tokens in ${(r.elapsed_ms / 1000).toFixed(1)} s`);
     } else {
-      r = await ocr.recognize(image, { maxSide: pageSide, maxPixels: read.max_pixels, rotate: unit.route?.rotate || 0,
-        ...(read.max_new_tokens ? { maxNewTokens: read.max_new_tokens } : {}) });
+      const attempt = resumed?.attempt || 0;
+      const fallback = MODELS[hosting].fallbackPixels;
+      if (attempt > 0 && fallback && read.max_pixels > fallback) read.max_pixels = fallback;
+      try {
+        r = await ocr.recognize(image, { maxSide: pageSide, maxPixels: read.max_pixels, rotate: unit.route?.rotate || 0,
+          ...(read.max_new_tokens ? { maxNewTokens: read.max_new_tokens } : {}) });
+      } catch (e) {
+        if (!gpuFailure(e)) throw e;
+        // WebGPU now and then can't allocate or map a buffer on a big page
+        // (about 1 read in 10 for Chandra at 2.6 MP), and a wasm heap overrun
+        // poisons the whole ONNX Runtime instance: a model reloaded in this
+        // worker fails too. So hand the lease to a fresh worker (the page
+        // restarts us with `resume`), which retries at the model's fallback
+        // size; after that, leave the page to its lease expiry.
+        const msg = String(e?.message || e).slice(0, 100);
+        if (attempt >= 1) {
+          say(`page ${unit.page_id} failed on the GPU again (${msg}); leaving it for another volunteer`);
+          postMessage({ type: "restart", cfg: { ...cfg, resume: null } });
+        } else {
+          say(`page ${unit.page_id} failed on the GPU (${msg}); restarting the worker to try again`);
+          postMessage({ type: "restart", cfg: { ...cfg, resume: { unit, hosting, attempt: attempt + 1 } } });
+        }
+        return;
+      }
       say(`page ${unit.page_id}: ${r.new_tokens} tokens in ${(r.elapsed_ms / 1000).toFixed(1)} s`);
 
       // layout: regions for segmentation (text stays whole-page). Optional: a

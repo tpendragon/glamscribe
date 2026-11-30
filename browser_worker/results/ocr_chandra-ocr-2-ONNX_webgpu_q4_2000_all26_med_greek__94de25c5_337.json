@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8720.169999957085,
+  "results": [
+    {
+      "spec": "med_greek__94de25c5_337",
+      "text": "<div data-bbox=\"295 145 855 225\" data-label=\"Text\"><p>ὅκ λεκ τοῖς οἷς ἐξ ἑσθίωσιν· ἐκολό-<br/>μωσθ' τὰς ἡμέρας· καὶ τότ' ἐὰπ' τις</p></div><div data-bbox=\"160 210 225 265\" data-label=\"Text\"><p>ρμ<br/>B</p></div><div data-bbox=\"265 210 885 450\" data-label=\"Text\"><p><b>Υ</b> μὴ ἡψῃ· ἰδούσιν δὲ ὅχ' ἡ ἰδού ἐκῆ-<br/>μην ὡς ἀετ'· ἀβρ' θήσομαι γὰρ τὰ<br/><b>Δ</b> ὅχ' ἱστοί· καὶ τὰ δὲ ὡπροφοῦμαι· καὶ δὲ<br/>σουσισημᾶν καὶ τῆρα ὡπ'· πρὸς τὸ αὖ<br/>πρωπ' αὐτῷ μὴ ἡψῃ ὡπ'· καὶ τοῖς ἐκ λεκ-<br/>τοῖς· ἱμᾶς δὲ, ὑμᾶς δὲ· ἰδού ὡπ' ἡ<br/>ρη καὶ ὑμᾶς ὡπ'· ἀμὲν ὅκ' ἡναις πᾶς</p></div><div data-bbox=\"160 285 225 335\" data-label=\"Text\"><p>ρμ<br/>S</p></div><div data-bbox=\"265 445 905 610\" data-label=\"Text\"><p><b>Η</b> μέραις μετὰ τῇ ἡμ' θίτιμ ἐκ ἡναις· ὅν λι-<br/>ος σκοπισθῆσθαι· καὶ ἡσθλὴ μὴ οὐδὲ<br/>σὴ τὸ φᾶρος αὐτῷ· καὶ οἱ αὐτῷ τῷ<br/>οὐκ οὐδὲ ὡπ'· ἐκ τῷ ὡπ'· καὶ αἱ δὲ<br/>μᾶς αἱ ἐμ' τοῖς οὐμοῖς σαβ' θήσομαι·</p></div><div data-bbox=\"160 450 225 505\" data-label=\"Text\"><p>ρμ<br/>B</p></div><div data-bbox=\"265 610 890 810\" data-label=\"Text\"><p><b>Κ</b> αὶ τότ' ὅτ' ὡπ'· τῷ ὑπ' τοῦ ἀμὲν β' χόμε-<br/>μορ' ἐμ' φ' ἔλπισ' μετὰ δὲ μᾶς<br/>πολλῆς καὶ δόξης· καὶ τότ' αὖ ὡπ' ἄβ-<br/>λᾶ τοῖς ἀνθρώπ' ὡπ'· καὶ ἐπ' σιμ' ἀν' ἡ<br/>τοῖς ἐκ λεκ τοῖς ὡπ'· ὅκ' τῷ ὡπ' ὡπ'<br/>ραμ' ἀμ' ἔμ'· αὖ ὡπ' κρου γῆς, ἔσας αὖ</p></div><div data-bbox=\"160 610 225 665\" data-label=\"Text\"><p>ρμ<br/>B</p></div>",
+      "image_size": [
+        1438,
+        1808
+      ],
+      "prompt_tokens": 3010,
+      "new_tokens": 1037,
+      "preprocess_ms": 763.8449999690056,
+      "first_token_ms": 34826.189999997616,
+      "decode_ms": 62302.24000000954,
+      "tok_per_s": 16.62861560033542,
+      "elapsed_ms": 97892.27499997616
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10936
+}

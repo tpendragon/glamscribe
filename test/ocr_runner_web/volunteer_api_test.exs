@@ -407,7 +407,8 @@ defmodule OcrRunnerWeb.VolunteerApiTest do
     assert {:ok, 2} = Client.run(opts)
 
     for p <- Repo.all(from p in Page, where: p.item_id == ^item.id) do
-      assert p.route["input"] == "raw" and p.route["pipeline"] == "lighton4b"
+      # typescript: browser Chandra 2 for volunteers (approved 2026-11-29)
+      assert p.route["input"] == "raw" and p.route["pipeline"] == "browser-chandra2"
       assert p.route["material"] == "typewritten"
     end
   end

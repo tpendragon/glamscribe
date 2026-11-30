@@ -1,0 +1,82 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1540,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8704.210000038147,
+  "results": [
+    {
+      "spec": "es_poster__6384385d_000",
+      "text": "<div data-bbox=\"69 29 172 92\" data-label=\"Image\"><img alt=\"Escudo Nacional de Bolivia\"/></div>\n<div data-bbox=\"29 93 208 103\" data-label=\"Text\"><p>ESTADO PLURINACIONAL DE BOLIVIA</p></div>\n<div data-bbox=\"412 28 588 91\" data-label=\"Image\"><img alt=\"Logo Ministerio de Salud\"/></div>\n<div data-bbox=\"792 29 954 92\" data-label=\"Image\"><img alt=\"Logo Bono Juana Azurduy\"/></div>\n<div data-bbox=\"61 146 241 275\" data-label=\"Text\"><h1>6</h1></div>\n<div data-bbox=\"284 142 954 281\" data-label=\"Section-Header\"><h2>PASOS SENCILLOS<br/>PARA COBRAR TU<br/>BONO JUANA AZURDUY</h2></div>\n<div data-bbox=\"110 320 188 424\" data-label=\"Text\"><h3>1</h3></div>\n<div data-bbox=\"241 304 486 454\" data-label=\"Image\"><img alt=\"Paso 1: Una mujer camina hacia un centro de salud llamado 'CARANDA EL CARMEN'.\"/></div>\n<div data-bbox=\"82 440 367 470\" data-label=\"Text\"><p>1. Asiste al establecimiento de salud más cercano a tu casa.</p></div>\n<div data-bbox=\"574 320 652 424\" data-label=\"Text\"><h3>2</h3></div>\n<div data-bbox=\"688 304 934 454\" data-label=\"Image\"><img alt=\"Paso 2: Una mujer sostiene a un bebé recién nacido.\"/></div>\n<div data-bbox=\"552 440 780 470\" data-label=\"Text\"><p>2. Recibe la atención médica correspondiente.</p></div>\n<div data-bbox=\"110 500 188 604\" data-label=\"Text\"><h3>3</h3></div>\n<div data-bbox=\"224 486 469 636\" data-label=\"Image\"><img alt=\"Paso 3: Una mujer se sienta en una mesa de un centro de salud, mientras un médico le atiende.\"/></div>\n<div data-bbox=\"80 628 442 672\" data-label=\"Text\"><p>3. Una vez que te realicen la atención médica te inscribes en el formulario único del Bono Juana Azurduy.</p></div>\n<div data-bbox=\"574 500 652 604\" data-label=\"Text\"><h3>4</h3></div>\n<div data-bbox=\"688 486 934 636\" data-label=\"Image\"><img alt=\"Paso 4: Una mujer utiliza una computadora portátil para inscribirse al Bono.\"/></div>\n<div data-bbox=\"556 628 916 672\" data-label=\"Text\"><p>4. Inscriba al Bono, tus datos se introducen al sistema de registro de beneficiarias del Programa.</p></div>\n<div data-bbox=\"110 700 188 804\" data-label=\"Text\"><h3>5</h3></div>\n<div data-bbox=\"224 686 469 836\" data-label=\"Image\"><img alt=\"Paso 5: Una mujer abraza a un bebé mientras espera en un centro de salud.\"/></div>\n<div data-bbox=\"80 819 438 877\" data-label=\"Text\"><p>5. Esta lista llega a las instituciones habilitadas para el pago. En el establecimiento de salud te informarán dónde y cómo se realiza el cobro.</p></div>\n<div data-bbox=\"574 700 652 804\" data-label=\"Text\"><h3>6</h3></div>\n<div data-bbox=\"688 686 934 836\" data-label=\"Image\"><img alt=\"Paso 6: Una mujer recibe su Bono Juana Azurduy en un centro de salud.\"/></div>\n<div data-bbox=\"559 822 889 866\" data-label=\"Text\"><p>6. Una vez cumplidos estos pasos, después de un mes estás habilitada para cobrar tu Bono.</p></div>\n<div data-bbox=\"42 898 173 915\" data-label=\"Section-Header\"><h3>RECUERDA</h3></div>\n<div data-bbox=\"39 915 473 959\" data-label=\"Text\"><p>* Si estás embarazada debes inscribirte con la fotocopia de cédula de identidad y tu carnet prenatal (CLAP), si tienes un hijo menor de un año debes inscribirlo con la fotocopia del certificado de nacimiento y la fotocopia de cédula de identidad de la madre o tutor.</p></div>\n<div data-bbox=\"39 957 462 980\" data-label=\"Text\"><p>* Debes asistir al centro de salud para que registren tus datos en las fechas que indica tu médico, para así continuar recibiendo el Bono.</p></div>\n<div data-bbox=\"517 939 896 959\" data-label=\"Text\"><p><b>La salud... un derecho para vivir bien</b></p></div>",
+      "image_size": [
+        927,
+        1295
+      ],
+      "prompt_tokens": 1605,
+      "new_tokens": 1364,
+      "preprocess_ms": 458.3799999952316,
+      "first_token_ms": 13361.730000019073,
+      "decode_ms": 89988.1099999547,
+      "tok_per_s": 15.146445458190934,
+      "elapsed_ms": 103808.219999969
+    },
+    {
+      "spec": "es_ephemera__7956fa3b_000",
+      "text": "<div data-bbox=\"38 49 114 126\" data-label=\"Image\"><img alt=\"Amnesty International logo, a stylized 'A' inside a circle.\"/></div><div data-bbox=\"119 56 653 106\" data-label=\"Section-Header\"><h1>amnesty<br/>international news release</h1></div><div data-bbox=\"119 112 740 139\" data-label=\"Text\"><p>International Secretariat, 10 Southampton Street, London WC2E 7HF, England<br/>Telephone: 01-836 7788 Telegrams: Amnesty London Telex: 28502</p></div><div data-bbox=\"854 61 921 147\" data-label=\"Image\"><img alt=\"United Nations Human Rights Award logo, featuring a laurel wreath and the text 'United Nations Human Rights Award'.\"/></div><div data-bbox=\"122 168 178 181\" data-label=\"Text\"><p>NR 28</p></div><div data-bbox=\"537 168 771 194\" data-label=\"Text\"><p>AI Index: AMR 34/28/79<br/>Distr: NS/PO/CO</p></div><div data-bbox=\"479 226 842 260\" data-label=\"Text\"><p>Embargo: <u>1200 hs. GMT del miércoles</u><br/><u>12 de septiembre de 1979</u></p></div><div data-bbox=\"164 291 794 324\" data-label=\"Section-Header\"><h2><u>AMNISTIA INTERNACIONAL INICIA UNA CAMPAÑA CONTRA LOS ASESINATOS</u><br/><u>POLITICOS EN GUATEMALA</u></h2></div><div data-bbox=\"124 343 845 436\" data-label=\"Text\"><p>Amnistía Internacional inició hoy (miércoles 12 de septiembre de 1979) una importante campaña internacional dirigida a poner fin a la ola de asesinatos políticos, torturas y secuestros en Guatemala, que ha costado la vida de más de 2,000 personas en los últimos 16 meses.</p></div><div data-bbox=\"126 448 736 488\" data-label=\"Text\"><p>La campaña de AI concide con el 141er. aniversario de la independencia del país que se conmemorará el 15 de septiembre.</p></div><div data-bbox=\"126 500 836 567\" data-label=\"Text\"><p>La campaña se concentrará en dar a conocer las formas de represión en Guatemala y en organizar peticiones por personas de todo el mundo para que las autoridades guatemaltecas pongan fin a las matanzas.</p></div><div data-bbox=\"126 578 836 827\" data-label=\"Text\"><p>La violencia se incrementó en mayo de 1978 a raíz de la matanza de 100 indios Kekchies incluyendo a 25 mujeres y niños, en la ciudad de Panzós, en el norte de Guatemala. Los Kekchies habían llegado a la ciudad para reunirse con las autoridades locales para discutir sus reclamaciones sobre las tierras que habían labrado por varias generaciones. Los residentes del lugar dijeron más tarde que dos días antes de la llegada de los indios a la ciudad, ya se habían preparado las fosas comunes para todos ellos. Amnistía Internacional atribuye la responsabilidad por la nueva ola de violencia al gobierno, a los militares y las fuerzas de seguridad y a los semi clandestinos</p></div><div data-bbox=\"785 837 836 850\" data-label=\"Text\"><p>/2...</p></div><div data-bbox=\"34 859 933 932\" data-label=\"Text\"><p>Amnesty International is a worldwide movement which works impartially for the release of prisoners of conscience: men and women detained anywhere for their beliefs, colour, ethnic origin, sex, religion or language, provided they have neither used nor advocated violence. Amnesty International opposes torture and the death penalty in all cases without reservation and advocates fair and prompt trials for all political prisoners. Amnesty International is independent of any government, political grouping, ideology, economic interest or religious creed. It is financed by its membership and by subscriptions from all parts of the world. Amnesty International has consultative status with the United Nations (E/COSOC), UNHSCO and the Council of Europe, has cooperative relations with the Inter-American Commission on Human Rights of the Organization of American States, and is a member of the Coordinating Committee of the Bureau for the Placement and Education of African Refugees of the Organization of African Unity.</p></div>",
+      "image_size": [
+        890,
+        1348
+      ],
+      "prompt_tokens": 1621,
+      "new_tokens": 1133,
+      "preprocess_ms": 496.9050000309944,
+      "first_token_ms": 14144.615000009537,
+      "decode_ms": 178207.7049999833,
+      "tok_per_s": 6.352138365735118,
+      "elapsed_ms": 192849.22500002384
+    },
+    {
+      "spec": "es_ephemera__42d901a6_000",
+      "text": "<div data-bbox=\"104 81 901 306\" data-label=\"Section-Header\"><h1><b>BASTA</b><br/><i>de</i> <b>MENTIRA</b><br/><b>ELECTORAL</b></h1></div><div data-bbox=\"762 57 901 154\" data-label=\"Image\"><img alt=\"Circular logo containing the letter 'A'.\"/>A circular logo containing the letter 'A' in a bold, sans-serif font. The circle has a thick border.</div><div data-bbox=\"160 308 848 414\" data-label=\"Text\"><p><b>UN PUEBLO ORGANIZADO<br/>NO VOTA, DECIDE</b></p></div><div data-bbox=\"125 421 496 803\" data-label=\"Image\"><img alt=\"Illustration of a clenched fist.\"/>A high-contrast, black and white illustration of a clenched fist, symbolizing solidarity and resistance.</div><div data-bbox=\"518 414 912 816\" data-label=\"Image\"><img alt=\"Illustration of a person in a dynamic pose.\"/>A high-contrast, black and white illustration of a person in a dynamic, possibly dancing or fighting pose, with their arms raised and legs in motion.</div><div data-bbox=\"131 828 765 910\" data-label=\"Text\"><p><b>CENTRO CULTURAL<br/>CONARTE</b></p></div><div data-bbox=\"803 819 908 912\" data-label=\"Image\"><img alt=\"Small circular logo containing the letter 'A'.\"/>A small circular logo containing the letter 'A', identical to the one at the top right of the poster.</div>",
+      "image_size": [
+        971,
+        1236
+      ],
+      "prompt_tokens": 1615,
+      "new_tokens": 430,
+      "preprocess_ms": 402.7150000333786,
+      "first_token_ms": 14814.7349999547,
+      "decode_ms": 62150.34500002861,
+      "tok_per_s": 6.902616550234798,
+      "elapsed_ms": 77367.79500001669
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      113,
+      1,
+      13744,
+      {
+        "browser": 198,
+        "gpu-process": 3471,
+        "utility": 95,
+        "renderer": 9980
+      }
+    ],
+    [
+      306,
+      2,
+      17101,
+      {
+        "browser": 200,
+        "gpu-process": 5113,
+        "utility": 95,
+        "renderer": 11693
+      }
+    ]
+  ],
+  "peak_rss_mb": 18496
+}

@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8531.635000050068,
+  "results": [
+    {
+      "spec": "zh_toc__e762a83c_001",
+      "text": "<div data-bbox=\"365 87 625 125\" data-label=\"Section-Header\"><h1>目 录</h1></div><div data-bbox=\"156 137 688 172\" data-label=\"Section-Header\"><h2>第一章 档案馆概况</h2></div><div data-bbox=\"62 187 866 365\" data-label=\"List-Group\"><ul style=\"list-style-type: none;\"><li>一、历史沿革 ..... (1)</li><li>二、业务工作发展概况 ..... (2)</li><li>三、档案资料来源 ..... (4)</li><li>四、利用工作概况 ..... (6)</li></ul></div><div data-bbox=\"158 403 728 437\" data-label=\"Section-Header\"><h2>第二章 馆藏档案情况</h2></div><div data-bbox=\"223 451 662 485\" data-label=\"Section-Header\"><h3>第一节 建国前档案</h3></div><div data-bbox=\"128 500 868 536\" data-label=\"Text\"><p>旧政权全宗汇集 ..... (9)</p></div><div data-bbox=\"223 546 913 584\" data-label=\"Section-Header\"><h3>第二节 新中国成立后重要全宗介绍</h3></div><div data-bbox=\"68 598 893 827\" data-label=\"List-Group\"><ul style=\"list-style-type: none;\"><li>一、中共全椒县委员会全宗 ..... (11)</li><li>二、全椒县人民政府全宗 ..... (21)</li><li>三、全椒县革命委员会全宗 ..... (31)</li><li>四、“四清”工作组全宗 ..... (36)</li><li>五、区乡镇全宗综合介绍 ..... (38)</li></ul></div>",
+      "image_size": [
+        1193,
+        2000
+      ],
+      "prompt_tokens": 2776,
+      "new_tokens": 468,
+      "preprocess_ms": 708.8149999976158,
+      "first_token_ms": 29640.185000002384,
+      "decode_ms": 27759.625,
+      "tok_per_s": 16.822993826465595,
+      "elapsed_ms": 58108.625
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11411
+}

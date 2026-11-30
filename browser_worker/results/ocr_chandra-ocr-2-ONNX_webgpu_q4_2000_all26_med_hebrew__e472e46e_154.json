@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7442.274999976158,
+  "results": [
+    {
+      "spec": "med_hebrew__e472e46e_154",
+      "text": "<div data-bbox=\"395 162 885 455\" data-label=\"Text\"><p>והסמוכנו לשלום והשיכלנו מכתב כל<br/>מירב ומורה וליסטם בהרץ והתכנו<br/>לחץ ולחסד ולרחמים ולריסוק בעיניך<br/>ובטיט כל רוחיכם והתחזקנו לביכם<br/>לחיים ולשמחה ולשלום והשמח ע<br/>קבל תפלתכם בשנענינו מלך כי מלך<br/>שנענינו תפלה ותחזקנו ומהר בנתי שדמו<br/>תפלה</p></div><div data-bbox=\"490 460 810 530\" data-label=\"Text\"><p>ובעמדתך על הדבר שיש מוכבבנות<br/>י' יסודך על מכתבך והתחזקנו<br/>והתחזקנו</p></div><div data-bbox=\"420 530 885 600\" data-label=\"Text\"><p>בשם ל' שד' א' פ' ב' בשם א' מלך<br/>ומתכ' תחזקנו פסוקי ל' ב' ב' מלך</p></div><div data-bbox=\"395 600 885 715\" data-label=\"Text\"><p>ברחמינו ברחמינו ברחמינו<br/>המלך המלך המלך המלך המלך<br/>המלך המלך המלך המלך המלך</p></div><div data-bbox=\"200 930 265 965\" data-label=\"Page-Footer\"><p>76</p></div>",
+      "image_size": [
+        1375,
+        1891
+      ],
+      "prompt_tokens": 2982,
+      "new_tokens": 443,
+      "preprocess_ms": 758.085000038147,
+      "first_token_ms": 34194.80499994755,
+      "decode_ms": 26398.330000042915,
+      "tok_per_s": 16.7434833945663,
+      "elapsed_ms": 61351.22000002861
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      69,
+      1,
+      9019,
+      {
+        "browser": 195,
+        "gpu-process": 1829,
+        "utility": 92,
+        "renderer": 6903
+      }
+    ]
+  ],
+  "peak_rss_mb": 11122
+}

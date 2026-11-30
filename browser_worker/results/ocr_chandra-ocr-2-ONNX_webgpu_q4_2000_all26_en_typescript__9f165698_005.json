@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7588.149999976158,
+  "results": [
+    {
+      "spec": "en_typescript__9f165698_005",
+      "text": "<div data-bbox=\"474 47 506 61\" data-label=\"Page-Header\"><p>-6-</p></div><div data-bbox=\"149 121 629 139\" data-label=\"Text\"><p>This order shall become effective on <u>June 3, 1940.</u></p></div><div data-bbox=\"150 180 865 274\" data-label=\"Text\"><p>I hereby further direct that a poster, in form and format as heretofore used by the Labor Department in connection with the administration of the Minimum Wage Law, be prepared, printed and hereto annexed, after receiving my signed approval. Such poster shall be for conspicuous posting and display in all establishments of this State where employees in the restaurant industry are engaged.</p></div><div data-bbox=\"152 283 845 319\" data-label=\"Text\"><p>Witness my hand and the seal of the Department of Labor, this 22nd day of March, 1940.</p></div><div data-bbox=\"561 358 788 388\" data-label=\"Text\"><p>Frieda S. Miller<br/>Industrial Commissioner</p></div><div data-bbox=\"154 421 217 435\" data-label=\"Text\"><p>FSM:MD</p></div><div data-bbox=\"155 480 227 493\" data-label=\"Text\"><p>S E A L</p></div>",
+      "image_size": [
+        1422,
+        1829
+      ],
+      "prompt_tokens": 2953,
+      "new_tokens": 365,
+      "preprocess_ms": 748.414999961853,
+      "first_token_ms": 33155.46500003338,
+      "decode_ms": 21706.79500001669,
+      "tok_per_s": 16.76894262832077,
+      "elapsed_ms": 55610.67500001192
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 12182
+}

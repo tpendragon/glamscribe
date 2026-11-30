@@ -1,0 +1,14 @@
+{
+  "error": null,
+  "note": "browser Chandra 2 (1540 px, 1.2 MP, 8192 tokens) fails on this page with a WebGPU buffer-download error from onnxruntime-web, even alone in a fresh browser at <15 GB; recorded as a failed read (no text)",
+  "results": [
+    {
+      "spec": "en_pamphlet__0a443cd0_020",
+      "text": "",
+      "raw": "",
+      "error": "OrtRun: webgpu BufferManager::Download map_async failed (MapAsyncStatus 4)",
+      "new_tokens": 0,
+      "elapsed_ms": 0
+    }
+  ]
+}

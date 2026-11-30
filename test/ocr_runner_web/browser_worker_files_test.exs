@@ -36,7 +36,25 @@ defmodule OcrRunnerWeb.BrowserWorkerFilesTest do
     hook = File.read!(Path.expand("../../lib/ocr_runner_web/live/contribute_live.ex", __DIR__))
     assert hook =~ ~S|const INST = "ocr_volunteer_institutions"|
     assert hook =~ ~S|this.pushEvent("institutions_pref", { institutions: prefs })|
-    assert hook =~ ~S|postMessage({ coordinator: location.origin, token, models, institutions,|
+    assert hook =~ ~S|this.spawn({ coordinator: location.origin, token, models, institutions,|
+  end
+
+  test "a GPU failure restarts the worker with its lease, and both hosts honour it" do
+    worker = File.read!(Path.join(@dir, "worker.js"))
+    # first failure: a fresh worker retries the same lease (at the fallback size)
+    assert worker =~ ~S|resume: { unit, hosting, attempt: attempt + 1 }|
+    assert worker =~ ~S|read.max_pixels = fallback|
+    # a resumed worker skips leasing
+    assert worker =~ ~S|let unit = resumed?.unit;|
+
+    # the volunteer page (ContributeLive's hook) and the dev page both respawn
+    hook = File.read!(Path.expand("../../lib/ocr_runner_web/live/contribute_live.ex", __DIR__))
+    assert hook =~ ~S|if (data.type === "restart") {|
+    assert hook =~ ~S|this.spawn(data.cfg)|
+    assert File.read!(Path.join(@dir, "index.html")) =~ ~S|spawn(data.cfg)|
+
+    # Chandra falls back to the size its eval run measured
+    assert File.read!(Path.join(@dir, "ocr.js")) =~ "fallbackPixels: 1_200_000"
   end
 
   test "the served files are the top-level .js files the Dockerfile copies" do

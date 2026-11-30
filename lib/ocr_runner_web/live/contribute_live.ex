@@ -26,7 +26,7 @@ defmodule OcrRunnerWeb.ContributeLive do
     {"LightOnOCR-3 1B · 730 MB download · ~7 GB memory", "tpendragon/LightOnOCR-3-1B-ONNX"},
     {"LightOnOCR-3 4B (Japanese woodblock, Chinese tables) · 3.3 GB download · ~18 GB memory · 32 GB+ machines",
      "tpendragon/LightOnOCR-3-4B-ONNX"},
-    {"Chandra OCR 2 (Hebrew print) · 3.3 GB download · ~15 GB memory · 32 GB+ machines",
+    {"Chandra OCR 2 (typescript, English and Hebrew print, Chinese contents pages, Latin manuscripts, more) · 3.3 GB download · ~12 GB memory · 32 GB+ machines",
      "tpendragon/chandra-ocr-2-ONNX"},
     {"Nemotron Parse 0.6B (modern Greek) · 470 MB download · ~3 GB memory",
      "tpendragon/Nemotron-3.5-Parse-ONNX"}
@@ -754,11 +754,19 @@ defmodule OcrRunnerWeb.ContributeLive do
           destroyed() { this.stop() },
 
           start(token, models, institutions = []) {
+            this.spawn({ coordinator: location.origin, token, models, institutions, device: "webgpu", maxSide: 1024, once: false })
+          },
+          // also how the worker restarts itself after a GPU failure: it can't
+          // reset a poisoned ONNX Runtime in place, so it hands us its config
+          // (with the lease to retry) and we start a fresh one
+          spawn(cfg) {
             this.stop()
             this.worker = new Worker("/volunteer/worker.js", { type: "module" })
             this.worker.onerror = (e) => this.pushEvent("worker", { type: "error", msg: e.message || "worker failed to load" })
             this.worker.onmessage = ({ data }) => {
-              if (data.type === "result") {
+              if (data.type === "restart") {
+                this.spawn(data.cfg)
+              } else if (data.type === "result") {
                 this.pushEvent("worker", {
                   type: "result", status: data.status, image_url: data.image_url,
                   text: (data.text || "").slice(0, 600),
@@ -768,7 +776,7 @@ defmodule OcrRunnerWeb.ContributeLive do
                 this.pushEvent("worker", data)
               }
             }
-            this.worker.postMessage({ coordinator: location.origin, token, models, institutions, device: "webgpu", maxSide: 1024, once: false })
+            this.worker.postMessage(cfg)
           },
           stop() { this.worker?.terminate(); this.worker = null },
         }

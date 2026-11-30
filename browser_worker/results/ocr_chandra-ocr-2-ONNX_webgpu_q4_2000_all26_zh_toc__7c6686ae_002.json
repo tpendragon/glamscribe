@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8984.300000011921,
+  "results": [
+    {
+      "spec": "zh_toc__7c6686ae_002",
+      "text": "<div data-bbox=\"421 196 572 223\" data-label=\"Section-Header\"><h2>目 录</h2></div><div data-bbox=\"375 262 610 284\" data-label=\"Section-Header\"><h3>上编 民国档案</h3></div><div data-bbox=\"214 362 772 385\" data-label=\"Section-Header\"><h4>国民党党务机构、行政机构、社会团体档案</h4></div><div data-bbox=\"124 422 869 910\" data-label=\"List-Group\"><ul style=\"list-style-type: none; padding-left: 0;\"><li>一、中国国民党重庆市执行委员会..... ( 3 )</li><li>二、重庆市政府..... ( 5 )</li><li>三、四川省第三区行政督察专员公署..... ( 8 )</li><li>四、江巴璧合四县特组峡防团练局..... ( 11 )</li><li>五、嘉陵江三峡乡村建设实验区署..... ( 12 )</li><li>六、北碚管理局..... ( 13 )</li><li>七、重庆市社会局..... ( 16 )</li><li>八、重庆市警察局..... ( 18 )</li><li>九、重庆市民政局..... ( 20 )</li><li>一〇、重庆市财政局..... ( 21 )</li><li>一一、重庆市教育局..... ( 23 )</li><li>一二、重庆市卫生局..... ( 25 )</li><li>一三、重庆市工务局..... ( 26 )</li><li>一四、重庆市公用局..... ( 28 )</li><li>一五、重庆市地政局..... ( 29 )</li><li>一六、重庆市粮政局..... ( 31 )</li><li>一七、重庆市粮食管理委员会..... ( 32 )</li><li>一八、经济部重庆商品检验局..... ( 33 )</li></ul></div><div data-bbox=\"757 931 849 947\" data-label=\"Page-Footer\"><p>— 1 —</p></div>",
+      "image_size": [
+        1342,
+        1938
+      ],
+      "prompt_tokens": 3007,
+      "new_tokens": 530,
+      "preprocess_ms": 761.75,
+      "first_token_ms": 34892.110000014305,
+      "decode_ms": 31620.25499999523,
+      "tok_per_s": 16.729782855959883,
+      "elapsed_ms": 67274.11500000954
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      77,
+      1,
+      9169,
+      {
+        "browser": 195,
+        "gpu-process": 1823,
+        "utility": 92,
+        "renderer": 7059
+      }
+    ]
+  ],
+  "peak_rss_mb": 11926
+}

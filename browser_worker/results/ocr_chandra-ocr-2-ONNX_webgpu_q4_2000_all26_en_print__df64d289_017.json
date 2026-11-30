@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8615.870000004768,
+  "results": [
+    {
+      "spec": "en_print__df64d289_017",
+      "text": "<div data-bbox=\"118 98 692 130\" data-label=\"Section-Header\"><h1>BLACK OPALS</h1></div><div data-bbox=\"119 156 262 173\" data-label=\"Text\"><p>VOLUME 1</p></div><div data-bbox=\"313 155 480 172\" data-label=\"Text\"><p>SPRING 1927</p></div><div data-bbox=\"544 153 691 171\" data-label=\"Text\"><p>NUMBER 1</p></div><div data-bbox=\"326 223 459 243\" data-label=\"Text\"><p><i>Nellie R. Bright</i></p><p>Ennui</p></div><div data-bbox=\"321 255 489 275\" data-label=\"Text\"><p>LONGINGS</p></div><div data-bbox=\"313 293 499 311\" data-label=\"Text\"><p><i>Nellie R. Bright</i></p></div><div data-bbox=\"121 329 698 710\" data-label=\"Text\"><p>I want to slay all the things just things<br/>That they tell me I must do.<br/>I would drown them all in the tears I weep<br/>When each breathless day is through.<br/>I want to flee to a cool sand dune<br/>On a wind-swept beach where the humming tune<br/>Of the wind, and the waves, and the heart of me<br/>Drums in my ears, and my lips are wet with the tang<br/>of the sea.<br/>I want to feel the rain on my cheek,<br/>The thrill that comes from a lark's long note,<br/>I want to see the sky at dawn thru the lacy green of<br/>a willow tree.<br/>I want to look deep in a pool at night, and see the<br/>stars<br/>Flash flame like the fire in black opals.</p></div><div data-bbox=\"65 732 618 912\" data-label=\"Text\"><p><i>Alan B. Cheelon</i><br/><i>Langston Hughes</i></p></div><div data-bbox=\"521 698 768 848\" data-label=\"Text\"><p><i>James H. Young</i></p></div>",
+      "image_size": [
+        1319,
+        1971
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 587,
+      "preprocess_ms": 748.2900000214577,
+      "first_token_ms": 34194.25999999046,
+      "decode_ms": 35027.82499998808,
+      "tok_per_s": 16.72955714493262,
+      "elapsed_ms": 69970.375
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11114
+}

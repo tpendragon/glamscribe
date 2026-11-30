@@ -51,10 +51,16 @@
     const f = new FormData(e.target);
     const device = f.get("device");
     const coordinator = new URL(f.get("coordinator"), location.href).href.replace(/\/$/, "");
-    const worker = new Worker("./worker.js", { type: "module" });
     window.__results = [];
-
-    worker.onmessage = ({ data }) => {
+    // the worker asks for a fresh copy of itself after a GPU failure
+    // (worker.js: a poisoned ONNX Runtime can't be reset in place)
+    const spawn = (cfg) => {
+      const worker = new Worker("./worker.js", { type: "module" });
+      worker.onmessage = onmessage(worker);
+      worker.postMessage(cfg);
+    };
+    const onmessage = (worker) => ({ data }) => {
+      if (data.type === "restart") { worker.terminate(); spawn(data.cfg); }
       if (data.type === "log") log(data.msg);
       if (data.type === "result") {
         window.__results.push(data);
@@ -64,7 +70,7 @@
       if (data.type === "done") { log("done"); window.__done = { results: window.__results }; }
     };
 
-    worker.postMessage({
+    spawn({
       coordinator, token: f.get("token"), device,
       model: f.get("model"), // dtype comes from MODELS in ocr.js
       maxSide: 1024, once: f.get("once") === "on",

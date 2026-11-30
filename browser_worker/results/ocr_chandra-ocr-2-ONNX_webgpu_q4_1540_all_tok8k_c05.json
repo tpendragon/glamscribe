@@ -1,0 +1,90 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1540,
+  "error": "Error: failed to call OrtRun(). ERROR_CODE: 1, ERROR_MESSAGE: /mnt/azure_nvme_temp/_work/1/s/onnxruntime/core/providers/webgpu/buffer_manager.cc:643 void onnxruntime::webgpu::BufferManager::Download(WGPUBuffer, void *, size_t) const map_async_result.status == wgpu::MapAsyncStatus::Success was false. Failed to download data from buffer. wgpu::MapAsyncStatus value: 4, message: Failed to execute 'mapAsync' on 'GPUBuffer': Device was lost before MapAsync completed.\n\n    at V (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:11167:13)\n    at nr (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:12152:124)\n    at async gr.run (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:12424:168)\n    at async a.run (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:9012:15)\n    at async sessionRun (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:24629:20)\n    at async closure.encode_image (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:29874:23)\n    at async generic_text_to_text_forward (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:27202:35)\n    at async closure.image_text_to_text_forward [as _forward] (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:27276:10)\n    at async closure.forward (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:26563:12)\n    at async closure.generate (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:26927:17)",
+  "results": [
+    {
+      "spec": "el_print__84d844c6_001",
+      "text": "<div data-bbox=\"131 56 222 89\" data-label=\"Section-Header\"><h2>ΠΕΜΠΤΗ</h2></div><div data-bbox=\"78 102 274 135\" data-label=\"Section-Header\"><h3>◆ 21 ΣΕΠΤΕΜΒΡΗ ◆</h3></div><div data-bbox=\"128 165 232 189\" data-label=\"Section-Header\"><h4>Κεντρική Σκηνή</h4></div><div data-bbox=\"43 207 294 232\" data-label=\"Text\"><p><b>21.30:</b> Συναυλία με τον <b>Παντελή θαλασσινό</b></p></div><div data-bbox=\"43 237 312 363\" data-label=\"Text\"><p><b>23.00:</b> «Όταν σφίγγουν το χέρι», αφιέρωμα σε τραγούδια του μεγάλου μας μουσικοσυνθέτη <b>Μίκη Θεοδωράκη</b>, με τη <b>Λαϊκή Ορχήστρα «Μίκης Θεοδωράκης»</b>, Τραγουδούν: <b>Βασίλης Λέκκας</b>, <b>Κίτρινα Ποδήλατα</b>, <b>Ζωή Παπαδοπούλου</b></p></div><div data-bbox=\"138 384 222 406\" data-label=\"Section-Header\"><h4>Λαϊκή Σκηνή</h4></div><div data-bbox=\"43 425 295 449\" data-label=\"Text\"><p><b>21.00:</b> Συναυλία με τον <b>Δημήτρη Μυστακίδη</b></p></div><div data-bbox=\"43 455 300 504\" data-label=\"Text\"><p><b>22.30:</b> Ρεμπέτικο γλέντι, <b>Ο Τζώρτζης και το «Ανθηφόρ»</b></p></div><div data-bbox=\"43 513 261 535\" data-label=\"Text\"><p><b>23.30:</b> Γλέντι με τον <b>Κώστα Μακεδόνα</b></p></div><div data-bbox=\"126 559 232 582\" data-label=\"Section-Header\"><h4>Μαθητική Σκηνή</h4></div><div data-bbox=\"43 601 292 625\" data-label=\"Text\"><p><b>20.00:</b> Συναυλία με μαθητικά συγκροτήματα</p></div><div data-bbox=\"43 630 292 680\" data-label=\"Text\"><p><b>20.45:</b> Workshop: «Με πένάκι και με σπρέι κόντρα στο μύθο του φασισμού»</p></div><div data-bbox=\"43 687 306 735\" data-label=\"Text\"><p><b>21.15:</b> Stand up Comedy με τον <b>Χριστόφορο Ζαραλίκου</b></p></div><div data-bbox=\"43 743 312 816\" data-label=\"Text\"><p><b>22.00:</b> Συναυλίες με τους <b>Rebellion Connexion</b> και <b>Φρανκ, Dead South Dealers, Mother of Millions, Pulse R, Sober on Tuxedos</b></p></div><div data-bbox=\"43 882 280 902\" data-label=\"Text\"><p>Ενίσχυση οικονομικά το φεστιβάλ ΚΝΕ-«Οδηγητή»!</p></div><div data-bbox=\"439 56 565 89\" data-label=\"Section-Header\"><h2>ΠΑΡΑΣΚΕΥΗ</h2></div><div data-bbox=\"400 102 598 135\" data-label=\"Section-Header\"><h3>◆ 22 ΣΕΠΤΕΜΒΡΗ ◆</h3></div><div data-bbox=\"450 165 554 189\" data-label=\"Section-Header\"><h4>Κεντρική Σκηνή</h4></div><div data-bbox=\"365 201 634 392\" data-label=\"Text\"><p><b>21.30:</b> «Το μέλλον δε θα ρθει από μονάχο του...» Αφιέρωμα σε τραγούδια για την επαναστατική αλλαγή του κόσμου. Καλλιτεχνική επιμέλεια: <b>Θάνος Μικρούτσικος</b>, Τραγουδούν: <b>Ρίτα Αντωνοπούλου</b>, <b>Κώστας Θωμάδης</b>, <b>Πάνος Μπούσαλης</b><br/><b>23.00:</b> Αφιέρωμα στον Δημήτρη Μητροπάνο με τους <b>Μελίνα Ασλανίδου</b>, <b>Δημήτρη Μπάση</b>, <b>Βασίλη Κορακάκη</b>, <b>Κώστα Τριανταφυλλίδη</b></p></div><div data-bbox=\"459 409 544 432\" data-label=\"Section-Header\"><h4>Λαϊκή Σκηνή</h4></div><div data-bbox=\"365 445 634 504\" data-label=\"Text\"><p><b>20.00:</b> Κεντρική συζήτηση «Αλληθίες και Ψέματα για τη Σοσιαλιστική Επανάσταση»<br/><b>21.30:</b> «Ο Γκάτσος που αγάπησα» με τους <b>Μανώλη Μπτσιά και Καρυοφυλλιά Καραμηνίτη</b></p></div><div data-bbox=\"365 504 635 565\" data-label=\"Text\"><p><b>23.15:</b> Ικαριώτικο γλέντι με τον <b>Νίκο Φάκαρα</b></p></div><div data-bbox=\"449 584 554 607\" data-label=\"Section-Header\"><h4>Μαθητική Σκηνή</h4></div><div data-bbox=\"365 622 618 645\" data-label=\"Text\"><p><b>19.00:</b> Συναυλία με μαθητικά συγκροτήματα</p></div><div data-bbox=\"365 645 577 669\" data-label=\"Text\"><p><b>19.30:</b> Παιχνίδι με μαθητικές ομάδες</p></div><div data-bbox=\"365 670 624 742\" data-label=\"Text\"><p><b>20.00:</b> Μουσικο-αφηγηματικό αντιπολεμικό αφιέρωμα από μουσικές και θεατρικές μαθητικές ομάδες</p></div><div data-bbox=\"365 743 634 767\" data-label=\"Text\"><p><b>20.30:</b> Συναυλία με το συγκρότημα <b>Υπεραστικοί</b></p></div><div data-bbox=\"365 767 579 816\" data-label=\"Text\"><p><b>21.00:</b> Συζήτηση «Αν τρέμεις από αγανάκτηση για κάθε αδικία, είσαι σύντροφός μου...»</p></div><div data-bbox=\"365 816 566 839\" data-label=\"Text\"><p><b>22.00:</b> Συναυλία με τους <b>Strofi Band</b></p></div><div data-bbox=\"365 839 600 862\" data-label=\"Text\"><p><b>23.00:</b> Συναυλία με την <b>Πένυ Μπαλατζή</b></p></div><div data-bbox=\"365 862 626 910\" data-label=\"Text\"><p><b>23.45:</b> Συναυλία με τους <b>Ησάη Ματίμπα και Μύρωνα Στρατή</b></p></div><div data-bbox=\"770 56 874 89\" data-label=\"Section-Header\"><h2>ΣΑΒΒΑΤΟ</h2></div><div data-bbox=\"719 102 918 135\" data-label=\"Section-Header\"><h3>◆ 23 ΣΕΠΤΕΜΒΡΗ ◆</h3></div><div data-bbox=\"686 182 960 235\" data-label=\"Text\"><p><b>20.30</b> Χαιρετισμός του Γραμματέα του ΚΣ της ΚΝΕ <b>Νίκου Αρπατιέλου</b></p></div><div data-bbox=\"686 242 915 304\" data-label=\"Text\"><p><b>20.45</b> Ομιλία από τον ΓΓ της ΚΕ του ΚΚΕ, <b>Δημήτρη Κουτσούμπα</b></p></div><div data-bbox=\"770 339 877 363\" data-label=\"Section-Header\"><h4>Κεντρική Σκηνή</h4></div><div data-bbox=\"686 376 950 472\" data-label=\"Text\"><p><b>21.30:</b> Συναυλία-Αφιέρωμα στο Μάνο <b>Λοίζο</b> με τους με τους <b>Γιώργο Νταλάρα</b>, <b>Βασίλη Παπακωνσταντίνου</b>, <b>Μίλτο Πασχαλίδη</b>, <b>Μαρία Φαραντούρη</b> και <b>Ασπασία Στρατηγού</b></p></div><div data-bbox=\"779 486 867 510\" data-label=\"Section-Header\"><h4>Λαϊκή Σκηνή</h4></div><div data-bbox=\"686 524 846 547\" data-label=\"Text\"><p><b>21.30:</b> Γλέντι με τις <b>Smyrna</b></p></div><div data-bbox=\"686 548 953 668\" data-label=\"Text\"><p><b>22.30:</b> Ποντιακό γλέντι. <b>Ηλίας Υφαντίδης (λύρα)</b>, <b>Παναγιώτης Κοπαλίδης</b> και <b>Νώντας Κυργιάκης</b> (νταούλι). Συμμετέχει το χορευτικό της Ένωσης Ποντίων Περιστερίου και του Συλλόγου Ποντίων Φοιτητών Αττικής</p></div><div data-bbox=\"686 668 892 690\" data-label=\"Text\"><p><b>23.30:</b> Λαϊκό γλέντι με τη <b>Γλυκερία</b></p></div><div data-bbox=\"770 704 877 728\" data-label=\"Section-Header\"><h4>Μαθητική Σκηνή</h4></div><div data-bbox=\"686 742 947 816\" data-label=\"Text\"><p><b>18.45:</b> Βράβευση νικητριών ομάδων του 4<sup>ου</sup> Πανελλαδικού Μαθητικού Διαγωνισμού συλλογικής ερευνητικής εργασίας της ΚΝΕ και του «Οδηγητή»</p></div><div data-bbox=\"686 816 904 839\" data-label=\"Text\"><p><b>21.30:</b> Συναυλία με τον <b>George Zervos</b></p></div><div data-bbox=\"686 839 904 862\" data-label=\"Text\"><p><b>23.15:</b> Συναυλία με τους <b>Imam Baildi</b></p></div>",
+      "image_size": [
+        1291,
+        930
+      ],
+      "prompt_tokens": 1605,
+      "new_tokens": 3150,
+      "preprocess_ms": 454.7449999451637,
+      "first_token_ms": 14234.715000033379,
+      "decode_ms": 215203.97499996424,
+      "tok_per_s": 14.63262934618435,
+      "elapsed_ms": 229893.43499994278
+    },
+    {
+      "spec": "table_es__8ccffee5_007",
+      "text": "<div data-bbox=\"45 29 234 127\" data-label=\"Text\">\n<p>Todito eso lo aprendí recién nomás, en un taller de capacitación organizado por CIPCAI. Uyyy se me hizo tarde, me voy porque me están esperando para medir las troncas</p>\n</div>\n<div data-bbox=\"33 127 245 478\" data-label=\"Image\">\n<img alt=\"Illustration of three men in a forest. One man is sitting on a log, another is standing and shaking hands with a third man who is also standing. They are surrounded by trees and foliage.\"/>\n</div>\n<div data-bbox=\"138 285 192 322\" data-label=\"Text\">\n<p>Que te vaya bien!</p>\n</div>\n<div data-bbox=\"266 31 469 148\" data-label=\"Text\">\n<p>Yo también me voy compadre! Gracias por tus consejos, ahora sé que para tener una producción permanente de madera y otros productos, mi tierra necesita de un Manejo Forestal Sostenible...hoy mismo empezaré a trabajar así</p>\n</div>\n<div data-bbox=\"260 148 472 478\" data-label=\"Image\">\n<img alt=\"Illustration of two men in a forest. One man is wearing a hat and a red shirt, and the other is wearing a yellow shirt and a red cap. They are shaking hands.\"/>\n</div>\n<div data-bbox=\"33 515 472 940\" data-label=\"Image\">\n<img alt=\"Illustration of a dense forest with various trees and plants. Three men are walking through the forest. One man is pointing towards the trees. There are birds flying in the sky.\"/>\n</div>\n<div data-bbox=\"149 588 332 684\" data-label=\"Text\">\n<p>¡Hay que aprovechar y cuidar el bosque para mejorar nuestras condiciones de vida y asegurar el futuro de nuestros hijos!</p>\n</div>\n<div data-bbox=\"642 55 849 75\" data-label=\"Section-Header\">\n<h4>OFICINAS DE INFORMACIÓN Y CONSULTAS:</h4>\n</div>\n<div data-bbox=\"524 82 962 557\" data-label=\"Table\">\n<table border=\"1\">\n<thead>\n<tr>\n<th>LUGAR</th>\n<th>CIUDAD/COMUNIDAD</th>\n<th>DIRECCIÓN</th>\n<th>TELÉFONO(S)</th>\n<th>FAX</th>\n<th>CORREO ELECTRÓNICO</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>DIRECCIÓN GENERAL DE CIPCA</td>\n<td>La Paz</td>\n<td>Pasaje Fabiani,<br/>Av. 20 de Octubre<br/>y Campos 2578</td>\n<td>2-2432272<br/>2-2432276</td>\n<td>2-2432269</td>\n<td>cipca@caoba.entelnet.bo</td>\n</tr>\n<tr>\n<td>CIPCA SANTA CRUZ</td>\n<td>Sta. Cruz de la Sierra</td>\n<td>Av. 26 de Febrero 652</td>\n<td>3-3527366<br/>3-3521884</td>\n<td>3-3522338</td>\n<td>cipcascz@scbbs-bo.com</td>\n</tr>\n<tr>\n<td>SUPERINTENDENCIA FORESTAL</td>\n<td>Sta. Cruz de la Sierra</td>\n<td>Av. 2 de Agosto</td>\n<td>3-3488392<br/>3-3335204<br/>3-3488331</td>\n<td>3-3488391</td>\n<td>siforestal@cotas.com.bo</td>\n</tr>\n<tr>\n<td>UNIDAD OPERATIVA DE BOSQUE</td>\n<td>Sta. Rosa del Sara</td>\n<td>Ex-hospital Melchor Pinto Parada<br/>(a 2 cuadras de la plaza principal)</td>\n<td>3-231285</td>\n<td>3-231259</td>\n<td></td>\n</tr>\n<tr>\n<td>UNIDAD FORESTAL MUNICIPAL</td>\n<td>Sta. Rosa del Sara</td>\n<td>Ex-hospital Melchor Pinto Parada<br/>(a 2 cuadras de la plaza principal)</td>\n<td>3-231878<br/>3-237237</td>\n<td></td>\n<td></td>\n</tr>\n</tbody>\n</table>\n</div>\n<div data-bbox=\"658 582 830 604\" data-label=\"Text\">\n<p>Cartilla elaborada con apoyo del:</p>\n</div>\n<div data-bbox=\"682 615 781 652\" data-label=\"Text\">\n<p><b>Bolivia</b></p>\n</div>\n<div data-bbox=\"704 721 802 812\" data-label=\"Text\">\n<p><b>SNV</b></p>\n</div>\n<div data-bbox=\"762 661 775 910\" data-label=\"Text\">\n<p>Servicio holandés de cooperación al desarrollo</p>\n</div>\n<div data-bbox=\"520 916 971 952\" data-label=\"Text\">\n<p><b>Servicio holandés de cooperación al desarrollo</b></p>\n</div>\n<div data-bbox=\"248 959 262 975\" data-label=\"Page-Footer\">\n<p>14</p>\n</div>",
+      "image_size": [
+        1403,
+        856
+      ],
+      "prompt_tokens": 1633,
+      "new_tokens": 1415,
+      "preprocess_ms": 500.1700000166893,
+      "first_token_ms": 14087.159999966621,
+      "decode_ms": 94303.93999999762,
+      "tok_per_s": 14.994071297551681,
+      "elapsed_ms": 108891.26999998093
+    },
+    {
+      "spec": "el_print__43624dee_005",
+      "text": "<div data-bbox=\"489 108 612 125\" data-label=\"Page-Header\">— 134 —</div>\n<div data-bbox=\"232 135 871 786\" data-label=\"Text\">\n<p>τοῦ βασιλέως τῶν Περσῶν. Ὁ Χοσρός, καίπερ δεινὴς ὑποστὰς ἥττας, μετὰ νέου θάρρους συνωμολόγησε συνθήκην πρὸς τὸν χαγάνον τῶν Ἀθάρων ἐπὶ τῷ σκοπῷ τῆς ἐκπολιρκήσεως τῆς Κωνσταντινουπόλεως. Συνέταξε δὲ τρεῖς στρατιάς, ὣν ἡ μίᾃ ὑπὸ τὸν Σάρβαρον κατέλαβε τὰ περὶ τὴν Χαλκιδόννα καὶ ἐληΐζετο τὰ κατὰ τὰς ἁσιατικὰς ἀκτὰς προάστεια τοῦ Βυζαντίου, ἐν ῳ ἄφ' ἐτέρου ὁ χαγάνος τῶν Ἀθάρων ἐξαπέστειλλε τριακοντακιχιλίους Ἀθάρας, Σλάβους καὶ Γήπαιδας οἴτινες καὶ ἐπεράνησαν πρὸ τῶν μακρῶν τευχῶν. Ἐν ῳ δὲ ταῦτα ἐγίνοντο, ὁ Ἡράκλειος, ἐπιπστευτὴν συμμαχίαν τῶν ἐφῶν Τουρκῶν, τῶν Χαζάρων, εἶχεν εἰσβάλει εἰς τὴν Λαζικην, ἀποστείλας τὸν ἀδελφὸν Θεόδωρον κατὰ τῆς ὑπὸ τὸν Σάην περσικῆς στρατιάς. Ἐν ῳ δὲ ὁ Ἡράκλειος, ἐμπιστευθεὶς τὴν τύχην τῆς βασιλευούσης εἰς τὸν πατρικίον Βῶνον καὶ τὸν πατριάρχην Σέργιον, ἔθετε τὰς βάσεις νέων κατὰ τῶν βαρβάρων νικῶν, οἱ Ἀθάρες ἐπλησίασαν εἰς τὴν Κωνσταντινούπολιν, ὅπου ἔφθασε τῇ 29 Ἰουλίου καὶ αὐτὸς ὁ χαγάνος, ἀκολουθούμενος ὑπὸ τῆς ὑπολοίπου στρατιάς αὐτοῦ. Τῇ δὲ 31 Ἰουλίου ἤρξατο τῆς κατὰ τῶν τευχῶν ἐπιθέσεως ἀπὸ τῆς πύλης τῆς λεγομένης τοῦ Πολυανδρίου μέχρι τῆς τοῦ Πέμπτου, ἀπὸ δώδεκα κινητῶν πύργων ἐκτινάστων κατὰ τῆς πόλεως λίθους καὶ βέλη. Ἀλλ' οἱ πολιρκούμενοι, ἐν οἷς δώδεκακιχιλίοι θωρακοφόροι οὗς εἶχεν ἐγκαίρως πέμψει ἐκ τοῦ παρὰ τὸν Ἀλυν στρατοπέδου εἰς τὴν πόλιν ὁ Ἡράκλειος, ἀνθίστατο γενναίως, μετὰ δεξιότητος ἀντιμηχανώμενοι πρὸς τὰ τευχρομάχα μηχανήματα τῶν βαρβάρων. Δώδεκα δὲ θλας ἡμέρας διήρκεσεν ἡ πολιρκία, μεθ' ἧς οἱ Ἀθάρες, οἵτινες μάτην εἶχον προζαπαθήσει νὰ συνεννοηθῶσι καὶ συμπράξωσι μετὰ τῶν ἐπέκεινα τοῦ Βοσπόρου ἐστρατοπεδευμένων Περσῶν, ἀνέζευξαν ἀφέντες ἐλευθέραν τὴν πόλιν, ἥτις ἀνέπεμψε τὰ εὐχαριστήρια αὐτῆς ἐν τῷ ναῷ τῆς Θεομήτορος τῷ ἐν Βλαχέρναις, καθιερωθέντος ἔκτοτε τοῦ Ἀκαθίστου Ἱμνου, οὗ τὴν ἀκολουθίαν μέχρι τῆς σήμερον διετήρησεν ἡ καθ' ἡμᾶς ἐκκλησία.</p>\n</div>\n<div data-bbox=\"242 786 871 852\" data-label=\"Text\">\n<p>Ἐν τῇ πρώτῃ ταύτῃ ὑπὸ τῶν Ἀθάρων πολιρκικῇ τῆς Κωνσταντινουπόλεως εἶνε καταφανὴς ἡ ἀδυναμία καὶ τὸ ἀνωφέλητον τοῦ ἐγχειροῦ στόλου, συσταμένου ἐκ μονοξύλων, πρὸς ἃ γενναίως</p>\n</div>",
+      "image_size": [
+        906,
+        1325
+      ],
+      "prompt_tokens": 1593,
+      "new_tokens": 1510,
+      "preprocess_ms": 391.4200000166893,
+      "first_token_ms": 12855.474999964237,
+      "decode_ms": 101629.3600000143,
+      "tok_per_s": 14.848071462811413,
+      "elapsed_ms": 114876.25499999523
+    }
+  ],
+  "rss_trace": [
+    [
+      240,
+      1,
+      13768,
+      {
+        "browser": 197,
+        "gpu-process": 3460,
+        "utility": 92,
+        "renderer": 10019
+      }
+    ],
+    [
+      348,
+      2,
+      17027,
+      {
+        "browser": 198,
+        "gpu-process": 5063,
+        "utility": 92,
+        "renderer": 11673
+      }
+    ],
+    [
+      464,
+      3,
+      17031,
+      {
+        "browser": 198,
+        "gpu-process": 5062,
+        "utility": 92,
+        "renderer": 11677
+      }
+    ]
+  ],
+  "peak_rss_mb": 18739
+}

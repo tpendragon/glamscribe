@@ -119,7 +119,7 @@ defmodule OcrRunner.RawClassificationTest do
 
       assert "han" in c["scripts"] and c["rotate_source"] == "script_model"
       assert c["table_kind"] == "toc"
-      assert PageRouter.decide(c, [:han], :volunteer, "Chinese").pipeline == "browser-lighton3-4b"
+      assert PageRouter.decide(c, [:han], :volunteer, "Chinese").pipeline == "browser-chandra2"
     end
   end
 end

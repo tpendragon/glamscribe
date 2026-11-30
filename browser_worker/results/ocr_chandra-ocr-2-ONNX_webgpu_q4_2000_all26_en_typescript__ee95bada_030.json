@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8645.899999976158,
+  "results": [
+    {
+      "spec": "en_typescript__ee95bada_030",
+      "text": "<div data-bbox=\"516 72 566 86\" data-label=\"Page-Header\"><p>-29-</p></div><div data-bbox=\"154 130 912 506\" data-label=\"Text\"><p>It would be unwarranted, however, to argue that this Board is <u>precluded</u> by previous settlements from making an independent judgment on the present case. There are circumstances under which uniform treatment of all groups in an industry is virtually compulsory. This is true particularly when one is operating under government controls arising from war or near - war conditions. The conclusion of the Erickson Board in 1946 that it was bound by the uniform increases already recommended by two other emergency boards was based directly on the wage stabilization regulations laid down under Executive Order 9697. All the language of that Board's report must be read in this context. Again, the events of 1951 - 53 were heavily influenced by the control program of the National Wage Stabilization Board.</p></div><div data-bbox=\"154 520 933 868\" data-label=\"Text\"><p>Except for the wage movement of 1947 - 48, this is the first time since 1941 that a Board has had an opportunity to review the wage structure of the industry and to reach conclusions independent of government regulation. It seems to me that the opportunity should be taken and put to good effect. To argue that this Board and future boards must never depart from uniform cents - per - hour increases for all trades in the industry is to argue that cents - per - hour differentials should be frozen for all time to come and that no realignment of the wage structure will ever be possible. This seems clearly untenable. At some point the differential problem will have to be considered. To refuse to do so in the present case would simply push off the problem onto some future board.</p></div>",
+      "image_size": [
+        1332,
+        1952
+      ],
+      "prompt_tokens": 3007,
+      "new_tokens": 427,
+      "preprocess_ms": 753.2400000095367,
+      "first_token_ms": 35306.464999973774,
+      "decode_ms": 25432.335000038147,
+      "tok_per_s": 16.750329845818758,
+      "elapsed_ms": 61492.04000002146
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      70,
+      1,
+      9077,
+      {
+        "browser": 196,
+        "gpu-process": 1824,
+        "utility": 92,
+        "renderer": 6964
+      }
+    ]
+  ],
+  "peak_rss_mb": 11240
+}

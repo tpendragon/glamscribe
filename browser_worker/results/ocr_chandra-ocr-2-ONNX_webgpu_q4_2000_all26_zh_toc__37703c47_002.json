@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8652.394999980927,
+  "results": [
+    {
+      "spec": "zh_toc__37703c47_002",
+      "text": "<div data-bbox=\"0 0 440 210\" data-label=\"Image\"><img alt=\"Illustration of traditional Chinese architecture, possibly a pavilion or gate, in the background.\"/></div><div data-bbox=\"320 115 525 180\" data-label=\"Section-Header\"><h1>目录<br/>CONTENTS</h1></div><div data-bbox=\"40 270 900 940\" data-label=\"Table-Of-Contents\"><table><tr><td><b>第一编 西城区档案馆概况</b> .....</td><td><b>1</b></td></tr><tr><td><b>第一节 历史沿革</b> .....</td><td><b>1</b></td></tr><tr><td>    一、原西城区档案馆基本情况 .....</td><td>1</td></tr><tr><td>    二、原宣武区档案馆基本情况 .....</td><td>3</td></tr><tr><td>    三、行政区划调整后新西城区档案馆概况 .....</td><td>5</td></tr><tr><td><b>第二节 馆藏档案综述</b> .....</td><td><b>6</b></td></tr><tr><td>    一、档案来源与进馆方式 .....</td><td>6</td></tr><tr><td>    二、西城区档案馆北馆（原西城区档案馆）馆藏档案综述 .....</td><td>7</td></tr><tr><td>    三、西城区档案馆南馆（原宣武区档案馆）馆藏档案综述 .....</td><td>7</td></tr><tr><td>    四、名人档案库与特色档案介绍 .....</td><td>7</td></tr><tr><td>    五、馆藏档案的种类与分类方法 .....</td><td>8</td></tr><tr><td>    六、馆藏档案的价值 .....</td><td>8</td></tr><tr><td><b>第三节 馆藏资料综述</b> .....</td><td><b>10</b></td></tr><tr><td>    一、资料来源与进馆方式 .....</td><td>10</td></tr><tr><td>    二、西城区档案馆南馆（A库、原宣武区档案馆）馆藏资料综述 .....</td><td>10</td></tr><tr><td>    三、西城区档案馆北馆（B库、原西城区档案馆）馆藏资料综述 .....</td><td>10</td></tr><tr><td>    四、图书资料中心（C库）馆藏资料综述 .....</td><td>11</td></tr><tr><td>    五、馆藏资料利用注意事项 .....</td><td>12</td></tr><tr><td><b>第四节 日常工作综述</b> .....</td><td><b>12</b></td></tr><tr><td>    一、接收征集工作 .....</td><td>12</td></tr><tr><td>    二、基础性工作 .....</td><td>13</td></tr><tr><td>    三、库房建设 .....</td><td>14</td></tr><tr><td>    四、开放利用工作 .....</td><td>15</td></tr><tr><td>    五、编研工作 .....</td><td>17</td></tr></table></div><div data-bbox=\"865 938 885 958\" data-label=\"Page-Footer\"><p>1</p></div>",
+      "image_size": [
+        1322,
+        1966
+      ],
+      "prompt_tokens": 2946,
+      "new_tokens": 829,
+      "preprocess_ms": 739.7599999904633,
+      "first_token_ms": 33121.37999999523,
+      "decode_ms": 49656.44499999285,
+      "tok_per_s": 16.674572656180263,
+      "elapsed_ms": 83517.58499997854
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      92,
+      1,
+      9082,
+      {
+        "browser": 195,
+        "gpu-process": 1813,
+        "utility": 92,
+        "renderer": 6982
+      }
+    ]
+  ],
+  "peak_rss_mb": 12289
+}

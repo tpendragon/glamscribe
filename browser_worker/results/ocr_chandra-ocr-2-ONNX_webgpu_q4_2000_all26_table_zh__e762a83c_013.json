@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9056.060000002384,
+  "results": [
+    {
+      "spec": "table_zh__e762a83c_013",
+      "text": "<div data-bbox=\"327 64 747 110\" data-label=\"Section-Header\">\n<h2 style=\"text-align: center;\">全椒县档案馆全宗存放地点索引</h2>\n</div>\n<div data-bbox=\"148 110 900 686\" data-label=\"Table\">\n<table border=\"1\">\n<thead>\n<tr>\n<th rowspan=\"2\">全宗号</th>\n<th rowspan=\"2\">全宗名称</th>\n<th rowspan=\"2\">目录号</th>\n<th rowspan=\"2\">目录名称</th>\n<th rowspan=\"2\">档案起止年度</th>\n<th colspan=\"3\">案卷数量</th>\n<th colspan=\"2\">存放库房</th>\n</tr>\n<tr>\n<th>总计</th>\n<th>永久</th>\n<th>长期</th>\n<th>序号</th>\n<th></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>75</td>\n<td>药材公司</td>\n<td>1</td>\n<td>药材公司</td>\n<td>1956<br/>1962</td>\n<td>5</td>\n<td></td>\n<td></td>\n<td>2</td>\n<td></td>\n</tr>\n<tr>\n<td>76</td>\n<td>汽车站</td>\n<td>1</td>\n<td>汽车站</td>\n<td>1949<br/>1957</td>\n<td>21</td>\n<td></td>\n<td></td>\n<td>2</td>\n<td></td>\n</tr>\n<tr>\n<td>77</td>\n<td>航运站</td>\n<td>1</td>\n<td>航运站</td>\n<td>1952<br/>1957</td>\n<td>18</td>\n<td></td>\n<td></td>\n<td>2</td>\n<td></td>\n</tr>\n<tr>\n<td>78</td>\n<td>木材公司</td>\n<td>1</td>\n<td>木材公司</td>\n<td>1956<br/>1964</td>\n<td>32</td>\n<td></td>\n<td></td>\n<td>2</td>\n<td></td>\n</tr>\n<tr>\n<td>79</td>\n<td>农机厂</td>\n<td>1</td>\n<td>农机厂</td>\n<td>1956<br/>1957</td>\n<td>5</td>\n<td></td>\n<td></td>\n<td>2</td>\n<td></td>\n</tr>\n<tr>\n<td>80</td>\n<td>新华书店</td>\n<td>1</td>\n<td>新华书店</td>\n<td>1950<br/>1957</td>\n<td>25</td>\n<td></td>\n<td></td>\n<td>2</td>\n<td></td>\n</tr>\n<tr>\n<td>81</td>\n<td>文化馆</td>\n<td>1</td>\n<td>文化馆</td>\n<td>1950<br/>1957</td>\n<td>10</td>\n<td></td>\n<td></td>\n<td>2</td>\n<td></td>\n</tr>\n<tr>\n<td>82</td>\n<td>县医院</td>\n<td>1</td>\n<td>县医院</td>\n<td>1950<br/>1957</td>\n<td>13</td>\n<td></td>\n<td></td>\n<td>2</td>\n<td></td>\n</tr>\n<tr>\n<td>83</td>\n<td>全椒中学</td>\n<td>1</td>\n<td>全椒中学</td>\n<td>1949<br/>1957</td>\n<td>47</td>\n<td></td>\n<td></td>\n<td>2</td>\n<td></td>\n</tr>\n<tr>\n<td>84</td>\n<td>全椒师范</td>\n<td>1</td>\n<td>全椒师范</td>\n<td>1951<br/>1956</td>\n<td>17</td>\n<td></td>\n<td></td>\n<td>2</td>\n<td></td>\n</tr>\n<tr>\n<td></td>\n<td></td>\n<td></td>\n<td></td>\n<td></td>\n<td></td>\n<td></td>\n<td></td>\n<td>2</td>\n<td></td>\n</tr>\n</tbody>\n</table>\n</div>\n<div data-bbox=\"211 702 742 732\" data-label=\"Text\">\n<p>注：(1) 本馆划定全宗 84 个，实存 65 个。</p>\n</div>\n<div data-bbox=\"268 731 828 757\" data-label=\"Text\">\n<p>(2) 全宗号前加“△”者，均未移交进馆。</p>\n</div>\n<div data-bbox=\"459 869 578 894\" data-label=\"Page-Footer\">\n<p style=\"text-align: center;\">- 37 -</p>\n</div>",
+      "image_size": [
+        1271,
+        2000
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 1301,
+      "preprocess_ms": 743.1599999666214,
+      "first_token_ms": 33306.814999997616,
+      "decode_ms": 78096.56499999762,
+      "tok_per_s": 16.646058632668925,
+      "elapsed_ms": 112146.53999996185
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      121,
+      1,
+      9092,
+      {
+        "browser": 196,
+        "gpu-process": 1831,
+        "utility": 92,
+        "renderer": 6973
+      }
+    ]
+  ],
+  "peak_rss_mb": 12087
+}

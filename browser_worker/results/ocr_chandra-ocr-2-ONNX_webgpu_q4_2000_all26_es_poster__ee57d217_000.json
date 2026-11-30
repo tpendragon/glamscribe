@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8832.040000021458,
+  "results": [
+    {
+      "spec": "es_poster__ee57d217_000",
+      "text": "<div data-bbox=\"8 4 174 102\" data-label=\"Text\"><p>Nunca hubo tanta gente con empleo en nuestro país.</p></div><div data-bbox=\"164 42 324 158\" data-label=\"Image\"><img alt=\"Collage of images showing people working in a field and a group of people, with the 'tabaré sendic' logo.\"/></div><div data-bbox=\"684 2 829 102\" data-label=\"Text\"><p>El mundo destaca la revolución en... u...</p></div><div data-bbox=\"625 0 995 225\" data-label=\"Image\"><img alt=\"A large hand reaching out from the right side of the page.\"/></div><div data-bbox=\"32 187 287 251\" data-label=\"Text\"><p>La autogestión recupera decenas de empresas.</p></div><div data-bbox=\"144 242 324 308\" data-label=\"Image\"><img alt=\"Collage of images showing a person working and a group of people, with the 'tabaré sendic' logo.\"/></div><div data-bbox=\"353 176 585 289\" data-label=\"Text\"><p>Cuando 50.000 personas vuelven a ver podemos llamarlo \"milagro\".</p></div><div data-bbox=\"500 228 662 328\" data-label=\"Image\"><img alt=\"Collage of images showing a building and a person, with the 'tabaré sendic' logo.\"/></div><div data-bbox=\"29 359 104 416\" data-label=\"Text\"><p>Crea...<br/>Mini...<br/>Des...</p></div><div data-bbox=\"164 425 344 508\" data-label=\"Image\"><img alt=\"Collage of images showing a person working and a group of people, with the 'tabaré sendic' logo.\"/></div><div data-bbox=\"362 350 526 426\" data-label=\"Text\"><p>La pobreza más baja de América Latina.</p></div><div data-bbox=\"464 371 662 464\" data-label=\"Image\"><img alt=\"Collage of images showing a person working and a group of people, with the 'tabaré sendic' logo.\"/></div><div data-bbox=\"698 349 950 431\" data-label=\"Text\"><p>Un millón de computadoras para transformar el futuro.</p></div><div data-bbox=\"829 408 995 491\" data-label=\"Image\"><img alt=\"Collage of images showing a person working and a group of people, with the 'tabaré sendic' logo.\"/></div><div data-bbox=\"58 565 262 589\" data-label=\"Text\"><p>25 de Agosto</p></div><div data-bbox=\"56 600 565 687\" data-label=\"Section-Header\"><h1>Día del Comité de Base.</h1></div><div data-bbox=\"64 695 516 716\" data-label=\"Text\"><p>Por otro gobierno del Frente Amplio.</p></div><div data-bbox=\"64 718 664 803\" data-label=\"Text\"><p>Para no volver atrás. Para que no se detengan tus sueños. Para que no pare el futuro. Para que no se detenga Uruguay: este 25 de Agosto, vení a buscar las \"postales posta\".</p></div><div data-bbox=\"64 805 577 825\" data-label=\"Text\"><p>Venía a festejar el Día del Comité de Base.</p></div><div data-bbox=\"701 516 890 630\" data-label=\"Text\"><p>Finalmente los artistas fueron reconocidos como trabajadores.</p></div><div data-bbox=\"875 532 995 662\" data-label=\"Image\"><img alt=\"Collage of images showing a person working and a group of people, with the 'tabaré sendic' logo.\"/></div><div data-bbox=\"357 888 760 930\" data-label=\"Text\"><p><b>tabaré</b>sendic</p></div><div data-bbox=\"784 854 945 963\" data-label=\"Image\"><img alt=\"The 'tabaré sendic' logo, a stylized 'F' made of dots.\"/></div>",
+      "image_size": [
+        1368,
+        1900
+      ],
+      "prompt_tokens": 2982,
+      "new_tokens": 1104,
+      "preprocess_ms": 735.4550000429153,
+      "first_token_ms": 34196.26999998093,
+      "decode_ms": 66458.9850000143,
+      "tok_per_s": 16.596702462424947,
+      "elapsed_ms": 101390.71000003815
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11328
+}

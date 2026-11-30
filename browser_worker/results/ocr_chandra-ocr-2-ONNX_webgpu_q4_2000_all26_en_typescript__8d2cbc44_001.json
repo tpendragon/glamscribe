@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7202.524999976158,
+  "results": [
+    {
+      "spec": "en_typescript__8d2cbc44_001",
+      "text": "<div data-bbox=\"489 32 521 45\" data-label=\"Page-Header\"><p>-2-</p></div><div data-bbox=\"207 111 906 340\" data-label=\"Text\"><p>The pattern set by this Presidential Order is reflected in the provisions in the codes that the Administrator may appoint \"not more than three (sometimes one or two are specified) members to represent the administration and/or any interests or groups which may be agreed upon.\" Of course, labor has argued in the code hearings that one of these administration members represents the administration, one the consumers, and one labor. Some of the later codes specify something like this: \"One of the three members without vote may be appointed by the administration upon recommendation of the Labor Advisory Board to represent labor.\" See for instance, approved code 256 - Schiffli, the Hand Machine Embroidery and the Embroidery Thread and Scallop Cutting Industries; approved code 259 - Hat Mfg. Industry; approved code 276 - Pleating, Stitching and Bonnaz and Hand Embroidery Industry; approved code 278 - Trucking; and approved code 287 - Graphic Arts Industries.</p></div><div data-bbox=\"208 352 876 474\" data-label=\"Text\"><p>Meanwhile, a few codes such as the Legitimate Theater Code and the Motion Picture Code and various garment codes in which Mr. Hillman was interested contained a definite statement concerning representation of labor. See for instance, Blouse and Skirt Manufacturing Code, Cotton Garments Code, Dress Manufacturing Code, Coat and Suit Industry Code, Hosiery Code, Leather and Woolen Knit Gloves Code, Men's Clothing Code, Millinery Code, and the Motion Picture Laboratory Code.</p></div><div data-bbox=\"209 487 894 550\" data-label=\"Text\"><p>I think that this is an entirely inadequate answer to your letter, especially at this date. Obviously, it is an entirely unofficial answer to your official inquiry. I hope that I may be able to do better next time you have a question, official or personal.</p></div><div data-bbox=\"630 561 794 577\" data-label=\"Text\"><p>Sincerely yours,</p></div><div data-bbox=\"630 590 855 606\" data-label=\"Text\"><p>Signed: Ruth Reticker</p></div><div data-bbox=\"210 635 846 697\" data-label=\"Text\"><p>P.S. I see that I have not touched at all on your question as to how much these labor representatives participate in the administration of the codes. I suspect that it varies much from code to code.</p></div><div data-bbox=\"268 710 876 758\" data-label=\"Text\"><p>Perhaps a letter to Mr. Wilson Compton, Chief of the Trade Association's Division, Commerce Building, would give you more definite and more complete information.</p></div>",
+      "image_size": [
+        1421,
+        1829
+      ],
+      "prompt_tokens": 2953,
+      "new_tokens": 686,
+      "preprocess_ms": 752.5699999928474,
+      "first_token_ms": 33130.160000026226,
+      "decode_ms": 41146.20499998331,
+      "tok_per_s": 16.647950886364317,
+      "elapsed_ms": 75028.93500000238
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      82,
+      1,
+      9024,
+      {
+        "browser": 196,
+        "gpu-process": 1806,
+        "utility": 94,
+        "renderer": 6927
+      }
+    ]
+  ],
+  "peak_rss_mb": 11266
+}

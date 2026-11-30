@@ -56,7 +56,14 @@ export const MODELS = {
     // its HTML (a data-bbox per block) takes ~2000 tokens on a full page
     maxNewTokens: 4096,
     externalData: { decoder_model_merged: 2, embed_tokens: 1, vision_encoder: 1 },
-    label: "Chandra OCR 2 (Hebrew print; ~18 GB memory)",
+    // a read above this that keeps failing on the GPU is retried at this size
+    // (worker.js); 1.2 MP is the size its earlier eval run (165) measured
+    fallbackPixels: 1_200_000,
+    // the Hub commit with the last-token-logits decoder: a pinned revision
+    // changes the file URLs, so browsers that cached the earlier decoder
+    // (which can't read past ~1.2 MP) fetch this one
+    revision: "d907bef4a05d51bef8aa4f85f6f894ace470ad3f",
+    label: "Chandra OCR 2 (~12 GB memory)",
   },
   // Our q4 export of NVIDIA Nemotron 3.5 Parse (nemotron_export.py). Not a
   // transformers.js model: `runner: "nemotron"` loads nemotron.js
@@ -98,9 +105,11 @@ export function readableRegions(regions, tol = 6) {
 export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", localOnly = true, progress, bufferCache }) {
   configure({ localOnly });
   const t0 = performance.now();
-  const processor = await AutoProcessor.from_pretrained(model);
+  // `revision` pins a Hub commit (local files ignore it)
+  const revision = MODELS[model]?.revision;
+  const processor = await AutoProcessor.from_pretrained(model, revision ? { revision } : {});
   const vlm = await AutoModelForImageTextToText.from_pretrained(model, {
-    device, dtype, progress_callback: progress,
+    device, dtype, progress_callback: progress, ...(revision ? { revision } : {}),
     // GLM-OCR-ONNX's config.json only declares external-data files for the
     // fp32/fp16 graphs, so without this the q4/q4f16 weights (*.onnx_data)
     // are never fetched ("Module.MountedFiles is not available").

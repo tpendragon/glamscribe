@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9245.655000030994,
+  "results": [
+    {
+      "spec": "en_handwriting__93d86c64_000",
+      "text": "<div data-bbox=\"478 84 814 160\" data-label=\"Text\"><p>For Vancouver B.C.<br/>Apr 27<sup>th</sup> 1883.</p></div><div data-bbox=\"169 179 432 220\" data-label=\"Text\"><p>My Dear Father.</p></div><div data-bbox=\"82 218 940 569\" data-label=\"Text\"><p>I show before me your letter dated June 11<sup>th</sup> B.C. We arrived at this post on the night of the 18<sup>th</sup> of this month having finished the field work of the expedition. We were absent from here just from months, and in that time we travelled on horseback, and mule back, between Nov. and 2000 miles. I wrote you on all opportunities, giving the latitude and longitude of our camps. I propose to give you a good sketch of our route, its result and our present prospects.</p></div><div data-bbox=\"62 550 952 934\" data-label=\"Text\"><p>We left Vancouver July 18<sup>th</sup> and often much difficulty arising from breaking of pack saddles and general confusion got fairly into the woods and away from all settlement. About July 27<sup>th</sup> We kept for about two weeks on this, the west side of the Cascade mountains, passing over a succession of broad but fine fertile prairies most of them covered with a heavy growth of fern. Between these prairies we found a heavy growth of pine and fir timber, with dense underbrush of cottonwood, berry bushes etc. We cut our trail or we proceeded often making only six or eight miles.</p></div>",
+      "image_size": [
+        1426,
+        1823
+      ],
+      "prompt_tokens": 3010,
+      "new_tokens": 409,
+      "preprocess_ms": 765.1000000238419,
+      "first_token_ms": 35967.79000002146,
+      "decode_ms": 26111.459999978542,
+      "tok_per_s": 15.625323133993092,
+      "elapsed_ms": 62844.35000002384
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      72,
+      1,
+      9047,
+      {
+        "browser": 195,
+        "gpu-process": 1809,
+        "utility": 92,
+        "renderer": 6951
+      }
+    ]
+  ],
+  "peak_rss_mb": 11925
+}

@@ -946,3 +946,57 @@ the fp32 graphs kept for re-quantizing).
   0.12); none worse.
 * Publishing: `browser_worker/publish_hf.sh` uploads the four builds (q4
   graphs, configs, licences, a card from `browser_worker/model_cards/`).
+
+## Chandra 2 in the browser at 2.6 MP (2026-11-29)
+
+**The 1.2 MP cap was the decoder's logits, not the GPU.** The onnx-community
+style decoder returns `logits` for every prompt position. For a page that is
+1,600–3,000 positions × a 248,320-token vocabulary, i.e. 1.6–2.7 GB of fp32,
+which WebGPU refuses to download in one buffer ("Failed to download data from
+buffer"). Generation only reads the last position, so
+`model_server/scripts/last_token_logits.py` puts a `Slice` in front of
+`lm_head`. The output is identical, prefill is faster (the 2560 × 248k matmul
+runs on one row), peak RSS drops to ~11–12 GB, and the weights are untouched.
+Published to the Hub (`tpendragon/chandra-ocr-2-ONNX`, commit `d907bef`), and
+`ocr.js` pins that revision so browsers that cached the earlier decoder
+fetch the new one. The LightOn 3 decoders have the same shape and aren't
+patched yet.
+
+**The next ceiling is the vision encoder, at ~2.6 MP.** It uses global
+16-head attention; at 3.0 MP and above the wasm side fails ("memory access out
+of bounds"). Splitting the encoder over horizontal bands fits, but breaks
+reading: the decoder treats the first band as the whole page (handwriting CER
+0.37). `lazyRelease` vs the default `bucket` buffer cache made no measurable
+difference (4/4 reads each at 2.6 MP, ~35 s to first token). A wasm heap
+overrun poisons onnxruntime for the whole Web Worker, so `worker.js` now
+answers a GPU failure by starting a fresh Worker that resumes the same lease,
+the second time at the model's `fallbackPixels` (1.2 MP). In the buffer-cache
+comparison 2 of 22 reads failed this way; none of the 72 in the full run did. transformers.js 4.3.2 is the latest stable;
+nothing newer does this for us.
+
+**Eval (run 166, all 80 pages, 2000 px / 2.6 MP / 8192 tokens), cer_w vs 1.2 MP
+(run 165) and native Chandra:**
+
+| category | native | 1.2 MP | 2.6 MP |
+|---|---|---|---|
+| en_handwriting | 0.068–0.072 | 0.103 | 0.079 |
+| en_pamphlet | 0.0004 | 0.238 | 0.0003 |
+| ar_manuscript | 0.152 | 0.221 | 0.145 |
+| ja_woodblock | 0.164 | 0.149 | 0.105 |
+| med_latin | 0.155 | 0.162 | 0.105 |
+| med_enm | 0.218 | 13.1 (loops) | 0.245 |
+| med_greek | 0.592 | 14.9 (loops) | 0.505 |
+| ru_print | 0.015 | 0.091 | 0.021 |
+| el_print | 0.031 | 0.591 | 0.243 |
+| table_es | 0.347 | 0.004 | 0.077 |
+
+The medieval pages that looped at 1.2 MP (~850 s each) read in 70–100 s.
+el_print is one page: the dense leaflet (14338316_001) still repeats; the
+other 13 average ~0.025. table_es lost a third of one page (8ccffee5_007).
+Geniza and Hebrew manuscripts stay far behind native.
+
+**Routing (approved 2026-11-29):** volunteers' browser Chandra 2 at 2.6 MP for
+Hebrew print, Chinese tables of contents, woodblock print, Arabic-script
+print, typescript, Latin manuscripts, English print, and Greek print that is
+polytonic or undated. Handwriting stays native (0.079 vs 0.068, just outside
+the bar); Spanish tables stay on LightOn 3 1B.

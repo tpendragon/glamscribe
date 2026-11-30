@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1540,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7704.375,
+  "results": [
+    {
+      "spec": "el_print__1a721bb0_000",
+      "text": "<div data-bbox=\"72 37 182 948\" data-label=\"Section-Header\"><h1>ΑΥΤΟΝΟΜΗ ΕΡΓΑΤΙΚΗ ΠΡΩΤΟΒΟΥΛΙΑ</h1></div><div data-bbox=\"305 41 920 157\" data-label=\"Text\"><p>Οι εκδόσεις «<b>Περίπλους</b>» έδιωξαν (και μάλιστα χωρίς αποζημίωση) 3 εργαζόμενους γιατί αντέδρασαν με επίσχεση εργασίας στην καθυστέρηση πληρωμής του μισθού τους.</p></div><div data-bbox=\"305 159 923 369\" data-label=\"Text\"><p>Επειδή οι 3 εργαζόμενοι κατέγγειλαν με φυλλάδια την απόλυση τους και απαίτησαν την επαναπρόσληψή τους, οι εκδόσεις «<b>Περίπλους</b>» και ο διευθυνών σύμβουλός τους Διον. Βίτσοκ κατέθεσαν αγωγή εναντίον τους ζητώντας 43.000 ευρώ για «αποκατάσταση περιουσιακής ζημίας και ηθικής βλάβης»</p></div><div data-bbox=\"662 376 920 397\" data-label=\"Text\"><p><i>Δεκέμβρης 2003</i></p></div><div data-bbox=\"298 434 934 597\" data-label=\"Text\"><p><b>ΜΟΥ ΛΕΕΙ ΠΩΣ ΕΙΝΑΙ,<br/>ΚΑΙ ΠΑΩ ΝΑ ΤΡΕΛΑΘΩ,<br/>ΑΝΘΡΩΠΟΣ ΤΟΥ ΠΝΕΥΜΑΤΟΣ<br/>ΚΑΙ ΟΧΙ ΑΦΕΝΤΙΚΟ</b></p></div><div data-bbox=\"197 562 923 981\" data-label=\"Image\"><img alt=\"Illustration of a woman flexing her bicep, reminiscent of the 'Rosie the Riveter' poster, symbolizing strength and solidarity.\"/>An illustration of a woman with dark hair, wearing a red and white polka-dot headscarf and a blue work shirt. She is flexing her left bicep, a pose reminiscent of the 'Rosie the Riveter' poster. The background is a solid light orange color.</div>",
+      "image_size": [
+        721,
+        1540
+      ],
+      "prompt_tokens": 1549,
+      "new_tokens": 584,
+      "preprocess_ms": 449.625,
+      "first_token_ms": 13083.099999964237,
+      "decode_ms": 39136.55000001192,
+      "tok_per_s": 14.896560887452328,
+      "elapsed_ms": 52669.27499997616
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 14354
+}

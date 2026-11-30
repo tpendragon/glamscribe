@@ -497,7 +497,7 @@ defmodule OcrRunner.VolunteerTest do
       assert route["reason"] =~ "polytonic or undated"
     end
 
-    test "Chinese tables and (since 2026-11-28) Chinese TOCs go to browsers running the 4B",
+    test "Chinese tables go to browsers running the 4B, Chinese TOCs (since 2026-11-29) to Chandra 2",
          %{item: item} do
       Repo.update_all(Item,
         set: [route: %{"expected_scripts" => ["han"], "language" => "Chinese"}]
@@ -516,17 +516,13 @@ defmodule OcrRunner.VolunteerTest do
       {:ok, route} =
         Volunteer.submit_route("ada", u2.page_id, Map.merge(zh, %{"table_kind" => "toc"}))
 
-      assert route["pipeline"] == "browser-lighton3-4b" and route["table_kind"] == "toc"
+      assert route["pipeline"] == "browser-chandra2" and route["table_kind"] == "toc"
 
-      # both are offered to 4B hosts at 1024 px; nothing waits for Ovis
-      leased =
-        for host <- ["big", "big2"] do
-          {:ok, l} = Volunteer.lease(host, pipelines: ["browser-lighton3-4b"])
-          assert l.route["read"] == %{"max_side" => 1024, "mode" => "page"}
-          l.page_id
-        end
-
-      assert Enum.sort(leased) == Enum.sort([u.page_id, u2.page_id])
+      # each is offered to its model's hosts; nothing waits for Ovis
+      {:ok, l} = Volunteer.lease("big", pipelines: ["browser-lighton3-4b"])
+      assert l.page_id == u.page_id and l.route["read"] == %{"max_side" => 1024, "mode" => "page"}
+      {:ok, l} = Volunteer.lease("big2", pipelines: ["browser-chandra2"])
+      assert l.page_id == u2.page_id and l.route["read"]["max_pixels"] == 2_600_000
       assert Volunteer.lease("cli", pipelines: ["ovis"]) == :none
     end
 
@@ -570,22 +566,29 @@ defmodule OcrRunner.VolunteerTest do
       assert b.route["read"] == %{"max_side" => 1540, "mode" => "page"}
     end
 
-    test "Russian print goes to browsers at 1540 px; Greek print region by region",
+    test "Russian print goes to browsers at 1540 px; undated Greek print to Chandra 2",
          %{item: item} do
-      for {hint, lang, read} <- [
-            {["cyrillic"], "Russian", %{"max_side" => 1540, "mode" => "page"}},
-            {["greek"], "Greek, Modern",
-             %{"max_side" => 1540, "mode" => "regions", "page_max_side" => 1024}}
+      for {hint, lang, pipeline, read} <- [
+            {["cyrillic"], "Russian", "browser-lighton3-1b",
+             %{"max_side" => 1540, "mode" => "page"}},
+            # no date, so the polytonic cell (approved 2026-11-29): 2.6 MP
+            {["greek"], "Greek, Modern", "browser-chandra2",
+             %{
+               "max_side" => 2000,
+               "max_pixels" => 2_600_000,
+               "max_new_tokens" => 8192,
+               "mode" => "page"
+             }}
           ] do
         Repo.update_all(Page, set: [route: nil, status: "pending", leased_by: nil])
         Repo.update_all(Item, set: [route: %{"expected_scripts" => hint, "language" => lang}])
         Volunteer.offer_item(item.id, 1, [0])
         {:ok, u} = sorter("ada")
         {:ok, route} = Volunteer.submit_route("ada", u.page_id, @print)
-        assert route["pipeline"] == "browser-lighton3-1b"
+        assert route["pipeline"] == pipeline
         assert route["read"] == read
 
-        {:ok, b} = Volunteer.lease("tab", pipelines: ["browser-lighton3-1b"])
+        {:ok, b} = Volunteer.lease("tab", pipelines: [pipeline])
         assert b.route["read"] == read
       end
     end

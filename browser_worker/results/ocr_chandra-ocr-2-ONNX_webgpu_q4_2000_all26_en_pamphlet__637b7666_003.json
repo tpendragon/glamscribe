@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8670.735000014305,
+  "results": [
+    {
+      "spec": "en_pamphlet__637b7666_003",
+      "text": "<div data-bbox=\"92 53 479 73\" data-label=\"Section-Header\"><h2>JAMES P. DIXON, JR., M.D.</h2></div><div data-bbox=\"150 144 555 172\" data-label=\"Text\"><p>Commissioner of Health, City of Philadelphia, 1952-59</p></div><div data-bbox=\"150 171 557 199\" data-label=\"Text\"><p>Board of Directors, Hospital Council of Philadelphia, 1958-59</p></div><div data-bbox=\"150 199 556 239\" data-label=\"Text\"><p>Chairman, Program Area Committee on Medical Care, American Public Health Association, 1958</p></div><div data-bbox=\"150 238 557 266\" data-label=\"Text\"><p>Diplomate, American Board of Preventive Medicine</p></div><div data-bbox=\"622 104 846 322\" data-label=\"Image\"><img alt=\"Black and white portrait photograph of James P. Dixon, Jr., M.D., a man in a suit and tie, looking slightly to the right.\"/>A black and white portrait photograph of James P. Dixon, Jr., M.D. He is a middle-aged man with a receding hairline, wearing a dark suit, white shirt, and dark tie. He is looking slightly to his right with a serious expression. The photograph is set within a decorative frame consisting of horizontal and vertical lines with small tick marks at the intersections.</div><div data-bbox=\"89 358 862 432\" data-label=\"Text\"><p>I am a director of the Hospital Council of Philadelphia and appear today on its behalf and specifically on behalf of its committee on government relations which, during the past four months, has been making an intensive study of the problem of financing hospital care of the needy in Pennsylvania.</p></div><div data-bbox=\"89 437 862 475\" data-label=\"Text\"><p>Unpaid care has become such a drain on the resources of our hospitals that the quality and the availability of hospital services are seriously threatened.</p></div><div data-bbox=\"88 480 862 609\" data-label=\"Text\"><p>There are currently about 250,000 people on social security in the five counties of southeastern Pennsylvania, and these people use about 36 percent of all free care given in the area's 58 hospitals. If these beneficiaries were covered by hospital insurance, a third of our free care deficits would be wiped out. State and local grants could then be applied to the remaining two-thirds, and hospitals would be financially able to devote a much larger portion of their income to improvement of services and the raising of wages.</p></div><div data-bbox=\"88 617 862 673\" data-label=\"Text\"><p>Under H.R. 4700, benefits would be paid to hospitals for OASDI recipients either directly from the social security trust fund, or indirectly through voluntary insurance plans.</p></div><div data-bbox=\"87 683 862 831\" data-label=\"Text\"><p>Such a system . . . would minimize pauperism by making a means test unnecessary for obtaining benefits; it would eliminate the need for any contribution after retirement; it would spread contributions over the individual's working lifetime; it would avoid increasing the costs of voluntary hospital insurance for the younger population because of the inclusion of aged persons; and it would appeal to State and local governments and their taxpayers, as it would tend to keep down the ever-increasing cost of health care under public assistance and State hospital aid programs.</p></div><div data-bbox=\"87 840 862 915\" data-label=\"Text\"><p>My experience . . . as a public health executive in the city of Philadelphia brings before me continuously problems of people who are unable to receive the kind and quantity of medical care that a physician practicing in the community would judge it would be necessary for them to receive.</p></div>",
+      "image_size": [
+        1304,
+        1994
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 943,
+      "preprocess_ms": 757.6949999928474,
+      "first_token_ms": 34070.560000002384,
+      "decode_ms": 56648.935000002384,
+      "tok_per_s": 16.628732737869836,
+      "elapsed_ms": 91477.18999999762
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      100,
+      1,
+      9083,
+      {
+        "browser": 195,
+        "gpu-process": 1833,
+        "utility": 92,
+        "renderer": 6963
+      }
+    ]
+  ],
+  "peak_rss_mb": 12067
+}

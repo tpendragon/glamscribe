@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9205.59500002861,
+  "results": [
+    {
+      "spec": "en_handwriting__4acf44fc_001",
+      "text": "<div data-bbox=\"502 44 731 145\" data-label=\"Text\"><p>Geo Little Secumer<br/>Aug 4/66</p></div><div data-bbox=\"771 698 918 875\" data-label=\"Image\"><img alt=\"Circular postmark from New York City, dated August 4, 1866.\"/>A circular postmark from New York City, dated August 4, 1866. The text \"NEW YORK CITY\" is curved along the top inner edge, and \"AUG 4 1866\" is curved along the bottom inner edge. In the center is a circular emblem featuring an eagle with its wings spread, perched on a branch.</div>",
+      "image_size": [
+        1808,
+        1438
+      ],
+      "prompt_tokens": 3010,
+      "new_tokens": 172,
+      "preprocess_ms": 764.2950000166893,
+      "first_token_ms": 35962.28999996185,
+      "decode_ms": 10948.495000004768,
+      "tok_per_s": 15.618585020126101,
+      "elapsed_ms": 47675.07999998331
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      57,
+      1,
+      8971,
+      {
+        "browser": 195,
+        "gpu-process": 1783,
+        "utility": 92,
+        "renderer": 6901
+      }
+    ]
+  ],
+  "peak_rss_mb": 10905
+}

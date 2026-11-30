@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8778.775000035763,
+  "results": [
+    {
+      "spec": "el_print__957ac153_000",
+      "text": "<div data-bbox=\"46 44 268 74\" data-label=\"Text\"><p>Με ισχυρό</p></div><div data-bbox=\"46 80 260 140\" data-label=\"Text\"><p><b>ΚΚΕ</b></p></div><div data-bbox=\"46 144 426 164\" data-label=\"Text\"><p>κάνουμε την αμφισβήτησή μας</p></div><div data-bbox=\"46 169 426 242\" data-label=\"Text\"><p>δύναμη αγώνα<br/>και ανατροπής</p></div><div data-bbox=\"474 23 584 195\" data-label=\"Image\"><img alt=\"Logo of the 29th KNE-led Festival, featuring a stylized figure holding a torch and a hammer and sickle symbol.\"/></div><div data-bbox=\"594 58 846 197\" data-label=\"Text\"><p><b>29°</b></p></div><div data-bbox=\"460 212 833 346\" data-label=\"Text\"><p><b>Φεστιβάλ</b><br/><b>ΚΝΕ-οδηγητή</b></p></div><div data-bbox=\"75 408 121 435\" data-label=\"Text\"><p>18</p></div><div data-bbox=\"75 466 121 492\" data-label=\"Text\"><p>19</p></div><div data-bbox=\"75 521 121 547\" data-label=\"Text\"><p>20</p></div><div data-bbox=\"75 576 121 602\" data-label=\"Text\"><p>21</p></div><div data-bbox=\"75 629 115 793\" data-label=\"Text\"><p>Σεπτέμβρι</p></div><div data-bbox=\"182 368 289 810\" data-label=\"Text\"><p><b>συναυλίες</b></p></div><div data-bbox=\"64 866 146 891\" data-label=\"Text\"><p>είσοδος</p></div><div data-bbox=\"158 857 229 898\" data-label=\"Text\"><p><b>3€</b></p></div><div data-bbox=\"424 379 832 407\" data-label=\"Text\"><p>Δ. Μητροπάνος - Δ. Μπάσης</p></div><div data-bbox=\"477 408 780 431\" data-label=\"Text\"><p>Β. Παπακωνσταντίνου</p></div><div data-bbox=\"566 436 691 463\" data-label=\"Text\"><p>Πυξ Λαξ</p></div><div data-bbox=\"297 466 960 492\" data-label=\"Text\"><p>Δ. Τσακνής - Ελ. Καρατσώλη - Χ. Κεχαγιόγλου - So Nama</p></div><div data-bbox=\"325 494 931 521\" data-label=\"Text\"><p>Λ. Μαχαίριτσας - Κίτρινα Ποδήλατα - Δ. Σταρόβας</p></div><div data-bbox=\"518 522 740 549\" data-label=\"Text\"><p>Μ. Πασχαλίδης</p></div><div data-bbox=\"558 552 700 577\" data-label=\"Text\"><p>Β. Λέκκας</p></div><div data-bbox=\"379 578 881 605\" data-label=\"Text\"><p>Socrates, Apurimac, Magic De Spell</p></div><div data-bbox=\"506 607 762 634\" data-label=\"Text\"><p>Λ. Χαλκιάς, Γ. Βέν</p></div><div data-bbox=\"367 636 893 664\" data-label=\"Text\"><p>Αγάθωνας, Δ. Κοντογιάννης, Μαριώ,</p></div><div data-bbox=\"327 665 931 692\" data-label=\"Text\"><p>Λ. Παπαδόπουλος, Τ. Κωνσταντακόπουλος,</p></div><div data-bbox=\"512 694 746 721\" data-label=\"Text\"><p>Γ. Χριστοδούλου</p></div><div data-bbox=\"380 723 876 750\" data-label=\"Text\"><p>Α. Μπουλασίτης, Γ. Αλουπογιάννης,</p></div><div data-bbox=\"496 752 762 776\" data-label=\"Text\"><p>Μ. Ανδρουλιδάκης</p></div><div data-bbox=\"339 778 918 805\" data-label=\"Text\"><p>Ν. Κουρουπάκης - Ερωφίλη - Δ. Υφαντής</p></div><div data-bbox=\"547 807 712 832\" data-label=\"Text\"><p>Σ. Βαζούρα</p></div><div data-bbox=\"392 834 869 861\" data-label=\"Text\"><p>Φτηνό ευέλικτο μουσικό δυναμικό</p></div><div data-bbox=\"481 863 780 890\" data-label=\"Text\"><p>Ορχήστρα Ν. Ιωνίας</p></div><div data-bbox=\"58 915 751 951\" data-label=\"Text\"><p><b>Πανεπιστημιούπολη Τλίσια</b></p></div>",
+      "image_size": [
+        1380,
+        1884
+      ],
+      "prompt_tokens": 2982,
+      "new_tokens": 1482,
+      "preprocess_ms": 741.625,
+      "first_token_ms": 34062.939999997616,
+      "decode_ms": 89810.29500001669,
+      "tok_per_s": 16.490314389900675,
+      "elapsed_ms": 124614.8600000143
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      133,
+      1,
+      8972,
+      {
+        "browser": 195,
+        "gpu-process": 1786,
+        "utility": 92,
+        "renderer": 6899
+      }
+    ]
+  ],
+  "peak_rss_mb": 10798
+}

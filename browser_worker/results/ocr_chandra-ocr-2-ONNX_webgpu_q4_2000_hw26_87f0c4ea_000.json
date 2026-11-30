@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9492.405000030994,
+  "results": [
+    {
+      "spec": "en_handwriting__87f0c4ea_000",
+      "text": "<div data-bbox=\"322 56 850 169\" data-label=\"Text\"><p style=\"text-align: right;\">49</p><p style=\"text-align: right;\">Milfield Jan<sup>th</sup> 29. 1835</p></div><div data-bbox=\"109 156 355 209\" data-label=\"Text\"><p>My dear Son</p></div><div data-bbox=\"39 216 986 732\" data-label=\"Text\"><p>I have this day rec. your obliging favor of the 26<sup>th</sup> instant; &amp; by the same stage from New Haven I rec. a box from you containing a sumptuous coat for me, with sundry seapuds; also a packet for Sarah. The coat has been duly examined by the <u>Trio</u>, &amp; all pronounce well in its favor. I have already worn it down <sup>down</sup>, &amp; I believe may add that all who have viewed it, think it a first rate Article.</p></div><div data-bbox=\"61 727 974 984\" data-label=\"Text\"><p>I have been down to the Port Office, &amp; find that Mr. Woodruff is well satisfied as to the payment of your children's Po. Office Bill. Indeed he had expected it next before I called on him this day. His business is therefore fully adjusted.</p></div>",
+      "image_size": [
+        1435,
+        1812
+      ],
+      "prompt_tokens": 3010,
+      "new_tokens": 345,
+      "preprocess_ms": 764.9050000309944,
+      "first_token_ms": 35994.19999998808,
+      "decode_ms": 22039.709999978542,
+      "tok_per_s": 15.608190851891196,
+      "elapsed_ms": 58798.814999997616
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11143
+}

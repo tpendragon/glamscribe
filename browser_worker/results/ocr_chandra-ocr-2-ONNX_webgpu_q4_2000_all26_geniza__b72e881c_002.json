@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8541.969999969006,
+  "results": [
+    {
+      "spec": "geniza__b72e881c_002",
+      "text": "<div data-bbox=\"258 39 398 54\" data-label=\"Text\"><p>ENA NS 18.33</p></div>\n<div data-bbox=\"170 55 820 810\" data-label=\"Text\"><p>Handwritten text in Arabic script, appearing to be a religious or legal document. The text is written in a cursive style and is somewhat faded. It includes several lines of text, some of which are partially obscured by the irregular shape of the fragment. The script appears to be a form of Arabic, possibly a dialect or a specific regional variant. The text is written on a light-colored, slightly textured paper. The fragment is irregular in shape, with a jagged left edge and a more regular right edge. The text is written in a dark ink, and the overall appearance is that of an old, well-preserved manuscript.</p></div>\n<div data-bbox=\"820 120 890 480\" data-label=\"Text\"><p>Handwritten marginalia in Arabic script, written vertically along the right edge of the fragment. The text is written in a cursive style and is somewhat faded. It appears to be a separate document or a marginal note related to the main text. The script is the same as the main text, and the overall appearance is that of an old, well-preserved manuscript.</p></div>\n<div data-bbox=\"638 714 832 734\" data-label=\"Text\"><p>ENA NS 18.33</p></div>\n<div data-bbox=\"390 970 610 995\" data-label=\"Page-Footer\"><p>UTS/CP/DP</p></div>",
+      "image_size": [
+        1397,
+        1861
+      ],
+      "prompt_tokens": 2997,
+      "new_tokens": 390,
+      "preprocess_ms": 750.7749999761581,
+      "first_token_ms": 34448.57499998808,
+      "decode_ms": 23208.69999998808,
+      "tok_per_s": 16.760956020811154,
+      "elapsed_ms": 58408.049999952316
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      67,
+      1,
+      9089,
+      {
+        "browser": 195,
+        "gpu-process": 1815,
+        "utility": 92,
+        "renderer": 6986
+      }
+    ]
+  ],
+  "peak_rss_mb": 11472
+}

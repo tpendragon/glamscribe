@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 10331.675000011921,
+  "results": [
+    {
+      "spec": "en_handwriting__733a7f43_000",
+      "text": "<div data-bbox=\"496 39 911 149\" data-label=\"Text\"><p>602 Cameron St<br/>Alexandria, Va</p></div><div data-bbox=\"454 142 812 192\" data-label=\"Text\"><p>Oct 17<sup>th</sup> 1904</p></div><div data-bbox=\"77 182 981 982\" data-label=\"Text\"><p>This is to certify that I have this day<br/>sold to Mr James Terry of Hartford,<br/>Connecticut. The History of Henri de la Tour<br/>d'Avrignon, Viscount de Turenne, Marshal-general<br/>of France, in two volumes. Vol I. London<br/>Printed by James Bettenham xxx MDCCXXXV<br/>bearing the Autograph and book plate of<br/>General George Washington. This book was<br/>bequeathed by Genl Washington to his nephew<br/>Judge Bushrod Washington, by whom it<br/>was left to John Augustine Washington,<br/>who left it to his son, John A Washington<br/>who was the last private owner of<br/>Mt Vernon, and who left it to me, his<br/>son Lawrence Washington. In 1876 Genl<br/>Joseph R Hawley bought this book from<br/>me through M Barnes &amp; Son of Philadelphia<br/>and I now sell it for Genl Hawley for<br/>two hundred and fifty dollars ($250<sup>00</sup>) the<br/>receipt of which I acknowledge<br/>Lawrence Washington</p></div>",
+      "image_size": [
+        1449,
+        1794
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 364,
+      "preprocess_ms": 780.0849999785423,
+      "first_token_ms": 34364.77499997616,
+      "decode_ms": 23127.610000014305,
+      "tok_per_s": 15.695525823886493,
+      "elapsed_ms": 58272.469999969006
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      69,
+      1,
+      9015,
+      {
+        "browser": 195,
+        "gpu-process": 1810,
+        "utility": 92,
+        "renderer": 6917
+      }
+    ]
+  ],
+  "peak_rss_mb": 10948
+}

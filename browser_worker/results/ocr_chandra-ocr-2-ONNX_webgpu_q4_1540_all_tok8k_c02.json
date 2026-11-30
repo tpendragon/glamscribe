@@ -1,0 +1,116 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1540,
+  "error": "Error: failed to call OrtRun(). ERROR_CODE: 1, ERROR_MESSAGE: /mnt/azure_nvme_temp/_work/1/s/onnxruntime/core/providers/webgpu/buffer_manager.cc:643 void onnxruntime::webgpu::BufferManager::Download(WGPUBuffer, void *, size_t) const map_async_result.status == wgpu::MapAsyncStatus::Success was false. Failed to download data from buffer. wgpu::MapAsyncStatus value: 4, message: Failed to execute 'mapAsync' on 'GPUBuffer': Device was lost before MapAsync completed.\n\n    at V (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:11167:13)\n    at nr (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:12152:124)\n    at async gr.run (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:12424:168)\n    at async a.run (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:9012:15)\n    at async sessionRun (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:24629:20)\n    at async closure.encode_image (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:29874:23)\n    at async generic_text_to_text_forward (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:27202:35)\n    at async closure.image_text_to_text_forward [as _forward] (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:27276:10)\n    at async closure.forward (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:26563:12)\n    at async closure.generate (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:26927:17)",
+  "results": [
+    {
+      "spec": "en_print__df64d289_017",
+      "text": "<div data-bbox=\"117 97 692 130\" data-label=\"Section-Header\"><h1>BLACK OPALS</h1></div><div data-bbox=\"117 154 262 172\" data-label=\"Text\"><p>VOLUME 1</p></div><div data-bbox=\"312 154 480 171\" data-label=\"Text\"><p>SPRING 1927</p></div><div data-bbox=\"544 152 691 170\" data-label=\"Text\"><p>NUMBER 1</p></div><div data-bbox=\"325 222 459 242\" data-label=\"Text\"><p><i>Nellie R. Bright</i></p><p>Emmui</p></div><div data-bbox=\"319 254 487 274\" data-label=\"Text\"><p>LONGINGS</p></div><div data-bbox=\"312 292 498 311\" data-label=\"Text\"><p>Nellie R. Bright</p></div><div data-bbox=\"120 329 697 710\" data-label=\"Text\"><p>I want to slay all the things just things<br/>That they tell me I must do.<br/>I would drown them all in the tears I weep<br/>When each breathless day is through.<br/>I want to flee to a cool sand dune<br/>On a wind-swept beach where the humming tune<br/>Of the wind, and the waves, and the heart of me<br/>Drums in my ears, and my lips are wet with the tang<br/>of the sea.<br/>I want to feel the rain on my cheek,<br/>The thrill that comes from a lark's long note,<br/>I want to see the sky at dawn thru the lacy green of<br/>a willow tree.<br/>I want to look deep in a pool at night, and see the<br/>stars<br/>Flash flame like the fire in black opals.</p></div><div data-bbox=\"65 732 215 812\" data-label=\"Text\"><p><i>Alan D. Preston</i></p></div><div data-bbox=\"255 844 618 912\" data-label=\"Text\"><p><i>Langston Hughes</i></p></div><div data-bbox=\"520 698 768 852\" data-label=\"Text\"><p><i>James H. Young</i></p></div>",
+      "image_size": [
+        896,
+        1339
+      ],
+      "prompt_tokens": 1621,
+      "new_tokens": 612,
+      "preprocess_ms": 440.71499997377396,
+      "first_token_ms": 14247.459999978542,
+      "decode_ms": 39757.780000030994,
+      "tok_per_s": 15.368061295160938,
+      "elapsed_ms": 54445.95499998331
+    },
+    {
+      "spec": "ru_print__acc0fabb_005",
+      "text": "<div data-bbox=\"97 44 416 68\" data-label=\"Page-Header\">\n<p><b>бригада художников</b></p>\n</div>\n<div data-bbox=\"151 91 395 222\" data-label=\"Text\">\n<p>Область пространственных искусств—<b>НАИБОЛЕЕ ОТСТАЛАЯ В СССР</b> область культуры. Вопросы социалистической реконструкции как будто еще не тронулись. Вся жизнь другим пространственными и бурными темами ноется вперед. А на фронте пространственных искусств сравнительное затишье. Это затишье необходимо специально нарушить, возмутить патриархальное пробознание, быстрее перестроить ряды и смело зашагать в ногу с историей.</p>\n</div>\n<div data-bbox=\"151 221 395 471\" data-label=\"Text\">\n<p>В области пространственных искусств мы даже не знаем друг друга. Мы плохо знаем друзей, мы недостаточно ясно видим врагов и вредителей. Буря идеологической борьбы еще не коснулась этого примолкшего участка. Четкая ясность марксистской мысли, еще не охватившая всех процессов на нем производящих, а между тем борьба идет и здесь, борьба глухая, хатчинская и спелая. Мы уже ветушили в период социализма. В третьем, решающем году пятилетия мы заканчиваем построение фундамента социалистической экономики, чтобы от фундамента подняться к построению всего здания социалистического строя. Вопрос «кто кого» разрешен безоговорочно в пользу социализма в области промышленности. В третьем году пятилетия он будет в основном разрешен и в области сельского хозяйства. В области культуры идет ожесточенная классовая борьба.</p>\n</div>\n<div data-bbox=\"151 470 395 551\" data-label=\"Text\">\n<p>В стране произойдут гигантские перемена. Изменяется социальное отношение к искусству. Быстро меняется ее культурный образ. Новые факторы, новые задачи, новый масштаб и новые темы работы определили роль и значение искусства и эпоху социалистической реконструкции.</p>\n</div>\n<div data-bbox=\"151 549 395 710\" data-label=\"Text\">\n<p>Невиданно быстрый рост культурной активности и культурной требовательности нового классового потребителя обещают к мобилизации всех ресурсов, находящихся в распоряжении пространственных искусств. Надо подготовить, пролетарские кадры художников. Надо политически перестроить различные кадры. Надо организовать призыв ударников за автозвон и фабриц в искусство. Надо суметь воспользоваться массовым самодовлеющим искусством, организовать его, научить, тесно связать с профессиональным. Надо специально перестроить ряды.</p>\n</div>\n<div data-bbox=\"151 709 395 900\" data-label=\"Text\">\n<p>Крайнее обострение классовой борьбы на идеологическом фронте, происхождение бок за четкое пролетарское мировоззрение, за новые формы быта, за новые методы работы, за реальное овладение будущим требованием реорганизации человеческого материала и всех установок в области пространственных искусств. Больше не может быть группировок, не имеющих четкой идеологической позиции, нового социально-классового лица. Дальше нельзя прикрываться лозунгом антогизма, чистого мастерства и чистого качества! Дальше становится все более непериманым экспрессионизмом, беспринципностью, приспособленчеством и хаттура! Эпоха становится громадной и</p>\n</div>\n<div data-bbox=\"428 91 464 254\" data-label=\"Text\">\n<p>ответ<br/>долж<br/>ПЕР<br/>жуза<br/>реак<br/>ства<br/>зупи<br/>вают<br/>рамм<br/>работ<br/>вшен<br/>ного<br/>твор<br/>запи<br/>змой<br/>ПРО</p>\n</div>\n<div data-bbox=\"428 254 464 320\" data-label=\"Text\">\n<p>щего<br/>Ныть<br/>идей<br/>ПРО<br/>ПРО</p>\n</div>\n<div data-bbox=\"428 320 464 396\" data-label=\"Text\">\n<p>рчеси<br/>ПРО<br/>зучен<br/>поих<br/>ВТОГ<br/>ДИНЕ</p>\n</div>\n<div data-bbox=\"428 396 464 462\" data-label=\"Text\">\n<p>основ<br/>ческ<br/>ТРЕ<br/>летая<br/>ющи<br/>терри<br/>дета<br/>стра</p>\n</div>\n<div data-bbox=\"428 462 464 528\" data-label=\"Text\">\n<p>Эти<br/>оста<br/>боле<br/>прот<br/>тель<br/>бох<br/>Масе</p>\n</div>\n<div data-bbox=\"428 528 464 594\" data-label=\"Text\">\n<p>долж<br/>лист<br/>вые<br/>не а<br/>и де<br/>лист<br/>чело<br/>ков</p>\n</div>\n<div data-bbox=\"428 594 464 660\" data-label=\"Text\">\n<p>Мы<br/>как<br/>Мы<br/>самы<br/>ерт<br/>отно<br/>выр<br/>работ<br/>безу<br/>пере</p>\n</div>\n<div data-bbox=\"428 660 464 726\" data-label=\"Text\">\n<p>азмо<br/>обят<br/>жити<br/>спек<br/>Ник<br/>жет<br/>кусс<br/>ского</p>\n</div>\n<div data-bbox=\"428 726 464 792\" data-label=\"Text\">\n<p>радо<br/>лист<br/>мощ<br/>изоп<br/>и ш<br/>ческ<br/>депи<br/>лине</p>\n</div>\n<div data-bbox=\"428 792 464 858\" data-label=\"Text\">\n<p>ко<br/>жив<br/>ры<br/>экспр<br/>беспр<br/>ципность,<br/>приспос<br/>бленчеством<br/>и хат<br/>тура!<br/>Эпоха<br/>станови<br/>ся грома<br/>дной и</p>\n</div>\n<div data-bbox=\"519 62 816 111\" data-label=\"Section-Header\">\n<h1>ОТ ХВОСТИСТОВОГО<br/>ИСУССТВА<br/>ПРИСПОСОБЛЕНЦЕВ</h1>\n</div>\n<div data-bbox=\"511 165 799 218\" data-label=\"Section-Header\">\n<h2>ПЯТИЛЕТКА<br/>В ЖИВОПИСИ</h2>\n</div>\n<div data-bbox=\"529 254 719 266\" data-label=\"Text\">\n<p><b>Зернова, „сельмашстрой“</b></p>\n</div>\n<div data-bbox=\"529 265 929 314\" data-label=\"Text\">\n<p>Картина показывает, что художники ОСТА начинают понимать ошибочность установки на „качество“ вообще, и повторяющиеся в отдельном произведении лица и пролетарской тематики. Недостатки картины эпизодичны (показан субъективно выхваченный момент, не характерный для Сельмашстро), показ кустарного труда на индустриальном заводе с заметной и изобразительной ошибкой.</p>\n</div>\n<div data-bbox=\"464 320 964 578\" data-label=\"Image\">\n<img alt=\"A black and white photograph of a painting by Zernova. It depicts a group of workers in a factory setting, possibly a machine shop, with large gears and machinery visible in the background. The style is somewhat sketchy and expressive.\"/>\n</div>\n<div data-bbox=\"524 623 759 634\" data-label=\"Text\">\n<p><b>Пименов, „переработка молока“</b></p>\n</div>\n<div data-bbox=\"524 633 926 657\" data-label=\"Text\">\n<p>Политика художника показать переработку молока как процесс не удалась: работники—это мертвенно-подолжные фигуры, выглядят как простой придаток к машине.</p>\n</div>\n<div data-bbox=\"524 656 926 689\" data-label=\"Text\">\n<p>Гомеотатически вымаранная композиция создает статичность. Социальная сущность процесса не раскрыта. Отражает, что художник сосредоточен на актуальной производственном теме. Но этого мало. Художник должен показать активное политическое отношение к теме.</p>\n</div>\n<div data-bbox=\"464 698 926 958\" data-label=\"Image\">\n<img alt=\"A black and white photograph of a painting by Pimenov. It shows several figures in a workshop or factory environment, working at various stations. The composition is somewhat cluttered and lacks clear focus.\"/>\n</div>\n<div data-bbox=\"938 842 953 908\" data-label=\"Page-Footer\">\n<p>4 БЛАГ</p>\n</div>",
+      "image_size": [
+        949,
+        1264
+      ],
+      "prompt_tokens": 1645,
+      "new_tokens": 2325,
+      "preprocess_ms": 508.7649999856949,
+      "first_token_ms": 14339.465000033379,
+      "decode_ms": 157118.69999998808,
+      "tok_per_s": 14.791364745254233,
+      "elapsed_ms": 171966.93000000715
+    },
+    {
+      "spec": "ru_print__acc0fabb_017",
+      "text": "<div data-bbox=\"440 51 739 94\" data-label=\"Page-Header\">\n<p><b>нет</b> беспартийной<br/>культуры</p>\n</div>\n<div data-bbox=\"141 158 478 234\" data-label=\"Section-Header\">\n<h1>Галерея<br/>пошлости</h1>\n</div>\n<div data-bbox=\"141 286 423 319\" data-label=\"Text\">\n<p><b>СВИНОВОДЧЕСКИЙ ... СОВХОЗ,</b><br/>каким он представляется худ. В. Н. МЕШКОВ.<br/>Советские аграрии и эстонские «едва ли осыплут за<br/>образец эту папорочь рыл.</p>\n</div>\n<div data-bbox=\"62 329 423 508\" data-label=\"Image\">\n<img alt=\"A black and white reproduction of a painting by V. N. Meshkov titled 'Свиноводческий ... Совхоз' (Swine-breeding ... Kolkhoz). It depicts a rural scene with several pigs in the foreground and a small building in the background.\"/>\n</div>\n<div data-bbox=\"139 520 421 538\" data-label=\"Caption\">\n<p><b>„колхоз и работа”,</b> или безоблачная любовь<br/>на поле природы — по оригиналу худ. Э. ПИЧУГИНА.</p>\n</div>\n<div data-bbox=\"62 547 423 724\" data-label=\"Image\">\n<img alt=\"A black and white reproduction of a painting by E. Pichugin titled 'Колхоз и работа' (Kolkhoz and Work). It shows a group of people working in a field, with a tractor visible in the background.\"/>\n</div>\n<div data-bbox=\"149 733 431 759\" data-label=\"Caption\">\n<p><b>„трактор (вернее, гармонь) колхозам”.</b> Гар-<br/>монь — тема сруды производства — также тема худ.<br/>КАЛЫКОВА.</p>\n</div>\n<div data-bbox=\"62 768 423 962\" data-label=\"Image\">\n<img alt=\"A black and white reproduction of a painting by V. Kalykova titled 'Колхозам гармонь' (Kolkhoz Harmon). It depicts a group of people, some in traditional dress, standing in a field.\"/>\n</div>\n<div data-bbox=\"524 146 926 308\" data-label=\"Text\">\n<p>В дореволюционной русской живописи существовали как бы две «палаты»: верху царил жирный, досыпчивый, румяный и самодовлеющий купечий эстетизм, буיןно цвели формалистские неканон, хлопали крыльями всякие «жар-птицы» и устраивали падеж «бубиновые валеты». «Низкий падеж» российской художественной парламентаризма скромно помещался в подвалах купеческих особняков. Сюда редко заглядывал настоящий художник. Здесь безраздельно царило самое отсталое, самое реакционное передвижничество. Здесь господствовал <b>проклятой памяти «русский лубок»</b>. Здесь процветала живопись «для народа», которую, разумеется, с большим правом можно было бы назвать живописью для... «Союза русского народа».</p>\n</div>\n<div data-bbox=\"524 307 928 431\" data-label=\"Text\">\n<p>В то время, как какой-нибудь Морозов или Пукин приглашали для украшения столдовой или уборной тончайшего французского живописца Мориса Дени, в парол, в самую гущу непросвещенных, темных рабоче-крестьянских масс шли гнусные олеографии кузьма-крячковского типа. В них подлая художественная беспомощность, убогость вкуса, отсутствие минимальной творческой выдумки, — одним словом, вся богатейшая палитра специфической «лубочной» бездарности отдавалась на потребу идеализации, прикэпшанию неприглядной действительности.</p>\n</div>\n<div data-bbox=\"524 429 928 492\" data-label=\"Text\">\n<p>Само слово «лубок» стало свидетельством чего-то второсортного, не заслуживающего достаточного серьезной оценки. Если и возможно было говорить о «лубочном» стиле, то только как об особой <b>купачкой живописи</b> для народа, не имеющей никакой художественной ценности.</p>\n</div>\n<div data-bbox=\"524 491 928 641\" data-label=\"Text\">\n<p>Деревни былых и убогой, стояла под ярмом непомерных налогов и духовной темноты. Легендарный «мей-горышч» на деле являлся обычным зеленым эским. Видели ли вы отражение всего этого в «искусстве для народа»? Не видели. На промышленной предприятиях шта глубокая красовая борба, нарезали боп, отгрохота 1905 год, надвигался Октябрь. Было ли это хоть как-нибудь страдано? Если не считать жалкой экономией на тему э гаполювизии, посвященной в инвари, — почти никак. Секрет в том, что в то время живопись, расщепившая на массовое потребление, была призвана усилить классовое самосознание, <b>прикривающая и идеализируя действительность</b>.</p>\n</div>\n<div data-bbox=\"524 640 930 875\" data-label=\"Text\">\n<p>Мы описывались на этом повороте, что именно «лубочное» передвижничество, <b>ЭТОТ ИДИОТИЗМ «ЖИВОПИСИ ДЛЯ НАРОДА»</b>, это деление на две «живописные палаты» ПРОДОЛЖАЕТ ЕЩЕ СУЩЕСТВОВАТЬ И СЕЙЧАС. Перед нами нестрый букет плакатов, издаваемых ИЗГОДЫЗ-ом в огромных тиражах. Все они помещены 1930 годом, то-есть, <b>вторым годом пятилетки и 13-м годом Октябрьской революции</b>. Но решительно все они могли быть вынуждены с тем же, если не с большим, успехом 20 лет тому назад. У нас есть ряд первоклассных художников, но они продолжают творить у себя в ателье. В деревню же, в кату-читилью, соххэ, в колхоз и сейчас, в эпоху гигантской культурной реконструкции, идет попрежнемую убогую и жалкую страшину. На смену <b>богомазам</b> пришли <b>социомазы</b>. Их высокая роль в искусстве будет отмечена не столько живописным мастерством, сколько мастерством <b>по сосабливанию одних надписей и замене их другими</b>. Там, где раньше красовался «хозяиственный кумачок», там сейчас социомаз поставит новую надпись: «колхозник». Все остальное — без перемен.</p>\n</div>\n<div data-bbox=\"524 874 930 901\" data-label=\"Text\">\n<p>Перед нами плакат Мешкова «Свиноводческий совхоз». Визуз гордо красуетс новая вывеска. На самом плакате жирные боро-</p>\n</div>\n<div data-bbox=\"938 824 954 871\" data-label=\"Page-Footer\">\n<p style=\"writing-mode: vertical-rl; transform: rotate(180deg);\">БХИ</p>\n</div>\n<div data-bbox=\"938 876 960 891\" data-label=\"Page-Footer\">\n<p>16</p>\n</div>",
+      "image_size": [
+        949,
+        1264
+      ],
+      "prompt_tokens": 1645,
+      "new_tokens": 1992,
+      "preprocess_ms": 412.5149999856949,
+      "first_token_ms": 13876.495000004768,
+      "decode_ms": 133084.30500000715,
+      "tok_per_s": 14.960441804162352,
+      "elapsed_ms": 147373.31499999762
+    },
+    {
+      "spec": "ja_woodblock__c4a336ce_015",
+      "text": "<div data-bbox=\"872 162 924 218\" data-label=\"Image\"><img alt=\"Square seal impression at the top right of the page.\"/></div>\n<div data-bbox=\"859 225 932 412\" data-label=\"Text\"><p>夜漁</p></div>\n<div data-bbox=\"856 608 934 788\" data-label=\"Text\"><p>張騫</p></div>\n<div data-bbox=\"572 143 853 920\" data-label=\"Text\"><p>釣艇去悠悠，煙波春<br/>復秋，惟將一點火，何<br/>處宿蘆洲。</p></div>\n<div data-bbox=\"494 284 564 786\" data-label=\"Text\"><p>完初道人沈文憲</p></div>\n<div data-bbox=\"495 818 562 900\" data-label=\"Image\"><img alt=\"Square seal impression at the bottom left of the page.\"/></div>\n<div data-bbox=\"26 162 482 945\" data-label=\"Image\"><img alt=\"A detailed woodblock print illustration of a fishing scene. In the foreground, a fisherman in traditional robes stands on a rocky shore, carrying a long fishing pole over his shoulder and a small lantern in his hand. He is looking out towards a body of water. In the middle ground, a small, simple wooden structure, possibly a boat or a temporary shelter, is situated on the water. The background features a range of rugged, layered mountains under a pale sky. The style is characteristic of traditional Chinese landscape painting.\"/></div>",
+      "image_size": [
+        1203,
+        998
+      ],
+      "prompt_tokens": 1623,
+      "new_tokens": 397,
+      "preprocess_ms": 451.0199999809265,
+      "first_token_ms": 12812.57999998331,
+      "decode_ms": 25698.650000035763,
+      "tok_per_s": 15.409369752864409,
+      "elapsed_ms": 38962.25
+    }
+  ],
+  "rss_trace": [
+    [
+      64,
+      1,
+      13774,
+      {
+        "browser": 195,
+        "gpu-process": 3463,
+        "utility": 92,
+        "renderer": 10022
+      }
+    ],
+    [
+      237,
+      2,
+      17201,
+      {
+        "browser": 196,
+        "gpu-process": 5143,
+        "utility": 92,
+        "renderer": 11770
+      }
+    ],
+    [
+      384,
+      3,
+      17059,
+      {
+        "browser": 196,
+        "gpu-process": 5109,
+        "utility": 92,
+        "renderer": 11661
+      }
+    ],
+    [
+      423,
+      4,
+      17128,
+      {
+        "browser": 196,
+        "gpu-process": 5159,
+        "utility": 92,
+        "renderer": 11680
+      }
+    ]
+  ],
+  "peak_rss_mb": 19431
+}

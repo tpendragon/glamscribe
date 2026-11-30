@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7186.110000014305,
+  "results": [
+    {
+      "spec": "el_print__7bd2594e_000",
+      "text": "<div data-bbox=\"197 52 859 138\" data-label=\"Text\"><h1>ΕΚΚΕ</h1></div><div data-bbox=\"68 161 435 193\" data-label=\"Text\"><p>Πολίτες της Αθήνας</p></div><div data-bbox=\"67 212 909 298\" data-label=\"Text\"><p>Έβερτ, Μπέης, Κατριβάνος κρύβουν τις ευθύνες και την πολιτική τους ταυτότητα, υποβαθμίζουν τις δημοτικές, κρατούν το λαό στη γωνία.</p></div><div data-bbox=\"65 298 959 412\" data-label=\"Text\"><p>Εμείς ΑΓΩΝΙΖΟΜΑΣΤΕ: ενάντια στη λιτότητα και τον αυταρχισμό, χωρίς ψευδεπίγραφες «συμπαρατάξεις», για μια εναλλακτική πολιτική ενότητα της αριστεράς. — ΓΙΑ ΤΗ ΣΩΤΗΡΙΑ ΤΗΣ ΑΒΙΩΤΗΣ ΠΟΛΗΣ ΜΑΣ</p></div><div data-bbox=\"197 438 827 708\" data-label=\"Text\"><p>ΓΙΑ ΕΞΟΥΣΙΑ<br/>ΣΤΟ ΔΗΜΟ<br/>ΚΑΙ ΣΤΟ ΛΑΟ<br/>ΤΗΣ ΑΘΗΝΑΣ</p></div><div data-bbox=\"76 769 717 820\" data-label=\"Text\"><p>Ψηφιστε-Ενισχύστε</p></div><div data-bbox=\"75 832 800 871\" data-label=\"Text\"><p>το συνδυασμο της αριστερας</p></div><div data-bbox=\"75 891 933 952\" data-label=\"Text\"><p>ΑΔΗΚ- Κ. ΦΙΛΙΝΗ</p></div><div data-bbox=\"750 729 938 865\" data-label=\"Image\"><img alt=\"Logo of the Greek Communist Party (ΕΚΚΕ) featuring a smiling sun and the acronym ΑΔΗΚ (ADIK).\"/></div>",
+      "image_size": [
+        1388,
+        1873
+      ],
+      "prompt_tokens": 2982,
+      "new_tokens": 539,
+      "preprocess_ms": 749.664999961853,
+      "first_token_ms": 34202.41500002146,
+      "decode_ms": 31903.225000023842,
+      "tok_per_s": 16.863498909580393,
+      "elapsed_ms": 66855.30500000715
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      74,
+      1,
+      9034,
+      {
+        "browser": 196,
+        "gpu-process": 1809,
+        "utility": 92,
+        "renderer": 6937
+      }
+    ]
+  ],
+  "peak_rss_mb": 10814
+}

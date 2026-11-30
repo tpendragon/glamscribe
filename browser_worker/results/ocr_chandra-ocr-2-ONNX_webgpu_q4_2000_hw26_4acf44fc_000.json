@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8839.784999966621,
+  "results": [
+    {
+      "spec": "en_handwriting__4acf44fc_000",
+      "text": "<div data-bbox=\"60 80 260 145\" data-label=\"Text\"><p>No. <u>48</u></p></div>\n<div data-bbox=\"285 75 720 165\" data-label=\"Section-Header\"><p>UNITED STATES INTERNAL REVENUE.<br/><b>LICENSE.</b></p></div>\n<div data-bbox=\"720 75 950 165\" data-label=\"Text\"><p>Granted <u>Augt 21</u>, 186<u>5</u>.<br/>Expires <u>May 1st</u>, 186<u>6</u>.</p></div>\n<div data-bbox=\"320 175 695 205\" data-label=\"Text\"><p>TO ALL WHOM IT MAY CONCERN:</p></div>\n<div data-bbox=\"65 200 950 550\" data-label=\"Text\"><p>This License is granted to <u>A. O. Simmons</u>, of the <u>—</u><br/>of <u>Richards Landing</u> in the county of <u>Issaquena</u> and State<br/>of <u>Mississippi</u> to carry on the business or occupation of a <u>Supply Store</u><br/>at No <u>—</u> Street, in the aforementioned <u>Landing</u>, county, and<br/>State <u>—</u> having paid the tax of <u>Twenty Five</u> dollars therefor, conformably to the provisions<br/>of an act entitled \"An act to provide internal revenue to support the government and to pay interest on the<br/>public debt,\" approved July 1, 1862, and the amendments thereto. <u>Licensed to sell</u><br/><u>General Merchandise, including Spirituous Liquors,</u><br/><u>to an amount not exceeding $25,000. for the year</u></p></div>\n<div data-bbox=\"65 560 950 675\" data-label=\"Text\"><p>This License to be in force until the first day of <u>May</u>, 186<u>6</u>, provided the<br/>said <u>Simmons</u> shall conform to the requirements of said act, and of such other<br/>act or acts as are now or may hereafter be in this behalf enacted.</p></div>\n<div data-bbox=\"95 720 195 820\" data-label=\"Image\"><img alt=\"A circular red stamp with the word 'SALE' in the center and 'UNITED STATES' around the perimeter.\"/></div>\n<div data-bbox=\"265 675 960 795\" data-label=\"Text\"><p>Given under my hand and seal at <u>Vicksburg Miss</u>, this <u>second</u><br/>day of <u>August</u> A. D. 186<u>5</u>.</p></div>\n<div data-bbox=\"510 760 980 980\" data-label=\"Text\"><p><u>Geo. L. Little, asst. Asst. Agt</u><br/>acting Collector of <u>the Easton Collection District,</u><br/>in the <u>—</u> of <u>Vicksburg</u><br/>by <u>Theo. Borden</u><br/><u>Depty</u></p></div>",
+      "image_size": [
+        1804,
+        1441
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 822,
+      "preprocess_ms": 782.2099999785423,
+      "first_token_ms": 43454.575000047684,
+      "decode_ms": 52601.95499998331,
+      "tok_per_s": 15.607784919785974,
+      "elapsed_ms": 96838.74000000954
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      106,
+      1,
+      8984,
+      {
+        "browser": 196,
+        "gpu-process": 1813,
+        "utility": 92,
+        "renderer": 6883
+      }
+    ]
+  ],
+  "peak_rss_mb": 11365
+}

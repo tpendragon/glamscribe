@@ -1,0 +1,10 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1540,
+  "error": "Error: failed to call OrtRun(). ERROR_CODE: 1, ERROR_MESSAGE: /mnt/azure_nvme_temp/_work/1/s/onnxruntime/core/providers/webgpu/buffer_manager.cc:643 void onnxruntime::webgpu::BufferManager::Download(WGPUBuffer, void *, size_t) const map_async_result.status == wgpu::MapAsyncStatus::Success was false. Failed to download data from buffer. wgpu::MapAsyncStatus value: 4, message: Failed to execute 'mapAsync' on 'GPUBuffer': Device was lost before MapAsync completed.\n\n    at V (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:11167:13)\n    at nr (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:12152:124)\n    at async gr.run (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:12424:168)\n    at async a.run (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:9012:15)\n    at async sessionRun (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:24629:20)\n    at async closure.encode_image (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:29874:23)\n    at async generic_text_to_text_forward (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:27202:35)\n    at async closure.image_text_to_text_forward [as _forward] (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:27276:10)\n    at async closure.forward (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:26563:12)\n    at async closure.generate (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:26927:17)",
+  "results": [],
+  "rss_trace": [],
+  "peak_rss_mb": 11758
+}

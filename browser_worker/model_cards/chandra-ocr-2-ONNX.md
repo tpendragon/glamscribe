@@ -17,7 +17,9 @@ A 4-bit ONNX build of [datalab-to/chandra-ocr-2](https://huggingface.co/datalab-
 
 ## How it was made
 
-Chandra OCR 2's weights (a Qwen3.5-4B fine-tune) swapped into onnx-community's Qwen3.5-4B ONNX graphs, quantized to 4-bit (MatMulNBits, block 32), with the fused `com.microsoft.LinearAttention` prefill. Decoder weights split over two data files, as for the 4B above. Prompt: Chandra's HTML OCR prompt; it answers in HTML.
+Chandra OCR 2's weights (a Qwen3.5-4B fine-tune) swapped into onnx-community's Qwen3.5-4B ONNX graphs, quantized to 4-bit (MatMulNBits, block 32), with the fused `com.microsoft.LinearAttention` prefill. Decoder weights split over two data files. Prompt: Chandra's HTML OCR prompt; it answers in HTML.
+
+The decoder returns logits for the **last position only** (`[batch, 1, vocab]`): a `Slice` sits in front of `lm_head`. Greedy generation only reads the last position anyway, and returning the whole prompt's logits (1.6–3 GB with a 248k vocabulary) made WebGPU fail to download the buffer on large pages. Weights are unchanged.
 
 ## Running it
 
@@ -28,7 +30,7 @@ const model = await AutoModelForImageTextToText.from_pretrained("tpendragon/chan
 });
 ```
 
-Size: ~3.3 GB download, ~15–19 GB peak memory (cap the page at ~1.2 MP).
+Size: ~3.3 GB download, ~11–12 GB peak browser memory in our runs. Cap the page at ~2.6 MP: above that the vision encoder runs out of WebAssembly memory.
 
 ## Licence
 

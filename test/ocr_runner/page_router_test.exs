@@ -80,10 +80,14 @@ defmodule OcrRunner.PageRouterTest do
       vol = fn attrs, hint, lang -> PageRouter.decide(c(attrs), hint, :volunteer, lang) end
       browser = "browser-lighton3-1b"
 
-      # English print: whole page at 1024 px
-      en = vol.(%{}, nil, "English")
-      assert en.pipeline == browser
-      assert en.read == %{max_side: 1024, mode: "page"}
+      # Chandra 2's reads (approved 2026-11-29): whole page capped at 2.6 MP
+      chandra = %{max_side: 2000, max_pixels: 2_600_000, max_new_tokens: 8192, mode: "page"}
+
+      # English print and typescript: Chandra 2
+      for attrs <- [%{}, %{"material" => "typewritten"}] do
+        en = vol.(attrs, nil, "English")
+        assert en.pipeline == "browser-chandra2" and en.read == chandra
+      end
 
       # Spanish print: 1540 px; Spanish tables (approved 2026-11-28): 1540 px
       # with room for 8192 tokens
@@ -100,27 +104,25 @@ defmodule OcrRunner.PageRouterTest do
         assert ru.pipeline == browser and ru.read.max_side == 1540
       end
 
-      # Greek print: region by region, crops up to 1540 px, whole page at 1024
+      # Greek print with no date falls in the polytonic cell: Chandra 2
       el = vol.(%{}, [:greek], "Greek, Modern")
-      assert el.pipeline == browser
-      assert el.read == %{max_side: 1540, mode: "regions", page_max_side: 1024}
+      assert el.pipeline == "browser-chandra2" and el.read == chandra
 
-      # Latin manuscripts: 1540 px
+      # Latin manuscripts: Chandra 2
       la = vol.(%{"material" => "manuscript_premodern"}, nil, "Latin")
-      assert la.pipeline == browser and la.read.max_side == 1540
+      assert la.pipeline == "browser-chandra2" and la.read == chandra
 
-      # Japanese woodblock: the 4B (opt-in, big machines); other CJK stays on Ovis
+      # Japanese woodblock: Chandra 2; other CJK stays on Ovis
       ja = vol.(%{"material" => "woodblock"}, [:han, :kana], "Japanese")
-      assert ja.pipeline == "browser-lighton3-4b"
-      assert ja.read == %{max_side: 1024, mode: "page"}
+      assert ja.pipeline == "browser-chandra2" and ja.read == chandra
       assert vol.(%{}, [:han], "Chinese").pipeline == "ovis"
 
-      # Hebrew print (also with English): Chandra 2, whole page capped at 1.2 MP;
+      # Hebrew print (also with English): Chandra 2;
       # Hebrew manuscripts and tables stay off the browser
       for hint <- [[:hebrew], [:hebrew, :latin]] do
         he = vol.(%{}, hint, "Hebrew")
         assert he.pipeline == "browser-chandra2"
-        assert he.read == %{max_side: 1540, max_pixels: 1_200_000, mode: "page"}
+        assert he.read == chandra
         assert he.rotate == 0
       end
 
@@ -134,7 +136,6 @@ defmodule OcrRunner.PageRouterTest do
             {%{}, nil, "French", "chandra-page"},
             {%{}, nil, nil, "chandra-page"},
             {%{"layout" => "table_or_toc"}, nil, "English", "lighton4b"},
-            {%{"material" => "typewritten"}, nil, "English", "lighton4b"},
             {%{"material" => "manuscript_premodern"}, nil, "English", "chandra-page"},
             {%{"layout" => "table_or_toc"}, [:cyrillic], "Russian", "lighton4b"},
             {%{}, [:cyrillic, :greek], nil, "chandra-page"}
@@ -168,7 +169,7 @@ defmodule OcrRunner.PageRouterTest do
       assert PageRouter.decide(t, [:han], :accurate).pipeline == "chandra-page"
     end
 
-    test "Chinese TOCs: Chandra for accuracy, the browser 4B for volunteers (approved 2026-11-28)" do
+    test "Chinese TOCs: Chandra for accuracy, browser Chandra 2 for volunteers (approved 2026-11-29)" do
       toc = zh(%{"layout" => "table_or_toc", "table_kind" => "toc"})
 
       r = PageRouter.decide(toc, [:han], :accurate, "Chinese")
@@ -176,7 +177,7 @@ defmodule OcrRunner.PageRouterTest do
       refute Map.has_key?(r, :read)
 
       r = PageRouter.decide(toc, [:han], :volunteer, "Chinese")
-      assert r.pipeline == "browser-lighton3-4b" and r.read == %{max_side: 1024, mode: "page"}
+      assert r.pipeline == "browser-chandra2" and r.read.max_pixels == 2_600_000
     end
 
     test "table-or-TOC the layout model couldn't call is treated as a table" do
@@ -188,19 +189,19 @@ defmodule OcrRunner.PageRouterTest do
       # plain Chinese text and Japanese tables keep Ovis
       assert PageRouter.decide(zh(%{}), [:han], :volunteer, "Chinese").pipeline == "ovis"
 
-      # Japanese tables fall in the CJK table-of-contents cell, approved for the
-      # browser 4B on 2026-11-28
+      # Japanese tables fall in the CJK table-of-contents cell, approved for
+      # browser Chandra 2 on 2026-11-29
       ja = Map.merge(unk, %{"scripts" => ["han", "kana"]})
 
       assert PageRouter.decide(ja, [:han, :kana], :volunteer, "Japanese").pipeline ==
-               "browser-lighton3-4b"
+               "browser-chandra2"
     end
 
-    test "a table the page classifier missed takes English print off the 1024 px browser read" do
+    test "a table the page classifier missed takes English print off the browser" do
       en = c(%{"table_kind" => "table"})
 
       assert PageRouter.decide(c(%{}), nil, :volunteer, "English").pipeline ==
-               "browser-lighton3-1b"
+               "browser-chandra2"
 
       assert PageRouter.decide(en, nil, :volunteer, "English").pipeline == "lighton4b"
       # Spanish tables were measured in the browser at 1540 px

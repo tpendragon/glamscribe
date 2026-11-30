@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7882.164999961853,
+  "results": [
+    {
+      "spec": "med_latin__8c59ad3c_152",
+      "text": "<div data-bbox=\"938 28 962 44\" data-label=\"Page-Header\">75</div><div data-bbox=\"89 116 762 172\" data-label=\"Text\"><p><b>Q</b>uoniam magnus est tuus et faciens mirabilia: tu es<br/>deus solus.</p></div><div data-bbox=\"82 172 762 253\" data-label=\"Text\"><p><b>D</b>educ me domine in via tua et ingrediar in ci-<br/>uitate tua: et tecum dormiam ut timeat no-<br/>mentum.</p></div><div data-bbox=\"82 253 771 311\" data-label=\"Text\"><p><b>C</b>onfitebor tibi domine deus meus in toto corde me-<br/>o: et glorificabo nomen tuum in eternum.</p></div><div data-bbox=\"82 306 749 367\" data-label=\"Text\"><p><b>Q</b>uia misericordia tua magna est super me: et erui-<br/>ti animam meam ex inferno inferiori.</p></div><div data-bbox=\"82 362 752 449\" data-label=\"Text\"><p><b>D</b>ucus iniqui incurrerunt super me et syna-<br/>goga potentium quesierunt animam meam: et<br/>non proposuerunt te in conspectu tuo.</p></div><div data-bbox=\"82 437 744 504\" data-label=\"Text\"><p><b>E</b>t tu domine deus miserator et misericors: paci-<br/>ens et multum misericors et uerax.</p></div><div data-bbox=\"82 500 787 560\" data-label=\"Text\"><p><b>E</b>spice in me et miserere mei: da impium<br/>puero tuo: saluum fac filium ancille tue.</p></div><div data-bbox=\"82 552 754 639\" data-label=\"Text\"><p><b>F</b>ac me tum signum in bono ut uideant qui<br/>oderunt me: et confundantur quoniam tu domine<br/>adiuuisi me et consolatus es me.</p></div><div data-bbox=\"82 635 752 715\" data-label=\"Text\"><p><b>L</b>imitamenta eius in montibus suis: di-<br/>uigit dominus portas syon super omnia ta-<br/>ternacula iacob.</p></div><div data-bbox=\"82 712 619 748\" data-label=\"Text\"><p><b>O</b>liosa terra sunt de te: ciuitas dei.</p></div>",
+      "image_size": [
+        1305,
+        1992
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 697,
+      "preprocess_ms": 761.1599999666214,
+      "first_token_ms": 34048.83500003815,
+      "decode_ms": 41550.25,
+      "tok_per_s": 16.750801740061732,
+      "elapsed_ms": 76360.24500000477
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      84,
+      1,
+      9033,
+      {
+        "browser": 196,
+        "gpu-process": 1832,
+        "utility": 92,
+        "renderer": 6913
+      }
+    ]
+  ],
+  "peak_rss_mb": 10847
+}

@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9053.200000047684,
+  "results": [
+    {
+      "spec": "table_zh__e762a83c_004",
+      "text": "<div data-bbox=\"188 54 678 101\" data-label=\"Section-Header\">\n<h2 style=\"text-align: center;\">全椒县档案馆藏宗存放地点索引</h2>\n</div>\n<div data-bbox=\"50 100 826 862\" data-label=\"Table\">\n<table border=\"1\">\n<thead>\n<tr>\n<th rowspan=\"2\">全宗号</th>\n<th rowspan=\"2\">全宗名称<br/>(简称)</th>\n<th rowspan=\"2\">目录号</th>\n<th rowspan=\"2\">目录名称</th>\n<th rowspan=\"2\">档案起<br/>止年度</th>\n<th colspan=\"3\">案卷数量</th>\n<th rowspan=\"2\">存放库房<br/>库号</th>\n</tr>\n<tr>\n<th>总计</th>\n<th>永久</th>\n<th>长期</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>旧政权</td>\n<td>1</td>\n<td>旧政权</td>\n<td>1911<br/>1949</td>\n<td>48</td>\n<td>48</td>\n<td></td>\n<td>1</td>\n</tr>\n<tr>\n<td>2</td>\n<td>革命历史</td>\n<td></td>\n<td></td>\n<td></td>\n<td></td>\n<td></td>\n<td></td>\n<td></td>\n</tr>\n<tr>\n<td>3</td>\n<td>县委会</td>\n<td>1</td>\n<td>永久卷</td>\n<td>1949<br/>1983</td>\n<td>1178</td>\n<td>1178</td>\n<td></td>\n<td>1</td>\n</tr>\n<tr>\n<td>\"</td>\n<td>\"</td>\n<td>2</td>\n<td>长期卷</td>\n<td>1949<br/>1983</td>\n<td>627</td>\n<td></td>\n<td>627</td>\n<td>1</td>\n</tr>\n<tr>\n<td>\"</td>\n<td>\"</td>\n<td>3</td>\n<td>短期卷</td>\n<td>1950<br/>1981</td>\n<td>784</td>\n<td></td>\n<td></td>\n<td>1</td>\n</tr>\n<tr>\n<td>\"</td>\n<td>\"</td>\n<td>9</td>\n<td>政研室</td>\n<td>1971<br/>1984</td>\n<td>101</td>\n<td>61</td>\n<td>40</td>\n<td>1</td>\n</tr>\n<tr>\n<td>\"</td>\n<td>\"</td>\n<td>10</td>\n<td>肃反办</td>\n<td>1955<br/>1959</td>\n<td>55</td>\n<td>32</td>\n<td>4</td>\n<td>1</td>\n</tr>\n<tr>\n<td>\"</td>\n<td>\"</td>\n<td>12</td>\n<td>体政办</td>\n<td>1983</td>\n<td>9</td>\n<td>2</td>\n<td>7</td>\n<td>1</td>\n</tr>\n<tr>\n<td>\"</td>\n<td>\"</td>\n<td>13</td>\n<td>整党办</td>\n<td>1984<br/>1987</td>\n<td>95</td>\n<td>28</td>\n<td>53</td>\n<td>1</td>\n</tr>\n<tr>\n<td>4</td>\n<td>纪检会</td>\n<td>1</td>\n<td>纪检会</td>\n<td>1965<br/>1976</td>\n<td>14</td>\n<td>12</td>\n<td>2</td>\n<td>1</td>\n</tr>\n<tr>\n<td>5</td>\n<td>县直党委</td>\n<td>1</td>\n<td>县直党委</td>\n<td>1964<br/>1976</td>\n<td>39</td>\n<td>39</td>\n<td></td>\n<td>1</td>\n</tr>\n<tr>\n<td>6</td>\n<td>县党校</td>\n<td>1</td>\n<td>县党校</td>\n<td>1960<br/>1976</td>\n<td>23</td>\n<td>16</td>\n<td>2</td>\n<td>1</td>\n</tr>\n<tr>\n<td>7</td>\n<td>团县委</td>\n<td>1</td>\n<td>团县委</td>\n<td>1949<br/>1976</td>\n<td>263</td>\n<td>101</td>\n<td>83</td>\n<td>1</td>\n</tr>\n<tr>\n<td>8</td>\n<td>县妇联</td>\n<td>1</td>\n<td>县妇联</td>\n<td>1950<br/>1976</td>\n<td>141</td>\n<td>40</td>\n<td>60</td>\n<td>1</td>\n</tr>\n<tr>\n<td>9</td>\n<td>总工会<br/>三代会</td>\n<td>1</td>\n<td>总工会<br/>三代会</td>\n<td>1951<br/>1968</td>\n<td>63</td>\n<td>31</td>\n<td>5</td>\n<td>1</td>\n</tr>\n</tbody>\n</table>\n</div>\n<div data-bbox=\"361 867 482 888\" data-label=\"Page-Footer\">\n<p style=\"text-align: center;\">- T8 -</p>\n</div>",
+      "image_size": [
+        1247,
+        2000
+      ],
+      "prompt_tokens": 2902,
+      "new_tokens": 1498,
+      "preprocess_ms": 729.5050000548363,
+      "first_token_ms": 32216.399999976158,
+      "decode_ms": 90098.14499998093,
+      "tok_per_s": 16.615214441987867,
+      "elapsed_ms": 123044.05000001192
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      133,
+      1,
+      9044,
+      {
+        "browser": 196,
+        "gpu-process": 1826,
+        "utility": 92,
+        "renderer": 6931
+      }
+    ]
+  ],
+  "peak_rss_mb": 11783
+}

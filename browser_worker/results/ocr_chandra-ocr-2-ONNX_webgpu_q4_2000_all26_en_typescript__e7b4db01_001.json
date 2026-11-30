@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8686.805000007153,
+  "results": [
+    {
+      "spec": "en_typescript__e7b4db01_001",
+      "text": "<div data-bbox=\"151 35 384 83\" data-label=\"Text\"><p>Carl Van Doren<br/>41 Central Park West<br/>New York</p></div><div data-bbox=\"232 67 895 128\" data-label=\"Section-Header\"><p><i>A Recently Discovered Letter of the<br/>American Revolution.</i></p></div><div data-bbox=\"301 127 804 152\" data-label=\"Text\"><p>INTRODUCTION BY CARL VAN DOREN</p></div><div data-bbox=\"149 169 959 578\" data-label=\"Text\"><p>Washington's crossing the Delaware and defeating the Hessians at Trenton on the day after Christmas seems to us so memorable an event that we now assume everybody in the neighborhood then must have seen how important it was. But Mrs. Fields of Whitehill near Bordentown, <sup>in</sup> a letter that has <sup>lately</sup> just come to light, barely referred to the battle and instead wrote to her sister about the domestic happenings at Whitehill from December 8 to January 12, particularly about the British and Hessian officers who called on her, and about the Hessian captain who <sup>took quarters</sup> <del>was billeted</del> at her house. \"He gave me no trouble as he found his own Privision and Brought a Cook with him. I had no Soldiers Quarter'd in the house but his Attendance which consisted of a Cook, a Footman, a Waiting Man, a Butler, &amp; a Hosseler. He kept eight horses, and is the sweetest little Dutchman you ever see, the Polit'est Obliging Creature in the World.\"</p></div><div data-bbox=\"147 590 962 931\" data-label=\"Text\"><p>Writing on the day General Hugh Mercer died at Princeton, Mrs. Fields had heard he was wounded but recovering. She furnishes some interesting information about Joseph H Galloway and H Jonathan Odell, who came with others to tea at her house almost every day <del>xxx</del> through Christmas, and then <del>the day / after xxx / xxx / xxx / xxx / xxx / xxx / the British Army</del> in \"a <del>xxx</del> percipatate <del>Flight</del> at about one O'Clock.\" She seems to have been on the side of the Americans in <del>xxx sentiment</del> sentiment, but to have taken it for granted that as a noncombatant she was not to be molested. There was no total war in Bordentown. This is a <del>xxx valuable xxx</del> a valuable and fascinating document on the <sup>while</sup> <del>xxx</del> daily life of a household <del>xxx</del> the Revolution passed by its very door.</p></div><div data-bbox=\"670 910 944 935\" data-label=\"Text\"><p>Carl Van Doren C.V.D.</p></div><div data-bbox=\"294 932 631 974\" data-label=\"Text\"><p><i>Stockton paper follows</i></p></div>",
+      "image_size": [
+        1423,
+        1827
+      ],
+      "prompt_tokens": 2953,
+      "new_tokens": 740,
+      "preprocess_ms": 750.0749999880791,
+      "first_token_ms": 33311.464999973774,
+      "decode_ms": 44319.280000030994,
+      "tok_per_s": 16.674458610326774,
+      "elapsed_ms": 78380.81999999285
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      87,
+      1,
+      9094,
+      {
+        "browser": 195,
+        "gpu-process": 1821,
+        "utility": 92,
+        "renderer": 6986
+      }
+    ]
+  ],
+  "peak_rss_mb": 11807
+}

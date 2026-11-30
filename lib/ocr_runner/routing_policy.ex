@@ -130,8 +130,11 @@ defmodule OcrRunner.RoutingPolicy do
           r.("ocr_Nemotron-3.5-Parse-ONNX_webgpu_q4_0_all_b.json")
         ]
       },
-      # pages that stopped under 2048 tokens read the same with a higher cap
-      # (greedy decoding), so the 2048 run fills in for them
+      # the full eval set (2026-11-29), run a few pages per fresh browser
+      # because RSS grows per page; later files win for a page. el_tok8k
+      # supplies the leaflet (14338316_001), which loops to 8192 tokens and
+      # outgrows the memory guard; _failed records the one page the WebGPU
+      # runtime can't read (a buffer-download error, even alone)
       %{
         pipeline: "browser-chandra2",
         read: %{
@@ -140,10 +143,36 @@ defmodule OcrRunner.RoutingPolicy do
           "max_pixels" => 1_200_000,
           "max_new_tokens" => 8192
         },
-        files: [
-          r.("ocr_chandra-ocr-2-ONNX_webgpu_q4_1540_el.json"),
-          r.("ocr_chandra-ocr-2-ONNX_webgpu_q4_1540_el_tok8k.json")
-        ]
+        files:
+          [
+            "el",
+            "el_tok8k",
+            "hw_tok8k",
+            for(n <- 1..5, do: "all_tok8k_c0#{n}"),
+            for(n <- 1..16, do: "all_tok8k_d" <> String.pad_leading("#{n}", 2, "0")),
+            for(n <- 1..6, do: "all_tok8k_e0#{n}"),
+            "all_tok8k_failed"
+          ]
+          |> List.flatten()
+          |> Enum.map(&r.("ocr_chandra-ocr-2-ONNX_webgpu_q4_1540_#{&1}.json"))
+      },
+      # 2.6 MP (2026-11-29, run 166): the decoder returns last-token logits
+      # (model_server/scripts/last_token_logits.py), so prefill no longer
+      # downloads a multi-GB logits buffer; above ~2.6 MP the vision encoder
+      # overruns the wasm heap. One page per fresh browser; hw26 is handwriting
+      %{
+        pipeline: "browser-chandra2",
+        read: %{
+          "mode" => "page",
+          "max_side" => 2000,
+          "max_pixels" => 2_600_000,
+          "max_new_tokens" => 8192
+        },
+        files:
+          r
+          |> then(& &1.("ocr_chandra-ocr-2-ONNX_webgpu_q4_2000_{hw26,all26}_*.json"))
+          |> Path.wildcard()
+          |> Enum.sort()
       }
     ]
   end
@@ -176,7 +205,12 @@ defmodule OcrRunner.RoutingPolicy do
         fn a -> only?(a.scripts, :hebrew) and a.material == "printed" and not table?(a) end,
         "chandra-page",
         "browser-chandra2",
-        %{"mode" => "page", "max_side" => 1540, "max_pixels" => 1_200_000},
+        %{
+          "mode" => "page",
+          "max_side" => 2000,
+          "max_pixels" => 2_600_000,
+          "max_new_tokens" => 8192
+        },
         bar: 0.025
       ),
       cell(

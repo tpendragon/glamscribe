@@ -1,0 +1,56 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1540,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8872.534999966621,
+  "results": [
+    {
+      "spec": "visual__c3e5b123_000",
+      "text": "<div data-bbox=\"279 229 760 838\" data-label=\"Image\"><img alt=\"A black and white engraving of a massive crowd of people gathered in a circular formation, looking towards a large building at the top. The crowd is dense and fills the majority of the frame. The building at the top is a long, multi-story structure with a central flagpole. The scene is framed by a circular border. Below the crowd, a curved banner contains the text: 'ALL THE WORLD GOING TO SEE THE GREAT EXHIBITION OF 1851.'\"/>A black and white engraving depicting a massive, dense crowd of people gathered in a circular formation, looking towards a large building at the top. The crowd is composed of numerous small figures, some standing and some sitting, creating a sense of immense scale. The building at the top is a long, multi-story structure with a central flagpole. The scene is framed by a circular border. Below the crowd, a curved banner contains the text: \"ALL THE WORLD GOING TO SEE THE GREAT EXHIBITION OF 1851.\"</div><div data-bbox=\"318 765 712 865\" data-label=\"Text\"><p>ALL THE WORLD GOING TO SEE THE GREAT EXHIBITION OF 1851.</p></div>",
+      "image_size": [
+        1216,
+        987
+      ],
+      "prompt_tokens": 1623,
+      "new_tokens": 293,
+      "preprocess_ms": 454.93000000715256,
+      "first_token_ms": 14375.399999976158,
+      "decode_ms": 19303.04500001669,
+      "tok_per_s": 15.127147038187372,
+      "elapsed_ms": 34133.375
+    },
+    {
+      "spec": "visual__76dcfd66_027",
+      "text": "<div data-bbox=\"0 0 979 979\" data-label=\"Image\"><img alt=\"A Japanese woodblock print illustration depicting four figures on a wooden platform over turbulent waves. Three figures are seated on the left, and one is seated on the right. The figures are dressed in traditional Japanese robes (kimono) with intricate patterns. The background is a textured, mottled surface, possibly representing a wall or sky.\"/>This is a Japanese woodblock print illustration, likely from a ukiyo-e or chiyogami book. The scene is set on a wooden platform, possibly a bridge or a raised walkway, which is constructed from horizontal planks. Four figures are depicted on this platform. On the left side, three figures are seated in a row. The figure on the far left is wearing a red and white patterned kimono and has a long black hairpiece. The middle figure is wearing a red and white patterned kimono and has their hands clasped together in a prayer-like gesture. The figure on the right of this group is wearing a dark blue or black patterned kimono and has a black hairpiece. On the right side of the platform, a fourth figure is seated, wearing a red and white patterned kimono and a black hairpiece. Below the wooden platform, there are stylized, turbulent waves rendered in shades of grey and white, with a greenish landmass visible at the bottom right. The background is a textured, mottled surface, possibly representing a wall or sky, with some gold leaf or metallic accents visible. The overall style is characteristic of the Edo period, with bold outlines and vibrant colors.</div>",
+      "image_size": [
+        913,
+        1314
+      ],
+      "prompt_tokens": 1634,
+      "new_tokens": 348,
+      "preprocess_ms": 501.76500004529953,
+      "first_token_ms": 14314.449999988079,
+      "decode_ms": 22556.894999980927,
+      "tok_per_s": 15.383322926328885,
+      "elapsed_ms": 37373.110000014305
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      44,
+      1,
+      13540,
+      {
+        "browser": 196,
+        "gpu-process": 3357,
+        "utility": 92,
+        "renderer": 9895
+      }
+    ]
+  ],
+  "peak_rss_mb": 18184
+}

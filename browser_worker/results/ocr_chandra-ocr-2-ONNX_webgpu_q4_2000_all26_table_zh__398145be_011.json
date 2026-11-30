@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8818.564999997616,
+  "results": [
+    {
+      "spec": "table_zh__398145be_011",
+      "text": "<div data-bbox=\"289 92 725 130\" data-label=\"Caption\">\n<p>泉州市档案馆接收单位、应移交档案门类一览表</p>\n</div>\n<div data-bbox=\"81 139 932 892\" data-label=\"Table\">\n<table border=\"1\">\n<thead>\n<tr>\n<th>序号</th>\n<th>全宗号</th>\n<th>全宗名称</th>\n<th>档案门类</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>31</td>\n<td>泉州市人大常委会</td>\n<td>文书档案、声像档案、实物档案、重大活动档案（换届选举）、专门档案（建议议案）、电子档案</td>\n</tr>\n<tr>\n<td>2</td>\n<td>32</td>\n<td>政协泉州市委员会</td>\n<td>文书档案、声像档案、实物档案、重大活动档案（换届选举）、（提案）、电子档案</td>\n</tr>\n<tr>\n<td>3</td>\n<td>33</td>\n<td>泉州市纪委（市监察局）</td>\n<td>文书档案、声像档案、实物档案、重大活动档案（换届选举）、专门档案（纪检监察机关案件、信访）、电子档案</td>\n</tr>\n<tr>\n<td>4</td>\n<td>34</td>\n<td>泉州市委办（含市委机要局）</td>\n<td>文书档案、声像档案、实物档案、重大活动档案、专门档案（机要）、电子档案</td>\n</tr>\n<tr>\n<td>5</td>\n<td>35</td>\n<td>中共泉州市委组织部</td>\n<td>文书档案、声像档案、实物档案、重大活动档案（党代会）、专门档案（死亡干部）、电子档案</td>\n</tr>\n<tr>\n<td>6</td>\n<td>36</td>\n<td>中共泉州市委宣传部</td>\n<td>文书档案、声像档案、实物档案、电子档案</td>\n</tr>\n<tr>\n<td>7</td>\n<td>37</td>\n<td>中共泉州市委文明办</td>\n<td>文书档案、声像档案、实物档案、电子档案</td>\n</tr>\n<tr>\n<td>8</td>\n<td>38</td>\n<td>中共泉州市委统战部</td>\n<td>文书档案、声像档案、实物档案、电子档案</td>\n</tr>\n<tr>\n<td>9</td>\n<td>39</td>\n<td>泉州市总工会</td>\n<td>文书档案、声像档案、实物档案、专门档案（劳模）、电子档案</td>\n</tr>\n<tr>\n<td>10</td>\n<td>40</td>\n<td>中共泉州市委台工办</td>\n<td>文书档案、声像档案、实物档案、电子档案</td>\n</tr>\n<tr>\n<td>11</td>\n<td>41</td>\n<td>共青团泉州市委</td>\n<td>文书档案、声像档案、实物档案、电子档案</td>\n</tr>\n<tr>\n<td>12</td>\n<td>42</td>\n<td>泉州市妇联</td>\n<td>文书档案、声像档案、实物档案、电子档案</td>\n</tr>\n<tr>\n<td>13</td>\n<td>43</td>\n<td>中共泉州市直机关工委</td>\n<td>文书档案、声像档案、实物档案、电子档案</td>\n</tr>\n<tr>\n<td>14</td>\n<td>44</td>\n<td>泉州市档案局</td>\n<td>文书档案、声像档案、实物档案、专门档案（行政执法）、电子档案</td>\n</tr>\n<tr>\n<td>15</td>\n<td>46</td>\n<td>中共泉州市委党校</td>\n<td>文书档案、声像档案、实物档案、科技档案（科研）、专门档案（学籍）、电子档</td>\n</tr>\n</tbody>\n</table>\n</div>\n<div data-bbox=\"486 901 532 922\" data-label=\"Page-Footer\">\n<p>- 224 -</p>\n</div>",
+      "image_size": [
+        1979,
+        1314
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 1021,
+      "preprocess_ms": 753.1800000071526,
+      "first_token_ms": 34115.29500001669,
+      "decode_ms": 61031.69999998808,
+      "tok_per_s": 16.712626389240334,
+      "elapsed_ms": 95900.17500001192
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11767
+}

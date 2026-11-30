@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9089.775000035763,
+  "results": [
+    {
+      "spec": "geniza__99b5065d_001",
+      "text": "<div data-bbox=\"345 155 835 755\" data-label=\"Text\"><p>Handwritten text in a dark ink on a light brown, irregularly shaped parchment fragment. The text is written in a formal, cursive script, likely a medieval or early modern European script. The fragment is torn and irregular in shape, with some areas of the parchment missing. The text is arranged in several lines, with some words appearing to be in the plural or possessive case. The parchment fragment is placed on a light blue grid background. The text is written in a dark ink, possibly black or dark brown, and appears to be a continuous passage of text, possibly a liturgical or administrative document. The fragment is torn along its edges, with some areas of the parchment missing, particularly on the right side. The text is written in a formal, cursive script, likely a medieval or early modern European script. The fragment is placed on a light blue grid background. The text is written in a dark ink, possibly black or dark brown, and appears to be a continuous passage of text, possibly a liturgical or administrative document.</p></div><div data-bbox=\"415 975 585 998\" data-label=\"Page-Footer\"><p>JTS/FGP/DP</p></div>",
+      "image_size": [
+        1397,
+        1861
+      ],
+      "prompt_tokens": 2997,
+      "new_tokens": 283,
+      "preprocess_ms": 752.7750000357628,
+      "first_token_ms": 34703.09999996424,
+      "decode_ms": 16826.25,
+      "tok_per_s": 16.7595275239581,
+      "elapsed_ms": 52282.125
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      62,
+      1,
+      9063,
+      {
+        "browser": 195,
+        "gpu-process": 1826,
+        "utility": 92,
+        "renderer": 6950
+      }
+    ]
+  ],
+  "peak_rss_mb": 11478
+}

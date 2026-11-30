@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7315.339999973774,
+  "results": [
+    {
+      "spec": "en_typescript__3865e600_001",
+      "text": "<div data-bbox=\"87 77 337 124\" data-label=\"Text\"><p>Joseph D. Keenan<br/>Key to Prosperity-Housing<br/>Page 2</p></div><div data-bbox=\"87 154 842 245\" data-label=\"Text\"><p>I am citing these figures to drive home the point that the persistent lag in housing construction has been a drag on the whole economy. It has been the major factor in the current recession. By bringing housing activity abreast of the current housing need, by bringing it in step with America's progress and growth, is the best, the surest way to assure lasting economic recovery.</p></div><div data-bbox=\"87 260 861 308\" data-label=\"Text\"><p>Our lag in housing over the recent years was no accident. We planned it that way. The Federal government has deliberately and purposefully retreated from its responsibility in housing.</p></div><div data-bbox=\"86 320 840 400\" data-label=\"Text\"><p>In 1953 the Federal outlays for housing were quite modest. In that year they amounted to $3.53 per capita per year, or fourteen one hundredths of one percent of the total national product. It was not much. But this expenditure in a program vital to economic growth and strength of the nation was deemed extravagant and excessive. So it was severely cut down.</p></div><div data-bbox=\"86 411 859 456\" data-label=\"Text\"><p>As the result, the budget outlays, from 1954 on, were reduced to 48¢ per capita per year, or two one-hundredths of one percent of the total national product.</p></div><div data-bbox=\"85 471 837 519\" data-label=\"Text\"><p>And that, friends, is how we have worked ourselves into the recession. And that, friends, is how we have managed to achieve the most critical housing shortage in America in modern times.</p></div><div data-bbox=\"84 532 820 577\" data-label=\"Text\"><p>Of course, the tight money policy helped too, to get us where we are today. That didn't just happen, either. The Administration planned it that way.</p></div><div data-bbox=\"84 592 819 628\" data-label=\"Text\"><p>What do we mean when we talk about public investment in the field of housing? Why is such investment vital to the strength of the country?</p></div><div data-bbox=\"152 638 350 655\" data-label=\"Text\"><p>I will tell you why.</p></div><div data-bbox=\"151 668 408 686\" data-label=\"Text\"><p>Because housing is people.</p></div><div data-bbox=\"84 698 854 734\" data-label=\"Text\"><p>Housing is the American home. That is where the character, the stamina, the physical and the spiritual strength of the nation is forged.</p></div><div data-bbox=\"82 743 856 832\" data-label=\"Text\"><p>Americans have been worried about the scientific and technological progress of their country. Americans have been worried stiff about their country's national defense. They have been willing and even eager to invest liberally in ballistic missiles and devices necessary for effective defense against possible aggression. They don't want to be outpaced or outmaneuvered in the atomic race.</p></div>",
+      "image_size": [
+        1419,
+        1832
+      ],
+      "prompt_tokens": 2953,
+      "new_tokens": 828,
+      "preprocess_ms": 753.0450000166893,
+      "first_token_ms": 33067.19499999285,
+      "decode_ms": 49532.77499997616,
+      "tok_per_s": 16.696015920779686,
+      "elapsed_ms": 83353.0149999857
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      91,
+      1,
+      9048,
+      {
+        "browser": 195,
+        "gpu-process": 1834,
+        "utility": 92,
+        "renderer": 6927
+      }
+    ]
+  ],
+  "peak_rss_mb": 11473
+}

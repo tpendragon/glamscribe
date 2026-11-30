@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9195.290000021458,
+  "results": [
+    {
+      "spec": "en_pamphlet__0a443cd0_020",
+      "text": "<div data-bbox=\"186 62 220 79\" data-label=\"Page-Header\">14</div><div data-bbox=\"343 64 779 79\" data-label=\"Page-Header\">DIGEST OF ISSUES IN SOCIAL SECURITY</div><div data-bbox=\"182 94 842 215\" data-label=\"Text\"><p>system might come to be used largely for unemployment benefits, it is proposed that the possibilities of creating a special protected labor market for disabled persons be explored. From it disabled persons would be encouraged to graduate to the open labor market as soon as desirable, while the requirement of entering it would be a test of the bona fides of the claimant and a screen for the system against malingers.</p></div><div data-bbox=\"182 218 430 235\" data-label=\"Section-Header\"><p><i>A suggested initial step</i></p></div><div data-bbox=\"862 221 937 236\" data-label=\"Text\">P. 101</div><div data-bbox=\"182 236 840 314\" data-label=\"Text\"><p>A proposal is explored for making extended disability benefits available, at least initially, only to persons above some specified age like 55 or 60. This would be largely equivalent to a flexible retirement age, based on a physical—perhaps also an economic—test of the need to retire short of 65.</p></div><div data-bbox=\"206 311 747 329\" data-label=\"Text\"><p>Some advantages claimed for this approach are—</p></div><div data-bbox=\"228 326 839 609\" data-label=\"List-Group\"><ol><li>1. Avoidance of some of the major administrative problems largely associated with disability at the younger ages.</li><li>2. Minimizing the cost of doubtful awards by curtailing the possible compensable period.</li><li>3. Eliminating classes of doubtful claims by persons already voluntarily withdrawn from the labor market with no present intention of returning.</li><li>4. Relieving pressure to reduce the retirement age, chiefly for women, and particularly when economic conditions are bad.</li><li>5. Making benefits available for the very considerable proportion of persons with sufficient disability to retire before age 65.</li><li>6. Operating to conserve, through the freezing of insured status, an old-age benefit for some who might otherwise lose their insured status.</li><li>7. Diminishing the need for rehabilitation in connection with the plan.</li></ol></div><div data-bbox=\"203 606 580 625\" data-label=\"Text\"><p>Some disadvantages claimed are—</p></div><div data-bbox=\"226 622 835 878\" data-label=\"List-Group\"><ol><li>1. Failure to cover a large part of disability—particularly in an area where the consequences of disability for the individual can be most serious, viz the age groups in which dependent children are most numerous, and where the need for protection lasts longest.</li><li>2. Tendency to regard as permanent any disability coming within this limited scheme.</li><li>3. Difficulty, in a scheme covering only older groups, of placing primary emphasis on recovery and return to work.</li><li>4. Reducing, even for these groups, the social value of the scheme through stringent eligibility tests, with emphasis on permanence of disability.</li><li>5. Discriminating between the old and the young in regard to eligibility for disability benefits and the effect of periods of disability on insured status for, and the benefit level of, later death or retirement benefit.</li></ol></div>",
+      "image_size": [
+        1265,
+        2000
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 853,
+      "preprocess_ms": 748.0950000286102,
+      "first_token_ms": 33152.53999996185,
+      "decode_ms": 51257.935000002384,
+      "tok_per_s": 16.621816700184283,
+      "elapsed_ms": 85158.56999999285
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11419
+}

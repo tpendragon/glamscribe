@@ -1,0 +1,93 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1540,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8990.094999969006,
+  "results": [
+    {
+      "spec": "geniza__99b5065d_001",
+      "text": "<div data-bbox=\"342 155 832 752\" data-label=\"Text\"><p>Handwritten text in a script, likely a form of the Coptic or Ge'ez script, arranged in approximately 15 horizontal lines. The text is written on a fragment of aged, light brown parchment or paper, which is irregularly shaped and torn at the edges. The script is dense and appears to be a continuous narrative or record. The fragment is mounted on a light blue grid background, and the left edge of the image shows a dark grey vertical strip with three circular holes, suggesting it was part of a binder or folder.</p></div><div data-bbox=\"416 975 579 998\" data-label=\"Page-Footer\"><p>JTS/FGP/DP</p></div>",
+      "image_size": [
+        949,
+        1264
+      ],
+      "prompt_tokens": 1645,
+      "new_tokens": 183,
+      "preprocess_ms": 468.3550000190735,
+      "first_token_ms": 17535.960000038147,
+      "decode_ms": 16733.144999980927,
+      "tok_per_s": 10.876616440018147,
+      "elapsed_ms": 34737.46000003815
+    },
+    {
+      "spec": "zh_toc__e762a83c_001",
+      "text": "<div data-bbox=\"362 85 625 122\" data-label=\"Section-Header\"><h2>目 录</h2></div><div data-bbox=\"154 135 687 171\" data-label=\"Section-Header\"><h3>第一章 档案馆概况</h3></div><div data-bbox=\"60 186 866 364\" data-label=\"List-Group\"><ul style=\"list-style-type: none;\"><li>一、历史沿革 ..... (1)</li><li>二、业务工作发展概况 ..... (2)</li><li>三、档案资料来源 ..... (4)</li><li>四、利用工作来源 ..... (6)</li></ul></div><div data-bbox=\"157 401 727 436\" data-label=\"Section-Header\"><h3>第二章 馆藏档案情况</h3></div><div data-bbox=\"222 449 662 484\" data-label=\"Section-Header\"><h4>第一节 建国前档案</h4></div><div data-bbox=\"126 496 868 535\" data-label=\"List-Group\"><ul style=\"list-style-type: none;\"><li>旧政权全宗汇集 ..... (9)</li></ul></div><div data-bbox=\"220 544 912 583\" data-label=\"Section-Header\"><h4>第二节 新中国成立后重要全宗介绍</h4></div><div data-bbox=\"65 595 893 827\" data-label=\"List-Group\"><ul style=\"list-style-type: none;\"><li>一、中共全椒县委员会全宗 ..... (11)</li><li>二、全椒县人民政府全宗 ..... (21)</li><li>三、全椒县革命委员会全宗 ..... (31)</li><li>四、“四清”工作组全宗 ..... (36)</li><li>五、区乡镇全宗综合介绍 ..... (38)</li></ul></div>",
+      "image_size": [
+        846,
+        1418
+      ],
+      "prompt_tokens": 1589,
+      "new_tokens": 481,
+      "preprocess_ms": 501.32499998807907,
+      "first_token_ms": 35213.81999999285,
+      "decode_ms": 46770.35000002384,
+      "tok_per_s": 10.262912293787737,
+      "elapsed_ms": 82485.49500000477
+    },
+    {
+      "spec": "zh_toc__e762a83c_002",
+      "text": "<div data-bbox=\"218 68 662 103\" data-label=\"Section-Header\"><h3>第三节 专门档案介绍</h3></div><div data-bbox=\"124 110 846 494\" data-label=\"List-Group\"><ul style=\"list-style-type: none;\"><li>一、阶级成份档案 ..... (49)</li><li>二、土地所有证存根 ..... (51)</li><li>三、土地计税常年产量清册 ..... (53)</li><li>四、人口档案 ..... (56)</li><li>五、林业三定存根 ..... (58)</li><li>六、农村专业户、重点户档案 ..... (59)</li><li>七、工业普查档案 ..... (61)</li><li>八、档案档案 ..... (62)</li></ul></div><div data-bbox=\"197 510 661 545\" data-label=\"Section-Header\"><h3>第三章 馆藏资料介绍</h3></div><div data-bbox=\"119 561 838 792\" data-label=\"List-Group\"><ul style=\"list-style-type: none;\"><li>一、文件汇编资料 ..... (64)</li><li>二、地方史志 ..... (68)</li><li>三、地图图表 ..... (70)</li><li>四、图书 ..... (72)</li><li>五、报刊杂志 ..... (74)</li></ul></div><div data-bbox=\"195 807 567 841\" data-label=\"Section-Header\"><h3>第四章 索引附录</h3></div>",
+      "image_size": [
+        880,
+        1363
+      ],
+      "prompt_tokens": 1649,
+      "new_tokens": 394,
+      "preprocess_ms": 421.1050000190735,
+      "first_token_ms": 15995.310000002384,
+      "decode_ms": 35811.39499998093,
+      "tok_per_s": 10.974160598887849,
+      "elapsed_ms": 52227.810000002384
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      44,
+      1,
+      13727,
+      {
+        "browser": 195,
+        "gpu-process": 3407,
+        "utility": 92,
+        "renderer": 10034
+      }
+    ],
+    [
+      127,
+      2,
+      14113,
+      {
+        "browser": 196,
+        "gpu-process": 3573,
+        "utility": 92,
+        "renderer": 10252
+      }
+    ],
+    [
+      179,
+      3,
+      17000,
+      {
+        "browser": 196,
+        "gpu-process": 5108,
+        "utility": 92,
+        "renderer": 11604
+      }
+    ]
+  ],
+  "peak_rss_mb": 18393
+}

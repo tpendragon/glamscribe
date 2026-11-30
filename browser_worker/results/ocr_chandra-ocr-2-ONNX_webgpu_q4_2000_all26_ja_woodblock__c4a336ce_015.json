@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8826.805000007153,
+  "results": [
+    {
+      "spec": "ja_woodblock__c4a336ce_015",
+      "text": "<div data-bbox=\"875 166 930 221\" data-label=\"Image\"><img alt=\"Square seal impression at the top right of the page.\"/></div>\n<div data-bbox=\"862 227 940 415\" data-label=\"Text\"><p>夜漁</p></div>\n<div data-bbox=\"859 609 940 788\" data-label=\"Text\"><p>張騫</p></div>\n<div data-bbox=\"571 145 854 920\" data-label=\"Text\"><p>釣艇玄悠々煙波春<br/>復秋惟將一點火何<br/>處宿蘆洲</p></div>\n<div data-bbox=\"493 288 564 786\" data-label=\"Text\"><p>完初道人沈文憲</p></div>\n<div data-bbox=\"496 819 562 900\" data-label=\"Image\"><img alt=\"Square seal impression at the bottom left of the page.\"/></div>\n<div data-bbox=\"27 166 481 945\" data-label=\"Image\"><img alt=\"A detailed woodblock print illustration of a fisherman on a boat. The fisherman is in the foreground, facing left, holding a long pole and a lantern. The boat is on a body of water. In the background, there are several large, craggy mountains with some trees and a small structure on one of the peaks. The style is characteristic of traditional Chinese woodblock prints.\"/></div>",
+      "image_size": [
+        1770,
+        1469
+      ],
+      "prompt_tokens": 2975,
+      "new_tokens": 370,
+      "preprocess_ms": 757.0099999904633,
+      "first_token_ms": 34001.07499998808,
+      "decode_ms": 21999.435000002384,
+      "tok_per_s": 16.773158037920517,
+      "elapsed_ms": 56757.51999998093
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11412
+}

@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9031.610000014305,
+  "results": [
+    {
+      "spec": "table_zh__7c6686ae_013",
+      "text": "<div data-bbox=\"71 134 154 162\" data-label=\"Section-Header\"><h2>附录</h2></div><div data-bbox=\"227 189 700 222\" data-label=\"Section-Header\"><h1>馆藏档案全宗一览表</h1></div><div data-bbox=\"236 229 687 252\" data-label=\"Text\"><p>(带*符号者,本指南有专文介绍)</p></div><div data-bbox=\"385 281 529 309\" data-label=\"Text\"><p>1989.11</p></div><div data-bbox=\"324 357 596 385\" data-label=\"Section-Header\"><h2>民国档案</h2></div><div data-bbox=\"223 413 436 435\" data-label=\"Text\"><p>全宗名称</p></div><div data-bbox=\"638 413 858 435\" data-label=\"Text\"><p>档案年代 案卷</p></div><div data-bbox=\"146 464 781 486\" data-label=\"Section-Header\"><h3>一、国民党党务机构、行政机构、社会团体档案</h3></div><div data-bbox=\"74 504 861 907\" data-label=\"Table\"><table><tbody><tr><td>* 中国国民党重庆市执行委员会</td><td>1938——1949</td><td>1293</td></tr><tr><td>中国国民党四川省直属北碚区执行委员会</td><td>1940——1947</td><td>4</td></tr><tr><td>三民主义青年团重庆支团</td><td>1941——1947</td><td>29</td></tr><tr><td>* 重庆市政府</td><td>1929——1949</td><td>13988</td></tr><tr><td>* 四川省第三区行政督察专员公署</td><td>1935——1949</td><td>2718</td></tr><tr><td>* 江巴璧合四县特组峡防团练局</td><td>1923——1936</td><td>701</td></tr><tr><td>* 嘉陵江三峡乡村建设试验区署</td><td>1936——1942</td><td>853</td></tr><tr><td>* 北碚管理局</td><td>1942——1949</td><td>7930</td></tr><tr><td>* 重庆市社会局</td><td>1930——1949</td><td>7777</td></tr><tr><td>* 重庆市警察局</td><td>1929——1949</td><td>8345</td></tr><tr><td>* 重庆市民政局</td><td>1939——1949</td><td>1440</td></tr><tr><td>* 重庆市财政局</td><td>1929——1949</td><td>5602</td></tr><tr><td>* 重庆市教育局</td><td>1942——1949</td><td>4364</td></tr><tr><td>* 重庆市卫生局</td><td>1939——1949</td><td>192</td></tr><tr><td>* 重庆市工务局</td><td>1942——1949</td><td>5323</td></tr></tbody></table></div><div data-bbox=\"716 928 828 945\" data-label=\"Page-Footer\"><p>—323—</p></div>",
+      "image_size": [
+        1321,
+        1968
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 961,
+      "preprocess_ms": 749.3849999904633,
+      "first_token_ms": 34255.464999973774,
+      "decode_ms": 57530.07999998331,
+      "tok_per_s": 16.686922736771418,
+      "elapsed_ms": 92534.92999994755
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      102,
+      1,
+      9119,
+      {
+        "browser": 195,
+        "gpu-process": 1813,
+        "utility": 92,
+        "renderer": 7018
+      }
+    ]
+  ],
+  "peak_rss_mb": 11504
+}

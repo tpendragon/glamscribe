@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9227.584999978542,
+  "results": [
+    {
+      "spec": "en_handwriting__b3bb0747_000",
+      "text": "<div data-bbox=\"406 129 871 206\" data-label=\"Text\"><p>Laylods ville June 9<sup>th</sup> 1866.</p></div><div data-bbox=\"92 182 312 215\" data-label=\"Text\"><p>Dear Mother:</p></div><div data-bbox=\"70 210 957 969\" data-label=\"Text\"><p>Your welcome letter came to hand Friday noon just as I was starting for Quarterly Meeting which was held down at New Milford at 2 o'clock P.M. Common by the P. Elder. Thus you see I have attended my own first quarterly meeting. It didn't hurt much. Bro. J. Haylond went down with me. We had Bro. Hanes horse &amp; carriage and a pleasant ride we had. It is 7 miles South of us here and the road runs along by the Housatonic River all the way - sometimes close to it. We got back here at 6 o'clock. I saw Bro. Peeling's people - (you know he preaches there) and he gave me to understand that he was well acquainted with my family - my father &amp; brother also the grandparents. Last Thursday aft about 4 o'clock my friend Geo. Knapp drove up here and took me out riding to see the country. He went up to a place 5 miles North formerly called (Pig tail) - Excuse me (Swine's Narrative) but now called South Kent. which I should really think was the extreme extremity of some horrid specimen of hogology. He stopped up there to a house where live two young ladies who were at Ft. Edward two terms while I was there. He found the young ladies at home. Only the younger one</p></div>",
+      "image_size": [
+        1451,
+        1792
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 403,
+      "preprocess_ms": 758.7150000333786,
+      "first_token_ms": 34598.339999973774,
+      "decode_ms": 25531.985000014305,
+      "tok_per_s": 15.744956766964055,
+      "elapsed_ms": 60889.04000002146
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      70,
+      1,
+      8962,
+      {
+        "browser": 197,
+        "gpu-process": 1808,
+        "utility": 92,
+        "renderer": 6865
+      }
+    ]
+  ],
+  "peak_rss_mb": 10699
+}

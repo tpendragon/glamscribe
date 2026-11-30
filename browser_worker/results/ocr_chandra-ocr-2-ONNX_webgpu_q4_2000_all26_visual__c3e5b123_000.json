@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9398.47000002861,
+  "results": [
+    {
+      "spec": "visual__c3e5b123_000",
+      "text": "<div data-bbox=\"279 232 758 838\" data-label=\"Image\"><img alt=\"A black and white engraving of a globe filled with people, with a large building in the background and a caption below.\"/>A black and white engraving depicting a globe filled with people. The globe is shown from a perspective that makes it look like a large, rounded mound. The surface of the globe is densely packed with numerous small figures of people, some standing and some sitting. In the center of the globe, there is a circular depression or crater-like area where a few more people are visible. At the very top of the globe, a large, multi-story building with a flag flying from its center is visible. The building has a classical architectural style with many windows and a prominent central entrance. The entire globe is surrounded by a soft, circular vignette that fades into the background. Below the globe, a curved banner contains the text: \"ALL THE WORLD GOING TO SEE THE GREAT EXHIBITION OF 1851.\"</div><div data-bbox=\"318 765 715 868\" data-label=\"Text\"><p>ALL THE WORLD GOING TO SEE THE GREAT EXHIBITION OF 1851.</p></div>",
+      "image_size": [
+        1791,
+        1452
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 276,
+      "preprocess_ms": 770.339999973774,
+      "first_token_ms": 33147.41500002146,
+      "decode_ms": 16342.535000026226,
+      "tok_per_s": 16.82725476797563,
+      "elapsed_ms": 50260.29000002146
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      60,
+      1,
+      9036,
+      {
+        "browser": 195,
+        "gpu-process": 1806,
+        "utility": 92,
+        "renderer": 6942
+      }
+    ]
+  ],
+  "peak_rss_mb": 10605
+}

@@ -1,0 +1,116 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1540,
+  "error": "Error: failed to call OrtRun(). ERROR_CODE: 1, ERROR_MESSAGE: /mnt/azure_nvme_temp/_work/1/s/onnxruntime/core/providers/webgpu/buffer_manager.cc:643 void onnxruntime::webgpu::BufferManager::Download(WGPUBuffer, void *, size_t) const map_async_result.status == wgpu::MapAsyncStatus::Success was false. Failed to download data from buffer. wgpu::MapAsyncStatus value: 4, message: Failed to execute 'mapAsync' on 'GPUBuffer': Device was lost before MapAsync completed.\n\n    at V (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:11167:13)\n    at nr (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:12152:124)\n    at async gr.run (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:12424:168)\n    at async a.run (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:9012:15)\n    at async sessionRun (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:24629:20)\n    at async closure.encode_image (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:29874:23)\n    at async generic_text_to_text_forward (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:27202:35)\n    at async closure.image_text_to_text_forward [as _forward] (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:27276:10)\n    at async closure.forward (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:26563:12)\n    at async closure.generate (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:26927:17)",
+  "results": [
+    {
+      "spec": "en_typescript__9f165698_005",
+      "text": "<div data-bbox=\"475 47 506 60\" data-label=\"Page-Header\"><p>-6-</p></div><div data-bbox=\"149 120 630 139\" data-label=\"Text\"><p>This order shall become effective on <u>June 3, 1940.</u></p></div><div data-bbox=\"150 180 864 273\" data-label=\"Text\"><p>I hereby further direct that a poster, in form and format as heretofore used by the Labor Department in connection with the administration of the Minimum Wage Law, be prepared, printed and hereto annexed, after receiving my signed approval. Such poster shall be for conspicuous posting and display in all establishments of this State where employees in the restaurant industry are engaged.</p></div><div data-bbox=\"152 283 844 318\" data-label=\"Text\"><p>Witness my hand and the seal of the Department of Labor, this 22nd day of March, 1940.</p></div><div data-bbox=\"562 358 787 387\" data-label=\"Text\"><p>Frieda S. Miller<br/>Industrial Commissioner</p></div><div data-bbox=\"155 421 216 434\" data-label=\"Text\"><p>FSM:MD</p></div><div data-bbox=\"155 479 227 492\" data-label=\"Text\"><p>S E A L</p></div>",
+      "image_size": [
+        966,
+        1242
+      ],
+      "prompt_tokens": 1615,
+      "new_tokens": 365,
+      "preprocess_ms": 454.89999997615814,
+      "first_token_ms": 14355.775000035763,
+      "decode_ms": 23229.349999964237,
+      "tok_per_s": 15.669831484762181,
+      "elapsed_ms": 38040.02499997616
+    },
+    {
+      "spec": "zh_toc__398145be_002",
+      "text": "<div data-bbox=\"405 162 534 192\" data-label=\"Section-Header\"><h1>目 录</h1></div><div data-bbox=\"75 250 865 861\" data-label=\"Table-Of-Contents\"><table><tr><td>泉州市档案馆概况.....</td><td>1</td></tr><tr><td>泉州市档案馆馆藏档案全宗介绍.....</td><td>7</td></tr><tr><td>    革命历史档案.....</td><td>7</td></tr><tr><td>    民国档案汇集.....</td><td>7</td></tr><tr><td>    泉州市人大机关.....</td><td>7</td></tr><tr><td>    泉州市政协机关.....</td><td>8</td></tr><tr><td>    中共泉州市委纪律检查委员会机关.....</td><td>9</td></tr><tr><td>    中共泉州市委组织部.....</td><td>13</td></tr><tr><td>    中共泉州市委宣传部.....</td><td>14</td></tr><tr><td>    中共泉州市委精神文明建设办公室.....</td><td>16</td></tr><tr><td>    中共泉州市委统一战线工作部.....</td><td>17</td></tr><tr><td>    泉州市总工会.....</td><td>18</td></tr><tr><td>    中共泉州市委台湾工作办公室.....</td><td>20</td></tr><tr><td>    中国共产主义青年团泉州市委员会.....</td><td>21</td></tr><tr><td>    泉州市妇女联合会.....</td><td>22</td></tr><tr><td>    中共泉州市委市直机关工作委员会.....</td><td>24</td></tr><tr><td>    泉州市档案局.....</td><td>24</td></tr><tr><td>    中共泉州市委机要局.....</td><td>25</td></tr><tr><td>    中共泉州市委党校.....</td><td>26</td></tr></table></div><div data-bbox=\"464 904 482 921\" data-label=\"Page-Footer\"><p>1</p></div>",
+      "image_size": [
+        877,
+        1368
+      ],
+      "prompt_tokens": 1606,
+      "new_tokens": 546,
+      "preprocess_ms": 488.0049999952316,
+      "first_token_ms": 13265.7650000453,
+      "decode_ms": 35761.50999999046,
+      "tok_per_s": 15.239848652927275,
+      "elapsed_ms": 49515.280000030994
+    },
+    {
+      "spec": "zh_toc__7c6686ae_002",
+      "text": "<div data-bbox=\"420 196 571 223\" data-label=\"Section-Header\"><h2>目 录</h2></div><div data-bbox=\"375 261 610 283\" data-label=\"Section-Header\"><h3>上编 民国档案</h3></div><div data-bbox=\"213 362 772 385\" data-label=\"Section-Header\"><h4>国民党党务机构、行政机构、社会团体档案</h4></div><div data-bbox=\"124 420 864 909\" data-label=\"List-Group\"><ul style=\"list-style-type: none; padding-left: 0;\"><li>一、中国国民党重庆市执行委员会..... ( 3 )</li><li>二、重庆市政府..... ( 5 )</li><li>三、四川省第三区行政督察专员公署..... ( 8 )</li><li>四、江巴璧合四县特组峡防团练局..... ( 11 )</li><li>五、嘉陵江三峡乡村建设实验区署..... ( 12 )</li><li>六、北碚管理局..... ( 13 )</li><li>七、重庆市社会局..... ( 16 )</li><li>八、重庆市警察局..... ( 18 )</li><li>九、重庆市民政局..... ( 20 )</li><li>一〇、重庆市财政局..... ( 21 )</li><li>一一、重庆市教育局..... ( 23 )</li><li>一二、重庆市卫生局..... ( 25 )</li><li>一三、重庆市工务局..... ( 26 )</li><li>一四、重庆市公用局..... ( 28 )</li><li>一五、重庆市地政局..... ( 29 )</li><li>一六、重庆市粮政局..... ( 31 )</li><li>一七、重庆市粮食管理委员会..... ( 32 )</li><li>一八、经济部重庆商品检验局..... ( 33 )</li></ul></div><div data-bbox=\"756 931 849 947\" data-label=\"Page-Footer\"><p>— 1 —</p></div>",
+      "image_size": [
+        912,
+        1316
+      ],
+      "prompt_tokens": 1634,
+      "new_tokens": 530,
+      "preprocess_ms": 411.664999961853,
+      "first_token_ms": 15261,
+      "decode_ms": 34300.55500000715,
+      "tok_per_s": 15.422490977183598,
+      "elapsed_ms": 49973.219999969006
+    },
+    {
+      "spec": "zh_toc__deda090d_001",
+      "text": "<div data-bbox=\"344 121 368 142\" data-label=\"Section-Header\"><p>目</p></div><div data-bbox=\"555 129 585 150\" data-label=\"Section-Header\"><p>录</p></div><div data-bbox=\"117 169 837 864\" data-label=\"Table-Of-Contents\"><p>前言..... (1)</p><p>商丘县档案馆简介..... (1)</p><p>商丘县档案馆概况..... (1)</p><p>馆藏档案、资料概况..... (5)</p><p>全宗简介..... (9)</p><p>机关..... (9)</p><p>中共商丘县委 (1943年至1986年)..... (9)</p><p>县委历史沿革..... (9)</p><p>县委历届领导班子变化情况..... (13)</p><p>县委办公室 (1949年—.....) ..... (21)</p><p>组织部 (1950年—1986年)..... (23)</p><p>老干部局 (1982年—1985年)..... (24)</p><p>宣传部 (1950年—1985年)..... (25)</p><p>统战部 (1955年—1985年)..... (26)</p><p>对台办 (1979年—1983年)..... (27)</p><p>农工部 (1954年—1985年)..... (28)</p><p>纪检会 (1952年—1985年)..... (29)</p></div>",
+      "image_size": [
+        915,
+        1311
+      ],
+      "prompt_tokens": 1634,
+      "new_tokens": 406,
+      "preprocess_ms": 455.69000005722046,
+      "first_token_ms": 13860.089999973774,
+      "decode_ms": 26648.819999992847,
+      "tok_per_s": 15.197671041348498,
+      "elapsed_ms": 40964.60000002384
+    }
+  ],
+  "rss_trace": [
+    [
+      47,
+      1,
+      13748,
+      {
+        "browser": 196,
+        "gpu-process": 3456,
+        "utility": 92,
+        "renderer": 10005
+      }
+    ],
+    [
+      97,
+      2,
+      13829,
+      {
+        "browser": 197,
+        "gpu-process": 3510,
+        "utility": 92,
+        "renderer": 10030
+      }
+    ],
+    [
+      147,
+      3,
+      17004,
+      {
+        "browser": 198,
+        "gpu-process": 5091,
+        "utility": 92,
+        "renderer": 11623
+      }
+    ],
+    [
+      188,
+      4,
+      17101,
+      {
+        "browser": 198,
+        "gpu-process": 5101,
+        "utility": 92,
+        "renderer": 11710
+      }
+    ]
+  ],
+  "peak_rss_mb": 18839
+}
