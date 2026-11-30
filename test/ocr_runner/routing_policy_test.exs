@@ -81,6 +81,72 @@ defmodule OcrRunner.RoutingPolicyTest do
     assert p.changed?
   end
 
+  test "of the browser reads that clear the bar, the cheapest within 0.005 of the best wins" do
+    p2600 = %{"mode" => "page", "max_side" => 2000, "max_pixels" => 2_600_000}
+
+    # Chandra 2 is best by 0.003: the 1B (more volunteers can run it) is as good
+    e =
+      ev(@english, [
+        {{"chandra-page", nil}, 0.0045},
+        {{"browser-chandra2", p2600}, 0.0024},
+        {{"browser-lighton3-1b", @p1024}, 0.0051},
+        {{"browser-lighton3-1b", %{"mode" => "page", "max_side" => 1540}}, 0.0079}
+      ])
+
+    p = cell(RoutingPolicy.propose(e), "english-print")
+    assert p.proposed["volunteer"] == "browser-lighton3-1b" and p.proposed["read"] == @p1024
+    assert p.proposed["volunteer_cer_w"] == 0.0051
+    assert Enum.any?(p.flags, &(&1 =~ "preferred to the slightly more accurate browser-chandra2"))
+
+    # more than 0.005 behind: the more accurate model keeps it, no note
+    e =
+      ev(@english, [
+        {{"chandra-page", nil}, 0.01},
+        {{"browser-chandra2", p2600}, 0.002},
+        {{"browser-lighton3-1b", @p1024}, 0.008}
+      ])
+
+    p = cell(RoutingPolicy.propose(e), "english-print")
+    assert p.proposed["volunteer"] == "browser-chandra2" and p.proposed["read"] == p2600
+    refute Enum.any?(p.flags, &(&1 =~ "preferred to"))
+
+    # the cheaper one must still clear the bar against the accurate pick
+    e =
+      ev(@english, [
+        {{"chandra-page", nil}, 0.001},
+        {{"browser-chandra2", p2600}, 0.008},
+        {{"browser-lighton3-1b", @p1024}, 0.0115}
+      ])
+
+    assert cell(RoutingPolicy.propose(e), "english-print").proposed["volunteer"] ==
+             "browser-chandra2"
+  end
+
+  test "a tie goes to the cheaper model, and the note says they're equal" do
+    p2600 = %{"mode" => "page", "max_side" => 2000, "max_pixels" => 2_600_000}
+
+    e =
+      ev(@english, [
+        {{"chandra-page", nil}, 0.005},
+        {{"browser-chandra2", p2600}, 0.004},
+        {{"browser-lighton3-4b", @p1024}, 0.004}
+      ])
+
+    p = cell(RoutingPolicy.propose(e), "english-print")
+    assert p.proposed["volunteer"] == "browser-lighton3-4b"
+    assert Enum.any?(p.flags, &(&1 =~ "preferred to the equally accurate browser-chandra2"))
+  end
+
+  test "browser_cost/1 ranks the models by how many volunteers can run them" do
+    assert Enum.sort_by(
+             ~w(browser-chandra2 browser-lighton3-1b browser-nemotron browser-lighton3-4b),
+             &RoutingPolicy.browser_cost/1
+           ) == ~w(browser-nemotron browser-lighton3-1b browser-lighton3-4b browser-chandra2)
+
+    assert RoutingPolicy.browser_cost("browser-new") >
+             RoutingPolicy.browser_cost("browser-chandra2")
+  end
+
   test "only pipelines measured on every page compete; thin or close evidence is flagged" do
     [first | _] = ids(@english)
 

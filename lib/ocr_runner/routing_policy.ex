@@ -14,8 +14,11 @@ defmodule OcrRunner.RoutingPolicy do
     setting.
   - **Proposal** (`propose/0`): per cell, the pipeline with the lowest
     character-weighted CER over the cell's eval pages for the accurate
-    profile; for volunteers, the best browser variant if it is within the
-    cell's bar (0.01 by default) of that, else the accurate pick. Only
+    profile; for volunteers, a browser variant within the cell's bar (0.01 by
+    default) of that, else the accurate pick. Among the browser variants
+    that clear the bar, those within #{0.005} of the best one are as good,
+    and the one most volunteers can run wins (`browser_cost/1`: download and
+    memory), so a small model isn't passed over for a sliver of accuracy. Only
     pipelines measured on every page of the cell compete. Cells with fewer
     than #{3} pages or a margin under 0.01 are flagged.
   - **Approved table** (`approved/0`): what the router actually uses. The
@@ -35,6 +38,22 @@ defmodule OcrRunner.RoutingPolicy do
 
   @bar 0.01
   @min_pages 3
+  # browser variants this close to the best browser read count as as good
+  @near 0.005
+
+  # how few volunteers can run a browser model, lowest first: download and
+  # peak memory (Nemotron Parse 0.5 GB / ~3 GB; LightOn 3 1B 0.7 GB / ~3-7 GB;
+  # LightOn 3 4B 3.3 GB / ~11-18 GB, opt-in; Chandra 2 3.3 GB / ~12 GB at
+  # 2.6 MP, opt-in)
+  @browser_cost %{
+    "browser-nemotron" => 1,
+    "browser-lighton3-1b" => 2,
+    "browser-lighton3-4b" => 3,
+    "browser-chandra2" => 4
+  }
+
+  @doc "How few volunteers can run a browser pipeline (lower: more can); unknown ones last."
+  def browser_cost(pipeline), do: Map.get(@browser_cost, pipeline, 99)
 
   # routable pipeline -> the eval pipelines that measure it ({name, layout?}).
   # Only runs with layout count: production always runs the layout model
@@ -621,7 +640,7 @@ defmodule OcrRunner.RoutingPolicy do
             nil
 
           [best | _] ->
-            vol = Enum.find(browser, &(&1.cer_w <= best.cer_w + c.bar))
+            vol = browser |> Enum.filter(&(&1.cer_w <= best.cer_w + c.bar)) |> cheapest_near()
             {acc_p, nil} = best.candidate
 
             %{
@@ -638,6 +657,7 @@ defmodule OcrRunner.RoutingPolicy do
           (length(ids) < @min_pages and ids != []) && "only #{length(ids)} eval page(s)",
           dominant_page(ids, ev),
           close?(native) && "accurate pick within 0.01 of the runner-up",
+          proposed && cheaper_note(browser, proposed),
           proposed && close_bar?(browser, native, c.bar) && "browser call within 0.005 of the bar",
           ids == [] && "no eval pages for this kind of page"
         ]
@@ -681,6 +701,28 @@ defmodule OcrRunner.RoutingPolicy do
     {e, n} = Enum.reduce(rows, {0, 0}, fn {cer, n}, {e, t} -> {e + cer * n, t + n} end)
     if n == 0, do: 0.0, else: Float.round(e / n, 4)
   end
+
+  # `eligible` is sorted by cer_w: of those within @near of the best, the
+  # one most volunteers can run (then the more accurate read of it)
+  defp cheapest_near([]), do: nil
+
+  defp cheapest_near([top | _] = eligible) do
+    eligible
+    |> Enum.filter(&(&1.cer_w <= top.cer_w + @near))
+    |> Enum.min_by(fn %{candidate: {p, _}, cer_w: cer} -> {browser_cost(p), cer} end)
+  end
+
+  # say when a cheaper browser model was preferred to a more accurate one
+  defp cheaper_note([top | _], %{"volunteer" => vol, "volunteer_cer_w" => cer}) do
+    {best_p, _} = top.candidate
+
+    how = if cer == top.cer_w, do: "the equally accurate", else: "the slightly more accurate"
+
+    best_p != vol and String.starts_with?(vol, "browser-") and
+      "#{vol} preferred to #{how} #{best_p} (#{cer} vs #{top.cer_w}): more volunteers can run it"
+  end
+
+  defp cheaper_note(_, _), do: false
 
   defp close?([a, b | _]), do: b.cer_w - a.cer_w < 0.01
   defp close?(_), do: false
