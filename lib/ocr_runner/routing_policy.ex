@@ -235,7 +235,7 @@ defmodule OcrRunner.RoutingPolicy do
       cell(
         "hebrew-other",
         "Hebrew typescript or table",
-        ~w(he_print),
+        ~w(he_other),
         fn a -> :hebrew in a.scripts end,
         "chandra-page"
       ),
@@ -258,13 +258,13 @@ defmodule OcrRunner.RoutingPolicy do
       cell(
         "cjk-woodblock",
         "Woodblock print",
-        ~w(ja_woodblock),
+        ~w(ja_woodblock zh_woodblock),
         fn a -> cjk?(a) and a.material == "woodblock" and not table?(a) end,
         "ovis",
         "browser-lighton3-4b",
         p1024
       ),
-      cell("cjk-other", "Chinese/Japanese", [], &cjk?/1, "ovis"),
+      cell("cjk-other", "Chinese/Japanese", ~w(zh_print ja_print ko_print), &cjk?/1, "ovis"),
       cell(
         "arabic-manuscript",
         "Arabic-script manuscript",
@@ -275,7 +275,7 @@ defmodule OcrRunner.RoutingPolicy do
       cell(
         "arabic-other",
         "Arabic-script print/typescript",
-        ~w(ur_print),
+        ~w(ur_print ar_print fa_print),
         fn a -> :arabic in a.scripts end,
         "chandra-page"
       ),
@@ -288,7 +288,7 @@ defmodule OcrRunner.RoutingPolicy do
         "browser-lighton3-1b",
         p1540
       ),
-      cell("table", "Table or table of contents", [], &table?/1, "lighton4b"),
+      cell("table", "Table or table of contents", ~w(table_en), &table?/1, "lighton4b"),
       cell(
         "typescript",
         "Typescript",
@@ -307,7 +307,7 @@ defmodule OcrRunner.RoutingPolicy do
         "browser-lighton3-1b",
         p1540
       ),
-      cell("manuscript", "Manuscript", ~w(med_enm med_greek), &ms?/1, "chandra-page"),
+      cell("manuscript", "Manuscript", ~w(med_enm med_greek med_vern), &ms?/1, "chandra-page"),
       cell(
         "english-print",
         "English print",
@@ -320,7 +320,7 @@ defmodule OcrRunner.RoutingPolicy do
       cell(
         "spanish-print",
         "Spanish print",
-        ~w(es_pamphlet es_ephemera es_poster),
+        ~w(es_pamphlet es_ephemera es_poster es_print),
         fn a -> latin_print?(a) and spanish?(a) end,
         "chandra-page",
         "browser-lighton3-1b",
@@ -357,7 +357,7 @@ defmodule OcrRunner.RoutingPolicy do
         greek_regions,
         pages: &(orthography(&1) != "monotonic")
       ),
-      cell("print", "Print", [], fn a -> a.material == "printed" end, "chandra-page"),
+      cell("print", "Print", ~w(eu_print), fn a -> a.material == "printed" end, "chandra-page"),
       cell("other", "Unclassified", [], fn _ -> true end, "chandra-page")
     ]
   end

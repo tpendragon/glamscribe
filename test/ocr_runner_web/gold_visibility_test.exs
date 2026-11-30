@@ -12,8 +12,13 @@ defmodule OcrRunnerWeb.GoldVisibilityTest do
 
   describe "gold eval pages" do
     setup do
-      gold = hd(Evals.gold_pages())
-      open = Enum.find(Evals.pages(), &(&1.category == gold.category and not Evals.gold?(&1)))
+      # a gold page with an open page in its category
+      open_in = fn g ->
+        Enum.find(Evals.pages(), &(&1.category == g.category and not Evals.gold?(&1)))
+      end
+
+      gold = Enum.find(Evals.gold_pages(), open_in)
+      open = open_in.(gold)
 
       run =
         Repo.insert!(%Run{

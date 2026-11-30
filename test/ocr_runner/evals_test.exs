@@ -20,12 +20,22 @@ defmodule OcrRunner.EvalsTest do
         "ja_woodblock" => {[:han, :kana], "vertical_rtl"},
         "ar_manuscript" => {[:arabic], "rtl"},
         "ur_print" => {[:arabic], "rtl"},
-        "es_poster" => {[:latin], "ltr"}
+        "es_poster" => {[:latin], "ltr"},
+        "eu_print" => {[:latin], "ltr"},
+        "fa_print" => {[:arabic], "rtl"},
+        "ko_print" => {[:hangul, :han], "ltr"}
       }
 
       for {cat, {scripts, dir}} <- cases do
         assert Evals.hints(cat) == %{expected_scripts: scripts, direction: dir}, cat
       end
+    end
+
+    test "a category's fallback catalog language (pages normally carry their own)" do
+      assert Evals.language("fa_print") == "Persian"
+      assert Evals.language("ko_print") == "Korean"
+      assert Evals.language("table_en") == "English"
+      assert Evals.language("eu_print") == nil
     end
 
     test "medieval categories resolve by language" do

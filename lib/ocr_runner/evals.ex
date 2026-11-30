@@ -63,6 +63,10 @@ defmodule OcrRunner.Evals do
       "ar" -> %{expected_scripts: [:arabic], direction: "rtl"}
       "ur" -> %{expected_scripts: [:arabic], direction: "rtl"}
       "es" -> %{expected_scripts: [:latin], direction: "ltr"}
+      # other Latin-script European print (each page's catalog says which)
+      "eu" -> %{expected_scripts: [:latin], direction: "ltr"}
+      "fa" -> %{expected_scripts: [:arabic], direction: "rtl"}
+      "ko" -> %{expected_scripts: [:hangul, :han], direction: "ltr"}
       _ -> %{}
     end
   end
@@ -251,6 +255,8 @@ defmodule OcrRunner.Evals do
       "ja" <> _ -> "Japanese"
       "ar" <> _ -> "Arabic"
       "ur" <> _ -> "Urdu"
+      "fa" <> _ -> "Persian"
+      "ko" <> _ -> "Korean"
       "latin" <> _ -> "Latin"
       _ -> nil
     end

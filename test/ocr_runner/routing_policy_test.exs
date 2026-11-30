@@ -176,7 +176,8 @@ defmodule OcrRunner.RoutingPolicyTest do
     }
 
     flags = cell(RoutingPolicy.propose(lopsided), "english-print").flags
-    assert Enum.any?(flags, &(&1 =~ "#{big} is 95% of these pages' text"))
+    share = round(100 * 10_000 / (10_000 + 100 * length(rest)))
+    assert Enum.any?(flags, &(&1 =~ "#{big} is #{share}% of these pages' text"))
     refute Enum.any?(cell(RoutingPolicy.propose(e), "english-print").flags, &(&1 =~ "% of these"))
 
     none = cell(RoutingPolicy.propose(%{}), "cjk-other")
@@ -210,7 +211,10 @@ defmodule OcrRunner.RoutingPolicyTest do
     refute File.exists?(path)
     [row] = RoutingPolicy.history("english-print")
     assert row.volunteer == "chandra-page" and row.approved_by == "test"
-    assert row.evidence["accurate_cer_w"] == 0.02 and row.evidence["pages"] == 6
+
+    assert row.evidence["accurate_cer_w"] == 0.02 and
+             row.evidence["pages"] == length(ids(@english))
+
     assert RoutingPolicy.approved()["english-print"]["approved_by"] == "test"
 
     a = %{
