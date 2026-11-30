@@ -66,7 +66,8 @@ config :ueberauth, Ueberauth,
 
 config :ueberauth, Ueberauth.Strategy.Google.OAuth, client_id: nil, client_secret: nil
 
-config :ocr_runner, :admin_emails, ["treydt@gmail.com"]
+# set from ADMIN_EMAILS in runtime.exs (required in prod)
+config :ocr_runner, :admin_emails, []
 
 # Configure the endpoint
 config :ocr_runner, OcrRunnerWeb.Endpoint,

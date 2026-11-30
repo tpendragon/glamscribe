@@ -34,7 +34,7 @@ coverage enforced. Branch base: `collaborative-ocr`.
 |---|---|
 | Database | Postgres 16; local via **Lando** (`.lando.yml`, like dpul-collections); CI via a service container; prod via Fly Postgres (or any `DATABASE_URL`) |
 | Oban | `Oban.Engines.Basic` on Postgres |
-| Admin login | Google OAuth (`ueberauth` + `ueberauth_google`); admins = `ADMIN_EMAILS` env (default `treydt@gmail.com`), checked on verified email; session cookie; no other user accounts |
+| Admin login | Google OAuth (`ueberauth` + `ueberauth_google`); admins = `ADMIN_EMAILS` env (required in prod), checked on verified email; session cookie; no other user accounts |
 | What admins only can do | add manifests / queue collections, reprocess, choose non-browser pipelines, queue/cancel evals, approve routing, Oban/LiveDashboard, issue command-line-worker tokens |
 | What everyone can do | browse library, read items, view evals & routing evidence, download outputs, contribute from a browser |
 | Non-browser pipelines | hidden from the public UI; public sees only "waiting for a model that can't run in a browser yet"; leases for non-browser pipelines require an admin-issued worker token |

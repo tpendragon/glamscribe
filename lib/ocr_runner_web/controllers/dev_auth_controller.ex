@@ -2,7 +2,8 @@ defmodule OcrRunnerWeb.DevAuthController do
   @moduledoc """
   Local admin sign-in for development, so the admin pages work without a
   Google OAuth client. `GET /dev/sign-in` signs you in as the first address
-  on the admin list (`ADMIN_EMAILS`, default in `config/runtime.exs`).
+  on the admin list (`ADMIN_EMAILS`; `admin@localhost` in dev unless set,
+  see `config/runtime.exs`).
 
   Two locks keep it out of production: the route is compiled only when
   `config :ocr_runner, dev_admin_login: true` (set in `config/dev.exs`

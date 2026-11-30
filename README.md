@@ -84,7 +84,9 @@ while pages are waiting for it. Self-registration is open in dev
 
 **Admins.** Admins sign in with Google (`Sign in` in the header; env
 `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `ADMIN_EMAILS`, comma-separated,
-default `treydt@gmail.com`; only Google-verified emails on that list get in).
+required in production; only Google-verified emails on that list get in). In
+dev, `/dev/sign-in` signs you in as the first address (`admin@localhost`
+unless `ADMIN_EMAILS` is set).
 Only admins ingest items (`/admin`), re-run items, queue or cancel evals,
 approve routing, open `/oban` and `/dev/dashboard`, and issue command-line
 worker tokens (`/admin`). Pages for pipelines that don't run in a browser

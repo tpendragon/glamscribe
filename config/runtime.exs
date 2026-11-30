@@ -133,8 +133,9 @@ end
 
 # Admin sign-in with Google. Without GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET
 # the "Sign in" link just says sign-in isn't configured. Admins are
-# ADMIN_EMAILS (comma-separated, case-insensitive; default treydt@gmail.com);
-# tests use their own list (config/test.exs).
+# ADMIN_EMAILS (comma-separated, case-insensitive): required in prod; dev
+# falls back to admin@localhost, the account /dev/sign-in uses; tests use
+# their own list (config/test.exs).
 google_client_id = System.get_env("GOOGLE_CLIENT_ID")
 google_client_secret = System.get_env("GOOGLE_CLIENT_SECRET")
 
@@ -146,10 +147,17 @@ end
 
 if config_env() != :test do
   admin_emails =
-    System.get_env("ADMIN_EMAILS", "treydt@gmail.com")
+    System.get_env("ADMIN_EMAILS", if(config_env() == :dev, do: "admin@localhost", else: ""))
     |> String.split(",")
     |> Enum.map(&(&1 |> String.trim() |> String.downcase()))
     |> Enum.reject(&(&1 == ""))
+
+  if admin_emails == [] do
+    raise """
+    environment variable ADMIN_EMAILS is missing.
+    Set it to the admins' Google accounts, comma-separated: ADMIN_EMAILS=you@example.org
+    """
+  end
 
   config :ocr_runner, :admin_emails, admin_emails
 end
