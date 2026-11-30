@@ -101,6 +101,20 @@ defmodule OcrRunner.RawClassificationTest do
     end
   end
 
+  test "a quantized model's rounding just outside [0, 1] is accepted (and clamped)" do
+    # the uint8 page classifier gave a real Chinese table page -5.96e-8
+    scripts = page()["scripts"] |> List.replace_at(3, -5.960464477539063e-8)
+    raw = %{"page" => %{page() | "scripts" => scripts}}
+    assert {:ok, c} = RawClassification.classify(raw)
+
+    assert c["scripts"] ==
+             RawClassification.classify(%{"page" => page()}) |> elem(1) |> Map.get("scripts")
+
+    # a real out-of-range value is still refused
+    bad = %{"page" => %{page() | "scripts" => List.replace_at(page()["scripts"], 3, -0.2)}}
+    assert RawClassification.classify(bad) == {:error, :invalid_classification}
+  end
+
   @tag timeout: 120_000
   test "the coordinator's own models decide the same way through raw outputs" do
     if ScriptModel.available?() and LayoutModel.available?() do

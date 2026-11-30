@@ -35,6 +35,7 @@ defmodule OcrRunner.RawClassification do
   @doc "Validate and decide. `{:ok, classification}` or `{:error, :invalid_classification}`."
   def classify(raw) when is_map(raw) do
     with :ok <- validate(raw) do
+      raw = Map.update!(raw, "page", &clamp_page/1)
       c = RouterModel.decode(raw["page"], RouterModel.spec())
       {:ok, refine(c, raw)}
     end
@@ -121,7 +122,21 @@ defmodule OcrRunner.RawClassification do
   defp probs?(l, n) when is_list(l), do: length(l) == n and Enum.all?(l, &prob?/1)
   defp probs?(_, _), do: false
 
-  defp prob?(x), do: is_number(x) and x >= 0 and x <= 1
+  # quantized models' sigmoids land a hair outside [0, 1] (the uint8 page
+  # classifier gave a Chinese table page a script score of -5.96e-8), which
+  # is rounding, not a bad payload
+  @eps 1.0e-4
+  defp prob?(x), do: is_number(x) and x >= -@eps and x <= 1 + @eps
+
+  defp clamp_page(page) do
+    Map.new(page, fn
+      {k, l} when is_list(l) -> {k, Enum.map(l, &clamp/1)}
+      kv -> kv
+    end)
+  end
+
+  defp clamp(x) when is_number(x), do: x |> max(0.0) |> min(1.0)
+  defp clamp(x), do: x
 
   @doc false
   # for tests and callers holding a layout result with atom keys
