@@ -103,11 +103,12 @@ defmodule OcrRunner.WeightsTest do
     refute_received {:get, _}
   end
 
-  test "the manifest's page models are every model file the coordinator serves" do
+  test "the manifest's page models: every file volunteers run, from one pinned Hub commit" do
     page = Weights.select(Weights.manifest(), ["page-models"])
     files = for {f, e} <- page, into: MapSet.new(), do: Path.join(e["dest"], f)
 
-    # OcrRunnerWeb.Endpoint serves these to workers at /models/router and /models/layout
+    # browsers fetch these from the Hub (worker.js PAGE_MODELS), the
+    # command-line client the layout model (Client.ensure_models/1)
     for f <-
           ~w(router/model/labels.json router/model/router_uint8.onnx router/model/script_labels.json
              router/model/script_crops.onnx model_server/models/pp_doclayout_v3.onnx
@@ -116,6 +117,33 @@ defmodule OcrRunner.WeightsTest do
     end
 
     for {_, e} <- page, do: assert(e["repo"] == "tpendragon/ocr-runner-page-models")
+    assert [rev] = page |> Enum.map(fn {_, e} -> e["revision"] end) |> Enum.uniq()
+    assert rev =~ ~r/^[0-9a-f]{40}$/
+  end
+
+  test "url/2 uses an entry's pinned revision, else main", %{entry: e} do
+    assert Weights.url(e, "http://hf.test") == "http://hf.test/org/repo/resolve/main/m.gguf"
+
+    assert Weights.url(Map.put(e, "revision", "abc123")) ==
+             "https://huggingface.co/org/repo/resolve/abc123/m.gguf"
+  end
+
+  test "entry/2 finds a manifest entry by local name, or raises" do
+    assert Weights.entry("pp_doclayout_v3.onnx")["group"] == "page-models"
+    assert_raise ArgumentError, ~r/no nope.onnx/, fn -> Weights.entry("nope.onnx") end
+  end
+
+  test "download_to/3 fetches an entry from its pinned revision to any path", %{
+    dir: dir,
+    entry: e
+  } do
+    path = Path.join(dir, "elsewhere/m.gguf")
+    File.mkdir_p!(Path.dirname(path))
+    opts = serve()
+
+    assert :ok = Weights.download_to(path, Map.put(e, "revision", "r1"), opts)
+    assert_received {:get, "/org/repo/resolve/r1/m.gguf"}
+    assert File.read!(path) == @body
   end
 
   test "select/2 matches presets and their shared projectors" do

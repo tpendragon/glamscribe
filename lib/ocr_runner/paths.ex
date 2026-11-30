@@ -1,7 +1,7 @@
 defmodule OcrRunner.Paths do
   @moduledoc """
   Where the app's on-disk data lives: the page models (`router/model/`,
-  `model_server/models/`), the eval set (`evals/`), the eval routing key
+  `model_server/models/`; a release carries only their label files), the eval set (`evals/`), the eval routing key
   (`router/data/eval_key.json`) and the volunteer browser worker
   (`browser_worker/`).
 

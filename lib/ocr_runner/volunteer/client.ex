@@ -22,7 +22,7 @@ defmodule OcrRunner.Volunteer.Client do
   """
 
   require Logger
-  alias OcrRunner.{Models, PageProcessor}
+  alias OcrRunner.{Models, PageProcessor, Weights}
 
   @doc """
   Process one unit. Returns `{:ok, page_id}`, `:no_work`,
@@ -217,9 +217,10 @@ defmodule OcrRunner.Volunteer.Client do
   defp process(_unit, _opts), do: {:error, :unrouted_unit}
 
   @doc """
-  Make sure this machine has the models the coordinator hosts that we don't
-  ship in the repo (the layout ONNX), downloading them from
-  `\#{server}/models/...` if missing. Returns `:ok` or `{:error, reason}`.
+  Make sure this machine has the page models we don't ship in the repo (the
+  layout ONNX), downloading them from Hugging Face at the revision and
+  SHA-256 pinned in `llama/weights.json` if missing. Returns `:ok` or
+  `{:error, reason}`.
   """
   def ensure_models(opts) do
     path = OcrRunner.LayoutModel.path()
@@ -228,28 +229,16 @@ defmodule OcrRunner.Volunteer.Client do
       :ok
     else
       File.mkdir_p!(Path.dirname(path))
-      part = path <> ".part"
-      Logger.info("volunteer: downloading the layout model from the coordinator")
+      Logger.info("volunteer: downloading the layout model from Hugging Face")
 
-      result =
-        Req.get(req(opts),
-          url: "/models/layout/pp_doclayout_v3.onnx",
-          into: File.stream!(part),
-          receive_timeout: 600_000
-        )
+      entry =
+        Keyword.get_lazy(opts, :layout_entry, fn -> Weights.entry("pp_doclayout_v3.onnx") end)
 
-      case result do
-        {:ok, %{status: 200}} ->
-          File.rename!(part, path)
-          :ok
-
-        {:ok, %{status: s}} ->
-          File.rm(part)
-          {:error, {:layout_model, s}}
-
-        {:error, e} ->
-          File.rm(part)
-          {:error, e}
+      case Weights.download_to(path, entry, req_options: Keyword.get(opts, :req_options, [])) do
+        :ok -> :ok
+        {:error, {:http, s}} -> {:error, {:layout_model, s}}
+        {:error, :checksum_mismatch} -> {:error, {:layout_model, :checksum_mismatch}}
+        {:error, e} -> {:error, e}
       end
     end
   end

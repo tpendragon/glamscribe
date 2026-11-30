@@ -116,7 +116,7 @@ defmodule Mix.Tasks.Ocr.EvalIngestVolunteerTest do
 
       OcrRunner.HTTPStub.stub(fn conn ->
         case conn.request_path do
-          "/models/layout/" <> _ -> Plug.Conn.send_resp(conn, 404, "")
+          "/tpendragon/ocr-runner-page-models/" <> _ -> Plug.Conn.send_resp(conn, 404, "")
           "/api/v1/leases" -> Plug.Conn.send_resp(conn, 204, "")
         end
       end)

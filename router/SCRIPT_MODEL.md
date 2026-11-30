@@ -106,9 +106,10 @@ python3 -I script_sample.py
 
 ## Where it runs
 
-- Coordinator and command-line worker: `PageRouter.raw_page/1` runs it on the
+- Command-line worker: `PageRouter.raw_page/1` runs it on the
   1600 px image when `router/model/script_crops.onnx` exists.
-- Browsers: the route task loads `script.js` lazily (served at `/models/router/`)
+- Browsers: the route task loads `script.js` lazily (the model from Hugging Face,
+  worker.js `PAGE_MODELS`)
   and fetches the 1600 px image; without it, the page classifier's outputs are
   sent alone. Bench: `node browser_worker/bench/bench_script.mjs <port>` compares the raw window
   outputs with `results/script_python.json`.

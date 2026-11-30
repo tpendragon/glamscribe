@@ -6,9 +6,10 @@
 // normalisation, so all we do with pixels is draw the image to a canvas. It
 // returns per-query class scores, normalised boxes and reading-order votes;
 // `postprocess` and `dedupe` turn those into regions exactly as the Elixir
-// module does. The coordinator hosts the file at /models/layout/.
+// module does. The file is on the Hub with the other page models (worker.js,
+// PAGE_MODELS).
 //
-//   await loadLayout("wasm", "/models/layout/pp_doclayout_v3_fp16.onnx")
+//   await loadLayout("wasm", PAGE_MODELS + "pp_doclayout_v3_fp16.onnx")
 //   const { width, height, regions } = await detect(imageBitmap)
 //   // regions: [{bbox: [x1, y1, x2, y2] in image pixels, label, score, order}]
 import * as ort from "./node_modules/onnxruntime-web/dist/ort.all.min.mjs";
@@ -41,7 +42,7 @@ let session, device_, url_;
 // device: "wasm" (the default: ~1.3 s a page, and it leaves the GPU to the
 // OCR model) or "webgpu". onnxruntime-web 1.31's WebGPU MaxPool lacks
 // ceil_mode, which this graph uses, so WebGPU falls back to WASM on first use.
-export async function loadLayout(device = "wasm", url = "/models/layout/pp_doclayout_v3_fp16.onnx") {
+export async function loadLayout(device, url) {
   const t0 = performance.now();
   url_ = url;
   try {

@@ -269,11 +269,17 @@ defmodule OcrRunner.Volunteer.ClientModelsTest do
       %{path: path}
     end
 
-    test "a missing model on the coordinator is an error and leaves no partial file", %{
+    test "a model missing from the Hub is an error and leaves no partial file", %{
       path: path
     } do
       HTTPStub.stub(&Plug.Conn.send_resp(&1, 404, "no"))
       assert {:error, {:layout_model, 404}} = Client.ensure_models(@opts)
+      refute File.exists?(path) or File.exists?(path <> ".part")
+    end
+
+    test "bytes that don't match the pinned SHA-256 are refused", %{path: path} do
+      HTTPStub.stub(&Plug.Conn.send_resp(&1, 200, "not the model"))
+      assert {:error, {:layout_model, :checksum_mismatch}} = Client.ensure_models(@opts)
       refute File.exists?(path) or File.exists?(path <> ".part")
     end
 

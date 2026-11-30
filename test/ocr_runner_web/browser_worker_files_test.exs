@@ -57,6 +57,19 @@ defmodule OcrRunnerWeb.BrowserWorkerFilesTest do
     assert File.read!(Path.join(@dir, "ocr.js")) =~ "fallbackPixels: 1_200_000"
   end
 
+  test "browsers fetch the page models from the Hub commit the manifest pins" do
+    worker = File.read!(Path.join(@dir, "worker.js"))
+    rev = OcrRunner.Weights.entry("pp_doclayout_v3_fp16.onnx")["revision"]
+
+    assert worker =~
+             ~s|"https://huggingface.co/tpendragon/ocr-runner-page-models/resolve/#{rev}/"|
+
+    assert worker =~ ~S|router.loadRouter("wasm", PAGE_MODELS)|
+    assert worker =~ ~S|script.loadScript("wasm", PAGE_MODELS)|
+    assert worker =~ ~S|mod.loadLayout("wasm", PAGE_MODELS + "pp_doclayout_v3_fp16.onnx")|
+    refute worker =~ "/models/"
+  end
+
   test "the served files are the top-level .js files the Dockerfile copies" do
     js = @dir |> Path.join("*.js") |> Path.wildcard() |> Enum.map(&Path.basename/1)
     served = OcrRunnerWeb.Endpoint.browser_worker_files()

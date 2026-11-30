@@ -9,14 +9,14 @@ covers what the prototype does, how it would grow, and the decisions still open.
 
 ## 1. The shape of the system
 
-**The coordinator runs no models.** It hosts the model files, hands out
-work, takes results back, and keeps track of them. Every model (the page
+**The coordinator runs no models.** It hands out work, takes results back,
+and keeps track of them; the model files come from Hugging Face. Every model (the page
 picker, layout and OCR) runs on a volunteer's machine.
 
 ```
           ┌────────────────────────────── Phoenix coordinator ──────────────────────────────┐
-          │ hosts model files: /models/router/* (picker), /models/layout/* (layout),         │
-          │                    /volunteer/models/* (browser OCR models)                      │
+          │ model files: from Hugging Face (page models pinned in llama/weights.json,        │
+          │              browser OCR models); the coordinator hosts none                     │
  Figgy ──▶│ offered pages ──"route" task──▶ any volunteer runs the picker (25 ms)            │
  (IIIF)   │      ◀── classification ── routing table (a lookup) ── route = ONE pipeline      │
           │                                                                                  │
@@ -182,9 +182,11 @@ dataset without a second, independent match.
   and wait when nobody does. `/contribute` and `GET /api/v1/demand` show
   what's waiting per model and how many readers are online for it. Browsers
   load a model only while pages are waiting for it.
-- **Model hosting.** The coordinator serves the router and layout ONNX files
-  (`/models/...`), and the browser OCR models. `mix ocr.volunteer` downloads
-  the layout model from it if missing; GGUF weights come from Hugging Face
+- **Model hosting.** Hugging Face. Browsers fetch the router, script and
+  layout ONNX files from `tpendragon/ocr-runner-page-models` at the commit
+  pinned in `llama/weights.json`, and the browser OCR models from their own
+  repos. `mix ocr.volunteer` downloads the layout model from the same commit
+  if missing, checking its SHA-256; GGUF weights come from Hugging Face too
   (`mix ocr.fetch_models`).
 - **Script filter.** A lease request can also say which scripts the worker
   reads (`{"scripts": ["latin"]}`).

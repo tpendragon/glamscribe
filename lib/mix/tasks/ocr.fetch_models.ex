@@ -8,13 +8,12 @@ defmodule Mix.Tasks.Ocr.FetchModels do
       mix ocr.fetch_models page-models --root priv/data   # into another tree
 
   GGUF files land in gguf/; page models in router/model/ and
-  model_server/models/ (from tpendragon/ocr-runner-page-models), where the
-  coordinator serves them at /models/router/ and /models/layout/. Every file
-  is checked against the pinned SHA-256.
+  model_server/models/ (from tpendragon/ocr-runner-page-models, at the
+  commit the manifest pins), for command-line volunteers and the benches.
+  Every file is checked against the pinned SHA-256.
 
   `--root DIR` puts the `dest` entries (page models) under DIR instead of the
-  repo root: the Docker build fetches them into `priv/data`, where a release
-  reads them (`OcrRunner.Paths`).
+  repo root.
   """
   use Mix.Task
   alias OcrRunner.Weights

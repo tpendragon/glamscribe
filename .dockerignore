@@ -14,8 +14,10 @@
 # prompts compiled into OcrRunner.Models
 !vlm_server/prompts/
 
-# model manifest (page models are downloaded and sha256-verified at build)
-!llama/weights.json
+# the page models' label files the coordinator decodes classifications with
+# (the models themselves are fetched from Hugging Face by volunteers)
+!router/model/labels.json
+!router/model/script_labels.json
 
 # eval set read at runtime by OcrRunner.Evals / the evals UI and routing
 # policy: page lists and ground truth only (page images come from IIIF;

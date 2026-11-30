@@ -53,8 +53,8 @@ kill_timeout = "30s"
     path = "/health"
     timeout = "5s"
 
-# The coordinator serves the page models (~150 MB on disk) but no longer runs
-# them (volunteers do), so this may be more than it needs; measure before
+# The coordinator neither runs nor serves models any more (volunteers fetch
+# them from Hugging Face), so this may be more than it needs; measure before
 # shrinking.
 [[vm]]
   size = "shared-cpu-2x"

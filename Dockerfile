@@ -1,7 +1,7 @@
-# OCR coordinator image: a Phoenix release plus the page models it serves to
-# volunteers (router, script and layout ONNX, at /models/router and
-# /models/layout; volunteers run them, the coordinator reads only their label
-# lists) and the volunteer browser worker. Runs anywhere that runs containers; fly.toml
+# OCR coordinator image: a Phoenix release plus the volunteer browser worker.
+# Volunteers fetch the page models (router, script and layout ONNX) from
+# Hugging Face; the coordinator only reads the two label files that say how
+# to decode their outputs. Runs anywhere that runs containers; fly.toml
 # is one deployment of it.
 #
 # We use Debian instead of Alpine to avoid DNS resolution issues in
@@ -33,7 +33,7 @@ ARG RUNNER_IMAGE="debian:${DEBIAN_VERSION}"
 ARG NODE_IMAGE="node:${NODE_VERSION}-trixie-slim"
 
 # ---------------------------------------------------------------------------
-# base: toolchain + compiled prod dependencies (shared by models and builder)
+# base: toolchain + compiled prod dependencies
 FROM ${BUILDER_IMAGE} AS base
 
 ARG RUST_VERSION
@@ -71,19 +71,6 @@ COPY config/config.exs config/${MIX_ENV}.exs config/
 RUN mix deps.compile
 
 # ---------------------------------------------------------------------------
-# models: the page models from Hugging Face (tpendragon/ocr-runner-page-models),
-# sha256-checked against llama/weights.json. Only the downloader is compiled
-# here, so this layer is rebuilt only when the manifest or downloader change.
-FROM base AS models
-
-COPY llama/weights.json llama/
-# the downloader and the one module it calls (OcrRunner.HTTP builds its Req
-# requests); test/ocr_runner/dockerfile_test.exs keeps this list complete
-COPY lib/ocr_runner/weights.ex lib/ocr_runner/http.ex lib/ocr_runner/
-COPY lib/mix/tasks/ocr.fetch_models.ex lib/mix/tasks/
-RUN mix ocr.fetch_models page-models --root /models
-
-# ---------------------------------------------------------------------------
 # browser_worker: npm packages the volunteer worker imports in the browser
 # (onnxruntime-web, transformers.js). Node-only packages (playwright for the
 # benches, onnxruntime-node and sharp pulled in by transformers.js) are
@@ -115,10 +102,10 @@ COPY assets assets
 # Compile the release
 RUN mix compile
 
-# Runtime data under priv/data (OcrRunner.Paths, data_root: :priv): page
-# models, the eval set (page lists + ground truth), the eval routing key and
-# the browser worker.
-COPY --from=models /models priv/data
+# Runtime data under priv/data (OcrRunner.Paths, data_root: :priv): the page
+# models' label files (decoding volunteers' classifications), the eval set
+# (page lists + ground truth), the eval routing key and the browser worker.
+COPY router/model/labels.json router/model/script_labels.json priv/data/router/model/
 COPY evals/ priv/data/evals/
 COPY router/data/eval_key.json priv/data/router/data/
 COPY --from=browser_worker /browser_worker priv/data/browser_worker

@@ -20,10 +20,6 @@ defmodule OcrRunnerWeb.Endpoint do
   # GET /health (load balancer / fly.io checks), before anything else
   plug OcrRunnerWeb.HealthPlug
 
-  # Page models, the eval set and browser_worker/ live under the data root:
-  # the source tree in dev/test, priv/data in a release (OcrRunner.Paths).
-  @data_root Application.compile_env(:ocr_runner, :data_root, :source)
-
   # The worker's own files (the Dockerfile copies these into the image).
   @browser_worker_files ~w(index.html worker.js ocr.js nemotron.js router.js layout.js script.js)
   def browser_worker_files, do: @browser_worker_files
@@ -34,26 +30,20 @@ defmodule OcrRunnerWeb.Endpoint do
   if Application.compile_env(:ocr_runner, :serve_browser_worker, false) do
     plug Plug.Static,
       at: "/volunteer",
-      from: OcrRunner.Paths.static_from("browser_worker", @data_root),
+      # browser_worker/ is under the data root: the source tree in dev,
+      # priv/data in a release (OcrRunner.Paths)
+      from:
+        OcrRunner.Paths.static_from(
+          "browser_worker",
+          Application.compile_env(:ocr_runner, :data_root, :source)
+        ),
       only: @browser_worker_files ++ ~w(node_modules models),
       headers: OcrRunnerWeb.Isolation.headers()
   end
 
-  # The coordinator hosts the models volunteers need that aren't on a CDN:
-  # the page router, and the layout ONNX: fp32 for command-line workers
-  # (Ortex), fp16 for browsers (half the download, same accuracy; see
-  # browser_worker/FINDINGS.md).
-  if Application.compile_env(:ocr_runner, :serve_models, true) do
-    plug Plug.Static,
-      at: "/models/router",
-      from: OcrRunner.Paths.static_from("router/model", @data_root),
-      only: ~w(labels.json router_uint8.onnx script_labels.json script_crops.onnx)
-
-    plug Plug.Static,
-      at: "/models/layout",
-      from: OcrRunner.Paths.static_from("model_server/models", @data_root),
-      only: ~w(pp_doclayout_v3.onnx pp_doclayout_v3_fp16.onnx)
-  end
+  # The page models (router, script, layout) aren't served here: browsers
+  # fetch them from the Hub (browser_worker/worker.js, PAGE_MODELS) and
+  # command-line volunteers download them verified (OcrRunner.Weights).
 
   # published JSON Schemas (see /data), readable from any origin
   plug Plug.Static,

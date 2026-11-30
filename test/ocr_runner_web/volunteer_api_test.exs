@@ -413,8 +413,9 @@ defmodule OcrRunnerWeb.VolunteerApiTest do
     end
   end
 
-  test "the coordinator hosts the router model; workers download what they lack" do
-    assert build_conn() |> get("/models/router/labels.json") |> response(200) =~ "outputs"
+  test "the coordinator doesn't host the page models; workers download them from the Hub" do
+    for path <- ~w(/models/router/labels.json /models/layout/pp_doclayout_v3.onnx),
+        do: assert(build_conn() |> get(path) |> response(404))
 
     path = Path.join(System.tmp_dir!(), "layout_#{System.unique_integer([:positive])}.onnx")
     Application.put_env(:ocr_runner, :layout_onnx, path)
@@ -424,15 +425,28 @@ defmodule OcrRunnerWeb.VolunteerApiTest do
       Application.delete_env(:ocr_runner, :layout_onnx)
     end)
 
+    rev = OcrRunner.Weights.entry("pp_doclayout_v3.onnx")["revision"]
+
     Req.Test.stub(__MODULE__, fn conn ->
-      assert conn.request_path == "/models/layout/pp_doclayout_v3.onnx"
+      assert conn.host == "huggingface.co"
+
+      assert conn.request_path ==
+               "/tpendragon/ocr-runner-page-models/resolve/#{rev}/pp_doclayout_v3.onnx"
+
       Plug.Conn.send_resp(conn, 200, "onnx bytes")
     end)
 
     opts = [
       server: "http://ocr.test",
       token: "t",
-      req_options: [plug: {Req.Test, __MODULE__}, retry: false]
+      req_options: [plug: {Req.Test, __MODULE__}, retry: false],
+      # the real entry's SHA-256, for these stand-in bytes
+      layout_entry:
+        OcrRunner.Weights.entry("pp_doclayout_v3.onnx")
+        |> Map.merge(%{
+          "size" => 10,
+          "sha256" => Base.encode16(:crypto.hash(:sha256, "onnx bytes"), case: :lower)
+        })
     ]
 
     assert :ok = Client.ensure_models(opts)

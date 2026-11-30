@@ -8,9 +8,9 @@ ort.env.wasm.wasmPaths = new URL("./node_modules/onnxruntime-web/dist/", import.
 
 let session, spec;
 
-// modelBase: where script_labels.json and script_crops.onnx are served (the
-// coordinator hosts them next to the page router at /models/router/).
-export async function loadScript(device = "wasm", modelBase = "/models/router/") {
+// modelBase: where script_labels.json and script_crops.onnx are served (next
+// to the page router: the Hub, worker.js's PAGE_MODELS).
+export async function loadScript(device, modelBase) {
   spec = await (await fetch(modelBase + "script_labels.json")).json();
   session = await ort.InferenceSession.create(modelBase + spec.model, { executionProviders: [device] });
   return session;

@@ -112,9 +112,10 @@ classifier.
 
 ## In OCR runner
 
-A coordinator downloads the models with `mix ocr.fetch_models page-models`
-and serves them to its workers at `/models/router/` and `/models/layout/`.
-Browsers run them with onnxruntime-web on the WASM backend, at about 260 ms
+Volunteers fetch the models from this repo, pinned to a commit: browsers
+directly, the command-line worker with `mix ocr.fetch_models page-models`
+(or on first run), checking each file's SHA-256. The coordinator keeps only
+the two label files. Browsers run them with onnxruntime-web on the WASM backend, at about 260 ms
 per page for the script model. Browsers and the command-line worker send the
 raw per-window outputs, and the coordinator does the vote.
 

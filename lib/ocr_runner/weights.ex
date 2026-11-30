@@ -3,8 +3,9 @@ defmodule OcrRunner.Weights do
   Downloads the model files listed in `llama/weights.json`, verifying each
   file's SHA-256 (pinned in the manifest). GGUF weights for `bin/llama` land
   in `gguf/`; an entry with a `"dest"` (a path from the repo root) lands
-  there instead: the page models the coordinator serves to its workers
-  (`router/model/`, `model_server/models/`, group `page-models`).
+  there instead: the page models volunteers run (`router/model/`,
+  `model_server/models/`, group `page-models`). An entry's `"revision"`
+  pins the Hub commit it's downloaded from (default `main`).
 
   Files that already exist with the right size and hash are skipped;
   downloads go to a `.part` file and are renamed only after verification.
@@ -22,7 +23,7 @@ defmodule OcrRunner.Weights do
   def path(file, %{"dest" => dest}) when is_binary(dest), do: Path.join([root(), dest, file])
   def path(file, _e), do: Path.join(dir(), file)
 
-  @doc "Manifest entries as `{local_name, %{repo, file, sha256, size, group[, dest]}}`."
+  @doc "Manifest entries as `{local_name, %{repo, file, sha256, size, group[, dest, revision]}}`."
   def manifest(path \\ manifest_path()) do
     path
     |> File.read!()
@@ -69,6 +70,25 @@ defmodule OcrRunner.Weights do
     end
   end
 
+  @doc "The manifest entry for the local file `name`."
+  def entry(name, entries \\ manifest()) do
+    case List.keyfind(entries, name, 0) do
+      {_, e} -> e
+      nil -> raise ArgumentError, "no #{name} in #{manifest_path()}"
+    end
+  end
+
+  @doc """
+  Download `e` to `path`, verified (`:base_url`, `:req_options` as for
+  `fetch/2`). Returns `:ok`, `{:error, :checksum_mismatch}`,
+  `{:error, {:http, status}}` or `{:error, transport_error}`.
+  """
+  def download_to(path, e, opts \\ []), do: download(path, e, opts)
+
+  @doc "The Hub URL of a manifest entry, at its pinned revision."
+  def url(e, base_url \\ "https://huggingface.co"),
+    do: "#{base_url}/#{e["repo"]}/resolve/#{e["revision"] || "main"}/#{e["file"]}"
+
   @doc "True if `path` is a regular file (not a symlink) with the expected size and hash."
   def verified?(path, e) do
     case File.lstat(path) do
@@ -86,9 +106,7 @@ defmodule OcrRunner.Weights do
   end
 
   defp download(path, e, opts) do
-    url =
-      Keyword.get(opts, :base_url, "https://huggingface.co") <>
-        "/#{e["repo"]}/resolve/main/#{e["file"]}"
+    url = url(e, Keyword.get(opts, :base_url, "https://huggingface.co"))
 
     part = path <> ".part"
     File.rm(part)

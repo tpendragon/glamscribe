@@ -1,9 +1,9 @@
 # Deploying
 
 The coordinator ships as one Docker image (`Dockerfile`): a Phoenix release
-with the page models (router, script and layout ONNX, downloaded from
-Hugging Face and sha256-checked at build time) and the volunteer browser
-worker. It needs Postgres and nothing else; volunteers do all the OCR.
+and the volunteer browser worker. It needs Postgres and nothing else:
+volunteers do all the OCR, and fetch every model (page models and OCR
+models) from Hugging Face.
 
 CI builds the image on every pull request and pushes it to
 `ghcr.io/tpendragon/ocr_runner` on `main`

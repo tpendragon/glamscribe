@@ -10,9 +10,9 @@ const SIZE = 512;
 let session, spec;
 
 // device: "wasm" or "webgpu". modelBase: where labels.json and
-// router_uint8.onnx are served — the coordinator hosts them at /models/router/
-// (the benchmark server uses /router/model/).
-export async function loadRouter(device = "wasm", modelBase = "/models/router/") {
+// router_uint8.onnx are served: the Hub (worker.js, PAGE_MODELS), or
+// /router/model/ on the benchmark server.
+export async function loadRouter(device, modelBase) {
   spec = await (await fetch(modelBase + "labels.json")).json();
   session = await ort.InferenceSession.create(modelBase + "router_uint8.onnx", {
     executionProviders: [device],

@@ -60,9 +60,11 @@ post results with provenance (`OcrRunner.Volunteer`). Anyone can read
 finished pages as JSON Lines (dataset format `ocr_runner.page/2`).
 How it could grow from here (phases, trust model, decisions): `docs/COLLABORATIVE.md`.
 
-**The coordinator runs no models.** It hosts model files (`/models/router/*`,
-`/models/layout/*`, browser models under `/volunteer/models/*`), hands out
-work, and keeps results. Volunteers:
+**The coordinator runs no models and hosts none.** Volunteers fetch every
+model from Hugging Face: the page models (picker, script and layout) from
+`tpendragon/ocr-runner-page-models` at the commit pinned in
+`llama/weights.json`, and the browser OCR models. The coordinator hands out
+work and keeps results. Volunteers:
 
 1. **sort pages** ("route" tasks): run the 10 MB page picker and send the
    classification; the coordinator applies the routing table (a lookup) and

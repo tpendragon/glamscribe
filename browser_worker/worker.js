@@ -57,12 +57,18 @@ onmessage = async ({ data: cfg }) => {
   }
 };
 
+// The page models (router, script, layout) come from the Hub, pinned to the
+// commit in llama/weights.json ("revision"), whose SHA-256s the command-line
+// volunteers check; a pinned commit's files can't change under us.
+export const PAGE_MODELS =
+  "https://huggingface.co/tpendragon/ocr-runner-page-models/resolve/916da9dbb4087cc28d1df9daf459a1435515d0d9/";
+
 // The router is small (10 MB) and only loaded the first time we get a route task.
 let router;
 async function getRouter() {
   if (!router) {
     router = await import("./router.js");
-    await router.loadRouter("wasm", new URL("/models/router/", self.location.origin).href);
+    await router.loadRouter("wasm", PAGE_MODELS);
   }
   return router;
 }
@@ -75,7 +81,7 @@ async function getScript() {
   if (script === undefined) {
     try {
       script = await import("./script.js");
-      await script.loadScript("wasm", new URL("/models/router/", self.location.origin).href);
+      await script.loadScript("wasm", PAGE_MODELS);
     } catch (e) {
       say(`script model unavailable (${e.message || e}); using the page classifier alone`);
       script = null;
@@ -90,7 +96,7 @@ let layout;
 async function getLayout() {
   if (!layout) {
     const mod = await import("./layout.js");
-    await mod.loadLayout("wasm", new URL("/models/layout/pp_doclayout_v3_fp16.onnx", self.location.origin).href);
+    await mod.loadLayout("wasm", PAGE_MODELS + "pp_doclayout_v3_fp16.onnx");
     layout = mod;
   }
   return layout;

@@ -2,51 +2,30 @@ defmodule OcrRunner.DockerfileTest do
   use ExUnit.Case, async: true
 
   @root Path.expand("../..", __DIR__)
+  @dockerfile File.read!(Path.join(@root, "Dockerfile"))
+  @dockerignore File.read!(Path.join(@root, ".dockerignore"))
 
-  # the Dockerfile stage `name`, up to the next FROM
-  defp stage(name) do
-    @root
-    |> Path.join("Dockerfile")
-    |> File.read!()
-    |> String.split(~r/^FROM /m)
-    |> Enum.find(&(&1 =~ ~r/\bAS #{name}\s/))
-  end
-
-  # lib/ files a stage COPYs: `COPY a b dest/` copies a and b
-  defp copied_lib_files(stage) do
-    for [args] <- Regex.scan(~r/^COPY (lib\/.+)$/m, stage, capture: :all_but_first),
-        file <- args |> String.split() |> Enum.drop(-1),
-        do: file
-  end
-
-  # OcrRunner modules a source file calls, ignoring docs and comments
-  defp referenced_modules(file) do
-    code =
-      @root
-      |> Path.join(file)
-      |> File.read!()
-      |> String.replace(~r/@(module)?doc\s+"""\n.*?"""/s, "")
-      |> String.replace(~r/#.*$/m, "")
-
-    Regex.scan(~r/\bOcrRunner(?:\.[A-Z]\w*)+/, code)
-    |> List.flatten()
-    |> Enum.uniq()
-  end
-
-  defp source_file(module) do
-    Module.concat([module]).module_info(:compile)[:source]
-    |> to_string()
-    |> Path.relative_to(@root)
-  end
-
-  test "the models stage copies every module the weight downloader calls" do
-    copied = copied_lib_files(stage("models"))
-    assert "lib/ocr_runner/weights.ex" in copied
-    assert "lib/mix/tasks/ocr.fetch_models.ex" in copied
-
-    for file <- copied, mod <- referenced_modules(file) do
-      assert source_file(mod) in copied,
-             "#{file} calls #{mod}, but the Dockerfile's models stage doesn't copy #{source_file(mod)}"
+  # the files a stage-less `COPY a b dest/` line copies, by destination
+  defp copies do
+    for [args] <- Regex.scan(~r/^COPY (?!--)(.+)$/m, @dockerfile, capture: :all_but_first) do
+      parts = String.split(args)
+      {List.last(parts), Enum.drop(parts, -1)}
     end
+  end
+
+  test "the image carries the page models' label files, where the coordinator reads them" do
+    # RouterModel.spec/0 and ScriptModel's contract decode volunteers'
+    # classifications with these; release paths are under priv/data
+    labels = ~w(router/model/labels.json router/model/script_labels.json)
+    assert {"priv/data/router/model/", labels} in copies()
+    for f <- labels, do: assert(@dockerignore =~ "\n!#{f}\n", "#{f} is dockerignored")
+
+    assert OcrRunner.RouterModel.spec()["outputs"]
+  end
+
+  test "no page-model weights in the image: volunteers fetch them from the Hub" do
+    refute @dockerfile =~ "fetch_models"
+    refute @dockerfile =~ ~r/\bAS models\b/
+    refute @dockerignore =~ "weights.json"
   end
 end
