@@ -53,8 +53,9 @@ kill_timeout = "30s"
     path = "/health"
     timeout = "5s"
 
-# Ortex keeps the router, script and layout models (~150 MB on disk, more
-# once loaded) resident; 1 GB is too tight next to the BEAM.
+# The coordinator serves the page models (~150 MB on disk) but no longer runs
+# them (volunteers do), so this may be more than it needs; measure before
+# shrinking.
 [[vm]]
   size = "shared-cpu-2x"
   memory = "2gb"

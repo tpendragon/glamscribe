@@ -1,6 +1,7 @@
 # OCR coordinator image: a Phoenix release plus the page models it serves to
-# volunteers (router, script and layout ONNX, run in-process via Ortex) and
-# the volunteer browser worker. Runs anywhere that runs containers; fly.toml
+# volunteers (router, script and layout ONNX, at /models/router and
+# /models/layout; volunteers run them, the coordinator reads only their label
+# lists) and the volunteer browser worker. Runs anywhere that runs containers; fly.toml
 # is one deployment of it.
 #
 # We use Debian instead of Alpine to avoid DNS resolution issues in
@@ -18,7 +19,8 @@ ARG ELIXIR_VERSION=1.19.5
 ARG OTP_VERSION=27.3.4.16
 # renovate: datasource=docker depName=debian packageName=debian
 ARG DEBIAN_VERSION=trixie-20260824-slim
-# Ortex compiles a Rust NIF (and its `ort` crate downloads ONNX Runtime).
+# Ortex (a dependency: command-line volunteers run the page models with it)
+# compiles a Rust NIF, and its `ort` crate downloads ONNX Runtime.
 # Matches devbox.json.
 # renovate: datasource=github-tags depName=rust packageName=rust-lang/rust
 ARG RUST_VERSION=1.98.1
@@ -75,7 +77,9 @@ RUN mix deps.compile
 FROM base AS models
 
 COPY llama/weights.json llama/
-COPY lib/ocr_runner/weights.ex lib/ocr_runner/
+# the downloader and the one module it calls (OcrRunner.HTTP builds its Req
+# requests); test/ocr_runner/dockerfile_test.exs keeps this list complete
+COPY lib/ocr_runner/weights.ex lib/ocr_runner/http.ex lib/ocr_runner/
 COPY lib/mix/tasks/ocr.fetch_models.ex lib/mix/tasks/
 RUN mix ocr.fetch_models page-models --root /models
 
