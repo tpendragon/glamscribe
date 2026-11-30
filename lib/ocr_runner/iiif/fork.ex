@@ -290,6 +290,12 @@ defmodule OcrRunner.IIIF.Fork do
 
       iex> OcrRunner.IIIF.Fork.lang_map([%{"@value" => "Livre", "@language" => "fr"}, "Book"])
       %{"fr" => ["Livre"], "none" => ["Book"]}
+
+  Any other object stands for its `"label"`, or is dropped: Figgy's ephemera
+  manifests put whole vocabulary records in metadata values.
+
+      iex> OcrRunner.IIIF.Fork.lang_map([%{"id" => %{"id" => "f975"}, "label" => "Labor"}, %{"id" => %{"id" => "x"}}])
+      %{"none" => ["Labor"]}
   """
   def lang_map(nil), do: nil
   def lang_map(""), do: nil
@@ -299,8 +305,19 @@ defmodule OcrRunner.IIIF.Fork do
   def lang_map(%{"@value" => v} = m),
     do: %{(m["@language"] || "none") => [to_string(v)]}
 
-  def lang_map(%{} = m),
-    do: Map.new(m, fn {k, v} -> {k, Enum.map(List.wrap(v), &to_string/1)} end)
+  def lang_map(%{} = m) do
+    cond do
+      # a language map: every value a string (or number), or a list of them
+      Enum.all?(m, fn {_, v} -> v |> List.wrap() |> Enum.all?(&text?/1) end) ->
+        Map.new(m, fn {k, v} -> {k, Enum.map(List.wrap(v), &to_string/1)} end)
+
+      Map.has_key?(m, "label") ->
+        lang_map(m["label"])
+
+      true ->
+        nil
+    end
+  end
 
   def lang_map(list) when is_list(list) do
     list
@@ -310,6 +327,8 @@ defmodule OcrRunner.IIIF.Fork do
       Map.merge(acc || %{}, m, fn _k, a, b -> a ++ b end)
     end)
   end
+
+  defp text?(x), do: is_binary(x) or is_number(x)
 
   defp metadata(nil, _), do: []
   defp metadata(list, false) when is_list(list), do: list

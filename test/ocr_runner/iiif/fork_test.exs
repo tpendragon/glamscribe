@@ -226,6 +226,29 @@ defmodule OcrRunner.IIIF.ForkTest do
            ]
   end
 
+  test "Figgy ephemera metadata: vocabulary records become their labels", %{item: item} do
+    term = %{
+      "id" => %{"id" => "f975"},
+      "internal_resource" => "EphemeraVocabulary",
+      "label" => "Labor"
+    }
+
+    src = %{
+      "@id" => "x",
+      "label" => "L",
+      "metadata" => [
+        %{"label" => "Categories", "value" => [term]},
+        # nothing readable: the entry is left out, not a crash
+        %{"label" => "Opaque", "value" => [%{"id" => %{"id" => "y"}}]}
+      ],
+      "sequences" => [%{"canvases" => []}]
+    }
+
+    md = Fork.build(src, item, [], [], @urls)["metadata"]
+    assert %{"label" => %{"none" => ["Categories"]}, "value" => %{"none" => ["Labor"]}} in md
+    refute Enum.any?(md, &(&1["label"] == %{"none" => ["Opaque"]}))
+  end
+
   test "v2 odd shapes: thumbnails as strings or v3 maps, no license, canvases without records",
        %{item: item} do
     src = %{
