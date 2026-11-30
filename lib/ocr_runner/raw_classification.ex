@@ -128,15 +128,12 @@ defmodule OcrRunner.RawClassification do
   @eps 1.0e-4
   defp prob?(x), do: is_number(x) and x >= -@eps and x <= 1 + @eps
 
+  # the spec's outputs, which validate/1 has checked are lists of numbers
   defp clamp_page(page) do
-    Map.new(page, fn
-      {k, l} when is_list(l) -> {k, Enum.map(l, &clamp/1)}
-      kv -> kv
-    end)
+    for o <- RouterModel.spec()["outputs"], reduce: page do
+      acc -> Map.update!(acc, o["name"], fn l -> Enum.map(l, &(&1 |> max(0.0) |> min(1.0))) end)
+    end
   end
-
-  defp clamp(x) when is_number(x), do: x |> max(0.0) |> min(1.0)
-  defp clamp(x), do: x
 
   @doc false
   # for tests and callers holding a layout result with atom keys
