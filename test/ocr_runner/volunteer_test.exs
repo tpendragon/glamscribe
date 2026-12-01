@@ -313,6 +313,15 @@ defmodule OcrRunner.VolunteerTest do
     assert "browser-nemotron" in OcrRunner.Models.browser_pipelines()
   end
 
+  test "Kraken's line-by-line text passes through as sent" do
+    text = "In principio erat uerbum\n&uerbum erat apud deum"
+
+    assert Volunteer.clean(%{"pipeline" => "browser-kraken-ppocr", "text" => text})["text"] ==
+             text
+
+    assert "browser-kraken-ppocr" in OcrRunner.Models.browser_pipelines()
+  end
+
   test "clean_regions caps the count and tolerates non-lists" do
     many = for i <- 1..600, do: %{label: "text", bbox: [i, i, i + 1, i + 1]}
     assert length(Volunteer.clean_regions(many)) == 500

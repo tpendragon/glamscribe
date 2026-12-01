@@ -29,7 +29,9 @@ defmodule OcrRunnerWeb.ContributeLive do
     {"Chandra OCR 2 (typescript, English and Hebrew print, Chinese contents pages, Latin manuscripts, more) · 3.3 GB download · ~12 GB memory · 32 GB+ machines",
      "tpendragon/chandra-ocr-2-ONNX"},
     {"Nemotron Parse 0.6B (modern Greek) · 470 MB download · ~3 GB memory",
-     "tpendragon/Nemotron-3.5-Parse-ONNX"}
+     "tpendragon/Nemotron-3.5-Parse-ONNX"},
+    {"Kraken PP-OCRv6 (manuscripts: Latin, Hebrew, Arabic, Greek scripts) · 110 MB download · ~3 GB memory · no GPU needed",
+     "tpendragon/kraken-ppocrv6-medium-ONNX"}
   ]
 
   # what's ticked to start with: the 4B only if the volunteer opts in
@@ -869,6 +871,7 @@ defmodule OcrRunnerWeb.ContributeLive do
   defp model_name("browser-lighton3-4b"), do: "LightOn 3 4B in a browser"
   defp model_name("browser-chandra2"), do: "Chandra 2 in a browser"
   defp model_name("browser-nemotron"), do: "Nemotron Parse in a browser"
+  defp model_name("browser-kraken-ppocr"), do: "Kraken (PP-OCRv6) in a browser"
   defp model_name("other model"), do: "another model"
   defp model_name(nil), do: "unknown model"
   defp model_name(p), do: p

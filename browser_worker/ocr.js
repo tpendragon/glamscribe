@@ -78,6 +78,16 @@ export const MODELS = {
     maxNewTokens: 8192,
     label: "Nemotron Parse 0.6B (~470 MB download, ~3 GB memory)",
   },
+  // Kraken 7.2 (blla baselines) with the PP-OCRv6 medium line recogniser,
+  // both networks in ONNX (export scripts in the Hub repo) and kraken's
+  // geometry in Python (kocr/, on Pyodide). Not a transformers.js model:
+  // `runner: "kraken"` loads kraken.js. Reads letter for letter, line by
+  // line, on the image as fetched (routes ask for 2000 px).
+  "tpendragon/kraken-ppocrv6-medium-ONNX": {
+    runner: "kraken",
+    pipeline: "browser-kraken-ppocr", dtype: { webgpu: "fp32", wasm: "fp32" },
+    label: "Kraken PP-OCRv6, manuscripts (~110 MB download, ~3 GB memory)",
+  },
   // Our q4 export (model_server/scripts/export_lighton3_onnx.py (preset 1b)): the
   // LightOnOCR-2-1B graphs with LightOnOCR-3-1B's weights swapped in.
   "tpendragon/LightOnOCR-3-1B-ONNX": {

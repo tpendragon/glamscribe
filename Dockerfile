@@ -85,6 +85,8 @@ RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund \
               node_modules/onnxruntime-node node_modules/sharp node_modules/@img \
               node_modules/.bin
 COPY browser_worker/*.js browser_worker/index.html ./
+# kraken.js's Python (kraken's line finding, run on Pyodide)
+COPY browser_worker/kocr ./kocr
 
 # ---------------------------------------------------------------------------
 # builder: the release

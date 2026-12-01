@@ -1,0 +1,10 @@
+{
+ "model": "tpendragon/kraken-ppocrv6-medium-ONNX",
+ "device": "webgpu",
+ "dtype": "fp32",
+ "maxSide": 2000,
+ "error": "PythonError: Traceback (most recent call last):\n  File \"/kraken/kbridge.py\", line 19, in finish\n    logits = [None if b is None else np.frombuffer(b.to_py(), np.float32).reshape(list(s))\n                                                   ^^^^^^^\nAttributeError: 'JsNull' object has no attribute 'to_py'\n\n    at new_error (https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.asm.mjs:1:568655)\n    at https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.asm.wasm:wasm-function[275]:0x65568\n    at https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.asm.wasm:wasm-function[276]:0x65630\n    at callPyObjectKwargs (https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.asm.mjs:1:623565)\n    at Module.callPyObject (https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.asm.mjs:1:624774)\n    at Function.apply (https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.asm.mjs:1:641078)\n    at Object.apply (https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.asm.mjs:1:637499)\n    at Object.recognize (http://127.0.0.1:8777/browser_worker/kraken.js:147:33)\n    at async http://127.0.0.1:8777/browser_worker/bench/bench_ocr.html?model=tpendragon%2Fkraken-ppocrv6-medium-ONNX&device=webgpu&dtype=fp32&maxSide=2000&pages=table_en__3059af89_010%2Ctable_en__4be2e367_006%2Ctable_en__5afcedf9_060%2Ctable_en__5f72d2d3_011%2Ctable_en__6bb9e159_002%2Ctable_en__82144997_000%2Ctable_en__879b02da_003%2Ctable_en__90ca4c12_060%2Ctable_en__915a3e65_002%2Ctable_en__a6836d1e_003%2Ctable_en__aeb4838c_030%2Ctable_en__df22edf1_040%2Ctable_es__024722a2_002%2Ctable_es__3144865c_003%2Ctable_es__6350888a_006%2Ctable_es__671d5344_007%2Ctable_es__69f9b03d_000%2Ctable_es__706be4aa_010%2Ctable_es__8439a852_009%2Ctable_es__848800b0_005%2Ctable_es__8ccffee5_007%2Ctable_es__97014d02_002%2Ctable_es__b9e263ba_001%2Ctable_es__c6513aac_000%2Ctable_es__c717c47e_002&maxNewTokens=2048&regions=&cropMax=1540&bufferCache=&cropPixels=&pageMax=&maxPixels=:64:13",
+ "results": [],
+ "rss_trace": [],
+ "peak_rss_mb": 3431
+}

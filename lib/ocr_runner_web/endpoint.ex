@@ -21,12 +21,13 @@ defmodule OcrRunnerWeb.Endpoint do
   plug OcrRunnerWeb.HealthPlug
 
   # The worker's own files (the Dockerfile copies these into the image).
-  @browser_worker_files ~w(index.html worker.js ocr.js nemotron.js router.js layout.js script.js)
+  @browser_worker_files ~w(index.html worker.js ocr.js nemotron.js kraken.js router.js layout.js script.js)
   def browser_worker_files, do: @browser_worker_files
 
   # The in-browser volunteer worker (browser_worker/), same origin as the
   # lease API so no CORS is needed. Serves its node_modules (onnxruntime-web,
-  # transformers.js) and, in dev, locally downloaded model files.
+  # transformers.js), kocr/ (kraken.js's Python) and, in dev, locally
+  # downloaded model files.
   if Application.compile_env(:ocr_runner, :serve_browser_worker, false) do
     plug Plug.Static,
       at: "/volunteer",
@@ -37,7 +38,7 @@ defmodule OcrRunnerWeb.Endpoint do
           "browser_worker",
           Application.compile_env(:ocr_runner, :data_root, :source)
         ),
-      only: @browser_worker_files ++ ~w(node_modules models),
+      only: @browser_worker_files ++ ~w(node_modules models kocr),
       headers: OcrRunnerWeb.Isolation.headers()
   end
 

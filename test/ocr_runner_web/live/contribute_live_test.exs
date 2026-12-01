@@ -122,6 +122,7 @@ defmodule OcrRunnerWeb.ContributeLiveTest do
     assert has_element?(view, "#run-form input[value='tpendragon/chandra-ocr-2-ONNX']")
     refute has_element?(view, "#run-form input[value='tpendragon/chandra-ocr-2-ONNX'][checked]")
     assert has_element?(view, "#run-form input[value='tpendragon/Nemotron-3.5-Parse-ONNX']")
+    assert has_element?(view, "#run-form input[value='tpendragon/kraken-ppocrv6-medium-ONNX']")
 
     view
     |> form("#run-form", run: %{models: ["tpendragon/LightOnOCR-3-1B-ONNX"]})
@@ -315,6 +316,7 @@ defmodule OcrRunnerWeb.ContributeLiveTest do
               {"browser-lighton3-4b", "submitted", 2 * 3600, p0},
               {"browser-chandra2", "submitted", 3 * 86_400, p0},
               {"browser-nemotron", "submitted", 10, p0},
+              {"browser-kraken-ppocr", "submitted", 10, p0},
               {nil, "submitted", 10, p0}
             ] do
           at = NaiveDateTime.add(now, -secs_ago)
@@ -354,7 +356,7 @@ defmodule OcrRunnerWeb.ContributeLiveTest do
 
     test "names models, says when, and badges the status", %{conn: conn, contributions: cs} do
       {:ok, view, _} = live(conn, ~p"/contribute")
-      [lighton1b, lighton3, lighton4b, chandra, nemotron, unknown] = cs
+      [lighton1b, lighton3, lighton4b, chandra, nemotron, kraken, unknown] = cs
 
       assert has_element?(view, "#activity-#{lighton1b.id}", "LightOn 1B in a browser")
       assert has_element?(view, "#activity-#{lighton1b.id}", "just now")
@@ -368,6 +370,7 @@ defmodule OcrRunnerWeb.ContributeLiveTest do
       assert has_element?(view, "#activity-#{chandra.id}", "Chandra 2 in a browser")
       assert has_element?(view, "#activity-#{chandra.id}", "3 d ago")
       assert has_element?(view, "#activity-#{nemotron.id}", "Nemotron Parse in a browser")
+      assert has_element?(view, "#activity-#{kraken.id}", "Kraken (PP-OCRv6) in a browser")
       assert has_element?(view, "#activity-#{unknown.id}", "unknown model")
 
       assert has_element?(view, "#lb-goldie", "90%")

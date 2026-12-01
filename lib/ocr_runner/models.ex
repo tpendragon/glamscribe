@@ -602,11 +602,13 @@ defmodule OcrRunner.Models do
   @doc """
   Pipelines that only run in a volunteer's browser (on WebGPU:
   transformers.js, `browser_worker/ocr.js`; Nemotron Parse on
-  onnxruntime-web, `browser_worker/nemotron.js`). The page router may pick them; only
+  onnxruntime-web, `browser_worker/nemotron.js`; Kraken with PP-OCRv6 on
+  onnxruntime-web plus Pyodide, `browser_worker/kraken.js`). The page router may pick them; only
   browsers host them, so the coordinator serves those pages to browsers.
   """
   def browser_pipelines,
-    do: ~w(browser-lighton3-1b browser-lighton3-4b browser-chandra2 browser-nemotron)
+    do:
+      ~w(browser-lighton3-1b browser-lighton3-4b browser-chandra2 browser-nemotron browser-kraken-ppocr)
 
   def prompt(spec, task), do: get_in(spec, [:prompts, task]) || spec.prompt
 

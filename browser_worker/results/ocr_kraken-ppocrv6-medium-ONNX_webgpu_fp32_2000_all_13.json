@@ -1,0 +1,126 @@
+{
+ "model": "tpendragon/kraken-ppocrv6-medium-ONNX",
+ "device": "webgpu",
+ "dtype": "fp32",
+ "maxSide": 2000,
+ "error": "PythonError: Traceback (most recent call last):\n  File \"/kraken/kbridge.py\", line 19, in finish\n    logits = [None if b is None else np.frombuffer(b.to_py(), np.float32).reshape(list(s))\n                                                   ^^^^^^^\nAttributeError: 'JsNull' object has no attribute 'to_py'\n\n    at new_error (https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.asm.mjs:1:568655)\n    at https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.asm.wasm:wasm-function[275]:0x65568\n    at https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.asm.wasm:wasm-function[276]:0x65630\n    at callPyObjectKwargs (https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.asm.mjs:1:623565)\n    at Module.callPyObject (https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.asm.mjs:1:624774)\n    at Function.apply (https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.asm.mjs:1:641078)\n    at Object.apply (https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.asm.mjs:1:637499)\n    at Object.recognize (http://127.0.0.1:8777/browser_worker/kraken.js:147:33)\n    at async http://127.0.0.1:8777/browser_worker/bench/bench_ocr.html?model=tpendragon%2Fkraken-ppocrv6-medium-ONNX&device=webgpu&dtype=fp32&maxSide=2000&pages=zh_print__675b750e_108%2Czh_print__702cc28d_003%2Czh_print__df0fd368_001%2Czh_toc__05764339_004%2Czh_toc__1379f91c_000%2Czh_toc__1731217d_110%2Czh_toc__1dd0f305_003%2Czh_toc__37703c47_002%2Czh_toc__398145be_002%2Czh_toc__3a571e0e_000%2Czh_toc__3cc8651d_018%2Czh_toc__461d09c0_001%2Czh_toc__7c6686ae_002%2Czh_toc__7f8af4bf_002%2Czh_toc__8570746e_005%2Czh_toc__93d2e177_001%2Czh_toc__deda090d_001%2Czh_toc__e762a83c_001%2Czh_toc__e762a83c_002&maxNewTokens=2048&regions=&cropMax=1540&bufferCache=&cropPixels=&pageMax=&maxPixels=:64:13",
+ "results": [
+  {
+   "spec": "zh_print__675b750e_108",
+   "text": "(EF-w)  (F) 103\n*iżii. Ht. żukR. Eżuow. Si\n. , , .\n\"\"“\",, e,\nH, WA. KHRHI. WZUXK. ZWW,\nSU.\"ELUZ, E,\nJZU“E\n\"\"(vbra-\ntion),, I,M,MZ\n():,,\n\n:. 4E: . 4\n? :A? ai?\n? Mu? ?\nPH. ZE:R. .. FMME,\nTTAMBFFHLFEKEMZE,\nRFZR H9E\nHM,EX,\nXHEHAA.\nI—H.EZUIT,,ZUNEEETLA\n, MDFU\". IRMMRUE((ERMEC)\n(LCSE) \"EWIEN, \"), WNFME\n. a m? \n. MNE. AZuA, ZAAM?\nM dZHwR.\nU\"M\"SMEE E\"WE\"\"\nGMEN?\" BACMGNE. WXA (MIE) 3I(EXM).\nSWItJRAWXN OAEAAXFAJDE. NEXFITRI.\nKZDELNIKRZ. \"MK HEWZMEH. CZSZ. HRE\nE. \"ZM, ZWWM E",
+   "lines": [
+    "(EF-w)  (F) 103",
+    "*iżii. Ht. żukR. Eżuow. Si",
+    ". , , .",
+    "\"\"“\",, e,",
+    "H, WA. KHRHI. WZUXK. ZWW,",
+    "SU.\"ELUZ, E,",
+    "JZU“E",
+    "\"\"(vbra-",
+    "tion),, I,M,MZ",
+    "():,,",
+    "",
+    ":. 4E: . 4",
+    "? :A? ai?",
+    "? Mu? ?",
+    "PH. ZE:R. .. FMME,",
+    "TTAMBFFHLFEKEMZE,",
+    "RFZR H9E",
+    "HM,EX,",
+    "XHEHAA.",
+    "I—H.EZUIT,,ZUNEEETLA",
+    ", MDFU\". IRMMRUE((ERMEC)",
+    "(LCSE) \"EWIEN, \"), WNFME",
+    ". a m? ",
+    ". MNE. AZuA, ZAAM?",
+    "M dZHwR.",
+    "U\"M\"SMEE E\"WE\"\"",
+    "GMEN?\" BACMGNE. WXA (MIE) 3I(EXM).",
+    "SWItJRAWXN OAEAAXFAJDE. NEXFITRI.",
+    "KZDELNIKRZ. \"MK HEWZMEH. CZSZ. HRE",
+    "E. \"ZM, ZWWM E"
+   ],
+   "image_size": [
+    1384,
+    2000
+   ],
+   "new_tokens": 30,
+   "prompt_tokens": 0,
+   "first_token_ms": 0,
+   "tok_per_s": null,
+   "prep_ms": 258.67000007629395,
+   "seg_net_ms": 3136.4800000190735,
+   "seg_post_ms": 5152.15499997139,
+   "rec_ms": 1417.039999961853,
+   "decode_ms": 92.71000003814697,
+   "elapsed_ms": 10057.055000066757,
+   "display_text": "(EF-w)  (F) 103\n*iżii. Ht. żukR. Eżuow. Si\n. , , .\n\"\"“\",, e,\nH, WA. KHRHI. WZUXK. ZWW,\nSU.\"ELUZ, E,\nJZU“E\n\"\"(vbra-\ntion),, I,M,MZ\n():,,\n\n:. 4E: . 4\n? :A? ai?\n? Mu? ?\nPH. ZE:R. .. FMME,\nTTAMBFFHLFEKEMZE,\nRFZR H9E\nHM,EX,\nXHEHAA.\nI—H.EZUIT,,ZUNEEETLA\n, MDFU\". IRMMRUE((ERMEC)\n(LCSE) \"EWIEN, \"), WNFME\n. a m? \n. MNE. AZuA, ZAAM?\nM dZHwR.\nU\"M\"SMEE E\"WE\"\"\nGMEN?\" BACMGNE. WXA (MIE) 3I(EXM).\nSWItJRAWXN OAEAAXFAJDE. NEXFITRI.\nKZDELNIKRZ. \"MK HEWZMEH. CZSZ. HRE\nE. \"ZM, ZWWM E"
+  },
+  {
+   "spec": "zh_print__702cc28d_003",
+   "text": "\nAA+AHWE, KEEELC\n, ZTSNT KE\njeKAAKEA! KjEEm! AE\nHKC\nZEKKZF, KAAELT KT\nT IERDEEN\nEt\n,KAJCAELAETKJKIEU, KAIE\nZE +AA EEM, CKAKC\n, ECTE, E, EE\nFij? LkKK, EEM\nZEEMCM EAE!\nWE, —A-wEk —Epi, \nTZNJEEM MLWJALLN), EEM, KNRH E–—\nHkL-EE, EE, EE\n\n\ne: “HEEIF!\" ALHH,NNE! KKAÍ\n1",
+   "lines": [
+    "",
+    "AA+AHWE, KEEELC",
+    ", ZTSNT KE",
+    "jeKAAKEA! KjEEm! AE",
+    "HKC",
+    "ZEKKZF, KAAELT KT",
+    "T IERDEEN",
+    "Et",
+    ",KAJCAELAETKJKIEU, KAIE",
+    "ZE +AA EEM, CKAKC",
+    ", ECTE, E, EE",
+    "Fij? LkKK, EEM",
+    "ZEEMCM EAE!",
+    "WE, —A-wEk —Epi, ",
+    "TZNJEEM MLWJALLN), EEM, KNRH E–—",
+    "HkL-EE, EE, EE",
+    "",
+    "",
+    "e: “HEEIF!\" ALHH,NNE! KKAÍ",
+    "1"
+   ],
+   "image_size": [
+    1479,
+    2000
+   ],
+   "new_tokens": 20,
+   "prompt_tokens": 0,
+   "first_token_ms": 0,
+   "tok_per_s": null,
+   "prep_ms": 110.75999999046326,
+   "seg_net_ms": 3276.085000038147,
+   "seg_post_ms": 4069.6599999666214,
+   "rec_ms": 711.3700000047684,
+   "decode_ms": 42.99000000953674,
+   "elapsed_ms": 8210.865000009537,
+   "display_text": "\nAA+AHWE, KEEELC\n, ZTSNT KE\njeKAAKEA! KjEEm! AE\nHKC\nZEKKZF, KAAELT KT\nT IERDEEN\nEt\n,KAJCAELAETKJKIEU, KAIE\nZE +AA EEM, CKAKC\n, ECTE, E, EE\nFij? LkKK, EEM\nZEEMCM EAE!\nWE, —A-wEk —Epi, \nTZNJEEM MLWJALLN), EEM, KNRH E–—\nHkL-EE, EE, EE\n\n\ne: “HEEIF!\" ALHH,NNE! KKAÍ\n1"
+  }
+ ],
+ "rss_trace": [
+  [
+   25,
+   1,
+   2975,
+   {
+    "browser": 186,
+    "gpu-process": 197,
+    "utility": 113,
+    "renderer": 2479
+   }
+  ],
+  [
+   58,
+   2,
+   5065,
+   {
+    "browser": 188,
+    "gpu-process": 206,
+    "utility": 113,
+    "renderer": 4558
+   }
+  ]
+ ],
+ "peak_rss_mb": 5170
+}

@@ -139,9 +139,12 @@ defmodule OcrRunner.RoutingPolicyTest do
 
   test "browser_cost/1 ranks the models by how many volunteers can run them" do
     assert Enum.sort_by(
-             ~w(browser-chandra2 browser-lighton3-1b browser-nemotron browser-lighton3-4b),
+             ~w(browser-chandra2 browser-lighton3-1b browser-nemotron browser-lighton3-4b
+                browser-kraken-ppocr),
              &RoutingPolicy.browser_cost/1
-           ) == ~w(browser-nemotron browser-lighton3-1b browser-lighton3-4b browser-chandra2)
+           ) ==
+             ~w(browser-kraken-ppocr browser-nemotron browser-lighton3-1b browser-lighton3-4b
+                browser-chandra2)
 
     assert RoutingPolicy.browser_cost("browser-new") >
              RoutingPolicy.browser_cost("browser-chandra2")
@@ -365,7 +368,11 @@ defmodule OcrRunner.RoutingPolicyTest do
   test "a browser pipeline in the table names itself in the route's reason", %{path: path} do
     print = %{scripts: [:latin], material: "printed", layout: "simple", has_text: true}
 
-    for {p, label} <- [{"browser-nemotron", "Nemotron Parse"}, {"browser-new", "browser-new"}] do
+    for {p, label} <- [
+          {"browser-nemotron", "Nemotron Parse"},
+          {"browser-kraken-ppocr", "Kraken PP-OCRv6"},
+          {"browser-new", "browser-new"}
+        ] do
       File.write!(path, Jason.encode!(%{"cells" => %{"print" => %{"volunteer" => p}}}))
       assert {^p, reason, nil} = RoutingPolicy.choose(print, :volunteer)
       assert reason == "Print (#{label} in a browser)"

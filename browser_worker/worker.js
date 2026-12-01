@@ -235,8 +235,11 @@ async function run(cfg) {
     if (!ocr) {
       const dtype = MODELS[hosting].dtype[device];
       say(`loading ${MODELS[hosting].label} (first time downloads it)…`);
-      ocr = MODELS[hosting].runner === "nemotron"
+      const runner = MODELS[hosting].runner;
+      ocr = runner === "nemotron"
         ? await (await import("./nemotron.js")).loadNemotron({ device, dtype, localOnly: false })
+        : runner === "kraken"
+        ? await (await import("./kraken.js")).loadKraken({ device, localOnly: false })
         // the coordinator's copy if it serves one, else the Hugging Face CDN
         : await loadOcr({ model: hosting, device, dtype, localOnly: false });
       say(`model ready in ${(ocr.load_ms / 1000).toFixed(1)} s`);
@@ -270,6 +273,8 @@ async function run(cfg) {
       if (attempt > 0 && fallback && read.max_pixels > fallback) read.max_pixels = fallback;
       try {
         r = await ocr.recognize(image, { maxSide: pageSide, maxPixels: read.max_pixels, rotate: unit.route?.rotate || 0,
+          // Kraken reads lines right to left on Hebrew and Arabic pages
+          rtl: ["hebrew", "arabic", "syriac"].some((s) => (unit.route?.scripts || []).includes(s)),
           ...(read.max_new_tokens ? { maxNewTokens: read.max_new_tokens } : {}) });
       } catch (e) {
         if (!gpuFailure(e)) throw e;

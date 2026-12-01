@@ -39,8 +39,13 @@
 
   try {
     // Nemotron Parse has its own runner (nemotron.js: onnxruntime-web, no transformers.js model class)
+    // Kraken: onnxruntime-web + Pyodide (kraken.js); its pages read right to
+    // left by category, as a route's scripts would say
+    const kraken = opts.model.includes("kraken");
+    const RTL_CATS = /^(med_hebrew|geniza|geniza_partial|he_print|he_other|ar_manuscript|ar_print|fa_print|ur_print)__/;
     const ocr = opts.model.includes("Nemotron")
       ? await (await import("../nemotron.js")).loadNemotron({ device: opts.device, dtype: opts.dtype })
+      : kraken ? await (await import("../kraken.js")).loadKraken({ device: opts.device })
       : await loadOcr(opts);
     log(`loaded ${opts.model} ${opts.device}/${opts.dtype} in ${ocr.load_ms.toFixed(0)} ms`);
     const results = [];
@@ -56,7 +61,7 @@
         r.layout_ms = l.elapsed_ms;
         r.tok_per_s = null; r.first_token_ms = 0;
       } else {
-        r = await ocr.recognize(await loadBlob(spec), { maxSide, maxNewTokens,
+        r = await ocr.recognize(await loadBlob(spec), { maxSide, maxNewTokens, rtl: RTL_CATS.test(spec),
           ...(q.get("maxPixels") ? { maxPixels: Number(q.get("maxPixels")) } : {}) });
       }
       results.push({ spec, ...r });

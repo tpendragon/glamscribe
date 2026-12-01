@@ -18,6 +18,23 @@ defmodule OcrRunnerWeb.BrowserWorkerFilesTest do
     for f <- imports, do: assert(f in served, "#{f} is imported but not served")
   end
 
+  test "kraken.js's Python files are served and copied into the image" do
+    kraken = File.read!(Path.join(@dir, "kraken.js"))
+    [list] = Regex.run(~r/const KOCR_FILES = \[(.*?)\];/, kraken, capture: :all_but_first)
+    files = Regex.scan(~r/"([\w\/.]+\.py)"/, list, capture: :all_but_first) |> List.flatten()
+
+    assert "pipeline.py" in files
+    for f <- files, do: assert(File.regular?(Path.join([@dir, "kocr", f])), "kocr/#{f} missing")
+
+    assert File.read!(Path.expand("../../Dockerfile", __DIR__)) =~
+             "COPY browser_worker/kocr ./kocr"
+
+    # the worker loads it for the kraken runner and tells it the direction
+    worker = File.read!(Path.join(@dir, "worker.js"))
+    assert worker =~ ~S|runner === "kraken"|
+    assert worker =~ ~S|rtl: ["hebrew", "arabic", "syriac"]|
+  end
+
   test "the worker waits out the coordinator's 429s (Retry-After) on every API call" do
     src = File.read!(Path.join(@dir, "worker.js"))
     assert src =~ ~S|res.headers.get("retry-after")|

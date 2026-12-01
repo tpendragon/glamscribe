@@ -133,6 +133,19 @@ defmodule OcrRunner.PipelineInfo do
       runtimes: [],
       note: "Light enough for every browser volunteer."
     },
+    "browser-kraken-ppocr" => %{
+      short: "Kraken PP-OCRv6 · browser",
+      name: "Kraken with PP-OCRv6 medium in the browser",
+      maker:
+        "Kraken (Benjamin Kiessling et al.); PP-OCRv6 model by small-models-for-glam (our ONNX build)",
+      source: "kraken 7.2 blla segmentation + small-models-for-glam/kraken-ppocrv6-medium",
+      size: "two small networks (~70 MB) plus Pyodide (~40 MB), under 1 GB memory",
+      reads:
+        "line by line: finds baselines, then reads each line letter for letter (abbreviations unexpanded), in a volunteer's browser (onnxruntime-web, Pyodide)",
+      runs: :browser,
+      runtimes: [],
+      note: "Manuscripts in Latin, Hebrew, Arabic and Greek scripts; runs without a GPU."
+    },
     "none" => %{
       short: "No OCR",
       name: "Nothing to read",
@@ -149,7 +162,8 @@ defmodule OcrRunner.PipelineInfo do
   @doc "The routable pipelines described, in display order."
   def ids,
     do: ~w(chandra-page lighton4b ovis nemotron-page qwen35-4b>chandra genizah-v21b tesseract
-           browser-lighton3-1b browser-lighton3-4b browser-chandra2 browser-nemotron none)
+           browser-lighton3-1b browser-lighton3-4b browser-chandra2 browser-nemotron
+           browser-kraken-ppocr none)
 
   @doc "Info for a pipeline (unknown ones get a plain entry named after themselves)."
   def get(id) do

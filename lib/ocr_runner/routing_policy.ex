@@ -42,10 +42,12 @@ defmodule OcrRunner.RoutingPolicy do
   @near 0.005
 
   # how few volunteers can run a browser model, lowest first: download and
-  # peak memory (Nemotron Parse 0.5 GB / ~3 GB; LightOn 3 1B 0.7 GB / ~4 GB;
+  # peak memory (Kraken PP-OCRv6 ~0.1 GB with Pyodide / under 1 GB, no GPU
+  # needed; Nemotron Parse 0.5 GB / ~3 GB; LightOn 3 1B 0.7 GB / ~4 GB;
   # LightOn 3 4B 3.3 GB / ~12 GB, opt-in; Chandra 2 3.3 GB / ~12 GB at
   # 2.6 MP, opt-in)
   @browser_cost %{
+    "browser-kraken-ppocr" => 0,
     "browser-nemotron" => 1,
     "browser-lighton3-1b" => 2,
     "browser-lighton3-4b" => 3,
@@ -190,6 +192,18 @@ defmodule OcrRunner.RoutingPolicy do
         files:
           r
           |> then(& &1.("ocr_chandra-ocr-2-ONNX_webgpu_q4_2000_{hw26,all26}_*.json"))
+          |> Path.wildcard()
+          |> Enum.sort()
+      },
+      # Kraken (blla + PP-OCRv6 medium, browser_worker/kraken.js) on every
+      # eval page at 2000 px (2026-12-01), 25 pages per browser; all_b* reran
+      # the pages an empty-line bug cut short in all_*
+      %{
+        pipeline: "browser-kraken-ppocr",
+        read: %{"mode" => "page", "max_side" => 2000},
+        files:
+          r
+          |> then(& &1.("ocr_kraken-ppocrv6-medium-ONNX_webgpu_fp32_2000_all_*.json"))
           |> Path.wildcard()
           |> Enum.sort()
       }
@@ -407,6 +421,7 @@ defmodule OcrRunner.RoutingPolicy do
   defp browser_label("browser-lighton3-4b"), do: "LightOn 3 4B"
   defp browser_label("browser-chandra2"), do: "Chandra 2"
   defp browser_label("browser-nemotron"), do: "Nemotron Parse"
+  defp browser_label("browser-kraken-ppocr"), do: "Kraken PP-OCRv6"
   defp browser_label(p), do: p
 
   @doc false
