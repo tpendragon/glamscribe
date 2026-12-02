@@ -135,6 +135,18 @@ defmodule OcrRunner.Models do
     }
   end
 
+  # DRY (llama.cpp's repetition sampler) for Chandra: greedy decoding loops
+  # on some pages (an Arabic verb paradigm, a genealogy's "ibn Muhammad")
+  # until the token limit. Only repeats of 8+ tokens are penalized, so words a
+  # page repeats aren't (a 2-token threshold garbled repeated Hebrew words in
+  # the browser build). Ar. manuscripts 0.229 -> 0.169 cer_w natively, Hebrew
+  # print unchanged; the browser build uses the same (browser_worker/ocr.js).
+  # llama-server only: mlx-vlm has no DRY.
+  @chandra_dry %{multiplier: 0.8, allowed_length: 8}
+
+  @doc "Chandra's DRY settings (the browser build's must match)."
+  def chandra_dry, do: @chandra_dry
+
   @chandra_prompt File.read!(Path.expand("../../priv/prompts/chandra_ocr.txt", __DIR__))
   @external_resource Path.expand("../../priv/prompts/chandra_ocr.txt", __DIR__)
 
@@ -214,6 +226,7 @@ defmodule OcrRunner.Models do
           # escalation depends on confidence
           |> Map.put(:logprobs, is_number(m[from][:confidence_threshold]))
           |> Map.update(:extra_body, nil, &llama_sampling/1)
+          |> llama_dry()
           |> Map.put(:gguf_of, from)
 
         {name, spec}
@@ -221,6 +234,17 @@ defmodule OcrRunner.Models do
 
     Map.merge(m, gguf)
   end
+
+  # a spec's `dry` as llama-server's DRY parameters
+  defp llama_dry(%{dry: %{multiplier: m, allowed_length: a}} = spec),
+    do:
+      Map.put(
+        spec,
+        :extra_body,
+        Map.merge(spec[:extra_body] || %{}, %{dry_multiplier: m, dry_allowed_length: a})
+      )
+
+  defp llama_dry(spec), do: spec
 
   # llama-server's name for the repetition penalty
   defp llama_sampling(body) do
@@ -467,7 +491,8 @@ defmodule OcrRunner.Models do
         prompt: @chandra_prompt,
         postprocess: :html,
         max_tokens: 4096,
-        logprobs: false
+        logprobs: false,
+        dry: @chandra_dry
       },
       # dots.mocr (rednote-hilab, 3B), whole page through llama-server
       # (prithivMLmods/dots.mocr-GGUF). Its plain-OCR prompt; tables come
@@ -506,7 +531,8 @@ defmodule OcrRunner.Models do
         postprocess: :html,
         max_tokens: 8192,
         crop_max: 2000,
-        logprobs: false
+        logprobs: false,
+        dry: @chandra_dry
       },
       "glm-ocr" => %{
         name: "glm-ocr",

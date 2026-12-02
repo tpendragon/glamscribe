@@ -159,6 +159,22 @@ defmodule OcrRunner.ModelsTest do
     refute Enum.any?(Models.browser_pipelines(), &(&1 in native))
   end
 
+  test "Chandra runs with DRY on llama-server, and the browser build matches it" do
+    %{multiplier: m, allowed_length: a} = Models.chandra_dry()
+
+    for name <- ~w(chandra2-page-gguf-q8 chandra2-page-gguf-q4 chandra2-gguf-q8) do
+      assert %{dry_multiplier: ^m, dry_allowed_length: ^a} = Models.get(name).extra_body, name
+    end
+
+    # other llama-server models keep their own sampling, without DRY
+    refute Map.has_key?(Models.get("lightonocr3-4b-gguf-q8")[:extra_body] || %{}, :dry_multiplier)
+    # mlx-vlm has no DRY: the native spec only carries it for llama-server
+    refute Map.has_key?(Models.get("chandra2-page")[:extra_body] || %{}, :dry_multiplier)
+
+    ocr = File.read!(Path.expand("../../browser_worker/ocr.js", __DIR__))
+    assert ocr =~ "dry: { multiplier: #{m}, allowedLength: #{a} }"
+  end
+
   test "every GGUF preset is declared in native/llama/models.ini" do
     ini = File.read!(Path.expand("../../native/llama/models.ini", __DIR__))
 

@@ -58,6 +58,9 @@ export const MODELS = {
     pipeline: "browser-chandra2", dtype: { webgpu: "q4", wasm: "q4" },
     // its HTML (a data-bbox per block) takes ~2000 tokens on a full page
     maxNewTokens: 4096,
+    // DRY on repeats of 8+ tokens, as natively (OcrRunner.Models.chandra_dry/0):
+    // greedy decoding loops on some pages until the token limit
+    dry: { multiplier: 0.8, allowedLength: 8 },
     externalData: { decoder_model_merged: 2, embed_tokens: 1, vision_encoder: 1 },
     // a read above this that keeps failing on the GPU is retried at this size
     // (worker.js); 1.2 MP is the size its earlier eval run (165) measured
@@ -115,6 +118,71 @@ export function readableRegions(regions, tol = 6) {
   return new Set(text.filter((r) => text.filter((o) => o !== r && inside(o.bbox, r.bbox)).length < 2));
 }
 
+// DRY ("don't repeat yourself"), llama.cpp's repetition sampler, for greedy
+// decoding: a token that would extend a repeat of the text so far by its
+// L-th token (L >= allowedLength) loses multiplier * base^(L - allowedLength)
+// from its logit. A match can't span a sequence breaker (newline, colon,
+// quote, asterisk), so structure that legitimately repeats (Chandra's HTML
+// tags) isn't penalized. Chandra loops greedily on some pages (a verb
+// paradigm in an Arabic-script grammar), as it does natively without DRY.
+export const DRY_DEFAULTS = { multiplier: 0.8, base: 1.75, allowedLength: 2, maxExponent: 40 };
+
+// {token: penalty} for the next token after `ids` (generated tokens only).
+// Z-array of the reversed sequence: z[k] is how many of the last tokens
+// recur ending k tokens back, and the token that followed them there is the
+// one that would extend the repeat.
+export function dryPenalties(ids, breakers = new Set(), opts = {}) {
+  const { multiplier, base, allowedLength, maxExponent } = { ...DRY_DEFAULTS, ...opts };
+  const n = ids.length, out = new Map();
+  if (n < allowedLength) return out;
+  const r = new Array(n);
+  for (let i = 0; i < n; i++) r[i] = ids[n - 1 - i];
+  // a match is no longer than the run since the last breaker
+  let run = 0;
+  while (run < n && !breakers.has(r[run])) run++;
+  if (run < allowedLength) return out;
+  const z = new Int32Array(n);
+  for (let k = 1, l = 0, rr = 0; k < n; k++) {
+    let v = k < rr ? Math.min(rr - k, z[k - l]) : 0;
+    while (k + v < n && r[v] === r[k + v]) v++;
+    z[k] = v;
+    if (k + v > rr) { l = k; rr = k + v; }
+  }
+  for (let k = 1; k < n; k++) {
+    const len = Math.min(z[k], run);
+    const next = r[k - 1];
+    if (len < allowedLength || breakers.has(next)) continue;
+    const p = multiplier * Math.pow(base, Math.min(len - allowedLength, maxExponent));
+    if (p > (out.get(next) ?? 0)) out.set(next, p);
+  }
+  return out;
+}
+
+// The vocabulary's sequence breakers: tokens whose text has one of `chars`.
+export function dryBreakers(tokenizer, chars = ["\n", ":", '"', "*"]) {
+  const ids = new Set();
+  const vocab = tokenizer.get_vocab?.() ?? tokenizer.model?.vocab ?? {};
+  const entries = vocab instanceof Map ? vocab.entries() : Object.entries(vocab);
+  for (const [, id] of entries) {
+    const text = tokenizer.decode([Number(id)]);
+    if (chars.some((c) => text.includes(c))) ids.add(Number(id));
+  }
+  return ids;
+}
+
+// A logits processor for generate(): DRY over the tokens generated after
+// the prompt's `promptLen`.
+export function dryProcessor(promptLen, breakers, opts) {
+  return (inputIds, logits) => {
+    for (let b = 0; b < inputIds.length; b++) {
+      const ids = inputIds[b].slice(promptLen).map(Number);
+      const data = logits[b].data;
+      for (const [tok, p] of dryPenalties(ids, breakers, opts)) data[tok] -= p;
+    }
+    return logits;
+  };
+}
+
 // `bufferCache`: ORT WebGPU storage-buffer cache mode ("bucket" is ORT's
 // default; "lazyRelease" frees a run's buffers when it ends, so varying input
 // sizes, as in region mode, don't pile up cached buffers).
@@ -137,6 +205,7 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
       : {}),
   });
   const load_ms = performance.now() - t0;
+  let breakers; // DRY's sequence breakers, found on first use
 
   // Downscale so the longest side is `maxSide` px. The vision encoder's cost
   // grows with the square of the patch count, so this is the main speed knob.
@@ -168,7 +237,7 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
   }
 
   async function recognize(blob, { maxSide = 1024, maxNewTokens = MODELS[model]?.maxNewTokens ?? 2048,
-                                   rotate = 0, crop = null, maxPixels = Infinity } = {}) {
+                                   rotate = 0, crop = null, maxPixels = Infinity, dry = MODELS[model]?.dry ?? null } = {}) {
     const t0 = performance.now();
     const image = await toRawImage(blob, maxSide, rotate, crop, maxPixels);
     const { prompt: promptText, imageFirst } = MODELS[model];
@@ -184,10 +253,13 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
       callback_function: () => {},
       token_callback_function: () => { nTokens++; firstTokenAt ??= performance.now(); },
     });
-    const out = await vlm.generate({ ...inputs, max_new_tokens: maxNewTokens, do_sample: false, streamer });
+    const promptLen = inputs.input_ids.dims.at(-1);
+    // DRY: the model's `dry` settings, or the caller's (false: off)
+    const logits_processor = dry ? [dryProcessor(promptLen, (breakers ??= dryBreakers(processor.tokenizer)), dry)] : null;
+    const out = await vlm.generate({ ...inputs, max_new_tokens: maxNewTokens, do_sample: false, streamer,
+                                     ...(logits_processor ? { logits_processor } : {}) });
     const t2 = performance.now();
 
-    const promptLen = inputs.input_ids.dims.at(-1);
     const [text] = processor.batch_decode(out.slice(null, [promptLen, null]), { skip_special_tokens: true });
     const decode_ms = t2 - (firstTokenAt ?? t2);
     return {

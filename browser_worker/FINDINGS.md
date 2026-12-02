@@ -1034,3 +1034,46 @@ Kraken 0.199. Two fixes came out of this: volunteers' submissions now get
 the native pipeline's runaway-repetition trim (it was missing, so browser
 loops scored worse than native ones), and browser Chandra 2 has its 15th
 page (`faceb2ac_020` had crashed the browser in its first run).
+
+## Chandra's loops and DRY; Arabic-script Kraken models; Indra (2026-12-02)
+
+**Chandra loops greedily, natively and in the browser, on different pages.**
+On a Persian grammar's Arabic verb paradigm (`ar_manuscript__3e4b143a_076`,
+رمی یرمی رمیاً) the browser q4 build cycles to its 8192-token limit; native
+(llama.cpp Q8 and Q4_K_M alike) reads it. On a genealogy
+(`ar_manuscript__faceb2ac_020`, "بن محمد بن محمد …") native loops and the
+browser doesn't, at 3.0 MP and at the browser's 2.6 MP alike. So it's
+neither the image size nor 4-bit weights in general: greedy decoding falls
+into text that really repeats, and which pages tip over depends on the
+build. The browser's loop is deterministic (same output twice).
+
+- A repetition penalty (1.05, 1.1) doesn't stop it (the text repeats
+  legitimately); transformers.js `no_repeat_ngram_size` 30 does, but the
+  model dodges the ban with stray letters (0.756 -> 0.59).
+- **DRY** (llama.cpp's sampler: a token extending a repeat of L tokens
+  loses 0.8 * 1.75^(L - allowed)) fixes both. Natively on ar_manuscript +
+  he_print: Arabic manuscripts 0.229 -> 0.166 (allowed length 2) / 0.169
+  (allowed length 8), Hebrew print 0.084 unchanged; the loop pages 0.93 ->
+  0.21 and 0.97 -> 0.14, every other page within 0.003.
+- In the browser (`ocr.js` `dryPenalties`, a logits processor; same speed)
+  allowed length 2 garbles repeated Hebrew words (he_print 0.069 -> 0.092:
+  הבריטי read as הכריטי, the q4 build's logits are less peaked), allowed
+  length 8 doesn't (0.069) and still stops the loop (0.756 -> 0.284). Both
+  runtimes use DRY 0.8 on repeats of 8+ tokens (`Models.chandra_dry/0`).
+
+**Arabic-script Kraken recognizers lose to PP-OCRv6 medium**; the Muharaf
+segmenter helps it. Native kraken 7.2, the 15 ar_manuscript pages (7 Arabic,
+5 Persian, 3 Ottoman), cer_w:
+
+| segmenter + recognizer | all | Arabic | Persian | Ottoman |
+|---|---|---|---|---|
+| Muharaf seg + PP-OCRv6 medium | **0.198** | **0.177** | **0.238** | **0.184** |
+| blla + PP-OCRv6 medium | 0.224 | 0.211 | 0.262 | 0.187 |
+| Muharaf seg + Muharaf rec (zenodo 14295489) | 0.290 | 0.265 | 0.367 | 0.219 |
+| Muharaf seg + ArMan fine-tune (CC-BY-NC-SA) | 0.364 | 0.299 | 0.459 | 0.378 |
+| OpenITI Arabic-script / Persian / Ottoman (printed) | 0.41–0.46 | | | |
+
+**Indra** (datalab-to/indra, 1.25M-parameter CPU pipeline): 334 pages in
+40 s on 8 cores, but 7th or worse in most cells (Arabic manuscripts 0.670,
+Hebrew manuscripts 0.518, woodblock 0.999); best showing Hebrew print 0.043
+(Kraken 0.038). Its weights' license limits commercial use. Not adopted.

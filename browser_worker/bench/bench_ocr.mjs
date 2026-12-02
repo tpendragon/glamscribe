@@ -49,7 +49,7 @@ page.on("console", (m) => console.log("  [page]", m.text().slice(0, 300)));
 page.on("pageerror", (e) => console.log("  [pageerror]", String(e).slice(0, 500)));
 const url = `http://127.0.0.1:${port}/browser_worker/bench/bench_ocr.html?` + new URLSearchParams({ model, device, dtype, maxSide, pages, maxNewTokens: process.env.MAX_NEW || 2048,
   regions: process.env.REGIONS || "", cropMax: process.env.CROP_MAX || 1540, bufferCache: process.env.BUFFER_CACHE || "",
-  cropPixels: process.env.CROP_PIXELS || "", krakenRegions: process.env.KRAKEN_REGIONS || "", pageMax: process.env.PAGE_MAX || "", maxPixels: process.env.MAX_PIXELS || "" });
+  cropPixels: process.env.CROP_PIXELS || "", krakenRegions: process.env.KRAKEN_REGIONS || "", dry: process.env.DRY || "", dryAllowed: process.env.DRY_ALLOWED || "", pageMax: process.env.PAGE_MAX || "", maxPixels: process.env.MAX_PIXELS || "" });
 await page.goto(url);
 let seen = 0;
 const tracer = setInterval(async () => {

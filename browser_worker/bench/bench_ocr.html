@@ -63,6 +63,9 @@
         r.tok_per_s = null; r.first_token_ms = 0;
       } else {
         r = await ocr.recognize(await loadBlob(spec), { maxSide, maxNewTokens, rtl: RTL_CATS.test(spec),
+          // DRY=0.8 turns llama.cpp-style DRY on at that multiplier, DRY=0 off
+          ...(q.get("dry") ? { dry: Number(q.get("dry")) ? { multiplier: Number(q.get("dry")),
+            ...(q.get("dryAllowed") ? { allowedLength: Number(q.get("dryAllowed")) } : {}) } : false } : {}),
           ...(q.get("maxPixels") ? { maxPixels: Number(q.get("maxPixels")) } : {}) });
       }
       results.push({ spec, ...r });
