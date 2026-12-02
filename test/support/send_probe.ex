@@ -1,4 +1,4 @@
-defmodule OcrRunnerWeb.SendProbe do
+defmodule GlamScribeWeb.SendProbe do
   @moduledoc """
   A `Plug.Conn` adapter for tests that wraps Plug's test adapter and, at
   every moment the response is written (`send_resp`, `send_file`,
@@ -9,7 +9,7 @@ defmodule OcrRunnerWeb.SendProbe do
   A real client reads the response while those writes block, so a write
   made while holding a connection holds it for as long as the client takes.
 
-      conn = SendProbe.get(OcrRunnerWeb.Endpoint, path)
+      conn = SendProbe.get(GlamScribeWeb.Endpoint, path)
       assert_received {:send_probe, :send_file, %{checked_out: false, in_transaction: false}}
   """
   @behaviour Plug.Conn.Adapter
@@ -36,8 +36,8 @@ defmodule OcrRunnerWeb.SendProbe do
       test,
       {:send_probe, event,
        %{
-         checked_out: OcrRunner.Repo.checked_out?(),
-         in_transaction: OcrRunner.Repo.in_transaction?()
+         checked_out: GlamScribe.Repo.checked_out?(),
+         in_transaction: GlamScribe.Repo.in_transaction?()
        }}
     )
   end

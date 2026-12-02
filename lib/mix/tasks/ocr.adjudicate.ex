@@ -27,13 +27,13 @@ defmodule Mix.Tasks.Ocr.Adjudicate do
     judge = opts[:judge] || "gemini-4-neon"
     prefixes = if opts[:only], do: String.split(opts[:only], ","), else: nil
     max_spans = opts[:max_spans] || 120
-    out_dir = Path.join(OcrRunner.Evals.eval_dir(), "adjudication_#{judge}")
+    out_dir = Path.join(GlamScribe.Evals.eval_dir(), "adjudication_#{judge}")
     File.mkdir_p!(out_dir)
-    pages = Map.new(OcrRunner.Evals.pages(), &{&1.id, &1})
+    pages = Map.new(GlamScribe.Evals.pages(), &{&1.id, &1})
 
     results =
-      OcrRunner.Repo.all(
-        from r in OcrRunner.Evals.Result,
+      GlamScribe.Repo.all(
+        from r in GlamScribe.Evals.Result,
           where: r.eval_run_id == ^opts[:run],
           order_by: r.page_key
       )
@@ -46,12 +46,13 @@ defmodule Mix.Tasks.Ocr.Adjudicate do
         p = pages[r.page_key]
 
         spans =
-          OcrRunner.Adjudicate.spans(p.ground_truth || "", r.output || "") |> Enum.take(max_spans)
+          GlamScribe.Adjudicate.spans(p.ground_truth || "", r.output || "")
+          |> Enum.take(max_spans)
 
         if spans == [] do
           acc
         else
-          case OcrRunner.Adjudicate.judge(p, spans, model: judge) do
+          case GlamScribe.Adjudicate.judge(p, spans, model: judge) do
             {:ok, rulings, usd} ->
               by_id = Map.new(rulings, &{&1["id"], &1})
               merged = Enum.map(spans, &Map.merge(&1, by_id[&1.id] || %{"ruling" => "MISSING"}))
@@ -80,6 +81,6 @@ defmodule Mix.Tasks.Ocr.Adjudicate do
       end)
 
     Mix.shell().info("\nTOTAL by {kind, ruling}: #{inspect(tally)}")
-    Mix.shell().info("Gemini spend so far: $#{Float.round(OcrRunner.Gemini.spent(), 3)}")
+    Mix.shell().info("Gemini spend so far: $#{Float.round(GlamScribe.Gemini.spent(), 3)}")
   end
 end

@@ -1,5 +1,5 @@
 // Bench-only models for bench/bench_ocr.html, merged into ocr.js's MODELS
-// there. None of these is routed (OcrRunner.Models.browser_pipelines/0), so
+// there. None of these is routed (GlamScribe.Models.browser_pipelines/0), so
 // the volunteer worker doesn't offer them; same fields as ocr.js's MODELS.
 export const BENCH_MODELS = {
   "onnx-community/GLM-OCR-ONNX": {

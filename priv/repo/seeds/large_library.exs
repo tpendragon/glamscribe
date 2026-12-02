@@ -2,7 +2,7 @@
 # queries: by default 5,000 items and ~50,000 pages, one of them with 1,500
 # pages. Item ids are prefixed "fake-" and removed on each run.
 #
-#     DATABASE_NAME=ocr_runner_dev_p5 mix run priv/repo/seeds/large_library.exs
+#     DATABASE_NAME=glam_scribe_dev_p5 mix run priv/repo/seeds/large_library.exs
 #     ITEMS=5000 PAGES=50000 BENCH=1 DATABASE_NAME=... mix run priv/repo/seeds/large_library.exs
 #
 # BENCH=1 (or BENCH_ONLY=1, to skip seeding) prints timings and EXPLAIN plans
@@ -10,8 +10,8 @@
 
 Logger.configure(level: :warning)
 import Ecto.Query
-alias OcrRunner.Repo
-alias OcrRunner.Library.{Browse, Item, Page}
+alias GlamScribe.Repo
+alias GlamScribe.Library.{Browse, Item, Page}
 
 env_int = fn name, default ->
   case System.get_env(name) do
@@ -161,7 +161,7 @@ else
 
     :telemetry.attach(
       {:explain, ref},
-      [:ocr_runner, :repo, :query],
+      [:glam_scribe, :repo, :query],
       fn _, _, meta, _ -> send(me, {ref, meta.query, meta.params}) end,
       nil
     )
@@ -204,11 +204,11 @@ else
   IO.puts("\nItem #{big_item} (#{big_pages} pages)")
   time.("page_counts (total, done)", fn -> Browse.page_counts(big_item) end)
   time.("thumb window (60 summaries) at page 700", fn -> Browse.page_summaries(big_item, 680, 739) end)
-  time.("current page (full row)", fn -> OcrRunner.Library.get_page!(big_item, 700) end)
+  time.("current page (full row)", fn -> GlamScribe.Library.get_page!(big_item, 700) end)
   time.("full-text window (20 pages)", fn -> Browse.reading_pages(big_item, 690, 709) end)
-  time.("[old] list_page_summaries (all 1,500)", fn -> OcrRunner.Library.list_page_summaries(big_item) end)
-  time.("[old] reading_pages (all 1,500, text)", fn -> OcrRunner.Library.reading_pages(big_item) end)
-  time.("[old] list_items (everything)", fn -> OcrRunner.Library.list_items() end)
+  time.("[old] list_page_summaries (all 1,500)", fn -> GlamScribe.Library.list_page_summaries(big_item) end)
+  time.("[old] reading_pages (all 1,500, text)", fn -> GlamScribe.Library.reading_pages(big_item) end)
+  time.("[old] list_items (everything)", fn -> GlamScribe.Library.list_items() end)
 
   if System.get_env("EXPLAIN") == "1" do
     explain.("list: page 2, recent", fn -> Browse.list(%{f | after: first.next}) end)

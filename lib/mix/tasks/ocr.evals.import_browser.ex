@@ -12,7 +12,7 @@ defmodule Mix.Tasks.Ocr.Evals.ImportBrowser do
   adds the output-token limit the bench ran with (`MAX_NEW`). Several files for
   the same model and settings may be given; later files win per page.
   `--all` imports the benches behind the current browser routes
-  (`OcrRunner.RoutingPolicy.browser_benches/0`).
+  (`GlamScribe.RoutingPolicy.browser_benches/0`).
   """
   use Mix.Task
 
@@ -33,7 +33,7 @@ defmodule Mix.Tasks.Ocr.Evals.ImportBrowser do
 
     benches =
       if opts[:all],
-        do: OcrRunner.RoutingPolicy.browser_benches(),
+        do: GlamScribe.RoutingPolicy.browser_benches(),
         else: [
           %{
             pipeline: opts[:pipeline],
@@ -47,7 +47,7 @@ defmodule Mix.Tasks.Ocr.Evals.ImportBrowser do
         do: Mix.raise("need --pipeline, --read and at least one results file (or --all)")
 
       {:ok, run, results} =
-        OcrRunner.Evals.import_browser(b.files, b.pipeline, b.read, Keyword.take(opts, [:notes]))
+        GlamScribe.Evals.import_browser(b.files, b.pipeline, b.read, Keyword.take(opts, [:notes]))
 
       Mix.shell().info(
         "run ##{run.id} #{b.pipeline} #{inspect(b.read)}: #{length(results)} pages, cer_w #{run.summary["overall"]["cer_w"]}"

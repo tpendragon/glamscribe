@@ -1,4 +1,4 @@
-defmodule OcrRunnerWeb.ConnCase do
+defmodule GlamScribeWeb.ConnCase do
   @moduledoc """
   This module defines the test case to be used by
   tests that require setting up a connection.
@@ -11,7 +11,7 @@ defmodule OcrRunnerWeb.ConnCase do
   we enable the SQL sandbox, so changes done to the database
   are reverted at the end of every test. If you are using
   PostgreSQL, you can even run database tests asynchronously
-  by setting `use OcrRunnerWeb.ConnCase, async: true`, although
+  by setting `use GlamScribeWeb.ConnCase, async: true`, although
   this option is not recommended for other databases.
   """
 
@@ -20,19 +20,19 @@ defmodule OcrRunnerWeb.ConnCase do
   using do
     quote do
       # The default endpoint for testing
-      @endpoint OcrRunnerWeb.Endpoint
+      @endpoint GlamScribeWeb.Endpoint
 
-      use OcrRunnerWeb, :verified_routes
+      use GlamScribeWeb, :verified_routes
 
       # Import conveniences for testing with connections
       import Plug.Conn
       import Phoenix.ConnTest
-      import OcrRunnerWeb.ConnCase
+      import GlamScribeWeb.ConnCase
     end
   end
 
   setup tags do
-    OcrRunner.DataCase.setup_sandbox(tags)
+    GlamScribe.DataCase.setup_sandbox(tags)
     conn = Phoenix.ConnTest.build_conn()
     conn = if tags[:admin], do: log_in_admin(conn), else: conn
     {:ok, conn: conn}
@@ -45,7 +45,7 @@ defmodule OcrRunnerWeb.ConnCase do
 
   @doc """
   A conn whose session is signed in as `email` (what
-  `OcrRunnerWeb.UserAuth.log_in_admin/2` stores). Tag a test `@tag :admin`
+  `GlamScribeWeb.UserAuth.log_in_admin/2` stores). Tag a test `@tag :admin`
   to start signed in as the test admin.
   """
   def log_in_admin(conn, email \\ @admin_email) do

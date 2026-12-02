@@ -1,4 +1,4 @@
-defmodule OcrRunner.TestEnv do
+defmodule GlamScribe.TestEnv do
   @moduledoc """
   App env for one test, restored (or deleted) when it exits. App env is
   global: a module that changes env the code under test reads at call time
@@ -8,7 +8,7 @@ defmodule OcrRunner.TestEnv do
   import ExUnit.Callbacks, only: [on_exit: 1]
 
   @doc "Put `app`'s `key` for this test; the previous value (or its absence) comes back on exit."
-  def put_env(app \\ :ocr_runner, key, value) do
+  def put_env(app \\ :glam_scribe, key, value) do
     prev = Application.fetch_env(app, key)
     Application.put_env(app, key, value)
 
@@ -23,7 +23,7 @@ defmodule OcrRunner.TestEnv do
   end
 
   @doc "Delete `app`'s `key` for this test; restored on exit."
-  def delete_env(app \\ :ocr_runner, key) do
+  def delete_env(app \\ :glam_scribe, key) do
     prev = Application.fetch_env(app, key)
     Application.delete_env(app, key)
     on_exit(fn -> with {:ok, v} <- prev, do: Application.put_env(app, key, v) end)

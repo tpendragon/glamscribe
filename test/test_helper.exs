@@ -3,12 +3,12 @@
 # Tests tagged :layout_onnx need model_server/models/pp_doclayout_v3.onnx
 # (model_server/scripts/export_layout_onnx.py) and are skipped without it.
 # Tests tagged :eval_images read eval page images, which aren't in git:
-# `mix ocr.evals.fetch_images --ids #{Enum.join(OcrRunner.TestEvalImages.ids(), ",")}`
+# `mix ocr.evals.fetch_images --ids #{Enum.join(GlamScribe.TestEvalImages.ids(), ",")}`
 # (CI does), else they're skipped.
 exclude =
   [:parity] ++
-    if(OcrRunner.LayoutModel.available?(), do: [], else: [:layout_onnx]) ++
-    if OcrRunner.TestEvalImages.present?(), do: [], else: [:eval_images]
+    if(GlamScribe.LayoutModel.available?(), do: [], else: [:layout_onnx]) ++
+    if GlamScribe.TestEvalImages.present?(), do: [], else: [:eval_images]
 
 ExUnit.start(exclude: exclude)
-Ecto.Adapters.SQL.Sandbox.mode(OcrRunner.Repo, :manual)
+Ecto.Adapters.SQL.Sandbox.mode(GlamScribe.Repo, :manual)

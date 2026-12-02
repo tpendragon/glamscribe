@@ -40,12 +40,12 @@ defmodule Mix.Tasks.Ocr.Volunteer do
 
     # models the coordinator hosts (layout ONNX); GGUF weights come from
     # `mix ocr.fetch_models`
-    case OcrRunner.Volunteer.Client.ensure_models(opts) do
+    case GlamScribe.Volunteer.Client.ensure_models(opts) do
       :ok -> :ok
       {:error, e} -> Mix.shell().error("could not fetch the layout model: #{inspect(e)}")
     end
 
-    case OcrRunner.Volunteer.Client.run(opts) do
+    case GlamScribe.Volunteer.Client.run(opts) do
       {:ok, n} -> Mix.shell().info("done: #{n} page(s)")
       {:error, e} -> Mix.raise("volunteer failed: #{inspect(e)}")
     end

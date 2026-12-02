@@ -1,7 +1,7 @@
 defmodule Mix.Tasks.Ocr.Routing do
   @shortdoc "Review and approve the eval-driven routing table"
   @moduledoc """
-  The eval-driven routing table (`OcrRunner.RoutingPolicy`), from the command line:
+  The eval-driven routing table (`GlamScribe.RoutingPolicy`), from the command line:
 
       mix ocr.routing                      # show proposals that differ from the approved table
       mix ocr.routing approve CELL [CELL]  # approve those cells' proposals
@@ -14,7 +14,7 @@ defmodule Mix.Tasks.Ocr.Routing do
   same review is on `/evals/routing`.
   """
   use Mix.Task
-  alias OcrRunner.RoutingPolicy
+  alias GlamScribe.RoutingPolicy
 
   @impl true
   def run(args) do

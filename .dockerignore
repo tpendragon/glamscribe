@@ -11,7 +11,7 @@
 !priv/
 !assets/
 !rel/
-# prompts compiled into OcrRunner.Models
+# prompts compiled into GlamScribe.Models
 !priv/prompts/
 
 # the page models' label files the coordinator decodes classifications with
@@ -19,7 +19,7 @@
 !router/model/labels.json
 !router/model/script_labels.json
 
-# eval set read at runtime by OcrRunner.Evals / the evals UI and routing
+# eval set read at runtime by GlamScribe.Evals / the evals UI and routing
 # policy: page lists and ground truth only (page images come from IIIF;
 # evals/images/, runs/, manifests/ and adjudication/ are dev-only)
 !evals/pages*.json

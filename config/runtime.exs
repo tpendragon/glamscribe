@@ -12,28 +12,28 @@ import Config
 # If you use `mix release`, you need to explicitly enable the server
 # by passing the PHX_SERVER=true when you start it:
 #
-#     PHX_SERVER=true bin/ocr_runner start
+#     PHX_SERVER=true bin/glam_scribe start
 #
 # Alternatively, you can use `mix phx.gen.release` to generate a `bin/server`
 # script that automatically sets the env var above.
 if System.get_env("PHX_SERVER") do
-  config :ocr_runner, OcrRunnerWeb.Endpoint, server: true
+  config :glam_scribe, GlamScribeWeb.Endpoint, server: true
 end
 
-config :ocr_runner, OcrRunnerWeb.Endpoint,
+config :glam_scribe, GlamScribeWeb.Endpoint,
   http: [port: String.to_integer(System.get_env("PORT", "4000"))]
 
 if config_env() == :dev do
   # Reload browser tabs when matching files change.
-  config :ocr_runner, OcrRunnerWeb.Endpoint,
+  config :glam_scribe, GlamScribeWeb.Endpoint,
     live_reload: [
       web_console_logger: true,
       patterns: [
         # Static assets, except user uploads
         ~r"priv/static/(?!uploads/).*\.(js|css|png|jpeg|jpg|gif|svg)$"E,
         # Router, Controllers, LiveViews and LiveComponents
-        ~r"lib/ocr_runner_web/router\.ex$"E,
-        ~r"lib/ocr_runner_web/(controllers|live|components)/.*\.(ex|heex)$"E
+        ~r"lib/glam_scribe_web/router\.ex$"E,
+        ~r"lib/glam_scribe_web/(controllers|live|components)/.*\.(ex|heex)$"E
       ]
     ]
 end
@@ -41,17 +41,17 @@ end
 if config_env() == :prod do
   # where fetched IIIF images are cached (default in prod.exs: a tmp dir);
   # point it at a mounted volume to keep the cache across restarts
-  if dir = System.get_env("IMAGE_CACHE_DIR"), do: config(:ocr_runner, image_cache: dir)
+  if dir = System.get_env("IMAGE_CACHE_DIR"), do: config(:glam_scribe, image_cache: dir)
 
-  # collection download files (OcrRunner.CollectionExports); on fly, a
+  # collection download files (GlamScribe.CollectionExports); on fly, a
   # volume (e.g. /data/exports) keeps them across deploys
   if dir = System.get_env("COLLECTION_EXPORTS_DIR"),
-    do: config(:ocr_runner, collection_exports_dir: dir)
+    do: config(:glam_scribe, collection_exports_dir: dir)
 
   # the real client IP behind the proxy, for per-client download limits:
   # Fly's edge sets Fly-Client-IP. Set CLIENT_IP_HEADER="" when not behind
   # a proxy that always sets the header (it would be spoofable).
-  config :ocr_runner,
+  config :glam_scribe,
     client_ip_header: System.get_env("CLIENT_IP_HEADER", "fly-client-ip")
 
   database_url =
@@ -63,7 +63,7 @@ if config_env() == :prod do
 
   maybe_ipv6 = if System.get_env("ECTO_IPV6") in ~w(true 1), do: [:inet6], else: []
 
-  config :ocr_runner, OcrRunner.Repo,
+  config :glam_scribe, GlamScribe.Repo,
     # ssl: true,
     url: database_url,
     pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
@@ -85,10 +85,17 @@ if config_env() == :prod do
 
   host = System.get_env("PHX_HOST") || "example.com"
 
-  config :ocr_runner, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
+  config :glam_scribe, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
 
-  config :ocr_runner, OcrRunnerWeb.Endpoint,
+  # LiveView sockets are accepted from the site's host, its www. name and,
+  # on Fly, the app's own <app>.fly.dev address
+  origins =
+    ["//#{host}", "//www.#{host}"] ++
+      if(app = System.get_env("FLY_APP_NAME"), do: ["//#{app}.fly.dev"], else: [])
+
+  config :glam_scribe, GlamScribeWeb.Endpoint,
     url: [host: host, port: 443, scheme: "https"],
+    check_origin: origins,
     http: [
       # Enable IPv6 and bind on all interfaces.
       # Set it to  {0, 0, 0, 0, 0, 0, 0, 1} for local network only access.
@@ -103,7 +110,7 @@ if config_env() == :prod do
   # To get SSL working, you will need to add the `https` key
   # to your endpoint configuration:
   #
-  #     config :ocr_runner, OcrRunnerWeb.Endpoint,
+  #     config :glam_scribe, GlamScribeWeb.Endpoint,
   #       https: [
   #         ...,
   #         port: 443,
@@ -125,7 +132,7 @@ if config_env() == :prod do
   # We also recommend setting `force_ssl` in your config/prod.exs,
   # ensuring no data is ever sent via http, always redirecting to https:
   #
-  #     config :ocr_runner, OcrRunnerWeb.Endpoint,
+  #     config :glam_scribe, GlamScribeWeb.Endpoint,
   #       force_ssl: [hsts: true]
   #
   # Check `Plug.SSL` for all available options in `force_ssl`.
@@ -159,13 +166,13 @@ if config_env() != :test do
     """
   end
 
-  config :ocr_runner, :admin_emails, admin_emails
+  config :glam_scribe, :admin_emails, admin_emails
 end
 
 # OCR_RUNTIME=gguf routes to llama-server (native/llama/serve) models where available.
 case System.get_env("OCR_RUNTIME") do
-  "gguf" -> config :ocr_runner, ocr_runtime: :gguf
-  "native" -> config :ocr_runner, ocr_runtime: :native
+  "gguf" -> config :glam_scribe, ocr_runtime: :gguf
+  "native" -> config :glam_scribe, ocr_runtime: :native
   _ -> :ok
 end
 
@@ -179,12 +186,15 @@ if tokens = System.get_env("OCR_VOLUNTEER_TOKENS") do
       {String.trim(t), String.trim(name)}
     end
 
-  config :ocr_runner, OcrRunner.Volunteer, tokens: tokens
+  config :glam_scribe, GlamScribe.Volunteer, tokens: tokens
 end
 
 case Float.parse(System.get_env("OCR_VOLUNTEER_GOLD_RATE") || "") do
-  {v, _} -> config :ocr_runner, OcrRunner.Volunteer, gold_rate: v
-  :error -> if config_env() == :prod, do: config(:ocr_runner, OcrRunner.Volunteer, gold_rate: 0.1)
+  {v, _} ->
+    config :glam_scribe, GlamScribe.Volunteer, gold_rate: v
+
+  :error ->
+    if config_env() == :prod, do: config(:glam_scribe, GlamScribe.Volunteer, gold_rate: 0.1)
 end
 
 # Abuse limits (defaults in config.exs): OCR_API_PER_IP_PER_MINUTE,
@@ -206,7 +216,7 @@ api_limits =
   ]
   |> Enum.reject(fn {_, v} -> is_nil(v) end)
 
-if api_limits != [], do: config(:ocr_runner, OcrRunnerWeb.Plugs.RateLimit, api_limits)
+if api_limits != [], do: config(:glam_scribe, GlamScribeWeb.Plugs.RateLimit, api_limits)
 
 pair = fn browser, trusted ->
   Enum.reject([browser: int_env.(browser), trusted: int_env.(trusted)], fn {_, v} -> is_nil(v) end)
@@ -225,21 +235,21 @@ volunteer_limits =
     end
   end)
 
-if volunteer_limits != [], do: config(:ocr_runner, OcrRunner.Volunteer, volunteer_limits)
+if volunteer_limits != [], do: config(:glam_scribe, GlamScribe.Volunteer, volunteer_limits)
 
-# Anyone may self-register at /contribute (OcrRunner.Volunteer.registration/0);
+# Anyone may self-register at /contribute (GlamScribe.Volunteer.registration/0);
 # OCR_VOLUNTEER_REGISTRATION=closed leaves only OCR_VOLUNTEER_TOKENS and
 # admin-issued tokens.
 case System.get_env("OCR_VOLUNTEER_REGISTRATION") do
-  "open" -> config :ocr_runner, OcrRunner.Volunteer, registration: :open
-  "closed" -> config :ocr_runner, OcrRunner.Volunteer, registration: :closed
+  "open" -> config :glam_scribe, GlamScribe.Volunteer, registration: :open
+  "closed" -> config :glam_scribe, GlamScribe.Volunteer, registration: :closed
   _ -> :ok
 end
 
 # Node roles. Only a node that asks for it runs Oban queues, so ad-hoc
 # `mix run` / `mix ocr.*` commands never pick up (and then orphan) jobs.
 #   OCR_ROLE unset — a node serving the site (`mix phx.server`, bin/server)
-#                    runs the light queues (OcrRunner.Application.web_queues:
+#                    runs the light queues (GlamScribe.Application.web_queues:
 #                    :collections admin ingests, :requests approved public
 #                    manifest requests, :exports collection downloads); any
 #                    other node (mix run, mix ocr.*) runs none
@@ -247,10 +257,10 @@ end
 #                    in dev, `OCR_ROLE=all mix run --no-halt` keeps them safe
 #                    from code reloads in the web node)
 #
-# The queue list goes in :oban_queues (applied by OcrRunner.Application),
+# The queue list goes in :oban_queues (applied by GlamScribe.Application),
 # not under Oban's own config: config files deep-merge keyword lists, so
 # `queues: [collections: 1]` here would be merged into config.exs's list
 # and leave every queue running.
 if config_env() != :test and System.get_env("OCR_ROLE") != "all" do
-  config :ocr_runner, :oban_queues, :web
+  config :glam_scribe, :oban_queues, :web
 end

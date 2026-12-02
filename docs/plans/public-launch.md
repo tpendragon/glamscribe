@@ -1,4 +1,4 @@
-# Plan: putting OCR runner on the internet
+# Plan: putting GlamScribe on the internet
 
 Status: **done, archived** (2026-11-29). Kept for the decisions it records;
 "What exists today" below describes the starting point (SQLite, 78.8%
@@ -11,14 +11,14 @@ coverage enforced. Branch base: `collaborative-ocr`.
   9 migrations, ~13k lines in `lib/`, 448 tests, **78.8% line coverage**
   (`mix test --cover`).
 - SQLite-only SQL to port: `json_extract`, `json_each`, `RANDOM()`,
-  `instr` (`lib/ocr_runner/volunteer.ex`, `routing_policy.ex`); Mix tasks
+  `instr` (`lib/glam_scribe/volunteer.ex`, `routing_policy.ex`); Mix tasks
   start `:ecto_sqlite3` by name.
 - No auth for people. Anyone can ingest manifests (`LibraryLive`),
   reprocess with any pipeline (`ItemLive`), queue/cancel evals
   (`EvalQueueLive`), approve routing (`EvalRoutingLive`). Volunteer
   workers use bearer tokens (`Plugs.WorkerAuth`), self-issued on `/contribute`.
 - Public output today: `GET /api/v1/items/:id/pages.jsonl`
-  (`OcrRunner.Dataset`, schema `ocr_runner.page/1`) and
+  (`GlamScribe.Dataset`, schema `glam_scribe.page/1`) and
   `/items/:id/text.txt`.
 - The coordinator itself runs ONNX (Ortex) for the router, script and layout
   models; weights come from `mix ocr.fetch_models page-models`.
@@ -26,7 +26,7 @@ coverage enforced. Branch base: `collaborative-ocr`.
   command-line-worker copy.
 - No Dockerfile, no CI, no release overlays.
 - Eval data (≈165 runs, the routing evidence) lives only in
-  `ocr_runner_dev.db`.
+  `glam_scribe_dev.db`.
 
 ## Decisions (defaults; change any of them)
 
@@ -38,7 +38,7 @@ coverage enforced. Branch base: `collaborative-ocr`.
 | What admins only can do | add manifests / queue collections, reprocess, choose non-browser pipelines, queue/cancel evals, approve routing, Oban/LiveDashboard, issue command-line-worker tokens |
 | What everyone can do | browse library, read items, view evals & routing evidence, download outputs, contribute from a browser |
 | Non-browser pipelines | hidden from the public UI; public sees only "waiting for a model that can't run in a browser yet"; leases for non-browser pipelines require an admin-issued worker token |
-| Output format | versioned `ocr_runner.page/2` JSONL (documented JSON Schema, served at `/schema`), plus per item: plain text, IIIF annotations; per collection: bulk JSONL (streamed) |
+| Output format | versioned `glam_scribe.page/2` JSONL (documented JSON Schema, served at `/schema`), plus per item: plain text, IIIF annotations; per collection: bulk JSONL (streamed) |
 | IIIF | a forked Presentation 3 manifest per item (`/iiif/items/:id/manifest.json`) whose canvases carry `supplementing` annotation pages (line/region text with `xywh` targets), openable in Clover; "Open in Clover" link |
 | Deploy | Docker image (multi-stage, Debian slim, release with `bin/server` + `bin/migrate`), built and pushed to GHCR by GitHub Actions; `fly.toml` for fly.io; image works anywhere with `DATABASE_URL`, `SECRET_KEY_BASE`, `PHX_HOST`, Google creds |
 | CI | GitHub Actions: format check, `compile --warnings-as-errors`, tests against Postgres with **excoveralls at 100%** (minimum_coverage 100, short justified skip list), Docker build (push only on `main`), Grype scan like dpul-collections |
@@ -64,7 +64,7 @@ Order matters where noted; parallel packages run in separate git worktrees.
 
 ### P2. Admin auth (after P1)
 - Ueberauth Google routes `/auth/google`, `/auth/google/callback`, `/logout`.
-- `OcrRunnerWeb.UserAuth`: session, `on_mount :require_admin`, plug
+- `GlamScribeWeb.UserAuth`: session, `on_mount :require_admin`, plug
   `:require_admin`; `current_scope` per Phoenix 1.8 conventions.
 - Gate: ingest form + collection queueing, reprocess, pipeline picker,
   eval queue actions, routing approve buttons, `/oban`, `/dev/dashboard`.
@@ -74,7 +74,7 @@ Order matters where noted; parallel packages run in separate git worktrees.
 - Tests for every gate (anonymous, non-admin Google user, admin).
 
 ### P3. Digital Collections queueing (after P1; parallel with P2)
-- `OcrRunner.DigitalCollections`: resolve a collection URL/slug on
+- `GlamScribe.DigitalCollections`: resolve a collection URL/slug on
   digital-collections.princeton.edu, page through its search JSON, yield
   Figgy manifest URLs (logic already sketched in `router/sample.py`).
 - Oban job per collection: ingest items in batches, idempotent, progress
@@ -82,7 +82,7 @@ Order matters where noted; parallel packages run in separate git worktrees.
 - Admin UI: "Queue collection" with a preview count.
 
 ### P4. Outputs & IIIF (after P1; parallel)
-- `ocr_runner.page/2` record (stable keys, bbox as `[x, y, w, h]` in
+- `glam_scribe.page/2` record (stable keys, bbox as `[x, y, w, h]` in
   full-res pixels, region labels, reading order, model + route provenance,
   checksum), JSON Schema file, docs page.
 - Downloads: item JSONL / TXT / annotations; collection JSONL streamed;

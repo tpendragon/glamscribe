@@ -1,8 +1,8 @@
-defmodule OcrRunner.DatasetFixtures do
+defmodule GlamScribe.DatasetFixtures do
   @moduledoc "Items and finished pages shaped like real ones, for the dataset/IIIF tests."
 
-  alias OcrRunner.Repo
-  alias OcrRunner.Library.{Item, Page}
+  alias GlamScribe.Repo
+  alias GlamScribe.Library.{Item, Page}
 
   @v2_id "0b6a2f0e-1111-4c2a-9a3e-5d6f7a8b9c0d"
   @v2_url "https://figgy.princeton.edu/concern/scanned_resources/#{@v2_id}/manifest"
@@ -114,7 +114,7 @@ defmodule OcrRunner.DatasetFixtures do
         regions: [%{"bbox" => [0, 0, 3900, 6100], "label" => "text", "order" => 0, "text" => nil}],
         stats: %{
           "worker" => "carol",
-          "client" => "ocr_runner/0.1.0",
+          "client" => "glam_scribe/0.1.0",
           "models" => [%{"name" => "glm-ocr-gguf", "backend" => "llama"}],
           "contributions" => 1
         },

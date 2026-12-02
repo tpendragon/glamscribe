@@ -1,4 +1,4 @@
-defmodule OcrRunner.Repo.Migrations.VolunteerHardening do
+defmodule GlamScribe.Repo.Migrations.VolunteerHardening do
   use Ecto.Migration
 
   def change do

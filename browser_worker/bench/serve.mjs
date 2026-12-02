@@ -29,7 +29,7 @@ http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   if (url.pathname.startsWith("/stub/")) return handleStub(req, res, url, PORT);
 
-  // the coordinator's model routes (OcrRunnerWeb.Endpoint)
+  // the coordinator's model routes (GlamScribeWeb.Endpoint)
   const pathname = decodeURIComponent(url.pathname)
     .replace(/^\/models\/layout\//, "/model_server/models/")
     .replace(/^\/models\/router\//, "/router/model/");

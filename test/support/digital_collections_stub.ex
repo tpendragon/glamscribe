@@ -1,6 +1,6 @@
-defmodule OcrRunner.DigitalCollectionsStub do
+defmodule GlamScribe.DigitalCollectionsStub do
   @moduledoc """
-  A fake digital-collections.princeton.edu + Figgy for `OcrRunner.HTTPStub`,
+  A fake digital-collections.princeton.edu + Figgy for `GlamScribe.HTTPStub`,
   serving the HTML fixtures in `test/support/fixtures/digital_collections/`.
 
     * `/collections/ethiopic_manuscripts` → `collection.html` (5 items),
@@ -32,7 +32,7 @@ defmodule OcrRunner.DigitalCollectionsStub do
 
   def install(opts \\ []) do
     test = self()
-    OcrRunner.HTTPStub.stub(&handle(&1, test, opts))
+    GlamScribe.HTTPStub.stub(&handle(&1, test, opts))
   end
 
   defp handle(conn, test, opts) do

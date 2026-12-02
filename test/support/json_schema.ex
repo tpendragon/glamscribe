@@ -1,4 +1,4 @@
-defmodule OcrRunner.JSONSchema do
+defmodule GlamScribe.JSONSchema do
   @moduledoc """
   A tiny JSON Schema (2020-12) validator for the keywords our published
   schemas use: `type` (string or list), `const`, `enum`, `pattern`,

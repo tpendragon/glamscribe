@@ -1,7 +1,7 @@
 # Evals: re-running them
 
 The evals decide which model reads which kind of page (the routing table,
-`OcrRunner.RoutingPolicy`). Everything needed to check or redo that is in
+`GlamScribe.RoutingPolicy`). Everything needed to check or redo that is in
 this repository, apart from the page images and the model weights, which are
 downloaded. There are three levels:
 
@@ -29,7 +29,7 @@ their IIIF image services. So they aren't redistributed here (or in a dataset);
 `evals/pages*.json`. The native evals fetch each page from IIIF as they go;
 only the browser benches and three tests need the local copies.
 
-**Metrics** (`OcrRunner.Metrics`): CER and WER (order-sensitive), bag-of-words
+**Metrics** (`GlamScribe.Metrics`): CER and WER (order-sensitive), bag-of-words
 F1 (order-insensitive: high F1 with high CER points to a reading-order
 problem), and `cer_w`, CER weighted by characters across pages. The routing
 compares `cer_w`.
@@ -97,7 +97,7 @@ covers, so `mix ocr.routing` then reflects it.
 
 The MLX servers need Apple Silicon. llama-server runs anywhere llama.cpp
 does; the GGUF pipelines are the ones command-line volunteers run.
-Other pipelines in `lib/ocr_runner/models.ex` run the same way: start the
+Other pipelines in `lib/glam_scribe/models.ex` run the same way: start the
 server their entry names and run `mix ocr.eval PIPELINE [--only en_,ru_]`.
 
 ## 3. Re-run the browser models
@@ -137,7 +137,7 @@ More on the benches (other scripts, every env var): `browser_worker/README.md`.
 - **A page**: add it to an `evals/pages*.json` with its IIIF image service
   and catalog record, transcribe it to `evals/ground_truth/<id>.md`, then
   run the models on it (`--only` its category).
-- **A model**: add a pipeline to `lib/ocr_runner/models.ex` (native) or a
+- **A model**: add a pipeline to `lib/glam_scribe/models.ex` (native) or a
   runner to `browser_worker/` (browser), run it on all pages, and for it to
   compete in routing, list it in `RoutingPolicy.measured_by/0` or
   `browser_benches/0`.

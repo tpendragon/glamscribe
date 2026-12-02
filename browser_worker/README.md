@@ -5,7 +5,7 @@ The in-browser volunteer worker. `/contribute` embeds it; Phoenix serves it at
 
 ## Production files
 
-Only these are served (`OcrRunnerWeb.Endpoint.browser_worker_files/0`) and
+Only these are served (`GlamScribeWeb.Endpoint.browser_worker_files/0`) and
 shipped in the image (the Dockerfile copies `browser_worker/*.js` and
 `index.html`, plus `node_modules/` from `package.json`):
 
@@ -13,7 +13,7 @@ shipped in the image (the Dockerfile copies `browser_worker/*.js` and
 |---|---|
 | `index.html` | bare worker page |
 | `worker.js` | the lease / read / submit loop against the coordinator API |
-| `ocr.js` | transformers.js runner; `MODELS` lists the routable browser pipelines only (`OcrRunner.Models.browser_pipelines/0`) |
+| `ocr.js` | transformers.js runner; `MODELS` lists the routable browser pipelines only (`GlamScribe.Models.browser_pipelines/0`) |
 | `nemotron.js` | onnxruntime-web runner for Nemotron Parse |
 | `router.js`, `script.js` | page classifier and script model (sorting pages) |
 | `layout.js` | PP-DocLayoutV3 layout |
@@ -23,7 +23,7 @@ Changing a routable model's entry in `ocr.js` changes what volunteers run.
 Unit tests for the worker's pure helpers (no browser):
 `node --test browser_worker/test/*.test.mjs`.
 
-Also here: `results/` (bench output; `OcrRunner.RoutingPolicy.browser_benches/0`
+Also here: `results/` (bench output; `GlamScribe.RoutingPolicy.browser_benches/0`
 and `mix ocr.evals.import_browser` read it, so it stays at this path),
 `FINDINGS.md` (lab notebook), `model_cards/`, `nemotron_export.py` and
 `publish_hf.sh` (building and publishing our ONNX exports), `models/`

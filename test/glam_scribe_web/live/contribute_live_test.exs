@@ -1,0 +1,407 @@
+defmodule GlamScribeWeb.ContributeLiveTest do
+  # mutates :glam_scribe app env (registration mode)
+  use GlamScribeWeb.ConnCase, async: false
+
+  import Phoenix.LiveViewTest
+  import Ecto.Query
+
+  alias GlamScribe.{Repo, Volunteer}
+  alias GlamScribe.Library.{Item, Page}
+
+  setup do
+    Application.put_env(:glam_scribe, Volunteer, registration: :open)
+    on_exit(fn -> Application.delete_env(:glam_scribe, Volunteer) end)
+
+    item =
+      Repo.insert!(%Item{
+        id: "item-c",
+        label: "Pamphlet",
+        manifest_url: "https://example.org/m.json",
+        route: %{"expected_scripts" => ["latin"]}
+      })
+
+    for i <- 0..1 do
+      Repo.insert!(%Page{
+        item_id: item.id,
+        canvas_index: i,
+        image_service: "https://iiif.test/p#{i}"
+      })
+    end
+
+    Volunteer.offer_item(item.id)
+    %{item: item}
+  end
+
+  test "shows totals, open items and an empty feed", %{conn: conn} do
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    assert has_element?(view, "#stat-open", "2")
+    assert has_element?(view, "#queue-route", "2")
+    assert has_element?(view, "#demand-route", "2")
+    assert has_element?(view, "#stat-done", "0")
+    assert has_element?(view, "#open-item-c", "Pamphlet")
+    assert has_element?(view, "#open-item-c a[href='/items/item-c/pages.jsonl']")
+    assert has_element?(view, "#join-form")
+    assert has_element?(view, "#activity #no-activity")
+    refute has_element?(view, "#activity li[id^='activity-']")
+  end
+
+  test "the page is cross-origin isolated (multi-threaded WASM for the worker)", %{conn: conn} do
+    conn = get(conn, ~p"/contribute")
+    assert get_resp_header(conn, "cross-origin-opener-policy") == ["same-origin"]
+    assert get_resp_header(conn, "cross-origin-embedder-policy") == ["credentialless"]
+
+    # other pages aren't
+    assert get_resp_header(get(build_conn(), ~p"/"), "cross-origin-embedder-policy") == []
+  end
+
+  test "joining creates an account, shows the token once and stores it client-side", %{conn: conn} do
+    {:ok, view, _} = live(conn, ~p"/contribute")
+
+    view |> form("#join-form", join: %{name: "Grace"}) |> render_submit()
+
+    assert has_element?(view, "#me", "Grace")
+
+    token =
+      view
+      |> element("#new-token code")
+      |> render()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.text()
+      |> String.trim()
+
+    assert Volunteer.worker_for_token(token) == {:ok, "Grace"}
+    assert_push_event(view, "store_token", %{token: ^token})
+
+    view |> element("#dismiss-token") |> render_click()
+    refute has_element?(view, "#new-token")
+  end
+
+  test "taken names show an error", %{conn: conn} do
+    {:ok, _, _} = Volunteer.register("Grace")
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    html = view |> form("#join-form", join: %{name: "Grace"}) |> render_submit()
+    assert html =~ "is taken"
+    refute has_element?(view, "#me")
+  end
+
+  test "a saved token restores the session; a bad one is forgotten", %{conn: conn} do
+    {:ok, _, token} = Volunteer.register("Hopper")
+    {:ok, view, _} = live(conn, ~p"/contribute")
+
+    render_hook(view, "restore", %{"token" => "nope"})
+    assert_push_event(view, "forget_token", %{})
+    refute has_element?(view, "#me")
+
+    render_hook(view, "restore", %{"token" => token})
+    assert has_element?(view, "#me", "Hopper")
+    refute has_element?(view, "#new-token")
+  end
+
+  test "start/stop drive the browser worker and results update the session", %{conn: conn} do
+    Application.put_env(:glam_scribe, :serve_browser_worker, true)
+    on_exit(fn -> Application.delete_env(:glam_scribe, :serve_browser_worker) end)
+    {:ok, _, token} = Volunteer.register("Lovelace")
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    render_hook(view, "restore", %{"token" => token})
+    render_hook(view, "capabilities", %{"webgpu" => true})
+
+    # LightOnOCR-3 1B is offered; the retired LightOnOCR-2 1B isn't
+    refute has_element?(view, "#run-form input[value='onnx-community/LightOnOCR-2-1B-ONNX']")
+    refute has_element?(view, "#run-form input[value='onnx-community/GLM-OCR-ONNX']")
+
+    assert has_element?(
+             view,
+             "#run-form input[value='tpendragon/LightOnOCR-3-1B-ONNX'][checked]"
+           )
+
+    # the 4B (~12 GB) is offered but only runs if the volunteer ticks it
+    assert has_element?(view, "#run-form input[value='tpendragon/LightOnOCR-3-4B-ONNX']")
+    refute has_element?(view, "#run-form input[value='tpendragon/LightOnOCR-3-4B-ONNX'][checked]")
+
+    # so is Chandra 2 for Hebrew print (~15 GB)
+    assert has_element?(view, "#run-form input[value='tpendragon/chandra-ocr-2-ONNX']")
+    refute has_element?(view, "#run-form input[value='tpendragon/chandra-ocr-2-ONNX'][checked]")
+    assert has_element?(view, "#run-form input[value='tpendragon/Nemotron-3.5-Parse-ONNX']")
+    assert has_element?(view, "#run-form input[value='tpendragon/kraken-ppocrv6-medium-ONNX']")
+
+    view
+    |> form("#run-form", run: %{models: ["tpendragon/LightOnOCR-3-1B-ONNX"]})
+    |> render_submit()
+
+    assert_push_event(view, "start", %{
+      token: ^token,
+      models: ["tpendragon/LightOnOCR-3-1B-ONNX"]
+    })
+
+    assert has_element?(view, "#stop")
+
+    # the worker reports which model it decided to host (by demand)
+    render_hook(view, "worker", %{
+      "type" => "hosting",
+      "model" => "tpendragon/LightOnOCR-3-1B-ONNX"
+    })
+
+    assert has_element?(view, "#hosting")
+
+    render_hook(view, "worker", %{"type" => "log", "msg" => "model ready in 3.0 s"})
+    assert has_element?(view, "#status", "model ready")
+
+    render_hook(view, "worker", %{
+      "type" => "result",
+      "status" => 201,
+      "text" => "Hello from a page",
+      "image_url" => "https://iiif.test/p0/full/!1600,1600/0/default.jpg",
+      "seconds" => 12.5
+    })
+
+    assert has_element?(view, "#session-pages", "1")
+
+    render_hook(view, "worker", %{"type" => "routed", "status" => 201})
+    assert has_element?(view, "#session-sorted", "1")
+    assert has_element?(view, "#last-page", "Hello from a page")
+
+    view |> element("#stop") |> render_click()
+    assert_push_event(view, "stop", %{})
+    assert has_element?(view, "#start")
+  end
+
+  test "unknown models are dropped; with none allowed the browser only sorts", %{conn: conn} do
+    {:ok, _, token} = Volunteer.register("Turing")
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    render_hook(view, "restore", %{"token" => token})
+    render_submit(view, "start", %{"run" => %{"models" => ["evil/model"]}})
+    assert_push_event(view, "start", %{models: []})
+  end
+
+  @tag :admin
+  test "admins see which models nobody is running", %{conn: conn} do
+    GlamScribe.Repo.update_all(Page, set: [route: %{"pipeline" => "genizah-v21b"}])
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    assert has_element?(view, "#demand-genizah-v21b", "nobody running it")
+    assert has_element?(view, "#queue-orphaned", "2")
+
+    Volunteer.lease("lab", pipelines: ["genizah-v21b"], tasks: ["ocr"])
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    refute has_element?(view, "#demand-genizah-v21b", "nobody running it")
+  end
+
+  @tag :admin
+  test "admins see browser work separated from command-line work, with the router's reasons",
+       %{conn: conn} do
+    [p0, p1] = Repo.all(Page)
+
+    Repo.update_all(from(p in Page, where: p.id == ^p0.id),
+      set: [
+        route: %{
+          "pipeline" => "browser-lighton3-4b",
+          "reason" => "Chinese table (LightOn 3 4B in a browser)"
+        }
+      ]
+    )
+
+    Repo.update_all(from(p in Page, where: p.id == ^p1.id),
+      set: [route: %{"pipeline" => "ovis", "reason" => "Chinese table of contents"}]
+    )
+
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    assert has_element?(view, "#demand-browser #demand-browser-lighton3-4b", "Chinese table")
+    assert has_element?(view, "#demand-cli #demand-ovis", "Chinese table of contents · 1")
+    refute has_element?(view, "#demand-browser #demand-ovis")
+    refute has_element?(view, "#demand-cli-empty")
+    refute has_element?(view, "#demand-non-browser")
+    refute has_element?(view, "#queue-non-browser")
+    assert has_element?(view, "#cli-instructions")
+  end
+
+  describe "the public" do
+    setup do
+      [p0, p1] = Repo.all(from p in Page, order_by: p.id)
+
+      Repo.update_all(from(p in Page, where: p.id == ^p0.id),
+        set: [route: %{"pipeline" => "browser-lighton3-4b", "reason" => "Chinese table"}]
+      )
+
+      Repo.update_all(from(p in Page, where: p.id == ^p1.id),
+        set: [route: %{"pipeline" => "ovis", "reason" => "Chinese table of contents"}]
+      )
+
+      :ok
+    end
+
+    test "sees browser models and only a count of the rest", %{conn: conn} do
+      {:ok, view, _} = live(conn, ~p"/contribute")
+      assert has_element?(view, "#demand-browser #demand-browser-lighton3-4b")
+      refute has_element?(view, "#demand-cli")
+      refute has_element?(view, "#demand-ovis")
+      assert has_element?(view, "#demand-non-browser-count", "1")
+      assert has_element?(view, "#queue-non-browser", "1")
+      assert has_element?(view, "#queue-non-browser", "can't run in a browser yet")
+      refute render(view) =~ "ovis"
+      refute render(view) =~ "command-line"
+      refute has_element?(view, "#cli-instructions")
+    end
+
+    test "isn't pointed at the command-line worker", %{conn: conn} do
+      {:ok, view, _} = live(conn, ~p"/contribute")
+      view |> form("#join-form", join: %{name: "Ada"}) |> render_submit()
+      assert has_element?(view, "#new-token")
+      refute has_element?(view, "#new-token", "command-line")
+
+      render_hook(view, "capabilities", %{"webgpu" => false})
+      assert has_element?(view, "#no-webgpu")
+      refute has_element?(view, "#no-webgpu", "command-line")
+    end
+
+    test "sees readings by non-browser models without their names", %{conn: conn} do
+      {:ok, view, _} = live(conn, ~p"/contribute")
+      {:ok, u} = Volunteer.lease("lab", pipelines: ["ovis"])
+      {:ok, c} = Volunteer.submit("lab", u.page_id, %{text: "Read it", pipeline: "ovis"})
+      assert has_element?(view, "#activity-#{c.id}", "another model")
+      refute has_element?(view, "#activity-#{c.id}", "ovis")
+    end
+  end
+
+  @tag :admin
+  test "admins see non-browser model names in the feed and the CLI hints", %{conn: conn} do
+    Repo.update_all(Page, set: [route: %{"pipeline" => "ovis"}])
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    {:ok, u} = Volunteer.lease("lab", pipelines: ["ovis"])
+    {:ok, c} = Volunteer.submit("lab", u.page_id, %{text: "Read it", pipeline: "ovis"})
+    assert has_element?(view, "#activity-#{c.id}", "ovis")
+
+    {:ok, _, token} = Volunteer.register("Emmy")
+    render_hook(view, "restore", %{"token" => token})
+    render_hook(view, "capabilities", %{"webgpu" => false})
+    assert has_element?(view, "#no-webgpu", "command-line worker")
+  end
+
+  test "browsers without WebGPU get a fallback message", %{conn: conn} do
+    {:ok, _, token} = Volunteer.register("Noether")
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    render_hook(view, "restore", %{"token" => token})
+    render_hook(view, "capabilities", %{"webgpu" => false})
+    assert has_element?(view, "#no-webgpu")
+    refute has_element?(view, "#run-form")
+
+    # and deployments that don't serve the worker say so
+    assert has_element?(view, "#no-browser-worker")
+  end
+
+  test "contributions from anyone appear live", %{conn: conn} do
+    {:ok, view, _} = live(conn, ~p"/contribute")
+
+    GlamScribe.Repo.update_all(GlamScribe.Library.Page,
+      set: [route: %{"pipeline" => "browser-glm"}]
+    )
+
+    {:ok, u} = Volunteer.lease("someone")
+    {:ok, c} = Volunteer.submit("someone", u.page_id, %{text: "Read it", pipeline: "browser-glm"})
+
+    assert has_element?(view, "#activity-#{c.id}", "someone")
+    assert has_element?(view, "#activity-#{c.id}", "GLM-OCR in a browser")
+    assert has_element?(view, "#stat-done", "1")
+    assert has_element?(view, "#lb-someone")
+  end
+
+  describe "the feed and leaderboard" do
+    setup %{item: item} do
+      [p0, p1] = Repo.all(from p in Page, where: p.item_id == ^item.id, order_by: p.canvas_index)
+      Repo.update!(Ecto.Changeset.change(p1, image_service: nil))
+      now = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+
+      contributions =
+        for {pipeline, status, secs_ago, page} <- [
+              {"browser-lighton1b", "accepted", 5, p0},
+              {"browser-lighton3-1b", "disputed", 120, p1},
+              {"browser-lighton3-4b", "submitted", 2 * 3600, p0},
+              {"browser-chandra2", "submitted", 3 * 86_400, p0},
+              {"browser-nemotron", "submitted", 10, p0},
+              {"browser-kraken-ppocr", "submitted", 10, p0},
+              {nil, "submitted", 10, p0}
+            ] do
+          at = NaiveDateTime.add(now, -secs_ago)
+
+          Repo.insert!(%GlamScribe.Volunteer.Contribution{
+            page_id: page.id,
+            worker: "w-#{pipeline || "none"}",
+            pipeline: pipeline,
+            text: "abc",
+            status: status,
+            inserted_at: at,
+            updated_at: at
+          })
+        end
+
+      Repo.insert!(%GlamScribe.Volunteer.Contribution{
+        page_id: p0.id,
+        worker: "goldie",
+        text: "gold",
+        status: "gold",
+        agreement_cer: 0.1
+      })
+
+      # an item whose volunteer pages are all settled one way or another
+      other =
+        Repo.insert!(%Item{id: "item-settled", label: "Settled", manifest_url: "https://e/m"})
+
+      Repo.insert!(%Page{
+        item_id: other.id,
+        canvas_index: 0,
+        status: "disputed",
+        pipeline: "volunteer:browser-glm"
+      })
+
+      %{contributions: contributions}
+    end
+
+    test "names models, says when, and badges the status", %{conn: conn, contributions: cs} do
+      {:ok, view, _} = live(conn, ~p"/contribute")
+      [lighton1b, lighton3, lighton4b, chandra, nemotron, kraken, unknown] = cs
+
+      assert has_element?(view, "#activity-#{lighton1b.id}", "LightOn 1B in a browser")
+      assert has_element?(view, "#activity-#{lighton1b.id}", "just now")
+      assert has_element?(view, "#activity-#{lighton3.id}", "LightOn 3 1B in a browser")
+      assert has_element?(view, "#activity-#{lighton3.id}", "2 min ago")
+      assert has_element?(view, "#activity-#{lighton3.id} span.bg-rose-50", "disputed")
+      assert has_element?(view, "#activity-#{lighton3.id} img:not([src])")
+      assert has_element?(view, "#activity-#{lighton4b.id}", "LightOn 3 4B in a browser")
+      assert has_element?(view, "#activity-#{lighton4b.id}", "2 h ago")
+      assert has_element?(view, "#activity-#{lighton4b.id} span.bg-stone-100", "2nd reader")
+      assert has_element?(view, "#activity-#{chandra.id}", "Chandra 2 in a browser")
+      assert has_element?(view, "#activity-#{chandra.id}", "3 d ago")
+      assert has_element?(view, "#activity-#{nemotron.id}", "Nemotron Parse in a browser")
+      assert has_element?(view, "#activity-#{kraken.id}", "Kraken (PP-OCRv6) in a browser")
+      assert has_element?(view, "#activity-#{unknown.id}", "unknown model")
+
+      assert has_element?(view, "#lb-goldie", "90%")
+      assert has_element?(view, "#open-item-settled", "0 done · 0 to go")
+    end
+  end
+
+  test "typing a name, signing out, and worker errors", %{conn: conn} do
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    view |> form("#join-form", join: %{name: "Ad"}) |> render_change()
+    assert has_element?(view, "#join-form input[value='Ad']")
+
+    {:ok, _, token} = Volunteer.register("Ada")
+    render_hook(view, "restore", %{"token" => token})
+    assert has_element?(view, "#me", "Ada")
+
+    render_hook(view, "worker", %{"type" => "error", "msg" => "out of memory"})
+    assert render(view) =~ "Stopped: out of memory"
+    # unknown worker messages are ignored
+    render_hook(view, "worker", %{"type" => "mystery"})
+
+    view |> element("#forget") |> render_click()
+    refute has_element?(view, "#me")
+    assert_push_event(view, "forget_token", %{})
+  end
+
+  test "closed registration hides the join form", %{conn: conn} do
+    Application.put_env(:glam_scribe, Volunteer, registration: :closed)
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    refute has_element?(view, "#join-form")
+    assert has_element?(view, "#invite-only")
+    assert has_element?(view, "#token-form")
+  end
+end

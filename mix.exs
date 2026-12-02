@@ -1,9 +1,9 @@
-defmodule OcrRunner.MixProject do
+defmodule GlamScribe.MixProject do
   use Mix.Project
 
   def project do
     [
-      app: :ocr_runner,
+      app: :glam_scribe,
       version: "0.1.0",
       elixir: "~> 1.17",
       elixirc_paths: elixirc_paths(Mix.env()),
@@ -21,7 +21,7 @@ defmodule OcrRunner.MixProject do
   # Type `mix help compile.app` for more information.
   def application do
     [
-      mod: {OcrRunner.Application, []},
+      mod: {GlamScribe.Application, []},
       extra_applications: [:logger, :runtime_tools]
     ]
   end
@@ -106,10 +106,10 @@ defmodule OcrRunner.MixProject do
       "coveralls.github": ["ecto.create --quiet", "ecto.migrate --quiet", "coveralls.github"],
       "coveralls.html": ["ecto.create --quiet", "ecto.migrate --quiet", "coveralls.html"],
       "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
-      "assets.build": ["compile", "tailwind ocr_runner", "esbuild ocr_runner"],
+      "assets.build": ["compile", "tailwind glam_scribe", "esbuild glam_scribe"],
       "assets.deploy": [
-        "tailwind ocr_runner --minify",
-        "esbuild ocr_runner --minify",
+        "tailwind glam_scribe --minify",
+        "esbuild glam_scribe --minify",
         "phx.digest"
       ],
       precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "coveralls"]

@@ -16,13 +16,13 @@ defmodule Mix.Tasks.Ocr.FetchModels do
   repo root.
   """
   use Mix.Task
-  alias OcrRunner.Weights
+  alias GlamScribe.Weights
 
   @impl true
   def run(argv) do
     {opts, names, _} = OptionParser.parse(argv, strict: [list: :boolean, root: :string])
     Mix.Task.run("app.config")
-    if root = opts[:root], do: Application.put_env(:ocr_runner, :weights_root, Path.expand(root))
+    if root = opts[:root], do: Application.put_env(:glam_scribe, :weights_root, Path.expand(root))
     Application.ensure_all_started([:req, :logger])
     entries = Weights.select(Weights.manifest(), names)
 

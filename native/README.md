@@ -19,4 +19,4 @@ Each Python server has its own `uv` project and venv (`uv` comes from
 devbox): `devbox run -- native/<server>/run.sh` creates the venv on first
 run. Each server's README covers its models, settings and measurements. The
 prompts the app sends are in `priv/prompts/`. Which pipeline talks to which
-server, and at what URL (env overridable), is in `lib/ocr_runner/models.ex`.
+server, and at what URL (env overridable), is in `lib/glam_scribe/models.ex`.

@@ -5,7 +5,7 @@ defmodule Mix.Tasks.Ocr.Rescore do
   @impl true
   def run(_args) do
     Mix.Ocr.Boot.start()
-    n = OcrRunner.Evals.rescore_all()
+    n = GlamScribe.Evals.rescore_all()
     Mix.shell().info("rescored #{n} runs")
   end
 end

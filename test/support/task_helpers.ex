@@ -1,17 +1,17 @@
-defmodule OcrRunner.TaskHelpers do
+defmodule GlamScribe.TaskHelpers do
   @moduledoc """
   Helpers for testing Mix tasks and Oban workers: app env that is restored
-  on exit, a one-model stub pipeline ("t-page") answered over `OcrRunner.HTTPStub`,
+  on exit, a one-model stub pipeline ("t-page") answered over `GlamScribe.HTTPStub`,
   a throwaway eval set, and Mix shell output capture. Modules using these
   must run with `async: false` (they change global app env).
   """
 
   import ExUnit.Callbacks, only: [on_exit: 1]
 
-  alias OcrRunner.Evals.{Result, Run}
-  alias OcrRunner.Repo
+  alias GlamScribe.Evals.{Result, Run}
+  alias GlamScribe.Repo
 
-  defdelegate put_env(key, value), to: OcrRunner.TestEnv
+  defdelegate put_env(key, value), to: GlamScribe.TestEnv
 
   @doc "Route Mix.shell output to this process (Mix.shell is global: `async: false`)."
   def capture_shell do
@@ -53,11 +53,11 @@ defmodule OcrRunner.TaskHelpers do
   or `:error` for a failing model. Other requests go to `fallback`.
   """
   def stub_ocr(reply, fallback \\ fn conn -> Plug.Conn.send_resp(conn, 599, "unstubbed") end) do
-    OcrRunner.FakeLayout.put(
-      OcrRunner.FakeLayout.result([%{bbox: [10, 10, 200, 100], label: "text"}])
+    GlamScribe.FakeLayout.put(
+      GlamScribe.FakeLayout.result([%{bbox: [10, 10, 200, 100], label: "text"}])
     )
 
-    OcrRunner.HTTPStub.stub(fn conn ->
+    GlamScribe.HTTPStub.stub(fn conn ->
       cond do
         String.ends_with?(conn.request_path, "/default.jpg") ->
           Plug.Conn.send_resp(conn, 200, "JPEG")

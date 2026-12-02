@@ -1,6 +1,6 @@
 // node browser_worker/bench/compare_router.mjs browser_worker/results/router_browser_*.json -> raw-output agreement vs Elixir
 // The browser only runs the model; decisions are made from these outputs by the
-// coordinator (OcrRunner.RawClassification), so matching probabilities means
+// coordinator (GlamScribe.RawClassification), so matching probabilities means
 // matching decisions.
 import fs from "node:fs";
 import path from "node:path";

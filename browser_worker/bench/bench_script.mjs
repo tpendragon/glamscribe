@@ -2,7 +2,7 @@
 // Python/onnxruntime reference (results/script_python.json, from
 // router/script_reference.py) -> results/script_browser_<device>.json.
 // The browser only runs the model; the coordinator votes on these per-window
-// outputs (OcrRunner.RawClassification), so this compares the outputs.
+// outputs (GlamScribe.RawClassification), so this compares the outputs.
 import { chromium } from "playwright";
 import fs from "node:fs";
 import path from "node:path";

@@ -1,4 +1,4 @@
-defmodule OcrRunner.Repo.Migrations.CreateCollections do
+defmodule GlamScribe.Repo.Migrations.CreateCollections do
   use Ecto.Migration
 
   # Collections from digital-collections.princeton.edu queued for OCR as a

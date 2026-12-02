@@ -12,7 +12,7 @@
 #   OCR_VOLUNTEER_REGISTRATION=closed   stop self-registration at /contribute
 #   OCR_VOLUNTEER_GOLD_RATE=0.1         share of leases that are hidden gold pages
 
-app = "ocr-runner"
+app = "glamscribe"
 primary_region = "ewr"
 kill_signal = "SIGTERM"
 kill_timeout = "30s"
@@ -25,12 +25,14 @@ kill_timeout = "30s"
   release_command = "/app/bin/migrate"
 
 [env]
-  PHX_HOST = "ocr-runner.fly.dev"
+  # the site's address; www and glamscribe.fly.dev are allowed origins too
+  # (config/runtime.exs)
+  PHX_HOST = "glamscribe.com"
   PORT = "8080"
   # Fly Postgres is reached over the private IPv6 network
   ECTO_IPV6 = "true"
   # One machine: no Erlang clustering. To run more, cluster them first
-  # (rel/env.sh.eex RELEASE_NODE + DNS_CLUSTER_QUERY = "ocr-runner.internal")
+  # (rel/env.sh.eex RELEASE_NODE + DNS_CLUSTER_QUERY = "glamscribe.internal")
   # so PubSub reaches every LiveView.
 
 [http_service]

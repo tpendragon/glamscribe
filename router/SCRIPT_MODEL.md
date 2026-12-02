@@ -35,9 +35,9 @@ orientation: the summed probability saturates at 1.0 even when wrong. On the
 upside-down copies corrected, 2 wrong rotations. So unlike the page classifier's,
 this model's rotation is trusted on Hebrew (`rotate_source: "script_model"`).
 
-The vote runs only in Elixir (`OcrRunner.ScriptModel.aggregate/3`); browsers
+The vote runs only in Elixir (`GlamScribe.ScriptModel.aggregate/3`); browsers
 (`browser_worker/script.js`) and the command-line worker send the per-window
-outputs raw (`OcrRunner.RawClassification`). Against the Python reference
+outputs raw (`GlamScribe.RawClassification`). Against the Python reference
 (`script_reference.py`): Elixir's own model run gives the same decisions on
 57/57 eval pages; a browser's raw outputs, voted in Elixir, on 56/57 (a near-tie
 flipped by canvas vs PIL resizing; window probabilities differ by 0.004 on average).
@@ -113,7 +113,7 @@ python3 -I script_sample.py
   and fetches the 1600 px image; without it, the page classifier's outputs are
   sent alone. Bench: `node browser_worker/bench/bench_script.mjs <port>` compares the raw window
   outputs with `results/script_python.json`.
-- Either way the raw outputs go to `OcrRunner.RawClassification.classify/1`,
+- Either way the raw outputs go to `GlamScribe.RawClassification.classify/1`,
   which votes, merges with the page classifier (`PageRouter.merge_script/2`) and
   hands the result to `PageRouter.decide/4`.
 

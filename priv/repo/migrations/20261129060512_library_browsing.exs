@@ -1,4 +1,4 @@
-defmodule OcrRunner.Repo.Migrations.LibraryBrowsing do
+defmodule GlamScribe.Repo.Migrations.LibraryBrowsing do
   @moduledoc """
   Columns and indexes for browsing a large public library (thousands of
   items, tens of thousands of pages) without aggregating `pages` per request.

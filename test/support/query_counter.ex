@@ -1,4 +1,4 @@
-defmodule OcrRunner.QueryCounter do
+defmodule GlamScribe.QueryCounter do
   @moduledoc """
   Counts the Ecto queries a function runs — in the test process and in any
   process it spawned (LiveViews, tasks: anything with the test pid in
@@ -8,7 +8,7 @@ defmodule OcrRunner.QueryCounter do
       assert length(queries) == 1
   """
 
-  @event [:ocr_runner, :repo, :query]
+  @event [:glam_scribe, :repo, :query]
 
   def count(fun) do
     ref = make_ref()

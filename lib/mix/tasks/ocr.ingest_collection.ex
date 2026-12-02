@@ -10,14 +10,14 @@ defmodule Mix.Tasks.Ocr.IngestCollection do
   By default the collection is processed right here, in this process (items
   already in the library are skipped, so an interrupted run can just be
   started again). `--enqueue` instead inserts an
-  `OcrRunner.Workers.IngestCollection` job for a node running the
+  `GlamScribe.Workers.IngestCollection` job for a node running the
   `:collections` queue (in prod, the web node; in dev, `OCR_ROLE=all`). `--preview` only
   prints the collection's title and item count.
   """
   use Mix.Task
 
-  alias OcrRunner.{Collections, DigitalCollections}
-  alias OcrRunner.Library.Collection
+  alias GlamScribe.{Collections, DigitalCollections}
+  alias GlamScribe.Library.Collection
 
   @switches [enqueue: :boolean, preview: :boolean]
 

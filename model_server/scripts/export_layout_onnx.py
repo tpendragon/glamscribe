@@ -17,7 +17,7 @@ Outputs (batch of 1, 300 queries, 25 classes):
                              order is its rank by ascending votes (this is what
                              the HF processor's `_get_order_seqs` computes)
 
-Top-k / threshold / dedupe / ordering live in lib/ocr_runner/layout_model.ex.
+Top-k / threshold / dedupe / ordering live in lib/glam_scribe/layout_model.ex.
 The mask head (polygons) is not exported.
 
 Regenerate (CPU only, ~1 min; needs onnx + onnxruntime in the venv:

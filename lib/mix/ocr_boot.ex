@@ -13,13 +13,13 @@ defmodule Mix.Ocr.Boot do
     {:ok, _} =
       Application.ensure_all_started([:ecto_sql, :postgrex, :req, :phoenix_pubsub, :oban])
 
-    ensure_started(OcrRunner.Repo.start_link())
+    ensure_started(GlamScribe.Repo.start_link())
 
     if :pubsub in services,
-      do: ensure_started(Phoenix.PubSub.Supervisor.start_link(name: OcrRunner.PubSub))
+      do: ensure_started(Phoenix.PubSub.Supervisor.start_link(name: GlamScribe.PubSub))
 
     if :oban in services do
-      Application.fetch_env!(:ocr_runner, Oban)
+      Application.fetch_env!(:glam_scribe, Oban)
       |> Keyword.merge(queues: false, plugins: false)
       |> Oban.start_link()
       |> ensure_started()

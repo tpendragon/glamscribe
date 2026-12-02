@@ -45,7 +45,7 @@ defmodule Mix.Tasks.Ocr.Ingest do
     pages = opts[:pages]
 
     for input <- inputs do
-      case OcrRunner.Library.ingest(input,
+      case GlamScribe.Library.ingest(input,
              pipeline: opts[:pipeline],
              pages: pages,
              replication: opts[:replication] || 1

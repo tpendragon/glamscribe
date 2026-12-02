@@ -25,14 +25,14 @@ export function configure({ localOnly = true } = {}) {
   };
 }
 
-// Per-model conventions (prompts match lib/ocr_runner/models.ex).
+// Per-model conventions (prompts match lib/glam_scribe/models.ex).
 // `imageFirst`: the processor's argument order — Qwen-style processors (GLM)
 // take (text, image), Pixtral-style ones (LightOnOCR) take (image, text).
 // `pipeline` is the name results are submitted under; `dtype` is the
 // quantization that works on WebGPU (LightOn's q4f16 outputs "!!!!", so q4).
 // The coordinator only sends a page to a browser when the router picked that
 // browser pipeline for it, so this lists only the routable browser pipelines
-// (OcrRunner.Models.browser_pipelines/0); bench-only models are in
+// (GlamScribe.Models.browser_pipelines/0); bench-only models are in
 // bench/models.js.
 // priv/prompts/chandra_ocr.txt (keep in sync)
 const CHANDRA_PROMPT = "OCR this image to HTML.\n\nOnly use these tags ['math', 'br', 'i', 'b', 'u', 'del', 'sup', 'sub', 'table', 'tr', 'td', 'p', 'th', 'div', 'pre', 'h1', 'h2', 'h3', 'h4', 'h5', 'ul', 'ol', 'li', 'input', 'a', 'span', 'img', 'hr', 'tbody', 'small', 'caption', 'strong', 'thead', 'big', 'code', 'chem'], and these attributes ['class', 'colspan', 'rowspan', 'display', 'checked', 'type', 'border', 'value', 'style', 'href', 'alt', 'align', 'data-bbox', 'data-label'].\n\nGuidelines:\n* Inline math: Surround math with <math>...</math> tags. Math expressions should be rendered in KaTeX-compatible LaTeX. Use display for block math.\n* Tables: Use colspan and rowspan attributes to match table structure.\n* Formatting: Maintain consistent formatting with the image, including spacing, indentation, subscripts/superscripts, and special characters.\n* Images: Include a description of any images in the alt attribute of an <img> tag. Do not fill out the src property. Describe in detail inside the div tag. Also convert charts to high fidelity data, and convert diagrams to mermaid.\n* Forms: Mark checkboxes and radio buttons properly.\n* Text: join lines together properly into paragraphs using <p>...</p> tags.  Use <br> tags for line breaks within paragraphs, but only when absolutely necessary to maintain meaning.\n* Chemistry: Use <chem>...</chem> tags for chemical formulas with reactive SMILES.\n* Lists: Preserve indents and proper list markers.\n* Use the simplest possible HTML structure that accurately represents the content of the block.\n* Make sure the text is accurate and easy for a human to read and interpret.  Reading order should be correct and natural.";
@@ -58,7 +58,7 @@ export const MODELS = {
     pipeline: "browser-chandra2", dtype: { webgpu: "q4", wasm: "q4" },
     // its HTML (a data-bbox per block) takes ~2000 tokens on a full page
     maxNewTokens: 4096,
-    // DRY on repeats of 8+ tokens, as natively (OcrRunner.Models.chandra_dry/0):
+    // DRY on repeats of 8+ tokens, as natively (GlamScribe.Models.chandra_dry/0):
     // greedy decoding loops on some pages until the token limit
     dry: { multiplier: 0.8, allowedLength: 8 },
     externalData: { decoder_model_merged: 2, embed_tokens: 1, vision_encoder: 1 },
@@ -103,7 +103,7 @@ export const MODELS = {
   },
 };
 
-// Layout labels whose regions hold text to read (OcrRunner.Layout.text_label?/1).
+// Layout labels whose regions hold text to read (GlamScribe.Layout.text_label?/1).
 export const TEXT_LABELS = new Set(("text vertical_text title doc_title paragraph_title heading caption table " +
   "formula header footer page_number number footnote aside_text reference reference_content toc algorithm " +
   "abstract content figure_title").split(" "));

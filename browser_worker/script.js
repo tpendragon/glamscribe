@@ -1,6 +1,6 @@
 // The crop-level script + orientation classifier (router/model/script_crops.onnx)
 // in the browser: tile the page into 224 px windows at 1600 px and 800 px (as
-// OcrRunner.ScriptModel.windows/2 and router/script_infer.py do) and run them
+// GlamScribe.ScriptModel.windows/2 and router/script_infer.py do) and run them
 // as one batch. The coordinator votes. See router/SCRIPT_MODEL.md.
 import * as ort from "./node_modules/onnxruntime-web/dist/ort.all.min.mjs";
 
@@ -52,8 +52,8 @@ export function windows(img, w = spec.windows) {
 }
 
 // The model's per-window outputs ({script: [[14]], orientation: [[4]]}): the
-// coordinator votes on them (OcrRunner.ScriptModel.aggregate/3 via
-// OcrRunner.RawClassification), so the decision rules live in one place.
+// coordinator votes on them (GlamScribe.ScriptModel.aggregate/3 via
+// GlamScribe.RawClassification), so the decision rules live in one place.
 export async function classify(img) {
   const t0 = performance.now();
   const input = windows(img);

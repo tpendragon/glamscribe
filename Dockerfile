@@ -96,7 +96,7 @@ COPY priv priv
 
 COPY lib lib
 
-# prompt files read at compile time by OcrRunner.Models
+# prompt files read at compile time by GlamScribe.Models
 COPY priv/prompts priv/prompts
 
 COPY assets assets
@@ -104,7 +104,7 @@ COPY assets assets
 # Compile the release
 RUN mix compile
 
-# Runtime data under priv/data (OcrRunner.Paths, data_root: :priv): the page
+# Runtime data under priv/data (GlamScribe.Paths, data_root: :priv): the page
 # models' label files (decoding volunteers' classifications), the eval set
 # (page lists + ground truth), the eval routing key and the browser worker.
 COPY router/model/labels.json router/model/script_labels.json priv/data/router/model/
@@ -146,7 +146,7 @@ ENV MIX_ENV="prod"
 ENV PORT=8080
 
 # Only copy the final release from the build stage
-COPY --from=builder --chown=nobody:root /app/_build/${MIX_ENV}/rel/ocr_runner ./
+COPY --from=builder --chown=nobody:root /app/_build/${MIX_ENV}/rel/glam_scribe ./
 
 USER nobody
 

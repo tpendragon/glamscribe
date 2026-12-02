@@ -1,4 +1,4 @@
-defmodule OcrRunner.Repo.Migrations.CreateSchema do
+defmodule GlamScribe.Repo.Migrations.CreateSchema do
   use Ecto.Migration
 
   # The whole schema for Postgres, squashed from the SQLite-era migrations.
@@ -129,7 +129,7 @@ defmodule OcrRunner.Repo.Migrations.CreateSchema do
       add :seen_at, :utc_datetime, null: false
     end
 
-    # Approved routing choices per kind of page (OcrRunner.RoutingPolicy), one
+    # Approved routing choices per kind of page (GlamScribe.RoutingPolicy), one
     # row per approval: the latest row per cell is in force, older rows are the
     # history. The checked-in priv/routing/approved.json is the baseline.
     create table(:routing_approvals) do

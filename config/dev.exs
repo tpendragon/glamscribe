@@ -2,12 +2,12 @@ import Config
 
 # Configure your database: Postgres from Lando (`lando start`, see
 # .lando.yml), overridable with DATABASE_HOST/DATABASE_PORT/... env vars.
-config :ocr_runner, OcrRunner.Repo,
+config :glam_scribe, GlamScribe.Repo,
   username: System.get_env("DATABASE_USER", "postgres"),
   password: System.get_env("DATABASE_PASSWORD", ""),
   hostname: System.get_env("DATABASE_HOST", "localhost"),
   port: String.to_integer(System.get_env("DATABASE_PORT", "5440")),
-  database: System.get_env("DATABASE_NAME", "ocr_runner_dev"),
+  database: System.get_env("DATABASE_NAME", "glam_scribe_dev"),
   pool_size: 5,
   stacktrace: true,
   show_sensitive_data_on_connection_error: true
@@ -18,7 +18,7 @@ config :ocr_runner, OcrRunner.Repo,
 # The watchers configuration can be used to run external
 # watchers to your application. For example, we can use it
 # to bundle .js and .css sources.
-config :ocr_runner, OcrRunnerWeb.Endpoint,
+config :glam_scribe, GlamScribeWeb.Endpoint,
   # Binding to loopback ipv4 address prevents access from other machines.
   # Change to `ip: {0, 0, 0, 0}` to allow access from other machines.
   http: [ip: {127, 0, 0, 1}],
@@ -27,8 +27,8 @@ config :ocr_runner, OcrRunnerWeb.Endpoint,
   debug_errors: true,
   secret_key_base: "MZ/WEaPeDaMZPnzVFzAPL09EpXUJoZwXjm8WkBk4eBo9cWvvzP97tQp50Uv3cnoI",
   watchers: [
-    esbuild: {Esbuild, :install_and_run, [:ocr_runner, ~w(--sourcemap=inline --watch)]},
-    tailwind: {Tailwind, :install_and_run, [:ocr_runner, ~w(--watch)]}
+    esbuild: {Esbuild, :install_and_run, [:glam_scribe, ~w(--sourcemap=inline --watch)]},
+    tailwind: {Tailwind, :install_and_run, [:glam_scribe, ~w(--watch)]}
   ]
 
 # ## SSL Support
@@ -55,9 +55,9 @@ config :ocr_runner, OcrRunnerWeb.Endpoint,
 # different ports.
 
 # Local admin sign-in without Google: `GET /dev/sign-in` signs you in as the
-# first ADMIN_EMAILS address (OcrRunnerWeb.DevAuthController). Compile-time,
+# first ADMIN_EMAILS address (GlamScribeWeb.DevAuthController). Compile-time,
 # and set ONLY here: test and prod builds don't even have the route.
-config :ocr_runner, dev_admin_login: true
+config :glam_scribe, dev_admin_login: true
 
 # Do not include metadata nor timestamps in development logs
 config :logger, :default_formatter, format: "[$level] $message\n"
@@ -78,8 +78,8 @@ config :phoenix_live_view,
   enable_expensive_runtime_checks: true
 
 # serve browser_worker/ at /volunteer/index.html
-config :ocr_runner, serve_browser_worker: true
+config :glam_scribe, serve_browser_worker: true
 
 # the /contribute prototype: anyone can sign up as a volunteer in dev
 # and one lease in five is a hidden test page
-config :ocr_runner, OcrRunner.Volunteer, registration: :open, gold_rate: 0.2
+config :glam_scribe, GlamScribe.Volunteer, registration: :open, gold_rate: 0.2

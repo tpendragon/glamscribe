@@ -1,4 +1,4 @@
-defmodule OcrRunner.Repo.Migrations.CreateItemManifests do
+defmodule GlamScribe.Repo.Migrations.CreateItemManifests do
   use Ecto.Migration
 
   # The source IIIF manifest of each item, as fetched from Figgy at ingest,

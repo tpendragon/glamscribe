@@ -1,11 +1,11 @@
-defmodule OcrRunner.LibraryFixtures do
+defmodule GlamScribe.LibraryFixtures do
   @moduledoc """
   Builders for library items and pages in tests, including large ones
   (pages are bulk-inserted, so a 1,500-page item is cheap).
   """
 
-  alias OcrRunner.Repo
-  alias OcrRunner.Library.{Item, Page}
+  alias GlamScribe.Repo
+  alias GlamScribe.Library.{Item, Page}
 
   @doc """
   Insert an item with `pages` pages, the first `done` of them done.

@@ -1,14 +1,14 @@
 defmodule Mix.Tasks.Ocr.RefreshManifestTest do
   # global Req stub and Mix shell
-  use OcrRunner.DataCase, async: false
-  use OcrRunner.HTTPStub
+  use GlamScribe.DataCase, async: false
+  use GlamScribe.HTTPStub
 
-  import OcrRunner.DatasetFixtures
-  import OcrRunner.TaskHelpers
+  import GlamScribe.DatasetFixtures
+  import GlamScribe.TaskHelpers
 
   alias Mix.Tasks.Ocr.RefreshManifest
-  alias OcrRunner.HTTPStub
-  alias OcrRunner.IIIF.ManifestStore
+  alias GlamScribe.HTTPStub
+  alias GlamScribe.IIIF.ManifestStore
 
   setup do
     capture_shell()

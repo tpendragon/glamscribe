@@ -1,10 +1,10 @@
-defmodule OcrRunner.Repo.Migrations.AddInstitutionsAndManifestRequests do
+defmodule GlamScribe.Repo.Migrations.AddInstitutionsAndManifestRequests do
   use Ecto.Migration
 
   # Institutions whose IIIF manifests the library accepts, keyed by
   # registrable domain (`princeton.edu` for figgy.princeton.edu; see
-  # OcrRunner.Institutions.domain_for_host/1), and the public's requests to
-  # queue a manifest (OcrRunner.ManifestRequests). Nothing is fetched from a
+  # GlamScribe.Institutions.domain_for_host/1), and the public's requests to
+  # queue a manifest (GlamScribe.ManifestRequests). Nothing is fetched from a
   # requested URL until an admin approves its domain.
   #
   # Existing items (all ingested by admins) are attributed to the domain of

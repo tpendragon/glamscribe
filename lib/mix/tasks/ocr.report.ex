@@ -10,7 +10,9 @@ defmodule Mix.Tasks.Ocr.Report do
     metric = opts[:metric] || "cer_w"
 
     runs =
-      OcrRunner.Repo.all(from r in OcrRunner.Evals.Run, where: r.status == "done", order_by: r.id)
+      GlamScribe.Repo.all(
+        from r in GlamScribe.Evals.Run, where: r.status == "done", order_by: r.id
+      )
       |> then(fn rs ->
         case opts[:runs] do
           nil -> rs

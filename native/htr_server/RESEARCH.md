@@ -1,6 +1,6 @@
 # Local HTR for medieval manuscripts: research notes (2026-11-25)
 
-**Scope.** Latin bookhands (Caroline, Gothic textualis, cursiva), medieval vernaculars, medieval Greek and medieval Hebrew. The target is local inference for the ocr_runner pipeline.
+**Scope.** Latin bookhands (Caroline, Gothic textualis, cursiva), medieval vernaculars, medieval Greek and medieval Hebrew. The target is local inference for the glam_scribe pipeline.
 
 **How to read the labels.**
 - *Verified* means it was read on the primary page: a Zenodo record, a HF card, an arXiv abstract or the kraken changelog. Records listed by `kraken list` / `kraken show` were also checked directly.

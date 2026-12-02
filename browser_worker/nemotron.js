@@ -131,7 +131,7 @@ export async function loadNemotron({ device = "webgpu", dtype = "q4", localOnly 
   const load_ms = performance.now() - t0;
 
   // `text` is the model's raw tagged output: the coordinator turns it into
-  // text (OcrRunner.PageProcessor.nemotron_text/1), so that logic lives once.
+  // text (GlamScribe.PageProcessor.nemotron_text/1), so that logic lives once.
   async function recognize(blob, { maxNewTokens = 8192, rotate = 0 } = {}) {
     const t0 = performance.now();
     const pre = await preprocess(await upright(blob, rotate));

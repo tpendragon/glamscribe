@@ -1,9 +1,9 @@
 defmodule Mix.Tasks.Ocr.ReportRescoreTest do
-  use OcrRunner.DataCase, async: false
+  use GlamScribe.DataCase, async: false
 
-  import OcrRunner.TaskHelpers
+  import GlamScribe.TaskHelpers
   alias Mix.Tasks.Ocr.{Report, Rescore}
-  alias OcrRunner.Evals.Result
+  alias GlamScribe.Evals.Result
 
   @moduletag :capture_log
 

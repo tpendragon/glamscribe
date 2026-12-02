@@ -1,4 +1,4 @@
-defmodule OcrRunner.Repo.Migrations.AddAdminIssuedToVolunteerAccounts do
+defmodule GlamScribe.Repo.Migrations.AddAdminIssuedToVolunteerAccounts do
   use Ecto.Migration
 
   # Tokens an admin issued for the command-line worker may lease pages for

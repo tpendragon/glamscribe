@@ -1,12 +1,12 @@
 defmodule Mix.Tasks.Ocr.RoutingImportBrowserTest do
   # approvals write a temporary approved table through app env
-  use OcrRunner.DataCase, async: false
+  use GlamScribe.DataCase, async: false
 
-  import OcrRunner.TaskHelpers
+  import GlamScribe.TaskHelpers
   alias Mix.Tasks.Ocr.Evals.ImportBrowser
   alias Mix.Tasks.Ocr.Routing
-  alias OcrRunner.{Evals, RoutingPolicy}
-  alias OcrRunner.Evals.Run
+  alias GlamScribe.{Evals, RoutingPolicy}
+  alias GlamScribe.Evals.Run
 
   @moduletag :capture_log
 

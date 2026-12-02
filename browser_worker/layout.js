@@ -1,5 +1,5 @@
 // PP-DocLayoutV3 layout detection in the browser: a port of
-// OcrRunner.LayoutModel (lib/ocr_runner/layout_model.ex).
+// GlamScribe.LayoutModel (lib/glam_scribe/layout_model.ex).
 //
 // The ONNX graph (model_server/scripts/export_layout_onnx.py) takes the
 // decoded page as uint8 RGB pixels [1, H, W, 3] and does its own resize and

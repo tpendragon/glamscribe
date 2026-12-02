@@ -1,5 +1,5 @@
 // The page router (router/model/router_uint8.onnx) in the browser.
-// A port of OcrRunner.RouterModel's preprocessing: letterbox -> uint8 NHWC tensor -> run.
+// A port of GlamScribe.RouterModel's preprocessing: letterbox -> uint8 NHWC tensor -> run.
 // The raw head outputs go to the coordinator, which decodes them.
 import * as ort from "./node_modules/onnxruntime-web/dist/ort.all.min.mjs";
 
@@ -44,7 +44,7 @@ export function letterbox(img, quality = "high") {
 }
 
 // The model's raw head outputs ({scripts: [14], material: [7], ...}): the
-// coordinator decodes them (OcrRunner.RawClassification), so the decision
+// coordinator decodes them (GlamScribe.RawClassification), so the decision
 // rules live in one place.
 export async function classify(img, quality) {
   const t0 = performance.now();

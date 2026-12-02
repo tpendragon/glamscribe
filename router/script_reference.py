@@ -2,7 +2,7 @@
 """Outputs and decisions of model/script_crops.onnx on every eval page, as the
 reference the browser (raw per-window outputs) and Elixir (decisions) are
 checked against (browser_worker/bench/bench_script.mjs,
-test/ocr_runner/script_model_parity_test.exs).
+test/glam_scribe/script_model_parity_test.exs).
 
   .venv/bin/python script_reference.py  -> ../browser_worker/results/script_python.json
 """

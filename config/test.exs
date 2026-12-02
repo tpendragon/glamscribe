@@ -6,18 +6,18 @@ import Config
 # The MIX_TEST_PARTITION environment variable can be used
 # to provide built-in test partitioning in CI environment.
 # Run `mix help test` for more information.
-config :ocr_runner, OcrRunner.Repo,
+config :glam_scribe, GlamScribe.Repo,
   username: System.get_env("DATABASE_USER", "postgres"),
   password: System.get_env("DATABASE_PASSWORD", ""),
   hostname: System.get_env("DATABASE_HOST", "localhost"),
   port: String.to_integer(System.get_env("DATABASE_TEST_PORT", "5441")),
-  database: "ocr_runner_test#{System.get_env("MIX_TEST_PARTITION")}",
+  database: "glam_scribe_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool_size: System.schedulers_online() * 2,
   pool: Ecto.Adapters.SQL.Sandbox
 
 # We don't run a server during test. If one is required,
 # you can enable the server option below.
-config :ocr_runner, OcrRunnerWeb.Endpoint,
+config :glam_scribe, GlamScribeWeb.Endpoint,
   http: [ip: {127, 0, 0, 1}, port: 4002],
   secret_key_base: "mZQAhfqf8OLVKpZUV5lYpDMI3ll0qk2RJSbZqQarhFF09CYF/I4c8ir+9MyIddYo",
   server: false
@@ -36,51 +36,51 @@ config :phoenix_live_view,
 config :phoenix,
   sort_verified_routes_query_params: true
 
-config :ocr_runner, Oban, testing: :manual
+config :glam_scribe, Oban, testing: :manual
 
 # collection download files (tests point it at their own tmp dirs)
-config :ocr_runner,
-  collection_exports_dir: Path.join(System.tmp_dir!(), "ocr_runner_test_exports")
+config :glam_scribe,
+  collection_exports_dir: Path.join(System.tmp_dir!(), "glam_scribe_test_exports")
 
-# tests say what layout detection returns (OcrRunner.FakeLayout); the ONNX
-# model (OcrRunner.LayoutModel) has its own tests
-config :ocr_runner, layout_detector: OcrRunner.FakeLayout
+# tests say what layout detection returns (GlamScribe.FakeLayout); the ONNX
+# model (GlamScribe.LayoutModel) has its own tests
+config :glam_scribe, layout_detector: GlamScribe.FakeLayout
 
 # routing tests run against a fixed table (the one they were written for),
 # so approving new routes doesn't rewrite them; RoutingPolicyTest checks the
 # shipped priv/routing/approved.json itself
-config :ocr_runner,
+config :glam_scribe,
   routing_approved: Path.expand("../test/support/fixtures/routing_approved.json", __DIR__)
 
 # eval runs made in tests write their JSON copies outside the repo
-config :ocr_runner, eval_runs_dir: Path.join(System.tmp_dir!(), "ocr_runner_test_runs")
+config :glam_scribe, eval_runs_dir: Path.join(System.tmp_dir!(), "glam_scribe_test_runs")
 
 # routing approvals: no cross-test caching
-config :ocr_runner, routing_cache_ms: 0
+config :glam_scribe, routing_cache_ms: 0
 
 # request limits out of the way (their own tests set them); the contribute
 # page's summary uncached and refreshed at once
-config :ocr_runner, OcrRunnerWeb.Plugs.RateLimit,
+config :glam_scribe, GlamScribeWeb.Plugs.RateLimit,
   per_ip_per_minute: 1_000_000,
   per_token_per_minute: 1_000_000
 
-config :ocr_runner, OcrRunner.Volunteer.SummaryCache, interval_ms: 0
+config :glam_scribe, GlamScribe.Volunteer.SummaryCache, interval_ms: 0
 
-config :ocr_runner, OcrRunner.Volunteer,
+config :glam_scribe, GlamScribe.Volunteer,
   leases_per_hour: [browser: 1_000_000, trusted: 1_000_000],
   registrations_per_ip_per_hour: 1_000_000
 
-# every HTTP request (OcrRunner.HTTP) goes to the test's Req.Test stub
-# (OcrRunner.HTTPStub), without retry backoff; fetched images aren't cached
-config :ocr_runner, req_options: [plug: {Req.Test, OcrRunner.HTTPStub}, retry: false]
-config :ocr_runner, image_cache: nil
+# every HTTP request (GlamScribe.HTTP) goes to the test's Req.Test stub
+# (GlamScribe.HTTPStub), without retry backoff; fetched images aren't cached
+config :glam_scribe, req_options: [plug: {Req.Test, GlamScribe.HTTPStub}, retry: false]
+config :glam_scribe, image_cache: nil
 
 # digital-collections scraping: no politeness pauses
-config :ocr_runner, OcrRunner.Collections, item_delay_ms: 0
+config :glam_scribe, GlamScribe.Collections, item_delay_ms: 0
 
 # admin sign-in: a fake Google client and test admins
 config :ueberauth, Ueberauth.Strategy.Google.OAuth,
   client_id: "test-client-id",
   client_secret: "test-client-secret"
 
-config :ocr_runner, :admin_emails, ["admin@example.com", "Second.Admin@Example.com"]
+config :glam_scribe, :admin_emails, ["admin@example.com", "Second.Admin@Example.com"]

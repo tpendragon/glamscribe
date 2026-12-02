@@ -14,7 +14,7 @@ defmodule Mix.Tasks.Ocr.Evals.LoadRuns do
   @impl true
   def run(args) do
     Mix.Task.run("app.start")
-    r = OcrRunner.Evals.Records.load(List.first(args) || OcrRunner.Evals.Records.dir())
+    r = GlamScribe.Evals.Records.load(List.first(args) || GlamScribe.Evals.Records.dir())
     Mix.shell().info("eval runs: #{r.loaded} loaded, #{r.skipped} already in the database")
   end
 end

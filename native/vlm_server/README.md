@@ -376,7 +376,7 @@ The ParseBench "double/triple pass" re-parses Table and Chart crops, which is cl
 ## LightOnOCR-3 vs Nemotron 3.5 Parse: measured 2026-11-25 (M1 Ultra, shared GPU)
 
 The test set was 4 eval pages plus `zh_toc__e762a83c_002`, the mimeographed Chinese TOC, and one 1600 px IIIF paragraph crop for each.
-CER is computed after stripping grounding tags and markup, using the normalization in `lib/ocr_runner/metrics.ex`; CJK text has whitespace removed.
+CER is computed after stripping grounding tags and markup, using the normalization in `lib/glam_scribe/metrics.ex`; CJK text has whitespace removed.
 Crop CER is measured against the best-matching GT substring and divided by the hypothesis length. "TOC rows" counts the 13 GT entries whose
 page number and text (CER ≤ 0.15) were both recovered.
 

@@ -2,12 +2,12 @@
    https://tailwindcss.com/docs/configuration */
 
 @import "tailwindcss" source(none);
-@import "phoenix-colocated/ocr_runner/colocated.css";
+@import "phoenix-colocated/glam_scribe/colocated.css";
 @source "../css";
 @source "../js";
-@source "../../lib/ocr_runner_web";
+@source "../../lib/glam_scribe_web";
 /* Required for Tailwind to automatically pick up changes in colocated CSS files in dev */
-@source "../../_build/dev/phoenix-colocated/ocr_runner/*/";
+@source "../../_build/dev/phoenix-colocated/glam_scribe/*/";
 
 /* A Tailwind plugin that makes "hero-#{ICON}" classes available.
    The heroicons installation itself is managed by your mix.exs */

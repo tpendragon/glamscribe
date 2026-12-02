@@ -48,9 +48,9 @@ pass through our server.
    on a 512 px image, then on the 1600 px image the crop script model
    (5 MB, `router/SCRIPT_MODEL.md`; its scripts and rotation win) and
    PP-DocLayoutV3 (which tells tables from tables of contents,
-   `OcrRunner.TableKind`), and sends back the models' raw outputs. The
+   `GlamScribe.TableKind`), and sends back the models' raw outputs. The
    coordinator makes every decision from them
-   (`OcrRunner.RawClassification`: decode, script vote, table or TOC), so
+   (`GlamScribe.RawClassification`: decode, script vote, table or TOC), so
    workers carry no decision rules. Older workers may still send a ready
    classification (scripts, material, layout, table or TOC, whether there's
    text, rotation), which is accepted as before. The coordinator applies the most-accurate
@@ -76,7 +76,7 @@ pass through our server.
      within 5% CER the page is accepted; otherwise it's marked `disputed`.
 6. **Publish.** Accepted text is written to the page, with pipeline
    `volunteer:<pipeline>`. It then appears in the reader, the exports and
-   `GET /api/v1/items/:id/pages.jsonl` (schema `ocr_runner.page/1`).
+   `GET /api/v1/items/:id/pages.jsonl` (schema `glam_scribe.page/1`).
 
 **Hidden test pages ("gold").** A share of leases (`OCR_VOLUNTEER_GOLD_RATE`)
 are pages whose correct text we already know. A worker can't tell them apart:
@@ -87,12 +87,12 @@ the leaderboard, and they're what catches bad readers: a self-registered
 volunteer whose gold readings average worse than 0.5 CER over at least 3
 gold pages is suspended automatically and everything they contributed is
 rolled back, so their pages go back in the queue
-(`OcrRunner.Volunteer.auto_flag/1`; `flag_cer`, `flag_min_gold`). In
+(`GlamScribe.Volunteer.auto_flag/1`; `flag_cer`, `flag_min_gold`). In
 production 10% of leases are gold (`OCR_VOLUNTEER_GOLD_RATE`), and every
-deploy imports the gold pages (`bin/migrate`, `OcrRunner.Release.import_gold/0`).
+deploy imports the gold pages (`bin/migrate`, `GlamScribe.Release.import_gold/0`).
 
 Gold pages are the eval pages marked `"gold": true` in `evals/pages*.json`
-(`OcrRunner.Volunteer.import_gold/0` imports exactly those). Their
+(`GlamScribe.Volunteer.import_gold/0` imports exactly those). Their
 transcription, every model's output, the diffs and the per-page scores are
 admin-only on `/evals`: the public sees "hidden: used to check volunteers" and
 the aggregates (run and category means still include them). Items that only
@@ -136,7 +136,7 @@ the command-line worker) with the router's reasons, and the evals matrix shows
 where each category is routed today (`Evals.routes/0`).
 
 **The routing table comes from the evals, with a review step.** The
-accurate and volunteer picks per kind of page (`OcrRunner.RoutingPolicy`
+accurate and volunteer picks per kind of page (`GlamScribe.RoutingPolicy`
 cells: "Chinese table", "English print", …) are proposed from eval results:
 the lowest character-weighted CER on that kind's eval pages for the accurate
 pick, and a browser model for volunteers when one is within the bar (0.01).

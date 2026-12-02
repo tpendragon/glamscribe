@@ -34,7 +34,7 @@ match Playwright 1.65.1, which wants firefox-1572 and webkit-2388, and I didn't 
 All 50 `evals/images/*.jpg` (1300–2000 px originals). The browser does the letterbox to 512
 on an `OffscreenCanvas`: white fill, `drawImage` at
 `round(w·512/max)` × `round(h·512/max)`, floor offsets, RGBA→RGB `uint8` `[1,512,512,3]`. The
-Elixir reference is `OcrRunner.RouterModel.classify/1` → `results/router_elixir.json`
+Elixir reference is `GlamScribe.RouterModel.classify/1` → `results/router_elixir.json`
 (median 34.7 ms/page including the stb resize). Agreement means all of scripts, material,
 layout, has_text and rotate match.
 
@@ -65,7 +65,7 @@ layout, has_text and rotate match.
 Pages: `en_print__df64d289_008/_017`, `en_typescript__e7b4db01_001/_002`,
 `en_pamphlet__0a443cd0_020`. Each page is downscaled in the browser so its longest side is
 1024 px (→ 648–798 × 1024) and OCRed as a whole page, with greedy decoding and at most 2048
-new tokens. CER uses **`OcrRunner.Metrics.score/2`**, the eval metric, via `score.exs`.
+new tokens. CER uses **`GlamScribe.Metrics.score/2`**, the eval metric, via `score.exs`.
 "First token" is the time to the first generated token (vision encoder + prefill). Peak RSS is
 summed over all browser processes (browser + renderer + GPU) with `ps` every 500 ms; on Apple
 unified memory it includes GPU allocations only partly.
@@ -241,7 +241,7 @@ onnx-community/LightOnOCR-2-1B-ONNX`, q4 on WebGPU, 1024 px):
 * The one bad LightOn page (es_poster, 0.87) was the model appending an invented
   "Note: The image contains …" description. The coordinator now strips that (and `![image](…)`
   placeholders) from `browser-lighton*` submissions, like the local LightOn pipeline does
-  (`OcrRunner.Volunteer.clean/1`); cleaned CER on that page is 0.011.
+  (`GlamScribe.Volunteer.clean/1`); cleaned CER on that page is 0.011.
 * It **hallucinates on Russian print** (plausible-looking but wrong Cyrillic). Both browser
   models now declare `scripts: ["latin"]` in their lease requests, and the coordinator only
   hands them items whose catalog scripts fit.
@@ -274,7 +274,7 @@ else goes to the most accurate model, served only to workers that host it.
 
 `layout.js` runs the same PP-DocLayoutV3 ONNX the CLI runs through Ortex
 (`model_server/models/pp_doclayout_v3.onnx`, 134 MB, served by the coordinator at
-`/models/layout/`), with `OcrRunner.LayoutModel`'s postprocess and dedupe ported to JS.
+`/models/layout/`), with `GlamScribe.LayoutModel`'s postprocess and dedupe ported to JS.
 `bench_layout.mjs` compares it with `layout_elixir.exs` on the 50 eval images:
 
 | | pages | same regions, same order | mean box IoU (min) | median ms/page |
@@ -619,7 +619,7 @@ regions 0.050, Hebrew 0.024, both accepted.
 0.086 for the accurate table; best anywhere on Spanish tables (0.015 vs 0.026) and Spanish
 ephemera (0.013), level on Greek print (0.053), but Chinese tables 0.109, TOCs 0.046,
 Hebrew 0.295 and Russian 0.493 (loops). Its structured prompt (JSON layout, tables as HTML;
-`OcrRunner.DotsLayout`) reads the one Chinese table page best of any model (**0.075** vs
+`GlamScribe.DotsLayout`) reads the one Chinese table page best of any model (**0.075** vs
 0.092) at 9 s/page, TOCs 0.040, but loses one Spanish table (0.415). Not routed: the
 table_zh result is a single page. A browser build would need a real exporter (custom
 1.2B vision encoder), not a weight swap.
@@ -672,7 +672,7 @@ readers are opposite: OvisOCR3 reads TOCs best (cer_w 0.023) and tables worst
 (0.081); the LightOn 3 4B in a browser and Chandra 2 read tables best (0.024 /
 0.028) and TOCs worse (0.052). PP-DocLayoutV3 labels the two apart.
 
-`OcrRunner.TableKind` (browsers send their layout regions raw and the
+`GlamScribe.TableKind` (browsers send their layout regions raw and the
 coordinator applies it): a `table`/`toc` region
 counts when its score is ≥ 0.9, it covers ≥ 8% of the page and text regions
 cover < 50% of it. Each condition removes a real false positive: low-score
@@ -757,7 +757,7 @@ would let monotonic Greek go back to the browser.
 
 ### Routing monotonic vs polytonic Greek from the catalogue
 
-`OcrRunner.GreekOrthography` reads the item's catalogue record: a
+`GlamScribe.GreekOrthography` reads the item's catalogue record: a
 Greek-script title with polytonic marks (Unicode Greek Extended) → polytonic;
 a year before 1982 (range start) → polytonic; a Greek-script title without
 them → monotonic; a year from 1982 on → monotonic; Ancient Greek →

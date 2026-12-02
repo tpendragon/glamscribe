@@ -1,4 +1,4 @@
-// A stand-in for the Phoenix volunteer API (OcrRunnerWeb.Api.WorkController),
+// A stand-in for the Phoenix volunteer API (GlamScribeWeb.Api.WorkController),
 // just enough to exercise index.html end to end:
 //
 //   GET  /stub/api/v1/demand            -> pages waiting for STUB_PIPELINE

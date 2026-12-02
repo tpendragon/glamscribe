@@ -1,12 +1,12 @@
 defmodule Mix.Tasks.Ocr.IngestCollectionTest do
-  use OcrRunner.DataCase, async: false
-  use OcrRunner.HTTPStub
-  use Oban.Testing, repo: OcrRunner.Repo
+  use GlamScribe.DataCase, async: false
+  use GlamScribe.HTTPStub
+  use Oban.Testing, repo: GlamScribe.Repo
 
   alias Mix.Tasks.Ocr.IngestCollection, as: Task
-  alias OcrRunner.{Collections, Library}
-  alias OcrRunner.DigitalCollectionsStub, as: Stub
-  alias OcrRunner.Workers.IngestCollection
+  alias GlamScribe.{Collections, Library}
+  alias GlamScribe.DigitalCollectionsStub, as: Stub
+  alias GlamScribe.Workers.IngestCollection
 
   @moduletag :capture_log
 
@@ -15,7 +15,7 @@ defmodule Mix.Tasks.Ocr.IngestCollectionTest do
     Mix.shell(Mix.Shell.Process)
     on_exit(fn -> Mix.shell(Mix.Shell.IO) end)
 
-    OcrRunner.TestEnv.put_env(OcrRunner.DigitalCollections, per_page: 2)
+    GlamScribe.TestEnv.put_env(GlamScribe.DigitalCollections, per_page: 2)
   end
 
   defp output do
@@ -65,8 +65,8 @@ defmodule Mix.Tasks.Ocr.IngestCollectionTest do
   end
 
   test "runs in chunks when the collection is longer than a job's share" do
-    prev = Application.get_env(:ocr_runner, OcrRunner.Collections)
-    OcrRunner.TestEnv.put_env(OcrRunner.Collections, Keyword.put(prev, :pages_per_job, 1))
+    prev = Application.get_env(:glam_scribe, GlamScribe.Collections)
+    GlamScribe.TestEnv.put_env(GlamScribe.Collections, Keyword.put(prev, :pages_per_job, 1))
 
     Task.run(["ethiopic_manuscripts"])
     out = output()

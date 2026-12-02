@@ -100,7 +100,7 @@ script name still works (unverified).
 Why llama-server:
 * Official release binaries ship daily for macOS arm64/x64, Ubuntu CPU/CUDA 12.8 and 13.5/Vulkan/
   ROCm/SYCL/OpenVINO, Windows CPU/CUDA/arm64, and Android. Nothing to install, no Python.
-* It's OpenAI-compatible, so `backend: :openai` in `OcrRunner.Models` already speaks it.
+* It's OpenAI-compatible, so `backend: :openai` in `GlamScribe.Models` already speaks it.
   `image_url` accepts remote URLs, so it can fetch IIIF image URLs directly.
 * Router mode loads and unloads models on demand, much like Ollama, but with GGUFs we pick
   ourselves. That includes community GGUFs for Chandra / LightOn-3 / Ovis and our converted
@@ -180,7 +180,7 @@ Browser platform facts (late 2026):
 
 ## 3. Which routes can a browser serve today?
 
-From `OcrRunner.PageRouter.choose/2`. "Fast" is the `auto` profile and "acc." is `auto-accurate`.
+From `GlamScribe.PageRouter.choose/2`. "Fast" is the `auto` profile and "acc." is `auto-accurate`.
 Every region-mode route also needs **layout in the browser** (PP-DocLayoutV3 ONNX, ~140 MB)
 and the router (10 MB). Both are fine.
 
@@ -286,7 +286,7 @@ Borrowed from BOINC (job replication, adaptive replication, homogeneous redundan
      disagreement, send it to a third worker or a trusted node.
    * Bitwise comparison won't work, because GPU and WebGPU outputs are not deterministic across
      vendors or batch sizes.
-   * This reuses our `OcrRunner.Metrics` CER code and echoes the Genizah "two-reader consensus".
+   * This reuses our `GlamScribe.Metrics` CER code and echoes the Genizah "two-reader consensus".
 2. **Gold pages.** Seed units with known GT (our `evals/` pages and adjudicated pages). The worker
    cannot tell them apart. Below-threshold workers get quarantined.
 3. **Reputation plus adaptive replication.** Workers with long validated streaks get

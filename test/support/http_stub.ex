@@ -1,22 +1,22 @@
-defmodule OcrRunner.HTTPStub do
+defmodule GlamScribe.HTTPStub do
   @moduledoc """
-  Every Req request the app makes goes through `OcrRunner.HTTP`, which in
-  tests carries `plug: {Req.Test, OcrRunner.HTTPStub}` (config/test.exs), so
+  Every Req request the app makes goes through `GlamScribe.HTTP`, which in
+  tests carries `plug: {Req.Test, GlamScribe.HTTPStub}` (config/test.exs), so
   tests never touch the network or the local model servers.
 
   Stubs belong to the test process and the processes it starts (`$callers`),
   so modules using this can be `async: true`; a process started elsewhere
-  needs `Req.Test.allow(OcrRunner.HTTPStub, self(), pid)`.
+  needs `Req.Test.allow(GlamScribe.HTTPStub, self(), pid)`.
 
-      use OcrRunner.HTTPStub
+      use GlamScribe.HTTPStub
 
-      test "...", do: OcrRunner.HTTPStub.stub(fn conn -> Req.Test.json(conn, %{}) end)
+      test "...", do: GlamScribe.HTTPStub.stub(fn conn -> Req.Test.json(conn, %{}) end)
   """
 
   defmacro __using__(_opts) do
     quote do
       setup do
-        OcrRunner.HTTPStub.install()
+        GlamScribe.HTTPStub.install()
       end
     end
   end

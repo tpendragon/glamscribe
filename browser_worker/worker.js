@@ -2,7 +2,7 @@
 // Every model runs here, in the volunteer's browser; the coordinator only
 // hands out units and stores results.
 //
-// Speaks the coordinator protocol from OcrRunnerWeb.Api.WorkController:
+// Speaks the coordinator protocol from GlamScribeWeb.Api.WorkController:
 //   GET  {coordinator}/api/v1/demand           -> what's waiting, per routed pipeline
 //   POST {coordinator}/api/v1/leases           -> 200 work unit | 204 nothing to do
 //        we send {pipelines: [the one we're hosting], tasks: ["route", "ocr"]}
@@ -13,7 +13,7 @@
 // A unit's `task` is either
 //   "route": run the routing models (page classifier, crop script model,
 //            layout) and send their raw outputs; the coordinator decides the
-//            page's pipeline from them (OcrRunner.RawClassification);
+//            page's pipeline from them (GlamScribe.RawClassification);
 //   "ocr":   read a page whose pipeline is the one we're hosting. We also
 //            run layout detection (PP-DocLayoutV3 fp16, layout.js, ~1.3 s on WASM)
 //            and send its regions with the text, like the CLI worker does for
@@ -107,7 +107,7 @@ async function getLayout() {
 export const uprightTurn = (unit) => (360 - (unit.route?.rotate || 0)) % 360;
 
 // A box found on an image turned `fix` degrees clockwise, back in the
-// unturned image's pixels (w x h): OcrRunner.Regions.unrotate/4.
+// unturned image's pixels (w x h): GlamScribe.Regions.unrotate/4.
 export function unrotateBox([u1, v1, u2, v2], fix, w, h) {
   switch (fix) {
     case 90: return [v1, h - u2, v2, h - u1];
@@ -241,7 +241,7 @@ async function run(cfg) {
       const img = await createImageBitmap(
         await (await fetch(`${unit.image_service}/full/!512,512/0/default.jpg`)).blob());
       // send what the models produced; the coordinator makes every decision
-      // (OcrRunner.RawClassification): the page classifier's heads, and on
+      // (GlamScribe.RawClassification): the page classifier's heads, and on
       // the 1600 px image the script model's windows and the layout regions
       const raw = { v: 1, page: (await (await getRouter()).classify(img)).heads };
       const sm = await getScript();
@@ -355,7 +355,7 @@ async function run(cfg) {
       regions: seg?.regions || [],
       pipeline: MODELS[hosting].pipeline,
       provenance: {
-        // provenance is typed server-side (OcrRunner.Volunteer.Provenance): dtype is a string
+        // provenance is typed server-side (GlamScribe.Volunteer.Provenance): dtype is a string
         runtime: ocr.runtime || RUNTIME, model: hosting, device,
         dtype: typeof ocr.dtype === "string" ? ocr.dtype : JSON.stringify(ocr.dtype),
         elapsed_ms: Math.round(r.elapsed_ms),

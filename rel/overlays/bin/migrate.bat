@@ -1,1 +1,1 @@
-call "%~dp0\ocr_runner" eval "OcrRunner.Release.migrate(); OcrRunner.Release.import_gold()"
+call "%~dp0\glam_scribe" eval "GlamScribe.Release.migrate(); GlamScribe.Release.import_gold()"

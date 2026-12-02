@@ -2,7 +2,7 @@ defmodule Mix.Tasks.Ocr.RefreshManifest do
   @shortdoc "Re-fetch stored source manifests: mix ocr.refresh_manifest ITEM_ID... | --missing"
   @moduledoc """
   Re-fetches items' source IIIF manifests from Figgy into `item_manifests`
-  (`OcrRunner.IIIF.ManifestStore.refresh/1`: a conditional GET, so an
+  (`GlamScribe.IIIF.ManifestStore.refresh/1`: a conditional GET, so an
   unchanged manifest costs a 304).
 
       mix ocr.refresh_manifest 0b6a2f0e-1111-4c2a-9a3e-5d6f7a8b9c0d
@@ -15,9 +15,9 @@ defmodule Mix.Tasks.Ocr.RefreshManifest do
 
   import Ecto.Query
 
-  alias OcrRunner.IIIF.{ItemManifest, ManifestStore}
-  alias OcrRunner.Library.Item
-  alias OcrRunner.Repo
+  alias GlamScribe.IIIF.{ItemManifest, ManifestStore}
+  alias GlamScribe.Library.Item
+  alias GlamScribe.Repo
 
   @switches [missing: :boolean, delay_ms: :integer]
 

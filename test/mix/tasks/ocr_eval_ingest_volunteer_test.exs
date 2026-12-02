@@ -1,14 +1,14 @@
 defmodule Mix.Tasks.Ocr.EvalIngestVolunteerTest do
   # global Req stub and app env
-  use OcrRunner.DataCase, async: false
-  use OcrRunner.HTTPStub
-  use Oban.Testing, repo: OcrRunner.Repo
+  use GlamScribe.DataCase, async: false
+  use GlamScribe.HTTPStub
+  use Oban.Testing, repo: GlamScribe.Repo
 
-  import OcrRunner.TaskHelpers
+  import GlamScribe.TaskHelpers
   alias Mix.Tasks.Ocr.{Eval, FetchModels, Ingest, Volunteer}
-  alias OcrRunner.DigitalCollectionsStub
-  alias OcrRunner.Evals.Run
-  alias OcrRunner.Library.{Item, Page}
+  alias GlamScribe.DigitalCollectionsStub
+  alias GlamScribe.Evals.Run
+  alias GlamScribe.Library.{Item, Page}
 
   @moduletag :capture_log
 
@@ -43,7 +43,7 @@ defmodule Mix.Tasks.Ocr.EvalIngestVolunteerTest do
              ) == :normal
 
       assert_enqueued(
-        worker: OcrRunner.Workers.RunEval,
+        worker: GlamScribe.Workers.RunEval,
         args: %{pipeline: "t-page", notes: "hi", layout: false, categories: ["en", "ru"]},
         priority: 2
       )
@@ -114,7 +114,7 @@ defmodule Mix.Tasks.Ocr.EvalIngestVolunteerTest do
         Path.join(System.tmp_dir!(), "nope_#{System.unique_integer()}/l.onnx")
       )
 
-      OcrRunner.HTTPStub.stub(fn conn ->
+      GlamScribe.HTTPStub.stub(fn conn ->
         case conn.request_path do
           "/tpendragon/ocr-runner-page-models/" <> _ -> Plug.Conn.send_resp(conn, 404, "")
           "/api/v1/leases" -> Plug.Conn.send_resp(conn, 204, "")
@@ -134,7 +134,7 @@ defmodule Mix.Tasks.Ocr.EvalIngestVolunteerTest do
       File.write!(layout, "x")
       on_exit(fn -> File.rm(layout) end)
       put_env(:layout_onnx, layout)
-      OcrRunner.HTTPStub.stub(&Plug.Conn.send_resp(&1, 403, "no"))
+      GlamScribe.HTTPStub.stub(&Plug.Conn.send_resp(&1, 403, "no"))
 
       assert_raise Mix.Error, ~r/volunteer failed: {:lease, 403/, fn -> Volunteer.run(@argv) end
     end
@@ -166,7 +166,7 @@ defmodule Mix.Tasks.Ocr.EvalIngestVolunteerTest do
 
   describe "ocr.fetch_models" do
     # --root sets :weights_root
-    setup do: OcrRunner.TestEnv.delete_env(:weights_root)
+    setup do: GlamScribe.TestEnv.delete_env(:weights_root)
 
     test "--list prints the matching manifest entries" do
       FetchModels.run(~w(page-models --list))
@@ -184,7 +184,7 @@ defmodule Mix.Tasks.Ocr.EvalIngestVolunteerTest do
     test "a failed download fails the task" do
       root = Path.join(System.tmp_dir!(), "weights_#{System.unique_integer([:positive])}")
       on_exit(fn -> File.rm_rf(root) end)
-      OcrRunner.HTTPStub.stub(&Plug.Conn.send_resp(&1, 404, ""))
+      GlamScribe.HTTPStub.stub(&Plug.Conn.send_resp(&1, 404, ""))
 
       assert_raise Mix.Error, ~r/failed: .*\{:http, 404\}/, fn ->
         FetchModels.run(~w(page-models --root #{root}))

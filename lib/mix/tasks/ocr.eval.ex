@@ -35,7 +35,7 @@ defmodule Mix.Tasks.Ocr.Eval do
       Mix.Ocr.Boot.start([:oban])
 
       {:ok, job} =
-        OcrRunner.Evals.enqueue(pipeline,
+        GlamScribe.Evals.enqueue(pipeline,
           notes: opts[:notes],
           layout: Keyword.get(opts, :layout, true),
           categories: opts[:only] && String.split(opts[:only], ","),
@@ -57,7 +57,7 @@ defmodule Mix.Tasks.Ocr.Eval do
         if opts[:concurrency], do: [{:concurrency, opts[:concurrency]} | o], else: o
       end)
 
-    {:ok, run, results} = OcrRunner.Evals.run(pipeline, eval_opts)
+    {:ok, run, results} = GlamScribe.Evals.run(pipeline, eval_opts)
 
     Mix.shell().info("\nrun #{run.id} pipeline=#{pipeline}")
 

@@ -17,7 +17,7 @@ concurrency:
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
-  SCAN_TAG: ocr-runner:scan
+  SCAN_TAG: glamscribe:scan
 
 jobs:
   build-scan-push:

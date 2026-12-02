@@ -7,7 +7,7 @@ globalThis.postMessage = () => {};
 globalThis.onmessage = null;
 const { unrotateBox, toPage, layoutRegions, regionsInPageCoords, uprightTurn } = await import("../worker.js");
 
-test("unrotateBox matches OcrRunner.Regions.unrotate/4 (its doctests)", () => {
+test("unrotateBox matches GlamScribe.Regions.unrotate/4 (its doctests)", () => {
   assert.deepEqual(unrotateBox([10, 20, 30, 60], 90, 200, 100), [20, 70, 60, 90]);
   assert.deepEqual(unrotateBox([10, 20, 30, 60], 180, 200, 100), [170, 40, 190, 80]);
   assert.deepEqual(unrotateBox([10, 20, 30, 60], 270, 200, 100), [140, 10, 180, 30]);

@@ -1,5 +1,5 @@
 // node browser_worker/bench/bench_layout.mjs <port>: run layout.js in Chromium (wasm and webgpu) on
-// the eval images and compare with OcrRunner.LayoutModel's output
+// the eval images and compare with GlamScribe.LayoutModel's output
 // (results/layout_elixir.json, from `mix run browser_worker/bench/layout_elixir.exs`).
 //   -> results/layout_browser_<device>.json
 import { chromium } from "playwright";

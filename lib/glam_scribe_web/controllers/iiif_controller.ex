@@ -1,0 +1,85 @@
+defmodule GlamScribeWeb.IIIFController do
+  @moduledoc """
+  IIIF Presentation 3 documents for items, with the OCR as annotations:
+
+      GET /iiif/items/:id/manifest.json                     forked manifest (GlamScribe.IIIF.Fork)
+      GET /iiif/items/:id/canvas/:n/annotations.json        canvas n's supplementing AnnotationPage
+
+  The source manifest is the one stored at ingest
+  (`GlamScribe.IIIF.ManifestStore`; fetched once for older items); if there
+  is none the canvases are rebuilt from the stored pages. Built manifests
+  are kept in `GlamScribe.ResponseCache`, keyed by the item's freshness and
+  the source manifest's version.
+  """
+  use GlamScribeWeb, :controller
+
+  alias GlamScribe.{Dataset, Library, ResponseCache}
+  alias GlamScribe.IIIF.{Annotations, Fork, ManifestStore}
+  alias GlamScribeWeb.{DataLinks, DownloadController, Freshness}
+
+  @iiif ~s(application/ld+json; profile="http://iiif.io/api/presentation/3/context.json")
+
+  def manifest(conn, %{"id" => id}) do
+    DownloadController.with_item(conn, id, fn %{item: item} = fresh ->
+      version = {fresh.last_modified, fresh.pages, ManifestStore.version(id)}
+
+      settled? = ResponseCache.settled?(fresh.last_modified)
+
+      body =
+        ResponseCache.fetch({:manifest, id}, version, fn ->
+          {cache, body} = build_manifest(item)
+          {if(settled?, do: cache, else: :nocache), body}
+        end)
+
+      conn
+      |> put_resp_content_type(@iiif, nil)
+      |> DownloadController.disposition("inline", "#{id}.manifest.json")
+      |> Freshness.send_fresh(body, fresh.last_modified)
+    end)
+  end
+
+  # Built from the stored source manifest; without one (not fetchable right
+  # now) from the stored pages, and not cached, so a later request retries.
+  defp build_manifest(item) do
+    # attribution in the fork
+    item = GlamScribe.Repo.preload(item, :institution)
+
+    {source, cache} =
+      case ManifestStore.source_json(item) do
+        {:ok, json} -> {json, :cache}
+        {:error, _} -> {nil, :nocache}
+      end
+
+    body =
+      source
+      |> Fork.build(
+        item,
+        Library.list_page_summaries(item.id),
+        Dataset.item_records(item.id),
+        DataLinks.fork_urls(item.id)
+      )
+      |> Jason.encode!()
+
+    {cache, body}
+  end
+
+  def canvas_annotations(conn, %{"id" => id, "n" => n}) do
+    DownloadController.with_item(conn, id, fn %{item: item} = fresh ->
+      with {index, ""} when index >= 0 <- Integer.parse(n),
+           {:ok, record} <- Dataset.canvas_record(item, index) do
+        body =
+          id
+          |> DataLinks.iiif_base()
+          |> Annotations.annotation_page(index, record, context: true)
+          |> Jason.encode!()
+
+        conn
+        |> put_resp_content_type(@iiif, nil)
+        |> DownloadController.disposition("inline", "#{id}.canvas-#{index}.annotations.json")
+        |> Freshness.send_fresh(body, fresh.last_modified)
+      else
+        _ -> DownloadController.not_found(conn)
+      end
+    end)
+  end
+end

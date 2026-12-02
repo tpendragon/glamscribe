@@ -1,7 +1,7 @@
 # model_server — layout model files and export scripts
 
 PP-DocLayoutV3 (PaddlePaddle, Apache-2.0) runs in-process in the Elixir app
-(`OcrRunner.LayoutModel`, ONNX via Ortex) and in volunteers' browsers. This
+(`GlamScribe.LayoutModel`, ONNX via Ortex) and in volunteers' browsers. This
 directory holds what that needs:
 
 - `models/` — `pp_doclayout_v3.onnx` (and the fp16 copy browsers use), served
@@ -10,7 +10,7 @@ directory holds what that needs:
   `scripts/quantize_layout_onnx.py`.
 - `layout.py` — the Python reference implementation (HF transformers port,
   `PaddlePaddle/PP-DocLayoutV3_safetensors`) whose post-processing
-  `OcrRunner.LayoutModel` follows; `router/script_prep.py layout` uses it.
+  `GlamScribe.LayoutModel` follows; `router/script_prep.py layout` uses it.
 - `scripts/` — ONNX export scripts.
 
 The Python environment is pinned to `model_server/.venv` (devbox otherwise

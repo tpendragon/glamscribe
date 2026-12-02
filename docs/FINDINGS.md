@@ -20,7 +20,7 @@ experiments shared the GPU.
 * Whole page also **drops** mastheads and marginal autographs.
 * PP-DocLayoutV3 emits **container boxes** around lists *and* the items →
   text transcribed twice (CER 0.99 with bag-of-words F1 0.67). Fixed with
-  `OcrRunner.Regions.dedupe/1`.
+  `GlamScribe.Regions.dedupe/1`.
 * The layout model misses some faint/diagonal handwriting (license transfer
   note, "No. 318") and sometimes labels illustrations as `text` (ja 030).
 

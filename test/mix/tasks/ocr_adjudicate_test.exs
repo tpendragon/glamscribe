@@ -1,9 +1,9 @@
 defmodule Mix.Tasks.Ocr.AdjudicateTest do
   # global Req stub, Gemini ledger/budget env and token cache
-  use OcrRunner.DataCase, async: false
-  use OcrRunner.HTTPStub
+  use GlamScribe.DataCase, async: false
+  use GlamScribe.HTTPStub
 
-  import OcrRunner.TaskHelpers
+  import GlamScribe.TaskHelpers
   alias Mix.Tasks.Ocr.Adjudicate
 
   @moduletag :capture_log
@@ -38,8 +38,8 @@ defmodule Mix.Tasks.Ocr.AdjudicateTest do
       put_env(:gemini_budget_usd, 5.0)
 
       # a cached (fake) access token, so no gcloud call is made
-      :persistent_term.put({OcrRunner.Gemini, :token}, {"test", System.monotonic_time(:second)})
-      on_exit(fn -> :persistent_term.erase({OcrRunner.Gemini, :token}) end)
+      :persistent_term.put({GlamScribe.Gemini, :token}, {"test", System.monotonic_time(:second)})
+      on_exit(fn -> :persistent_term.erase({GlamScribe.Gemini, :token}) end)
 
       run =
         eval_run!(%{}, [

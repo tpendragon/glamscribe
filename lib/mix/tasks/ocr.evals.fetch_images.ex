@@ -23,7 +23,7 @@ defmodule Mix.Tasks.Ocr.Evals.FetchImages do
     list = fn key -> if opts[key], do: String.split(opts[key], ",", trim: true), else: [] end
 
     r =
-      OcrRunner.Evals.fetch_images(
+      GlamScribe.Evals.fetch_images(
         only: list.(:only),
         ids: list.(:ids),
         force: opts[:force] || false
