@@ -2,5 +2,6 @@
 set -eu
 
 cd -P -- "$(dirname -- "$0")"
-# migrations, then the hidden gold pages volunteers are tested on (idempotent)
-exec ./glam_scribe eval "GlamScribe.Release.migrate(); GlamScribe.Release.import_gold()"
+# migrations, the hidden gold pages volunteers are tested on, and the
+# published eval results (both idempotent)
+exec ./glam_scribe eval "GlamScribe.Release.migrate(); GlamScribe.Release.import_gold(); GlamScribe.Release.load_evals()"

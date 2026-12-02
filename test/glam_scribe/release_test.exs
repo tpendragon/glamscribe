@@ -27,9 +27,11 @@ defmodule GlamScribe.ReleaseTest do
     assert count.() == n
   end
 
-  test "bin/migrate imports the gold pages after migrating" do
+  test "bin/migrate imports the gold pages and the published evals after migrating" do
     script = File.read!(Path.expand("../../rel/overlays/bin/migrate", __DIR__))
-    assert script =~ ~s|GlamScribe.Release.migrate(); GlamScribe.Release.import_gold()|
+
+    assert script =~
+             ~s|GlamScribe.Release.migrate(); GlamScribe.Release.import_gold(); GlamScribe.Release.load_evals()|
   end
 
   test "rollback to a version past every migration reverts nothing" do

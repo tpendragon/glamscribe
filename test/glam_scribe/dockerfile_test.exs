@@ -23,6 +23,11 @@ defmodule GlamScribe.DockerfileTest do
     assert GlamScribe.RouterModel.spec()["outputs"]
   end
 
+  test "the published eval results ship in the image; the run history doesn't" do
+    assert @dockerignore =~ "\n!evals/published/\n"
+    refute @dockerignore =~ "!evals/runs"
+  end
+
   test "no page-model weights in the image: volunteers fetch them from the Hub" do
     refute @dockerfile =~ "fetch_models"
     refute @dockerfile =~ ~r/\bAS models\b/

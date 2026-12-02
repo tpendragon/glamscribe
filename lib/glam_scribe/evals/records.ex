@@ -36,7 +36,7 @@ defmodule GlamScribe.Evals.Records do
       if present?(file, r) do
         %{acc | skipped: acc.skipped + 1}
       else
-        insert(file, r)
+        insert(r, Map.put(r["config"] || %{}, "loaded_from", file))
         %{acc | loaded: acc.loaded + 1}
       end
     end)
@@ -52,7 +52,8 @@ defmodule GlamScribe.Evals.Records do
     )
   end
 
-  defp insert(file, r) do
+  @doc "Insert one record as a finished run with `config` (`GlamScribe.Evals.Published` too)."
+  def insert(r, config) do
     at = r["at"] |> NaiveDateTime.from_iso8601!() |> NaiveDateTime.truncate(:second)
 
     Repo.transaction(fn ->
@@ -60,7 +61,7 @@ defmodule GlamScribe.Evals.Records do
         Repo.insert!(%Run{
           pipeline: r["pipeline"],
           notes: r["notes"],
-          config: Map.put(r["config"] || %{}, "loaded_from", file),
+          config: config,
           summary: r["summary"] || %{},
           status: "done",
           inserted_at: at,

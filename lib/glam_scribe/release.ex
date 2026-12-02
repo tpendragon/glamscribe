@@ -4,6 +4,7 @@ defmodule GlamScribe.Release do
 
       bin/glam_scribe eval "GlamScribe.Release.migrate()"
       bin/glam_scribe eval "GlamScribe.Release.import_gold()"
+      bin/glam_scribe eval "GlamScribe.Release.load_evals()"
       bin/glam_scribe eval "GlamScribe.Release.rollback(GlamScribe.Repo, 20261129054958)"
   """
   @app :glam_scribe
@@ -37,6 +38,25 @@ defmodule GlamScribe.Release do
       end
 
     n
+  end
+
+  @doc """
+  Loads the published eval results shipped in the release
+  (`GlamScribe.Evals.Published.load/0`: changed files replace their runs,
+  unpublished ones go); `bin/migrate` runs it on every deploy.
+  """
+  def load_evals do
+    load_app()
+
+    [r] =
+      for repo <- repos() do
+        {:ok, r, _} =
+          Ecto.Migrator.with_repo(repo, fn _ -> GlamScribe.Evals.Published.load() end)
+
+        r
+      end
+
+    r
   end
 
   @doc "Rolls `repo` back to (and excluding) migration `version`."

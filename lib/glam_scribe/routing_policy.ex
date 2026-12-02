@@ -622,6 +622,26 @@ defmodule GlamScribe.RoutingPolicy do
 
   # ---------------------------------------------------------------- evidence
 
+  @alias_of for {canonical, aliases} <- @measured_by,
+                {name, layout} <- aliases,
+                into: %{},
+                do: {{name, layout}, canonical}
+
+  @doc """
+  The routing candidate an eval run of `pipeline` with `config` measures,
+  `{pipeline, read}` (`read` nil off the browser), or nil when the routing
+  doesn't weigh it.
+  """
+  def candidate(pipeline, config) do
+    config = config || %{}
+
+    cond do
+      config["browser"] -> {pipeline, config["read"]}
+      c = @alias_of[{pipeline, config["layout"] != false}] -> {c, nil}
+      true -> nil
+    end
+  end
+
   @doc """
   Per-page eval results for every routable candidate:
   `%{candidate => %{page_key => {cer, ref_chars}}}`. A candidate is
@@ -640,22 +660,7 @@ defmodule GlamScribe.RoutingPolicy do
           select: %{id: r.id, pipeline: r.pipeline, config: r.config}
       )
 
-    alias_of =
-      for {canonical, aliases} <- @measured_by, {name, layout} <- aliases, into: %{} do
-        {{name, layout}, canonical}
-      end
-
-    candidate = fn run ->
-      layout = Map.get(run.config || %{}, "layout", true) != false
-
-      cond do
-        Map.get(run.config || %{}, "browser") -> {run.pipeline, run.config["read"]}
-        c = alias_of[{run.pipeline, layout}] -> {c, nil}
-        true -> nil
-      end
-    end
-
-    by_run = for r <- runs, c = candidate.(r), into: %{}, do: {r.id, c}
+    by_run = for r <- runs, c = candidate(r.pipeline, r.config), into: %{}, do: {r.id, c}
 
     Repo.all(
       from e in Result,

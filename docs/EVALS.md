@@ -66,6 +66,21 @@ mix ocr.routing                # proposals that differ from the approved table, 
 mix phx.server                 # then /evals (scores) and /evals/routing (proposals, ranked candidates)
 ```
 
+## Publishing to production
+
+Production doesn't get every run ever made. `mix ocr.evals.publish` folds
+`evals/runs/` into `evals/published/`: per model and read setting, its newest
+result on every page (some runs cover a few categories, so it merges them;
+runs marked INVALID are left out), which is exactly the evidence the routing
+reads. Commit `evals/published/` (and `priv/routing/approved.json`) and
+deploy: the migrate step loads it, replacing changed records and dropping
+withdrawn ones (`GlamScribe.Release.load_evals/0`).
+
+```sh
+mix ocr.evals.publish          # after new runs or `mix ocr.evals.import_browser`
+git add evals/published evals/runs && git commit && fly deploy
+```
+
 The approved table is `priv/routing/approved.json`. Approving
 (`mix ocr.routing approve CELL…` or on `/evals/routing`) records it in the
 database; `mix ocr.routing export` writes the choices back to that file for

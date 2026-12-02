@@ -21,9 +21,11 @@
 
 # eval set read at runtime by GlamScribe.Evals / the evals UI and routing
 # policy: page lists and ground truth only (page images come from IIIF;
-# evals/images/, runs/, manifests/ and adjudication/ are dev-only)
+# evals/images/, runs/, manifests/ and adjudication/ are dev-only; the
+# published results are loaded on deploy, GlamScribe.Evals.Published)
 !evals/pages*.json
 !evals/ground_truth/
+!evals/published/
 !router/data/eval_key.json
 
 # volunteer browser worker: its modules and npm manifest (node_modules is

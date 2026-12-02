@@ -28,7 +28,8 @@ CI builds the image on every pull request and pushes it to
 | `OCR_VOLUNTEER_GOLD_RATE` | no | share of leases that are hidden gold pages (default `0.1`); they catch bad readers |
 
 Migrations run with `/app/bin/migrate`, which also imports the hidden gold
-pages volunteers are tested on (idempotent); the server starts with
+pages volunteers are tested on and the published eval results
+(`evals/published/`, see docs/EVALS.md; both idempotent); the server starts with
 `/app/bin/server` (the image's default command). `GET /health` answers 200
 when the database does.
 

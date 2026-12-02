@@ -1,0 +1,1376 @@
+{
+  "at": "2026-11-26T07:45:00",
+  "config": {
+    "layout": false,
+    "runs": [
+      "20261126T045956_53_chandra.json",
+      "20261126T074500_73_chandra.json"
+    ],
+    "tiers": [
+      {
+        "backend": "openai",
+        "model": "jefflaporte/chandra-ocr-2-MLX-8bit",
+        "name": "chandra2"
+      }
+    ]
+  },
+  "notes": "chandra 2 whole page (no layout)",
+  "pages": [
+    {
+      "bow_f1": 0.571,
+      "category": "ar_manuscript",
+      "cer": 0.239,
+      "elapsed_ms": 12563,
+      "page": "ar_manuscript__f28edcde_005",
+      "stats": {
+        "cer_ro": 0.4524,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 1707,
+        "layout_ms": 0,
+        "order_tau": 0.595,
+        "ref_chars": 1682,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.5759
+    },
+    {
+      "bow_f1": 0.7599,
+      "category": "ar_manuscript",
+      "cer": 0.1064,
+      "elapsed_ms": 12216,
+      "page": "ar_manuscript__f28edcde_357",
+      "stats": {
+        "cer_ro": 0.2832,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 1728,
+        "layout_ms": 0,
+        "order_tau": 0.783,
+        "ref_chars": 1748,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.3025
+    },
+    {
+      "bow_f1": 0.9778,
+      "category": "el_print",
+      "cer": 0.0032,
+      "elapsed_ms": 14818,
+      "page": "el_print__72a9f7ec_000",
+      "stats": {
+        "cer_ro": 0.0032,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 616,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 617,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.022
+    },
+    {
+      "bow_f1": 0.4713,
+      "category": "el_print",
+      "cer": 0.1144,
+      "elapsed_ms": 10123,
+      "page": "el_print__90bfc96f_000",
+      "stats": {
+        "cer_ro": 0.1144,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 562,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 542,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.5584
+    },
+    {
+      "bow_f1": 0.8757,
+      "category": "en_handwriting",
+      "cer": 0.1116,
+      "elapsed_ms": 8013,
+      "page": "en_handwriting__10306b62_000",
+      "stats": {
+        "cer_ro": 0.1116,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 508,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 475,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.1798
+    },
+    {
+      "bow_f1": 0.8653,
+      "category": "en_handwriting",
+      "cer": 0.1952,
+      "elapsed_ms": 12881,
+      "page": "en_handwriting__4acf44fc_000",
+      "stats": {
+        "cer_ro": 0.1952,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 1176,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 1424,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.2298
+    },
+    {
+      "bow_f1": 0.4,
+      "category": "en_handwriting",
+      "cer": 0.2593,
+      "elapsed_ms": 5563,
+      "page": "en_handwriting__4acf44fc_001",
+      "stats": {
+        "cer_ro": 0.2593,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 26,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 27,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.6
+    },
+    {
+      "bow_f1": 0.9801,
+      "category": "en_handwriting",
+      "cer": 0.0128,
+      "elapsed_ms": 7832,
+      "page": "en_handwriting__733a7f43_000",
+      "stats": {
+        "cer_ro": 0.0128,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 860,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 860,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.0395
+    },
+    {
+      "bow_f1": 0.8794,
+      "category": "en_handwriting",
+      "cer": 0.0593,
+      "elapsed_ms": 7568,
+      "page": "en_handwriting__87f0c4ea_000",
+      "stats": {
+        "cer_ro": 0.0593,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 670,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 675,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.1716
+    },
+    {
+      "bow_f1": 0.932,
+      "category": "en_handwriting",
+      "cer": 0.0374,
+      "elapsed_ms": 14425,
+      "page": "en_handwriting__93d86c64_000",
+      "stats": {
+        "cer_ro": 0.0374,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 1084,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 1095,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.1055
+    },
+    {
+      "bow_f1": 0.9051,
+      "category": "en_handwriting",
+      "cer": 0.0449,
+      "elapsed_ms": 14116,
+      "page": "en_handwriting__b3bb0747_000",
+      "stats": {
+        "cer_ro": 0.0449,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 1201,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 1203,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.1245
+    },
+    {
+      "bow_f1": 0.9024,
+      "category": "en_handwriting",
+      "cer": 0.0502,
+      "elapsed_ms": 15134,
+      "page": "en_handwriting__e63847cc_002",
+      "stats": {
+        "cer_ro": 0.0502,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 2051,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 2070,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.1333
+    },
+    {
+      "bow_f1": 0.9975,
+      "category": "en_pamphlet",
+      "cer": 0.0008,
+      "elapsed_ms": 21984,
+      "page": "en_pamphlet__0a443cd0_020",
+      "stats": {
+        "cer_ro": 0.0008,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 2509,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 2511,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.0025
+    },
+    {
+      "bow_f1": 1.0,
+      "category": "en_pamphlet",
+      "cer": 0.0,
+      "elapsed_ms": 18542,
+      "page": "en_pamphlet__0a443cd0_075",
+      "stats": {
+        "cer_ro": 0.0,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 3048,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 3048,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.0
+    },
+    {
+      "bow_f1": 1.0,
+      "category": "en_pamphlet",
+      "cer": 0.0004,
+      "elapsed_ms": 22621,
+      "page": "en_pamphlet__637b7666_003",
+      "stats": {
+        "cer_ro": 0.0004,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 2305,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 2306,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.0027
+    },
+    {
+      "bow_f1": 1.0,
+      "category": "en_pamphlet",
+      "cer": 0.0,
+      "elapsed_ms": 17011,
+      "page": "en_pamphlet__c589dde0_002",
+      "stats": {
+        "cer_ro": 0.0,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 2694,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 2694,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.0
+    },
+    {
+      "bow_f1": 0.9925,
+      "category": "en_print",
+      "cer": 0.0016,
+      "elapsed_ms": 13328,
+      "page": "en_print__df64d289_008",
+      "stats": {
+        "cer_ro": 0.0016,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 1234,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 1232,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.0101
+    },
+    {
+      "bow_f1": 0.9776,
+      "category": "en_print",
+      "cer": 0.0638,
+      "elapsed_ms": 9961,
+      "page": "en_print__df64d289_017",
+      "stats": {
+        "cer_ro": 0.0332,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 732,
+        "layout_ms": 0,
+        "order_tau": 0.97,
+        "ref_chars": 752,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.0696
+    },
+    {
+      "bow_f1": 0.9634,
+      "category": "en_typescript",
+      "cer": 0.0561,
+      "elapsed_ms": 12769,
+      "page": "en_typescript__e7b4db01_001",
+      "stats": {
+        "cer_ro": 0.0639,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 1771,
+        "layout_ms": 0,
+        "order_tau": 0.619,
+        "ref_chars": 1801,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.0726
+    },
+    {
+      "bow_f1": 0.982,
+      "category": "en_typescript",
+      "cer": 0.021,
+      "elapsed_ms": 11237,
+      "page": "en_typescript__e7b4db01_002",
+      "stats": {
+        "cer_ro": 0.0055,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 1992,
+        "layout_ms": 0,
+        "order_tau": 0.867,
+        "ref_chars": 1996,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.0404
+    },
+    {
+      "bow_f1": 1.0,
+      "category": "es_ephemera",
+      "cer": 0.0,
+      "elapsed_ms": 19979,
+      "page": "es_ephemera__42d901a6_000",
+      "stats": {
+        "cer_ro": 0.0,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 87,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 87,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.0
+    },
+    {
+      "bow_f1": 0.9868,
+      "category": "es_ephemera",
+      "cer": 0.0145,
+      "elapsed_ms": 31659,
+      "page": "es_ephemera__7956fa3b_000",
+      "stats": {
+        "cer_ro": 0.0145,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 2649,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 2681,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.019
+    },
+    {
+      "bow_f1": 0.9908,
+      "category": "es_pamphlet",
+      "cer": 0.0014,
+      "elapsed_ms": 34511,
+      "page": "es_pamphlet__63271f44_001",
+      "stats": {
+        "cer_ro": 0.0014,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 2766,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 2767,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.0091
+    },
+    {
+      "bow_f1": 0.9923,
+      "category": "es_pamphlet",
+      "cer": 0.0791,
+      "elapsed_ms": 26567,
+      "page": "es_pamphlet__9bc4456f_001",
+      "stats": {
+        "cer_ro": 0.0791,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 1669,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 1668,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.0568
+    },
+    {
+      "bow_f1": 0.9421,
+      "category": "es_poster",
+      "cer": 0.1138,
+      "elapsed_ms": 39200,
+      "page": "es_poster__6384385d_000",
+      "stats": {
+        "cer_ro": 0.0573,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 1095,
+        "layout_ms": 0,
+        "order_tau": 0.602,
+        "ref_chars": 1116,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.1474
+    },
+    {
+      "bow_f1": 0.9474,
+      "category": "es_poster",
+      "cer": 0.7683,
+      "elapsed_ms": 26854,
+      "page": "es_poster__ee57d217_000",
+      "stats": {
+        "cer_ro": 0.1016,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 675,
+        "layout_ms": 0,
+        "order_tau": -0.03,
+        "ref_chars": 669,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.9649
+    },
+    {
+      "bow_f1": 0.0,
+      "category": "geniza_partial",
+      "cer": 0.9921,
+      "elapsed_ms": 109312,
+      "page": "geniza__4828355f_000",
+      "stats": {
+        "cer_diplomatic": 0.9921,
+        "cer_ro": 0.9921,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 19,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 633,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 1.0
+    },
+    {
+      "bow_f1": 0.0696,
+      "category": "geniza",
+      "cer": 0.7321,
+      "elapsed_ms": 76928,
+      "page": "geniza__99b5065d_000",
+      "stats": {
+        "cer_diplomatic": 0.7404,
+        "cer_ro": 0.7321,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 226,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 336,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 1.0
+    },
+    {
+      "bow_f1": 0.0,
+      "category": "geniza",
+      "cer": 0.9224,
+      "elapsed_ms": 10468,
+      "page": "geniza__99b5065d_001",
+      "stats": {
+        "cer_diplomatic": 0.8898,
+        "cer_ro": 0.9224,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 540,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 541,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 1.0
+    },
+    {
+      "bow_f1": 0.0,
+      "category": "geniza",
+      "cer": 0.9191,
+      "elapsed_ms": 14879,
+      "page": "geniza__b72e881c_002",
+      "stats": {
+        "cer_diplomatic": 0.925,
+        "cer_ro": 0.9191,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 519,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 1137,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 1.0
+    },
+    {
+      "bow_f1": 0.838,
+      "category": "he_print",
+      "cer": 0.0405,
+      "elapsed_ms": 26714,
+      "page": "he_print__4a88cd39_000",
+      "stats": {
+        "cer_ro": 0.0405,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 2495,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 2491,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.1797
+    },
+    {
+      "bow_f1": 0.9343,
+      "category": "he_print",
+      "cer": 0.0254,
+      "elapsed_ms": 16590,
+      "page": "he_print__a27f1dd8_000",
+      "stats": {
+        "cer_ro": 0.0254,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 1575,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 1577,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.1187
+    },
+    {
+      "bow_f1": 0.9355,
+      "category": "ja_woodblock",
+      "cer": 0.1935,
+      "elapsed_ms": 7733,
+      "page": "ja_woodblock__c4a336ce_015",
+      "stats": {
+        "cer_ro": 0.1935,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 35,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 31,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.1935
+    },
+    {
+      "bow_f1": 0.8611,
+      "category": "ja_woodblock",
+      "cer": 0.1389,
+      "elapsed_ms": 7809,
+      "page": "ja_woodblock__c4a336ce_030",
+      "stats": {
+        "cer_ro": 0.1389,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 36,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 36,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.1389
+    },
+    {
+      "bow_f1": 0.5011,
+      "category": "med_enm",
+      "cer": 0.2083,
+      "elapsed_ms": 20917,
+      "page": "med_enm__f111a415_135",
+      "stats": {
+        "cer_diplomatic": 0.2089,
+        "cer_ro": 0.2083,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 1153,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 1186,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.524
+    },
+    {
+      "bow_f1": 0.281,
+      "category": "med_greek",
+      "cer": 0.6081,
+      "elapsed_ms": 112957,
+      "page": "med_greek__94de25c5_337",
+      "stats": {
+        "cer_diplomatic": 0.6083,
+        "cer_ro": 0.6081,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 518,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 740,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.9609
+    },
+    {
+      "bow_f1": 0.2105,
+      "category": "med_hebrew",
+      "cer": 0.37,
+      "elapsed_ms": 14645,
+      "page": "med_hebrew__e472e46e_154",
+      "stats": {
+        "cer_diplomatic": 0.3645,
+        "cer_ro": 0.37,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 451,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 454,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.814
+    },
+    {
+      "bow_f1": 0.6472,
+      "category": "med_latin",
+      "cer": 0.1793,
+      "elapsed_ms": 29900,
+      "page": "med_latin__8c59ad3c_152",
+      "stats": {
+        "cer_diplomatic": 0.1088,
+        "cer_ro": 0.1793,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 817,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 887,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.451
+    },
+    {
+      "bow_f1": 0.7434,
+      "category": "med_latin",
+      "cer": 0.1286,
+      "elapsed_ms": 26996,
+      "page": "med_latin__90d78519_040",
+      "stats": {
+        "cer_diplomatic": 0.0713,
+        "cer_ro": 0.1286,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 907,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 949,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.3399
+    },
+    {
+      "bow_f1": 0.9143,
+      "category": "ru_print",
+      "cer": 0.0311,
+      "elapsed_ms": 25343,
+      "page": "ru_print__acc0fabb_005",
+      "stats": {
+        "cer_ro": 0.0311,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 3906,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 3921,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.0992
+    },
+    {
+      "bow_f1": 0.9435,
+      "category": "ru_print",
+      "cer": 0.0164,
+      "elapsed_ms": 26721,
+      "page": "ru_print__acc0fabb_017",
+      "stats": {
+        "cer_ro": 0.0164,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 3613,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 3603,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.075
+    },
+    {
+      "bow_f1": 0.9934,
+      "category": "table_es",
+      "cer": 0.0028,
+      "elapsed_ms": 53428,
+      "page": "table_es__706be4aa_010",
+      "stats": {
+        "cer_ro": 0.0056,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 2829,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 2833,
+        "table": {
+          "gt_rows": 10,
+          "hyp_rows": 61,
+          "page_acc": null,
+          "row_f1": 0.0214
+        },
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.0131
+    },
+    {
+      "bow_f1": 0.899,
+      "category": "table_es",
+      "cer": 0.1752,
+      "elapsed_ms": 116526,
+      "page": "table_es__c6513aac_000",
+      "stats": {
+        "cer_ro": 0.179,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 2404,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 2911,
+        "table": {
+          "gt_rows": 52,
+          "hyp_rows": 281,
+          "page_acc": null,
+          "row_f1": 0.0019
+        },
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.1788
+    },
+    {
+      "bow_f1": 0.9746,
+      "category": "table_zh",
+      "cer": 0.1003,
+      "elapsed_ms": 50088,
+      "page": "table_zh__e762a83c_005",
+      "stats": {
+        "cer_ro": 0.1003,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 333,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 359,
+        "table": {
+          "gt_rows": 16,
+          "hyp_rows": 158,
+          "page_acc": null,
+          "row_f1": 0.0077
+        },
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.1003
+    },
+    {
+      "bow_f1": 0.9515,
+      "category": "ur_print",
+      "cer": 0.0104,
+      "elapsed_ms": 32231,
+      "page": "ur_print__0121b4fe_005",
+      "stats": {
+        "cer_ro": 0.0104,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 971,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 964,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.0686
+    },
+    {
+      "bow_f1": 0.8597,
+      "category": "ur_print",
+      "cer": 0.0342,
+      "elapsed_ms": 31676,
+      "page": "ur_print__59877842_001",
+      "stats": {
+        "cer_ro": 0.0342,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 1752,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 1752,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.1462
+    },
+    {
+      "bow_f1": 0.0,
+      "category": "visual",
+      "cer": 0.0,
+      "elapsed_ms": 10652,
+      "page": "visual__76dcfd66_027",
+      "stats": {
+        "cer_ro": 0.0,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 0,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 0,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.0
+    },
+    {
+      "bow_f1": 0.88,
+      "category": "visual",
+      "cer": 0.3,
+      "elapsed_ms": 27805,
+      "page": "visual__c3e5b123_000",
+      "stats": {
+        "cer_ro": 0.3,
+        "confidence": null,
+        "flagged": 1,
+        "hyp_chars": 56,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 80,
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.2143
+    },
+    {
+      "bow_f1": 0.9155,
+      "category": "zh_toc",
+      "cer": 0.0936,
+      "elapsed_ms": 15402,
+      "page": "zh_toc__e762a83c_001",
+      "stats": {
+        "cer_ro": 0.0936,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 171,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 171,
+        "table": {
+          "gt_rows": 15,
+          "hyp_rows": 15,
+          "page_acc": 1.0,
+          "row_f1": 0.9335
+        },
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.0936
+    },
+    {
+      "bow_f1": 0.9927,
+      "category": "zh_toc",
+      "cer": 0.0114,
+      "elapsed_ms": 13986,
+      "page": "zh_toc__e762a83c_002",
+      "stats": {
+        "cer_ro": 0.0114,
+        "confidence": null,
+        "flagged": 0,
+        "hyp_chars": 177,
+        "layout_ms": 0,
+        "order_tau": 1.0,
+        "ref_chars": 176,
+        "table": {
+          "gt_rows": 16,
+          "hyp_rows": 16,
+          "page_acc": 1.0,
+          "row_f1": 0.9872
+        },
+        "tiers_used": {
+          "1": 1
+        }
+      },
+      "wer": 0.0114
+    }
+  ],
+  "pipeline": "chandra",
+  "summary": {
+    "by_category": {
+      "ar_manuscript": {
+        "bow_f1": 0.6654,
+        "cer": 0.1727,
+        "cer_dipl": null,
+        "cer_ro": 0.3678,
+        "cer_w": 0.1714,
+        "order_tau": 0.689,
+        "pages": 2,
+        "sec_per_page": 12.4,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.4392
+      },
+      "el_print": {
+        "bow_f1": 0.7246,
+        "cer": 0.0588,
+        "cer_dipl": null,
+        "cer_ro": 0.0588,
+        "cer_w": 0.0552,
+        "order_tau": 1.0,
+        "pages": 2,
+        "sec_per_page": 12.5,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.2902
+      },
+      "en_handwriting": {
+        "bow_f1": 0.8425,
+        "cer": 0.0963,
+        "cer_dipl": null,
+        "cer_ro": 0.0963,
+        "cer_w": 0.0751,
+        "order_tau": 1.0,
+        "pages": 8,
+        "sec_per_page": 10.7,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.198
+      },
+      "en_pamphlet": {
+        "bow_f1": 0.9994,
+        "cer": 0.0003,
+        "cer_dipl": null,
+        "cer_ro": 0.0003,
+        "cer_w": 0.0003,
+        "order_tau": 1.0,
+        "pages": 4,
+        "sec_per_page": 20.0,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.0013
+      },
+      "en_print": {
+        "bow_f1": 0.985,
+        "cer": 0.0327,
+        "cer_dipl": null,
+        "cer_ro": 0.0174,
+        "cer_w": 0.0252,
+        "order_tau": 0.985,
+        "pages": 2,
+        "sec_per_page": 11.6,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.0398
+      },
+      "en_typescript": {
+        "bow_f1": 0.9727,
+        "cer": 0.0386,
+        "cer_dipl": null,
+        "cer_ro": 0.0347,
+        "cer_w": 0.0376,
+        "order_tau": 0.743,
+        "pages": 2,
+        "sec_per_page": 12.0,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.0565
+      },
+      "es_ephemera": {
+        "bow_f1": 0.9934,
+        "cer": 0.0073,
+        "cer_dipl": null,
+        "cer_ro": 0.0073,
+        "cer_w": 0.014,
+        "order_tau": 1.0,
+        "pages": 2,
+        "sec_per_page": 25.8,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.0095
+      },
+      "es_pamphlet": {
+        "bow_f1": 0.9915,
+        "cer": 0.0403,
+        "cer_dipl": null,
+        "cer_ro": 0.0403,
+        "cer_w": 0.0306,
+        "order_tau": 1.0,
+        "pages": 2,
+        "sec_per_page": 30.5,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.033
+      },
+      "es_poster": {
+        "bow_f1": 0.9447,
+        "cer": 0.441,
+        "cer_dipl": null,
+        "cer_ro": 0.0794,
+        "cer_w": 0.3591,
+        "order_tau": 0.286,
+        "pages": 2,
+        "sec_per_page": 33.0,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.5562
+      },
+      "geniza": {
+        "bow_f1": 0.0232,
+        "cer": 0.8579,
+        "cer_dipl": 0.8517,
+        "cer_ro": 0.8579,
+        "cer_w": 0.8888,
+        "order_tau": 1.0,
+        "pages": 3,
+        "sec_per_page": 34.1,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 1.0
+      },
+      "geniza_partial": {
+        "bow_f1": 0.0,
+        "cer": 0.9921,
+        "cer_dipl": 0.9921,
+        "cer_ro": 0.9921,
+        "cer_w": 0.9921,
+        "order_tau": 1.0,
+        "pages": 1,
+        "sec_per_page": 109.3,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 1.0
+      },
+      "he_print": {
+        "bow_f1": 0.8861,
+        "cer": 0.033,
+        "cer_dipl": null,
+        "cer_ro": 0.033,
+        "cer_w": 0.0346,
+        "order_tau": 1.0,
+        "pages": 2,
+        "sec_per_page": 21.7,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.1492
+      },
+      "ja_woodblock": {
+        "bow_f1": 0.8983,
+        "cer": 0.1662,
+        "cer_dipl": null,
+        "cer_ro": 0.1662,
+        "cer_w": 0.1642,
+        "order_tau": 1.0,
+        "pages": 2,
+        "sec_per_page": 7.8,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.1662
+      },
+      "med_enm": {
+        "bow_f1": 0.5011,
+        "cer": 0.2083,
+        "cer_dipl": 0.2089,
+        "cer_ro": 0.2083,
+        "cer_w": 0.2083,
+        "order_tau": 1.0,
+        "pages": 1,
+        "sec_per_page": 20.9,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.524
+      },
+      "med_greek": {
+        "bow_f1": 0.281,
+        "cer": 0.6081,
+        "cer_dipl": 0.6083,
+        "cer_ro": 0.6081,
+        "cer_w": 0.6081,
+        "order_tau": 1.0,
+        "pages": 1,
+        "sec_per_page": 113.0,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.9609
+      },
+      "med_hebrew": {
+        "bow_f1": 0.2105,
+        "cer": 0.37,
+        "cer_dipl": 0.3645,
+        "cer_ro": 0.37,
+        "cer_w": 0.37,
+        "order_tau": 1.0,
+        "pages": 1,
+        "sec_per_page": 14.6,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.814
+      },
+      "med_latin": {
+        "bow_f1": 0.6953,
+        "cer": 0.1539,
+        "cer_dipl": 0.09,
+        "cer_ro": 0.1539,
+        "cer_w": 0.1531,
+        "order_tau": 1.0,
+        "pages": 2,
+        "sec_per_page": 28.4,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.3954
+      },
+      "ru_print": {
+        "bow_f1": 0.9289,
+        "cer": 0.0238,
+        "cer_dipl": null,
+        "cer_ro": 0.0238,
+        "cer_w": 0.0241,
+        "order_tau": 1.0,
+        "pages": 2,
+        "sec_per_page": 26.0,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.0871
+      },
+      "table_es": {
+        "bow_f1": 0.9462,
+        "cer": 0.089,
+        "cer_dipl": null,
+        "cer_ro": 0.0923,
+        "cer_w": 0.0902,
+        "order_tau": 1.0,
+        "pages": 2,
+        "sec_per_page": 85.0,
+        "table_row_f1": 0.0116,
+        "toc_page_acc": null,
+        "wer": 0.0959
+      },
+      "table_zh": {
+        "bow_f1": 0.9746,
+        "cer": 0.1003,
+        "cer_dipl": null,
+        "cer_ro": 0.1003,
+        "cer_w": 0.1003,
+        "order_tau": 1.0,
+        "pages": 1,
+        "sec_per_page": 50.1,
+        "table_row_f1": 0.0077,
+        "toc_page_acc": null,
+        "wer": 0.1003
+      },
+      "ur_print": {
+        "bow_f1": 0.9056,
+        "cer": 0.0223,
+        "cer_dipl": null,
+        "cer_ro": 0.0223,
+        "cer_w": 0.0258,
+        "order_tau": 1.0,
+        "pages": 2,
+        "sec_per_page": 32.0,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.1074
+      },
+      "visual": {
+        "bow_f1": 0.44,
+        "cer": 0.15,
+        "cer_dipl": null,
+        "cer_ro": 0.15,
+        "cer_w": 0.3,
+        "order_tau": 1.0,
+        "pages": 2,
+        "sec_per_page": 19.2,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.1071
+      },
+      "zh_toc": {
+        "bow_f1": 0.9541,
+        "cer": 0.0525,
+        "cer_dipl": null,
+        "cer_ro": 0.0525,
+        "cer_w": 0.0519,
+        "order_tau": 1.0,
+        "pages": 2,
+        "sec_per_page": 14.7,
+        "table_row_f1": 0.9604,
+        "toc_page_acc": 1.0,
+        "wer": 0.0525
+      }
+    },
+    "overall": {
+      "bow_f1": 0.7728,
+      "cer": 0.1718,
+      "cer_dipl": 0.5455,
+      "cer_ro": 0.1645,
+      "cer_w": 0.104,
+      "order_tau": 0.9481,
+      "pages": 50,
+      "sec_per_page": 26.4,
+      "table_row_f1": 0.3903,
+      "toc_page_acc": 1.0,
+      "wer": 0.2632
+    }
+  }
+}
