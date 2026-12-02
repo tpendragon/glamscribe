@@ -84,3 +84,7 @@ config :ueberauth, Ueberauth.Strategy.Google.OAuth,
   client_secret: "test-client-secret"
 
 config :glam_scribe, :admin_emails, ["admin@example.com", "Second.Admin@Example.com"]
+
+# the volunteer worker's files at /volunteer, as in dev and prod (their cache
+# headers are tested)
+config :glam_scribe, serve_browser_worker: true

@@ -3,8 +3,9 @@
 // GlamScribe.ScriptModel.windows/2 and router/script_infer.py do) and run them
 // as one batch. The coordinator votes. See router/SCRIPT_MODEL.md.
 import * as ort from "./node_modules/onnxruntime-web/dist/ort.all.min.mjs";
+import { ortWasmPaths } from "./ort_cdn.js";
 
-ort.env.wasm.wasmPaths = new URL("./node_modules/onnxruntime-web/dist/", import.meta.url).href;
+ort.env.wasm.wasmPaths = ortWasmPaths(ort.env);
 
 let session, spec;
 

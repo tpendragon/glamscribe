@@ -11,6 +11,7 @@
 // the evals measured). Steps, alternating JS (networks) and Python (geometry):
 //   prep_seg -> blla.onnx -> segment + prep_lines -> rec.onnx per line -> decode
 import * as ort from "./node_modules/onnxruntime-web/dist/ort.webgpu.bundle.min.mjs";
+import { ortWasmPaths } from "./ort_cdn.js";
 import { readableRegions } from "./ocr.js";
 
 export const MODEL = "tpendragon/kraken-ppocrv6-medium-ONNX";
@@ -113,7 +114,7 @@ function rgbaOf(bmp) {
 export async function loadKraken({ device = "webgpu", localOnly = true, base, pyodideUrl = PYODIDE_URL } = {}) {
   const t0 = performance.now();
   base ??= await modelBase(localOnly);
-  ort.env.wasm.wasmPaths = new URL("./node_modules/onnxruntime-web/dist/", import.meta.url).href;
+  ort.env.wasm.wasmPaths = ortWasmPaths(ort.env);
   const [segMeta, codec, python] = await Promise.all([
     fetch(`${base}blla.json`).then((r) => r.text()),
     fetch(`${base}ppocr_medium.codec.json`).then((r) => r.text()),

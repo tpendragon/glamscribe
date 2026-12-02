@@ -21,24 +21,38 @@ defmodule GlamScribeWeb.Endpoint do
   plug GlamScribeWeb.HealthPlug
 
   # The worker's own files (the Dockerfile copies these into the image).
-  @browser_worker_files ~w(index.html worker.js ocr.js nemotron.js kraken.js router.js layout.js script.js)
+  @browser_worker_files ~w(index.html worker.js ocr.js nemotron.js kraken.js router.js layout.js script.js ort_cdn.js)
   def browser_worker_files, do: @browser_worker_files
 
   # The in-browser volunteer worker (browser_worker/), same origin as the
-  # lease API so no CORS is needed. Serves its node_modules (onnxruntime-web,
-  # transformers.js), kocr/ (kraken.js's Python) and, in dev, locally
-  # downloaded model files.
+  # lease API so no CORS is needed. Serves its node_modules (onnxruntime-web
+  # and transformers.js JavaScript; their .wasm comes from jsDelivr,
+  # ort_cdn.js), kocr/ (kraken.js's Python) and, in dev, locally downloaded
+  # model files.
+  @browser_worker_from GlamScribe.Paths.static_from(
+                         "browser_worker",
+                         # under the data root: the source tree in dev, priv/data in a release
+                         Application.compile_env(:glam_scribe, :data_root, :source)
+                       )
+
+  # npm packages and kocr change only with an upgrade: browsers keep them a
+  # day without asking (a stale copy stays consistent, the .wasm version
+  # follows the cached runtime); the worker's own files are checked each load
+  @library_cache "public, max-age=86400"
+  def library_cache, do: @library_cache
+
   if Application.compile_env(:glam_scribe, :serve_browser_worker, false) do
     plug Plug.Static,
       at: "/volunteer",
-      # browser_worker/ is under the data root: the source tree in dev,
-      # priv/data in a release (GlamScribe.Paths)
-      from:
-        GlamScribe.Paths.static_from(
-          "browser_worker",
-          Application.compile_env(:glam_scribe, :data_root, :source)
-        ),
-      only: @browser_worker_files ++ ~w(node_modules models kocr),
+      from: @browser_worker_from,
+      only: ~w(node_modules kocr),
+      cache_control_for_etags: @library_cache,
+      headers: GlamScribeWeb.Isolation.headers()
+
+    plug Plug.Static,
+      at: "/volunteer",
+      from: @browser_worker_from,
+      only: @browser_worker_files ++ ~w(models),
       headers: GlamScribeWeb.Isolation.headers()
   end
 

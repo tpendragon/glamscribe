@@ -2,9 +2,10 @@
 // A port of GlamScribe.RouterModel's preprocessing: letterbox -> uint8 NHWC tensor -> run.
 // The raw head outputs go to the coordinator, which decodes them.
 import * as ort from "./node_modules/onnxruntime-web/dist/ort.all.min.mjs";
+import { ortWasmPaths } from "./ort_cdn.js";
 
-// ORT's .wasm files live next to this module's node_modules, wherever it's served.
-ort.env.wasm.wasmPaths = new URL("./node_modules/onnxruntime-web/dist/", import.meta.url).href;
+// ORT's .wasm files come from jsDelivr (ort_cdn.js).
+ort.env.wasm.wasmPaths = ortWasmPaths(ort.env);
 
 const SIZE = 512;
 let session, spec;

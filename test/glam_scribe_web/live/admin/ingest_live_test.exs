@@ -25,6 +25,22 @@ defmodule GlamScribeWeb.Admin.IngestLiveTest do
     test "see no sign-in link and no Admin link", %{conn: conn} do
       {:ok, view, _} = live(conn, ~p"/")
       refute has_element?(view, "#sign-in")
+      # the source repository, top right, for everyone
+      assert has_element?(
+               view,
+               "#github-link[href='https://github.com/tpendragon/collaborative_ocr']"
+             )
+
+      # Contribute comes right after Library
+      hrefs =
+        view
+        |> render()
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query("header nav a")
+        |> LazyHTML.attribute("href")
+
+      assert Enum.take(hrefs, 2) == ["/", "/contribute"]
+
       refute has_element?(view, "#sign-out")
       refute has_element?(view, "#nav-admin")
     end

@@ -6,6 +6,7 @@
 //   const ocr = await loadNemotron({ device: "webgpu" })
 //   const { text, raw, ...timings } = await ocr.recognize(blob, { maxNewTokens: 8192 })
 import * as ort from "./node_modules/onnxruntime-web/dist/ort.webgpu.bundle.min.mjs";
+import { ortWasmPaths } from "./ort_cdn.js";
 import { AutoTokenizer, env } from "./node_modules/@huggingface/transformers/dist/transformers.js";
 
 export const MODEL = "tpendragon/Nemotron-3.5-Parse-ONNX";
@@ -107,7 +108,7 @@ async function modelBase(localOnly) {
 export async function loadNemotron({ device = "webgpu", dtype = "q4", localOnly = true, base } = {}) {
   const t0 = performance.now();
   base ??= await modelBase(localOnly);
-  ort.env.wasm.wasmPaths = new URL("./node_modules/onnxruntime-web/dist/", import.meta.url).href;
+  ort.env.wasm.wasmPaths = ortWasmPaths(ort.env);
   env.localModelPath = new URL("./models/", import.meta.url).pathname;
   env.allowLocalModels = true; env.allowRemoteModels = !localOnly;
   const tokenizer = await AutoTokenizer.from_pretrained(MODEL);

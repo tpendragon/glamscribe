@@ -75,7 +75,8 @@ RUN mix deps.compile
 # (onnxruntime-web, transformers.js). Node-only packages (playwright for the
 # benches, onnxruntime-node and sharp pulled in by transformers.js) are
 # removed; model folders never enter the image, browsers fetch weights from
-# Hugging Face.
+# Hugging Face, and onnxruntime-web's .wasm (15-30 MB each) from jsDelivr
+# (browser_worker/ort_cdn.js).
 FROM ${NODE_IMAGE} AS browser_worker
 
 WORKDIR /browser_worker
@@ -83,7 +84,8 @@ COPY browser_worker/package.json browser_worker/package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund \
     && rm -rf node_modules/playwright node_modules/playwright-core \
               node_modules/onnxruntime-node node_modules/sharp node_modules/@img \
-              node_modules/.bin
+              node_modules/.bin \
+    && find node_modules -name '*.wasm' -delete
 COPY browser_worker/*.js browser_worker/index.html ./
 # kraken.js's Python (kraken's line finding, run on Pyodide)
 COPY browser_worker/kocr ./kocr
