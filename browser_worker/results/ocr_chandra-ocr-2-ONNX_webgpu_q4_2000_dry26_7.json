@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 10096.850000023842,
+  "results": [
+    {
+      "spec": "ar_manuscript__49f0ea1b_074",
+      "text": "<div data-bbox=\"72 54 122 77\" data-label=\"Page-Header\">34</div>\n<div data-bbox=\"274 190 862 728\" data-label=\"Text\">\n<p>لسانی و صلوة تطوع طول قنوط ایله بومقامه<br/>\nترقی و بر بومقامه رخصت شرعیہ لی ارتکاب<br/>\nمناسب کلمہ بلکه غریب ایله عمل بومقامه ترقی<br/>\nو بر بونده سرا و لدرکه رخصت ایله عمل ایلمک<br/>\nالنسانی بشریت طرفہ چکر و غریب ایله عمل<br/>\nایلمک ملکیتہ مناسبیت پیدا ایدر پس نہ مقدار<br/>\nملکیتہ مناسبیت زیاده اولسه اول مرتبہ بولایتہ<br/>\nسرعت ایله ترقی پیدا اولور و بولایتہ حاصل<br/>\nاولان اسرار توحید وجود و توحید شهودی دکلدرد<br/>\nاندن بر بنستہ بیانہ کله بلکه بولایتک اسراری<br/>\nزیاده سیله لایق الاستثناء اولوب هیچ بروجهیله<br/>\nقابل اظهار دکلدرد خوش دیمشدر<br/>\nمصحت نیست که از بره افتد راز و زنه محصل لداخبری نیست</p>\n</div>\n<div data-bbox=\"509 736 645 765\" data-label=\"Section-Header\">\n<h3>ترجمہ</h3>\n</div>\n<div data-bbox=\"301 770 862 812\" data-label=\"Text\">\n<p>دکلدرد مصحتدن کہ چقه سر بردن بیرون والا</p>\n</div>",
+      "image_size": [
+        1246,
+        2000
+      ],
+      "prompt_tokens": 2902,
+      "new_tokens": 421,
+      "preprocess_ms": 797.1299999952316,
+      "first_token_ms": 50893.33500003815,
+      "decode_ms": 38011.76999998093,
+      "tok_per_s": 11.049209231777702,
+      "elapsed_ms": 89702.2350000143
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      100,
+      1,
+      8858,
+      {
+        "browser": 196,
+        "gpu-process": 1736,
+        "utility": 92,
+        "renderer": 6834
+      }
+    ]
+  ],
+  "peak_rss_mb": 10958
+}

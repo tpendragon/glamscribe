@@ -1077,3 +1077,9 @@ segmenter helps it. Native kraken 7.2, the 15 ar_manuscript pages (7 Arabic,
 40 s on 8 cores, but 7th or worse in most cells (Arabic manuscripts 0.670,
 Hebrew manuscripts 0.518, woodblock 0.999); best showing Hebrew print 0.043
 (Kraken 0.038). Its weights' license limits commercial use. Not adopted.
+
+**The Muharaf segmenter in the browser** (exported to ONNX like blla: same
+architecture, 1200 px input, 9 classes; parity 0.06 max logit difference)
+barely helps there: ar_manuscript 0.201 -> 0.199, ar/fa/ur print within
+0.008. Natively it took blla's 0.224 to 0.198, but the browser port with
+blla already reads 0.201. Not adopted, not published.

@@ -29,6 +29,9 @@ defmodule OcrRunnerWeb.BrowserWorkerFilesTest do
     assert File.read!(Path.expand("../../Dockerfile", __DIR__)) =~
              "COPY browser_worker/kocr ./kocr"
 
+    # and not dockerignored (the ignore file is an allowlist), or the build fails
+    assert File.read!(Path.expand("../../.dockerignore", __DIR__)) =~ "\n!browser_worker/kocr/\n"
+
     # the worker loads it for the kraken runner and tells it the direction
     worker = File.read!(Path.join(@dir, "worker.js"))
     assert worker =~ ~S|runner === "kraken"|

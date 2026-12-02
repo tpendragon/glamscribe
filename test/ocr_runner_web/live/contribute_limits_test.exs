@@ -37,6 +37,13 @@ defmodule OcrRunnerWeb.ContributeLimitsTest do
     view
   end
 
+  test "the wait is in seconds under a minute and a half, else in whole minutes" do
+    assert OcrRunnerWeb.ContributeLive.wait(45) == "45 seconds"
+    assert OcrRunnerWeb.ContributeLive.wait(89) == "89 seconds"
+    assert OcrRunnerWeb.ContributeLive.wait(90) == "2 minutes"
+    assert OcrRunnerWeb.ContributeLive.wait(3600) == "60 minutes"
+  end
+
   describe "registrations per IP" do
     test "past the hourly limit the form says to wait; the account isn't created", %{conn: conn} do
       assert conn |> join("First") |> has_element?("#me", "First")
@@ -44,7 +51,8 @@ defmodule OcrRunnerWeb.ContributeLimitsTest do
       view = join(build_conn(), "Second")
       refute has_element?(view, "#me")
       assert render(view) =~ "Too many new volunteers from your network"
-      assert render(view) =~ "minutes"
+      # the hourly window resets on the hour: its last 90 seconds say seconds
+      assert render(view) =~ ~r/\d+ (minutes|seconds)/
       refute Repo.get_by(Volunteer.Account, name: "Second")
     end
 

@@ -895,8 +895,9 @@ defmodule OcrRunnerWeb.ContributeLive do
     waiting ++ extra
   end
 
-  defp wait(secs) when secs < 90, do: "#{secs} seconds"
-  defp wait(secs), do: "#{div(secs + 59, 60)} minutes"
+  @doc "How long to wait, in words (a rate limit's retry-after seconds)."
+  def wait(secs) when secs < 90, do: "#{secs} seconds"
+  def wait(secs), do: "#{div(secs + 59, 60)} minutes"
 
   defp ago(%NaiveDateTime{} = at) do
     s = NaiveDateTime.diff(NaiveDateTime.utc_now(), at)
