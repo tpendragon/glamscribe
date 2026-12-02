@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9174.585000038147,
+  "results": [
+    {
+      "spec": "table_zh__b8632bcc_017",
+      "text": "<div data-bbox=\"22 110 816 868\" data-label=\"Table\">\n<table border=\"1\">\n<thead>\n<tr>\n<th>全宗号</th>\n<th>全宗名称</th>\n<th>档案起止年代</th>\n<th>案卷数量</th>\n<th>页号</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>74</td>\n<td>湖北省立农学院</td>\n<td>1938~1951</td>\n<td>396</td>\n<td>126</td>\n</tr>\n<tr>\n<td>75</td>\n<td>湖北省企业委员会</td>\n<td>1940~1949</td>\n<td>336</td>\n<td></td>\n</tr>\n<tr>\n<td>76</td>\n<td>汉口市、武汉市商会</td>\n<td>1929~1949</td>\n<td>916</td>\n<td>33</td>\n</tr>\n<tr>\n<td>77</td>\n<td>湖北省航业局</td>\n<td>1931~1949</td>\n<td>69</td>\n<td>115</td>\n</tr>\n<tr>\n<td>78</td>\n<td>汉口市总工会</td>\n<td>1945~1949</td>\n<td>46</td>\n<td>29</td>\n</tr>\n<tr>\n<td>79</td>\n<td>汉口市防护团</td>\n<td>1946~1949</td>\n<td>68</td>\n<td></td>\n</tr>\n<tr>\n<td>80</td>\n<td>汉口市立民众教育馆</td>\n<td>1939~1949</td>\n<td>132</td>\n<td>124</td>\n</tr>\n<tr>\n<td>81</td>\n<td>湖北省汉阳炼油厂</td>\n<td>1945~1949</td>\n<td>50</td>\n<td>106</td>\n</tr>\n<tr>\n<td>82</td>\n<td>汉口市工务局 汉口<br/>市政府工务科</td>\n<td>1945~1949</td>\n<td>179</td>\n<td>114</td>\n</tr>\n<tr>\n<td>83</td>\n<td>武昌水电厂</td>\n<td>1933~1948</td>\n<td>212</td>\n<td>110</td>\n</tr>\n<tr>\n<td>84</td>\n<td>财政部汉口金融管理局</td>\n<td>1934~1949</td>\n<td>448</td>\n<td>60</td>\n</tr>\n<tr>\n<td>85</td>\n<td>汉口市中山公园管理处</td>\n<td>1945~1948</td>\n<td>79</td>\n<td></td>\n</tr>\n<tr>\n<td>86</td>\n<td>汉口市民众自卫大队<br/>司令部</td>\n<td>1948~1949</td>\n<td>36</td>\n<td></td>\n</tr>\n<tr>\n<td>87</td>\n<td>鄂南电力有限公司</td>\n<td>1945~1952</td>\n<td>744</td>\n<td>110</td>\n</tr>\n<tr>\n<td>88</td>\n<td>汉口市银钱业存款清<br/>理委员会</td>\n<td>1927~1957</td>\n<td>1081</td>\n<td></td>\n</tr>\n<tr>\n<td>89</td>\n<td>资源委员会中央电工<br/>器材厂</td>\n<td>1942~1948</td>\n<td>435</td>\n<td></td>\n</tr>\n</tbody>\n</table>\n</div>\n<div data-bbox=\"758 905 809 924\" data-label=\"Page-Footer\">\n<p>579</p>\n</div>",
+      "image_size": [
+        1287,
+        2000
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 1070,
+      "preprocess_ms": 814.3799999952316,
+      "first_token_ms": 35354.985000014305,
+      "decode_ms": 70742.63499999046,
+      "tok_per_s": 15.111113686960405,
+      "elapsed_ms": 106912
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      116,
+      1,
+      9081,
+      {
+        "browser": 197,
+        "gpu-process": 1813,
+        "utility": 92,
+        "renderer": 6979
+      }
+    ]
+  ],
+  "peak_rss_mb": 11755
+}

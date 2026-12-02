@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8991.110000014305,
+  "results": [
+    {
+      "spec": "es_print__8318a20e_000",
+      "text": "<div data-bbox=\"269 30 297 50\" data-label=\"Page-Header\">10</div><div data-bbox=\"268 34 598 53\" data-label=\"Page-Header\">MIERCOLES, 21 de FEBRERO, 1996</div><div data-bbox=\"234 64 561 122\" data-label=\"Page-Header\">- OPINION -</div><div data-bbox=\"654 61 824 92\" data-label=\"Page-Header\">SIGLO VEINTIUNO</div><div data-bbox=\"302 189 773 282\" data-label=\"Section-Header\"><h2>Payeras no muere ni desaparece de la historia</h2></div><div data-bbox=\"449 296 620 311\" data-label=\"Text\"><p>Miguel Angel Albitzures *</p></div><div data-bbox=\"245 331 530 502\" data-label=\"Text\"><p>No había escrito sobre Mario Payeras, no porque no me naciera, ni porque tuviera miedo a las consecuencias de aquellos que están atando cabos para acercar sus golpes, ni porque temiera ser objeto de crítica. Simplemente, porque quería dejar pasar el tiempo, porque quería verlo más a la distancia. Porque quería reencontrarme con el otro momento, más allá de los meses antes de su muerte y de su muerte misma.</p></div><div data-bbox=\"245 501 530 658\" data-label=\"Text\"><p>Quería verlo, en Tuxtla o en el Distrito Federal, sentado, discutiendo, opinando sobre el quehacer político en Guatemala y sobre esa situación de violencia que seguía ensombreciendo el panorama y negando los espacios para el accionar político, de quienes no pensamos como los que a lo largo de muchas décadas nos han gobernado, o como aquellos que se han enmohecido en los viejos partidos reaccionarios.</p></div><div data-bbox=\"245 656 530 770\" data-label=\"Text\"><p>Sí, quería verlo diferente, porque cuando uno hablaba con él, no era el hombre de <i>Los Días de la Selva</i>, ni mucho menos el de <i>El Trueno en la Ciudad</i>, que había escapado a la muerte, siempre gracias a su agilidad de felino y al olfato desarrollado tras largos años de vida clandestina.</p></div><div data-bbox=\"245 770 530 883\" data-label=\"Text\"><p>No, no quería escribir de su muerte sino de la vida que inyectó, del ejemplo de sencillez que heredó a otros, quería escribir de su capacidad de análisis, de interpretar los acontecimientos, pero también de sus momentos de inflexibilidad en las posiciones que asumía.</p></div><div data-bbox=\"285 883 529 898\" data-label=\"Text\"><p>Quería ver a Mario más allá del</p></div><div data-bbox=\"542 331 827 430\" data-label=\"Text\"><p>estruendo de las armas e incluso más allá de sus intentos por impulsar un nuevo proyecto político y quería verlo, cuando aún, a pesar de los reveses, tenía esperanzas, quería volver al país y actuar políticamente para contribuir a sacar lo de su atraso.</p></div><div data-bbox=\"542 430 827 504\" data-label=\"Text\"><p>Sí, quería verlo sentado frente a Luis Cardoza y Aragón contando anécdotas y quería verlo abrazar a Lia en la casona de Coyoacán. Por eso no había escrito, por eso dejé correr el tiempo.</p></div><div data-bbox=\"542 502 827 686\" data-label=\"Text\"><p>Quería verlo proponer la creación de la Revista <i>Otra Guatemala</i>, que recogió su pensamiento y en la que no quiso aparecer como miembro del Consejo Editorial para no quemarnos para que nos permitieran sacar lo. Sí, quería verlo pensando en el futuro de la revista literaria y política <i>Jaguar Venado</i> que quería presentar en Guatemala. Sí, así quería verlo y no tendido en la funeraria Gayoso de México Distrito Federal, a donde llegué corriendo después de su muerte.</p></div><div data-bbox=\"542 686 827 786\" data-label=\"Text\"><p>Sí, no me quería ver haciendo guardia, ni tratando de ocultar las lágrimas. Ni abrazando compañeros que convivieron con él y lamentaban su muerte. Ni quería tampoco recorrer el largo trayecto para que sus restos descansaran junto a Yon Sosa.</p></div><div data-bbox=\"542 785 827 968\" data-label=\"Text\"><p>Ahora se rompe el silencio, porque quiero decirle a los profanadores de tumbas, a los cobardes que no respetan a los muertos, porque tampoco respetan a los vivos, que su actitud sólo demuestra su ruindad y sólo revela la podredumbre que llevan dentro. Quería decirle a los actores intelectuales y materiales del allanamiento de la tumba de Mario Payeras y Yon Sosa, quienes desaparecieron sus restos, que no crean que con ello borran las páginas de la historia que escribieron.</p></div><div data-bbox=\"596 968 824 983\" data-label=\"Text\"><p>* Columnista de <i>Siglo Veintiuno</i>.</p></div>",
+      "image_size": [
+        1418,
+        1833
+      ],
+      "prompt_tokens": 2953,
+      "new_tokens": 1314,
+      "preprocess_ms": 777.5599999427795,
+      "first_token_ms": 47849.0300000906,
+      "decode_ms": 136590.62000000477,
+      "tok_per_s": 9.612665935625405,
+      "elapsed_ms": 185217.21000003815
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      195,
+      1,
+      9255,
+      {
+        "browser": 196,
+        "gpu-process": 1853,
+        "utility": 92,
+        "renderer": 7114
+      }
+    ]
+  ],
+  "peak_rss_mb": 10517
+}

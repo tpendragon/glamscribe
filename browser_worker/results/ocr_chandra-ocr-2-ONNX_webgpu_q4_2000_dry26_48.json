@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8778.169999957085,
+  "results": [
+    {
+      "spec": "en_handwriting__10306b62_000",
+      "text": "<div data-bbox=\"585 51 937 207\" data-label=\"Text\"><p>115 Forest Avenue 30-<br/>Ottawa, Canada,<br/>6<sup>th</sup> May 1901.</p></div><div data-bbox=\"532 221 656 265\" data-label=\"Text\"><p>Dear Sir,</p></div><div data-bbox=\"514 252 962 759\" data-label=\"Text\"><p>Yours of 29<sup>th</sup> ult. arrived<br/>to hand and in reply permit-<br/>me to say that the subscription<br/>price per annum of the \"Ottawa<br/>News\" is $5.04. The publica-<br/>tion of which is at present<br/>suspended and on its con-<br/>tinuance I will mail<br/>you a copy. I am sending<br/>you a copy of the 2<sup>nd</sup> issue.<br/>I am sorry to say that the<br/>earlier numbers are all gone.</p></div><div data-bbox=\"519 766 954 948\" data-label=\"Text\"><p>Regarding Grammar<br/>and Dictionary in the Mohawk<br/>language, I might say that<br/>after considerable inquiry</p></div><div data-bbox=\"288 921 412 952\" data-label=\"Page-Footer\"><p>AM 2013-98</p></div>",
+      "image_size": [
+        1752,
+        1484
+      ],
+      "prompt_tokens": 2975,
+      "new_tokens": 365,
+      "preprocess_ms": 789.3099999427795,
+      "first_token_ms": 47688.32000005245,
+      "decode_ms": 30492.329999923706,
+      "tok_per_s": 11.937428199186837,
+      "elapsed_ms": 78969.95999991894
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 12287
+}

@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8172.030000090599,
+  "results": [
+    {
+      "spec": "ru_print__420df7d1_001",
+      "text": "<div data-bbox=\"19 16 238 267\" data-label=\"Image\"><img alt=\"Illustration of a family in a kitchen. A man in a blue jacket and cap is kneeling, working on a wheel. A woman in a white dress and apron stands behind him, and a small child is also present. There are various kitchen items like a stove and a bowl on the table.\"/></div><div data-bbox=\"263 112 480 213\" data-label=\"Text\"><p>У Німеччині, як і по всіх капіталістичних країнах, гаснуть домни, щодня закривають заводи та фабрики. Шахти припиняють роботу. Чимраз менше виробляють вугілля, чавуна, сталі.</p></div><div data-bbox=\"263 217 480 253\" data-label=\"Text\"><p><b>ГОЛОДНА СМЕРТЬ ЗАГРОЖУЄ КОЖНІЙ РОБІТНИЧІЙ РОДИНІ.</b></p></div><div data-bbox=\"263 261 480 296\" data-label=\"Text\"><p>Багато трудящих не мають роботи та хліба.</p></div><div data-bbox=\"263 294 482 394\" data-label=\"Text\"><p>Щодня нові маси голодних, зубожілих, пограбованих робітників капіталісти викидують за заводські брами. Раніше безробітні одержували допомогу від держави. Але уряд капіталістів скасував її.</p></div><div data-bbox=\"263 392 482 441\" data-label=\"Text\"><p>Ці гроші потрібні капіталістам на будівання панцерників та гармат.</p></div><div data-bbox=\"263 448 482 484\" data-label=\"Text\"><p><b>КАПІТАЛІСТИ ГОТУЮТЬ КРИВАВУ ВІЙНУ ПРОТИ КРАЇНИ РАД.</b></p></div><div data-bbox=\"263 491 484 622\" data-label=\"Text\"><p>Мільйони німецьких трудящих не мають притулку. Власники будинків викидають їх на вулицю: безробітному ні з чого сплачувати за приміщення. Цілий день він тиняється, шукає шматок хліба, а вночі доводиться спати по садах і під парканами.</p></div><div data-bbox=\"263 620 484 720\" data-label=\"Text\"><p>Тим часом крामीці повні краму: є їжа, і одяг, і взуття. У трудящих бракує грошей, щоб нагодувати та одягти свою родину, своїх дітей. Тільки капіталісти мають змогу купувати цей крам.</p></div><div data-bbox=\"263 718 484 817\" data-label=\"Text\"><p>Тисячі лантухів борошна, крупів, кави топлять капіталісти в морі. Це роблять для того, щоб менше було продуктів. Тоді підвищаються ціни і капіталісти матимуть більший прибуток.</p></div><div data-bbox=\"263 822 484 858\" data-label=\"Text\"><p><b>ГОЛОДНА СМЕРТЬ ЗА ГРОЖУЄ КОЖНІЙ РОБІТНІЧІЙ РОДИНІ.</b></p></div>",
+      "image_size": [
+        1830,
+        1420
+      ],
+      "prompt_tokens": 2953,
+      "new_tokens": 926,
+      "preprocess_ms": 764.4300000667572,
+      "first_token_ms": 33707.40499997139,
+      "decode_ms": 56265.764999985695,
+      "tok_per_s": 16.439836906158394,
+      "elapsed_ms": 90737.60000002384
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      99,
+      1,
+      9149,
+      {
+        "browser": 195,
+        "gpu-process": 1833,
+        "utility": 92,
+        "renderer": 7029
+      }
+    ]
+  ],
+  "peak_rss_mb": 12041
+}

@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7513.584999999963,
+  "results": [
+    {
+      "spec": "ja_woodblock__5f15d633_173",
+      "text": "<div data-bbox=\"795 165 885 940\" data-label=\"Text\"><p>その一人<small>ひと</small>ふ<small>ふ</small>る<small>る</small>。然<small>しか</small>る<small>る</small>と<small>と</small>今<small>いま</small>皇子<small>みこ</small>に<small>に</small>推<small>お</small>伏<small>ふ</small>ら<small>ら</small>る<small>る</small>。此<small>こ</small>れ<small>れ</small>身<small>み</small>と<small>と</small>動<small>うご</small>揺<small>ゆ</small>得<small>え</small>る<small>る</small></p></div><div data-bbox=\"705 165 795 940\" data-label=\"Text\"><p>だ<small>だ</small>か<small>か</small>る<small>る</small>勇<small>ゆう</small>猛<small>めう</small>大<small>たい</small>力<small>りく</small>の<small>の</small>人<small>ひと</small>小<small>こ</small>遇<small>あひ</small>る<small>る</small>こと<small>こと</small>る<small>る</small>。忍<small>おそ</small>ら<small>ら</small>く<small>く</small>此<small>こ</small>れ<small>れ</small><small>このひのちのち</small>日本<small>にほん</small>國<small>こくに</small>中<small>ちゆう</small>に<small>に</small>君<small>きみ</small>が<small>が</small>勇<small>ゆう</small>威<small>ゐ</small>み<small>み</small>及<small>およ</small>び<small>び</small>の<small>の</small>下<small>した</small>より<small>より</small>も<small>も</small>な<small>な</small>る<small>る</small></p></div>",
+      "image_size": [
+        1303,
+        1995
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 490,
+      "preprocess_ms": 751.8449999997392,
+      "first_token_ms": 35244.59500000067,
+      "decode_ms": 30859.299999999814,
+      "tok_per_s": 15.846114461442838,
+      "elapsed_ms": 66855.74000000022
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11751
+}

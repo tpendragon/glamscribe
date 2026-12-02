@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 10192.444999933243,
+  "results": [
+    {
+      "spec": "ar_manuscript__faceb2ac_020",
+      "text": "<div data-bbox=\"552 88 596 112\" data-label=\"Page-Header\">١٢</div>\n<div data-bbox=\"250 128 869 191\" data-label=\"Section-Header\">\n<h2>محمدی لدین کس محمدی بن محمدی</h2>\n</div>\n<div data-bbox=\"228 202 882 248\" data-label=\"Text\">\n<p>هذا الولی صانع كثير ما يجتمع عليه كسكرو عاقبتهم عهود و يعادوه كسكرو عاقبتهم</p>\n</div>\n<div data-bbox=\"237 250 882 306\" data-label=\"Text\">\n<p>عاقبتهم عهود في كسبهم ولا بد ان يخضعوا بعضهم لبعض بناسب الناس في بلد يوم الاحد الرابع</p>\n</div>\n<div data-bbox=\"271 311 882 353\" data-label=\"Text\">\n<p>لا بد من حركة الاعز و يسافر لجنده وانتساب السلطان ولا يحصلوا اقا يدر</p>\n</div>\n<div data-bbox=\"233 363 882 402\" data-label=\"Text\">\n<p>هذا المراد بطي لا يتم الا بعد سون و يحصل خير بسبب الناس واصهار والعاقبة عهود</p>\n</div>\n<div data-bbox=\"256 411 882 459\" data-label=\"Text\">\n<p>هذه حركة الى اجتماع المسرقي ولا بد من اجتماع بسلطان اوريس وفيها ا مزاج</p>\n</div>\n<div data-bbox=\"244 464 882 520\" data-label=\"Text\">\n<p>تحدث حوادث و يرضى السلطان ويخبره السودان وتخالف بعض الرعايا عليه و تحصل قتله</p>\n</div>\n<div data-bbox=\"250 527 882 566\" data-label=\"Text\">\n<p>كطعام يرضى قوى خاصصة الشعر وكعوس وفي جمات صنعاء يحصل قوط و غدو</p>\n</div>\n<div data-bbox=\"256 575 882 617\" data-label=\"Text\">\n<p>هذه الشركة لا خير فيها فان فيها شجار ومخاوف ولا يقع منها على طائل</p>\n</div>\n<div data-bbox=\"238 620 882 682\" data-label=\"Text\">\n<p>هذا المسمى من تحرك سرعوا بسبب صاحب قلما وكاتب او مجتم و ساحر يوم الخميس اول ليلة الاثنين وله شخص حجة ويودعه ان كان الخميس ايام فهو مفسد</p>\n</div>\n<div data-bbox=\"268 687 882 726\" data-label=\"Text\">\n<p>هذه كمن فيها حوادث يا ارض و يقوم القاييم فيها وتغلو اصنعاء</p>\n</div>\n<div data-bbox=\"252 734 882 782\" data-label=\"Text\">\n<p>توكل على الله و صلح ويكون يوم الاحد ولا بد من اجتماع بعضهم واصدقا وفيه يقوم</p>\n</div>\n<div data-bbox=\"244 796 882 839\" data-label=\"Text\">\n<p>يعاد وهم الناس وتحدث فيهم الامراض والحس ومخاوف وهم اشقبا والله اعلم</p>\n</div>",
+      "image_size": [
+        1373,
+        1893
+      ],
+      "prompt_tokens": 2982,
+      "new_tokens": 842,
+      "preprocess_ms": 788.4650000333786,
+      "first_token_ms": 58173.109999895096,
+      "decode_ms": 65680.70500004292,
+      "tok_per_s": 12.80436925881734,
+      "elapsed_ms": 124642.27999997139
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      136,
+      1,
+      9133,
+      {
+        "browser": 198,
+        "gpu-process": 1773,
+        "utility": 92,
+        "renderer": 7070
+      }
+    ]
+  ],
+  "peak_rss_mb": 10993
+}

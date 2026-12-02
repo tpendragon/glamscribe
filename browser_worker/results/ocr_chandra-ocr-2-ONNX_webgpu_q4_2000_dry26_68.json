@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9007.549999952316,
+  "results": [
+    {
+      "spec": "en_print__47192e23_011",
+      "text": "<div data-bbox=\"565 108 650 129\" data-label=\"Page-Header\">( 12 )</div>\n<div data-bbox=\"317 141 898 329\" data-label=\"Text\">\n<p>warrantable weapons. The <i>Jews</i> were of a litigious temper, and it grew upon them as they drew near their end. Invested with a roman army they would turn their swords against one another, and nothing short of slavery or death could cure them of malignant practices. So the <i>Asian</i> churches were ever bickering among themselves, till at length the fables of mahomet were impo'sd upon them, and his successors have since ruled them with a rod of iron.</p>\n</div>\n<div data-bbox=\"317 349 899 481\" data-label=\"Text\">\n<p>Certain it is, that there are articles of great importance in policy and religion, which claim the attention and concern of society. But when men let loose a malevolent spirit upon any subject, and catch fire at every thing, it is no more than may reasonably be expected, that they be consumed in their own flames.</p>\n</div>\n<div data-bbox=\"351 500 688 522\" data-label=\"Section-Header\">\n<h3>3. Idleness and extravagance.</h3>\n</div>\n<div data-bbox=\"317 537 902 748\" data-label=\"Text\">\n<p>These bring on poverty; and like a consumption waste the substance and reduce to the dust. Neither personal subsistence can be obtained, nor families supported, nor the public current charges defrayed, without industry. Agriculture and merchandize decay in proportion to the relaxation of the hand of diligence, and want comes on like an <i>armed man</i>. Sumptuous dress, equipage, and living beyond the income of those who affect them, are equally fatal. These things melt estates, produce</p>\n</div>\n<div data-bbox=\"941 142 1000 314\" data-label=\"Text\">\n<p>duce<br/>And<br/>chara<br/>they<br/>sink<br/>oppo<br/>just t<br/>whic<br/>ways</p>\n</div>\n<div data-bbox=\"971 337 1000 354\" data-label=\"Text\">\n<p>4.</p>\n</div>\n<div data-bbox=\"941 369 1000 712\" data-label=\"Text\">\n<p>H<br/>great<br/>will<br/>and<br/>are i<br/>Tho<br/>to vi<br/>the t<br/>filled<br/>out o<br/>ceed<br/>the<br/>busin<br/>aroun<br/>vailin<br/>the<br/>proc<br/>expi</p>\n</div>",
+      "image_size": [
+        1274,
+        2000
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 671,
+      "preprocess_ms": 787.4749999046326,
+      "first_token_ms": 48477.22500002384,
+      "decode_ms": 53413.85500001907,
+      "tok_per_s": 12.543561965332042,
+      "elapsed_ms": 102678.55499994755
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      112,
+      1,
+      9081,
+      {
+        "browser": 196,
+        "gpu-process": 1776,
+        "utility": 92,
+        "renderer": 7017
+      }
+    ]
+  ],
+  "peak_rss_mb": 11736
+}

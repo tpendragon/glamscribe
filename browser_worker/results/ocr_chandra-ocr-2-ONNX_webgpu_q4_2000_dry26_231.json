@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8020.535000085831,
+  "results": [
+    {
+      "spec": "ru_print__846303b5_006",
+      "text": "<div data-bbox=\"85 74 908 549\" data-label=\"Image\">\n<img alt=\"A colorful illustration of a night landscape. At the top, a dark blue sky contains a large, smiling orange moon and several smaller, star-shaped stars, each with a human-like face. Below the sky, a rocky stream flows through a lush, green landscape. A green lizard is visible in the foreground on the left. A small bird with a blue and white head is perched on a rock on the right. The scene is filled with various plants, including ferns, flowers, and a large, leafy tree on the right side. The illustration is framed by decorative blue borders on the left and right sides.\"/>\n</div>\n<div data-bbox=\"92 551 290 673\" data-label=\"Image\">\n<img alt=\"A decorative initial letter 'С' (C) in a square frame. The letter is green with a brown, textured border. Below the frame, there is a row of seven small, downward-pointing triangles.\"/>\n</div>\n<div data-bbox=\"307 571 921 967\" data-label=\"Text\">\n<p>РЕБРО-ПЪНЕСТО ПОТОЧЕ<br/>\n    ИЗЪ БАЛКАНА ШАВЛА,<br/>\n    ДБТО МИНЕ ВСИЧКО БУДИ,<br/>\n    ВСИЧКО ОСВЪЖАВА .<br/>\n    ТУКЪ СЕ ЛЪВЕ КРАЙ СКАЛАТА,<br/>\n    ЛЪВЕ И ИЗВИВА,<br/>\n    ТАМЪ ЗАБЪБЛИ И СЕ ШУМНО<br/>\n    ВЪ КАМЪНАКА СКРИВА .<br/>\n    А НОЩЪ ЗВЕЗДИ И МЪСЕЦЪ<br/>\n    ЩОМЪ ГО ВИДЯТЬ, ТРЕПНАТЬ<br/>\n    И ЗАСМЪНО ГО ПОГЛЕЖДАТЬ<br/>\n    И ЗА НЕГО ШЕПНАТЬ .</p>\n</div>",
+      "image_size": [
+        1391,
+        1869
+      ],
+      "prompt_tokens": 2939,
+      "new_tokens": 472,
+      "preprocess_ms": 765.5800000429153,
+      "first_token_ms": 33276.454999923706,
+      "decode_ms": 28342.84000003338,
+      "tok_per_s": 16.61795359954914,
+      "elapsed_ms": 62384.875
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10879
+}

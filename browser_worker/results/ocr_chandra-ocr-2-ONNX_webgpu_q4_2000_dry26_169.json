@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9505.914999961853,
+  "results": [
+    {
+      "spec": "ja_print__205eb36c_004",
+      "text": "<div data-bbox=\"718 324 888 865\" data-label=\"Text\">\n<p>ヤワでも、パリ、スマトラ、マライなどにも、この物語に紹介されてゐる影畫人形芝居が、昔から今に至るまで行はれてゐますが、それらは彼等の國をひらいて下さつた神さまや、武勇すぐれた英雄や、德望高い御先祖の靈を祭つて、その大きな力や輝かしい榮譽にあやかりますやうにと祈願する爲に催されたものであります。</p>\n</div>\n<div data-bbox=\"564 327 718 872\" data-label=\"Text\">\n<p>例へば爪哇では、ワン・アルワなどといふ影畫芝居がありますが、これを行ふ前には、祭司であると共に、演技指導者をかねてゐるダランが、開演に先きだつて、乳香を焚き、跪拜し、祈禱して、崇嚴な儀式を行ひ、それからこの本の挿畫にあるやうな水牛の皮で作つた極彩色の姿をすかし彫りに</p>\n</div>\n<div data-bbox=\"549 220 912 303\" data-label=\"Image\">\n<img alt=\"Illustration of various fruits and vegetables, including a long pepper pod and several round fruits or vegetables.\"/>\n</div>\n<div data-bbox=\"135 182 424 482\" data-label=\"Text\">\n<p>した操人形を取り出し、幕のうしろに吊るされた燈明に依つてその影を幕に寫し出し、ガムラン音楽の奏樂につれていろいろの樂劇を演じるのであります。それらは國造りの神話傳說とか、印度から渡つて來た宗教的な長篇叙事詩物語とか、建國以來の歴史的英雄偉人の業績をうたつた物語等であります。</p>\n</div>\n<div data-bbox=\"105 198 128 459\" data-label=\"Text\">\n<p>南の國のそれらも、日本をは</p>\n</div>\n<div data-bbox=\"95 504 440 882\" data-label=\"Image\">\n<img alt=\"Illustration of a shadow puppet performance. Three figures are seated on the floor in front of a screen. The screen displays a grid of 24 shadow pup faces, arranged in four rows and six columns. The figures appear to be operating the puppets.\"/>\n</div>\n<div data-bbox=\"262 905 271 920\" data-label=\"Page-Footer\">\n<p>4</p>\n</div>\n<div data-bbox=\"718 901 729 916\" data-label=\"Page-Footer\">\n<p>3</p>\n</div>",
+      "image_size": [
+        1841,
+        1413
+      ],
+      "prompt_tokens": 2997,
+      "new_tokens": 675,
+      "preprocess_ms": 816.0950000286102,
+      "first_token_ms": 49854.264999985695,
+      "decode_ms": 62633.15499997139,
+      "tok_per_s": 10.761073747607124,
+      "elapsed_ms": 113303.5149999857
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11362
+}

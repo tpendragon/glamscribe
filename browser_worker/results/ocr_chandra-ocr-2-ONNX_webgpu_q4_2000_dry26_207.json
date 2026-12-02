@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8075.055000066757,
+  "results": [
+    {
+      "spec": "med_latin__6f181f31_216",
+      "text": "<div data-bbox=\"375 42 402 68\" data-label=\"Page-Header\"><p>U</p></div>\n<div data-bbox=\"800 38 825 52\" data-label=\"Page-Header\"><p>107</p></div>\n<div data-bbox=\"95 88 385 498\" data-label=\"Text\">\n<p>pro festo super cilium scribarum<br/>\n  &amp; phariseorum iudeorum in uicā<br/>\n  quā de gentium salute torquent<br/>\n  insinuat: quibus ipse loquitur<br/>\n  &amp; mendico uobis: quia publican<br/>\n  &amp; meretrices pcedente uos in reg<br/>\n  nodi. Conuiuantib; cum dno<br/>\n  publicanis: pharisei murmuran<br/>\n  tes deieunio gloriantur: ubi pri<br/>\n  molexi &amp; gratia quantā ret<br/>\n  distantia declaratur: Quia qui<br/>\n  legem sequuntur: reuinentur<br/>\n  famem patiantur æternam: qui<br/>\n  uero uerbum in interioribus ani<br/>\n  me receperunt: alimēti celestis<br/>\n  &amp; fontis ubi estate recreati: esurire<br/>\n  &amp; sitice non possunt;</p>\n</div>\n<div data-bbox=\"45 500 370 568\" data-label=\"Text\">\n<p>LXXII. ALIIS AUDI ENS ALT: NON OPUS<br/>\n  EST VALENTIBUS MEDICUS SED<br/>\n  MALE HABENTIBUS; Suggillat</p>\n</div>\n<div data-bbox=\"45 570 370 835\" data-label=\"Text\">\n<p>H. scribas &amp; phariseos: qui iustos se<br/>\n  putantes peccatorum consortia<br/>\n  declinabant: se ipsum medicum<br/>\n  dicit: qui miro medicandi genere<br/>\n  vulneratus est propter Iniquitates<br/>\n  nras: &amp; luore eius sanati sumus:<br/>\n  sanos autem &amp; iustos appellat eos:<br/>\n  qui ignorantēs di iustitiam: &amp; quā<br/>\n  uolentes constituere: iustitiae di<br/>\n  non sunt subiecti: qui ex lege p<br/>\n  sumentes: euangelii gratiam</p>\n</div>\n<div data-bbox=\"425 88 730 840\" data-label=\"Text\">\n<p>non querunt; s; omnes male<br/>\n  habentes peccatores uocat eos:<br/>\n  qui sue fragilitatis conscientia<br/>\n  deuiſti: nec per legem se iusti<br/>\n  ficari posse uidentes: xpī gratia<br/>\n  penitendo colla submittunt:<br/>\n  dum uerū subiungit:<br/>\n  EUNTES AUTEM DISCITE QUID<br/>\n  EST MISERICORDIAM VOLE<br/>\n  ET NON SACRIFICIUM<br/>\n  Eisdem phariseis de falsa iustitia<br/>\n  timentibus: &amp; iam consilium<br/>\n  correctionis ostendit: Admonē<br/>\n  namque eos ut per opera miseri<br/>\n  cordie sibi &amp; ipsi supernae<br/>\n  misericordie præmia conqui<br/>\n  rant: &amp; non contemptis pauperū<br/>\n  necessitatibus: per oblationē<br/>\n  se sacrificiorum dñi placare<br/>\n  confidant: p̄posuit autem eis<br/>\n  testimonium de propheta: &amp;<br/>\n  hoc illos euntes discere iussit:<br/>\n  Euntes uidelicet &amp; ceteritate<br/>\n  stultæ ut operationis: addiligen<br/>\n  tiorem scripture scie meditatio<br/>\n  nem quæ misericordiam maxime<br/>\n  commendat: Unde &amp; suum demi<br/>\n  sericordia exemplū eis p̄ponit dicant:<br/>\n  NON ENIM UENI VOCARE IYS<br/>\n  TOS SED PECCATORES: Id est<br/>\n  ad hoc ueni non ut falso se iusti</p>\n</div>\n<div data-bbox=\"385 790 410 810\" data-label=\"Text\">\n<p>M.</p>\n</div>",
+      "image_size": [
+        1503,
+        1730
+      ],
+      "prompt_tokens": 2983,
+      "new_tokens": 1117,
+      "preprocess_ms": 754.75,
+      "first_token_ms": 34357.58500003815,
+      "decode_ms": 67647.50499999523,
+      "tok_per_s": 16.49728249401184,
+      "elapsed_ms": 102759.84000003338
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      111,
+      1,
+      9226,
+      {
+        "browser": 196,
+        "gpu-process": 1814,
+        "utility": 92,
+        "renderer": 7124
+      }
+    ]
+  ],
+  "peak_rss_mb": 11795
+}

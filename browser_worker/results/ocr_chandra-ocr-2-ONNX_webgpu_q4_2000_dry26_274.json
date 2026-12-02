@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9221.5,
+  "results": [
+    {
+      "spec": "table_zh__4163455f_018",
+      "text": "<div data-bbox=\"362 86 528 115\" data-label=\"Section-Header\">\n<h2 style=\"text-align: center;\">民国档案</h2>\n</div>\n<div data-bbox=\"38 159 895 878\" data-label=\"Table\">\n<table border=\"1\">\n<thead>\n<tr>\n<th>全宗号</th>\n<th>全宗名称</th>\n<th>起止年代</th>\n<th>总数</th>\n<th>备注</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>J001</td>\n<td>江西省青年留训所</td>\n<td>1940-1945</td>\n<td>537</td>\n<td></td>\n</tr>\n<tr>\n<td>J002</td>\n<td>江西省洋溪特别刑事法庭</td>\n<td>1933-1935</td>\n<td>733</td>\n<td></td>\n</tr>\n<tr>\n<td>J003</td>\n<td>军警政宪特司法、党务单人材料</td>\n<td>1937-1949</td>\n<td>1703</td>\n<td></td>\n</tr>\n<tr>\n<td>J004</td>\n<td>南昌高等特种刑事法庭</td>\n<td>1948-1949</td>\n<td>192</td>\n<td></td>\n</tr>\n<tr>\n<td>J005</td>\n<td>财政部缉私署江西缉私分处</td>\n<td>1942-1945</td>\n<td>618</td>\n<td></td>\n</tr>\n<tr>\n<td>J006</td>\n<td>江西省动员委员会</td>\n<td>1937-1949</td>\n<td>181</td>\n<td></td>\n</tr>\n<tr>\n<td>J007</td>\n<td>中国国民党江西省执行委员会</td>\n<td>1925-1949</td>\n<td>329</td>\n<td></td>\n</tr>\n<tr>\n<td>J008</td>\n<td>皖赣监察使署</td>\n<td>1938-1948</td>\n<td>1461</td>\n<td></td>\n</tr>\n<tr>\n<td>J009</td>\n<td>中国青年党江西省执行委员会</td>\n<td>1946-1948</td>\n<td>25</td>\n<td></td>\n</tr>\n<tr>\n<td>J010</td>\n<td>中国民主社会党江西省委员会</td>\n<td>1946-1948</td>\n<td>34</td>\n<td></td>\n</tr>\n<tr>\n<td>J011</td>\n<td>三民主义青年团江西支团部</td>\n<td>1939-1948</td>\n<td>49</td>\n<td></td>\n</tr>\n<tr>\n<td>J012</td>\n<td>各种协会、学会、帮会</td>\n<td>1947-1949</td>\n<td>24</td>\n<td></td>\n</tr>\n</tbody>\n</table>\n</div>\n<div data-bbox=\"435 925 462 940\" data-label=\"Page-Footer\">\n<p style=\"text-align: center;\">17</p>\n</div>",
+      "image_size": [
+        1306,
+        1991
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 881,
+      "preprocess_ms": 823.6999999284744,
+      "first_token_ms": 36599.86500000954,
+      "decode_ms": 54985.79000008106,
+      "tok_per_s": 16.004134886462534,
+      "elapsed_ms": 92409.35500001907
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11666
+}

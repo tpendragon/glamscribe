@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8023.620000004768,
+  "results": [
+    {
+      "spec": "med_vern__d8d4c205_224",
+      "text": "<div data-bbox=\"54 59 659 846\" data-label=\"Text\"><p>106<br/>And aday in hemy sal be contende<br/>pe tyme pat nemy salt hane ende<br/>ven salt pat day als pe bote vs leys<br/>to more ven many tholfsande zey<br/>And als long in hell salt be myghte<br/>Als day salt be in hemy byghte<br/>And y salt day ay be contende<br/>And myghte in hell byth ostron ende<br/>for als schort als a day es hey<br/>to regarde of atholfsande zey<br/>ze es atholfsande zey les<br/>to regarde of tyme endes<br/>saynt albstyn tels in a sermon<br/>pat a day hey may be aparcone<br/>of atholfsande zey als men my so<br/>All if pat porcone lytell be<br/>for pe space of atholfsande zey es<br/>to porcone of tyme endes<br/>for if atholfsande zey here<br/>porcone of endlesnes here<br/>after atholfsande zey to cast<br/>Endes culde cose at ye last<br/>And reson ibilt noght of endlesnes<br/>suffy it be schort ven it es<br/>for if endlesnes any end might hadde<br/>ven hey it vnypply endlesnes cast<br/>for in endlesnes es contende<br/>All tyme pat may hane none ende<br/>ven semes it ibett als I sayde so<br/>pat lif in hemy salt last any more<br/>forchy all man ibyt heft stedfast<br/>culde ote pat lyf pat ay salt last<br/>pe ibilt all man may lyghtly syn<br/>pat hey life ibete I ibilt fle syn</p></div>",
+      "image_size": [
+        1314,
+        1978
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 427,
+      "preprocess_ms": 751.1050000190735,
+      "first_token_ms": 34524.60000002384,
+      "decode_ms": 25657.37000000477,
+      "tok_per_s": 16.60341648422737,
+      "elapsed_ms": 60933.075000047684
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      69,
+      1,
+      9228,
+      {
+        "browser": 196,
+        "gpu-process": 1812,
+        "utility": 92,
+        "renderer": 7129
+      }
+    ]
+  ],
+  "peak_rss_mb": 11663
+}

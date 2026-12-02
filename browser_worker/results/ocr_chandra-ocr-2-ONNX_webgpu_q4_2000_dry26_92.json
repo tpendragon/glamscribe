@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8705.215000033379,
+  "results": [
+    {
+      "spec": "en_typescript__e7b4db01_002",
+      "text": "<div data-bbox=\"144 49 690 68\" data-label=\"Text\"><p># # #<br/>Addressed to; Mrs. Grace Parr at Mrs. Sloughs, Lancaster<sup>1</sup></p></div><div data-bbox=\"743 27 803 66\" data-label=\"Text\"><p>stet</p></div><div data-bbox=\"142 109 280 124\" data-label=\"Text\"><p>My Dear Sister</p></div><div data-bbox=\"702 84 963 135\" data-label=\"Text\"><p>put caps l.c. except<br/>Proper names.</p></div><div data-bbox=\"138 140 914 832\" data-label=\"Text\"><p>This day our dear Mother Received a letter from you By which I find you have had some Account of our Late Situation, and seem anxious for a true one. To Begin on Sunday I forgot the day of the month G- Howe with his army arrived in Trenton. I had not at this time been out of my Room (being confin'd with a Sore throat and fever) for a Week Monday. They had got no further. Captain Tom Houston with the Captain of the Province Ship and several other officers &amp; About fifty Sailors Came a Shoar to Seize a Quantity of flour that was put in My Stores and Came up to the House to Dine. Immediately after dinner all went away. Nothing more did I hear from either Army till Thirsday when in the afternoon of that day some of the British Light Horse came to the House and demanded the Rebels that was Secreted there. I had yet never been down stairs, but being in our dear mother's room I could hear and see every thing that passed. I through up the window and assured them I had no rebels in nor to my knowledge about my house. They went away up the lane where was their captain &amp; took my poor old Dick<sup>2</sup> with them who they put many questions to &amp; received the same answers they had from me. The captain then sent two men to the house &amp; said I must come to the fence to him. This was a message I did not much like &amp; ventured to tell them I had been unwell &amp; did not think it safe to go so far. They then rode off, &amp; presently returned with the captain's compliments to beg it as a favor I would endeavour to reach to the pails as he dare not venture nearer the house. Upon this polite request I ventur'd alone for none of my family dare go with me. Upon my going up to him he behaved with the utmost politeness, declared his uneasiness at being oblig<sup>d</sup> to ask me out of my house, begged to know (as it could answer no good to deny it) wether I had any rebels secreted</p></div><div data-bbox=\"41 351 116 600\" data-label=\"Text\"><p>Picture of House</p></div>",
+      "image_size": [
+        1422,
+        1829
+      ],
+      "prompt_tokens": 2953,
+      "new_tokens": 686,
+      "preprocess_ms": 830.329999923706,
+      "first_token_ms": 46918.94500005245,
+      "decode_ms": 63487.23000001907,
+      "tok_per_s": 10.789571383092225,
+      "elapsed_ms": 111236.50499999523
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10824
+}

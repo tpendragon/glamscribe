@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7664.4000000003725,
+  "results": [
+    {
+      "spec": "es_pamphlet__9bc4456f_001",
+      "text": "<div data-bbox=\"31 529 234 559\" data-label=\"Section-Header\"><p>COMISION EPISCOPAL DE PASTORAL SOCIAL - CÁRITAS<br/>CONFERENCIA EPISCOPAL BOLIVIANA</p></div><div data-bbox=\"31 567 108 597\" data-label=\"Text\"><p>Mons. Luis M. Casey<br/>OBISPO PRESIDENTE</p></div><div data-bbox=\"31 606 121 635\" data-label=\"Text\"><p>Roberto Barja<br/>SECRETARIO EJECUTIVO</p></div><div data-bbox=\"31 645 116 674\" data-label=\"Text\"><p>Juan Carlos Núñez<br/>SECRETARIO ADJUNTO</p></div><div data-bbox=\"31 685 253 715\" data-label=\"Text\"><p>PROGRAMA: TIERRA<br/>ENCARGADA: Ma. del Carmen Almendras</p></div><div data-bbox=\"31 724 212 740\" data-label=\"Text\"><p>FINANCIAMIENTO: CARITAS ESPAÑA</p></div><div data-bbox=\"31 750 312 780\" data-label=\"Text\"><p>CARTILLA: \"El Agua, Fuente de Vida y Don Para Todos\"<br/>AUTOR: Conferencia Episcopal Boliviana</p></div><div data-bbox=\"31 775 127 803\" data-label=\"Text\"><p>RESUMEN Y ADAPTACIÓN<br/>DEL TEXTO:</p></div><div data-bbox=\"146 790 253 883\" data-label=\"Text\"><p>Ma. del Carmen Almendras<br/>Marcelo Ortega Aramayo<br/>Marcelo Ortega Aramayo<br/>Maria Gutiérrez<br/>Gonzalo Llanos<br/>PROGRAMA TIERRA<br/>VISUALL - 2490450</p></div><div data-bbox=\"31 813 100 882\" data-label=\"Text\"><p>DISEÑO:<br/>COLABORACIÓN:<br/>ILUSTRADOR:<br/>EDICIÓN:<br/>IMPRESIÓN:</p></div><div data-bbox=\"29 892 123 907\" data-label=\"Text\"><p>La Paz, Octubre de 2003</p></div><div data-bbox=\"671 125 821 150\" data-label=\"Section-Header\"><h2>PRESENTACION</h2></div><div data-bbox=\"570 208 926 312\" data-label=\"Text\"><p>Como Equipo del Programa Tierra , es una alegría poder presentarles el presente documento que es un resumen didáctico de la Carta Pastoral del Agua \"EL AGUA, Fuente de Vida y Don Para Todos\".</p></div><div data-bbox=\"570 342 927 527\" data-label=\"Text\"><p>Los Obispos de Bolivia, el mes de enero del año 2003 presentaron esta maravillosa carta que nos brinda un panorama de la situación del agua en el mundo y en nuestro país, al mismo tiempo que se brindan orientaciones y sugerencias para asegurar que este Don que Dios nos ha regalado, llegue a todos sus hijos e hijas a su debido tiempo, en su justa medida y sin haber sido dañada.</p></div><div data-bbox=\"570 558 928 691\" data-label=\"Text\"><p>Esperamos que el presente material sirva para que todos los hermanos y hermanas, con quienes trabajamos, puedan analizar y compartir con sus comunidades los contenidos que se brindan, para motivar a asumir el compromiso de cuidar y respetar al Agua, como parte importante de nuestra vida.</p></div><div data-bbox=\"570 719 928 798\" data-label=\"Text\"><p>Con esa esperanza, les invitamos a leer y utilizar críticamente esta cartilla y que Nuestro Creador les ilumine en su trabajo de compromiso social.</p></div><div data-bbox=\"671 826 825 876\" data-label=\"Text\"><p><b>PROGRAMA TIERRA<br/>CEPAS CARITAS</b></p></div><div data-bbox=\"729 882 768 902\" data-label=\"Text\"><p><b>2003</b></p></div>",
+      "image_size": [
+        1982,
+        1312
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 1065,
+      "preprocess_ms": 731.1650000000373,
+      "first_token_ms": 35037.78500000015,
+      "decode_ms": 67657.45999999996,
+      "tok_per_s": 15.72627763442495,
+      "elapsed_ms": 103426.41000000015
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 12150
+}

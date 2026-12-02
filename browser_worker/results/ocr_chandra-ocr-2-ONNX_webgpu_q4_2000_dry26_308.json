@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7725.450000001118,
+  "results": [
+    {
+      "spec": "zh_toc__deda090d_001",
+      "text": "<div data-bbox=\"344 121 585 151\" data-label=\"Section-Header\"><p>目 录</p></div><div data-bbox=\"118 171 837 864\" data-label=\"Table-Of-Contents\"><p>前言..... ( 1 )</p><p>商丘县档案馆简介..... ( 1 )</p><p>商丘县档案馆概况..... ( 1 )</p><p>馆藏档案、资料概况..... ( 5 )</p><p>全宗简介..... ( 9 )</p><p>机关..... ( 9 )</p><p>中共商丘县委 ( 1948年至1986年) ..... ( 9 )</p><p>县委历史沿革..... ( 9 )</p><p>县委历届领导班子变化情况..... ( 13 )</p><p>县委办公室 ( 1949年— ) ..... ( 21 )</p><p>组织部 ( 1950年—1986年) ..... ( 23 )</p><p>老干部局 ( 1982年—1985年) ..... ( 24 )</p><p>宣传部 ( 1950年—1985年) ..... ( 25 )</p><p>统战部 ( 1955年—1985年) ..... ( 26 )</p><p>对台办 ( 1979年—1983年) ..... ( 27 )</p><p>农工部 ( 1954年—1985年) ..... ( 28 )</p><p>纪检会 ( 1952年—1985年) ..... ( 29 )</p></div>",
+      "image_size": [
+        1347,
+        1930
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 413,
+      "preprocess_ms": 745.5399999991059,
+      "first_token_ms": 34771.11500000022,
+      "decode_ms": 26314.894999999553,
+      "tok_per_s": 15.656532165528573,
+      "elapsed_ms": 61831.54999999888
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11607
+}

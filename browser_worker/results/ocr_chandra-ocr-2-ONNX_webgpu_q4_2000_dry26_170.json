@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9153.504999995232,
+  "results": [
+    {
+      "spec": "ja_print__21ae55e8_000",
+      "text": "<div data-bbox=\"754 71 922 232\" data-label=\"Section-Header\">\n<h1>大震災 記念日</h1>\n</div>\n<div data-bbox=\"862 258 925 716\" data-label=\"Text\">\n<p>九月一日 緩む心のねぢをまけ</p>\n</div>\n<div data-bbox=\"875 729 914 866\" data-label=\"Text\">\n<p>(標語—東京市選)</p>\n</div>\n<div data-bbox=\"754 272 857 888\" data-label=\"Text\">\n<p>来る九月一日を期し各位の御賛成を得て左の方法により昨秋の大震災を追想してお互ゝ反省したいと思ひます</p>\n</div>\n<div data-bbox=\"729 757 784 838\" data-label=\"Text\">\n<p>主催</p>\n</div>\n<div data-bbox=\"590 726 716 892\" data-label=\"Text\">\n<p>東京府<br/>東京市</p>\n</div>\n<div data-bbox=\"522 726 580 892\" data-label=\"Text\">\n<p>東京商業會議所</p>\n</div>\n<div data-bbox=\"455 726 514 896\" data-label=\"Text\">\n<p>東京實業組合會</p>\n</div>\n<div data-bbox=\"464 907 635 927\" data-label=\"Text\">\n<p>(大塚文省社納)</p>\n</div>\n<div data-bbox=\"292 126 714 693\" data-label=\"Text\">\n<p>午前十一時五十八分を期し市電は一分間停車、社寺等は鼓鐘を工場船舶等は汽笛を鳴らすこと。同時に一般の人はこの間祈念黙想すること、奢侈を排し遊樂に類する行動をつしみ『おーろい』を用ひず酒類を断つこと、努力と節約とによりて剩し得たるものは記念貯蓄若くは公益事業等に寄進する等この日を意義ありしむること、各自防火其の他非常時に處する平素の用意を講ずること、</p>\n</div>\n<div data-bbox=\"84 84 254 116\" data-label=\"Text\">\n<p>九月一日</p>\n</div>\n<div data-bbox=\"84 131 254 192\" data-label=\"Text\">\n<p>遭難 甲 死者 亡者 式</p>\n</div>\n<div data-bbox=\"84 205 254 262\" data-label=\"Text\">\n<p>被服所 本 廠 區 跡</p>\n</div>\n<div data-bbox=\"100 272 240 514\" data-label=\"Text\">\n<p>午前九時 府市合同甲祭<br/>\n    午前十時 神道聯合祭典<br/>\n    午後二時 佛教聯合法會</p>\n</div>\n<div data-bbox=\"84 553 254 614\" data-label=\"Text\">\n<p>大震災 講 演 會 記念</p>\n</div>\n<div data-bbox=\"112 628 227 925\" data-label=\"Text\">\n<p>午後一時 東京府商獎勵館 丸の内府廳構内<br/>\n    午後一時 東京自治會館 上野公園内</p>\n</div>",
+      "image_size": [
+        1344,
+        1935
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 890,
+      "preprocess_ms": 805.0249999761581,
+      "first_token_ms": 48202.30500006676,
+      "decode_ms": 90850.70999991894,
+      "tok_per_s": 9.785284011548102,
+      "elapsed_ms": 139858.03999996185
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      150,
+      1,
+      9012,
+      {
+        "browser": 196,
+        "gpu-process": 1742,
+        "utility": 92,
+        "renderer": 6982
+      }
+    ]
+  ],
+  "peak_rss_mb": 10627
+}

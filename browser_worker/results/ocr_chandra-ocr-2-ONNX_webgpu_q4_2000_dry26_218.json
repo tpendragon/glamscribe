@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8127.759999990463,
+  "results": [
+    {
+      "spec": "med_vern__2cf40059_151",
+      "text": "<div data-bbox=\"182 106 417 125\" data-label=\"Section-Header\"><p><b>Les commandemens</b></p></div><div data-bbox=\"162 125 566 787\" data-label=\"Text\"><p><b>S</b>ont dist il fait tut un oinant<br/>Q'ie afans amans oinant<br/>Dilleurs nes vent ie de par laint<br/>A il neu d'omant ia desptur<br/>A e sai sur: mais fais les ait<br/>A u plus loyamment que ie say li<br/>dier di alain: done mestuel q'innables<br/>T ou cuer nest nue bu tenables<br/>A un est malement play de toute<br/>B n en sai la nerite toute<br/>L autre ionr lessier me dousis<br/>p quortune me toussis<br/>o o homage: et fais deffense<br/>t demoi plante doleruse<br/>t redisoies deffemance<br/>Q' l uert pas certaine enfience<br/>t por fol ues teteuories<br/>Q nt eumio seruse manories<br/>t ta cordies auison<br/>A estioies tubu manuais hpu<br/><b>S</b>ire por dieu ofez enfu<br/>S i sauer q pas ne me fin<br/>t sis mo les: bu me somuent<br/>S icome faire le conuent<br/>A ceuk qui qui sont en vre homage<br/>A eme tng pas sau: faulle a sage<br/>A un me repus mit malement<br/>E l me sarmouna longuement<br/>t bu audu p peschier<br/>v ze seruse empeschier<br/>R arison qnt amo: fu venne<br/>S me lenai ie pas aene<br/>T aut p seult mettre sentete<br/>o au saz faulle q ie ne mete<br/>D ont me fist: plus manais<br/>R arison ne mesmonuua iamais</p></div><div data-bbox=\"595 98 960 640\" data-label=\"Text\"><p><b>D</b>e chose qui contre vous aille<br/>R e contre autres: qui garres daillo<br/>S e dieu plest: q quil me amegne<br/>T ant co mo cuer auo: seteugne<br/>Q ui bu se tendra ce sachiez<br/>S il ne mest du cors esachiez<br/>F orment neis: mangre me sai<br/>D etant: co ie le me pensai<br/>t quaudience li dome<br/>S i pa quil me soit pronne<br/>C ar ie: por ma me amender<br/>S io vous plait a omander<br/>V ent saz iamais iason e sinure<br/>E n vre loy mourir i vivre<br/>A est riens qui de mo cuer lefface<br/>Q ue ia por chose que ie face<br/>A tropis: mour ne me toigne<br/>F or en faisant vre lesongue<br/>A un me premgne en mesine len<br/>D ont leuis pl: volentiers ceun<br/>C ar nus ua: ce ne dont ie point<br/>T ant de delit come en ce point<br/>t al qui plouer me condunt<br/>Q nt aussi mort me trouueront<br/>p misent dire biar tous amis<br/>T u qui tes en cestu point mis<br/>O rest il voir: sau: point de fablo<br/>B u est ceste mort conuenable<br/>A la vie que tu menories<br/>Q nt lame avec le cors tenories</p></div><div data-bbox=\"560 640 940 787\" data-label=\"Text\"><p><b>D</b>ar mo ches ordis q lages du<br/>Q r vi ie bu que mes homages<br/>E st entoi tres bu emploier<br/>T uues pas des faus renoir<br/>D es iations qui le mere uoient<br/>Q nt il ont fait ce quil querdien<br/>A it est enterins tes courages</p></div>",
+      "image_size": [
+        1292,
+        2000
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 963,
+      "preprocess_ms": 747.8150000572205,
+      "first_token_ms": 33596.80999994278,
+      "decode_ms": 58435.91499996185,
+      "tok_per_s": 16.462478597291202,
+      "elapsed_ms": 92780.53999996185
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      101,
+      1,
+      9189,
+      {
+        "browser": 196,
+        "gpu-process": 1836,
+        "utility": 92,
+        "renderer": 7064
+      }
+    ]
+  ],
+  "peak_rss_mb": 12241
+}

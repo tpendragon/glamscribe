@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8055.199999928474,
+  "results": [
+    {
+      "spec": "en_handwriting__47e1389d_006",
+      "text": "<div data-bbox=\"628 26 900 69\" data-label=\"Text\"><p>6 BPG. Dec 7<sup>th</sup>. 15.</p></div><div data-bbox=\"94 109 300 151\" data-label=\"Text\"><p>Dearest Dorothy</p></div><div data-bbox=\"94 135 982 720\" data-label=\"Text\"><p>I hope mama is not too much disturbed about the James affair. I don't think it's any good worrying. And I'm sure that things will right themselves in time. Apparently he was not altogether surprised at what happened, as St Hoe has been for months past saying in the Spec. that it was the duty of all employers to dismiss young men in their employment unless they joined the army. He at last told James that he could not continue to employ <sup>him</sup> consistently with these views. He was very polite and nervous, and they parted in quite a friendly way. It seems to have been inevitable, as St hoe is a conscriptionist, and James's opinions on that subject, as on all others, are diametrically the opposite of his. I don't think there's any reason to doubt that James will be able to get work on other papers, though of course his income will be considerably diminished. He is giving up his flat as soon as possible, and coming to live here.</p></div><div data-bbox=\"105 697 949 932\" data-label=\"Text\"><p>I wonder how you all are - I hope better than when I heard last. Pippa &amp; Permel are away in Dorset, and I am at present alone in the house. I could write essays on various subjects, but they are too complicated, and would also probably be blacked out by the censor. Dona nobis pacem is my one prayer.</p></div><div data-bbox=\"149 905 976 970\" data-label=\"Text\"><p>I sent off to Janey a Lorna Doone and a set of Halma - but I</p></div>",
+      "image_size": [
+        1446,
+        1798
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 479,
+      "preprocess_ms": 790.1800000667572,
+      "first_token_ms": 45613.39999997616,
+      "decode_ms": 46480.27499997616,
+      "tok_per_s": 10.28393227019946,
+      "elapsed_ms": 92883.85500001907
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      101,
+      1,
+      9045,
+      {
+        "browser": 196,
+        "gpu-process": 1755,
+        "utility": 92,
+        "renderer": 7002
+      }
+    ]
+  ],
+  "peak_rss_mb": 11339
+}

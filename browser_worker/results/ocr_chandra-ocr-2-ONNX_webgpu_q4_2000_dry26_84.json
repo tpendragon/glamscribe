@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9249.664999961853,
+  "results": [
+    {
+      "spec": "en_typescript__741d8041_001",
+      "text": "<div data-bbox=\"900 45 915 58\" data-label=\"Page-Header\">2</div>\n<div data-bbox=\"157 86 892 662\" data-label=\"Text\">\n<p>about them and about Batak languages and literature than anyone else. He has written the following article which will interest you and whoever may purchase the manuscript: \"Batak Bark Books\". Bulletin of the John Rylands Library 33:283-298. 1951. He himself refers to Joh. Winkler's \"Die Toba-Batak auf Sumatra in gesunden und kranken Tagen\" as the best published sources of information, but this book I have never seen, although I have tried to get it from German book dealers. Dr. Voorhoeve's article will serve any future owner of your manuscript as a guide to the literature on <u>poestaha</u>. Your <u>poestaha</u> was not completely written by the original scribe. He began at the neatly written end where some former owner (European, not American, if I may judge from the crossed 7) has numbered the section \"19\" in lead pencil. The numbering may have been a key to information given him by the Batak from whom he procured it. The second scribe wrote very unclearly, as though nearly illiterate, and I have not looked at his part. I have questioned some of my readings where the letters were blotted or rubbed, and underscoring also indicates uncertainty. Probably I have not queried many errors.</p>\n</div>\n<div data-bbox=\"157 676 868 722\" data-label=\"Text\">\n<p>Beginning at the older end, the sections of the accordion-folded MS are as follows:</p>\n</div>\n<div data-bbox=\"157 734 801 781\" data-label=\"Text\">\n<p>(Title) <u>poda ni ari tonang</u> [?] ta ma inon ale amang na<br/>marladjar mamang si dila pijan nama</p>\n</div>\n<div data-bbox=\"155 793 868 870\" data-label=\"Text\">\n<p>(19) <u>poda ni pandjarah</u> ma inon ale amang ma mapeso barang ma<br/>bijar hata di harangan asa da tabas i mama bijar ma begoe ni ni<br/>goeroenta ale i na mamasai di pijan</p>\n</div>\n<div data-bbox=\"157 882 846 901\" data-label=\"Text\">\n<p>(20) he si hamoeda haloewat hahi morlang hahahi di patah mata</p>\n</div>",
+      "image_size": [
+        1429,
+        1819
+      ],
+      "prompt_tokens": 3010,
+      "new_tokens": 635,
+      "preprocess_ms": 806.295000076294,
+      "first_token_ms": 48836.18499994278,
+      "decode_ms": 54001.22000002861,
+      "tok_per_s": 11.740475492954864,
+      "elapsed_ms": 103643.70000004768
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      113,
+      1,
+      9219,
+      {
+        "browser": 196,
+        "gpu-process": 1782,
+        "utility": 92,
+        "renderer": 7148
+      }
+    ]
+  ],
+  "peak_rss_mb": 12073
+}

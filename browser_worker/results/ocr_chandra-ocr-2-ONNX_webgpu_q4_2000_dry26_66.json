@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8662.945000052452,
+  "results": [
+    {
+      "spec": "en_pamphlet__c589dde0_002",
+      "text": "<div data-bbox=\"68 38 506 57\" data-label=\"Text\"><p>shares, for belonging to it.\"</p></div><div data-bbox=\"64 58 962 308\" data-label=\"Text\"><p>Tommy decided to come in. His first official act in connection with the credit union membership was to sign the application card, reproduced on page 5, in his own handwriting. These cards go to the Directors at their monthly meetings, for approval; meantime, the member is accepted conditionally and may begin to make his payments on shares. Tommy's application was approved in due course and was filed alphabetically. After signing the card, Tommy made out a deposit slip. I was mighty glad to see that he was coming in for two paid up shares and a subscription to four shares, which meant a saving of one dollar per week. I am also exhibiting on page 5, as exhibit B, Tommy's deposit slip and on page 6 the pass book we issued to him, with the initial entries therein.</p></div><div data-bbox=\"62 308 936 574\" data-label=\"Text\"><p>As soon as Tommy joined the credit union and had pocketed his pass book and walked away, it was my next job to prepare an account card for him. The business transactions of each credit union member with the credit union are recorded on cards in fashion similar to Tom's card which is reproduced on page 7. The next step in connection with this transaction was to enter Mr. Smith's transaction on the cash collection sheet for the day. Some credit union treasurers follow a different plan. They allow the deposit slips to accumulate on a spindle during the day and at the end of the day's business, make a single entry in the Cash Journal. As it will simplify matters in following a typical series of credit union transactions, I am adopting in this illustration the individual entry plan. (See illustrations on pages 8 and 9.)</p></div><div data-bbox=\"62 574 934 675\" data-label=\"Text\"><p>Some weeks elapsed, and Tommy's savings accumulated until not only had he paid in full for his original subscription to four shares, or twenty dollars, but he continued to save in varying amounts, making a grand total of seventy dollars. (See Share column of Tommy's card for the then status of his account.)</p></div><div data-bbox=\"62 675 933 793\" data-label=\"Text\"><p>In our credit union, dividends are paid annually after the end of the fiscal year. As no fiscal year period had ended as yet while Tommy was a member, no dividends had been added, but following the usual practice, dividends would be figured at the end of the fiscal year on his shares from the time each $5.00 share was paid for in full.</p></div><div data-bbox=\"62 793 933 928\" data-label=\"Text\"><p>During this period, however, the annual bonus at our plant had been declared and paid, which netted Tommy $80.00 with one-half of which he had started a deposit account. This deposit bore interest from the first of the month following the day the deposit was made. Is is our rule to compute interest every three months. As Tommy's deposit was made October 1st, one month's interest had been added, November being</p></div><div data-bbox=\"444 935 542 951\" data-label=\"Page-Footer\"><p>Page 4</p></div>",
+      "image_size": [
+        932,
+        2000
+      ],
+      "prompt_tokens": 2272,
+      "new_tokens": 788,
+      "preprocess_ms": 630.4550000429153,
+      "first_token_ms": 26583.445000052452,
+      "decode_ms": 69531.27499997616,
+      "tok_per_s": 11.31864761577103,
+      "elapsed_ms": 96745.17500007153
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 12073
+}

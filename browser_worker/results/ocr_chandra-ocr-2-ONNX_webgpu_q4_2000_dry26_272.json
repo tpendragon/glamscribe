@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8640.15499997139,
+  "results": [
+    {
+      "spec": "table_zh__398145be_011",
+      "text": "<div data-bbox=\"289 92 725 130\" data-label=\"Caption\">\n<p>泉州市档案馆接收单位、应移交档案门类一览表</p>\n</div>\n<div data-bbox=\"81 139 932 892\" data-label=\"Table\">\n<table border=\"1\">\n<thead>\n<tr>\n<th>序号</th>\n<th>全宗号</th>\n<th>全宗名称</th>\n<th>档案门类</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>31</td>\n<td>泉州市人大常委会</td>\n<td>文书档案、声像档案、实物档案、重大活动档案（换届选举）、专门档案（建议议案）、电子档案</td>\n</tr>\n<tr>\n<td>2</td>\n<td>32</td>\n<td>政协泉州市委员会</td>\n<td>文书档案、声像档案、实物档案、重大活动 archive（换届选举）、（提案）、电子档案</td>\n</tr>\n<tr>\n<td>3</td>\n<td>33</td>\n<td>泉州市纪委（市监察局）</td>\n<td>文书档案、声像档案、实物档案、重大 activity archive（换届选举）、专门 archive（纪检监察机关案件、信访）、电子档案</td>\n</tr>\n<tr>\n<td>4</td>\n<td>34</td>\n<td>泉州市委办（含市委机要局）</td>\n<td>文书档案、声像档案、实物档案、重大 event archive、专门 archive（机要）、电子档案</td>\n</tr>\n<tr>\n<td>5</td>\n<td>35</td>\n<td>中共泉州市委组织部</td>\n<td>文书档案、声像档案、实物档案、重大 archive（党代会）、专门 archive（死亡干部）、电子档案</td>\n</tr>\n<tr>\n<td>6</td>\n<td>36</td>\n<td>中共泉州市委宣传部</td>\n<td>文书档案、声像档案、实物 archive、电子档案</td>\n</tr>\n<tr>\n<td>7</td>\n<td>37</td>\n<td>中共泉州市委文明办</td>\n<td>文书档案、声像档案、实物 archive、电子 archive</td>\n</tr>\n<tr>\n<td>8</td>\n<td>38</td>\n<td>中共泉州市委统战部</td>\n<td>文书档案、声像档案、实物 archive、电子 archives</td>\n</tr>\n<tr>\n<td>9</td>\n<td>39</td>\n<td>泉州市总工会</td>\n<td>文书档案、声像 archive、实物 archive、专门 archive（劳模）、电子 archive</td>\n</tr>\n<tr>\n<td>10</td>\n<td>40</td>\n<td>中共泉州市委台工办</td>\n<td>文书档案、声像 archive、实物 archive、电子 archive</td>\n</tr>\n<tr>\n<td>11</td>\n<td>41</td>\n<td>共青团泉州市委</td>\n<td>文书档案、声像 archive、实物 archive、electronic archive</td>\n</tr>\n<tr>\n<td>12</td>\n<td>42</td>\n<td>泉州市妇联</td>\n<td>文书档案、声像 archive、实物 archive、electron archive</td>\n</tr>\n<tr>\n<td>13</td>\n<td>43</td>\n<td>中共泉州市直机关工委</td>\n<td>文书档案、声像 archive、实物 archive、electronics archive</td>\n</tr>\n<tr>\n<td>14</td>\n<td>44</td>\n<td>泉州市档案局</td>\n<td>文书档案、声像 archive、实物 archive、special archive（行政执法）、electronic archive</td>\n</tr>\n<tr>\n<td>15</td>\n<td>46</td>\n<td>中共泉州市委党校</td>\n<td>文书档案、声像 archive、实物 archive、科技 archive（科研）、special archive（学籍）、electronic archive</td>\n</tr>\n</tbody>\n</table>\n</div>\n<div data-bbox=\"486 901 532 922\" data-label=\"Page-Footer\">\n<p>- 224 -</p>\n</div>",
+      "image_size": [
+        1979,
+        1314
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 1023,
+      "preprocess_ms": 774.2749999761581,
+      "first_token_ms": 36716.735000014305,
+      "decode_ms": 64010.674999952316,
+      "tok_per_s": 15.966086906609895,
+      "elapsed_ms": 101501.68499994278
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      110,
+      1,
+      9173,
+      {
+        "browser": 199,
+        "gpu-process": 1810,
+        "utility": 95,
+        "renderer": 7069
+      }
+    ]
+  ],
+  "peak_rss_mb": 11969
+}

@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8593.174999952316,
+  "results": [
+    {
+      "spec": "el_print__90bfc96f_000",
+      "text": "<div data-bbox=\"322 48 940 132\" data-label=\"Text\"><img alt=\"A large, dark, textured rope hanging vertically, forming a loop at the bottom, symbolizing a noose.\" data-bbox=\"65 15 355 795\"/><p>Κάτω ή 'Αμερικανοκίνητη<br/>Χούντα τής Τουρκίας</p></div><div data-bbox=\"319 247 934 382\" data-label=\"Section-Header\"><h1>ΝΑ ΣΤΑΜΑΤΗΣΟΥΝ<br/>ΟΙ ΕΚΤΕΛΕΣΕΙΣ</h1></div><div data-bbox=\"324 389 938 457\" data-label=\"Text\"><p>και οι βασανισμοί τών Τούρκων<br/>και Κούρδων άγωνιστών</p></div><div data-bbox=\"348 612 946 730\" data-label=\"Text\"><p>\"Όλοι στη συγκέντρωση στά Προπύλαια<br/>και στην πορεία στη Τούρκικη Πρεσβεία<br/>πού όργανώνει η Ε.Φ.Ε.Ε. τη Δευτέρα<br/>14-12 στις 5 μ.μ.</p></div><div data-bbox=\"593 759 940 786\" data-label=\"Text\"><p><b>Συμμετέχουν:</b></p></div><div data-bbox=\"66 794 938 964\" data-label=\"Text\"><p>ΟΛΜΕ, ΔΟΕ, ΟΙΕΛΕ, ΕΔΠ, Συλ. 'Αρχιτεκτόνων, 'Ιδρ.<br/>Σωμ. 'Ομ. 'Εργ. ΟΤΕ, ΓΕΝΟΠ-ΔΕΗ, Σωμ. 'Εργ. Φίλιπς,<br/>'Ομ. Λογιστών 'Ελλάδας, 'Ομ. Οικοδόμων και Συν.<br/>'Επαγγελματών 'Ελλ., 'Επ. Διεθνούς Δημοκρατικής 'Αλλη-<br/>λεγγύης, 'Επ. Συμπαράστασης στην Τούρκικη 'Αντίσταση<br/>ΟΤΟΕ και οι Τούρκοι Πολιτικοί Πρόσφυγες.</p></div>",
+      "image_size": [
+        1398,
+        1860
+      ],
+      "prompt_tokens": 2997,
+      "new_tokens": 574,
+      "preprocess_ms": 768.8650000095367,
+      "first_token_ms": 51669.25,
+      "decode_ms": 56012.72000002861,
+      "tok_per_s": 10.229819226770408,
+      "elapsed_ms": 108450.83500003815
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      117,
+      1,
+      9189,
+      {
+        "browser": 198,
+        "gpu-process": 1814,
+        "utility": 93,
+        "renderer": 7085
+      }
+    ]
+  ],
+  "peak_rss_mb": 11447
+}

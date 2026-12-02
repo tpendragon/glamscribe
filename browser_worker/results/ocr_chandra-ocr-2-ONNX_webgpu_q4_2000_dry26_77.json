@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8993.104999899864,
+  "results": [
+    {
+      "spec": "en_print__f130d21a_002",
+      "text": "<div data-bbox=\"122 61 879 85\" data-label=\"Section-Header\">\n<h2>Cartoon Painting and Crayon Books—Continued</h2>\n</div>\n<div data-bbox=\"135 94 359 249\" data-label=\"Image\">\n<img alt=\"Cover of the Smitty Color Book, featuring the character Smitty painting a picture of a boy.\"/>\n</div>\n<div data-bbox=\"233 253 262 266\" data-label=\"Text\">\n<p>265</p>\n</div>\n<div data-bbox=\"496 90 763 108\" data-label=\"Section-Header\">\n<h3>265 — Smitty Color Book</h3>\n</div>\n<div data-bbox=\"588 108 670 122\" data-label=\"Text\">\n<p><i>By Bernd</i></p>\n</div>\n<div data-bbox=\"385 125 878 199\" data-label=\"Text\">\n<p>Another of the favorite cartoon characters has been added to the famous McLoughlin painting book series. This book pictures many of the Smitty episodes, printed in outline to be colored, with colored pictures for suggestions in coloring. Contains twenty-four pages, eleven of them in colors. Heavy paper covers, with lithographed design.</p>\n</div>\n<div data-bbox=\"135 282 365 441\" data-label=\"Image\">\n<img alt=\"Cover of the Skeezix Color Book, featuring the character Skeezix painting a picture of a boy.\"/>\n</div>\n<div data-bbox=\"232 449 269 463\" data-label=\"Text\">\n<p>2023</p>\n</div>\n<div data-bbox=\"424 319 840 337\" data-label=\"Section-Header\">\n<h3>2023 — Skeezix Color Book</h3>\n</div>\n<div data-bbox=\"565 338 699 352\" data-label=\"Text\">\n<p><i>By King</i></p>\n</div>\n<div data-bbox=\"387 355 881 428\" data-label=\"Text\">\n<p>This attractive paint book will appeal to all the young friends of Skeezix everywhere. Contains 28 pages of interesting designs, eleven pages in colors, and colored covers with new Skeezix picture. Designs are in bold lines, making coloring easy for little folks.</p>\n</div>\n<div data-bbox=\"132 481 371 645\" data-label=\"Image\">\n<img alt=\"Cover of the Little Orphan Annie Color Book, featuring the character Annie painting a picture of a boy.\"/>\n</div>\n<div data-bbox=\"235 654 271 667\" data-label=\"Text\">\n<p>2025</p>\n</div>\n<div data-bbox=\"184 502 341 574\" data-label=\"Section-Header\">\n<h3>Little Orphan Annie Color Book</h3>\n</div>\n<div data-bbox=\"388 500 882 550\" data-label=\"Text\">\n<p>A novelty story book — 24 pages, all in color, with continuous story text, every line illustrated by accompanying pictures — depicting new adventures of Tailspin Tommy. Strong board covers, with new design and bright colors.</p>\n</div>\n<div data-bbox=\"124 682 381 858\" data-label=\"Image\">\n<img alt=\"Cover of the Tailspin Tommy Story Picture Book, featuring the character Tailspin Tommy flying a plane.\"/>\n</div>\n<div data-bbox=\"239 866 269 880\" data-label=\"Text\">\n<p>266</p>\n</div>\n<div data-bbox=\"129 696 371 754\" data-label=\"Section-Header\">\n<h3>TAILSPIN TOMMY STORY PICTURE BOOK</h3>\n</div>\n<div data-bbox=\"522 700 745 861\" data-label=\"Image\">\n<img alt=\"Cover of the Felix the Cat book, featuring the character Felix the Cat.\"/>\n</div>\n<div data-bbox=\"624 865 654 879\" data-label=\"Text\">\n<p>260</p>\n</div>\n<div data-bbox=\"524 562 740 579\" data-label=\"Section-Header\">\n<h3>260 — Felix the Cat</h3>\n</div>\n<div data-bbox=\"569 580 701 594\" data-label=\"Text\">\n<p><i>By Pat Sullivan</i></p>\n</div>\n<div data-bbox=\"390 598 883 648\" data-label=\"Text\">\n<p>The ever popular Felix in a picture-story with illustrations made especially for this book. Contains 24 pages, every one in color, with semi-board covers lithographed in color. A big value, popular title in an attractive presentation.</p>\n</div>\n<div data-bbox=\"414 649 860 691\" data-label=\"Text\">\n<p>Books on this page are uniform in size, 9<sup>3</sup>/<sub>8</sub> x 10<sup>1</sup>/<sub>4</sub><br/>\n    Packed 12 of a title in a package, 1/2 or 1 gross in carton<br/>\n    Weight, per gross 40 lbs.</p>\n</div>\n<div data-bbox=\"922 102 968 816\" data-label=\"Text\">\n<p><b>McLOUGHLIN BROS., Inc., Springfield, Mass.</b></p>\n</div>",
+      "image_size": [
+        1374,
+        1892
+      ],
+      "prompt_tokens": 2982,
+      "new_tokens": 1425,
+      "preprocess_ms": 801.3999999761581,
+      "first_token_ms": 48016.71000003815,
+      "decode_ms": 125021.39999997616,
+      "tok_per_s": 11.39005002343816,
+      "elapsed_ms": 173839.50999999046
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      184,
+      1,
+      9142,
+      {
+        "browser": 196,
+        "gpu-process": 1779,
+        "utility": 92,
+        "renderer": 7075
+      }
+    ]
+  ],
+  "peak_rss_mb": 10839
+}

@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9040.71499991417,
+  "results": [
+    {
+      "spec": "ja_woodblock__f0b3861b_360",
+      "text": "<div data-bbox=\"955 159 982 400\" data-label=\"Page-Header\"><p>唐土名勝圖會</p></div>\n<div data-bbox=\"424 135 456 429\" data-label=\"Section-Header\"><p>唐土名勝圖會卷之六</p></div>\n<div data-bbox=\"389 449 418 829\" data-label=\"Text\"><p>編述 法橋 岡田玉山尚友</p></div>\n<div data-bbox=\"347 167 377 525\" data-label=\"Text\"><p>故燕陵堂木世肅先生遺意</p></div>\n<div data-bbox=\"312 634 382 829\" data-label=\"Text\"><p>岡 熊岳文暉<br/>大原東野民聲</p></div>\n<div data-bbox=\"339 851 403 894\" data-label=\"Text\"><p>全 畫</p></div>\n<div data-bbox=\"271 156 296 324\" data-label=\"Section-Header\"><p>天津府</p></div>\n<div data-bbox=\"230 170 269 945\" data-label=\"Text\"><p>离貢冀州の域天津の地春秋の東陽界なり今の河間府域の東也</p></div>\n<div data-bbox=\"192 170 229 945\" data-label=\"Text\"><p>三百八十里ありて明代河間府の静海縣の内屬し漢城二と築</p></div>\n<div data-bbox=\"154 170 192 945\" data-label=\"Text\"><p>天津巡撫と設け重兵と宿せしめて此を守めり此地静海縣の九十里ありて向河の西衛門の南二水合流</p></div>\n<div data-bbox=\"110 170 154 945\" data-label=\"Text\"><p>のありしより小支流と地と稱し明の永樂中天津衛天津海潮順流の向此を府とて屬しし州</p></div>\n<div data-bbox=\"78 170 110 945\" data-label=\"Text\"><p>一縣ありて白滄州曰天津縣曰靜海縣曰南皮縣曰鹽山縣曰慶雲縣</p></div>\n<div data-bbox=\"32 170 78 945\" data-label=\"Text\"><p>以上の州縣明の河間府に屬せし明の興海縣の今天津府より東の方山東省の河南今省で静海縣より小支流の地と天津府とを府境とせし</p></div>\n<div data-bbox=\"10 150 30 450\" data-label=\"Page-Footer\"><p>唐土名勝圖會 直隸</p></div>\n<div data-bbox=\"10 520 30 580\" data-label=\"Page-Footer\"><p>天津府</p></div>\n<div data-bbox=\"10 770 30 830\" data-label=\"Page-Footer\"><p>卷之六</p></div>",
+      "image_size": [
+        1853,
+        1403
+      ],
+      "prompt_tokens": 2997,
+      "new_tokens": 815,
+      "preprocess_ms": 834.6050000190735,
+      "first_token_ms": 45304.27499997616,
+      "decode_ms": 82122.54499995708,
+      "tok_per_s": 9.912016243534895,
+      "elapsed_ms": 128261.42499995232
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      138,
+      1,
+      9521,
+      {
+        "browser": 196,
+        "gpu-process": 1977,
+        "utility": 92,
+        "renderer": 7255
+      }
+    ]
+  ],
+  "peak_rss_mb": 12024
+}

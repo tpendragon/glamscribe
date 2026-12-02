@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8646.689999938011,
+  "results": [
+    {
+      "spec": "table_zh__37703c47_013",
+      "text": "<div data-bbox=\"130 61 166 74\" data-label=\"Page-Header\">524</div>\n<div data-bbox=\"648 59 884 74\" data-label=\"Page-Header\">北京市西城区档案馆</div>\n<div data-bbox=\"262 148 781 170\" data-label=\"Section-Header\">北京市西城区档案馆南馆(原宣武区档案馆)</div>\n<div data-bbox=\"402 179 648 200\" data-label=\"Section-Header\">馆藏档案全宗一览表</div>\n<div data-bbox=\"130 222 920 933\" data-label=\"Table\">\n<table border=\"1\">\n<thead>\n<tr>\n<th>全宗号</th>\n<th>全宗名称</th>\n<th>案卷起止时间</th>\n<th>案卷数量(卷、件)</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>XW001</td>\n<td>中共北京市宣武区委员会</td>\n<td>1949~2010</td>\n<td>8863卷 11283 件</td>\n</tr>\n<tr>\n<td>XW002</td>\n<td>北京市宣武区人民政府</td>\n<td>1949~2010</td>\n<td>9296卷 10665 件</td>\n</tr>\n<tr>\n<td>XW003</td>\n<td>北京市宣武区革命委员会★</td>\n<td>1966~1980</td>\n<td>1981卷</td>\n</tr>\n<tr>\n<td>XW004</td>\n<td>北京市宣武区工商业联合会</td>\n<td>1952~1996</td>\n<td>422卷 466 件</td>\n</tr>\n<tr>\n<td>XW005</td>\n<td>北京市宣武区工业局</td>\n<td>1958~1972</td>\n<td>112卷</td>\n</tr>\n<tr>\n<td>XW006</td>\n<td>北京市宣武区“五·七”干校★</td>\n<td>1968~1978</td>\n<td>207卷</td>\n</tr>\n<tr>\n<td>XW007</td>\n<td>北京市宣武区电子工业公司、电器仪表工业公司、仪表工业公司联合全宗★</td>\n<td>1972~1978</td>\n<td>93卷</td>\n</tr>\n<tr>\n<td>XW008</td>\n<td>宣武区落实查抄财物政策办公室★</td>\n<td>1968~1989</td>\n<td>7916卷</td>\n</tr>\n<tr>\n<td>XW009</td>\n<td>北京市宣武区环境卫生管理局</td>\n<td>1978~2010</td>\n<td>1107卷 1936 件</td>\n</tr>\n<tr>\n<td>XW010</td>\n<td>北京市宣武区工会</td>\n<td>1950~1992</td>\n<td>646卷 1623 件</td>\n</tr>\n<tr>\n<td>XW011</td>\n<td>北京市宣武区妇女联合会</td>\n<td>1950~1996</td>\n<td>371卷 1452 件</td>\n</tr>\n<tr>\n<td>XW012</td>\n<td>北京市宣武区财政局</td>\n<td>1949~2010</td>\n<td>1585卷 802 件</td>\n</tr>\n<tr>\n<td>XW013</td>\n<td>北京市宣武区大栅栏街道</td>\n<td>1958~2010</td>\n<td>5310卷 2093 件</td>\n</tr>\n<tr>\n<td>XW014</td>\n<td>北京市宣武区白纸坊街道</td>\n<td>1958~2010</td>\n<td>3961卷 4036 件</td>\n</tr>\n<tr>\n<td>XW015</td>\n<td>北京市宣武区椿树街道</td>\n<td>1958~2010</td>\n<td>5489卷 2104 件</td>\n</tr>\n<tr>\n<td>XW016</td>\n<td>北京市宣武区卫生局</td>\n<td>1958~2010</td>\n<td>3049卷 3306 件</td>\n</tr>\n<tr>\n<td>XW017</td>\n<td>共青团北京市宣武区委员会</td>\n<td>1950~1996</td>\n<td>523卷 1254 件</td>\n</tr>\n<tr>\n<td>XW018</td>\n<td>北京市宣武区城市建设局★</td>\n<td>1976~1981</td>\n<td>88卷</td>\n</tr>\n<tr>\n<td>XW019</td>\n<td>北京市宣武区知识青年上山下乡办公室★</td>\n<td>1965~1982</td>\n<td>260卷</td>\n</tr>\n<tr>\n<td>XW020</td>\n<td>北京市宣武区国土资源和房地产管理局</td>\n<td>1952~2010</td>\n<td>5610卷 2568 件</td>\n</tr>\n<tr>\n<td>XW021</td>\n<td>北京市宣武区天桥街道</td>\n<td>1958~2010</td>\n<td>4753卷 2977 件</td>\n</tr>\n<tr>\n<td>XW022</td>\n<td>北京市宣武区服务公司★</td>\n<td>1953~1999</td>\n<td>3419卷</td>\n</tr>\n<tr>\n<td>XW023</td>\n<td>北京市宣武区百货公司★</td>\n<td>1953~1999</td>\n<td>3195卷</td>\n</tr>\n</tbody>\n</table>\n</div>",
+      "image_size": [
+        1365,
+        1904
+      ],
+      "prompt_tokens": 3025,
+      "new_tokens": 1632,
+      "preprocess_ms": 806.9650000333786,
+      "first_token_ms": 37282.424999952316,
+      "decode_ms": 103180.7350000143,
+      "tok_per_s": 15.807214399081126,
+      "elapsed_ms": 141270.125
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      150,
+      1,
+      9205,
+      {
+        "browser": 197,
+        "gpu-process": 1824,
+        "utility": 92,
+        "renderer": 7091
+      }
+    ]
+  ],
+  "peak_rss_mb": 10877
+}

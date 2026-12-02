@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9080.664999961853,
+  "results": [
+    {
+      "spec": "fa_print__702869a2_000",
+      "text": "<div data-bbox=\"451 159 524 176\" data-label=\"Text\"><p>حوق العاده</p></div>\n<div data-bbox=\"731 190 823 207\" data-label=\"Text\"><p>قيمت ۳ شاهي</p></div>\n<div data-bbox=\"346 183 637 231\" data-label=\"Section-Header\"><h1>استقلال</h1></div>\n<div data-bbox=\"471 249 509 265\" data-label=\"Text\"><p>وطن</p></div>\n<div data-bbox=\"346 268 624 291\" data-label=\"Text\"><p>✽ صاحب امتياز و مدير مسئول ✽</p></div>\n<div data-bbox=\"373 296 594 318\" data-label=\"Text\"><p>✽ ابو القاسم كجال زاده ✽</p></div>\n<div data-bbox=\"301 333 658 355\" data-label=\"Text\"><p>شنبه ۱۹ آبان ماه ۱۳۰۴ مطابق ۱۳ ربيع الثاني</p></div>\n<div data-bbox=\"269 386 698 429\" data-label=\"Text\"><h2>انقراض سلطنت قاجارين</h2></div>\n<div data-bbox=\"366 432 623 477\" data-label=\"Text\"><h3>خلع احمد ميرزا</h3></div>\n<div data-bbox=\"146 477 799 589\" data-label=\"Text\"><p>امروز قبل از ظهر پارسه شان تشكيل و باكثر بيت ۸۰ راى<br/>سلطنت مملكت باستاني ايران را از سلسله قاجاريه منتزع<br/>و با اميد حضرت پهلوى تقويض گرديد</p></div>\n<div data-bbox=\"452 592 502 604\" data-label=\"Text\"><p>***</p></div>\n<div data-bbox=\"156 611 786 687\" data-label=\"Text\"><p>ما اين موقفيت كامل ملت ايران را در بر انداختن سلسله مشومۀ قاجاريه<br/>تبريك و تهنيت گفتم دوام و بقاي دولت شاهنشاهي پهلوي را از خداوند تعالي<br/>خواستارييم</p></div>\n<div data-bbox=\"305 684 618 705\" data-label=\"Text\"><p>زنده باد پهلوى پاينده باد نام پهلوى</p></div>\n<div data-bbox=\"274 706 428 724\" data-label=\"Text\"><p>ابو القاسم كجال زاده</p></div>\n<div data-bbox=\"406 734 510 750\" data-label=\"Text\"><p>مطبعه باقرزاده</p></div>",
+      "image_size": [
+        1274,
+        2000
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 750,
+      "preprocess_ms": 956.1949999332428,
+      "first_token_ms": 47648.57000005245,
+      "decode_ms": 74046.40499997139,
+      "tok_per_s": 10.115278385227338,
+      "elapsed_ms": 122651.16999995708
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      132,
+      1,
+      9566,
+      {
+        "browser": 197,
+        "gpu-process": 2025,
+        "utility": 92,
+        "renderer": 7253
+      }
+    ]
+  ],
+  "peak_rss_mb": 11844
+}

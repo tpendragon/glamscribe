@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9237.800000071526,
+  "results": [
+    {
+      "spec": "fa_print__7dbd833b_000",
+      "text": "<div data-bbox=\"441 88 582 206\" data-label=\"Image\"><img alt=\"Emblem of the Shah of Iran, featuring a lion holding a sword and a crown above it.\"/></div>\n<div data-bbox=\"441 208 596 272\" data-label=\"Section-Header\"><h1>اعلان</h1></div>\n<div data-bbox=\"129 298 899 724\" data-label=\"Text\">\n<p>کراراً خاطر عموم آقایان صاحبان دواب و وسایط تقلیه شهری را تذکر داده است که مالیات دواب و وسایط تقلیه شهری مصوبه مجلس شورای ملی را که برای مصارف تنظیم و تنویر شهر مقرر است پرداخت فرمایند متأسفانه مساعده و تعویقاتی در پرداخت آن پیش میاید که اداره مالیه برای وصول عوائد مزبور با اقدام دیگر میشود اینست برای آخرین دفعه بوسیله این اعلان تنمی مینماید که کلیه صاحبان دواب و وسایط تقلیه تا بیستم برج میزان مالیات دواب خود را بداره نواقل پرداخت نمایند پس از انقضای مدت مزبور به شعب نواقل دروازه های شهر دستور داده خواهند شد که از کلیه صاحبان دواب بلیط ماهیانه را مطالبه نمایند و در صورت نداشتن از ورود و خروج آنها جلوگیری و مالیات ماهیانه درب دروازه</p>\n</div>\n<div data-bbox=\"611 738 891 766\" data-label=\"Text\">\n<p>مطالبه و دریافت خواهند شد</p>\n</div>\n<div data-bbox=\"129 746 332 776\" data-label=\"Text\">\n<p>پیشکار کل مالیه فارس</p>\n</div>\n<div data-bbox=\"129 782 338 812\" data-label=\"Text\">\n<p>شمس الدین فطن الملک</p>\n</div>\n<div data-bbox=\"505 785 875 818\" data-label=\"Text\">\n<p>نمره ۱۱۸۷۲ مورخه پنجم میزان ۱۳۰۳</p>\n</div>\n<div data-bbox=\"400 847 615 876\" data-label=\"Text\">\n<p>شیراز — مطبع مصطفوی</p>\n</div>",
+      "image_size": [
+        1415,
+        1838
+      ],
+      "prompt_tokens": 2953,
+      "new_tokens": 579,
+      "preprocess_ms": 775.0749999284744,
+      "first_token_ms": 49754.87999999523,
+      "decode_ms": 62995.0300000906,
+      "tok_per_s": 9.17532700594267,
+      "elapsed_ms": 113524.9850000143
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      123,
+      1,
+      9026,
+      {
+        "browser": 199,
+        "gpu-process": 1785,
+        "utility": 92,
+        "renderer": 6949
+      }
+    ]
+  ],
+  "peak_rss_mb": 10315
+}

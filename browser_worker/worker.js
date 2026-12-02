@@ -313,7 +313,10 @@ async function run(cfg) {
         r = await ocr.recognize(image, { maxSide: pageSide, maxPixels: read.max_pixels, rotate: unit.route?.rotate || 0,
           // Kraken reads lines right to left on Hebrew and Arabic pages
           rtl: ["hebrew", "arabic", "syriac"].some((s) => (unit.route?.scripts || []).includes(s)),
-          ...(read.max_new_tokens ? { maxNewTokens: read.max_new_tokens } : {}) });
+          ...(read.max_new_tokens ? { maxNewTokens: read.max_new_tokens } : {}),
+          // the route can turn the model's DRY repetition penalty off (tables,
+          // whose rows repeat legitimately)
+          ...(read.dry === false ? { dry: false } : {}) });
       } catch (e) {
         if (!gpuFailure(e)) throw e;
         // WebGPU now and then can't allocate or map a buffer on a big page
@@ -361,7 +364,8 @@ async function run(cfg) {
         read: regionMode
           ? { max_side: read.max_side, mode: "regions", whole_page: !!r.whole_page }
           : { max_side: pageSide, mode: "page", ...(read.max_pixels ? { max_pixels: read.max_pixels } : {}),
-              ...(read.max_new_tokens ? { max_new_tokens: read.max_new_tokens } : {}) },
+              ...(read.max_new_tokens ? { max_new_tokens: read.max_new_tokens } : {}),
+              ...(read.dry === false ? { dry: false } : {}) },
         route: unit.route,
         ...(seg && { layout_model: seg.layout.model, layout_ms: seg.layout.elapsed_ms,
                      layout_device: seg.layout.device }),

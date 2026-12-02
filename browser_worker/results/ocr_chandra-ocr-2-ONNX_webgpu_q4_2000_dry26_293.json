@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9249.699999928474,
+  "results": [
+    {
+      "spec": "zh_print__440670e5_080",
+      "text": "<div data-bbox=\"749 206 778 327\" data-label=\"Page-Header\"><p>阿麗思漫遊奇境記</p></div><div data-bbox=\"744 346 774 566\" data-label=\"Page-Header\"><p>第三章 合家歡賽跑和委屈的歷史</p></div><div data-bbox=\"735 695 764 741\" data-label=\"Page-Header\"><p>三十四</p></div><div data-bbox=\"669 196 739 879\" data-label=\"Text\"><p>那舵舵道，「你要知道阿？那麼頂好的講給你的法子就是來做牠一回。」</p></div><div data-bbox=\"559 145 678 882\" data-label=\"Text\"><p>（看官，因為你亦許在冬天有時候亦要試牠一試，所以就給你講一講舵舵怎麼樣辦這件事。）</p></div><div data-bbox=\"165 140 544 880\" data-label=\"Text\"><p>牠先畫出一道賽跑的路線，像個圓圈似的（牠說，「路線的的確形狀亦不關緊要。」）然後把在會的各位在路線上這裏那裏隨便站着，並沒有叫「一二，三，去！」隨便誰隨便什麼時候可以起首跑，隨便誰愛幾時停就幾時停，所以這樣子要看這場賽跑幾時算跑完，倒不大容易看得出來。然而跑了差不多半點鐘光景，大家跑得都跑乾了，那舵舵就忽然叫道「賽跑完了！」他們大家就氣喘喘地擠過來，圍着牠問道，「那麼是誰贏的呢？」</p></div><div data-bbox=\"32 136 156 879\" data-label=\"Text\"><p>這個問題可是要等那舵舵思量了半天才回答得出來，牠坐在那裏坐了半天，拿一個指頭點在額上（就像常看見的畫裏的莎士比亞的樣子，叫</p></div>",
+      "image_size": [
+        1320,
+        1969
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 493,
+      "preprocess_ms": 794.3949999809265,
+      "first_token_ms": 39360.58500003815,
+      "decode_ms": 38006.83499991894,
+      "tok_per_s": 12.945040017171895,
+      "elapsed_ms": 78161.81499993801
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11238
+}

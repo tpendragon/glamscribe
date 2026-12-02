@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8190.884999990463,
+  "results": [
+    {
+      "spec": "med_latin__639b058c_059",
+      "text": "<div data-bbox=\"328 127 624 771\" data-label=\"Text\"><p>q̄libecasseme pauperem voca<br/>ferantem et pusillum cui<br/>nō erat adiutor. <b>Benedictio</b><br/>perituri super me veniebat<br/>et cor vidue cōsolatus sum<br/><b>Iusticia</b> indutus sum et<br/>vestiui me sicut vestime-<br/>to et dyademate iudicio<br/>meo. <b>Caesus</b> fui ceco et<br/>pes clauto <b>Pater</b> etiam pau-<br/>perum et causam illorum<br/>diligētissime inuestigabā.<br/><b>Conterebam</b> molas iūqui<br/>et de tentibus illius cūse-<br/>rebam predam. <b>Et paulo</b><br/>post. <b>Si</b> negauī inquit qđ<br/>volebant pauperibus. et<br/>oculos vidue expectare fe-<br/>a. <b>Si</b> comedī bucellam<br/>meam solus et non cōe-<br/>dit pupillus ex ea. <b>Cum</b><br/>ab infancia mea creuit meū<br/>miseratio et de utero meis<br/>mice egressa est meam. <b>Ad</b><br/>cuius pietatis et iusticie op<sup>9</sup><br/>pertinet hoc etiam qđ gētem<br/>nostram per predicatores<br/>quos huc misit de tentibus<br/>antiqui hostis capiens eterne<br/>libertatis feat esse ptiapem.<br/><b>Cuius</b> fidei et salutis cōgantēs<br/>quāq̄ digna laude cōmētūs<br/>ipe dicit in expositione beati</p></div><div data-bbox=\"658 127 959 767\" data-label=\"Text\"><p>iob. <b>Ecce</b> lingua brutāme que<br/>nichil aliud nouerat qđ bar-<br/>barum frentere iam dudū<br/>in diuinus laudibus hebreū<br/>cepit alleluia resonare. <b>Ecce</b><br/>quontam tumidus iam sub-<br/>stratus scōz pedibus fecit<br/>oreanus eius qđ barbaros<br/>motus quos terreni principes<br/>et omare fero nequiuereant<br/>hos pro diuina formidine sa-<br/>cerdotum ora simplicibus ver-<br/>bis ligant. <b>Et</b> qui ceteruas<br/>pugnatiū ī fidelis neq̄ quā<br/>metuerat iam nūc fidelis<br/>humilium linguas timet.<br/><b>Cum</b> enim preceptis celestib<sup>9</sup><br/>verbis / clarestentibus quoq̄<br/>miraculis virtus eiduine<br/>cognitionis īfundit eūstē<br/>diuinitatis tercore refrenat<br/>ut p̄ue agere metuat ac tota<br/>desiderijs ad eternitatis glo-<br/>riam venire cōcupiscat. <b>Cui</b><br/>bus verbis beatus grego-<br/>rius hoc quoq̄ declarat qđ<br/>sanctus augustinus et scōz<br/>eius nō solum predicatione<br/>verborum sed etiam celestiu<br/>ostensione signorum gētem<br/>anglorum ad agnitionem<br/>veritatis perducebant. <b>Secu-</b></p></div>",
+      "image_size": [
+        1369,
+        1900
+      ],
+      "prompt_tokens": 2982,
+      "new_tokens": 900,
+      "preprocess_ms": 765.6900000572205,
+      "first_token_ms": 34500.549999952316,
+      "decode_ms": 54572.53999996185,
+      "tok_per_s": 16.47348648240724,
+      "elapsed_ms": 89838.77999997139
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      98,
+      1,
+      9238,
+      {
+        "browser": 196,
+        "gpu-process": 1832,
+        "utility": 92,
+        "renderer": 7118
+      }
+    ]
+  ],
+  "peak_rss_mb": 11415
+}

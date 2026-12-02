@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7646.7949999999255,
+  "results": [
+    {
+      "spec": "zh_toc__398145be_002",
+      "text": "<div data-bbox=\"405 162 534 192\" data-label=\"Section-Header\"><h1>目 录</h1></div><div data-bbox=\"75 251 866 861\" data-label=\"Table-Of-Contents\"><table><tr><td>泉州市档案馆概况.....</td><td>1</td></tr><tr><td>泉州市档案馆馆藏档案全宗介绍.....</td><td>7</td></tr><tr><td>    革命历史档案.....</td><td>7</td></tr><tr><th>    民国档案汇集.....</th><td>7</td></tr><tr><td>  泉州市人大机关.....</td><td>7</td></tr><tr>    泉州市政协机关.....</td><td>8</td></tr><tr>    中共泉州市委纪律检查委员会机关.....</td><td>9</td></tr><tr>    中共泉州市委组织部.....</td><td>13</td></tr><tr>    中共泉州市委宣传部.....</td><td>14</td></tr><tr>    中共泉州市委精神文明建设办公室.....</td><td>16</td></tr><tr>    中共泉州市委统一战线工作部.....</td><td>17</td></tr><tr>    泉州市总工会.....</td><td>18</td></tr><tr>    中共泉州市台办台湾工作办公室.....</td><td>20</td></tr><tr>    中国共产主义青年团泉州市委员会.....</td><td>21</td></tr><tr>    泉州市妇女联合会.....</td><td>22</td></tr><tr>    中共泉州市市委市直机关工作委员会.....</td><td>24</td></tr><tr>    泉州市档案局.....</td><td>24</td></tr><tr><td>    中共泉州市委机要局.....</td><td>25</td></tr><tr><td>    中共泉州市委党校.....</td><td>26</td></tr></table></div><div data-bbox=\"465 905 481 921\" data-label=\"Page-Footer\"><p>1</p></div>",
+      "image_size": [
+        1282,
+        2000
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 523,
+      "preprocess_ms": 727.7450000001118,
+      "first_token_ms": 34341.74000000022,
+      "decode_ms": 33373.77499999944,
+      "tok_per_s": 15.641023528204668,
+      "elapsed_ms": 68443.25999999978
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      76,
+      1,
+      8969,
+      {
+        "browser": 196,
+        "gpu-process": 1809,
+        "utility": 92,
+        "renderer": 6872
+      }
+    ]
+  ],
+  "peak_rss_mb": 11718
+}

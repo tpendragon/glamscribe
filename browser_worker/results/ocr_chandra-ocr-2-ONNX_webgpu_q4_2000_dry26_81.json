@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9302.290000081062,
+  "results": [
+    {
+      "spec": "en_typescript__1021beac_003",
+      "text": "<div data-bbox=\"478 107 527 121\" data-label=\"Page-Header\"><p>- 4 -</p></div><div data-bbox=\"204 134 886 166\" data-label=\"Text\"><p>bargaining. The demand for exceptional ability is usually brought into balance with the supply only at high price.</p></div><div data-bbox=\"204 179 897 256\" data-label=\"Text\"><p>It is the average or less than average ability which carries little power in individual bargaining. This is a matter of deep concern to the great mass of employees who lack unusual ability but who have reasonable economic aspirations. To them, unrestricted competition doesn't seem so alluring.</p></div><div data-bbox=\"204 269 915 375\" data-label=\"Text\"><p>The vast engineering demands of an expanding industrial economy have only been met, moreover, by a sub-division of engineering tasks and the useful employment of numerous technicians and sub-professionals, moreover, since most of them will spend a number of years in these classifications as a part of their training. They may even face the prospect of being downgraded into those classifications if employment opportunities shrink as in the last great depression.</p></div><div data-bbox=\"204 388 906 478\" data-label=\"Text\"><p>3. Those engineering services which are dependant upon industrial expansion and the demand for producer's goods are subject to extreme cyclical fluctuations. This gives rise to more than the usual concern at this time when the ranks of engineering employees are larger than ever because of the expansion of personnel to meet the production necessities of war and of reconversion.</p></div><div data-bbox=\"204 492 907 569\" data-label=\"Text\"><p>4. The total situation calls for a positive program from the individual management because a mere negative position cannot but be engulfed by the strong currents of the labor movement. \"Accentuate the positive\" is the by-word for those who recognize that private enterprise cannot avoid social responsibilities.</p></div><div data-bbox=\"204 582 918 821\" data-label=\"Text\"><p>Management has an unusual opportunity, in the first place, for developing an adequate personnel policy to meet the reasonable desires of engineers. It would likely be accepted in most instances by engineering employees as a reasonable approach because of the practical obstacles they face in organizing for effective collective bargaining. They constitute such a small number of the employees in any plant, even the engineers and related professions are combined, that organization by them of a plant unit involves a high per capita cost and produces a union with limited bargaining power. To secure greater bargaining power, professional employees in various plants might combine to form a sort of craft union but the plants are so scattered that such organization is difficult and expensive. The other approach is to accept membership in an industrial union which has effective bargaining power and which involves a relatively small per capita cost. On the other hand, the problems of the engineering department can readily be submerged since emphasis will be placed upon the needs of the numerous production workers.</p></div><div data-bbox=\"204 834 907 896\" data-label=\"Text\"><p>When organization is undertaken, along any of these lines, the employer is enjoined by the Wagner Act from interfering with the process. There are, moreover, AFL and CIO unions which have as their objective the organization of technicians for collective bargaining on a craft basis.</p></div>",
+      "image_size": [
+        1428,
+        1820
+      ],
+      "prompt_tokens": 3010,
+      "new_tokens": 782,
+      "preprocess_ms": 804.6100000143051,
+      "first_token_ms": 48658.99500000477,
+      "decode_ms": 60350.424999952316,
+      "tok_per_s": 12.941085336194684,
+      "elapsed_ms": 109814.02999997139
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      119,
+      1,
+      9207,
+      {
+        "browser": 196,
+        "gpu-process": 1790,
+        "utility": 92,
+        "renderer": 7129
+      }
+    ]
+  ],
+  "peak_rss_mb": 11416
+}

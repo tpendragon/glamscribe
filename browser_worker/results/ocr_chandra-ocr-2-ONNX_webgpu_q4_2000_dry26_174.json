@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9264.704999923706,
+  "results": [
+    {
+      "spec": "ja_print__5dae77b6_006",
+      "text": "<div data-bbox=\"800 167 834 449\" data-label=\"Page-Header\"><p>第六話 大東亜戦争の發以來の主なる戦果</p></div><div data-bbox=\"806 712 836 743\" data-label=\"Page-Header\"><p>二八</p></div><div data-bbox=\"694 109 781 403\" data-label=\"Text\"><p>15 珊瑚海々戦の行はれたのはいつですか。</p></div><div data-bbox=\"741 422 784 804\" data-label=\"Text\"><p>答 昭和十七年五月七日・八日であります。</p></div><div data-bbox=\"484 109 662 413\" data-label=\"Text\"><p>16 第一次並びに第二次のソロモン海戦の行はれたのはいつですか。又、南太平洋海戦は、いつ行はれましたか。</p></div><div data-bbox=\"489 422 664 902\" data-label=\"Text\"><p>答 第一次ソロモン海戦は昭和十七年八月七日・八日、第二次ソロモン海戦は同年八月廿四日であります。又、南太平洋海戦は、同年十月廿六日に行はれました。</p></div><div data-bbox=\"362 118 452 417\" data-label=\"Text\"><p>17 珊瑚海々戦の主なる戦果について、知つてゐたらのべなさい。</p></div><div data-bbox=\"271 437 452 917\" data-label=\"Text\"><p>答 米戦艦一隻・米甲巡一隻・米空母二隻・驅逐船一隻の計五隻を撃沈し、大破せしものは米甲巡一隻・英戦艦一隻・英甲巡一隻・巡洋艦一隻の計四隻と飛行機の撃墜九十八機といふ大戦果であります。</p></div><div data-bbox=\"148 118 234 422\" data-label=\"Text\"><p>18 第一次ソロモン海戦の戦果についてのべなさい。</p></div><div data-bbox=\"66 437 240 925\" data-label=\"Text\"><p>答 撃沈艦船は米甲巡一隻・同甲巡五隻・英甲巡三隻・米乙巡三隻・驅逐艦九隻・潜水艦三隻・輸送船一〇隻等、計三十四隻と、撃破艦船は甲巡一隻・驅逐艦三隻・輸送船一隻の計五隻と、撃墜飛行機計五十</p></div>",
+      "image_size": [
+        1302,
+        1997
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 655,
+      "preprocess_ms": 807.8349999189377,
+      "first_token_ms": 48769.985000014305,
+      "decode_ms": 55595.925000071526,
+      "tok_per_s": 11.763452087525454,
+      "elapsed_ms": 105173.74500000477
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10603
+}

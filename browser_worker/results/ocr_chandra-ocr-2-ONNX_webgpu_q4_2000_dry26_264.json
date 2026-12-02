@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8469.139999985695,
+  "results": [
+    {
+      "spec": "table_es__8ccffee5_007",
+      "text": "<div data-bbox=\"31 15 248 479\" data-label=\"Image\">\n<img alt=\"Illustration of three men in a forest. One man is sitting on a log, another is standing and shaking hands with a third man who is also standing. Speech bubbles are present.\"/>\n<p>Todito eso lo aprendí recién nomás, en un taller de capacitación organizado por CIPCA!. Uyyy se me hizo tarde, me voy porque me están esperando para medir las troncas</p>\n<p>Que te vaya bien!</p>\n</div>\n<div data-bbox=\"259 15 475 479\" data-label=\"Image\">\n<img alt=\"Illustration of two men shaking hands in a forest. One man is wearing a hat and a red shirt, the other is wearing a yellow shirt and a red cap. Speech bubbles are present.\"/>\n<p>Yo también me voy compadre! Gracias por tus consejos, ahora sé que para tener una producción permanente de madera y otros productos, mi tierra necesita de un Manejo Forestal Sostenible...hoy mismo empezaré a trabajar así</p>\n</div>\n<div data-bbox=\"31 514 472 941\" data-label=\"Image\">\n<img alt=\"Illustration of a dense forest with three men walking through it. One man is pointing towards the trees. Speech bubbles are present.\"/>\n<p>¡Hay que aprovechar y cuidar el bosque para mejorar nuestras condiciones de vida y asegurar el futuro de nuestros hijos!</p>\n</div>\n<div data-bbox=\"249 959 263 975\" data-label=\"Page-Footer\">\n<p>14</p>\n</div>\n<div data-bbox=\"641 55 850 76\" data-label=\"Section-Header\">\n<p><b>OFICINAS DE INFORMACIÓN Y CONSULTAS:</b></p>\n</div>\n<div data-bbox=\"523 82 961 557\" data-label=\"Table\">\n<table border=\"1\">\n<thead>\n<tr>\n<th>LUGAR</th>\n<th>CIUDAD/COMUNIDAD</th>\n<th>DIRECCIÓN</th>\n<th>TELÉFONO(S)</th>\n<th>FAX</th>\n<th>CORREO ELECTRÓNICO</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>DIRECCIÓN GENERAL DE CIPCA</td>\n<td>La Paz</td>\n<td>Pasaje Fabiani, Av. 20 de Octubre y Campos 2578</td>\n<td>2-2432272<br/>2-2432276</td>\n<td>2-2432269</td>\n<td><a href=\"mailto:cipca@caoba.entelnet.bo\">cipca@caoba.entelnet.bo</a></td>\n</tr>\n<tr>\n<td>CIPCA SANTA CRUZ</td>\n<td>Sta. Cruz de la Sierra</td>\n<td>Av. 26 de Febrero 652</td>\n<td>3-3527366<br/>3-3521884</td>\n<td>3-3532338</td>\n<td><a href=\"mailto:cipcascz@scbbs-bo.com\">cipcascz@scbbs-bo.com</a></td>\n</tr>\n<tr>\n<td>SUPERINTENDENCIA FORESTAL</td>\n<td>Sta. Cruz de la Sierra</td>\n<td>Av. 2 de Agosto</td>\n<td>3-3488392<br/>3-3335204<br/>3-3488331</td>\n<td>3-3488391</td>\n<td><a href=\"mailto:siforestal@cotas.com.bo\">siforestal@cotas.com.bo</a></td>\n</tr>\n<tr>\n<td>UNIDAD OPERATIVA DE BOSQUE</td>\n<td>Sta. Rosa del Sara</td>\n<td>Ex-hospital Melchor Pinto Parada (a 2 cuadras de la plaza principal)</td>\n<td>3-231285</td>\n<td>3-231259</td>\n<td></td>\n</tr>\n<tr>\n<td>UNIDAD FORESTAL MUNICIPAL</td>\n<td>Sta. Rosa del Sara</td>\n<td>Ex-hospital Melchor Pinto Parada (a 12 cuadras de la plaza principal)</td>\n<td>3-231878<br/>3-237237</td>\n<td></td>\n<td></td>\n</tr>\n</tbody>\n</table>\n</div>\n<div data-bbox=\"657 581 831 606\" data-label=\"Text\">\n<p>Cartilla elaborada con apoyo del:</p>\n</div>\n<div data-bbox=\"682 615 782 652\" data-label=\"Text\">\n<p><b>Bolivia</b></p>\n</div>\n<div data-bbox=\"704 722 800 812\" data-label=\"Image\">\n<img alt=\"Logo of SNV (Servicio holandés de cooperación al desarrollo)\"/>\n</div>\n<div data-bbox=\"761 660 774 911\" data-label=\"Text\">\n<p>Servicio holandés de cooperación al desarrollo</p>\n</div>\n<div data-bbox=\"519 916 972 953\" data-label=\"Text\">\n<p><b>Servicio holandés de cooperación al desarrollo</b></p>\n</div>",
+      "image_size": [
+        2000,
+        1220
+      ],
+      "prompt_tokens": 2839,
+      "new_tokens": 1333,
+      "preprocess_ms": 755.6549999713898,
+      "first_token_ms": 31684.74500000477,
+      "decode_ms": 80215.58500003815,
+      "tok_per_s": 16.605251959446118,
+      "elapsed_ms": 112655.9850000143
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11139
+}

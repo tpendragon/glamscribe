@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8478.710000038147,
+  "results": [
+    {
+      "spec": "table_en__6bb9e159_002",
+      "text": "<div data-bbox=\"498 89 562 104\" data-label=\"Page-Header\">\n<p>- 2 -</p>\n</div>\n<div data-bbox=\"190 133 878 266\" data-label=\"Text\">\n<p>The State Representative District includes Randolph, Clay, and part of Calhoun Counties. All the other positions were elected at-large, except the Justice of the Peace, which was elected only by the voters of the Dawson District. All offices require majority vote for elections. Thus, one black candidate, Lucius Holloway, will be in the runoff for Justice of the Peace.</p>\n</div>\n<div data-bbox=\"438 278 653 296\" data-label=\"Section-Header\">\n<p><u>OBSERVER COVERAGE</u></p>\n</div>\n<div data-bbox=\"195 308 853 359\" data-label=\"Text\">\n<p>Observers were present in 6 of the 9 precincts in the county. A description of the polling places and number of observers follows:</p>\n</div>\n<div data-bbox=\"194 371 986 722\" data-label=\"Table\">\n<table border=\"1\">\n<thead>\n<tr>\n<th rowspan=\"2\">Polling Place</th>\n<th rowspan=\"2\">Reg. Voters</th>\n<th colspan=\"2\">Persons Voting</th>\n<th rowspan=\"2\">Voting Booths</th>\n<th rowspan=\"2\"># Obser</th>\n</tr>\n<tr>\n<th>White</th>\n<th>Black</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Dawson Armory</td>\n<td>4727</td>\n<td>1310</td>\n<td>956</td>\n<td>12</td>\n<td>13</td>\n</tr>\n<tr>\n<td>Bronwood</td>\n<td>431</td>\n<td>186</td>\n<td>88</td>\n<td>4</td>\n<td>4</td>\n</tr>\n<tr>\n<td>Sasser</td>\n<td>399</td>\n<td>146</td>\n<td>117</td>\n<td>4</td>\n<td>2</td>\n</tr>\n<tr>\n<td>Parrott</td>\n<td>252</td>\n<td>121</td>\n<td>34</td>\n<td>3</td>\n<td>2</td>\n</tr>\n<tr>\n<td>Graves</td>\n<td>151</td>\n<td>85</td>\n<td>14</td>\n<td>2</td>\n<td>2</td>\n</tr>\n<tr>\n<td>12th Dist.</td>\n<td>144</td>\n<td>59</td>\n<td>21</td>\n<td>2</td>\n<td>2</td>\n</tr>\n<tr>\n<td>*Herrod</td>\n<td>59</td>\n<td></td>\n<td></td>\n<td></td>\n<td>0</td>\n</tr>\n<tr>\n<td>*Dover</td>\n<td>57</td>\n<td></td>\n<td></td>\n<td></td>\n<td>0</td>\n</tr>\n<tr>\n<td>*New Eleventh</td>\n<td>32</td>\n<td>—</td>\n<td>—</td>\n<td>—</td>\n<td>0</td>\n</tr>\n<tr>\n<td>Total</td>\n<td>6252</td>\n<td>1907</td>\n<td>1230</td>\n<td>27</td>\n<td>27</td>\n</tr>\n</tbody>\n</table>\n</div>\n<div data-bbox=\"201 780 807 802\" data-label=\"Footnote\">\n<p>*There were no observers at these polling places.</p>\n</div>",
+      "image_size": [
+        1412,
+        1841
+      ],
+      "prompt_tokens": 2997,
+      "new_tokens": 987,
+      "preprocess_ms": 797.6749999523163,
+      "first_token_ms": 35656.41000008583,
+      "decode_ms": 59487.58999991417,
+      "tok_per_s": 16.57488561902445,
+      "elapsed_ms": 95941.67499995232
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11675
+}

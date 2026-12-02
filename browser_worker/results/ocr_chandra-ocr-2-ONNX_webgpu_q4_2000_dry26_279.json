@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9025.610000014305,
+  "results": [
+    {
+      "spec": "table_zh__c610fb60_050",
+      "text": "<div data-bbox=\"125 112 621 136\" data-label=\"Section-Header\">\n<h4>(四) 中华人民共和国成立后档案全宗名册</h4>\n</div>\n<div data-bbox=\"125 155 274 177\" data-label=\"Section-Header\">\n<h5>1. 西南大区</h5>\n</div>\n<div data-bbox=\"69 187 852 895\" data-label=\"Table\">\n<table border=\"1\">\n<thead>\n<tr>\n<th>全宗号</th>\n<th>全宗名称</th>\n<th>目录数</th>\n<th>案卷数量<br/>(卷)</th>\n<th>起止时间</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>建大 001</td>\n<td>西南行政委员会</td>\n<td>7</td>\n<td>1863</td>\n<td>1950—1954</td>\n</tr>\n<tr>\n<td>建大 002</td>\n<td>西南政法委员会</td>\n<td>1</td>\n<td>169</td>\n<td>1952—1954</td>\n</tr>\n<tr>\n<td>建大 003</td>\n<td>最高人民检察署西南分署</td>\n<td>3</td>\n<td>2533</td>\n<td>1950—1955</td>\n</tr>\n<tr>\n<td>建大 004</td>\n<td>西南人民监察委员会</td>\n<td>3</td>\n<td>1648</td>\n<td>1950—1955</td>n</tr>\n<tr>\n<td>建大 005</td>\n<td>西南军政委员会司法部</td>\n<td>3</td>\n<td>2103</td>\n<td>1950—1952</td>\n</tr>\n<tr>\n<td>建大 006</td>\n<td>西南行政委员会人事局</td>\n<td>5</td>\n<td>2360</td>\n<td>1950—1954</td>n</tr>\n<tr>\n<td>建大 007</td>\n<td>西南人民革命大学、中共中央西南局党校、中共中央第七中级党校</td>\n<td>3</td>\n<td>578</td>\n<td>1950—1958</td>\n</tr>\n<tr>\n<td>建大 008</td>\n<td>全国总工会西南办事处</td>\n<td>2</td>\n<td>115</td>\n<td>1950—1954</td></tr>\n<tr>\n<td>建大 009</td>\n<td>西南行政委员会民政局</td>\n<td>4</td>\n<td>2329</td>\n<td>1950—1954</td><tr>\n<td>建大 010</td>\n<td>西南行政委员会劳动局</td>\n<td>3</td>\n<td>1087</td>\n<td>1950—1954</td>t</tr>\n<tr>\n<td>建大 011</td>\n<td>西南军政委员会民族事务委员会</td>\n<td>3</td>\n<td>3442</td>\n<td>1950—1954</td>r</tr>\n<tr>\n<td>建大 012</td>\n<td>国家档案局重庆管理处</td>\n<td>3</td>\n<td>282</td>\n<td>1954—1958</td>\n</tr>\n<tr>\n<td>建大 013</td>\n<td>西南行政委员会财政经济委员会</td>\n<td>5</td>\n<td>9723</td>\n<td>1950—1954</td>m</tr>\n<tr>\n<td>建大 014</td>\n<td>西南区国营企业清理资产核定资金委员会</td>\n<td>2</td>\n<td>257</td>\n<td>1951—1952</td>\n</tr>\n<tr>\n<td>建大 015</td>\n<td>西南财政经济委员会计划局</td>\n<td>2</td>\n<td>1674</td>\n<td>1952—1954</td>n</tr>\n<tr>\n<td>建大 016</td>\n<td>西南行政委员会统计局</td>\n<td>4</td>\n<td>6413</td>\n<td>1950—1954</td>e</tr>\n</tbody>\n</table>\n</div>\n<div data-bbox=\"774 912 823 931\" data-label=\"Page-Footer\">\n<p>715</p>\n</div>",
+      "image_size": [
+        1325,
+        1963
+      ],
+      "prompt_tokens": 2946,
+      "new_tokens": 1232,
+      "preprocess_ms": 787.5249999761581,
+      "first_token_ms": 38238.40000009537,
+      "decode_ms": 90868.11499989033,
+      "tok_per_s": 13.547106154909077,
+      "elapsed_ms": 129894.03999996185
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      139,
+      1,
+      9133,
+      {
+        "browser": 198,
+        "gpu-process": 1817,
+        "utility": 92,
+        "renderer": 7027
+      }
+    ]
+  ],
+  "peak_rss_mb": 11298
+}

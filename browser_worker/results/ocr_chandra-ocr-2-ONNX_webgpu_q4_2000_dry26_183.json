@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9030.705000042915,
+  "results": [
+    {
+      "spec": "ja_woodblock__6e303cce_1065",
+      "text": "<div data-bbox=\"908 158 945 935\" data-label=\"Text\"><p>一城を筑前江田の隣と号け町と云居住と</p></div>\n<div data-bbox=\"868 158 908 935\" data-label=\"Text\"><p>後山家にて駿列に至る中鳴と云池の兩居を切開(多良庵)</p></div>\n<div data-bbox=\"828 158 868 935\" data-label=\"Text\"><p>と号け雲碩と改めて浄業を修行しるる(多良庵) 天正十八年(貞永)</p></div>\n<div data-bbox=\"788 158 828 935\" data-label=\"Text\"><p>御打入の頃道德殊勝の空(ある)成以大江戸より召れ品川より寺</p></div>\n<div data-bbox=\"748 158 788 935\" data-label=\"Text\"><p>境を揚へ 其後受禄二年癸巳道之河岸(移され又柳岳)</p></div>\n<div data-bbox=\"708 158 748 935\" data-label=\"Text\"><p>地を留させられたり 後より天和二年に至りて今の池より</p></div>\n<div data-bbox=\"668 158 708 935\" data-label=\"Text\"><p>龍德山雲光院 完巖教寺と号くと同所西に隣る浄土宗江戸西</p></div>\n<div data-bbox=\"628 158 668 935\" data-label=\"Text\"><p>寺の一より本寺の阿弥陀如来の像の京師東山獅子谷忍叡上人</p></div>\n<div data-bbox=\"588 158 628 935\" data-label=\"Text\"><p>の作とり同山の遷運社往來上人潮香和尚と号すと</p></div>\n<div data-bbox=\"548 158 588 935\" data-label=\"Text\"><p>本願の阿茶局あり 甲列武田家の臣田流後家の孫同久を門其宗の世より</p></div>\n<div data-bbox=\"508 158 548 935\" data-label=\"Text\"><p>同刑殺女捕局の 大將軍家泥近の侍なりて元和六年庚午</p></div>\n<div data-bbox=\"468 158 508 935\" data-label=\"Text\"><p>女御 入内の時供奉の功より後一位に叙せらるる當寺創成の</p></div>\n<div data-bbox=\"428 158 468 935\" data-label=\"Text\"><p>初も黄金二の枝を以て堂材を以て 後一役の叙せらるる當寺創成の</p></div><div data-bbox=\"388 158 428 935\" data-label=\"Text\"><p>額へ 後水尾帝の勅を奉して良惡法親皇筆を添へしめし</p></div><div data-bbox=\"348 158 388 935\" data-label=\"Text\"><p>五本松 同所小名木川通り大鳴小あり</p></div><div data-bbox=\"308 158 348 935\" data-label=\"Text\"><p>面と覆へ小松の古松を以て 昔の此川筋より程の古松を以て又此</p></div><div data-bbox=\"268 158 308 935\" data-label=\"Text\"><p>川を隔て南岸の池の知恩院宮尊空法親皇御幽棲の舊跡を</p></div><div data-bbox=\"228 158 268 935\" data-label=\"Text\"><p>天王山靈雲院 清澄町大川の傍る年榜の南端より禪宗はて</p></div><div data-bbox=\"188 158 228 935\" data-label=\"Text\"><p>武列越上の龍穩寺に属すと本尊の聖觀世音兩山放光の東明</p></div><div data-bbox=\"148 158 188 935\" data-label=\"Text\"><p>和尚と号く宝曆七年丁巳 台命あり依創建せらるるの蘭若</p></div><div data-bbox=\"108 158 148 935\" data-label=\"Text\"><p>和基の年歴久に於けるを</p></div><div data-bbox=\"68 158 108 935\" data-label=\"Text\"><p>和基の年歴久に於けるを 西俗海川の新寺と稱す</p></div>",
+      "image_size": [
+        1847,
+        1408
+      ],
+      "prompt_tokens": 2997,
+      "new_tokens": 1229,
+      "preprocess_ms": 820.2800000905991,
+      "first_token_ms": 49312.419999957085,
+      "decode_ms": 133179.61500000954,
+      "tok_per_s": 9.220630349471367,
+      "elapsed_ms": 183312.31500005722
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      193,
+      1,
+      9128,
+      {
+        "browser": 197,
+        "gpu-process": 1769,
+        "utility": 92,
+        "renderer": 7070
+      }
+    ]
+  ],
+  "peak_rss_mb": 11897
+}

@@ -3,8 +3,27 @@
   "device": "webgpu",
   "dtype": "q4",
   "maxSide": 2000,
-  "error": "Error: failed to call OrtRun(). ERROR_CODE: 1, ERROR_MESSAGE: /mnt/azure_nvme_temp/_work/1/s/onnxruntime/core/providers/webgpu/buffer_manager.cc:643 void onnxruntime::webgpu::BufferManager::Download(WGPUBuffer, void *, size_t) const map_async_result.status == wgpu::MapAsyncStatus::Success was false. Failed to download data from buffer. wgpu::MapAsyncStatus value: 4, message: Failed to execute 'mapAsync' on 'GPUBuffer': Device was lost before MapAsync completed.\n\n    at V (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:11167:13)\n    at nr (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:12152:124)\n    at async gr.run (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:12424:168)\n    at async a.run (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:9012:15)\n    at async sessionRun (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:24629:20)\n    at async closure.encode_image (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:29874:23)\n    at async generic_text_to_text_forward (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:27202:35)\n    at async closure.image_text_to_text_forward [as _forward] (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:27276:10)\n    at async closure.forward (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:26563:12)\n    at async closure.generate (http://127.0.0.1:8777/browser_worker/node_modules/@huggingface/transformers/dist/transformers.js:26927:17)",
-  "results": [],
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 11400.71999999974,
+  "results": [
+    {
+      "spec": "ar_manuscript__0e05d0d5_029",
+      "text": "<div data-bbox=\"15 55 805 935\" data-label=\"Text\">\n<p>\n    و بقول ایشان شده نفس خود را مرتب بود و اسماء جبروتیه گویند چون آنحضرت صلی الله علیه و سلم<br/>\n    خواستند که دست وی را بشکنند گفت اَعُوذُ بِاللَّهِ شَكَّالَ بَحْدًا مِمَّا يَنْبَغِي لِي بِنَامِ از تو پس آنحضرت<br/>\n    صلی الله علیه و سلم مغفرت کردند و عمر و بنت یثرب و زینب از غنما و عالیه بنت طیبان<br/>\n    و اینهمه را طلاق دادند قبول از و خول و بنت القلث و وی بمرد و پیش از آنکه آنحضرت<br/>\n    صلی الله علیه و سلم بوی نزدیکی شوند و زینب دیگر چون آنحضرت صلی الله علیه و سلم خواستند<br/>\n    که نزدیکی شوند فرمودند بسی لی نفسک نفس خود من و گفت بیچ زن زینب خود<br/>\n    را بازار ای میدید پس آنحضرت صلی الله علیه و سلم او را جدا ساختند و خطبه کردند<br/>\n    زینب را پس پدرش گفت که وی را غسفید دارد و بوی بیچ عدلت بنوه چون<br/>\n    رجوع کرد و غسفید یافت و خطبه کردند زینب را از پدرش وی صفت وی<br/>\n    بیان کرد و گفت زیاده ازین آنست که بابای پمارشته است فرمودند او از نزدیکی<br/>\n    خدا بیچ خیر نیست پس ترک کردند و بود میر از ولج آنحضرت صلی الله علیه و سلم باقی<br/>\n    درم بر زینب را و این قول اصح اقوال است مگر صغیر و ام حبیبه چنانکه گذشت از<br/>\n    او او را آنحضرت صلی الله علیه و سلم یک قاسم است و نسبت آنحضرت صلی الله علیه و سلم<br/>\n    بنام وی بعد پس آنحضرت را صلی الله علیه و سلم ابو القاسم میگفتند و عبد الله لطیف<br/>\n    و طاهر مرد و لقب وی است و بقول طیب غیر طاهر بود و زینب و قیسه و ام کلثوم و فاطمه\n  </p>\n</div>\n<div data-bbox=\"780 700 940 800\" data-label=\"Text\">\n<p>\n    بیان اولاد<br/>\n    آنحضرت صلی الله علیه و سلم\n  </p>\n</div>\n<div data-bbox=\"165 935 225 985\" data-label=\"Text\">\n<p>و فاطمه</p>\n</div>",
+      "image_size": [
+        1345,
+        1933
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 632,
+      "preprocess_ms": 746.214999999851,
+      "first_token_ms": 34854.075000000186,
+      "decode_ms": 40295.169999999925,
+      "tok_per_s": 15.659445040187226,
+      "elapsed_ms": 75895.45999999996
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
   "rss_trace": [],
-  "peak_rss_mb": 10862
+  "peak_rss_mb": 10880
 }

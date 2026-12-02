@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8521.769999980927,
+  "results": [
+    {
+      "spec": "table_es__69f9b03d_000",
+      "text": "<div data-bbox=\"95 64 906 117\" data-label=\"Section-Header\">\n<h1>CALENDARIO DE VACUNACION</h1>\n</div>\n<div data-bbox=\"98 130 899 762\" data-label=\"Table\">\n<table border=\"1\">\n<thead>\n<tr>\n<th>EDAD</th>\n<th>BCG</th>\n<th>Triple Bacteriana (DPT)</th>\n<th>Anti haemophilus (Hib)</th>\n<th>Sabin</th>\n<th>Triple viral (SRP)</th>\n<th>Doble adultos (DTA)</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td></td>\n<td>Tuberculosis</td>\n<td>Difteria<br/>Tos Convulsa<br/>Tétanos</td>\n<td>Meningitis<br/>Neumonías</td>\n<td>Antipolio-mielitis</td>\n<td>Sarampión<br/>Paperas<br/>Rubeola</td>\n<td>Difteria<br/>Tétanos</td>\n</tr>\n<tr>\n<td>Recién nacido</td>\n<td>1º dosis</td>\n<td></td>\n<td></td>\n<td></td>\n<td></td>\n<td></td>\n</tr>\n<tr>\n<td>2 meses</td>\n<td></td>\n<td>1º dosis</td>\n<td>1º dosis</td>\n<td>1º dosis</td>\n<td></td>\n<td></td>\n</tr>\n<tr>\n<td>4 meses</td>\n<td></td>\n<td>2º dosis</td>\n<td>2º dosis</td>\n<td>2º dosis</td>\n<td></td>\n<td></td>\n</tr>\n<tr>\n<td>6 meses</td>\n<td></td>\n<td>3º dosis</td>\n<td>3º dosis</td>\n<td>3º dosis</td>\n<td></td>\n<td></td>\n</tr>\n<tr>\n<td>12 meses</td>\n<td></td>\n<td></td>\n<td></td>\n<td></td>\n<td>1º dosis</td>\n<td></td>\n</tr>\n<tr>\n<td>18 meses</td>\n<td></td>\n<td>4º dosis</td>\n<td>4º dosis</td>\n<td>4º dosis</td>\n<td></td>\n<td></td>\n</tr>\n<tr>\n<td>6 años</td>\n<td>refuerzo</td>\n<td>refuerzo</td>\n<td></td>\n<td>refuerzo</td>\n<td>refuerzo</td>\n<td></td>\n</tr>\n<tr>\n<td>16 años</td>\n<td></td>\n<td></td>\n<td></td>\n<td></td>\n<td></td>\n<td>refuerzo</td>\n</tr>\n<tr>\n<td>Cada 10 años</td>\n<td></td>\n<td></td>\n<td></td>\n<td></td>\n<td></td>\n<td>refuerzo</td>\n</tr>\n</tbody>\n</table>\n</div>\n<div data-bbox=\"44 649 144 907\" data-label=\"Image\">\n<img alt=\"Cartoon illustration of a pink warrior with a blue helmet and a shield with a yellow 'A' on it, holding a sword.\"/>\n</div>\n<div data-bbox=\"181 778 816 815\" data-label=\"Text\">\n<p><b>LA VACUNACION PREVIENE EL CONTAGIO Y TRANSMISION DE ENFERMEDADES.</b></p>\n</div>\n<div data-bbox=\"134 861 457 892\" data-label=\"Text\">\n<p>AUMENTA LAS DEFENSAS (producción de anticuerpos)</p>\n</div>\n<div data-bbox=\"525 861 898 892\" data-label=\"Text\">\n<p>IMPIDE LA ACCION DESTRUCTIVA DE LOS MICROORGANISMOS</p>\n</div>\n<div data-bbox=\"829 652 957 888\" data-label=\"Image\">\n<img alt=\"Cartoon illustration of a purple monster with horns, a spiked back, and a sword, representing a microorganism.\"/>\n</div>",
+      "image_size": [
+        2000,
+        974
+      ],
+      "prompt_tokens": 2335,
+      "new_tokens": 1048,
+      "preprocess_ms": 627.0550000667572,
+      "first_token_ms": 21944.100000023842,
+      "decode_ms": 63853.174999952316,
+      "tok_per_s": 16.396992005499833,
+      "elapsed_ms": 86424.33000004292
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11432
+}

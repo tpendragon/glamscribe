@@ -1083,3 +1083,17 @@ architecture, 1200 px input, 9 classes; parity 0.06 max logit difference)
 barely helps there: ar_manuscript 0.201 -> 0.199, ar/fa/ur print within
 0.008. Natively it took blla's 0.224 to 0.198, but the browser port with
 blla already reads 0.201. Not adopted, not published.
+
+**DRY on every eval page** (2026-12-02; native runs 205/206, browser run
+225 vs the pre-DRY runs 191 and 203). It fixes the loops (Arabic manuscripts
+0.224 -> 0.189 in the browser, 0.207 -> 0.166 natively; Japanese print
+natively 0.203 -> 0.097; partial Geniza fragments) but taxes text whose rows
+really repeat: browser English tables 0.057 -> 0.126, Chinese tables 0.021 ->
+0.075, Chinese tables of contents 0.026 -> 0.052 (natively 0.025 -> 0.058),
+Russian print 0.014 -> 0.059. So a route can turn it off (`"dry" => false`
+in its read options; the worker passes `dry: false` to `recognize`), and the
+pre-DRY 2.6 MP runs are that read's evidence (run 226). The routing review
+now weighs both reads per cell: Chandra without DRY is the accurate pick for
+tables and tables of contents, though LightOn (within 0.003) stays the
+volunteer pick there. Native Chandra keeps DRY everywhere (no native route
+reads tables).

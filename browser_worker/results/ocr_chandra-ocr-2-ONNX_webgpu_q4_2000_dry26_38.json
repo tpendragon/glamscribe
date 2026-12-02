@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8608.429999947548,
+  "results": [
+    {
+      "spec": "el_print__afd94c7e_000",
+      "text": "<div data-bbox=\"48 47 959 132\" data-label=\"Text\"><p>✓ Έξω το ΝΑΤΟ και οι Αμερικανοί από<br/>τα Βαλκάνια.</p></div><div data-bbox=\"51 184 834 270\" data-label=\"Text\"><p>✓ Όχι στους βομβαρδισμούς των<br/>Βοσνιο-σέρβων.</p></div><div data-bbox=\"51 318 894 405\" data-label=\"Text\"><p>✓ Να σταματήσει η υποστήριξη της<br/>Ελλάδας στη Νατοϊκή επέμβαση.</p></div><div data-bbox=\"54 453 956 586\" data-label=\"Text\"><p>✓ Αλληλεγγύη των λαών ενάντια στον<br/>πόλεμο, τους εθνικισμούς και<br/>τον ιμπεριαλισμό.</p></div><div data-bbox=\"164 633 851 796\" data-label=\"Text\"><p><b>Συγκέντρωση - Πορεία</b><br/><b>Βουλή - Αμερικανική Πρεσβεία</b><br/><b>Τρίτη 3 Οκτωβρίου</b><br/><b>πλ. Κάνιγγος 6 μ.μ.</b></p></div><div data-bbox=\"61 834 961 952\" data-label=\"Text\"><p><b>Α.Κ.Ο.Α. - ΑΡΙΣΤΕΡΕΣ ΣΥΣΠΕΙΡΩΣΕΙΣ - Ε.Ε.Κ. - Ε.Κ.Ε. - Κ.Κ.Ε. (Μ-Λ) -<br/>(Μ-Λ) Κ.Κ.Ε. - Ν.ΑΡ. - Ο.Κ.Δ.Ε. - Σ.Α.Κ.Ε. - ΝΕΟΛΑΙΑ ΚΟΜΟΥΝΙΣΤΙΚΗ<br/>ΑΠΕΛΕΥΘΕΡΩΣΗ - ΝΕΟΙ ΣΟΣΙΑΛΙΣΤΕΣ - ΜΑΧΟΜΕΝΗ ΑΡΙΣΤΕΡΑ -<br/>ΛΑΪΚΗ ΠΡΩΤΟΒΟΥΛΙΑ ΕΝΑΝΤΙΑ ΣΤΟΝ ΠΟΛΕΜΟ ΚΑΙ ΤΟΝ ΕΘΝΙΚΙΣΜΟ<br/>- Τ.Δ.Κ.Ρ. - ΕΠΙΤΡΟΠΗ ΒΑΛΚΑΝΙΚΗΣ ΑΛΛΗΛΕΓΓΥΗΣ</b></p></div>",
+      "image_size": [
+        1364,
+        1906
+      ],
+      "prompt_tokens": 3025,
+      "new_tokens": 621,
+      "preprocess_ms": 818.6100000143051,
+      "first_token_ms": 49835.94000005722,
+      "decode_ms": 65514.28499996662,
+      "tok_per_s": 9.46358492655939,
+      "elapsed_ms": 116168.83500003815
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11979
+}

@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8154.0199999809265,
+  "results": [
+    {
+      "spec": "med_latin__c73e2dd1_044",
+      "text": "<div data-bbox=\"0 54 812 880\" data-label=\"Text\"><p>ame q<sup>1</sup>a mutis sū &amp; humil' corde. Admītia<br/>q<sup>1</sup>o tuus &amp; dicto eis q<sup>1</sup>a supbis d<sup>1</sup>s resistit. 7 ua<br/>uiri iusticiā dī nō pat' fornicatores &amp; adulteros<br/>d<sup>1</sup>s ipse iudicabit idie iudicii. de prius scriptu<br/>ra dīc. vir multū iutans n̄ effugiet peccatū<br/>nec recedat plaga de domo ei. De cōto fornicatio<br/>est anime &amp; psalmista. de hēntē scēto pximosi<br/>hē pseq<sup>1</sup>bar. Discordiā ut salemōn dīc detestat<br/>dn̄s dicens. Septimū est qd detestat animam<br/>id: q<sup>1</sup> seminat ī frēs discordiā. His cibi &amp; po<br/>cula mortis anime nrē. ab his purtas dn̄i<br/>nr̄i ihu x<sup>1</sup> nos liberet 7 se ipsū nob edendu<br/>t<sup>1</sup>buat q<sup>1</sup> dixit. Ego sū panis uiuus q<sup>1</sup> de celo<br/>descendi. Qui manducat carnē meā &amp; bi<br/>bit sanguinē meū habet uitā etnā ī se ipso<br/>S unq<sup>1</sup>sq; anteq<sup>1</sup>m corp<sup>1</sup> 7 sanguinē dn̄i nr̄i ihu<br/>xp̄i accipiat. se ipsū pboe 7 sibi apli pceptū<br/>sic de pane illo edat &amp; de calice bibat q<sup>1</sup>a q<sup>1</sup><br/>indigne manducat corp<sup>1</sup> &amp; sanguinē dn̄i.<br/>iudiciū sibi manducat &amp; bibit. n̄ diui<br/>dicans corp<sup>1</sup> dn̄i. Q<sup>1</sup>ndo eq; em̄ accipe debem<sup>1</sup></p></div>",
+      "image_size": [
+        1371,
+        1897
+      ],
+      "prompt_tokens": 2982,
+      "new_tokens": 600,
+      "preprocess_ms": 749.1749999523163,
+      "first_token_ms": 34640.675000071526,
+      "decode_ms": 36217.42999994755,
+      "tok_per_s": 16.538997935548366,
+      "elapsed_ms": 71607.27999997139
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      80,
+      1,
+      9113,
+      {
+        "browser": 196,
+        "gpu-process": 1809,
+        "utility": 93,
+        "renderer": 7016
+      }
+    ]
+  ],
+  "peak_rss_mb": 11687
+}

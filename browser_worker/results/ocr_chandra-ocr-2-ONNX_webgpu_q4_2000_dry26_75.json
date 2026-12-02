@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8489.585000038147,
+  "results": [
+    {
+      "spec": "en_print__df64d289_008",
+      "text": "<div data-bbox=\"421 202 644 223\" data-label=\"Section-Header\"><h2>BLACK OPALS</h2></div><div data-bbox=\"250 239 818 271\" data-label=\"Text\"><p>LEWIS ALEXANDER is a well known New Negro poet.<br/>He resides in Washington.</p></div><div data-bbox=\"250 276 818 307\" data-label=\"Text\"><p>VIOLA ARRINGTON is a senior in the Philadelphia High<br/>School for Girls.</p></div><div data-bbox=\"250 313 818 345\" data-label=\"Text\"><p>MARTHA BASCOM is a student in the Philadelphia School<br/>of Design for Women.</p></div><div data-bbox=\"250 351 817 381\" data-label=\"Text\"><p>NELLIE R. BRIGHT is associated with the Philadelphia<br/>Public Schools.</p></div><div data-bbox=\"245 388 755 407\" data-label=\"Text\"><p>LORRAINE CHAMBERS is a young Philadelphian.</p></div><div data-bbox=\"247 411 814 441\" data-label=\"Text\"><p>MAE V. COWDERY is a senior in the Philadelphia High<br/>School for Girls.</p><hr/></div><div data-bbox=\"248 447 815 480\" data-label=\"Text\"><p>HAROLD N. DINGWALD is a student in the University of<br/>Pennsylvania. His home is British Guiana.</p></div><div data-bbox=\"246 483 813 515\" data-label=\"Text\"><p>ARTHUR HUFF FAUSET is associated with the Phila-<br/>delphia Public Schools.</p></div><div data-bbox=\"245 521 814 553\" data-label=\"Text\"><p>ALLAN RANDALL FREELON designed the cover. He is<br/>associated with the Philadelphia Public Schools.</p></div><div data-bbox=\"243 558 811 577\" data-label=\"Text\"><p>LANGSTON HUGHES is the well known New Negro poet.</p></div><div data-bbox=\"245 581 812 612\" data-label=\"Text\"><p>ALAIN LOCKE, author of \"The New Negro,\" is the father<br/>of the New Negro movement.</p></div><div data-bbox=\"244 618 811 637\" data-label=\"Text\"><p>BEATRICE E. MILLER is a freshman in Temple University.</p></div><div data-bbox=\"244 640 811 670\" data-label=\"Text\"><p>ROSANNA J. PINKETT is associated with the Philadelphia<br/>Public Schools.</p></div>",
+      "image_size": [
+        1323,
+        1966
+      ],
+      "prompt_tokens": 2946,
+      "new_tokens": 707,
+      "preprocess_ms": 719.4300000667572,
+      "first_token_ms": 47003.14999997616,
+      "decode_ms": 61839.63499999046,
+      "tok_per_s": 11.41662624625952,
+      "elapsed_ms": 109562.21500003338
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      118,
+      1,
+      8668,
+      {
+        "browser": 196,
+        "gpu-process": 1615,
+        "utility": 92,
+        "renderer": 6764
+      }
+    ]
+  ],
+  "peak_rss_mb": 11534
+}

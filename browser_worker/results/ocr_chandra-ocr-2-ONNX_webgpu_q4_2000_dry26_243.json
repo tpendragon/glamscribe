@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8991.879999995232,
+  "results": [
+    {
+      "spec": "table_en__2dc47427_000",
+      "text": "<div data-bbox=\"303 67 511 88\" data-label=\"Section-Header\"><h2>TABLE OF CONTENTS</h2></div><div data-bbox=\"102 146 319 164\" data-label=\"Section-Header\"><h3>GOVERNMENT ACTIONS.</h3></div><div data-bbox=\"102 175 879 314\" data-label=\"List-Group\"><ol style=\"list-style-type: none;\"><li>1. The crisis in the construction business continues. 1</li><li>2. The inauguration of Reagan pleases the Lucas' government. 1</li><li>3. The literacy campaign and demagogy. 2</li><li>4. The financial crisis in Guatemala becomes more severe. 3</li><li>5. The government and the Army deny intervention in El Salvador. 3</li><li>6. New pressure from the coffee growers. 4</li><li>7. The Ministry of Labour regrets that CNUS is working underground. 4</li></ol></div><div data-bbox=\"100 328 494 347\" data-label=\"Section-Header\"><h3>ACTIONS OF THE REPRESSIVE FORCES.</h3></div><div data-bbox=\"102 358 879 467\" data-label=\"List-Group\"><ol style=\"list-style-type: none;\"><li>1. Resurgence of repression against professionals. 5</li><li>2. An ex-chief of police commits suicide. 6</li><li>3. New attack of the press. 7</li><li>4. The repressive forces attack leader of the Christian Democracy party. 7</li><li>5. Discovery of secret burial grounds in this month. 8</li><li>6. Other incidents of repression. 9</li></ol></div><div data-bbox=\"100 482 412 500\" data-label=\"Section-Header\"><h3>REACTIONS OF THE POPULACE.</h3></div><div data-bbox=\"102 512 891 606\" data-label=\"List-Group\"><ol style=\"list-style-type: none;\"><li>1. Attacks and harassment against the repressive forces. 11</li><li>2. Communication from the Superior Council of the University. 12</li><li>3. Victory of the workers of the Coca-Cola plant. 13</li><li>4. Actions of the popular Front \"31 of January\". 14</li><li>5. Tense climate in the capital city. 14</li></ol></div><div data-bbox=\"100 621 342 637\" data-label=\"Section-Header\"><h3>REVOLUTIONARY FORCES</h3></div><div data-bbox=\"102 649 891 744\" data-label=\"List-Group\"><ol style=\"list-style-type: none;\"><li>1. The FAR carries out actions in support of El Salvador. 15</li><li>2. Actions of the EGP in support of El Salvador. 16</li><li>3. Combative solidarity of ORPA with the brother salvadorian people. 17</li></ol></div>",
+      "image_size": [
+        1421,
+        1830
+      ],
+      "prompt_tokens": 2953,
+      "new_tokens": 769,
+      "preprocess_ms": 771.4400000572205,
+      "first_token_ms": 35738.78499996662,
+      "decode_ms": 48011.27499997616,
+      "tok_per_s": 15.996242549284128,
+      "elapsed_ms": 84521.5
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      94,
+      1,
+      9150,
+      {
+        "browser": 196,
+        "gpu-process": 1818,
+        "utility": 92,
+        "renderer": 7044
+      }
+    ]
+  ],
+  "peak_rss_mb": 12301
+}

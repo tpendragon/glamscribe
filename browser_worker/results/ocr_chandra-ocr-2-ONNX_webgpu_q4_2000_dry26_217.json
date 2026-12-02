@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7987.544999957085,
+  "results": [
+    {
+      "spec": "med_vern__07740d6a_267",
+      "text": "<div data-bbox=\"311 115 959 811\" data-label=\"Text\"><p><b>I</b>m zu hilffe wolt kommen nach<br/>seinem tode. Da antwort im der<br/>chaplan und sprach mit allem dem<br/>das er erzahnte das ainer sein hilflick<br/>wer das wolt er alles gern tun. Da<br/>sprach der pabest Ich peger nicht an:<br/>ders. Wann wen du sihest das mein<br/>sel von meinem leib welle scharden<br/>Das du mir dann wellest sprechn<br/>drew pater noster und drew aue ma:<br/>ria. Das verhies im der chaplan<br/>Da sprach der pabest. Wenn du Nu<br/>das erste pater noster sprichst. Das<br/>sprich in der ere und gedächtnis der<br/>angstlichen nott die opus an dem<br/>heiligen öll perge hiet. Da er was<br/>kommen auf den letzten puncten das<br/>ersich in das leiden hiette gegeben vn<br/>mitt in das er dar an gedende an die<br/>menige seiner swais trophen die er<br/>da von wortt wegen und von an:</p></div>",
+      "image_size": [
+        1414,
+        1839
+      ],
+      "prompt_tokens": 2953,
+      "new_tokens": 280,
+      "preprocess_ms": 766.6900000572205,
+      "first_token_ms": 33669.46500003338,
+      "decode_ms": 16834.634999990463,
+      "tok_per_s": 16.572975891675586,
+      "elapsed_ms": 51270.79000008106
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10905
+}

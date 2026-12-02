@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8551.68499994278,
+  "results": [
+    {
+      "spec": "table_es__024722a2_002",
+      "text": "<div data-bbox=\"716 69 775 136\" data-label=\"Section-Header\">\n<h1>ÍNDICE</h1>\n</div>\n<div data-bbox=\"520 200 971 848\" data-label=\"List-Group\">\n<ol style=\"list-style-type: none;\">\n<li>1 ¿Cómo se elabora el Presupuesto? <span style=\"float: right;\">6</span></li>\n<li>2 ¿Qué contempla la Ley 61-18 del Presupuesto General del Estado 2019? <span style=\"float: right;\">7</span></li>\n<li>3 Principales variables macroeconómicas que se usaron para elaborar la Ley No. 61-18 del Presupuesto General del Estado 2.019 <span style=\"float: right;\">8</span></li>\n<li>4 Pilares fundamentales que sirvieron de base para la elaboración de la Ley No. 61-18 del Presupuesto General de Estado 2019 <span style=\"float: right;\">9</span></li>\n<li>5 De cada 100 pesos que reciba el gobierno en 2019 provendrán de <span style=\"float: right;\">10</span></li>\n<li>6 En el 2019, se tomará prestado de <span style=\"float: right;\">11</span></li>\n<li>7 Cada 100 pesos que gaste el Gobierno se destinarán a <span style=\"float: right;\">12</span></li>\n<li>8 ¿Quién lo gastará? (Clasificación Institucional) <span style=\"float: right;\">13</span></li>\n<li>9 ¿En qué se gastará? (Clasificación Económica) <span style=\"float: right;\">14</span></li>\n<li>10 Principales proyectos de inversión <span style=\"float: right;\">15</span></li>\n<li>11 ¿Para qué se gastará? (Clasificación Funcional) <span style=\"float: right;\">16</span></li>\n<li>12 Para el 2019 se continuará con la reducción del déficit del Gobierno <span style=\"float: right;\">17</span></li>\n<li>13 ¿Dónde se consigue más información acerca del Presupuesto? <span style=\"float: right;\">18</span></li>\n<li>14 Glosario <span style=\"float: right;\">20</span></li>\n</ol>\n</div>",
+      "image_size": [
+        2000,
+        781
+      ],
+      "prompt_tokens": 1957,
+      "new_tokens": 582,
+      "preprocess_ms": 544.0950000286102,
+      "first_token_ms": 15775.364999890327,
+      "decode_ms": 34765.06000006199,
+      "tok_per_s": 16.712181713449194,
+      "elapsed_ms": 51084.51999998093
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10813
+}

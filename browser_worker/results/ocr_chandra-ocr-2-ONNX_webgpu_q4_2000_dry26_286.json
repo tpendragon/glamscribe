@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9593.645000100136,
+  "results": [
+    {
+      "spec": "ur_print__0121b4fe_005",
+      "text": "<div data-bbox=\"67 102 892 138\" data-label=\"Text\"><p>4- متعلقہ سرکاری اداروں اور سرکاری حاکم/ اہلکاروں کی نشاندہی کریں، جن سے رابطہ کرنا اور سہولیات پر بات</p></div><div data-bbox=\"67 141 832 215\" data-label=\"Text\"><p>کرنا مطلوب ہے۔ اگر نکاتی آپ کا مسئلہ ہے تو براہ راست اس محکمے اور اس عملے کی نشاندہی کریں بعض اوقات ایک مسئلے کو حل کرنے کے لیے کسی محکمے کے مختلف شعبے ہو سکتے ہیں۔</p></div><div data-bbox=\"67 218 892 258\" data-label=\"Text\"><p>5- محکمے کے درست اہلکار کی نشاندہی کریں جس سے رابطہ کیا جائے۔ ضروری نہیں ایسا شخص ادارے کا سربراہ ہو</p></div><div data-bbox=\"67 260 832 337\" data-label=\"Text\"><p>یا کوئی سینئر آفیسر ہو۔ بلکہ وہ شخص جو اداروں میں براہ راست آپ کے مسئلے کو حل کرنے یا اس میں رہنمائی کرنے کی پوزیشن میں ہو۔ دیگر ذمہ داروں آفیسر ان کی بھی نشاندہی کریں۔</p></div><div data-bbox=\"314 362 875 400\" data-label=\"Text\"><p>6- متعلقہ محکمے کے متعلقہ آفیسر سے براہ راست رابطہ کریں۔</p></div><div data-bbox=\"21 414 886 690\" data-label=\"Image\"><img alt=\"A photograph showing three men in an office setting. One man is seated at a desk in the foreground, looking down at papers. Two other men are seated behind him, also looking at documents. The office has a professional atmosphere with a desk, papers, and a computer monitor visible.\"/></div><div data-bbox=\"137 632 720 668\" data-label=\"Text\"><p>ہوم ہیڈ ڈورک تصور اور مسائل سے آگاہ کریں اور ان کے کام سے متعلق بتائیں۔</p></div><div data-bbox=\"385 671 720 705\" data-label=\"Text\"><p>انہیں ان کے شہری مسائل کے متعلق بتائیں۔</p></div><div data-bbbox=\"471 712 720 748\" data-label=\"Text\"><p>انہیں متعلقہ میٹرپول فراہم کریں۔</p></div><div data-bbox=\"70 752 720 786\" data-label=\"Text\"><p>ان سے مسائل کے حل کے لیے اس وقت تک خود سے مشورہ نہ دیں۔ جب تک وہ خود</p></div><div data-bbox=\"325 790 720 826\" data-label=\"Text\"><p>کچھ مشورہ نہ دیں انہیں خود سے کسی حل پر پہنچنے دیں۔</p></div><div data-bbox=\"70 830 720 864\" data-label=\"Text\"><p>سرکاری اہلکاروں کو میٹنگ اور ورکشاپ میں مدعو کریں انہیں خود سے مسئلے کی حساسیت کو</p></div><div data-bbox=\"505 868 720 904\" data-label=\"Text\"><p>محسوس کرنے کا موقع دیں۔</p></div><div data-bbox=\"896 928 914 944\" data-label=\"Page-Footer\"><p>3</p></div>",
+      "image_size": [
+        1346,
+        1931
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 893,
+      "preprocess_ms": 810.1149998903275,
+      "first_token_ms": 38348.575000047684,
+      "decode_ms": 68532.10000002384,
+      "tok_per_s": 13.015798436056821,
+      "elapsed_ms": 107690.78999996185
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      118,
+      1,
+      9153,
+      {
+        "browser": 198,
+        "gpu-process": 1817,
+        "utility": 92,
+        "renderer": 7046
+      }
+    ]
+  ],
+  "peak_rss_mb": 11051
+}

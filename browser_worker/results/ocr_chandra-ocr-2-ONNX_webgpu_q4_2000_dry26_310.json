@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8097.934999998659,
+  "results": [
+    {
+      "spec": "zh_toc__e762a83c_002",
+      "text": "<div data-bbox=\"220 72 661 106\" data-label=\"Section-Header\"><h3>第三节 专门档案介绍</h3></div><div data-bbox=\"128 115 847 496\" data-label=\"List-Group\"><ul style=\"list-style-type: none;\"><li>一、阶级成份档案 ..... (49)</li><li>二、土地所有证存根 ..... (51)</li><li>三、土地计税常年产量清册 ..... (53)</li><li>四、人口档案 ..... (56)</li><li>五、林业三定存根 ..... (58)</li><li>六、农村专业户、重点户档案 ..... (59)</li><li>七、工业普查档案 ..... (61)</li><li>八、毁荒档案 ..... (62)</li></ul></div><div data-bbox=\"200 513 660 547\" data-label=\"Section-Header\"><h3>第三章 馆藏资料介绍</h3></div><div data-bbox=\"122 563 838 792\" data-label=\"List-Group\"><ul style=\"list-style-type: none;\"><li>一、文件汇编资料 ..... (64)</li><li>二、地方史志 ..... (68)</li><li>三、地图图表 ..... (70)</li><li>四、图书 ..... (72)</li><li>五、报刊杂志 ..... (74)</li></ul></div><div data-bbox=\"197 809 567 842\" data-label=\"Section-Header\"><h3>第四章 索引附录</h3></div>",
+      "image_size": [
+        1292,
+        2000
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 395,
+      "preprocess_ms": 725.734999999404,
+      "first_token_ms": 34251.67499999888,
+      "decode_ms": 24788.00500000082,
+      "tok_per_s": 15.894784594403099,
+      "elapsed_ms": 59765.414999999106
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      68,
+      1,
+      8959,
+      {
+        "browser": 196,
+        "gpu-process": 1780,
+        "utility": 92,
+        "renderer": 6891
+      }
+    ]
+  ],
+  "peak_rss_mb": 11194
+}

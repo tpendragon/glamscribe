@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8169.009999990463,
+  "results": [
+    {
+      "spec": "ru_print__13ae3155_001",
+      "text": "<div data-bbox=\"190 361 345 406\" data-label=\"Text\"><p>Перевод текста с английского<br/>работа М. С.</p></div><div data-bbox=\"196 444 342 490\" data-label=\"Text\"><p>Обложка, рисунки и клише<br/>работы В. Ермолаевой.</p></div><div data-bbox=\"172 529 370 575\" data-label=\"Text\"><p>Исполнено в типографии Ц. Типограф.<br/>Петроград, Литейный 58.</p></div><div data-bbox=\"35 636 229 922\" data-label=\"Image\"><img alt=\"Decorative emblem featuring a ship on the water, surrounded by figures and a banner at the bottom reading 'ИЗ КНИГИ А. А. КУРЕНКОВА'.\"/>A decorative emblem in the bottom left corner. It features a central illustration of a ship with two masts on a body of water. This central image is enclosed within an ornate, circular frame decorated with scrollwork and small figures. At the bottom of the frame, a banner contains the text 'ИЗ КНИГИ А. А. КУРЕНКОВА'.</div><div data-bbox=\"496 58 971 504\" data-label=\"Image\"><img alt=\"Illustration of a person standing with arms raised, looking up at a landscape with a horse and trees.\"/>A black and white woodcut-style illustration at the top of the right page. It depicts a person standing on the right, facing left with their arms raised in a gesture of reaching or looking up. In the background, there is a landscape with a horse, trees, and a rising sun or moon. The style is graphic and expressive.</div><div data-bbox=\"534 210 851 274\" data-label=\"Text\"><p>Идите мои съ загорѣлыми лицами дѣти,<br/>Слѣдуйте въ порядкѣ, держите наготовѣ оружіе!<br/>При васъ пистолеты? При васъ острые топоры?</p></div><div data-bbox=\"564 274 682 295\" data-label=\"Text\"><p>Піонеры! Піонеры!</p></div><div data-bbox=\"534 295 864 380\" data-label=\"Text\"><p>Мы не можемъ стоять на одномъ мѣстѣ,<br/>Мы должны шагать, должны вынести всѣ опасности,<br/>Вѣдь мы юная сухожильная раса, все зависитъ отъ<br/>Піонеры! Піонеры! [насъ!]</p></div><div data-bbox=\"534 380 864 442\" data-label=\"Text\"><p>О молодежи, западная молодежь,<br/>Нетерпѣливая, дѣятельная, съ мужской гордостью<br/>и товариществомъ,</p></div><div data-bbox=\"534 442 833 486\" data-label=\"Text\"><p>Я вижу тебя, вижу ясно шагающей впередъ —<br/>Піонеры! Піонеры!</p></div><div area-bbox=\"534 486 742 508\" data-label=\"Text\"><p>Старшія расы пріостановились?</p></div><div data-bbox=\"564 508 920 549\" data-label=\"Text\"><p>Изнемогаютъ, заканчиваютъ свой трудъ? Ослабѣли тамъ,<br/>за морями?</p></div><div data-bbox=\"564 550 920 591\" data-label=\"Text\"><p>Такъ мы беремъ на себя вѣчную задачу, всю тяготу<br/>работы —</p></div><div data-bbox=\"594 592 713 613\" data-label=\"Text\"><p>Піонеры! Піонеры!</p></div>",
+      "image_size": [
+        1951,
+        1333
+      ],
+      "prompt_tokens": 3007,
+      "new_tokens": 980,
+      "preprocess_ms": 770.9399999380112,
+      "first_token_ms": 35304.96000003815,
+      "decode_ms": 59645.34000003338,
+      "tok_per_s": 16.41368797628536,
+      "elapsed_ms": 95721.24000000954
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      104,
+      1,
+      9298,
+      {
+        "browser": 196,
+        "gpu-process": 1838,
+        "utility": 92,
+        "renderer": 7172
+      }
+    ]
+  ],
+  "peak_rss_mb": 11490
+}

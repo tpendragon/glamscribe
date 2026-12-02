@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7912.100000023842,
+  "results": [
+    {
+      "spec": "med_vern__6447834a_494",
+      "text": "<div data-bbox=\"835 48 885 75\" data-label=\"Page-Header\"><p>246</p></div>\n<div data-bbox=\"360 65 405 115\" data-label=\"Text\"><p>lx</p></div>\n<div data-bbox=\"65 120 395 435\" data-label=\"Text\">\n<p>der wetenwttnung wandel, vnd abne-<br/>men gelubnuß vnd also bedewtten<br/>d' pabst vnd die lerar daudes sprich<br/>spruch fouete et redite sr sult ge-<br/>loben vnd lausten vnsin heren vn<br/>preechent das man full lausten vnd<br/>halten gelubnuß die redlech getan<br/>werden vnd nuiz sind also hie vor<br/>gesprochen ist mit pedachte nunt<br/>vnd mit guten vndersthand vnd<br/>die artlech vnd nuiz sind als hie<br/>vor gesprochen ist vnd die man an<br/>schaden gelauten nuiz vnd also bin<br/>pedewtt das vnss her gepolt vn<br/>sprach du salt nicht sworen das<br/>ist du salt nicht leichtlichlechen<br/>gelauen nach sworen an notfach<br/>die redlech sind vnd also sworn<br/>die alten vatter an siude her chas<br/>was gelubnuß man nuiz gewadli<br/>vnd lose vnd w' daz getren nuiz</p>\n</div>\n<div data-bbox=\"45 435 395 835\" data-label=\"Text\">\n<p><b>B</b>as der mensch gelobt dangu<br/>er nicht gepnuden ist vo<br/>gates gepots wegen siuder<br/>von auge willen das tuet ub' die<br/>gelubnuß hat gewalt an pabst<br/>abgeneme gunglechen vnd sew<br/>zu wandeln man die gute wert<br/>wamy vnd sich an mensch vnedlich<br/>gelobt hat d' gelobt an ding zetue<br/>d' zu lassen das tuen noch lassen<br/>solt oder gelobt an ding das<br/>chamer nuiz hiet d' gelobt<br/>an ding zu tuen daz an hinder<br/>nuß war aus gossen dings daz<br/>da thome mocht von gates ordnung<br/>wegen solich vnedlech gelubnuß<br/>sol vrtail die heilig Christenheit<br/>vnd sol die abnemey vnd nicht<br/>halten vnd das hauset zu laten<br/>dispensire ist au das an mens<br/>redlech gelubnuß tuet vnd dan<br/>hinder nuß dangu valkent von<br/>der wegen daz gelubnuß nicht<br/>gehalten mag werden als chunck<br/>haut armut chrieg vufried vnd<br/>der geleich d' ab der mensch<br/>gelubnuß solt lausten zu dem</p>\n</div>\n<div data-bbox=\"445 120 765 245\" data-label=\"Text\">\n<p>heiligen vnd zu furchten war das<br/>die vened in selbs d' andi lewtten<br/>als er aus war schaden tattten d'<br/>von ander sach wegen schad getren<br/>vnd solich gelubnuß mag an<br/>pabst vnd pischolff wandeln in an<br/>ander gut wert das gut loblech<br/>war vnd den menschen nuizer</p>\n</div>\n<div data-bbox=\"445 245 765 290\" data-label=\"Text\">\n<p>her Thomas de aquino Von belchin<br/>gelubnuß an pabst d' pischolff<br/>nuiz lose</p>\n</div>\n<div data-bbox=\"415 285 775 730\" data-label=\"Text\">\n<p><b>A</b>n pabst von sein almachttigkeit<br/>mag dispensire vnd abneme<br/>alle gelubnuß die an mens<br/>von willen tuet vnd was d' mens<br/>gelobt zu tuen d' zu lassen dangu<br/>er nicht gepnuden ist vor hin vo<br/>gates gepots wegen mag er ban<br/>dell in and' guet sach h' hosten<br/>et alij dach an pischolff mag<br/>dispensire vnd abneme allen<br/>gelubnuß die nicht sind vnd die<br/>gapot gottes vnd der heiligen crist<br/>tenheit vnd wandeln alle gelub<br/>nuß an das gelubnuß vber mer<br/>zu siuen wider vndristen lewt<br/>vnd andas gelubnuß d' bewstheit<br/>vber die zway der pabst allein<br/>gewalt hat dach alle gelubnuß<br/>mag d' mensch selli wandeln die<br/>da gehorent gauplechen lewtten zu<br/>die da die gossen wertch sind vnd<br/>dar vmb wamy d' mensch gauplech<br/>wurt vnd empsticht anuer gauplech<br/>orden so werden im abgenomen<br/>alle gelubnuß alle aid vnd alle ge<br/>horan die er den lewtten getan hat<br/>vnd auch allen siude her Thomas<br/>hostenps et alij zu welch' west<br/>man nuiz d' sthull gelubnuß<br/>wandeln oder lose</p>\n</div>\n<div data-bbox=\"415 725 765 840\" data-label=\"Text\">\n<p><b>G</b>elubnuß die zeitlich sind<br/>vnd in anuer zeit vnspracht<br/>werden die mag d' mensch<br/>selber wandeln in gelubnuß<br/>gauplech' ordnung also hat an mens<br/>gelobt zu fasten zu peten zu bandi<br/>gem vln gen tom oder an and' stet</p>\n</div>",
+      "image_size": [
+        1361,
+        1911
+      ],
+      "prompt_tokens": 3025,
+      "new_tokens": 1424,
+      "preprocess_ms": 763.335000038147,
+      "first_token_ms": 35363.799999952316,
+      "decode_ms": 86709.55500006676,
+      "tok_per_s": 16.41110947921373,
+      "elapsed_ms": 122836.69000005722
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      131,
+      1,
+      9255,
+      {
+        "browser": 196,
+        "gpu-process": 1832,
+        "utility": 92,
+        "renderer": 7135
+      }
+    ]
+  ],
+  "peak_rss_mb": 10793
+}

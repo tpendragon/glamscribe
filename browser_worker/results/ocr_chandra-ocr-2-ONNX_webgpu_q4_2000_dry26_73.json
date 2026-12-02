@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8631.689999938011,
+  "results": [
+    {
+      "spec": "en_print__a590806d_001",
+      "text": "<div data-bbox=\"154 146 787 191\" data-label=\"Section-Header\"><h1>EVERYBODY'S MAGAZINE</h1></div><div data-bbox=\"118 200 195 216\" data-label=\"Text\"><p>VOL. VI.</p></div><div data-bbox=\"414 203 524 219\" data-label=\"Text\"><p>JUNE, 1902.</p></div><div data-bbox=\"758 208 816 223\" data-label=\"Text\"><p>No. 6.</p></div><div data-bbox=\"208 260 717 529\" data-label=\"Image\"><img alt=\"A decorative illustration featuring a central figure of a woman in a long dress and crown, standing within an ornate, symmetrical frame. The frame is topped with a crown and flanked by two roses. To the left of the figure, the text 'KING EDWARD VII' is written in a stylized, gothic font. To the right, the text 'BY CHALMERS ROBERTS' is written in a similar font. The initials 'R.H.' are visible at the bottom left of the frame.\"/></div><div data-bbox=\"102 538 255 700\" data-label=\"Image\"><img alt=\"A decorative emblem featuring a large, stylized letter 'G' in the center. Above the 'G' is a crest with a crown and the letters 'G H R O B H R C'. The entire emblem is enclosed in a rectangular border with decorative corner pieces.\"/></div><div data-bbox=\"260 537 451 565\" data-label=\"Text\"><p>ENTLEMEN — the King!\"</p></div><div data-bbox=\"262 564 450 716\" data-label=\"Text\"><p>This world-circulating toast, which follows the British flag to every corner of the earth and which unites British people wherever they are found—how it will girdle the earth together during this month of June. So here's a health unto</p></div><div data-bbox=\"106 712 447 730\" data-label=\"Text\"><p>His Majesty! Long may he live and reign!</p></div><div data-bbox=\"104 727 447 862\" data-label=\"Text\"><p>When the present German Emperor first came to the throne, he is quoted as having said privately that it was very hard at this day and date to be an emperor at all, but as he had to try he was going to be as much of a real emperor as possible. And judging them to be reasonable beings, I have always given his brother sovereigns credit for some such sentiment, hidden deep in their own consciences.</p></div><div data-bbox=\"102 862 445 922\" data-label=\"Text\"><p>So, in spite of its political impotency, one must not minimize the usefulness of the British Crown. In fact, it grows more necessary every year. It furnishes a bind-</p></div><div data-bbox=\"462 539 809 827\" data-label=\"Text\"><p>ing link with the colonies, where such links are neither many nor strong. Instead of there having been a great loss of prestige to the crown through the death of Queen Victoria, as many people used to predict, just the opposite result has been obtained. The throne is more firmly established to-day than it was during some of the years when the good queen herself sat upon it. It takes long acquaintance with the English people to see into their devotion to the throne and their loyalty to the person of the Sovereign. And this devotion on the part of the great mass of the people, which used to be largely accounted for as reverence for a good old lady, has by no means shown any sign of diminution since the crown has come to a man, and to a man whose mode of life would at least not be supposed to make him popular with the great Nonconformist conscience.</p></div><div data-bbox=\"459 825 802 925\" data-label=\"Text\"><p>Here comes to the throne a man who had been trained to the trade of royalty from his earliest years. The death of his father had brought him forward when most young princes are still students or working soldiers. And if he had not escaped the temptation of his position, neither did he miss</p></div>",
+      "image_size": [
+        1371,
+        1896
+      ],
+      "prompt_tokens": 2982,
+      "new_tokens": 1033,
+      "preprocess_ms": 778.1849999427795,
+      "first_token_ms": 47682.32000005245,
+      "decode_ms": 91749.96500003338,
+      "tok_per_s": 11.24796069404086,
+      "elapsed_ms": 140210.4700000286
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11423
+}

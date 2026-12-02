@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9444.295000076294,
+  "results": [
+    {
+      "spec": "es_ephemera__42d901a6_000",
+      "text": "<div data-bbox=\"104 78 901 308\" data-label=\"Section-Header\"><h1>BASTA<br/>de MIENTIRA<br/>ELECTORAL</h1></div><div data-bbox=\"761 58 901 158\" data-label=\"Image\"><img alt=\"Circular logo containing the letter 'A'.\"/>A circular logo containing the letter 'A' in a bold, sans-serif font.</div><div data-bbox=\"161 308 848 414\" data-label=\"Text\"><p>UN PUEBLO ORGANIZADO<br/>NO VOTA, DECIDE</p></div><div data-bbox=\"125 421 500 804\" data-label=\"Image\"><img alt=\"A clenched fist.\"/>A high-contrast, black and white photograph of a clenched fist, symbolizing solidarity and resistance.</div><div data-bbox=\"518 414 912 817\" data-label=\"Image\"><img alt=\"A person in a dynamic pose.\"/>A high-contrast, black and white photograph of a person in a dynamic, expressive pose, possibly dancing or performing, with their arms raised and body arched.</div><div data-bbox=\"131 828 765 910\" data-label=\"Text\"><p>CENTRO CULTURAL<br/>CONARTE</p></div><div data-bbox=\"804 819 908 912\" data-label=\"Image\"><img alt=\"Small clenched fist logo.\"/>A small, high-contrast image of a clenched fist, identical in style to the one on the left.</div>",
+      "image_size": [
+        1429,
+        1820
+      ],
+      "prompt_tokens": 3010,
+      "new_tokens": 390,
+      "preprocess_ms": 814.2000000476837,
+      "first_token_ms": 51116.03999996185,
+      "decode_ms": 36420.294999957085,
+      "tok_per_s": 10.680858021618397,
+      "elapsed_ms": 88350.53499996662
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10666
+}

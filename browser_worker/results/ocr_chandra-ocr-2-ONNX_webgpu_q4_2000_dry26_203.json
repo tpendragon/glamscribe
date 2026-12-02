@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7987.625,
+  "results": [
+    {
+      "spec": "med_latin__3c47acea_127",
+      "text": "<div data-bbox=\"405 98 945 762\" data-label=\"Text\"><p>preda p scelus ultimū parta fugam intendunt Artabazus<br/>cum us qui impio parabant grecisq; militibus parthienem<br/>petebat. omnia tutiora parricidaz contutu ratus. Per se p<br/>missis belli onerari maxime quia nemo erat quem seque<br/>rentur. cōiungere se bactriam sagmen eorum tertio assecuti<br/>die. Ne tamen honos regi non haberetur auris compedib;<br/>darum uincunt. noua ludibria subinde excogitante for<br/>tuna. Et ne forte cultu regio possē agnoscī scididiss pellibus<br/>uehiculum intexerint. Ignoti iumenta agebant. ne pēue<br/>tantibus in agmine monstrari posset custodes procul seq<br/>bantur. Alexander audito darū mouisse ab echatamis<br/>omisso itinere quod petebat in medium fugientem insequi<br/>pgit strenue. Tabas oppidum est in parte lacene ultima p<br/>uenit. Ibi transfuge nuntiant. precipitem fuga bactra<br/>petere darum. Certiora deinde cognoscit ex bagis tane<br/>babylonie. equidem uinctum regem. Sed in periculo esse<br/>aut mortis aut uinculoz affirmabatur. Rex ducibus cō<br/>uocatū maxmū inquit opus. sed labor breuissimus supē<br/>Darus aut pcul destitutus a suis aut oppressus. In illo cor<br/>pore posita est nostra uictoria &amp; tanta res celeritatis est<br/>premiū. Omnes pariter conclamabant. paratos ipsos exe<br/>qui. nec labori nec piculo parceret. Igitur raptim agmen<br/>cursus magis q̄ itineris modo ducit nec nocturna q̄dem<br/>quiete diurnum laborem relaxante. Itaq; d. stadia pcessit<br/>puentumq; erat in uicium in quo darum bellus comp<br/>hendrat. Ibi melon darū interpret excipitur corpore e<br/>ger non poterat agmen assequi. &amp; deprehensus celeritate<br/>regis transfugam se esse simulabat. Ex hoc acta cognoscit<br/>sed fatigatis necessaria quies erat. Itaq; dilectis equitum<br/>vñ. ecc. quos dinmichas appellabant adungit. Dorso n̄ gra<br/>uora arma portabant. Ceterum equis uehebant. Cū res<br/>locusq; posceret pedestris acies erat. hec agentem alexandru</p></div><div data-bbox=\"210 345 367 375\" data-label=\"Text\"><p>Tabas oppidū.</p></div><div data-bbox=\"249 602 422 632\" data-label=\"Text\"><p>Melon darij interpret</p></div><div data-bbox=\"252 678 360 717\" data-label=\"Text\"><p>Dinmichas qd</p></div>",
+      "image_size": [
+        1395,
+        1863
+      ],
+      "prompt_tokens": 2997,
+      "new_tokens": 789,
+      "preprocess_ms": 780.5099999904633,
+      "first_token_ms": 34863.36500000954,
+      "decode_ms": 47694.92999994755,
+      "tok_per_s": 16.521672219685964,
+      "elapsed_ms": 83338.80499994755
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10770
+}

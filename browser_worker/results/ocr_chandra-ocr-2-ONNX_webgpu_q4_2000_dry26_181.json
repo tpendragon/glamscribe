@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8885.644999980927,
+  "results": [
+    {
+      "spec": "ja_woodblock__5f15d633_103",
+      "text": "<div data-bbox=\"775 158 845 940\" data-label=\"Text\"><p>大の歌歛悲哀せぬまひけとも。今詮すといふれだ。その電山の地ふ。英</p></div>\n<div data-bbox=\"685 158 765 940\" data-label=\"Text\"><p>奉る。今其靈を祀く。久度山の神社といふなり。六月廿三日。名草の郡名草邑</p></div>\n<div data-bbox=\"605 158 685 940\" data-label=\"Text\"><p>ふのさまで。名草の郷を統領せる。名草戸畔といふと誅し。牟婁は郡なる狭</p></div>\n<div data-bbox=\"525 158 605 940\" data-label=\"Text\"><p>野といふ地を過ぐ。熊野の神邑後の俗ふ神の藏といふ處ふ到る。萬葉集ふ</p></div>\n<div data-bbox=\"445 158 525 940\" data-label=\"Text\"><p>長忌寸奥麻呂が歌とく出せる。苦くも零來る。雨ふ神の崎狭野の渡ふ家ふ</p></div>\n<div data-bbox=\"365 158 445 940\" data-label=\"Text\"><p>あふくふと詠る。此地をうきで神をみと訓く。三輪のとうなるふならん</p></div>\n<div data-bbox=\"285 158 365 940\" data-label=\"Text\"><p>と古人ふひ。神の崎と三輪が寄とふ。ともふ紀州牟婁の郡ふありて。定家郷の</p></div>\n<div data-bbox=\"205 158 285 940\" data-label=\"Text\"><p>駒とめく袖ふらふりふけもなりといふ。佐野の渡乃歌ふ。熊野御幸乃</p></div>\n<div data-bbox=\"125 158 205 940\" data-label=\"Text\"><p>御供ふ。此古昔の實情のありのまうなる歌を原として。辞と巧ふひなりて。</p></div>\n<div data-bbox=\"15 158 125 940\" data-label=\"Text\"><p>躰裁ふ大ふ劣ふる歌ふ。大和の三輪ふあふて。俱ふ混とへふと論さふた。</p></div>",
+      "image_size": [
+        1309,
+        1986
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 641,
+      "preprocess_ms": 796.2799999713898,
+      "first_token_ms": 48599.43500006199,
+      "decode_ms": 53083.68999993801,
+      "tok_per_s": 12.056433906549213,
+      "elapsed_ms": 102479.40499997139
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      111,
+      1,
+      9075,
+      {
+        "browser": 196,
+        "gpu-process": 1797,
+        "utility": 92,
+        "renderer": 6990
+      }
+    ]
+  ],
+  "peak_rss_mb": 11140
+}

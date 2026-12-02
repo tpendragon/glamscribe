@@ -40,7 +40,8 @@ defmodule OcrRunner.Volunteer.Provenance do
     "max_pixels" => &__MODULE__.int?/1,
     "max_new_tokens" => &__MODULE__.int?/1,
     "mode" => &__MODULE__.short_string?/1,
-    "whole_page" => &__MODULE__.bool?/1
+    "whole_page" => &__MODULE__.bool?/1,
+    "dry" => &__MODULE__.bool?/1
   }
 
   @model_ref %{

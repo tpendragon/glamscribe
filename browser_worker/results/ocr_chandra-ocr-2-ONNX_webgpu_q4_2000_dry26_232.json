@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8712.224999904633,
+  "results": [
+    {
+      "spec": "ru_print__855037eb_006",
+      "text": "<div data-bbox=\"242 142 679 174\" data-label=\"Section-Header\"><img alt=\"Decorative title frame with the text 'ВАНЯ и МАША.' in the center. The frame is ornate with floral and geometric patterns on the sides and bottom.\" data-bbox=\"104 104 816 241\"/><h2>ВАНЯ и МАША.</h2></div><div data-bbox=\"55 335 172 509\" data-label=\"Image\"><img alt=\"Decorative initial letter 'И' (И) in a stylized, ornate font, surrounded by floral and leaf motifs.\"/></div><div data-bbox=\"169 394 859 485\" data-label=\"Text\"><p>иль на свѣтѣ бѣдный дровосѣкъ съ женою и двумя дѣтьми: Ваней — мальчикомъ и Машей — дѣвочкой.</p></div><div data-bbox=\"168 491 859 549\" data-label=\"Text\"><p>Однажды насталь неурожайный годъ, и семья дровосѣка голодала.</p></div><div data-bbox=\"56 554 860 712\" data-label=\"Text\"><p>Не спалось дровосѣку ночью, ворочался онъ съ боку на бокъ и сталъ говорить женѣ: „Что намъ дѣлать? Мы не можемъ прокормить дѣтей, они умрутъ съ голода, и я не въ силахъ на это смотрѣть“.</p></div><div data-bbox=\"56 717 860 843\" data-label=\"Text\"><p>— Знаешь что? — отвѣтила на это жена дровосѣка (мачеха Вани и Маши), — встанемъ завтра пораньше да отправимся съ дѣтьми въ чащу лѣса и оставимъ ихъ тамъ.</p></div>",
+      "image_size": [
+        1339,
+        1942
+      ],
+      "prompt_tokens": 3007,
+      "new_tokens": 502,
+      "preprocess_ms": 780.0649999380112,
+      "first_token_ms": 35222.89499998093,
+      "decode_ms": 30229.09000003338,
+      "tok_per_s": 16.573439690028607,
+      "elapsed_ms": 66232.04999995232
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      75,
+      1,
+      9241,
+      {
+        "browser": 198,
+        "gpu-process": 1811,
+        "utility": 92,
+        "renderer": 7141
+      }
+    ]
+  ],
+  "peak_rss_mb": 12113
+}

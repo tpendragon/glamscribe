@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9590.365000009537,
+  "results": [
+    {
+      "spec": "en_typescript__0bd74fd1_004",
+      "text": "<div data-bbox=\"52 49 886 101\" data-label=\"Text\"><p>An ordinance to regulate the delivery and distribution of posters, pamphlets, circulars, hand bills, advertisements and papers.</p></div><div data-bbox=\"52 145 926 196\" data-label=\"Text\"><p>Be It Ordained, by the Township Committee of the Township of Florence, in the County of Burlington.</p></div><div data-bbox=\"52 240 946 709\" data-label=\"Text\"><p>1. It shall be unlawful to scatter or throw upon the streets, sidewalks, alleys, or public places, or tack or nail upon any telegraph, telephone or trolley poles or trees, in the Township of Florence, any posters, pamphlets, circulars, hand-bills, advertisements or paper, or to scatter or throw the same in or upon any porch, step, stoop, or vestibule of any building, or upon the yard or lot fronting or bordering on the streets, alleys, or public places aforesaid, under the penalty by fine not exceeding $100, to be determined by the justice before whom the proceedings shall be instituted, and such justice may commit the defendant to the County Jail until the fine be paid, with costs or until he be otherwise discharged according to law; provided, nothing herein shall be construed to prevent the delivery or distribution of posters, pamphlets, circulars, hand-bills, or advertisements enclosed in envelopes, or to apply to the delivery of same individuals personally, or to the issue, circulation and sale of newspapers.</p></div><div data-bbox=\"60 721 886 772\" data-label=\"Text\"><p>Ordained and enacted into an ordinance this 28th day of June, 1909.</p></div><div data-bbox=\"467 783 847 819\" data-label=\"Text\"><p>(3) Chester Fumons<br/>Chairman of Township Committee</p></div><div data-bbox=\"60 815 368 850\" data-label=\"Text\"><p>Attest: Charles B. Green<br/>Township Clerk</p></div><div data-bbox=\"60 863 342 882\" data-label=\"Text\"><p>Adopted June 28th 1909</p></div>",
+      "image_size": [
+        1434,
+        1814
+      ],
+      "prompt_tokens": 3010,
+      "new_tokens": 548,
+      "preprocess_ms": 800.1050000190735,
+      "first_token_ms": 49271.324999928474,
+      "decode_ms": 43546.19500005245,
+      "tok_per_s": 12.561373043025714,
+      "elapsed_ms": 93617.625
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      103,
+      1,
+      9159,
+      {
+        "browser": 196,
+        "gpu-process": 1788,
+        "utility": 92,
+        "renderer": 7083
+      }
+    ]
+  ],
+  "peak_rss_mb": 11347
+}

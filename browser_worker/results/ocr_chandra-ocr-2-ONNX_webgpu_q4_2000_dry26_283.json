@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9306.164999961853,
+  "results": [
+    {
+      "spec": "table_zh__e762a83c_005",
+      "text": "<div data-bbox=\"366 59 795 102\" data-label=\"Caption\">\n<h1 style=\"text-align: center;\">全椒县档案馆全宗存放地点索引</h1>\n</div>\n<div data-bbox=\"162 103 918 867\" data-label=\"Table\">\n<table border=\"1\">\n<thead>\n<tr>\n<th rowspan=\"2\">全宗号</th>\n<th rowspan=\"2\">全宗名称<br/>(简称)</th>\n<th rowspan=\"2\">目录号</th>\n<th rowspan=\"2\">目录名称</th>\n<th rowspan=\"2\">档案起止年度</th>\n<th colspan=\"3\">案卷数量</th>\n<th>存放库房</th>\n</tr>\n<tr>\n<th>总计</th>\n<th>永久</th>\n<th>长期</th>\n<th>库号</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>10</td>\n<td>县贫协</td>\n<td>1</td>\n<td>县贫协</td>\n<td>1965<br/>1981</td>\n<td>51</td>\n<td>20</td>\n<td>29</td>\n<td>1</td>\n</tr>\n<tr>\n<td>11</td>\n<td>工商联</td>\n<td>1</td>\n<td>工商联</td>\n<td>1950<br/>1964</td>\n<td>66</td>\n<td>23</td>\n<td>15</td>\n<td>1</td>\n</tr>\n<tr>\n<td>12</td>\n<td>党史办</td>\n<td>1</td>\n<td>组织史</td>\n<td>1985<br/>1988</td>\n<td>29</td>\n<td>22</td>\n<td>7</td>\n<td>1</td>\n</tr>\n<tr>\n<td>△ 13</td>\n<td>信访办</td>\n<td></td>\n<td></td>\n<td></td>\n<td></td>\n<td></td>\n<td></td>\n<td></td>\n</tr>\n<tr>\n<td>14</td>\n<td>四清<br/>工作团</td>\n<td>1</td>\n<td>永久卷</td>\n<td>1964<br/>1965</td>\n<td>202</td>\n<td>202</td>\n<td></td>\n<td>2</td>\n</tr>\n<tr>\n<td></td>\n<td></td>\n<td>2</td>\n<td>长期卷</td>\n<td>1965</td>\n<td>291</td>\n<td></td>\n<td>291</td>\n<td>2</td>\n</tr>\n<tr>\n<td></td>\n<td></td>\n<td>3</td>\n<td>短期卷</td>\n<td>1964<br/>1965</td>n                <td>315</td>\n<td></td>\n<td></td>\n<td>2</td>\n</tr>\n<tr>\n<td></td>\n<td></td>\n<td>4</td>\n<td>阶级成份</td>\n<td>1965</td>\n<td>300</td>\n<td>300</td>\n<td></td>\n<td>2</td>\n</tr>\n<tr>\n<td>15</td>\n<td>革委会</td>\n<td>1</td>\n<td>县革委</td>\n<td>1967<br/>1979</td>\n<td>457</td>\n<td>141</td>\n<td>51</td>\n<td>1</td>\n</tr>\n<tr>\n<td></td>\n<td></td>\n<td>2</td>\n<td>政工组</td>\n<td>1967<br/>1976</td>\n<td>171</td>\n<td>113</td>\n<td>45</td>\n<td>1</td>\n</tr>\n<tr>\n<td></td>\n<td></td>\n<td>3</td>\n<td>人保组</td>\n<td>1966<br/>1974</td>\n<td>99</td>\n<td>33</td>\n<td>8</td>\n<td>1</td>\n</tr>\n<tr>\n<td></td>\n<td></td>\n<td>4</td>\n<td>生产组</td>\n<td>1967<br/>1975</td>\n<td>324</td>\n<td>81</td>\n<td>67</td>\n<td>1</td>\n</tr>\n<tr>\n<td></td>\n<td></td>\n<td>5</td>\n<td>文革办</td>\n<td>1969</td>\n<td>3</td>\n<td>1</td>\n<td>1</td>\n<td>1</td>\n</tr>\n<tr>\n<td></td>\n<td></td>\n<td>6</td>\n<td>五·六办</td>\n<td>1971</td>\n<td>5</td>\n<td>2</td>\n<td>2</td>\n<td>1</td>\n</tr>\n<tr>\n<td></td>\n<td></td>\n<td>7</td>\n<td>四反办</td>\n<td>1970<br/>1972</td>\n<td>30</td>\n<td>7</td>\n<td>10</td>\n<td>1</td>\n</tr>\n</tbody>\n</table>\n</div>\n<div data-bbox=\"508 875 618 896\" data-label=\"Page-Footer\">\n<p style=\"text-align: center;\">- 79 -</p>\n</div>",
+      "image_size": [
+        1274,
+        2000
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 1456,
+      "preprocess_ms": 800.3999999761581,
+      "first_token_ms": 41920.00999999046,
+      "decode_ms": 110071.875,
+      "tok_per_s": 13.218635550634527,
+      "elapsed_ms": 152792.28499996662
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      162,
+      1,
+      9166,
+      {
+        "browser": 192,
+        "gpu-process": 1829,
+        "utility": 93,
+        "renderer": 7053
+      }
+    ]
+  ],
+  "peak_rss_mb": 10951
+}

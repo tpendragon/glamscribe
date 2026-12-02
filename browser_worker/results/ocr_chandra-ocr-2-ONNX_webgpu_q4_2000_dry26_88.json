@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8859.019999980927,
+  "results": [
+    {
+      "spec": "en_typescript__afef7eec_010",
+      "text": "<div data-bbox=\"945 29 961 45\" data-label=\"Page-Header\">4</div><div data-bbox=\"257 102 896 469\" data-label=\"Text\"><p>I cannot tell you how much Dicey and I enjoyed our stay among you, and how glad we should be to cross the sea again. It was provoking to have to leave you when we found ourselves just beginning, as we thought, by the help which you and other friends gave us, to understand the phenomena, at first sight so puzzling, of American life, and politics. If you can spare time for a line now and then to <sup>[us]</sup><u>[sic]</u>, you will do us a real favour. I hope you received a copy of the newest edition of my book, which I sent to you a few weeks ago. Macmillan tells me there is some demand for it in the States, owing, I suppose, to passing events. Pray remember me very kindly to Mrs. Godkin and believe me</p></div><div data-bbox=\"607 481 792 500\" data-label=\"Text\"><p>Very truly yours</p></div><div data-bbox=\"607 511 704 527\" data-label=\"Text\"><p>J. Bryce</p></div><div data-bbox=\"259 540 896 702\" data-label=\"Text\"><p>P.S. I had almost forgotten to say that Dicey &amp; I desire to become joint subscribers to the Nation. W<sup>d</sup> you kindly tell your clerk to enter us as such &amp; direct a copy to be sent to this address either from your office or from your London agents, with whom, in the latter case, we will settle.</p></div>",
+      "image_size": [
+        1434,
+        1814
+      ],
+      "prompt_tokens": 3010,
+      "new_tokens": 414,
+      "preprocess_ms": 812.2649999856949,
+      "first_token_ms": 44444.14999997616,
+      "decode_ms": 37939.014999985695,
+      "tok_per_s": 10.885891476100676,
+      "elapsed_ms": 83195.42999994755
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11165
+}

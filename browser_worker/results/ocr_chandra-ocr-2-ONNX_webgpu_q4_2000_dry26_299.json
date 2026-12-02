@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7649.379999999888,
+  "results": [
+    {
+      "spec": "zh_toc__37703c47_002",
+      "text": "<div data-bbox=\"0 0 440 210\" data-label=\"Image\"><img alt=\"Illustration of traditional Chinese architecture, possibly a pavilion or gate, in the background.\"/></div><div data-bbox=\"320 115 525 180\" data-label=\"Section-Header\"><h1>目录<br/>CONTENTS</h1></div><div data-bbox=\"40 270 900 940\" data-label=\"Table-Of-Contents\"><table><tr><td><b>第一编 西城区档案馆概况</b> .....</td><td><b>1</b></td></tr><tr><td><b>第一节 历史沿革</b> .....</td><td><b>1</b><br/>一、原西城区档案馆基本情况 ..... 1<br/>二、原宣武区档案馆基本情况 ..... 3<br/>三、行政区划调整后西城区档案馆概况 ..... 5</td></tr><tr><td><b>第二节 馆藏档案综述</b> .....</td><td><b>6</b><br/>一、档案来源与进馆方式 ..... 6<br/>二、西城区档案馆北馆（原西城区档案馆）馆藏档案综述 ..... 7<br/>三、西城区档案馆南馆（原宣武区档案馆）馆藏档案综述 ..... 7<br/>四、名人档案库与特色档案介绍 ..... 7<br/>五、馆藏档案的种类与分类方法 ..... 8<br/>六、馆藏档案的价值 ..... 8</td></tr><tr><td><b>第三节 馆藏资料综述</b> .....</td><td><b>10</b><br/>一、资料来源与进馆方式 ..... 10<br/>二、西城区档案馆南馆（A库、原宣武区档案馆）馆藏资料综述 ..... 10<br/>三、西城区档案馆北馆（B库、原西城区档案馆）馆藏资料综述 ..... 10<br/>四、图书资料中心（C库）馆藏资料综述 ..... 11<br/>五、馆藏资料利用注意事项 ..... 12</td></tr><tr><td><b>第四节 日常工作综述</b> .....</td><td><b>12</b><br/>一、接收征集工作 ..... 12<br/>二、基础性工作 ..... 13<br/>三、库房建设 ..... 14<br/>四、开放利用工作 ..... 15<br/>五、编研工作 ..... 17</td></tr></table></div><div data-bbox=\"865 938 885 958\" data-label=\"Page-Footer\"><p>1</p></div>",
+      "image_size": [
+        1322,
+        1966
+      ],
+      "prompt_tokens": 2946,
+      "new_tokens": 585,
+      "preprocess_ms": 743.2999999998137,
+      "first_token_ms": 34315.81000000052,
+      "decode_ms": 36723.44499999937,
+      "tok_per_s": 15.902647477653856,
+      "elapsed_ms": 71782.5549999997
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11752
+}

@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9055.594999909401,
+  "results": [
+    {
+      "spec": "en_handwriting__84ccca3f_003",
+      "text": "<div data-bbox=\"20 9 998 990\" data-label=\"Text\"><p>devote this, to a description of<br/>our journey from Fort Laramie.<br/>In a former communication I<br/>gave you a detailed account of<br/>our travels to that place. We left<br/>the Fort on the 23<sup>d</sup> of June; it was<br/>a beautiful Sabbath morning and<br/>we regretted the necessity of trav-<br/>elling on that day but were ob-<br/>liged to an account of the pes-<br/>sivity of grass in that vicinity.<br/>We passed over a very rough, wild<br/>and mountainous country and again<br/>encamped on the river, 18 miles<br/>from the Fort. (Thursday June 27)<br/>Since the 28<sup>d</sup> we have overcome the<br/>the crossing of the Black hills, which<br/>lay North of the Platte river. The pas-<br/>sage over them has been one suc-<br/>cession of ups and downs, rough<br/>and mountainous and in many<br/>places peddling and stony and<br/>we were often obliged to hold<br/>our wagons up. Two of our wagons<br/>left the train this morn, thinking<br/>that they could get along faster by<br/>so doing; this P.M. we saw them<br/>about 2 miles ahead of us<br/>when they <sup>were enjoying</sup> the excitement of a</p></div>",
+      "image_size": [
+        1165,
+        2000
+      ],
+      "prompt_tokens": 2713,
+      "new_tokens": 344,
+      "preprocess_ms": 736.9099999666214,
+      "first_token_ms": 41706.27999997139,
+      "decode_ms": 32183.080000042915,
+      "tok_per_s": 10.657774209290803,
+      "elapsed_ms": 74626.26999998093
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      84,
+      1,
+      8772,
+      {
+        "browser": 198,
+        "gpu-process": 1779,
+        "utility": 92,
+        "renderer": 6703
+      }
+    ]
+  ],
+  "peak_rss_mb": 11821
+}

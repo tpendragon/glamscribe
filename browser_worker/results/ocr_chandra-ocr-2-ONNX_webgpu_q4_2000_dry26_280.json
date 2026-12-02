@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8951.25,
+  "results": [
+    {
+      "spec": "table_zh__ce3530fc_027",
+      "text": "<div data-bbox=\"4 98 370 126\" data-label=\"Section-Header\">\n<h2>二、民国档案全宗名册</h2>\n</div>\n<div data-bbox=\"4 131 824 852\" data-label=\"Table\">\n<table border=\"1\">\n<thead>\n<tr>\n<th>全宗号</th>\n<th>全宗名称</th>\n<th>案卷数量</th>\n<th>起止年代</th>\n<th>保存单位</th>\n<th>备注</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>401</td>\n<td>绥远省民政厅</td>\n<td>1359</td>\n<td>1932<br/>—1949</td>\n<td>内蒙古自治区档案馆</td>\n<td></td>\n</tr>\n<tr>\n<td>402</td>\n<td>绥远省秘书处</td>\n<td>257</td>\n<td>1932<br/>—1949<br/>1949</td>\n<td>内蒙古自治区档案馆</td>\n<td></td>\n</tr>\n<tr>\n<td>403</td>\n<td>绥远省统计处</td>\n<td>30</td>\n<td>1939<br/>—1949</td>\n<td>内蒙古自治区档案馆</td>\n<td></td>\n</tr>\n<tr>\n<td>404</td>\n<td>绥远省银行</td>\n<td>6534</td>\n<td>1936<br/>—1950</td>\n<td>内蒙古自治区档案馆</td>\n<td></td>\n</tr>\n<tr>\n<td>405</td>\n<td>绥远省财政厅</td>\n<td>4198</td>\n<td>1926<br/>—1949</td>\n<td>内蒙古自治区档案馆</td>\n<td></td>\n</tr>\n<tr>\n<td>406</td>\n<td>绥远地区税捐<br/>档案汇集</td>\n<td>246</td>\n<td>1926<br/>—1949<br/>1950</td>\n<td>内蒙古自治区档案馆</td>\n<td></td>\n</tr>\n<tr>\n<td>407</td>\n<td>绥远田粮处</td>\n<td>1578</td>\n<td>1941<br/>—1949</td>\n<td>内蒙古自治区档案馆</td>\n<td></td>\n</tr>\n<tr>\n<td>408</td>\n<td>绥远省会计处</td>\n<td>1061</td>\n<td>1941<br/>—1949<br/>1951</td>\n<td>内蒙古自治区档案馆</td>\n<td></td>\n</tr>\n<tr>\n<td>409</td>\n<td>绥远省建设厅</td>\n<td>4009</td>\n<td>1926<br/>—1949 <br/>1949</td>\n<td>内蒙古自治区档案馆</td>\n<td></td>\n</tr>\n<tr>\n<td>410</td>\n<td>绥远省农林处</td>\n<td>358</td>\n<td>1946<br/>—1949</td>\n<td>内蒙古自治区档案馆</td>\n<td></td>\n</tr>\n<tr>\n<td>411</td>\n<td>绥远省地政局</td>\n<td>1191</td>\n<td>1941<br/>—1949 <br/>1950</td>\n<td>内蒙古自治区档案馆</td>\n<td></td>\n</tr>\n<tr>\n<td>412</td>\n<td>绥远省水利局</td>\n<td>1011</td>\n<td>1945<br/>—1950</td>\n<td>内蒙古自治区档案馆</td>\n<td></td>\n</tr>\n</tbody>\n</table>\n</div>\n<div data-bbox=\"632 875 782 894\" data-label=\"Page-Footer\">\n<p>— 421 —</p>\n</div>",
+      "image_size": [
+        1295,
+        2000
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 1032,
+      "preprocess_ms": 791.3200000524521,
+      "first_token_ms": 38518.55999994278,
+      "decode_ms": 74661.16999995708,
+      "tok_per_s": 13.80905228247284,
+      "elapsed_ms": 113971.04999995232
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      123,
+      1,
+      9182,
+      {
+        "browser": 197,
+        "gpu-process": 1831,
+        "utility": 92,
+        "renderer": 7062
+      }
+    ]
+  ],
+  "peak_rss_mb": 12268
+}

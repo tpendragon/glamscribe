@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9583.115000009537,
+  "results": [
+    {
+      "spec": "eu_print__97c266a7_000",
+      "text": "<div data-bbox=\"315 125 940 315\" data-label=\"Section-Header\"><p><b>INSTITUT</b><br/><b>DES HAUTES ÉTUDES DE</b><br/><b>L'AMÉRIQUE</b><br/><b>LATINE</b></p></div><div data-bbox=\"805 318 938 335\" data-label=\"Text\"><p><b>Enseignement</b></p></div><div data-bbox=\"838 355 938 372\" data-label=\"Text\"><p><b>Recherche</b></p></div><div data-bbox=\"688 392 938 409\" data-label=\"Text\"><p><b>Coopération internationale</b></p></div><div data-bbox=\"795 429 938 446\" data-label=\"Text\"><p><b>Documentation</b></p></div><div data-bbox=\"865 466 938 483\" data-label=\"Text\"><p><b>édition</b></p></div><div data-bbox=\"185 285 795 765\" data-label=\"Image\"><img alt=\"A large, faint compass rose graphic in the background. It features a central circle with eight points, surrounded by a larger circle with sixteen points. The cardinal directions are marked: 'N' at the top, 'S' at the bottom, 'O' on the left, and 'E' on the right. The graphic is a watermark-like element.\"/></div><div data-bbox=\"435 482 595 500\" data-label=\"Section-Header\"><p><b>DEUXIÈME CYCLE</b></p></div><div data-bbox=\"185 502 595 555\" data-label=\"Text\"><p><b>DELA</b> : Diplôme d'études latino-américaines<br/><b>DESAL</b> : Diplôme d'études spécialisées sur<br/>l'Amérique latine</p></div><div data-bbox=\"435 592 595 610\" data-label=\"Section-Header\"><p><b>TROISIÈME CYCLE</b></p></div><div data-bobbox=\"85 612 595 648\" data-label=\"Text\"><p><b>DESS</b> : Echanges internationaux Europe/Amérique latine<br/><b>DEA</b> : Etude des sociétés latino-américaines</p></div><div data-bbox=\"478 685 595 702\" data-label=\"Section-Header\"><p><b>DOCTORATS</b></p></div><div data-bbox=\"410 860 595 945\" data-label=\"Text\"><p>■ INSTITUT DES HAUTES ÉTUDES ■<br/><b>IHEAL</b><br/>■ DE L'AMÉRIQUE LATINE ■</p></div><div data-bbox=\"615 865 945 945\" data-label=\"Text\"><p>UNIVERSITE DE LA SORBONNE NOUVELLE - PARIS III<br/>Service de la scolarité (33) 01 44 39 86 65<br/>IHEAL 28, rue Saint-Guillaume 75007 Paris<br/>e-mail : <a href=\"mailto:iheal@univ-paris3.fr\">iheal@univ-paris3.fr</a><br/><a href=\"http://www.iheal.univ-paris3.fr\">http://www.iheal.univ-paris3.fr</a></p></div>",
+      "image_size": [
+        1364,
+        1906
+      ],
+      "prompt_tokens": 3025,
+      "new_tokens": 880,
+      "preprocess_ms": 802.0699999332428,
+      "first_token_ms": 46404.69500005245,
+      "decode_ms": 84834.03999996185,
+      "tok_per_s": 10.361406812647319,
+      "elapsed_ms": 132040.80499994755
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11409
+}

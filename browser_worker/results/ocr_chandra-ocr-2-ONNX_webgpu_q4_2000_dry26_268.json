@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8885.384999990463,
+  "results": [
+    {
+      "spec": "table_es__c717c47e_002",
+      "text": "<div data-bbox=\"36 25 377 42\" data-label=\"Page-Header\">\n<p>Guía metodológica para la determinación de Tasas Tributarias de los gobiernos autónomos</p>\n</div>\n<div data-bbox=\"832 26 957 43\" data-label=\"Page-Header\">\n<p>Servicio Estatal de Autonomías</p>\n</div>\n<div data-bbox=\"39 62 149 162\" data-label=\"Image\">\n<img alt=\"Logo of the Servicio Estatal de Autonomías, featuring a stylized 'E' and 'A' inside a square frame.\"/>\n</div>\n<div data-bbox=\"36 451 144 468\" data-label=\"Text\">\n<p><b>Ministerio de Autonomías</b></p>\n</div>\n<div data-bbox=\"36 484 156 519\" data-label=\"Text\">\n<p><b>Ministro de Autonomías:</b><br/>Hugo José Siles Núñez del Prado</p>\n</div>\n<div data-bbox=\"36 534 164 551\" data-label=\"Text\">\n<p><b>Servicio Estatal de Autonomías</b></p>\n</div>\n<div data-bbox=\"36 566 135 602\" data-label=\"Text\">\n<p><b>Directora Ejecutiva a.i.:</b><br/>Pamela A. Vargas Gorenna</p>\n</div>\n<div data-bbox=\"36 615 268 650\" data-label=\"Text\">\n<p><b>Director de Asuntos Autonómicos Económico Financieros</b><br/>Juan Alejandro Saavedra Castellanos</p>\n</div>\n<div data-bbox=\"36 665 309 717\" data-label=\"Text\">\n<p><b>Elaboración:</b><br/>Jefe de la Unidad de Análisis Económico de Recursos Competenciales<br/>Carlos A. Montes Rodríguez</p>\n</div>\n<div data-bbox=\"36 729 224 782\" data-label=\"Text\">\n<p><b>Elaboración Modelo “Ley de Creación de Tasa”</b><br/>Raul Salta Gutiérrez<br/>Luis Loma Aragonés</p>\n</div>\n<div data-bbox=\"36 796 141 847\" data-label=\"Text\">\n<p><b>Edición y Diagramación:</b><br/>Gabriela Bascope Guzmán<br/>Ronald N. Romero Poma</p>\n</div>\n<div data-bbox=\"36 862 133 898\" data-label=\"Text\">\n<p><b>Impresión:</b><br/>Impresiones Quality SRL</p>\n</div>\n<div data-bbox=\"36 911 124 929\" data-label=\"Text\">\n<p>® Noviembre de 2015</p>\n</div>\n<div data-bbox=\"46 950 62 967\" data-label=\"Page-Footer\">\n<p>2</p>\n</div>\n<div data-bbox=\"538 262 648 296\" data-label=\"Section-Header\">\n<h2>Contenido</h2>\n</div>\n<div data-bbox=\"538 327 958 535\" data-label=\"Table-Of-Contents\">\n<table>\n<tr>\n<td>Presentación .....</td>\n<td>5</td>\n</tr>\n<tr>\n<td>I. Competencias de los niveles de Gobierno relacionadas a tributos .....</td>\n<td>7</td>\n</tr>\n<tr>\n<td>II. Marco Legal .....</td>\n<td>7</td>\n</tr>\n<tr>\n<td>III. Definiciones fundamentales .....</td>\n<td>9</td>\n</tr>\n<tr>\n<td>IV. Procedimiento general para la determinación de Tasas Tributarias .....</td>\n<td>11</td>\n</tr>\n<tr>\n<td>V. La determinación de los costos del servicio .....</td>\n<td>14</td>\n</tr>\n<tr>\n<td>VI. Procedimiento para la gestión de la Ley de Creación de Tasas Tributarias .....</td>\n<td>18</td>\n</tr>\n<tr>\n<td>VII. Propuesta de Proyecto de Ley “tipo” .....</td>\n<td>19</td>\n</tr>\n</table>\n</div>\n<div data-bbox=\"500 660 525 900\" data-label=\"Text\">\n<p>F1102 45 3064</p>\n</div>\n<div data-bbox=\"932 950 948 967\" data-label=\"Page-Footer\">\n<p>3</p>\n</div>",
+      "image_size": [
+        1968,
+        1321
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 1191,
+      "preprocess_ms": 811.8199999332428,
+      "first_token_ms": 36579.66500008106,
+      "decode_ms": 75109.60499989986,
+      "tok_per_s": 15.843512956852678,
+      "elapsed_ms": 112501.08999991417
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10910
+}

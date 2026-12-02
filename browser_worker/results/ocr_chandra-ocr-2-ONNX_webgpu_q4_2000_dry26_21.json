@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9466.034999966621,
+  "results": [
+    {
+      "spec": "el_print__1a721bb0_000",
+      "text": "<div data-bbox=\"75 37 184 948\" data-label=\"Section-Header\"><h1>ΑΥΤΟΝΟΜΗ ΕΡΓΑΤΙΚΗ ΠΡΩΤΟΒΟΥΛΙΑ</h1></div><div data-bbox=\"306 41 921 158\" data-label=\"Text\"><p>Οι εκδόσεις «<b>Περίπλους</b>» έδιωξαν (και μάλιστα χωρίς αποζημίωση) 3 εργαζόμενους γιατί αντέδρασαν με επίσχεση εργασίας στην καθυστέρηση πληρωμής του μισθού τους.</p></div><div data-bbox=\"306 160 923 369\" data-label=\"Text\"><p>Επειδή οι 3 εργαζόμενοι κατέγγειλαν με φυλλάδια την απόλυση τους και απαίτησαν την επαναπρόσληψή τους, οι εκδόσεις «<b>Περίπλους</b><b>»</b> και ο διευθύνων σύμβουλός τους Διον. Βίτσος κατέθεσαν αγωγή εναντίον τους ζητώντας 43.000 ευρώ για «αποκατάσταση περιουσιακής ζημίας και ηθικής βλάβης»</p></div><div data-bbox=\"664 376 919 397\" data-label=\"Text\"><p><i>Δεκέμβρης 2003</i></p></div><div data-bbox=\"299 434 936 597\" data-label=\"Text\"><p><b>ΜΟΥ ΛΕΕΙ ΠΩΣ ΕΙΝΑΙ,<br/>ΚΑΙ ΠΑΩ ΝΑ ΤΡΕΛΑΘΩ,<br/>ΑΝΘΡΩΠΟΣ ΤΟΥ ΠΝΕΥΜΑΤΟΣ<br/>ΚΑΙ ΟΧΙ ΑΦΕΝΤΙΚΟ</b></p></div><div data-bbox=\"199 562 924 980\" data-label=\"Image\"><img alt=\"Illustration of a woman flexing her bicep, reminiscent of the 'Rosie the Riveter' poster, symbolizing female empowerment and labor rights.\"/>A stylized illustration of a woman with dark hair and a red and white polka-dot headscarf. She is wearing a blue work shirt and is flexing her left bicep, a pose reminiscent of the 'Rosie the Riveter' poster. She has a determined expression. The background is a solid light orange color.</div>",
+      "image_size": [
+        937,
+        2000
+      ],
+      "prompt_tokens": 2272,
+      "new_tokens": 601,
+      "preprocess_ms": 635.0299999713898,
+      "first_token_ms": 27509.1550000906,
+      "decode_ms": 47014.98999989033,
+      "tok_per_s": 12.761887219403846,
+      "elapsed_ms": 75159.17499995232
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11305
+}

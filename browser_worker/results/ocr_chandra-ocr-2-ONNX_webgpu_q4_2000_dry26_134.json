@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9248.085000038147,
+  "results": [
+    {
+      "spec": "geniza__4828355f_000",
+      "text": "<div data-bbox=\"881 152 945 174\" data-label=\"Page-Header\"><p>J T S</p></div>\n<div data-bbox=\"890 187 938 206\" data-label=\"Page-Header\"><p>N S</p></div>\n<div data-bbox=\"895 214 931 231\" data-label=\"Page-Header\"><p>38</p></div>\n<div data-bbox=\"898 247 926 266\" data-label=\"Page-Header\"><p>12</p></div>\n<div data-bbox=\"105 155 765 695\" data-label=\"Text\">\n<p>\n    וְהִנֵּה עֲשִׂיתִי כִּי-כֹּה<br/>\n    וְהִנֵּה שָׁמַרְתִּי כִּי-כֹּה וְהִנֵּה<br/>\n    וְהִנֵּה וְהִנֵּה וְכֹּה וְכֹּה<br/>\n    וְהִנֵּה וּמִי שִׁירָה וְהִנֵּה<br/>\n    וְהִנֵּה וַיְהִי וְהִנֵּה וָיָהֶן<br/>\n    וְהִנֵּה וִיכָּנִי וְהִנֵּה<br/>\n    וְהִנֵּה ווְהִנֵּה וְהָיָה<br/>\n    וְהִנֵּה ויִכָּנִי וְהָיָה<br/>\n    וְהִנֵּה ויוֹכָּנִי וְהָיְתָה<br/>\n    וְהִנֵּה יוֹכָּנִי וְיָהֶן<br/>\n    וְהִנֵּה כִּי-כֹּה כִּי-כֹּה<br/>\n    וְהִנֵּה בְּכֹּה בְּכֹּה<br/>\n    וְהִנֵּה לְכֹּה לְכֹּה<br/>\n    וְהִנֵּה מִכֹּה מִכֹּה<br/>\n    וְהִנֵּה נִכֹּה נִכֹּה<br/>\n    וְהִנֵּה הִנֵּה הִנֵ \n  </p>\n<p>\n    וְהִנֵּה <sup>וְהִנֵּה</sup> וְהִנֵּה <sub>וְהִנֵּה</sub><br/>\n    וְהִנֵּה <span style=\"float: right;\">וְהִנֵּה</span>\n</p>\n</div>\n<div data-bbox=\"415 975 585 998\" data-label=\"Page-Footer\"><p>JTS/FGP/DP</p></div>",
+      "image_size": [
+        1397,
+        1861
+      ],
+      "prompt_tokens": 2997,
+      "new_tokens": 876,
+      "preprocess_ms": 799.7599999904633,
+      "first_token_ms": 46165.87000000477,
+      "decode_ms": 92919.12000000477,
+      "tok_per_s": 9.416791721660248,
+      "elapsed_ms": 139884.75
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      150,
+      1,
+      9179,
+      {
+        "browser": 196,
+        "gpu-process": 1808,
+        "utility": 92,
+        "renderer": 7084
+      }
+    ]
+  ],
+  "peak_rss_mb": 11254
+}

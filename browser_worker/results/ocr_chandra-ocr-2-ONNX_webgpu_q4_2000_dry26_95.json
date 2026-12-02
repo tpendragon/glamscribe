@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8935.215000033379,
+  "results": [
+    {
+      "spec": "es_ephemera__7956fa3b_000",
+      "text": "<div data-bbox=\"41 51 116 129\" data-label=\"Image\"><img alt=\"Amnesty International logo, featuring a stylized torch and a chain.\"/></div><div data-bbox=\"118 58 654 108\" data-label=\"Section-Header\"><h1>amnesty<br/>international news release</h1></div><div data-bbox=\"120 113 740 141\" data-label=\"Text\"><p>International Secretariat, 10 Southampton Street, London WC2E 7HF, England<br/>Telephone: 01-836 7788 Telegrams: Amnesty London Telex: 28502</p></div><div data-bbox=\"854 62 928 150\" data-label=\"Image\"><img alt=\"United Nations Human Rights Award logo, featuring a stylized torch and laurel wreath.\"/></div><div data-bbox=\"123 170 179 183\" data-label=\"Text\"><p>NR 28</p></div><div data-bbox=\"535 169 771 195\" data-label=\"Text\"><p>AI Index: AMR 34/28/79<br/>Distr: NS/PO/CO</p></div><div data-bbox=\"477 227 843 261\" data-label=\"Text\"><p>Embargo: <u>1200 hs. GMT del miércoles</u><br/><u>12 de setiembre de 1979</u></p></div><div data-bbox=\"164 292 794 326\" data-label=\"Section-Header\"><h2><u>AMNISTIA INTERNACIONAL INICIA UNA CAMPAÑA CONTRA LOS ASESINATOS</u><br/><u>POLITICOS EN GUATEMALA</u></h2></div><div data-bbox=\"125 344 846 437\" data-label=\"Text\"><p>Amnistía Internacional inició hoy (miércoles 12 de setiembre de 1979) una importante campaña internacional dirigida a poner fin a la ola de asesinatos políticos, torturas y secuestros en Guatemala, que ha costado la vida de más de 2,000 personas en los últimos 16 meses.</p></div><div data-bbox=\"126 449 736 489\" data-label=\"Text\"><p>La campaña de AI concide con el 141er. aniversario de la independencia del país que se conmemorará el 15 de setiembre.</p></div><div data-bbox=\"126 500 836 567\" data-label=\"Text\"><p>La campaña se concentrará en dar a conocer las formas de represión en Guatemala y en organizar peticiones por personas de todo el mundo para que las autoridades guatemaltecas pongan fin a las matanzas.</p></div><div data-bbox=\"126 578 836 827\" data-label=\"Text\"><p>La violencia se incrementó en mayo de 1978 a raíz de la matanza de 100 indios Kekchíes incluyendo a 25 mujeres y niños, en la ciudad de Panzós, en el norte de Guatemala. Los Kekchíes habían llegado a la ciudad para reunirse con las autoridades locales para discutir sus reclamaciones sobre las tierras que habían labrado por varias generaciones. Los residentes del lugar dijeron más tarde que dos días antes de la llegada de los indios a la ciudad, ya se habían preparado las fosas comunes para todos ellos. Amnistía Internacional atribuye la responsabilidad por la nueva ola de violencia al gobierno, a los militares y las fuerzas de seguridad y a los semi clandestinos</p></div><div data-bbox=\"781 837 836 850\" data-label=\"Text\"><p>/2...</p></div><div data-bbox=\"36 859 942 932\" data-label=\"Text\"><p>Amnesty International is a worldwide movement which works impartially for the release of prisoners of conscience: men and women detained anywhere for their beliefs, colour, ethnic origin, sex, religion or language, provided they have neither used nor advocated violence. Amnesty International opposes torture and the death penalty in all cases without reservation and advocates fair and prompt trials for all political prisoners. Amnesty International is independent of any government, political grouping, ideology, economic interest or religious creed. It is financed by its membership and by subscriptions from all parts of the world. Amnesty International has consultative status with the United Nations (E/COSOC), UNISCO and the Council of Europe, has cooperative relations with the Inter-American Commission on Human Rights of the Organization of American States, and is a member of the Coordinating Committee of the Bureau for the Placement and Education of African Refugees of the Organization of African Unity.</p></div>",
+      "image_size": [
+        1310,
+        1985
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 1131,
+      "preprocess_ms": 810.3650000095367,
+      "first_token_ms": 44299.64499998093,
+      "decode_ms": 112803.22000002861,
+      "tok_per_s": 10.017444537484952,
+      "elapsed_ms": 157913.23000001907
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11955
+}

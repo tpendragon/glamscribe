@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8375.194999933243,
+  "results": [
+    {
+      "spec": "en_print__89c32f73_001",
+      "text": "<div data-bbox=\"157 69 840 95\" data-label=\"Section-Header\"><h2>The Armour Credit Union Development</h2></div><div data-bbox=\"102 119 896 935\" data-label=\"Text\"><p>The credit union development in the United States required first the enactment of adequate credit union laws. The next step, logically, involved a considerable experimentation with credit union organization, with many individual credit unions organized on an experimental basis within various typical groups. The success of these experiments led normally to plans for mass credit union development. The credit union organization plans now going successfully forward within the packing house industry are the first major manifestation of this mass production program. Within Armour and Company, Swift &amp; Company, the Cudahy Company, and Wilson &amp; Company, a large number of credit unions are now being organized. The Armour and Company development is typical of this broader application of the credit union principle. The first Armour and Company credit union was organized at the South Omaha, Nebraska, plant of the Company in May, 1930. It now has (October, 1933) 1198 members and resources of $52,409. Since the date of its organization it has made 2833 loans, totalling $206,465. It was the result of a long period of careful examination of the plan by the personnel section of Armour and Company under the direction of Harvey G. Ellerd, Director of Personnel. It was organized for experimental purposes and Claude R. Orchard of the Omaha Plant Personnel Section was elected President. Its success under his direction led to the organization of a few additional credit unions of Company employees—fifteen all told in 1931—organized by Mr. Orchard under Mr. Ellerd's direction. Mr. Orchard has had charge of the subsequent credit union organization plan within Armour and Company. In 1932 thirty-two additional credit unions were organized.</p></div>",
+      "image_size": [
+        1165,
+        2000
+      ],
+      "prompt_tokens": 2713,
+      "new_tokens": 429,
+      "preprocess_ms": 738.3100000619888,
+      "first_token_ms": 40310.75499999523,
+      "decode_ms": 45299.13499999046,
+      "tok_per_s": 9.448304034946586,
+      "elapsed_ms": 86348.20000004768
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      95,
+      1,
+      8727,
+      {
+        "browser": 197,
+        "gpu-process": 1779,
+        "utility": 92,
+        "renderer": 6658
+      }
+    ]
+  ],
+  "peak_rss_mb": 10919
+}

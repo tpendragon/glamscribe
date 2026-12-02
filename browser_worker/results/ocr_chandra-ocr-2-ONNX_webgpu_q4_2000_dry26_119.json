@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8965.524999976158,
+  "results": [
+    {
+      "spec": "eu_print__c9fcbb4f_000",
+      "text": "<div data-bbox=\"112 111 840 178\" data-label=\"Section-Header\"><h2><b>Algunes preguntes que em puc fer abans de fer una assemblea</b></h2></div><div data-bbox=\"87 207 833 891\" data-label=\"List-Group\"><ul><li>- Tallo la paraula quan algú està parlant?</li><li>- Parlo amb un to de veu molt alt, intentant imposar-me?</li><li>- Quan estic parlant i algú em talla, ho dic?</li><li>- Busco amb la mirada l'aprovació de només certes persones.</li><li>- Parlo molt, acaparo?</li><li>- Quan la gent parla, poso cares?</li><li>- Em sento molt segur/a al parlar?</li><li>- Dic les coses sense pensar si ja s'han dit o si repeteixo idees?</li><li>- Dic coses que no tenen res a veure?</li><li>- Me'n vaig a casa pensant en què m'hagués agradat dir?</li><li>- Abans de parlar, demostro que he entès el que els altres han dit?</li></ul></div>",
+      "image_size": [
+        1351,
+        1924
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 290,
+      "preprocess_ms": 839.6050000190735,
+      "first_token_ms": 46421.43499994278,
+      "decode_ms": 28003.25,
+      "tok_per_s": 10.320230687509484,
+      "elapsed_ms": 75264.28999996185
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      84,
+      1,
+      9460,
+      {
+        "browser": 196,
+        "gpu-process": 1998,
+        "utility": 92,
+        "renderer": 7174
+      }
+    ]
+  ],
+  "peak_rss_mb": 11432
+}

@@ -203,10 +203,12 @@ defmodule OcrRunner.RoutingPolicy do
           |> List.flatten()
           |> Enum.map(&r.("ocr_chandra-ocr-2-ONNX_webgpu_q4_1540_#{&1}.json"))
       },
-      # 2.6 MP (2026-11-29, run 166): the decoder returns last-token logits
+      # 2.6 MP: the decoder returns last-token logits
       # (model_server/scripts/last_token_logits.py), so prefill no longer
       # downloads a multi-GB logits buffer; above ~2.6 MP the vision encoder
-      # overruns the wasm heap. One page per fresh browser; hw26 is handwriting
+      # overruns the wasm heap. With the DRY sampler the worker now uses
+      # (2026-12-02, every eval page, one per fresh browser); it replaces
+      # the pre-DRY hw26/all26/ch26 runs, which looped on Arabic manuscripts
       %{
         pipeline: "browser-chandra2",
         read: %{
@@ -214,6 +216,24 @@ defmodule OcrRunner.RoutingPolicy do
           "max_side" => 2000,
           "max_pixels" => 2_600_000,
           "max_new_tokens" => 8192
+        },
+        files:
+          r
+          |> then(& &1.("ocr_chandra-ocr-2-ONNX_webgpu_q4_2000_dry26_*.json"))
+          |> Path.wildcard()
+          |> Enum.sort()
+      },
+      # the same read without DRY: the pre-DRY runs (2026-11-29..12-01, run
+      # 166 on), for the cells where DRY's penalty hurts (tables and tables of
+      # contents, whose rows legitimately repeat)
+      %{
+        pipeline: "browser-chandra2",
+        read: %{
+          "mode" => "page",
+          "max_side" => 2000,
+          "max_pixels" => 2_600_000,
+          "max_new_tokens" => 8192,
+          "dry" => false
         },
         files:
           r
@@ -453,6 +473,9 @@ defmodule OcrRunner.RoutingPolicy do
   defp browser_label(p), do: p
 
   @doc false
+  def read_note(%{"dry" => false} = read),
+    do: read_note(Map.delete(read, "dry")) <> ", without the repetition penalty"
+
   def read_note(%{"max_new_tokens" => n} = read),
     do: read_note(Map.delete(read, "max_new_tokens")) <> ", up to #{n} tokens"
 

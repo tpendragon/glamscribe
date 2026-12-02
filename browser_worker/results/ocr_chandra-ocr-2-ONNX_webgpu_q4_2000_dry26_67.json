@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8586.725000023842,
+  "results": [
+    {
+      "spec": "en_print__2c278ab1_097",
+      "text": "<div data-bbox=\"368 75 699 93\" data-label=\"Page-Header\"><p>McLOUGHLIN BROS.' CATALOGUE</p></div><div data-bbox=\"362 125 711 160\" data-label=\"Section-Header\"><h2>Special Notice</h2></div><div data-bbox=\"182 197 889 261\" data-label=\"Section-Header\"><h3>PICTURES FOR FRAMING AND<br/>ADVERTISING PURPOSES</h3></div><div data-bbox=\"156 280 908 355\" data-label=\"Text\"><p>We beg to give notice that for several years past we have been publishing, as a branch of our business, a substantial line of handsome pictures, suitable for Framing and Advertising Purposes.</p></div><div data-bbox=\"155 356 907 431\" data-label=\"Text\"><p>The line has been very successful, and has grown so large as to necessitate a separate and special catalogue, which will be sent to any customer on demand, it being impossible to do the line justice in these pages.</p></div><div data-bbox=\"154 430 905 481\" data-label=\"Text\"><p>There are many kinds of pictures, about 155 different subjects, and an assortment of 325 varieties, measuring from 4 x 5 inches to 20 x 30 inches.</p></div><div data-bbox=\"152 479 905 576\" data-label=\"Text\"><p>The pictures range over the entire field of popular subjects, including Family Groups, Country Scenes, Fruit and Flower Pieces, Fine Scenery, Hunting Pictures, Portraits, Fancy Heads, Children, and some excellent Patriotic, Religious, and Sacred Pictures.</p></div><div data-bbox=\"174 580 901 606\" data-label=\"Text\"><p>There are all styles and prices in the line to suit every shade of requirement.</p></div><div data-bbox=\"377 614 677 633\" data-label=\"Text\"><p>Address:—ART DEPARTMENT</p></div><div data-bbox=\"529 640 857 660\" data-label=\"Text\"><p>McLOUGHLIN BROTHERS</p></div><div data-bbox=\"647 666 772 683\" data-label=\"Text\"><p>NEW YORK</p></div><div data-bbox=\"118 727 378 871\" data-label=\"Image\"><img alt=\"A black and white illustration of three people in a wooded area. One person is standing on the left, another is in the center, and a third is on the right, possibly carrying a bundle. They appear to be in a natural, outdoor setting with trees and foliage.\"/></div><div data-bbox=\"421 698 622 893\" data-label=\"Image\"><img alt=\"A black and white illustration of a religious figure, likely Jesus Christ, with long hair and a beard, wearing a robe and a cross. He is shown from the chest up, with a serene expression.\"/></div><div data-bbox=\"659 733 918 876\" data-label=\"Image\"><img alt=\"A black and white illustration of a landscape scene. A small sailboat is on the water, with a shoreline featuring trees and a building in the background. The sky is cloudy.\"/></div>",
+      "image_size": [
+        1379,
+        1886
+      ],
+      "prompt_tokens": 2982,
+      "new_tokens": 828,
+      "preprocess_ms": 804.4900000095367,
+      "first_token_ms": 48119.59000003338,
+      "decode_ms": 72043.54499995708,
+      "tok_per_s": 11.479168605605024,
+      "elapsed_ms": 120967.625
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11378
+}

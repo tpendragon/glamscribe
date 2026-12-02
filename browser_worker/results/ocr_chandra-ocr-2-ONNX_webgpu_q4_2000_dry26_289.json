@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9006.605000019073,
+  "results": [
+    {
+      "spec": "visual__76dcfd66_027",
+      "text": "<div data-bbox=\"0 0 998 1000\" data-label=\"Image\"><img alt=\"A Japanese woodblock print illustration of four women in traditional dress on a wooden platform over turbulent waves.\"/>This is a Japanese woodblock print illustration, likely from the Edo period, depicting a scene on a wooden platform or pier. Four women are shown in traditional dress (kimonos and hakama). Two women are seated on the left, facing each other; one is in a red and white patterned kimono, and the other is in a red and white patterned kimono with a red hakama. A third woman is seated on the right, wearing a dark blue or black patterned kimono. A fourth woman is seated in the foreground, wearing a red and white patterned kimono. The platform is made of wooden planks and is surrounded by turbulent, stylized waves. The background is a plain, light-colored surface, possibly representing a wall or sky. The image shows signs of age, including discoloration and gold leaf speckling.</div>",
+      "image_size": [
+        1344,
+        1935
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 226,
+      "preprocess_ms": 793.7699999809265,
+      "first_token_ms": 38466.18000006676,
+      "decode_ms": 17162.609999895096,
+      "tok_per_s": 13.109894124575183,
+      "elapsed_ms": 56422.55999994278
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      66,
+      1,
+      9078,
+      {
+        "browser": 197,
+        "gpu-process": 1778,
+        "utility": 92,
+        "renderer": 7011
+      }
+    ]
+  ],
+  "peak_rss_mb": 11985
+}

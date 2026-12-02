@@ -21,7 +21,8 @@ defmodule OcrRunner.PageRouter do
     "max_side" => :max_side,
     "page_max_side" => :page_max_side,
     "max_pixels" => :max_pixels,
-    "max_new_tokens" => :max_new_tokens
+    "max_new_tokens" => :max_new_tokens,
+    "dry" => :dry
   }
 
   @doc """

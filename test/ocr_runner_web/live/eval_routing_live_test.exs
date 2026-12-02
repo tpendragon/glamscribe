@@ -90,7 +90,8 @@ defmodule OcrRunnerWeb.EvalRoutingLiveTest do
 
     for {pipeline, read, cer} <- [
           {"browser-x", nil, 0.03},
-          {"browser-y", %{"mode" => "odd", "max_new_tokens" => 500}, 0.04}
+          {"browser-y", %{"mode" => "odd", "max_new_tokens" => 500}, 0.04},
+          {"browser-z", %{"mode" => "page", "max_side" => 2000, "dry" => false}, 0.02}
         ] do
       run =
         Repo.insert!(%Run{
@@ -113,6 +114,7 @@ defmodule OcrRunnerWeb.EvalRoutingLiveTest do
     {:ok, view, _} = live(conn, ~p"/evals/routing")
     assert has_element?(view, "#cell-english-print li", "(browser, )")
     assert has_element?(view, "#cell-english-print li", "· ≤500 tok)")
+    assert has_element?(view, "#cell-english-print li", "page 2000 px · no DRY)")
   end
 
   test "approve events sent by hand are refused for the public", %{conn: conn} do

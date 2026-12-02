@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9224.860000014305,
+  "results": [
+    {
+      "spec": "zh_toc__1379f91c_000",
+      "text": "<div data-bbox=\"418 121 585 142\" data-label=\"Section-Header\"><h2 style=\"text-align: center;\">目 录</h2></div><div data-bbox=\"104 160 907 892\" data-label=\"Table-Of-Contents\"><table border=\"0\"><tr><td>前言 .....</td><td style=\"text-align: right;\">1</td></tr><tr><td>一、档案馆概况 .....</td><td style=\"text-align: right;\">2</td></tr><tr><td>    (一)档案馆历史沿革和发展 .....</td><td style=\"text-align: right;\">2</td></tr><tr><td>    (二)馆藏档案综述 .....</td><td style=\"text-align: right;\">7</td></tr><tr><td>    (三)馆藏资料综述 .....</td><td style=\"text-align: right;\">11</td></tr><tr><td>    (四)汇编出版档案资料情况 .....</td><td style=\"text-align: right;\">11</td></tr><tr><td>    (五)利用工作综述 .....</td><td style=\"text-align: right;\">13</td></tr><tr><td>二、馆藏档案全宗介绍 .....</td><td style=\"text-align: right;\">15</td></tr><tr><td>    (一)<b>历史档案系统</b> .....</td><td style=\"text-align: right;\">15</td></tr><tr><td>        <b>第一号全宗 革命历史档案</b> .....</td><td style=\"text-align: right;\">15</td></tr><tr><td>            <b>第二号全宗 历史档案</b> .....</td><td style=\"text-align: right;\">18</td></tr><tr><td>        (二)<b>党群系统</b> .....</td><td style=\"text-align: right;\">18</td></tr><tr><td>            第三号全宗 中国共产党寿县委员会 .....</td><td style=\"text-align: right;\">18</td></tr><tr><td>                1号目录 县委办公室 .....</td><td style=\"text-align: right;\">20</td></tr><tr><td>                2号目录 组织部 .....</td><td style=\"text-align: right;\">20</td></tr><tr><td>                8号目录 宣传部 .....</td><td style=\"text-align: right;\">20</td></tr><tr><td>               4号目录 农村工作部 .....</td><td style=\"text-align: right;\">20</td></tr><tr><td>                 5号目录 统战部 .....</td><td style=\"text-align: right;\">21</td></tr><tr><td>                 6号目录 工业交通工作部 .....</td><td style=\"text-align: right;\">21</td></tr><tr><td>                7号目录 财粮贸易部 .....</td><td style=\"text-align: right;\">21</td></tr><tr><td>               8号目录 政法部 .....</td><td style=\"text-align: right;\">21</td></tr><tr><td>        第四号全宗 中共寿县纪律检查委员会 .....</td><td style=\"text-align: right;\">22</td></tr><tr><td>        第五号全宗 县委整党指导委员会 .....</td><td style=\"text-align: right;\">22</td></tr></table></div><div data-bbox=\"684 904 773 920\" data-label=\"Page-Footer\"><p style=\"text-align: center;\">- 1 -</p></div>",
+      "image_size": [
+        1275,
+        2000
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 879,
+      "preprocess_ms": 795.8100000619888,
+      "first_token_ms": 38656.139999985695,
+      "decode_ms": 70060.25999999046,
+      "tok_per_s": 12.532068821898742,
+      "elapsed_ms": 109512.21000003815
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11274
+}

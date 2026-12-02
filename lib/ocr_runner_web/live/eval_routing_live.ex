@@ -53,6 +53,8 @@ defmodule OcrRunnerWeb.EvalRoutingLive do
 
   defp read_label(nil), do: ""
 
+  defp read_label(%{"dry" => false} = r), do: read_label(Map.delete(r, "dry")) <> " · no DRY"
+
   defp read_label(%{"max_new_tokens" => n} = r),
     do: read_label(Map.delete(r, "max_new_tokens")) <> " · ≤#{n} tok"
 

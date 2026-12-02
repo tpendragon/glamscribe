@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9339.34500002861,
+  "results": [
+    {
+      "spec": "he_print__003abfae_006",
+      "text": "<div data-bbox=\"687 152 870 832\" data-label=\"Text\">\n<p>\n    אין א שטעטעלע אין ליטע.<br/>\n    אין א שטוב אן אויסגעווייסטער<br/>\n    האט געלעבט א איד א פרומער,<br/>\n    מלך-לייב דער זייגערמייסטער<br/>\n    מלך-לייב דער בעל-מלאכה<br/>\n    האט געהאט א סך הצלחה—<br/>\n    א בריליאנטעלע א טאכטער,<br/>\n    גאט'ס א קינד, א מוזל ברכה.<br/>\n    זיצט ער, ארבעט ער און ארבעט.<br/>\n    און ער ברויט זיך שטיל א נגון.<br/>\n    און זיין פלונית פרובט פאמעלאך<br/>\n    ס'עופ'עלע אין שלאף פארוויגן.\n  </p>\n</div>\n<div data-bbox=\"366 172 637 816\" data-label=\"Image\">\n<img alt=\"A black and white woodcut-style illustration of a domestic interior. In the center, a man sits at a desk, writing. To his left, a woman sits in a wicker chair, holding a baby. In the background, there is a bed with a pillow and a blanket. On the wall, there are two framed pictures and a small square object. To the left of the bed is a brick fireplace. On the far left, there is a shelf with a mirror and other items. The floor is covered with a patterned rug.\"/>\n</div>\n<div data-bbox=\"118 156 324 849\" data-label=\"Text\">\n<p>\n    ליגן ליגט דאס קינד און שמיכלט<br/>\n    מיט די קערשעלאך—די ליפן;<br/>\n    אירע בעקלאך האט א מלאך<br/>\n    אינם דרעמלען אנגעקניפן.<br/>\n    קוקט די מאמע האט הנאה,<br/>\n    ווי דאס טעכטערל טוט זויגן;<br/>\n    ס'קינד באלעקט זיך אינם חלום.<br/>\n    צוגעמאכט די מלאך-אויגן.<br/>\n    און די מאמע שמיכלט, שמיכלט<br/>\n    מיט דער קליינינטשקער צוואמען—<br/>\n    —לאמיר גאט אין הימל בענטשן,<br/>\n    וואס די שמיכלען שענקט דער מאמען!\n  </p>\n</div>",
+      "image_size": [
+        2000,
+        831
+      ],
+      "prompt_tokens": 2083,
+      "new_tokens": 706,
+      "preprocess_ms": 576.335000038147,
+      "first_token_ms": 23056.114999890327,
+      "decode_ms": 63737.080000042915,
+      "tok_per_s": 11.061065238626014,
+      "elapsed_ms": 87369.52999997139
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      97,
+      1,
+      7822,
+      {
+        "browser": 196,
+        "gpu-process": 1655,
+        "utility": 92,
+        "renderer": 5879
+      }
+    ]
+  ],
+  "peak_rss_mb": 11788
+}

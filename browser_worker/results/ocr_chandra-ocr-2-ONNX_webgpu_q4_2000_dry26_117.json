@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9318.210000038147,
+  "results": [
+    {
+      "spec": "eu_print__8e8076ba_007",
+      "text": "<div data-bbox=\"187 111 846 488\" data-label=\"Text\"><p>Comment faire croire à des Français que Méri-<br/>gnhac, Despagnet, Rey, dont les noms sont l'honneur<br/>de la science juridique française, aient ici donné rai-<br/>son à Bismarck contre Chaudordy, à l'Allemagne<br/>contre la France ? Ils ont condamné l'emploi des sau-<br/>vages comme alliés, mais non comme soldats soumis,<br/>dans les cadres d'un commandement européen, à la<br/>discipline de la civilisation et de l'honneur. Despa-<br/>gnet, dans son <i>Etude sur la guerre sud-africaine</i>, tient<br/>pour illégitime le fait d'utiliser le concours de « sau-<br/>vages livrés à leur initiative et à leurs instincts de<br/>barbarie », mais dans la même phrase, il déclare légi-<br/>time le fait d'employer les indigènes des colonies dans<br/>des « troupes régulièrement incorporées à l'armée,<br/>comme les régiments de l'Inde » (<i>Revue générale du<br/>Droit international public</i>, t. IX, p. 136). Dans son<br/>cours de <i>Droit international public</i> (4 édition, Paris,<br/>1910, p. 831-832), il le répète : « Rien ne s'opposerait<br/>à l'emploi par la France des indigènes de ses colonies<br/>régulièrement incorporés à son armée ».</p></div><div data-bbox=\"186 498 842 765\" data-label=\"Text\"><p>Comme le regrette professeur de Bordeaux, son col-<br/>lègue de Toulouse, Mérihac dans son traité des<br/><i>Lois et Coutumes de la guerre</i> (1903, p. 70-71) reprend<br/>la même thèse : « Rien ne s'opposerait dans les guer-<br/>res futures à l'utilisation par la Russie de ses trou-<br/>pes asiatiques, par l'Angleterre des cipayes indiens,<br/>et par la France de ses troupes noires d'Afrique ». Et<br/>plus tard dans son précis de <i>Législation coloniale</i><br/>(1912, p. 926), il insiste, au point de vue juridique, sur<br/>la légitimité de former, avec les indigènes de nos pos-<br/>sessions africaines, la grande armée que dans son<br/>livre célèbre, « <i>La force noire</i> », le futur vainqueur de<br/>Douaumont demandait aux pouvoirs publics de met-<br/>tre au service de la défense métropolitaine.</p></div><div data-bbox=\"182 763 840 841\" data-label=\"Text\"><p>Est-il nécessaire d'ajouter que Francis Rey, dans<br/>son <i>Etude sur la guerre russo-japonaise</i> (Paris, 1910,<br/>p. 222), déclare à son tour : « On ne saurait dénier aux<br/>Etats belligérants le droit d'enrôler des troupes indi-</p></div><div data-bbox=\"473 861 551 875\" data-label=\"Page-Footer\"><p>— 6 —</p></div>",
+      "image_size": [
+        1275,
+        2000
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 825,
+      "preprocess_ms": 790.8499999046326,
+      "first_token_ms": 43454.68000006676,
+      "decode_ms": 79438.53999996185,
+      "tok_per_s": 10.372798895855787,
+      "elapsed_ms": 123684.06999993324
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      133,
+      1,
+      9158,
+      {
+        "browser": 198,
+        "gpu-process": 1812,
+        "utility": 92,
+        "renderer": 7055
+      }
+    ]
+  ],
+  "peak_rss_mb": 11412
+}

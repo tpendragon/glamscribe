@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9363,
+  "results": [
+    {
+      "spec": "fa_print__162322af_000",
+      "text": "<div data-bbox=\"416 162 585 243\" data-label=\"Section-Header\"><h1>إعلان</h1></div><div data-bbox=\"141 256 862 316\" data-label=\"Section-Header\"><h2>از طرف مر یضخاند خیرین نصیرین</h2></div><div data-bbox=\"139 365 865 692\" data-label=\"Text\"><p>عترماً خاطر عموم را مستحضر میدارد نظر باینکه مطب شخصی را تغییر دادم<br/>خواستم که بهموطنان عزیز اخطار نمایم که هر روزه غیر از ایام تعطیل از صبح الی<br/>ظهر در مر یضخاند خیرین نصیرین و از سه بغروب الی غروب در محله سرد دزدک جنب<br/>منزل آقای عتیق العلماء از برای پذیرائی مرضای محترم حاضرم که از هر قبیل<br/>امراض مسریه سوزاک سفلیس امراض جلدی امراض داخله<br/>امراض زنانه امراض اطفال کوچک دوائی ترک تریاک عملیدی<br/>از هر قبیل بخصوص عمل چشم بطور سهولت معالجہ میشود</p></div><div data-bbox=\"141 752 864 788\" data-label=\"Text\"><p>نمره معارف ۱۲۵ دکتر محمود - صاحب دود یلم رسمی از دولت امریکا</p></div><div data-bbox=\"468 816 575 879\" data-label=\"Text\"><p>شیراز<br/>مطعمه مصطفوی<br/>۱۳۳۵</p></div>",
+      "image_size": [
+        1444,
+        1801
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 406,
+      "preprocess_ms": 792.2849999666214,
+      "first_token_ms": 46904.050000071526,
+      "decode_ms": 42628.76999998093,
+      "tok_per_s": 9.500625985694198,
+      "elapsed_ms": 90325.10500001907
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      100,
+      1,
+      9169,
+      {
+        "browser": 196,
+        "gpu-process": 1815,
+        "utility": 92,
+        "renderer": 7066
+      }
+    ]
+  ],
+  "peak_rss_mb": 10520
+}

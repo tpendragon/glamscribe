@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8865.425000071526,
+  "results": [
+    {
+      "spec": "table_zh__3cc8651d_030",
+      "text": "<div data-bbox=\"695 65 809 83\" data-label=\"Page-Header\">■ 附 录 ■</div>\n<div data-bbox=\"144 173 784 209\" data-label=\"Section-Header\">\n<h1>北京市档案馆馆藏档案全宗一览表</h1>\n</div>\n<div data-bbox=\"259 249 667 275\" data-label=\"Section-Header\">\n<h2>中华人民共和国建立前档案</h2>\n</div>\n<div data-bbox=\"596 283 814 302\" data-label=\"Text\">\n<p>(截至2012年12月31日)</p>\n</div>\n<div data-bbox=\"93 299 819 879\" data-label=\"Table\">\n<table border=\"1\">\n<thead>\n<tr>\n<th>全宗号</th>\n<th>全宗名称</th>\n<th>起止时间</th>\n<th>档案数量</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>J1</td>\n<td>北平市政府</td>\n<td>1923-1949</td>\n<td>9300</td>\n</tr>\n<tr>\n<td>J2</td>\n<td>北平市社会局</td>\n<td>1914-1949</td>\n<td>6779</td>\n</tr>\n<tr>\n<td>J3</td>\n<td>北平市民政局</td>\n<td>1928-1949</td>\n<td>429</td>\n</tr>\n<tr>\n<td>J4</td>\n<td>北平市教育局</td>\n<td>1906-1952</td>\n<td>9250</td>\n</tr>\n<tr>\n<td>J5</td>\n<td>北平市卫生局</td>\n<td>1920-1950</td>\n<td>4383</td>\n</tr>\n<tr>\n<td>J6</td>\n<td>冀北电力有限公司北平分公司</td>\n<td>1938-1950</td>\n<td>1039</td>\n</tr>\n<tr>\n<td>J7</td>\n<td>华北水利工程总局</td>\n<td>1760-1949</td>\n<td>3354</td>\n</tr>\n<tr>\n<td>J8</td>\n<td>北平市公共汽车股份有限公司</td>\n<td>1914-1949</td>\n<td>437</td>\n</tr>\n<tr>\n<td>J9</td>\n<td>北平市财政局</td>\n<td>1917-1951</td>\n<td>1387</td>\n</tr>\n<tr>\n<td>J10</td>\n<td>北平邮政管理局</td>\n<td>1919-1949</td>\n<td>1849</td>\n</tr>\n<tr>\n<td>J11</td>\n<td>北平电车股份有限公司</td>\n<td>1867-1949</td>\n<td>1695</td>\n</tr>\n<tr>\n<td>J12</td>\n<td>北平特别市清理圆明园产事务所</td>\n<td>1926-1936</td>\n<td>48</td>\n</tr>\n<tr>\n<td>J13</td>\n<td>北平市公用局</td>\n<td>1909-1957</td>\n<td>1442</td>\n</tr>\n<tr>\n<td>J14</td>\n<td>北京特别市筹募劳工委员会</td>\n<td>1944-1945</td>\n<td>84</td>\n</tr>\n<tr>\n<td>J15</td>\n<td>北平市党政接收委员会</td>\n<td>1932-1949</td>\n<td>98</td>\n</tr>\n<tr>\n<td>J16</td>\n<td>北平市各区公所全宗汇集</td>\n<td>1929-1949</td>\n<td>431</td>\n</tr>\n<tr>\n<td>J17</td>\n<td>北平市工务局</td>\n<td>1914-1949</td>\n<td>3761</td>\n</tr>\n<tr>\n<td>J18</td>\n<td>北平市企业公司</td>\n<td>1934-1950</td>\n<td>62</td>\n</tr>\n<tr>\n<td>J19</td>\n<td>各省驻北平(北京)会馆</td>\n<td>1771-1956</td>\n<td>487</td>\n</tr>\n<tr>\n<td>J20</td>\n<td>北平国货陈列馆</td>\n<td>1923-1949</td>\n<td>381</td>\n</tr>\n</tbody>\n</table>\n</div>\n<div data-bbox=\"776 928 819 944\" data-label=\"Page-Footer\">903</div>",
+      "image_size": [
+        1352,
+        1923
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 1303,
+      "preprocess_ms": 757.8650000095367,
+      "first_token_ms": 35902.96500003338,
+      "decode_ms": 79880.77499997616,
+      "tok_per_s": 16.299291037178705,
+      "elapsed_ms": 116541.60500001907
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 12306
+}

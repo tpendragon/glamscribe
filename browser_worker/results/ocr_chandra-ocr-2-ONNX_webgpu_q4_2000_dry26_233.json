@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7877.5599999427795,
+  "results": [
+    {
+      "spec": "ru_print__8719c2c4_016",
+      "text": "<div data-bbox=\"383 105 536 124\" data-label=\"Page-Header\"><p>— 15 —</p></div><div data-bbox=\"111 153 812 214\" data-label=\"Text\"><p>Пуskай въ семьѣ она символомъ будетъ<br/>Покоя, радости, любви и счастья.<br/>(Всѣ входятъ въ церковь, исключая Лючію и Сантуццу).</p></div><div data-bbox=\"354 262 564 284\" data-label=\"Section-Header\"><h4>СЦЕНА IV.</h4></div><div data-bbox=\"305 304 612 323\" data-label=\"Text\"><p>ЛЮЧІЯ и САНТУЦЦА.</p></div><div data-bbox=\"114 344 812 388\" data-label=\"Text\"><p>Лючія. Зачѣмъ дала ты знакъ мнѣ замолчать?<br/>Сант. (Печально). Знаете сами, мама, что еще до</p></div><div data-bbox=\"622 388 779 405\" data-label=\"Text\"><p>солдатства</p></div><div data-bbox=\"233 406 811 444\" data-label=\"Text\"><p>Турридо Лелю хотѣлъ женою своею на-<br/>звать.</p></div><div data-bbox=\"233 446 811 487\" data-label=\"Text\"><p>Когда онъ вернулся, — она ужъ была за<br/>другимъ</p></div><div data-bbox=\"235 487 812 529\" data-label=\"Text\"><p>Желалъ онъ ее позабыть, страсть въ<br/>сердцѣ убить...</p></div><div data-bbox=\"235 528 812 568\" data-label=\"Text\"><p>Въ любви мнѣ признался. Завистница<br/>счастья чужаго,</p></div><div data-bbox=\"233 568 812 609\" data-label=\"Text\"><p>Леля, не помня о мужѣ, ревностью вдругъ<br/>загорѣлась...</p></div><div data-bbox=\"233 609 780 629\" data-label=\"Text\"><p>Она побѣдила... Чести лишилась я...</p></div><div data-bbox=\"233 629 812 651\" data-label=\"Text\"><p>Леля съ Турридо любятъся мнѣ на пагубу.</p></div><div data-bbox=\"114 650 814 691\" data-label=\"Text\"><p>Лючія. Что за несчастье! Что надо мнѣ слышать<br/>Въ день столь великій!</p></div><div data-bbox=\"114 691 779 711\" data-label=\"Text\"><p>Сант. Погибла я...</p></div><div data-bbox=\"208 712 662 733\" data-label=\"Text\"><p>Идите, мама, помолитесь Богу;</p></div><div data-bbox=\"208 732 784 753\" data-label=\"Text\"><p>Молитесь за меня. Придетъ Турридо —</p></div><div data-bbox=\"208 753 743 773\" data-label=\"Text\"><p>Еще разъ съ нимъ хочу поговорить.</p></div><div data-bbox=\"114 772 814 811\" data-label=\"Text\"><p>Лючія (идя къ церкви). Спаси ее, заступница Свя-<br/>тая!</p></div>",
+      "image_size": [
+        1269,
+        2000
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 978,
+      "preprocess_ms": 759.2249999046326,
+      "first_token_ms": 33427.985000014305,
+      "decode_ms": 59491.18500006199,
+      "tok_per_s": 16.42260109626295,
+      "elapsed_ms": 93678.39499998093
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      102,
+      1,
+      9196,
+      {
+        "browser": 196,
+        "gpu-process": 1826,
+        "utility": 92,
+        "renderer": 7082
+      }
+    ]
+  ],
+  "peak_rss_mb": 10924
+}

@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7907.489999890327,
+  "results": [
+    {
+      "spec": "med_greek__93843964_134",
+      "text": "<div data-bbox=\"855 45 915 85\" data-label=\"Page-Header\"><p>69</p></div>\n<div data-bbox=\"30 90 870 710\" data-label=\"Text\">\n<p>\n<b>Α</b>δελφοί· λογίζεσθε· πω γησidi κη<br/>\n    οἷα θεαί αἱ ὁρμὴ χρεῖς ὀργαζομένης ὡς<br/>\n    ἡ ἰουδαία σμὸς ὅθι μὲν ὁρμὴ· οὐ χι δὲ<br/>\n    καὶ ἐθμῶν· μὰι καὶ ὀθρῶν· ὅσα<br/>\n    ὡς ὅθι ὅθι· ὅς δὲ καὶ ὡς ὅθι<br/>\n    ῥιτομὴν δὲ πωσὶ ὅθι· μὲν ὁρμὴ<br/>\n    οἷον καταρροῦντι διὰ τὴν ὡς<br/>\n    γεωστῆνι ὅθι ὅθι· ἀλλὰ μὲν ὅθι<br/>\n    ἰσὸν μὲν· τὴν οἷον ὅθι μὲν· ἀπὸ<br/>\n    αὐτὸν ὡς ἡ μὲν ἀφ' ἱκὸν<br/>\n    κατασάρκων· ἡ γὰρ ἀπὸ αὐτὸν<br/>\n    ὅθι ὅθι ἡ δὲ καὶ ὅθι· ἀλλὰ καὶ<br/>\n    χι μὲν· ἀλλὰ οὐ ὡς ὅθι ὁρμὴ· τί<br/>\n    γὰρ ἡ ἱερὰ ἡ χι· ὡς ὅθι ὀθρὸν<br/>\n    δὲ ἀπὸ αὐτὸν ὅθι· καὶ ἐλο<br/>\n    γιάθη ὡς ὅθι ὅδ' ἡ δὲ καὶ ὁσώημ·\n  </p>\n</div>\n<div data-bbox=\"45 705 675 755\" data-label=\"Text\">\n<p>\n    * κυρεῖς τὴν ῥωμαίονα·\n  </p>\n</div>\n<div data-bbox=\"50 730 765 810\" data-label=\"Text\">\n<p>\n<b>Α</b>δελφοί· δικαιοσύνην τὴν κωσῶν.\n  </p>\n</div>",
+      "image_size": [
+        1425,
+        1825
+      ],
+      "prompt_tokens": 3010,
+      "new_tokens": 757,
+      "preprocess_ms": 773.7850000858307,
+      "first_token_ms": 35139.84999990463,
+      "decode_ms": 45616.94500005245,
+      "tok_per_s": 16.572788905507167,
+      "elapsed_ms": 81530.58000004292
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      90,
+      1,
+      9249,
+      {
+        "browser": 196,
+        "gpu-process": 1832,
+        "utility": 92,
+        "renderer": 7129
+      }
+    ]
+  ],
+  "peak_rss_mb": 11112
+}

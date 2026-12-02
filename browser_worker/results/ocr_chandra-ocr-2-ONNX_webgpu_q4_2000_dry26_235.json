@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7991.759999990463,
+  "results": [
+    {
+      "spec": "ru_print__a1955261_006",
+      "text": "<div data-bbox=\"159 85 861 437\" data-label=\"Text\"><p>Снял шапку Миша, смотрит, отец тоже без шапки стоит, лошадь под уздцы держит. А лошадь напугалась, так и шевелит ушами, метнуться хочет. Стал Миша флаги считать. Насчитал двенадцать штук, тут музыка в трубы заиграла. Лошадь как дернет! Не устоял Миша на ногах, полетел головой в передок.</p></div><div data-bbox=\"159 437 859 504\" data-label=\"Text\"><p>Приехал домой, товарищам хвалился:</p></div><div data-bbox=\"207 507 858 544\" data-label=\"Text\"><p>— Я революцию в городе видел.</p></div><div data-bbox=\"207 543 635 578\" data-label=\"Text\"><p>Товарищи спросили:</p></div><div data-bbox=\"207 577 514 608\" data-label=\"Text\"><p>— Какая она?</p></div><div data-bbox=\"207 611 500 643\" data-label=\"Text\"><p>Миша сказал:</p></div><div data-bbox=\"159 646 859 754\" data-label=\"Text\"><p>— Двенадцать флагов несли с разными кистями и музыка играла в большие трубы.</p><hr/></div>",
+      "image_size": [
+        1395,
+        1864
+      ],
+      "prompt_tokens": 2997,
+      "new_tokens": 386,
+      "preprocess_ms": 767.4700000286102,
+      "first_token_ms": 34943.299999952316,
+      "decode_ms": 23220.509999990463,
+      "tok_per_s": 16.58016985846384,
+      "elapsed_ms": 58931.27999997139
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      67,
+      1,
+      9216,
+      {
+        "browser": 196,
+        "gpu-process": 1819,
+        "utility": 92,
+        "renderer": 7109
+      }
+    ]
+  ],
+  "peak_rss_mb": 10732
+}

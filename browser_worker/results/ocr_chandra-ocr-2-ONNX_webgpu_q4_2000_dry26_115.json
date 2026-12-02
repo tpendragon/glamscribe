@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9120.394999980927,
+  "results": [
+    {
+      "spec": "eu_print__75a3139e_058",
+      "text": "<div data-bbox=\"306 106 582 127\" data-label=\"Page-Header\">CHANT QUATRIÈME.</div><div data-bbox=\"712 106 745 123\" data-label=\"Page-Header\">53</div><div data-bbox=\"172 143 775 542\" data-label=\"Text\"><p>L'immortel Bolivar a sauvé l'Amérique (*).<br/>Vous l'avez inspiré : j'ai dirigé ses coups.<br/>Et les Grecs, ô ma sœur ! n'obtiendraient pas de nous<br/>Contre un despote affreux, la force et la prudence<br/>Que réclame le soin de leur indépendance ?<br/>S'ils ont de vos autels quitté le culte ancien,<br/>Quelle déesse ailleurs jout-t-elle du sien ?<br/>S'ils adorent un dieu né dans la Palestine,<br/>Reconnaissent-ils moins votre grandeur divine ?<br/>Tout ce qui nait vieillit ; et les religions<br/>Changent au gré de l'homme et de ses passions.<br/>Prolongez vos regards sur l'océan des âges :<br/>Des cultes différens vous verrez les naufrages.<br/>Les systèmes, les lois se perdent sans retour ;<br/>Et les religions finissent à leur tour.<br/>Mais l'arbitre du monde, en les permettant toutes,<br/>Du bonheur aux humains ne ferme point les routes.<br/>Ma sœur, aidons les Grecs, vous par de sages lois,<br/>Moi, par mon ascendant sur leurs nobles exploits. »</p></div><div data-bbox=\"172 541 760 711\" data-label=\"Text\"><p>Minerve lui répond : « Leur guerre mémorable,<br/>Que la postérité prendrait pour une fable,<br/>Si du siècle présent les nombreux écrivains<br/>N'en pouvaient consigner les documens certains ;<br/>Cette guerre en malheurs, en prodiges féconde<br/>Occupera son rang dans les fastes du monde.<br/>Ma sœur, j'ai prévenu les vœux que vous formez.<br/>J'appris que par vos soins les Grecs s'étaient armés.</p></div><div data-bbox=\"172 717 725 775\" data-label=\"Text\"><p>(*) Deux puissances de l'Europe lui ont écrit de s'emparer de la couronne avec promesse de le seconder. Il a envoyé leurs lettres au sénat.</p></div>",
+      "image_size": [
+        1309,
+        1986
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 611,
+      "preprocess_ms": 749.2749999761581,
+      "first_token_ms": 59744.735000014305,
+      "decode_ms": 60917.18500006199,
+      "tok_per_s": 10.013594685955683,
+      "elapsed_ms": 121411.19500005245
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      132,
+      1,
+      8852,
+      {
+        "browser": 196,
+        "gpu-process": 1639,
+        "utility": 92,
+        "renderer": 6926
+      }
+    ]
+  ],
+  "peak_rss_mb": 11542
+}

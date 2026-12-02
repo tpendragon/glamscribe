@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7636.344999999739,
+  "results": [
+    {
+      "spec": "zh_toc__461d09c0_001",
+      "text": "<div data-bbox=\"329 104 366 132\" data-label=\"Section-Header\"><h1>目</h1></div><div data-bbox=\"581 107 622 134\" data-label=\"Section-Header\"><h1>录</h1></div><div data-bbox=\"102 166 901 874\" data-label=\"Table-Of-Contents\"><table><tbody><tr><td>沂源县档案馆概况 .....</td><td>1</td></tr><tr><td>档案馆历史沿革 .....</td><td>1</td></tr><tr><th>馆藏档案综述 .....</th><th>3</th></tr><tr><th>馆藏资料综述 .....</th><th>4</th></tr><tr><th>汇编出版档案资料情况 .....</th><th>5</th></tr><tr><th>利用工作综述 .....</th><th>5</th></tr><th>馆藏档案介绍 .....</th><th>8</th></tr><tr><th>全宗介绍 .....</th><th>8</th></tr></tbody></table><p>党委机关及群众团体</p><table><tbody><tr><td>中共沂源县委 .....</td><td>9</td></tr><tr><td>中共沂源县纪委 .....</td><td>36</td></tr><tr><td>中共沂源县委党校 .....</td><td>38</td></tr><tr><td>沂源县县直机关党委 .....</td><td>39</td></tr><tr><td>沂源县总工会 .....</td><td>40</td></tr><tr><td>共青团沂源县委 .....</td><td>42</td></tr><tr><td>沂源县妇联 .....</td><td>44</td></tr><tr><td>沂源县贫协 .....</td><td>46</td></tr></tbody></table><p>政权机关及企事业单位</p><table><tbody><tr><td>沂源县人民政府 .....</td><td>47</td></tr><tr><td>沂源县人口普查办公室 .....</td><td>51</td></tr><tr><td>沂源县工业普查办公室 .....</td><td>52</td></tr><tr><td>沂源县人民武装部 .....</td><td>54</td></tr><tr><td>沂源县人民法院 .....</td><td>61</td></tr><tr><td>沂源县人民检察院 .....</td><td>63</td></tr></tbody></table></div><div data-bbox=\"600 885 674 902\" data-label=\"Page-Footer\"><p>- 1 -</p></div>",
+      "image_size": [
+        1306,
+        1990
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 636,
+      "preprocess_ms": 734.6100000003353,
+      "first_token_ms": 35301.79500000086,
+      "decode_ms": 39817.044999999925,
+      "tok_per_s": 15.9479439019144,
+      "elapsed_ms": 75853.45000000112
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11663
+}

@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8813.769999980927,
+  "results": [
+    {
+      "spec": "med_enm__f111a415_135",
+      "text": "<div data-bbox=\"138 58 222 85\" data-label=\"Page-Header\">66v</div>\n<div data-bbox=\"332 142 904 795\" data-label=\"Text\">\n<p>\n    Wbere þæt eððas waltung / wihil he on ereððas.<br/>\n    In suche þimpnaon he þhal þanne falle<br/>\n    þæt he þhal þym ouer lordeo æfte<br/>\n    þurgh þæ he þhal æryno god ærfe<br/>\n    And þym distannder and his lasbe disuse<br/>\n    And þhal þym enforeg ⁊ wel busy make<br/>\n    His lasbe to sthend þæt hit be forfale<br/>\n    And he þhal þe þurgle turne ⁊ to his lasbe<br/>\n    On foure maners ⁊ to þym hem dæbe<br/>\n<b>O</b>ne manere þhal be þurgh fals þehyng<br/>\n<b>A</b>nd fals miraculo þheþyng<br/>\n<b>A</b>nd þe þridde þurgh large zift to zene of siet þo<br/>\n<b>T</b>he furþe is for siede of cōment id to men þys<br/>\n    ffor þm fals þehyng ⁊ eche anige<br/>\n    men men turned þhal be<br/>\n    ffor he þhal send þurgh anwers skide<br/>\n    His þrechoure to þreche ⁊ echa side<br/>\n    þe þhal conder fals colou<br/>\n    Say þat crist<sup>an</sup> þut eroy<br/>\n    And anwcryst lasbe þar wil cōmende<br/>\n    ærynes þothnes fast hit to defende<br/>\n    And forbede eche man þat þa ne hold<br/>\n    Of þe welbe lasbe wiche eðð þen told<br/>\n    And his mynysg schult be ful of wite<br/>\n    þæt no man þhal exposse æryno he hoh skutte<br/>\n    þæt to say to knolþe þe right conderstondyng<br/>\n    ffor þa þhal say þæt hit eðð but lesyng<br/>\n    And make þe to forfale godes meroy<br/>\n    And say þæt þa þhal nouzt be samed þæt þy<br/>\n    þuo schul þa þol ⁊ errom þyng.\n  </p>\n</div>\n<div data-bbox=\"225 625 308 645\" data-label=\"Text\">No. bn.</div>",
+      "image_size": [
+        1359,
+        1913
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 668,
+      "preprocess_ms": 794.0500000715256,
+      "first_token_ms": 52135.35500001907,
+      "decode_ms": 40049.28499996662,
+      "tok_per_s": 16.654479599337563,
+      "elapsed_ms": 92978.69000005722
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      102,
+      1,
+      9383,
+      {
+        "browser": 196,
+        "gpu-process": 1946,
+        "utility": 92,
+        "renderer": 7149
+      }
+    ]
+  ],
+  "peak_rss_mb": 10389
+}

@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7861.929999947548,
+  "results": [
+    {
+      "spec": "med_latin__5cfe392e_226",
+      "text": "<div data-bbox=\"89 83 154 98\" data-label=\"Page-Header\">De bello</div><div data-bbox=\"515 84 625 98\" data-label=\"Page-Header\">Alexandri.</div><div data-bbox=\"854 93 882 104\" data-label=\"Page-Header\">113</div><div data-bbox=\"88 152 618 174\" data-label=\"Text\"><p>Insperiens. Incipit Liber undecimus de bello alexandrino.</p></div><div data-bbox=\"54 167 300 330\" data-label=\"Image\"><img alt=\"A large, ornate initial letter 'D' in blue and red, decorated with intricate floral and foliate patterns, marking the beginning of the chapter.\"/></div><div data-bbox=\"305 169 620 190\" data-label=\"Section-Header\"><p>ICTATORE HABENT COMI</p></div><div data-bbox=\"86 188 625 712\" data-label=\"Text\"><p>ta Cesare consules creantur Julius Caesar &amp; P. Seruius. Hic enim erat annus quo per leges ei consulem fieri liceret. His rebus confectis cum fidel tota Italia esset angustior. neque creditur pecunie solueret. constituit ut arbitri darentur per eos fieret extimationes possessionum &amp; rerum quanta quaeque eorum ante bellum fuissent. atque ea creditoribus traderentur. Hoc &amp; ad timorem novarum tabularum tollendum minuendumque qui fere bella &amp; civiles dissensiones sequi consueverunt. &amp; ad debitorum tuendam extimationem esse aptissimum extimavit. Itē per tribusque plebis rogationes ad populum ferentibus nonnullos ambitus Pompeia lege damnatos illis temporibus quibus in urbe praesidia legionum Pompeius habuerat. quae iudicia aliis auditoribus iudicis aliis sententiam ferentibus singulis diebus erant praefecti in integrum restituit. qui se illi odio civis belli obtulerat si sua opera in bello uterentur. Prominde extimans ac si usus esset quoniam suffecissent potestas praesentis ratione enim hos prius iudicio populi debere restitui quod suo beneficio viderentur ceptos. ne aut ingratus in referenda gratia aut arrogans in praecipiendo populi beneficio videretur &amp; ferui latini comitibus omnibus praeficiendis. xi. dies tribuit dictaturaque se abdicat. &amp; ab urbe praeficitur brundusiumque puenit. eo legionem. xii. equitatu omnem in barrio iussens. Sed tantum navium repperit ut anguste. xv. milia legionumque militum. d. equites transportare possent. Hoc unum inopia navium Caesar ad conficiendum belli celeritatem defuit. Atque haec ipsa copia hostis praesentis ratione quaeque imponit quod multi galli tot belli defecerunt. Longinoposider ex hispania magnusque numerus diminuerat. &amp; grauis autimus in apulia circumscribendum ex saluberrimis galliae &amp; hispaniae regionibus omnem exercitum valitudine tentavit. Pompeius anni spatium ad comparandas copias nactus quod vacuum ab bello atque hoste ociosum fuerat.</p></div><div data-bbox=\"432 703 448 713\" data-label=\"Page-Footer\">ab</div>",
+      "image_size": [
+        1344,
+        1935
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 886,
+      "preprocess_ms": 766.710000038147,
+      "first_token_ms": 33755.110000014305,
+      "decode_ms": 53407.574999928474,
+      "tok_per_s": 16.570683091325254,
+      "elapsed_ms": 87929.39499998093
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      96,
+      1,
+      9241,
+      {
+        "browser": 196,
+        "gpu-process": 1840,
+        "utility": 92,
+        "renderer": 7113
+      }
+    ]
+  ],
+  "peak_rss_mb": 12157
+}

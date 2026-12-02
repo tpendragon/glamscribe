@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8977.024999976158,
+  "results": [
+    {
+      "spec": "es_poster__6384385d_000",
+      "text": "<div data-bbox=\"69 29 174 93\" data-label=\"Image\"><img alt=\"Escudo Nacional de Bolivia\"/></div>\n<div data-bbox=\"30 94 209 104\" data-label=\"Text\"><p>ESTADO PLURINACIONAL DE BOLIVIA</p></div>\n<div data-bbox=\"413 29 588 91\" data-label=\"Image\"><img alt=\"Logo del Ministerio de Salud\"/></div>\n<div data-bbox=\"791 30 954 94\" data-label=\"Image\"><img alt=\"Logo del Bono Juana Azurduy\"/></div>\n<div data-bbox=\"61 147 241 276\" data-label=\"Text\"><h1>6</h1></div>\n<div data-bbox=\"284 143 954 281\" data-label=\"Section-Header\"><h2>PASOS SENCILLOS<br/>PARA COBRAR TU<br/>BONO JUANA AZURDUY</h2></div>\n<div data-bbox=\"112 321 188 425\" data-label=\"Text\"><h3>1</h3></div>\n<div data-bbox=\"241 304 486 454\" data-label=\"Image\"><img alt=\"Exterior view of a health center named 'CENTRO DE SALUD MUNICIPAL \" data-bbox=\"241 304 486 430\"/>\n<p data-bbox=\"241 430 486 454\">\"CARADA EL CARMEN\" ATENCIÓN DE 24 HORAS SUITE - BOM - ORELLANA</p></div>\n<div data-bbox=\"83 441 367 470\" data-label=\"Text\"><p>1. Asiste al establecimiento de salud más cercano a tu casa.</p></div>\n<div data-bbox=\"574 321 650 425\" data-label=\"Text\"><h3>2</h3></div>\n<div data-bbox=\"688 304 934 454\" data-label=\"Image\"><img alt=\"A healthcare professional attending to a baby in a hospital bed.\"/></div>\n<div data-bbox=\"552 441 781 471\" data-label=\"Text\"><p>2. Recibe la atención médica correspondiente.</p></div>\n<div data-bbox=\"112 501 188 604\" data-label=\"Text\"><h3>3</h3></div>\n<div data-bbox=\"224 486 470 636\" data-label=\"Image\"><img alt=\"A healthcare professional in a white coat sitting at a desk, interacting with a woman and a child.\"/></div>\n<div data-bbox=\"80 629 442 673\" data-label=\"Text\"><p>3. Una vez que te realicen la atención médica te inscribes en el formulario único del Bono Juana Azurduy.</p></div>\n<div data-bbox=\"574 501 650 604\" data-label=\"Text\"><h3>4</h3></div>\n<div data-bbox=\"688 486 934 636\" data-label=\"Image\"><img alt=\"A group of people, including a woman and a child, looking at a laptop computer.\"/></div>\n<div data-bbox=\"556 628 917 672\" data-label=\"Text\"><p>4. Inscrita al Bono, tus datos se introducen al sistema de registro de beneficiarias del Programa.</p></div>\n<div data-bbox=\"112 701 188 804\" data-label=\"Text\"><h3>5</h3></div>\n<div data-bbox=\"224 686 470 836\" data-label=\"Image\"><img alt=\"A woman holding a baby, with a healthcare professional in the background.\"/></div>\n<div data-bbox=\"80 819 438 877\" data-label=\"Text\"><p>5. Esta lista llega a las instituciones habilitadas para el pago. En el establecimiento de salud te informarán dónde y cómo se realiza el cobro.</p></div>\n<div data-bbox=\"574 701 650 804\" data-label=\"Text\"><h3>6</h3></div>\n<div data-bbox=\"688 686 934 836\" data-label=\"Image\"><img alt=\"A woman sitting at a desk, looking at a list or document, with a healthcare professional in the background.\"/></div>\n<div data-bbox=\"559 822 890 866\" data-label=\"Text\"><p>6. Una vez cumplidos estos pasos, después de un mes estas habilitada para cobrar tu Bono.</p></div>\n<div data-bbox=\"42 898 174 916\" data-label=\"Section-Header\"><h3>RECUERDA</h3></div>\n<div data-bbox=\"31 915 474 981\" data-label=\"List-Group\">\n<ul>\n<li>Si estas <b>embarazada</b> debes inscribirte con la <b>fotocopia de cédula de identidad</b> y tu carnet prenatal (<b>CLAP</b>), si tienes un hijo menor de un año debes inscribirlo con la <b>fotocopia del certificado de nacimiento</b> y la fotocopia de cédula de identidad de la madre o tutor.</li>\n<li>Debes asistir al centro de salud para que registren tus datos en las fechas que indica tu médico, para así continuar recibiendo el Bono.</li>\n</ul>\n</div>\n<div data-bbox=\"517 939 899 960\" data-label=\"Text\"><p><b>La salud... un derecho para vivir bien</b></p></div>",
+      "image_size": [
+        1364,
+        1906
+      ],
+      "prompt_tokens": 3025,
+      "new_tokens": 1426,
+      "preprocess_ms": 769.2999999523163,
+      "first_token_ms": 48893.12000000477,
+      "decode_ms": 163455.810000062,
+      "tok_per_s": 8.717952576904176,
+      "elapsed_ms": 213118.23000001907
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10986
+}

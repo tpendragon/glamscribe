@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8139.869999885559,
+  "results": [
+    {
+      "spec": "med_latin__8efaff6b_134",
+      "text": "<div data-bbox=\"411 51 459 65\" data-label=\"Page-Header\">.III.</div>\n<div data-bbox=\"885 28 932 65\" data-label=\"Page-Header\">67<br/>16</div>\n<div data-bbox=\"87 89 729 800\" data-label=\"Text\">\n<p>\n    quod duo uiri facile possent regere. In id sex mensū uictu, quod<br/>\n    satis esse ambobus, impolito, uiros inducentes, mandabant ut secun-<br/>\n    dum oraculi responsa nauiculam uersus meridiem dirigerent: ue-<br/>\n    turos esse eos ad insulam felicem, &amp; humanos homines: qui beate<br/>\n    uiuierent. Eodem modo et eorum patriam; si ipsi in insulam salui<br/>\n    peruenissent; sexcentis annis in pace felicitateq; futuram; sin ū lon-<br/>\n    gitudine maris territi cursum retro uenterent; tanq<sup>m</sup> impios ac<br/>\n    scelestos omni eorum genti magnar<sup>um</sup> calamitatum causam prebi-<br/>\n    turos. Ethiopeſ ū aiunt dies agere iuxta mare festos: sacraq;<br/>\n    facere optantes: quo soluta fiat expiatio, prosperum navigantiū<br/>\n    cursum. In post quatuor mensium navigatione multis apta tem-<br/>\n    pestatibus ad insulam deferunt<sup>r</sup>; figura rotundam, stadiorum<br/>\n    ambitu quinquemiliū. Insule appropinquantibus accolē quidā<br/>\n    obuij stasam deducunt. alij acurrentes mirant<sup>r</sup> alienigenar<sup>um</sup><br/>\n    aduentum. Eos humaniter benigneq; suscipiunt; que apud se erūt<br/>\n    cum illis cōmunicantes. Sunt eius insule homines corpore ac<br/>\n    moribus haud nr̄is similes, eadē tam omnes corporis forma:<br/>\n    sed que magnitudine quatuor cubitos excedat. horum asta ue-<br/>\n    luti nerui quo uelis flexunt<sup>r</sup>; reflectunturq;: corpore sunt plus<br/>\n    q<sup>d</sup> nr̄a agili ac robusto. nam siquid manibus ceperint; nemo<br/>\n    eripere ex digitis potest. pilis carent. demptis capite, super-<br/>\n    ciliis, palpebris, ac mento: reliqua parte corporis adeo ppoli-<br/>\n    ta; ut ne parua quidem lanugo appareat. Pulchri sunt:<br/>\n    decori. et corpore composito. aurium foramina multo nr̄is<br/>\n    patentiora: quemadmodum et lingua a nobis differunt. ha-<br/>\n    bet enim eorum lingua priuatum quidtum a natura. tum ab<br/>\n    ingenio datum. Diuisam enim linguam natura dedit: que<br/>\n    scinditur in inferiori parte: ut ab radice duplex eē uideatur.<br/>\n    Itaq; uaria utunt<sup>r</sup> loquela: ut non solum uoce hominū loquāt<sup>r</sup>;<br/>\n    sed auū diuersarum imitent<sup>r</sup> cantus. Quod ū habet<sup>r</sup> admi-<br/>\n    rabilius. una cum duobus hominibus pfecte simul respondēdo.\n  </p>\n</div>",
+      "image_size": [
+        1327,
+        1960
+      ],
+      "prompt_tokens": 2946,
+      "new_tokens": 925,
+      "preprocess_ms": 747.9400000572205,
+      "first_token_ms": 33570.014999985695,
+      "decode_ms": 55869.014999985695,
+      "tok_per_s": 16.538684277863798,
+      "elapsed_ms": 90186.97000002861
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      98,
+      1,
+      9142,
+      {
+        "browser": 196,
+        "gpu-process": 1812,
+        "utility": 92,
+        "renderer": 7042
+      }
+    ]
+  ],
+  "peak_rss_mb": 12083
+}

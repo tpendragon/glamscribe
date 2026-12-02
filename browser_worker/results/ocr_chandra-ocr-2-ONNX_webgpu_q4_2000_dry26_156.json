@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9311.920000076294,
+  "results": [
+    {
+      "spec": "he_print__4b14cf50_000",
+      "text": "<div data-bbox=\"440 126 844 155\" data-label=\"Section-Header\"><h2><u>פעולה להורות בית הספר העברי</u></h2></div><div data-bbox=\"394 198 617 228\" data-label=\"Section-Header\"><h1><u>המטרה</u></h1></div><div data-bbox=\"170 255 778 278\" data-label=\"Text\"><p><b>שנות הלימודים תשי\"ח בסימן חרם על למוד</b></p></div><div data-bbox=\"600 283 846 304\" data-label=\"Text\"><p><b>הלשון האנגלית -</b></p></div><div data-bbox=\"172 311 846 362\" data-label=\"Text\"><p>כל זמן שאנגלי הוא השליט בארץ הזאת -<br/>כל זמן שאנגלי מגרש את ילדי-ישראל מחופי</p></div><div data-bbox=\"625 363 848 384\" data-label=\"Text\"><p><b>המולדת העברית -</b></p></div><div data-bbox=\"172 388 848 437\" data-label=\"Text\"><p>כל זמן שאנגלי מחייב את בתי-הספר העבריים ללמד<br/>אנגלית לפי חכניות שלו, לפי מספר שעות שלו -</p></div><div data-bbox=\"172 437 848 484\" data-label=\"Text\"><p>כל זמן שהאנגלי הוא מפקה בבתי-ספר שלנו, מחערב<br/>בענייני בית-הספר העברי -</p></div><div data-bbox=\"172 487 848 534\" data-label=\"Text\"><p>כל זמן שאין העם העברי חפשי בעצמו להחליט<br/>מה וכמה רוצה הוא ללמד בבית-ספרו -</p></div><div data-bbox=\"172 542 848 567\" data-label=\"Text\"><p><b>החרים את לימוד האנגלית בבית הספר העברי!</b></p></div><div data-bbox=\"443 573 784 596\" data-label=\"Text\"><p>בזה נפגין את רצוננו לחופש.</p></div><div data-bbox=\"324 598 784 621\" data-label=\"Text\"><p>בזה נפגין את שנאתנו לשלטון הבריטי.</p></div><div data-bbox=\"424 649 604 681\" data-label=\"Section-Header\"><h1><u>הדרך</u></h1></div><div data-bbox=\"176 698 853 844\" data-label=\"Text\"><p>אין נכנסים לכיתה לשעור האנגלי.<br/>אם תחת לחץ ואימים או אחרי זמן בכל זאת נכנסים, אין<br/>משתתפים בשעור. לא להפריע למורה ברעש. אך לא<br/>להשיב לו, לא לקרא, לא לכתוב.<br/>את אלה שיבואו להפחיד ולהכריח או לפתות ולרכך<br/>יש לקבל ב»בזו!»</p></div><div data-bbox=\"178 850 785 876\" data-label=\"Text\"><p><b>למבקה מטעם מחלקת החינוך הממשלתית לא</b></p></div><div data-bbox=\"315 878 853 903\" data-label=\"Text\"><p><b>לחת להכנס לכיתה, הוא שכיר בריטי!</b></p></div>",
+      "image_size": [
+        1377,
+        1888
+      ],
+      "prompt_tokens": 2982,
+      "new_tokens": 973,
+      "preprocess_ms": 813.3700000047684,
+      "first_token_ms": 48137.14499998093,
+      "decode_ms": 85008.28999996185,
+      "tok_per_s": 11.434178948905291,
+      "elapsed_ms": 133958.80499994755
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      144,
+      1,
+      9160,
+      {
+        "browser": 196,
+        "gpu-process": 1804,
+        "utility": 93,
+        "renderer": 7069
+      }
+    ]
+  ],
+  "peak_rss_mb": 10997
+}

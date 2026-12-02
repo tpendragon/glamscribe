@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8694.27999997139,
+  "results": [
+    {
+      "spec": "en_handwriting__334275f5_010",
+      "text": "<div data-bbox=\"428 20 464 48\" data-label=\"Page-Header\">8</div>\n<div data-bbox=\"27 85 959 974\" data-label=\"Text\">\n<p>Prices are still very high here.<br/>\n  Board and lodging $16 per week.<br/>\n  Winter wages for a man $40 per month<br/>\n  and board. Chinamen are the house<br/>\n  servants here, they do everything<br/>\n  wash, irons, cook and scrub, I have<br/>\n  seen Chinawomen here likewise but<br/>\n  their occupation is disreputable. The<br/>\n  men wear white men's clothes but<br/>\n  the women wear trousers and short<br/>\n  jackets like what we see in pictures.<br/>\n  The men shave the front of their head<br/>\n  and plait the remainder into a<br/>\n  long tail this the wraps round their<br/>\n  heads. One half of the population<br/>\n  is Chinese and is every year increasing.<br/>\n  I have been over the Chinese camps<br/>\n  and in their barns and houses, and<br/>\n  find that everything they do is done</p>\n</div>",
+      "image_size": [
+        1298,
+        2000
+      ],
+      "prompt_tokens": 3028,
+      "new_tokens": 286,
+      "preprocess_ms": 808.6900000572205,
+      "first_token_ms": 49841.46499991417,
+      "decode_ms": 29923.360000014305,
+      "tok_per_s": 9.524331492180817,
+      "elapsed_ms": 80573.5149999857
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      89,
+      1,
+      9192,
+      {
+        "browser": 197,
+        "gpu-process": 1788,
+        "utility": 92,
+        "renderer": 7114
+      }
+    ]
+  ],
+  "peak_rss_mb": 11826
+}

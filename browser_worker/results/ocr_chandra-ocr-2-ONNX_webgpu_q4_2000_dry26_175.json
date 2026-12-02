@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8971.879999995232,
+  "results": [
+    {
+      "spec": "ja_print__88f1d8fb_006",
+      "text": "<div data-bbox=\"705 156 882 450\" data-label=\"Text\">\n<p>四、集まれ、新<sup>た</sup>たに<br/>\n    アジヤの民族、<br/>\n    歡呼よどもせ、誓へよ善隣、<br/>\n    アジヤ、アジヤ、<br/>\n    すなはち萬邦、所を得しめて<br/>\n    共存共榮、われひと歌はん。<br/>\n    アジヤ、アジヤ、<br/>\n    アジヤの民族。</p>\n</div>\n<div data-bbox=\"604 504 906 885\" data-label=\"Image\">\n<img alt=\"Illustration of two people in traditional Asian attire standing in a tropical landscape with palm trees and a pagoda in the background.\"/>\n    An illustration showing two people in traditional Asian clothing. The person on the left is wearing a white shirt and a long, patterned sarong. The person on the right is wearing a white shirt and a long, orange sarong, and is waving. They are standing in a tropical landscape with palm trees and a small pagoda in the background.\n</div>\n<div data-bbox=\"731 901 767 917\" data-label=\"Page-Footer\">\n<p>- 16 -</p>\n</div>\n<div data-bbox=\"419 214 440 360\" data-label=\"Section-Header\">\n<p>あ<br/>の<br/>聲</p>\n</div>\n<div data-bbox=\"198 175 390 392\" data-label=\"Text\">\n<p>君が代歌ふあの聲は<br/>\n    インドネシアの少國民、<br/>\n    椰子の葉風に、潮鳴に<br/>\n    聲を合して歌ふのか。<br/>\n    白地に赤く染めぬいた<br/>\n    日の丸かざし、進むのか、<br/>\n    行けよ愛國行進曲、<br/>\n    列を正して歌ふのだ。</p>\n</div>\n<div data-bbox=\"132 172 173 390\" data-label=\"Text\">\n<p>じつにすなほなあの調子、<br/>\n    インドネシアと誰がいふ。</p>\n</div>\n<div data-bbox=\"125 472 448 893\" data-label=\"Image\">\n<img alt=\"Illustration of a vintage radio set in a tropical landscape with palm trees.\"/>\n    An illustration of a vintage radio set with a large speaker and various dials and buttons. It is placed in a tropical landscape with several palm trees and some yellow foliage.\n</div>\n<div data-bbox=\"269 915 304 931\" data-label=\"Page-Footer\">\n<p>- 17 -</p>\n</div>",
+      "image_size": [
+        1843,
+        1411
+      ],
+      "prompt_tokens": 2997,
+      "new_tokens": 697,
+      "preprocess_ms": 795.0349999666214,
+      "first_token_ms": 49332.61500000954,
+      "decode_ms": 60602.20999991894,
+      "tok_per_s": 11.484729682315727,
+      "elapsed_ms": 110729.8599998951
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      120,
+      1,
+      9140,
+      {
+        "browser": 197,
+        "gpu-process": 1774,
+        "utility": 93,
+        "renderer": 7076
+      }
+    ]
+  ],
+  "peak_rss_mb": 10455
+}

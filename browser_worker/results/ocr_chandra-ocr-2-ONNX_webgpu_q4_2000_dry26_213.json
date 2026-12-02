@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7879.174999952316,
+  "results": [
+    {
+      "spec": "med_latin__a481c8a4_175",
+      "text": "<div data-bbox=\"615 44 660 62\" data-label=\"Page-Header\"><p>.lib.</p></div>\n<div data-bbox=\"298 81 625 820\" data-label=\"Text\">\n<p>\n    Cui potior pauper diuiter. iusq; lucro.<br/>\n    Cui si desidia nec luxu res dedit amplia.<br/>\n    Hec tumidū fecit multus 7 alt' honos.<br/>\n    Q' nec ad argenti. n' ad aurū lumina fige.<br/>\n    Sed doluit q'cuius cui daret h' aberat.<br/>\n    Q' si cessauit inopū fulcire ruinas?<br/>\n    D' oī inops dando pauper 7 ipse fuit.<br/>\n    Cui cura seq' naturam. legib; ut l.<br/>\n    7 intem uitiis. ora negare uolus.<br/>\n    V' tutes opib; uerū p'ponere falso.<br/>\n    H' il uacui sensu dicere. nil facere.<br/>\n    L' ede nec quēq; cunctis p'desse. fauore<br/>\n    7 p'plare lucrum pellere. n're manu.<br/>\n    Cui uestis tecta rudis. cui si fuit unq;<br/>\n    A uere sci potus. nec cib; ante famem.<br/>\n    Que pudor hospitiū statuit s. q' q; libido<br/>\n    7 uentos supat. tam superauit eam.<br/>\n    Que nata parens ē mundo. stultit. inq;<br/>\n    D' egerant alii nascitur iste michi.<br/>\n    Q' q; uagabat' 7 pene reliquerat orbē.<br/>\n    7 uclusit sacro pectore iusticiam.<br/>\n    V' ir sacer a puero q' qntū p'minet orbi<br/>\n    f' ama. tam fame p'minet ipse sue.<br/>\n    F' ama minor intis ē totū puolet orbē.<br/>\n    Cui semper crescat. n' erit equa tam eni.<br/>\n    V' ir p' atq; g'uis. uir sic in uerq; modest.<br/>\n    V' t' liuor ueritudo todere possit eum.<br/>\n    L' iuor eū delecte que carpserat antea n' tā.<br/>\n    C' arpsit 7 odit eum qm in laudat. amat.<br/>\n    Q' p'us ex uita. tā nē ex morte genuit.<br/>\n    7 queritur celestet. huius abire dies.<br/>\n    V' ir uere sapiens 7 parte beat' ab oīu.<br/>\n    Qui celos anima. corpore dicit humū.<br/>\n    P' obtū secū uiuam p'cor ac retēscam.<br/>\n    H' ec fiat melior soris mea sorte sua.\n  </p>\n</div>\n<div data-bbox=\"645 75 985 825\" data-label=\"Text\">\n<p>\n<b>V</b>ideas in his iis. <i>de obitu eadem.</i><br/>\n    b; qd laudis excesserit modū ep̄.<br/>\n    s; sic se ostentat eloquia. tali gestu<br/>\n    p'cedit aure' lepos. eo in fundit pur<br/>\n    p'os diues facundia flores. Beren<br/>\n    gar' qmuis ipse sententiā correx<br/>\n    it. oīs tam q' ex totis tris dampna<br/>\n    uat. conuicere nequie. Adeo pessimū<br/>\n    ē. alios exemplo uel uibo a bono infir<br/>\n    mare. q'ia fortassis p'cū te grana<br/>\n    bit alienū. cū delectum fuit tuum.<br/>\n    Qd ep̄m carnotensem fulbūm que<br/>\n    dū mat' maria olim egitum lacte<br/>\n    mamillaz suaz uisa fuerat sanare.<br/>\n    p'dixisse auiunt. Nam cū in extimis<br/>\n    positū multi uisitarent. 7 edū ca<br/>\n    pacitas uix ostuentib; sufficeret.<br/>\n    ille ut' oppositas catuas longe o<br/>\n    clo rimatus berengariū. nusu q' ua<br/>\n    luit expellendū censuit. p'testatus<br/>\n    in manem demonē. p'pe eum osisse.<br/>\n    multos q; ad eū sequendū blan<br/>\n    diente manu. 7 ilice anhelitu cor<br/>\n    tūpe. Quin 7 ipse die epiphaniōz<br/>\n    moriens. genitu q; p'ducto recor<br/>\n    dat' quot miseros qndam adoles<br/>\n    cens p'mo erroris calore secta infe<br/>\n    cit. hodie inq; in die apparitiōis<br/>\n    sue apparebit in dñs n'is ihc xp̄c<br/>\n    pp' penitentiā spō ad gl'am. uel<br/>\n    pp' alios ut timco ad penā. <i>qi<br/>\n    racta de mistio corporis 7 sanguis</i><br/>\n<b>N</b>os sane credim' p' bñdic. dñi.<br/>\n    tionē eccl'asticam illa misti<br/>\n    a ēē uerum corp' 7 sanguē salua\n  </p>\n</div>",
+      "image_size": [
+        1433,
+        1815
+      ],
+      "prompt_tokens": 3010,
+      "new_tokens": 1414,
+      "preprocess_ms": 781.8200000524521,
+      "first_token_ms": 35194.91499996185,
+      "decode_ms": 85970.76999998093,
+      "tok_per_s": 16.43581882540209,
+      "elapsed_ms": 121947.50499999523
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      130,
+      1,
+      9273,
+      {
+        "browser": 198,
+        "gpu-process": 1818,
+        "utility": 95,
+        "renderer": 7161
+      }
+    ]
+  ],
+  "peak_rss_mb": 12232
+}

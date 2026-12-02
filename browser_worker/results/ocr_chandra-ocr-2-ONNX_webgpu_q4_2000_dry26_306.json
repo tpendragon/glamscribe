@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7660.320000000298,
+  "results": [
+    {
+      "spec": "zh_toc__8570746e_005",
+      "text": "<div data-bbox=\"434 134 603 164\" data-label=\"Section-Header\"><h2>目 录</h2></div><div data-bbox=\"91 217 944 677\" data-label=\"Table-Of-Contents\"><table><tr><td>第 一 课</td><td>遵守学校纪律 .....</td><td>(1)</td></tr><tr><td>第 二 课</td><td>当老师不在的时候 .....</td><td>(3)</td></tr><tr><td>第 三 课</td><td>学先辈 守纪律 .....</td><td>(6)</td></tr><tr><td>第 四 课</td><td>伟大的领袖毛泽东 .....</td><td>(8)</td></tr><tr><td>第 五 课</td><td>卓越的领导人 .....</td><td>(11)</td></tr><tr><td>第 六 课</td><td>可爱的家乡 .....</td><td>(15)</td></tr><tr><td>第 七 课</td><td>生活中的奥秘 .....</td><td>(18)</td></tr><tr><td>第 八 课</td><td>多问几个为什么 .....</td><td>(21)</td></tr><tr><td>第 九 课</td><td>滴水穿石 .....</td><td>(24)</td></tr><tr><td>第 十 课</td><td>学习要自觉踏实 .....</td><td>(26)</td></tr><tr><td>第十一课</td><td>集体的温暖 .....</td><td>(29)</td></tr><tr><td>第十二课</td><td>生活要俭朴 .....</td><td>(32)</td></tr></table></div>",
+      "image_size": [
+        1331,
+        1953
+      ],
+      "prompt_tokens": 3007,
+      "new_tokens": 430,
+      "preprocess_ms": 758.4900000002235,
+      "first_token_ms": 36009.62000000104,
+      "decode_ms": 27020.45999999903,
+      "tok_per_s": 15.876857758898828,
+      "elapsed_ms": 63788.5700000003
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11226
+}

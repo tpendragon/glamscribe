@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8370.475000023842,
+  "results": [
+    {
+      "spec": "table_en__879b02da_003",
+      "text": "<div data-bbox=\"161 64 243 88\" data-label=\"Text\"><p>Cat.<br/>Page No.</p></div><div data-bbox=\"391 74 428 86\" data-label=\"Text\"><p>Title</p></div><div data-bbox=\"637 47 744 84\" data-label=\"Text\"><p>Pkg. Lb. Wgt.<br/>Quan. per<br/>Pcs. Doz.</p></div><div data-bbox=\"767 69 807 82\" data-label=\"Text\"><p>Each</p></div><div data-bbox=\"860 69 907 81\" data-label=\"Text\"><p>Gross</p></div><div data-bbox=\"332 95 476 110\" data-label=\"Section-Header\"><h3>Boxed Books</h3></div><div data-bbox=\"164 117 919 208\" data-label=\"Table\"><table><tr><td>12</td><td>1033</td><td>Religious Books Boxed</td><td>6</td><td>13</td><td>$ .70</td><td>$100.80</td></tr><tr><td>12</td><td>1080</td><td>Color Classics Boxed</td><td>6</td><td>25</td><td>.70</td><td>100.80</td></tr><tr><td><del>12</del></td><td><del>1031</del></td><td><del>Color Classics Boxed</del></td><td><del>6</del></td><td><del>25</del></td><td><del>.70</del></td><td><del>100.80</del></td></tr><tr><td>13</td><td>1034</td><td>\"Long May It Wave\"</td><td>6</td><td>25</td><!-- 1034 is a 6 pack --><!-- 1034 is a 6 pack -->.70</td><td>100.80.</td></tr><tr><td>13</td><<td>1023</td><td>Rock-a-Bye Doll Box</td><td>6</td><td>16</td><td>.65</td><td>84.30</td></tr></table></div><div data-bbox=\"299 230 515 247\" data-label=\"Section-Header\"><h3>Picture Story Books</h3></div><div data-bbox=\"168 252 930 380\" data-label=\"Table\"><table><tr><td>14</td><td>104</td><td>This Way to the Farm</td><td>6</td><td>22</td><td>1.00</td><td>144.00</td></tr><tr><td>14</td><td>110</td><td>Sunshine Story Book</td><td>6</td><td>23</td><td>1.00</td><td><del>144.00</del></td></tr><tr><td><del>14</del></td><td><del>110</del></td><td><del>Bedtime Stories for Wide-Awake</del></td><td><del>6</del></td><!-- 110 is a 6 pack --><!-- 110 is a 6 pack -->.22</td><td><del>1.00</del></td><td><del>144.00.</del></td></tr><tr><td></td><td></td><td>Children</td><td></td><td></td><td></td><td></td></tr><tr><td>15</td><td>111</td><td>A Child's Faith</td><td>6</td><td>24</td><td>1.00</td><td></td></tr><tr><td><del>15</del></td><td><del>114</del></td><td><del>Rollicking Rhymes</del></td><td><del>6</del><!-- 114 is a 6 pack --><!-- 114 is a 6 pack -->.9</td><td><del>1.00</del><!-- 114 is a 6 pack</td><td><del>144.00.00</del><!-- 114 is a</td></tr><tr><td>15</td><<td>115</td><td>Once Upon a Time Tales</td><td>6</td><td>9</td><td>1.00</td><td colspan=\"2\">144.00</td></tr></table></div><div data-bbox=\"329 403 498 417\" data-label=\"Section-Header\"><h3>Westfield Classics</h3></div><div data-bbox=\"173 423 929 479\" data-label=\"Table\"><table><tr><td>16</td><td>52</td><td>Song of the Little Brown Bird</td><td>6</td><td>7</td><td>.50</td><td>72.00</td></tr><tr><td>16</td><td>68</td><td>Stars and Stripes Forever</td><td>6</td><td>8</td><td>.50</td><td></td></tr><tr><td>68</td><td>58</td><td>Sleepy Time Stories</td><td>6</td><td>6</td><td>.50</td><td colspan=\"2\">72.00</td></tr></table></div><div data-dbox=\"329 502 504 516\" data-label=\"Section-Header\"><h3>Cathedral Classics</h3></div><div data-bbox=\"176 524 930 592\" data-label=\"Table\"><table><tr><td>17</td><td>54</td><td>Lord's Prayer Pictured for</td><td>6</td><td>9</td><!-- 54 is a 6 pack --><!-- 54 is a 6 pack -->.50</td><td>72.00.</td></tr><tr><td></td><td>Children</td><td>Children</td><td></td><td>9</td><td>.50</td><td>144.00.</td></tr><tr><td>17</td><td>65</td><td>\"The Lord Is My Shepherd--\"</td><td>6</td><td>9</td>-->.50</td><td>72.00.00</td></tr><tr><td></td><td>59</td><td>Bible Stories Told for Children</td><td>6</td><td>9.</td><td>.50</td><td colspan=\"2\">72.00</td></tr></table></div>",
+      "image_size": [
+        1245,
+        2000
+      ],
+      "prompt_tokens": 2902,
+      "new_tokens": 1743,
+      "preprocess_ms": 758.954999923706,
+      "first_token_ms": 33353.25999999046,
+      "decode_ms": 108335.96500003338,
+      "tok_per_s": 16.07960938917619,
+      "elapsed_ms": 142448.17999994755
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11830
+}

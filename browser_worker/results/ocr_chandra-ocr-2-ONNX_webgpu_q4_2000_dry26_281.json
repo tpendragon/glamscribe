@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9203.564999938011,
+  "results": [
+    {
+      "spec": "table_zh__deda090d_009",
+      "text": "<div data-bbox=\"112 120 879 846\" data-label=\"Table\">\n<table border=\"1\">\n<thead>\n<tr>\n<th rowspan=\"2\">全宗号</th>\n<th rowspan=\"2\">全宗名称</th>\n<th rowspan=\"2\">案卷所属年代</th>\n<th colspan=\"4\">案卷数</th>\n<th rowspan=\"2\">最初进馆时间</th>\n</tr>\n<tr>\n<th>永久</th>\n<th>长期</th>\n<th>短期</th>\n<th>合计</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>20</td>\n<td>人事局</td>\n<td>50—85</td>\n<td>48</td>\n<td>49</td>\n<td></td>\n<td>97</td>\n<td>58.7</td>\n</tr>\n<tr>\n<td>21</td>\n<td>编委</td>\n<td>81—85</td>\n<td>1</td>\n<td>5</td>\n<td></td>\n<td>6</td>\n<td>86.4</td>\n</tr>\n<tr>\n<td>22</td>\n<td>劳动局</td>\n<td>73—84</td>\n<td>8</td>\n<td>22</td>\n<td></td>\n<td>30</td>\n<td>85.4</td>\n</tr>\n<tr>\n<td>23</td>\n<td>民政局</td>\n<td>50—85</td>\n<td>20</td>\n<td>44</td>\n<td></td>\n<td>64</td>\n<td>58.7</td>\n</tr>\n<tr>\n<td>24</td>\n<td>审计局</td>\n<td>84—85</td>\n<td>2</td>\n<td>5</td>\n<td></td>\n<td>7</td>\n<td>86.4</td>\n</tr>\n<tr>\n<td>25</td>\n<td>统计局</td>\n<td>82—85</td>\n<td>4</td>\n<td>5</td>\n<td></td>\n<td>9</td>\n<td>85.4</td>\n</tr>\n<tr>\n<td>26</td>\n<td>物价局</td>\n<td>72—84</td>\n<td>13</td>\n<td>26</td>\n<td></td>\n<td>39</td>\n<td>83.4</td>\n</tr>\n<tr>\n<td>27</td>\n<td>计委</td>\n<td>72—84</td>\n<td>37</td>\n<td>53</td>\n<td></td>\n<td>90</td>\n<td>83.4</td>\n</tr>\n<tr>\n<td>28</td>\n<td>项目办</td>\n<td>81—86</td>\n<td>17</td>\n<td>14</td>\n<td></td>\n<td>31</td>\n<td>83.4</td>\n</tr>\n<tr>\n<td>29</td>\n<td>科委</td>\n<td>74—85</td>\n<td>28</td>\n<td>14</td>\n<td></td>\n<td>42</td>\n<td>81.8</td>\n</tr>\n<tr>\n<td>30</td>\n<td>司法局</td>\n<td>81—85</td>\n<td>3</td>\n<td>5</td>\n<td></td>\n<td>8</td>\n<td>86.5</td>\n</tr>\n<tr>\n<td>31</td>\n<td>检察院</td>\n<td>56—83</td>\n<td>9</td>\n<td>25</td>\n<td></td>\n<td>34</td>\n<td>58.8</td>\n</tr>\n<tr>\n<td>32</td>\n<td>法院</td>\n<td>50—83</td>\n<td>24</td>\n<td>30</td>\n<td></td>\n<td>54</td>\n<td>58.8</td>\n</tr>\n<tr>\n<td>33</td>\n<td>能源办公室</td>\n<td>84—86</td>\n<td>3</td>\n<td>3</td>\n<td></td>\n<td>6</td>\n<td>87.5</td>\n</tr>\n<tr>\n<td>34</td>\n<td>档案局</td>\n<td>56—87</td>\n<td>30</td>\n<td>30</td>\n<td></td>\n<td>60</td>\n<td>58.8</td>\n</tr>\n<tr>\n<td>35</td>\n<td>城建局</td>\n<td>78—86</td>\n<td>43</td>\n<td>26</td>\n<td></td>\n<td>69</td>\n<td>87.5</td>\n</tr>\n<tr>\n<td>36</td>\n<td>文教局</td>\n<td>49—85</td>\n<td>180</td>\n<td>114</td>\n<td></td>\n<td>294</td>\n<td>58.8</td>\n</tr>\n<tr>\n<td>37</td>\n<td>文化局</td>\n<td>79—85</td>\n<td>5</td>\n<td>7</td>\n<td></td>\n<td>12</td>\n<td>86.4</td>\n</tr>\n<tr>\n<td>38</td>\n<td>广播局</td>\n<td>79—85</td>\n<td>7</td>\n<td>6</td>\n<td></td>\n<td>13</td>\n<td>86.7</td>\n</tr>\n<tr>\n<td>39</td>\n<td>计生办</td>\n<td>76—85</td>\n<td>4</td>\n<td>7</td>\n<td></td>\n<td>11</td>\n<td>82.5</td>\n</tr>\n</tbody>\n</table>\n</div>\n<div data-bbox=\"645 845 745 864\" data-label=\"Page-Footer\">\n<p>—200—</p>\n</div>",
+      "image_size": [
+        1334,
+        1949
+      ],
+      "prompt_tokens": 3007,
+      "new_tokens": 1637,
+      "preprocess_ms": 804.7749999761581,
+      "first_token_ms": 42799.12999999523,
+      "decode_ms": 122285.27499997616,
+      "tok_per_s": 13.37855273253725,
+      "elapsed_ms": 165889.17999994755
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      175,
+      1,
+      9188,
+      {
+        "browser": 198,
+        "gpu-process": 1814,
+        "utility": 92,
+        "renderer": 7082
+      }
+    ]
+  ],
+  "peak_rss_mb": 11171
+}

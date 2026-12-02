@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7627.950000000186,
+  "results": [
+    {
+      "spec": "geniza__99b5065d_001",
+      "text": "<div data-bbox=\"345 155 835 755\" data-label=\"Text\"><p>Handwritten text in a dark ink on a light brown, irregularly shaped parchment fragment. The text is written in a formal, cursive script, likely a medieval or early modern European script. The fragment is torn and irregular in shape, with some areas of the parchment missing. The text is arranged in several lines, with some words appearing to be in the plural or possessive case. The parchment fragment is placed on a light blue grid background. The text is written in a dark ink, possibly black or dark brown, and appears to be a continuous passage of text, possibly a liturgical or administrative document. The fragment is torn along its edges, with some areas of the parchment missing, particularly on the right side. The text is written in a formal, cursive script, which is characteristic of medieval or early modern European manuscripts. The fragment is placed on a light blue grid background, which is visible through the parchment. The text is written in a dark ink, which contrasts with the light brown color of the parchment. The fragment is torn and irregular in shape, with some areas missing. The text is written in a formal, cursive script. The fragment is placed on a light blue grid background.</p></div><div data-bbox=\"415 975 585 998\" data-label=\"Page-Footer\"><p>JTS/FGP/DP</p></div>",
+      "image_size": [
+        1397,
+        1861
+      ],
+      "prompt_tokens": 2997,
+      "new_tokens": 316,
+      "preprocess_ms": 742.4700000006706,
+      "first_token_ms": 35283.984999999404,
+      "decode_ms": 19947.665000000037,
+      "tok_per_s": 15.79132194169089,
+      "elapsed_ms": 55974.12000000011
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11297
+}

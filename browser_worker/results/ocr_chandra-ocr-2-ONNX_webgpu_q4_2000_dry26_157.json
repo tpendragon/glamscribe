@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9138.340000033379,
+  "results": [
+    {
+      "spec": "he_print__57311b4c_000",
+      "text": "<div data-bbox=\"316 140 581 276\" data-label=\"Image\"><img alt=\"Logo featuring the Hebrew letters 'ר' (Resh) and 'כ' (Kaf) flanking a central illustration of a shield and a sword.\"/></div><div data-bbox=\"329 344 558 416\" data-label=\"Section-Header\"><h1>הודעה</h1></div><div data-bbox=\"85 434 816 568\" data-label=\"Text\"><p>בפעולת אכספרופריאציה, שמעטות כמותה בתולדות הארגונים<br/>המהפכניים והלוחמים בעולם, החרימו 35 אלף לא\"י מאת<br/>הממשלה הבריטית, העושקת והחומסת.</p></div><div data-bbox=\"84 574 814 705\" data-label=\"Text\"><p>סכום זה, שכולו קודש למלחמת-השחרור, אינו אלא מעט מן<br/>המעט הדרוש לצבא המחתרת למלוי תפקידיו ההיסטוריים והם:<br/>להעלות ולכבוש.</p></div><div data-bbox=\"83 705 813 793\" data-label=\"Text\"><p><b>וכך למדנו מרנו ורבנו: הזהב יהיה לברזל;<br/>והברזל יביא את החובש לעם שוחרר-החובש.</b></p></div><div data-bbox=\"104 810 429 880\" data-label=\"Text\"><p><b>הארגון הצבאי הלאומי<br/>בארץ-ישראל</b></p></div>",
+      "image_size": [
+        1721,
+        1511
+      ],
+      "prompt_tokens": 2983,
+      "new_tokens": 447,
+      "preprocess_ms": 818.0049999952316,
+      "first_token_ms": 50449.66499996185,
+      "decode_ms": 39769.485000014305,
+      "tok_per_s": 11.214628502225754,
+      "elapsed_ms": 91037.15499997139
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      100,
+      1,
+      9177,
+      {
+        "browser": 198,
+        "gpu-process": 1819,
+        "utility": 95,
+        "renderer": 7064
+      }
+    ]
+  ],
+  "peak_rss_mb": 11028
+}

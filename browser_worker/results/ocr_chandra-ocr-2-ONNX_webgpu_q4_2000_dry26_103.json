@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9804.125,
+  "results": [
+    {
+      "spec": "es_print__820933fa_004",
+      "text": "<div data-bbox=\"72 47 196 59\" data-label=\"Page-Header\">MANIFIESTO POLÍTICO PROGRAMÁTICO</div>\n<div data-bbox=\"72 106 448 521\" data-label=\"Image\">\n<img alt=\"A large, faint, and blurry image occupying the left page, likely a photograph or a graphic related to the political programmatic manifesto.\"/>\n</div>\n<div data-bbox=\"168 586 360 606\" data-label=\"Text\">\n<p>PROPUESTA DEL DOCUMENTO</p>\n</div>\n<div data-bbox=\"78 638 454 848\" data-label=\"Text\">\n<p>Este documento es presentado por la Concertación, como una propuesta a la candidatura presidencial Michelle Bachelet, para poner a disposición de la ciudadanía un plan de país. De este modo, presentamos una política social, económica y una política sobre la tierra de Chile. Con respecto a los objetivos ciudadanos establecidos por Michelle Bachelet, presentamos dos puntos de partida para su política.</p>\n</div>\n<div data-bbox=\"79 942 89 955\" data-label=\"Page-Footer\">8</div>\n<div data-bbox=\"802 46 928 58\" data-label=\"Page-Header\">MANIFIESTO POLÍTICO PROGRAMÁTICO</div>\n<div data-bbox=\"550 140 928 286\" data-label=\"Text\">\n<p>1.- La Concertación, a través de sus tres gobiernos, ha hecho una gran contribución a Chile y su pueblo. La recuperación de la democracia, el restablecimiento de los Derechos Humanos, el dinamismo económico y la enorme reducción de la pobreza son realidades indesmentibles.</p>\n</div>\n<div data-bbox=\"549 326 926 410\" data-label=\"Text\">\n<p>Se ha cerrado una larga fase de transición a la democracia y al finalizar el gobierno del Presidente Lagos, se está abriendo una nueva etapa.</p>\n</div>\n<div data-bbox=\"547 449 925 596\" data-label=\"Text\">\n<p>Formular una propuesta para orientar los destinos de Chile en este nuevo cuadro, es el objetivo que los partidos de la Concertación hemos considerado al someter a consideración y debate de la ciudadanía el presente manifiesto político-programático.</p>\n</div>\n<div data-bbox=\"655 608 812 628\" data-label=\"Text\">\n<p>UN ENFOQUE NACIONAL</p>\n</div>\n<div data-bbox=\"545 638 923 788\" data-label=\"Text\">\n<p>Este documento resume nuestra visión de futuro, cuya aplicación se debe iniciar en un nuevo gobierno de la Concertación, representado por la candidatura de Michelle Bachelet a la Presidencia de Chile, a la cual los partidos de la Concertación expresamos nuestro total compromiso de apoyo.</p>\n</div>\n<div data-bbox=\"544 824 922 915\" data-label=\"Text\">\n<p>Después de unos años difíciles, producto de la crisis económica internacional, la economía crece a altas tasas, se generan empleos masivamente y los pronósticos independientes</p>\n</div>\n<div data-bbox=\"908 941 918 953\" data-label=\"Page-Footer\">9</div>",
+      "image_size": [
+        1893,
+        1373
+      ],
+      "prompt_tokens": 2982,
+      "new_tokens": 805,
+      "preprocess_ms": 816.2699999809265,
+      "first_token_ms": 48656.87999999523,
+      "decode_ms": 65292.98000001907,
+      "tok_per_s": 12.313728060807842,
+      "elapsed_ms": 114766.12999999523
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      125,
+      1,
+      9088,
+      {
+        "browser": 196,
+        "gpu-process": 1769,
+        "utility": 92,
+        "renderer": 7031
+      }
+    ]
+  ],
+  "peak_rss_mb": 10711
+}

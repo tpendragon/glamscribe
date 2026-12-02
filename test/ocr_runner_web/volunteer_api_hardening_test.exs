@@ -219,6 +219,22 @@ defmodule OcrRunnerWeb.VolunteerApiHardeningTest do
       assert %Page{status: "done", replication: 1} = Repo.get!(Page, unit["page_id"])
     end
 
+    test "a page read without DRY records it; a non-boolean dry is refused", %{token: token} do
+      unit = lease(token) |> json_response(200)
+      read = %{"max_side" => 2000, "mode" => "page", "max_new_tokens" => 8192}
+
+      bad = reading("x") |> Map.put("provenance", %{"read" => Map.put(read, "dry", "no")})
+      resp = post_json(token, ~p"/api/v1/leases/#{unit["page_id"]}", bad)
+
+      assert %{"provenance" => %{"read" => ["has invalid dry"]}} =
+               json_response(resp, 422)["details"]
+
+      ok = reading("x") |> Map.put("provenance", %{"read" => Map.put(read, "dry", false)})
+      resp = post_json(token, ~p"/api/v1/leases/#{unit["page_id"]}", ok)
+      assert %{"status" => "accepted"} = json_response(resp, 201)
+      assert [%{provenance: %{"read" => %{"dry" => false}}}] = Repo.all(Volunteer.Contribution)
+    end
+
     test "the command-line client's real result shape is accepted and trusted" do
       Repo.update_all(Page, set: [route: %{"pipeline" => "glm-gguf"}])
 

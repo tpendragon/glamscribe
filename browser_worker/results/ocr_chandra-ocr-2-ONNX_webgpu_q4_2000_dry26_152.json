@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9679.884999990463,
+  "results": [
+    {
+      "spec": "he_other__f3513d0d_099",
+      "text": "<div data-bbox=\"477 82 538 95\" data-label=\"Page-Header\"><p>- 9 -</p></div>\n<div data-bbox=\"168 117 751 206\" data-label=\"Text\"><p>משרד ספרי האחווה אשר תחת פיקוח מחלקת הנהלת<br/>הקרקות מורכבת כדלקמן: בירוסלים, דוסם קרקעות ו-6<br/>עובדים, בתל-אביב, דוסם קרקעות ו-14 עובדים, בנתניה,<br/>דוסם קרקעות ו-4 עובדים, בחיפה, דוסם קרקעות ו-8<br/>עובדים.</p></div>\n<div data-bbox=\"146 217 716 237\" data-label=\"Text\"><p>במחלקה הראשית עומדים למנות סגן מנהל ומספר מפקחים.</p></div>\n<div data-bbox=\"330 242 717 261\" data-label=\"Text\"><p>בבתי המטעט עובד מנגנון המורכב מ-</p></div>\n<div data-bbox=\"434 261 717 279\" data-label=\"Text\"><p>נשיא בית המטעט העליון</p></div>\n<div data-bbox=\"446 279 719 298\" data-label=\"Text\"><p>4 סופטי בית מטעט העליון</p></div>\n<div data-bbox=\"434 297 719 314\" data-label=\"Text\"><p>3 נשיאי בתי מטעט מחוזיים</p></div>\n<div data-bbox=\"515 315 719 332\" data-label=\"Text\"><p>11 סופטים מחוזיים</p></div>\n<div data-bbox=\"446 333 719 351\" data-label=\"Text\"><p>3 רטמי בתי מטעט מחוזיים</p></div>\n<div data-bbox=\"492 352 719 370\" data-label=\"Text\"><p>3 סופטי טלום ראטיים</p></div>\n<div data-bbox=\"573 371 719 388\" data-label=\"Text\"><p>9 סופטי טלום</p></div>\n<div data-bbox=\"608 390 720 406\" data-label=\"Text\"><p>45 פקידים</p></div>\n<div data-bbox=\"656 428 814 444\" data-label=\"Text\"><p><u>התקציב.</u> 11.</p></div>\n<div data-bbox=\"113 453 747 525\" data-label=\"Text\"><p>התקציב של משרד המטעטים בתקופה שנגמרה ב-1 ליולי 1948<br/>עלה בס\"ה לסכום של - 23.125. לאי; התקציב לחודש יולי עלה<br/>לסכום של - 28.000. לאי; הערכת התקציב לחודש אוגוסט עולה<br/>לסכום של - 27.876. לאי.</p></div>\n<div data-bbox=\"232 567 364 582\" data-label=\"Text\"><p>ב. רוזנבליס</p></div>\n<div data-bbox=\"244 585 364 600\" data-label=\"Text\"><p>שר המטעטים</p></div>\n<div data-bbox=\"477 619 750 654\" data-label=\"Text\"><p>תאריך: י\"א באולול תש\"ח<br/>15 לספטמבר 1948</p></div>",
+      "image_size": [
+        1293,
+        2000
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 986,
+      "preprocess_ms": 795.6499999761581,
+      "first_token_ms": 57793.705000042915,
+      "decode_ms": 93933.54499995708,
+      "tok_per_s": 10.48613676829135,
+      "elapsed_ms": 152522.89999997616
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      163,
+      1,
+      9118,
+      {
+        "browser": 197,
+        "gpu-process": 1790,
+        "utility": 92,
+        "renderer": 7039
+      }
+    ]
+  ],
+  "peak_rss_mb": 11355
+}

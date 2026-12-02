@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7911.164999961853,
+  "results": [
+    {
+      "spec": "med_latin__90d78519_040",
+      "text": "<div data-bbox=\"805 55 875 85\" data-label=\"Page-Header\"><p>20</p></div>\n<div data-bbox=\"105 110 785 765\" data-label=\"Text\">\n<p>\n    tunc uobis peccata p nomen eius. Ideo fi<br/>\n    uoli? quia remissis peccatis renascimini. S;<br/>\n    p eius nomen remittuntur peccata. Num<br/>\n    quid augustini? Ergo nec p nomen donati.<br/>\n    Videris quis augustinus? aut quis donatus?<br/>\n    Nec p nomen pauli? nec p nomen petri. Ha<br/>\n    diuidentib; sibi eccliam &amp; partes facere de<br/>\n    unitate conantib; parturiens patribus ma<br/>\n    ter caritas in aplo exponit uiscera sua con<br/>\n    sandit quoddam uerbis ubera sua. Hos<br/>\n    te filios? quos uidet efferr. Reuocat ad unu<br/>\n    nomen. eos qui multa nomina sibi facere uo<br/>\n    lebant. Repellit ab amore suo? ut ametur<br/>\n    xpc &amp; dicat. Numquid paulus p uobis cru<br/>\n    cifixus e? aut in nomine pauli baptizati estis?<br/>\n    Qui dicit? Nolo mei scias. s; mecum scias. Ne<br/>\n    cum estote. Omnes illius sumus? qui p nobis<br/>\n    mortuus e? qui p nobis crucifixus e. Unde<br/>\n    &amp; hic. Dimittuntur uobis peccata p nomen<br/>\n    eius? non p hominis alicuius. I scribo uobis<br/>\n    patres. Quare primo filii? Quia remittuntur\n  </p>\n</div>\n<div data-bbox=\"785 765 815 795\" data-label=\"Page-Footer\"><p>19</p></div>",
+      "image_size": [
+        1254,
+        2000
+      ],
+      "prompt_tokens": 2902,
+      "new_tokens": 513,
+      "preprocess_ms": 741.3400000333786,
+      "first_token_ms": 32678.225000023842,
+      "decode_ms": 30820.25499999523,
+      "tok_per_s": 16.612451778873314,
+      "elapsed_ms": 64239.82000005245
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      72,
+      1,
+      9113,
+      {
+        "browser": 196,
+        "gpu-process": 1820,
+        "utility": 92,
+        "renderer": 7006
+      }
+    ]
+  ],
+  "peak_rss_mb": 10811
+}

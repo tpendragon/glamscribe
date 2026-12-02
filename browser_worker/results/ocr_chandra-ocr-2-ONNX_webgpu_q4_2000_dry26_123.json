@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8833.814999938011,
+  "results": [
+    {
+      "spec": "eu_print__e6099d0f_013",
+      "text": "<div data-bbox=\"155 75 901 170\" data-label=\"Text\"><p>öffnung Lord Greys an Herrn Paul Cambon gewährleisteten Sicherheit der englischen und französischen Waffenhilfe, eine Sicherheit, die ihm überhaupt erst die Möglichkeit des Krieges gab. Es wählte die Mobilmachung und damit den Krieg.</p></div><div data-bbox=\"155 193 460 218\" data-label=\"Section-Header\"><h3><u>Wer ist schuld am Kriege?</u></h3></div><div data-bbox=\"153 222 901 362\" data-label=\"Text\"><p>Wer ist nun schuld an dieser schicksalschweren Entscheidung? Wir, die wir dem Wiener Rabinett mit Nachdruck die äußerste Nachgiebigkeit und die Annahme eines englischen Vermittelungsvorschlages empfahlen? Oder das britische Rabinett, das Frankreich und Rußland in der kritischen Stunde seine Waffenhilfe in Aussicht stellte?</p></div><div data-bbox=\"157 385 796 409\" data-label=\"Section-Header\"><h3><u>Lord Grey lenkt die Aufmerksamkeit auf Nebensachen.</u></h3></div><div data-bbox=\"152 414 901 622\" data-label=\"Text\"><p>Lord Grey hat von diesen entscheidenden Dingen nicht gesprochen, dafür aber die Aufmerksamkeit seiner Zuhörer auf Nebensachen abgelenkt. Das Haager Schiedsgericht, das der Zar anbot, klingt ja äußerlich sehr bedeutungsvoll. Aber es wurde angeboten, als bereits die russischen Truppen gegen uns in Bewegung gesetzt waren. Seinen eigenen Konferenzvorschlag — ich habe das wiederholt im Reichstag ausgeführt — hatte Lord Grey selbst zugunsten unserer Vermittelung zurückgestellt. Und Belgien?</p></div><div data-bbox=\"152 644 870 668\" data-label=\"Section-Header\"><h3><u>Das Auslaufen der deutschen Flotte casus belli für England.</u></h3></div><div data-bbox=\"152 673 901 765\" data-label=\"Text\"><p>Ehe auch nur ein einziger deutscher Soldat seinen Fuß auf belgischen Boden gesetzt hatte, hat Lord Grey dem französischen Botschafter nach dessen Bericht an seine Regierung wörtlich erklärt:</p></div><div data-bbox=\"178 766 901 860\" data-label=\"Text\"><p>„Falls die deutsche Flotte in den Kanal einfahren oder die Nordsee passieren sollte in der Absicht, die französische Küste oder die französische Kriegsslotte anzugreifen und die französische Handelsflotte zu beunruhigen — zu beunruhigen, meine</p></div><div data-bbox=\"152 875 190 896\" data-label=\"Page-Footer\"><p>10</p></div>",
+      "image_size": [
+        1370,
+        1898
+      ],
+      "prompt_tokens": 2982,
+      "new_tokens": 680,
+      "preprocess_ms": 778.0600000619888,
+      "first_token_ms": 47000.90999996662,
+      "decode_ms": 67736.27999997139,
+      "tok_per_s": 10.024170208347533,
+      "elapsed_ms": 115515.25
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      124,
+      1,
+      8945,
+      {
+        "browser": 196,
+        "gpu-process": 1737,
+        "utility": 92,
+        "renderer": 6920
+      }
+    ]
+  ],
+  "peak_rss_mb": 10560
+}

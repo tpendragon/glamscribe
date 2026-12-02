@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 10769.120000004768,
+  "results": [
+    {
+      "spec": "geniza__99b5065d_000",
+      "text": "<div data-bbox=\"811 92 875 190\" data-label=\"Page-Header\"><p>JTSL<br/>ENA<br/>2804<br/>10</p></div><div data-bbox=\"305 220 795 810\" data-label=\"Text\"><p>למא חסדך ידע שכלה גמול<br/>עמלך ידע הגדולה חסדך<br/>פילגך ידע קדושתך<br/>אבל ידע הגדולה הגדולה<br/>מדין על כן ידע הגדולה<br/>לדע עדין ידע הגדולה<br/>שמך ידע הגדולה ידע הגדולה<br/>ואין לי שום שיעור הלמון חסדך<br/>ואם חסדך ידע הגדולה<br/>גם אם חסדך ידע הגדולה</p><p>ואם חסדך ידע הגדולה ידע<br/>גם אם חסדך ידע<br/>חסדך ידע הגדולה<br/>חסדך ידע הגדולה<br/><br/>חסדך ידע הגדולה</p></div><div data-bbox=\"415 975 585 998\" data-label=\"Page-Footer\"><p>JTS/FGP/DP</p></div>",
+      "image_size": [
+        1397,
+        1861
+      ],
+      "prompt_tokens": 2997,
+      "new_tokens": 340,
+      "preprocess_ms": 677.4450000524521,
+      "first_token_ms": 51771.59000003338,
+      "decode_ms": 34193.079999923706,
+      "tok_per_s": 9.914286750440628,
+      "elapsed_ms": 86642.11500000954
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11594
+}

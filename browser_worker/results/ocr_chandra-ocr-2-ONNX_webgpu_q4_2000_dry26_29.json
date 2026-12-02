@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 10063.729999899864,
+  "results": [
+    {
+      "spec": "el_print__72a9f7ec_000",
+      "text": "<div data-bbox=\"66 24 977 112\" data-label=\"Section-Header\"><h1>ΣΕ ΖΗΤΗΜΑΤΑ ΨΗΦΟΥ<br/>ΕΓΩΙΣΜΟΙ ΔΕΝ ΕΠΙΤΡΕΠΟΝΤΑΙ...</h1></div><div data-bbox=\"52 126 954 190\" data-label=\"Text\"><p><b>ΕΙΝΑΙ ΟΛΟΙ ΤΟΥΣ ΙΚΑΝΟΙ ΝΑ ΦΕΡΟΥΝ<br/>ΣΕ ΠΕΡΑΣ ΤΗΝ ΑΠΟΣΤΟΛΗ ΤΟΥΣ...</b></p></div><div data-bbox=\"37 208 464 388\" data-label=\"Text\"><p>να τεθούν επικεφαλής<br/>της ρεμούλας<br/>σε δήμους - εταιρείες που ζούν<br/>σε βάρος των δημοτών<br/>και τους ξεπληρώνουν σε κάγκελα,<br/>παρκόμετρα και χαμόγελα<br/>με κάτασπρα δόντια.</p></div><div data-bbox=\"474 236 630 378\" data-label=\"Image\"><img alt=\"Portrait of a man in a suit, likely a politician.\"/></div><div data-bbox=\"632 236 793 378\" data-label=\"Image\"><img alt=\"Portrait of a woman in a suit, likely a politician.\"/></div><div data-bbox=\"812 236 957 378\" data-label=\"Image\"><img alt=\"Portrait of an older man with glasses, likely a politician.\"/></div><div data-bbox=\"42 418 229 599\" data-label=\"Image\"><img alt=\"Portrait of a man in a suit, likely a politician.\"/></div><div data-bbox=\"232 470 410 599\" data-label=\"Image\"><img alt=\"Portrait of a man in a suit, likely a politician.\"/></div><div data-bbox=\"431 484 595 599\" data-label=\"Image\"><img alt=\"Portrait of a man in a suit, likely a politician.\"/></div><div data-bbox=\"617 422 974 602\" data-label=\"Text\"><p>να διαχειριστούν την απάτη<br/>«νοικοκυρεμένο»<br/>επικαλλούμενοι<br/>την προσωπική τους<br/>μηδαιμηνότητα<br/>και καταπατώντας<br/>κάθε έννοια πολιτικής</p></div><div data-bbox=\"39 611 414 792\" data-label=\"Text\"><p>να εξαργυρώσουν<br/>την όποια συμμετοχή τους<br/>στους αγώνες σε ψηφοδέλτια·<br/>ακάλυπτες επιταγές<br/>για να μιλάνε έπειτα<br/>στο όνομα του μαζικού<br/>κινήματος</p></div><div data-bbox=\"439 662 564 786\" data-label=\"Image\"><img alt=\"Portrait of a man in a suit, likely a politician.\"/></div><div data-bbox=\"571 628 736 786\" data-label=\"Image\"><img alt=\"Portrait of a man in a suit, likely a politician.\"/></div><div data-bbox=\"764 621 882 786\" data-label=\"Image\"><img alt=\"Portrait of a man with a mustache, likely a politician.\"/></div><div data-bbox=\"72 810 924 840\" data-label=\"Text\"><p><b>... ΚΑΙ ΟΙ ΦΑΚΕΛΛΟΙ ΕΙΝΑΙ ΕΥΡΥΧΩΡΟΙ</b></p></div><div data-bbox=\"34 876 977 917\" data-label=\"Text\"><p><b>... ΤΟΥΣ ΨΗΦΙΖΟΥΜΕ, ΛΟΙΠΟΝ, ΟΔΟΥΣΙ!</b></p></div><div data-bbox=\"56 943 959 971\" data-label=\"Text\"><p><b>ΤΟ ΓΑΛΑΤΙΚΟ ΧΩΡΙΟ</b></p></div>",
+      "image_size": [
+        1365,
+        1905
+      ],
+      "prompt_tokens": 3025,
+      "new_tokens": 1028,
+      "preprocess_ms": 805.7649999856949,
+      "first_token_ms": 48115.31499993801,
+      "decode_ms": 104385.80500006676,
+      "tok_per_s": 9.83850246687606,
+      "elapsed_ms": 153306.88499999046
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11541
+}

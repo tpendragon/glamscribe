@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9074.984999895096,
+  "results": [
+    {
+      "spec": "table_en__3059af89_010",
+      "text": "<div data-bbox=\"44 125 60 287\" data-label=\"Page-Header\">Education Law Center</div>\n<div data-bbox=\"86 112 789 366\" data-label=\"Table\">\n<table border=\"1\">\n<thead>\n<tr>\n<th rowspan=\"2\">Line Item</th>\n<th colspan=\"2\">2008-2009</th>\n<th colspan=\"2\">2014-2015</th>\n<th colspan=\"2\">Per Pupil Change</th>\n</tr>\n<tr>\n<th>Total<br/>Approp.</th>\n<th>Per Pupil</th>\n<th>Total<br/>Approp.</th>\n<th>Per Pupil</th>\n<th>$</th>\n<th>%</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Non-Instructional</td>\n<td>$260.8M</td>\n<td>$7,089</td>\n<td>$258.3M</td>\n<td>$7,019</td>\n<td>($70)</td>\n<td>-10%</td>\n</tr>\n<tr>\n<td>Personal Services - Employee Benefits</td>\n<td>$100.3M</td>\n<td>$2,727</td>\n<td>$129.4M</td>\n<td>$3,516</td>\n<td>$789</td>\n<td>17%</td>\n</tr>\n<tr>\n<td>Total Capital Outlay</td>\n<td>$4.4M</td>\n<td>$120</td>\n<td>$1.2M</td>\n<td>$32</td>\n<td>($89)</td>\n<td>-76%</td>\n</tr>\n<tr>\n<td>Central Services</td>\n<td>$18.8M</td>\n<td>$510</td>\n<td>$15.8M</td>\n<td>$429</td>\n<td>($81)</td>\n<td>-24%</td>\n</tr>\n<tr>\n<td>Oper. And Maint. Of Plant Serv.</td>\n<td>$99.5M</td>\n<td>$2,704</td>\n<td>$75.9M</td>\n<td>$2,062</td>\n<td>($642)</td>\n<td>-31%</td>\n</tr>\n<tr>\n<td>Student Transportation Serv.</td>\n<td>$32.8M</td>\n<td>$892</td>\n<td>$35.1M</td>\n<td>$954</td>\n<td>$62</td>\n<td>-3%</td>\n</tr>\n<tr>\n<td>Food Services</td>\n<td>$5.0M</td>\n<td>$136</td>\n<td>$1.0M</td>\n<td>$27</td>\n<td>($109)</td>\n<td>-82%</td>\n</tr>\n</tbody>\n</table>\n</div>\n<div data-bbox=\"86 366 392 386\" data-label=\"Text\">\n<p>Source: NJDOE User Friendly Budget, School Based Budget</p>\n</div>\n<div data-bbox=\"54 787 72 877\" data-label=\"Page-Footer\">11 | Page</div>",
+      "image_size": [
+        1835,
+        1417
+      ],
+      "prompt_tokens": 2953,
+      "new_tokens": 820,
+      "preprocess_ms": 782.2400000095367,
+      "first_token_ms": 35603.82000005245,
+      "decode_ms": 50381.50999999046,
+      "tok_per_s": 16.2559637454327,
+      "elapsed_ms": 86767.57000005245
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      96,
+      1,
+      9126,
+      {
+        "browser": 198,
+        "gpu-process": 1819,
+        "utility": 92,
+        "renderer": 7017
+      }
+    ]
+  ],
+  "peak_rss_mb": 11389
+}

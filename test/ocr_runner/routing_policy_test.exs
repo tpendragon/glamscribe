@@ -339,6 +339,42 @@ defmodule OcrRunner.RoutingPolicyTest do
     assert r.reason =~ "1540 px, up to 8192 tokens"
   end
 
+  test "an approved read without DRY reaches the route and its reason" do
+    read = %{"mode" => "page", "max_side" => 2000, "max_new_tokens" => 8192, "dry" => false}
+
+    OcrRunner.Repo.insert!(%OcrRunner.Routing.Approval{
+      cell_id: "spanish-table",
+      accurate: "browser-chandra2",
+      accurate_read: read,
+      volunteer: "browser-chandra2",
+      read: read,
+      approved_by: "test"
+    })
+
+    RoutingPolicy.invalidate()
+
+    c = %{
+      "scripts" => ["latin"],
+      "material" => "printed",
+      "layout" => "table_or_toc",
+      "has_text" => true,
+      "table_kind" => "table"
+    }
+
+    r = PageRouter.decide(c, nil, :volunteer, "Spanish")
+    assert r.read == %{mode: "page", max_side: 2000, max_new_tokens: 8192, dry: false}
+    assert r.reason =~ "2000 px, up to 8192 tokens, without the repetition penalty"
+  end
+
+  test "the DRY-off Chandra bench is registered beside the DRY one" do
+    reads =
+      for %{pipeline: "browser-chandra2", read: %{"max_side" => 2000} = r} <-
+            RoutingPolicy.browser_benches(),
+          do: r["dry"]
+
+    assert Enum.sort(reads) == [false, nil]
+  end
+
   test "an approved browser accurate pick routes with its own read" do
     read = %{"mode" => "page", "max_side" => 2000}
     e = ev(~w(he_print), [{{"chandra-page", nil}, 0.08}, {{"browser-kraken-ppocr", read}, 0.04}])
