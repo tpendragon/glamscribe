@@ -270,7 +270,7 @@ defmodule OcrRunnerWeb.ContributeLive do
             <p class="mt-4 max-w-xl text-stone-300">
               Lend your computer's graphics card for a while. Pages from digitized books,
               manuscripts and ephemera are transcribed right here in your browser, checked
-              against each other, and published as an open dataset anyone can use.
+              against pages whose text we know, and published as an open dataset anyone can use.
             </p>
           </div>
           <div>

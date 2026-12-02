@@ -701,8 +701,8 @@ defmodule OcrRunner.VolunteerTest do
       assert Volunteer.worker_for_token("s3cret") == {:ok, "alice"}
     end
 
-    test "registration is closed unless configured open" do
-      assert Volunteer.registration() == :closed
+    test "registration is open unless configured closed" do
+      assert Volunteer.registration() == :open
     end
   end
 

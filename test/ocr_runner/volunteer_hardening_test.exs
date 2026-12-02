@@ -23,6 +23,13 @@ defmodule OcrRunner.VolunteerHardeningTest do
   }
   @blank %{@print | "has_text" => false}
 
+  defp replicate_twice,
+    do:
+      OcrRunner.TestEnv.put_env(
+        Volunteer,
+        Keyword.put(Volunteer.config(), :untrusted_replication, 2)
+      )
+
   setup do
     item =
       OcrRunner.LibraryFixtures.item!(
@@ -249,8 +256,12 @@ defmodule OcrRunner.VolunteerHardeningTest do
     end
   end
 
+  # with untrusted_replication 2 (the default, 1, accepts a single reading)
   describe "untrusted readings need agreement" do
-    setup do: route_all(@browser)
+    setup do
+      route_all(@browser)
+      replicate_twice()
+    end
 
     test "one browser reading waits; a second, agreeing one is accepted" do
       {:ok, u} = browser_lease("bea", item_id: "item-h")
@@ -449,7 +460,10 @@ defmodule OcrRunner.VolunteerHardeningTest do
   end
 
   describe "rollback" do
-    setup do: route_all(@browser)
+    setup do
+      route_all(@browser)
+      replicate_twice()
+    end
 
     test "a page decided with the worker's reading goes back to volunteers, text cleared" do
       {:ok, u} = browser_lease("alice")

@@ -170,7 +170,8 @@ case System.get_env("OCR_RUNTIME") do
 end
 
 # Volunteer coordinator: OCR_VOLUNTEER_TOKENS="token1:alice,token2:bob",
-# OCR_VOLUNTEER_GOLD_RATE=0.1 (share of leases that are hidden gold pages).
+# OCR_VOLUNTEER_GOLD_RATE (share of leases that are hidden gold pages;
+# 0.1 in production, where gold pages are how bad readers are caught).
 if tokens = System.get_env("OCR_VOLUNTEER_TOKENS") do
   tokens =
     for pair <- String.split(tokens, ",", trim: true), into: %{} do
@@ -181,11 +182,9 @@ if tokens = System.get_env("OCR_VOLUNTEER_TOKENS") do
   config :ocr_runner, OcrRunner.Volunteer, tokens: tokens
 end
 
-if gold = System.get_env("OCR_VOLUNTEER_GOLD_RATE") do
-  case Float.parse(gold) do
-    {v, _} -> config :ocr_runner, OcrRunner.Volunteer, gold_rate: v
-    :error -> :ok
-  end
+case Float.parse(System.get_env("OCR_VOLUNTEER_GOLD_RATE") || "") do
+  {v, _} -> config :ocr_runner, OcrRunner.Volunteer, gold_rate: v
+  :error -> if config_env() == :prod, do: config(:ocr_runner, OcrRunner.Volunteer, gold_rate: 0.1)
 end
 
 # Abuse limits (defaults in config.exs): OCR_API_PER_IP_PER_MINUTE,
@@ -228,8 +227,9 @@ volunteer_limits =
 
 if volunteer_limits != [], do: config(:ocr_runner, OcrRunner.Volunteer, volunteer_limits)
 
-# OCR_VOLUNTEER_REGISTRATION=open lets anyone self-register at /contribute
-# (default: closed, only OCR_VOLUNTEER_TOKENS may work).
+# Anyone may self-register at /contribute (OcrRunner.Volunteer.registration/0);
+# OCR_VOLUNTEER_REGISTRATION=closed leaves only OCR_VOLUNTEER_TOKENS and
+# admin-issued tokens.
 case System.get_env("OCR_VOLUNTEER_REGISTRATION") do
   "open" -> config :ocr_runner, OcrRunner.Volunteer, registration: :open
   "closed" -> config :ocr_runner, OcrRunner.Volunteer, registration: :closed

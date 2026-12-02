@@ -2,4 +2,5 @@
 set -eu
 
 cd -P -- "$(dirname -- "$0")"
-exec ./ocr_runner eval OcrRunner.Release.migrate
+# migrations, then the hidden gold pages volunteers are tested on (idempotent)
+exec ./ocr_runner eval "OcrRunner.Release.migrate(); OcrRunner.Release.import_gold()"

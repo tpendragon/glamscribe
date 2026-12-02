@@ -9,7 +9,8 @@
 #   GOOGLE_CLIENT_SECRET
 #   ADMIN_EMAILS          comma-separated admin accounts
 # Optional:
-#   OCR_VOLUNTEER_REGISTRATION=open   let anyone register at /contribute
+#   OCR_VOLUNTEER_REGISTRATION=closed   stop self-registration at /contribute
+#   OCR_VOLUNTEER_GOLD_RATE=0.1         share of leases that are hidden gold pages
 
 app = "ocr-runner"
 primary_region = "ewr"

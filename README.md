@@ -81,8 +81,10 @@ work and keeps results. Volunteers:
 activity feed, a leaderboard with hidden-test accuracy, and a one-click
 in-browser worker. The volunteer picks which browser models they're willing
 to run; the browser always helps sort, and downloads a reading model only
-while pages are waiting for it. Self-registration is open in dev
-(`OCR_VOLUNTEER_REGISTRATION=open|closed`).
+while pages are waiting for it. Anyone can register
+(`OCR_VOLUNTEER_REGISTRATION=closed` turns it off). One reading settles a
+page; hidden gold pages catch bad readers, who are suspended and rolled
+back automatically (their pages go back in the queue).
 
 **Admins.** Admins sign in with Google (`Sign in` in the header; env
 `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `ADMIN_EMAILS`, comma-separated,
@@ -130,13 +132,15 @@ version). It sorts pages with the router ONNX, and reads the pages routed to
 LightOnOCR-3 1B (our q4 browser build, `model_server/scripts/export_lighton3_onnx.py`, preset `1b`)
 on WebGPU (transformers.js), with PP-DocLayoutV3 layout, then posts the results.
 Production files vs bench tooling: `browser_worker/README.md`. Configured collaborator tokens:
-`OCR_VOLUNTEER_TOKENS="<token>:<name>"` (and `OCR_VOLUNTEER_GOLD_RATE=0.1` to
-mix in hidden gold pages from `OcrRunner.Volunteer.import_gold/0`; per-worker
-accuracy: `OcrRunner.Volunteer.worker_stats/0`). Model files: see
+`OCR_VOLUNTEER_TOKENS="<token>:<name>"`. `OCR_VOLUNTEER_GOLD_RATE` (0.1 in
+production) mixes in hidden gold pages, which `bin/migrate` imports on every
+deploy (`OcrRunner.Volunteer.import_gold/0`; per-worker accuracy:
+`OcrRunner.Volunteer.worker_stats/0`). Model files: see
 `browser_worker/FINDINGS.md`.
 
-With `replication: 2`, two workers OCR the same page; if their texts differ
-by more than 5% CER the page is marked `disputed` for a trusted re-run.
+With `replication: 2` (per item, or `untrusted_replication: 2` for every
+self-registered reading), two workers OCR the same page; if their texts
+differ by more than 5% CER the page is marked `disputed` for a trusted re-run.
 
 ## Services
 

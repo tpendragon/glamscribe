@@ -21,22 +21,25 @@ defmodule OcrRunner.Volunteer do
   ## Trust
 
   Operator-configured and admin-issued tokens are trusted. Self-registered
-  (browser-only) tokens aren't: a page one of them reads needs at least
-  `untrusted_replication/0` agreeing readings (default 2), so their
-  submission raises the page's `replication` to that and waits for a second,
-  independent reading (`settle/1` then compares them as usual). Likewise an
-  untrusted router's "no text here" (`none`) decision, the only route that
-  finishes a page without a reading, is held as a `route_proposal` until a
-  second router agrees (`submit_route/4`).
+  (browser-only) tokens aren't, but a single reading is accepted
+  (`untrusted_replication/0`, default 1; set 2 to have every such page read
+  twice and compared). They're checked instead on hidden gold pages
+  (`gold_rate/0`): one whose gold readings are far off is suspended and
+  everything they contributed rolled back, which puts their pages back in
+  the queue (`auto_flag/1`). An untrusted router's "no text here" (`none`)
+  decision, the only route that finishes a page without a reading (and one
+  gold pages don't test), is held as a `route_proposal` until a second
+  router agrees (`submit_route/4`).
 
-  Admins can suspend accounts (`suspend_account/2`) and roll back
-  everything a worker contributed (`rollback_worker/1`).
+  Admins can also suspend accounts (`suspend_account/2`) and roll back
+  everything a worker contributed (`rollback_worker/1`) by hand.
 
   Accepted text is written to the page like a local run (pipeline prefixed
   `volunteer:`), so the reader, exports and dataset all see it.
   """
 
   import Ecto.Query
+  require Logger
   alias OcrRunner.{Repo, Library, Metrics, RateLimiter}
   alias OcrRunner.Library.Page
   alias OcrRunner.Volunteer.{Account, Contribution, Presence}
@@ -64,11 +67,21 @@ defmodule OcrRunner.Volunteer do
   def gold_rate, do: Keyword.get(config(), :gold_rate, 0.0)
 
   @doc """
+  When `auto_flag/1` suspends a self-registered volunteer: a mean gold CER
+  above `flag_cer` (default 0.5, far worse than any model we route to)
+  over at least `flag_min_gold` gold readings (default 3).
+  """
+  def flag_cer, do: Keyword.get(config(), :flag_cer, 0.5)
+  def flag_min_gold, do: Keyword.get(config(), :flag_min_gold, 3)
+
+  @doc """
   Agreeing readings a page needs when an untrusted (self-registered,
   browser-only) token reads it (`config :ocr_runner, OcrRunner.Volunteer,
-  untrusted_replication: 2`). 1 trusts every volunteer's single reading.
+  untrusted_replication: 2`). The default, 1, accepts a single reading:
+  reading every page twice costs volunteers half their work, so bad readers
+  are caught by hidden gold pages instead (`auto_flag/1`).
   """
-  def untrusted_replication, do: Keyword.get(config(), :untrusted_replication, 2)
+  def untrusted_replication, do: Keyword.get(config(), :untrusted_replication, 1)
 
   @doc """
   Live leases one worker may hold at once (`max_leases: [browser: 2,
@@ -98,10 +111,11 @@ defmodule OcrRunner.Volunteer do
   end
 
   @doc """
-  Whether anyone may self-register (`register/1`). `:open` for public
-  volunteering, `:closed` (default) when only configured tokens may work.
+  Whether anyone may self-register (`register/1`). `:open` (default) for
+  public volunteering, `:closed` when only configured and admin-issued
+  tokens may work.
   """
-  def registration, do: Keyword.get(config(), :registration, :closed)
+  def registration, do: Keyword.get(config(), :registration, :open)
 
   @doc """
   Map a bearer token to a worker name: configured collaborator tokens
@@ -983,7 +997,7 @@ defmodule OcrRunner.Volunteer do
     end)
     |> tap(fn
       {:ok, %Contribution{status: "gold"}} ->
-        :ok
+        auto_flag(worker)
 
       {:ok, c} ->
         Library.refresh_item_status(Repo.get!(Page, c.page_id).item_id)
@@ -1347,6 +1361,38 @@ defmodule OcrRunner.Volunteer do
     |> Repo.update_all(set: [status: "queued", route: nil, route_proposal: nil])
 
     offer_item(item_id, replication)
+  end
+
+  @doc """
+  Suspend a self-registered volunteer whose gold readings show they aren't
+  reading the pages (mean gold CER above `flag_cer/0` over at least
+  `flag_min_gold/0` gold pages), and roll back everything they contributed
+  (`rollback_worker/1`), so their pages go back in the queue. Runs after
+  each gold reading. Admin-issued and configured tokens are never
+  auto-flagged; an admin can unsuspend. Returns `{:flagged, rollback}` or
+  `:ok`.
+  """
+  def auto_flag(worker) do
+    with %{gold_pages: n, mean_cer: cer} when is_number(cer) <- gold_stats(worker),
+         true <- n >= flag_min_gold() and cer > flag_cer(),
+         %Account{admin_issued: false, suspended_at: nil} = a <-
+           Repo.get_by(Account, name: worker) do
+      cer = Float.round(cer, 3)
+      Logger.warning("volunteer #{worker} auto-flagged: mean gold CER #{cer} over #{n} pages")
+      {:ok, _} = suspend_account(a.id, "auto: mean gold CER #{cer} over #{n} gold pages")
+      {:ok, rollback} = rollback_worker(worker)
+      {:flagged, rollback}
+    else
+      _ -> :ok
+    end
+  end
+
+  defp gold_stats(worker) do
+    Repo.one(
+      from c in Contribution,
+        where: c.worker == ^worker and c.status == "gold" and not is_nil(c.agreement_cer),
+        select: %{gold_pages: count(c.id), mean_cer: avg(c.agreement_cer)}
+    )
   end
 
   @doc """

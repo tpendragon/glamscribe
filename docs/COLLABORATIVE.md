@@ -83,8 +83,13 @@ are pages whose correct text we already know. A worker can't tell them apart:
 the unit looks the same (test pages are sorted by volunteers like any other
 page, and are only served to workers hosting their routed pipeline), the API
 answers the same way, and they never appear in the public feed. Gold pages give every volunteer an accuracy score, shown on
-the leaderboard. That score can catch broken setups and bad actors, and decide
-whose readings need a second reader.
+the leaderboard, and they're what catches bad readers: a self-registered
+volunteer whose gold readings average worse than 0.5 CER over at least 3
+gold pages is suspended automatically and everything they contributed is
+rolled back, so their pages go back in the queue
+(`OcrRunner.Volunteer.auto_flag/1`; `flag_cer`, `flag_min_gold`). In
+production 10% of leases are gold (`OCR_VOLUNTEER_GOLD_RATE`), and every
+deploy imports the gold pages (`bin/migrate`, `OcrRunner.Release.import_gold/0`).
 
 Gold pages are the eval pages marked `"gold": true` in `evals/pages*.json`
 (`OcrRunner.Volunteer.import_gold/0` imports exactly those). Their
@@ -156,13 +161,16 @@ years, with no GPU bill.
 |---|---|---|---|
 | **0 — now (local prototype)** | anyone on the dev server | 1 reading | gold scoring, leases, hashed tokens |
 | **1 — invited collaborators** | configured tokens (`OCR_VOLUNTEER_TOKENS`) | 1 reading; 10% gold | revoke a token, re-run their pages |
-| **2 — open sign-up** | anyone with a name (`OCR_VOLUNTEER_REGISTRATION=open`) | 2 agreeing readings | gold at 10–20%; a low gold score means every page needs a second reader; per-token rate limits |
+| **2 — open sign-up (production default)** | anyone with a name (`OCR_VOLUNTEER_REGISTRATION=closed` turns it off) | 1 reading (reading every page twice would halve what volunteers get done) | 10% gold; a bad gold score auto-suspends the volunteer and rolls back their readings, which puts the pages back in the queue; an untrusted "no text" needs a second sorter; per-IP and per-token rate limits |
 | **3 — anonymous** | no account; an anonymous token issued per browser | 2-of-3 agreement, at least one from a trusted reader | gold-gated: a browser must pass N gold pages before its readings count; per-IP limits |
 
-Two things make this hard to game. Workers never see whether a page was a
-test. Agreement is measured against independent readers, not self-reported.
-The worst a bad actor can do is waste leases: their text never reaches the
-dataset without a second, independent match.
+Workers never see whether a page was a test, so they can't read the test
+pages carefully and the rest badly without being caught on the tests: at
+10% gold, a volunteer has read about three gold pages after thirty pages.
+Until they're caught their readings are published, and rolling back
+removes them. Items that need more assurance can still ask for agreeing
+readings (`replication: 2`, or `untrusted_replication: 2` for every
+self-registered reading).
 
 ## 5. What the prototype has (and doesn't)
 

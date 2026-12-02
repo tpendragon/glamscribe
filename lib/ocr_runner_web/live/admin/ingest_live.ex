@@ -390,6 +390,8 @@ defmodule OcrRunnerWeb.Admin.IngestLive do
               <.icon name="hero-user-group" class="size-4" /> Volunteers
             </h2>
             <p class="mb-3 max-w-2xl text-xs text-stone-500">
+              Self-registered volunteers whose hidden gold pages come back badly wrong are
+              suspended and rolled back automatically (the reason starts with "auto:").
               A suspended account's token is refused at once. Rolling back rejects every live
               reading the worker made and settles their pages again from the remaining readings
               (pages without enough agreeing readings go back to volunteers, text cleared); pages

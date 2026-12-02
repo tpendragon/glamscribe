@@ -3,6 +3,7 @@ defmodule OcrRunner.Release do
   Tasks run from a release, where Mix isn't available:
 
       bin/ocr_runner eval "OcrRunner.Release.migrate()"
+      bin/ocr_runner eval "OcrRunner.Release.import_gold()"
       bin/ocr_runner eval "OcrRunner.Release.rollback(OcrRunner.Repo, 20261129054958)"
   """
   @app :ocr_runner
@@ -16,6 +17,24 @@ defmodule OcrRunner.Release do
     end
 
     :ok
+  end
+
+  @doc """
+  Creates or refreshes the hidden gold pages volunteers are tested on
+  (`OcrRunner.Volunteer.import_gold/0`, from the eval set shipped in the
+  release); idempotent, so `bin/migrate` runs it on every deploy. Returns
+  how many gold pages there are.
+  """
+  def import_gold do
+    load_app()
+
+    [n] =
+      for repo <- repos() do
+        {:ok, n, _} = Ecto.Migrator.with_repo(repo, fn _ -> OcrRunner.Volunteer.import_gold() end)
+        n
+      end
+
+    n
   end
 
   @doc "Rolls `repo` back to (and excluding) migration `version`."

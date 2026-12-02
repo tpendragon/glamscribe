@@ -24,9 +24,11 @@ CI builds the image on every pull request and pushes it to
 | `IMAGE_CACHE_DIR` | no | IIIF image cache, default `/tmp/ocr_runner/images` |
 | `COLLECTION_EXPORTS_DIR` | no | pre-generated collection downloads, default `/tmp/ocr_runner/exports` |
 | `CLIENT_IP_HEADER` | no | header with the real client IP behind the proxy (per-client download limits), default `fly-client-ip`; set it empty when not behind a proxy that always sets it |
-| `OCR_VOLUNTEER_REGISTRATION` | no | `open` lets anyone register at `/contribute` |
+| `OCR_VOLUNTEER_REGISTRATION` | no | anyone may register at `/contribute`; `closed` turns that off |
+| `OCR_VOLUNTEER_GOLD_RATE` | no | share of leases that are hidden gold pages (default `0.1`); they catch bad readers |
 
-Migrations run with `/app/bin/migrate`; the server starts with
+Migrations run with `/app/bin/migrate`, which also imports the hidden gold
+pages volunteers are tested on (idempotent); the server starts with
 `/app/bin/server` (the image's default command). `GET /health` answers 200
 when the database does.
 

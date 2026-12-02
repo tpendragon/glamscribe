@@ -164,7 +164,8 @@ defmodule OcrRunnerWeb.VolunteerApiHardeningTest do
       assert Repo.get!(Page, p1.id).leased_by == "tabby"
     end
 
-    test "the real browser payload is accepted (pending a second reading)", %{token: token} do
+    test "the real browser payload is accepted, a single reading settling the page",
+         %{token: token} do
       unit = lease(token) |> json_response(200)
 
       # what worker.js posts in region mode
@@ -210,12 +211,12 @@ defmodule OcrRunnerWeb.VolunteerApiHardeningTest do
       }
 
       resp = post_json(token, ~p"/api/v1/leases/#{unit["page_id"]}", body)
-      assert %{"status" => "submitted"} = json_response(resp, 201)
+      assert %{"status" => "accepted"} = json_response(resp, 201)
 
       [c] = Repo.all(Volunteer.Contribution)
       assert c.provenance["layout_ms"] == 812 and c.provenance["image_size"] == [1555, 2400]
       assert length(c.regions) == 2
-      assert Repo.get!(Page, unit["page_id"]).replication == 2
+      assert %Page{status: "done", replication: 1} = Repo.get!(Page, unit["page_id"])
     end
 
     test "the command-line client's real result shape is accepted and trusted" do

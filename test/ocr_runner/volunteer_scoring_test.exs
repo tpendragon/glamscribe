@@ -1,6 +1,7 @@
 defmodule OcrRunner.VolunteerScoringTest do
   # M4: comparing volunteer text is bounded and done outside transactions
-  use OcrRunner.DataCase, async: true
+  # "agreement between readings" changes the volunteer config: not async
+  use OcrRunner.DataCase, async: false
 
   alias OcrRunner.{Metrics, Repo, Volunteer}
   alias OcrRunner.Library.Page
@@ -115,6 +116,16 @@ defmodule OcrRunner.VolunteerScoringTest do
   end
 
   describe "agreement between readings" do
+    # untrusted readings compared (the default, 1, accepts a single one)
+    setup do
+      OcrRunner.TestEnv.put_env(
+        Volunteer,
+        Keyword.put(Volunteer.config(), :untrusted_replication, 2)
+      )
+
+      :ok
+    end
+
     test "is computed before the transaction that settles the page", %{page: page} do
       {:ok, _} = Volunteer.lease("ann", browser_only: true)
       {:ok, _} = Volunteer.submit("ann", page.id, reading("Same words here"), browser_only: true)
