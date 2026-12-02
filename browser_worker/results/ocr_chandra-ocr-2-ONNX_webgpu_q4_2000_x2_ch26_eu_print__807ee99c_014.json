@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8660.435000061989,
+  "results": [
+    {
+      "spec": "eu_print__807ee99c_014",
+      "text": "<div data-bbox=\"102 92 831 338\" data-label=\"Text\"><p>W wielkich, pustych, nieopalanych salach bóźnic, i hal pofabrycznych, gnieździ się po kilkaset osób. Brudni, zawszzeni, nie mając możności umyć się, niedożywieni, głodni („waser-zupki” dostarcza raz dziennie Rada Żydowska), leżą całymi dniami na brudnych siennikach, nie mając siły wstać. Na ścianach zielonymi plamami maże się pleśń. Sienniki leżą na ziemi, rzadko na pryczach. Na całą rodzinę przypada często jedno miejsce do spania. Tu dopiero w całej pełni, niczym nieskrępowane panują nędzy i głód.</p></div><div data-bbox=\"102 336 840 778\" data-label=\"Text\"><p>Jednocześnie szaleje tyfus plamisty. Coraz więcej bram domów i mieszkań upstrzonych jest żółtymi ostrzegawczymi kartkami „Fleckfieber!”. Szczególnie masowo chorują nędzarze na „punktach”. Szpitale, zamienione wyłącznie na zakazne, są pełne. Na jeden oddział przyjmuje się dziennie 150 chorych, którzy leżą później po dwóch — trzech w łóżkach i na podłodze. Nad umierającym stoi się ze znecierpliwieniem, żeby prędzej zwolnił miejsce dla następnego. Lekarze nie mogą nadążyć, nie wystarczają. Ludzie mrą setkami. Cmentarz nie może pomieścić wszystkich. Grabarze nie nadążają grzebać. Chociaż do jednego grobu wrzuca się po pięćset trupów, setki leżą nie pochowane po kilka dni, spowijając cały cmentarz w mdły, słodkawy zapach. Epidemia rośnie, nie sposób jej zwalczyć. Tyfus jest wszędzie, grozi zewsząd, staje się wraz z głodem wszechmocnym panem getta. Śmiertelność miesięczna dochodzi do 6.000 ludzi (jest to przeszło 20% ludności).</p></div><div data-bbox=\"112 775 840 844\" data-label=\"Text\"><p>W tych tragicznych warunkach życia żydowskiego Niemcy starają się wprowadzić pozory porządku i władzy. Od pierwszego dnia istnienia</p></div><div data-bbox=\"808 867 841 884\" data-label=\"Page-Footer\">13</div>",
+      "image_size": [
+        1324,
+        1964
+      ],
+      "prompt_tokens": 2946,
+      "new_tokens": 636,
+      "preprocess_ms": 787.0349999666214,
+      "first_token_ms": 33153.7800000906,
+      "decode_ms": 38191.25499999523,
+      "tok_per_s": 16.626842977537116,
+      "elapsed_ms": 72132.07000005245
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11299
+}

@@ -11,6 +11,7 @@
 // the evals measured). Steps, alternating JS (networks) and Python (geometry):
 //   prep_seg -> blla.onnx -> segment + prep_lines -> rec.onnx per line -> decode
 import * as ort from "./node_modules/onnxruntime-web/dist/ort.webgpu.bundle.min.mjs";
+import { readableRegions } from "./ocr.js";
 
 export const MODEL = "tpendragon/kraken-ppocrv6-medium-ONNX";
 // the Hub commit the evals measured (local files ignore it)
@@ -157,5 +158,65 @@ export async function loadKraken({ device = "webgpu", localOnly = true, base, py
       elapsed_ms: t5 - t0,
     };
   }
-  return { model: MODEL, runtime: RUNTIME, device, dtype: "fp32", load_ms, recognize };
+  /**
+   * Read a page with its layout regions (layout.js, in `bitmap` pixels):
+   * - "assign": read the page once, then put each line in the readable region
+   *   holding its baseline's midpoint, regions in layout reading order; lines
+   *   in no region (figures, margins the layout skipped) come last;
+   * - "crop": read each readable region on its own, at page scale (blla
+   *   always resizes to 1800 px tall, so a region is drawn on a white strip
+   *   the page's height and the region's width, at its own height).
+   */
+  async function recognizeRegions(bitmap, regions, { rtl = false, mode = "assign", pad = 4 } = {}) {
+    const t0 = performance.now();
+    const toRead = readableRegions(regions);
+    const ordered = [...regions].sort((a, b) => a.order - b.order);
+    if (!toRead.size) {
+      const r = await recognize(bitmap, { rtl });
+      return { ...r, regions: regions.map((x) => ({ ...x, text: null })), whole_page: true,
+               elapsed_ms: performance.now() - t0 };
+    }
+    let out, stray = [], lines = [], n = 0;
+    if (mode === "crop") {
+      out = [];
+      for (const reg of ordered) {
+        if (!toRead.has(reg)) { out.push({ ...reg, text: null }); continue; }
+        const [x1, y1, x2, y2] = reg.bbox.map(Math.round);
+        const cx = Math.max(0, x1 - pad), cy = Math.max(0, y1 - pad);
+        const cw = Math.min(bitmap.width, x2 + pad) - cx, ch = Math.min(bitmap.height, y2 + pad) - cy;
+        const c = new OffscreenCanvas(cw, bitmap.height);
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, cw, bitmap.height);
+        ctx.drawImage(bitmap, cx, cy, cw, ch, 0, cy, cw, ch);
+        const r = await recognize(c.transferToImageBitmap(), { rtl });
+        n += r.lines.length;
+        out.push({ ...reg, text: r.text.trim(), ms: Math.round(r.elapsed_ms), new_tokens: r.lines.length });
+      }
+    } else {
+      const r = await recognize(bitmap, { rtl });
+      lines = r.lines;
+      n = lines.length;
+      const area = (b) => (b[2] - b[0]) * (b[3] - b[1]);
+      const text = ordered.filter((x) => toRead.has(x));
+      const byRegion = new Map();
+      for (const l of lines) {
+        const pts = l.baseline;
+        const mx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+        const my = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+        const home = text.filter((x) => mx >= x.bbox[0] - pad && mx <= x.bbox[2] + pad &&
+                                        my >= x.bbox[1] - pad && my <= x.bbox[3] + pad)
+          .sort((a, b) => area(a.bbox) - area(b.bbox))[0];
+        if (home) byRegion.set(home, [...(byRegion.get(home) || []), l.text]);
+        else stray.push(l.text);
+      }
+      out = ordered.map((x) => ({ ...x, text: toRead.has(x) ? (byRegion.get(x) || []).join("\n") || null : null }));
+    }
+    const texts = out.map((x) => x.text).filter(Boolean);
+    if (stray.length) texts.push(stray.join("\n"));
+    return { text: texts.join("\n\n"), regions: out, lines, stray: stray.length, new_tokens: n,
+             prompt_tokens: 0, first_token_ms: 0, tok_per_s: null, elapsed_ms: performance.now() - t0 };
+  }
+
+  return { model: MODEL, runtime: RUNTIME, device, dtype: "fp32", load_ms, recognize, recognizeRegions };
 }

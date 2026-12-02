@@ -5,12 +5,8 @@ defmodule OcrRunner.RoutingPolicyTest do
 
   setup do
     path = Path.join(System.tmp_dir!(), "approved_#{System.unique_integer([:positive])}.json")
-    Application.put_env(:ocr_runner, :routing_approved, path)
-
-    on_exit(fn ->
-      Application.delete_env(:ocr_runner, :routing_approved)
-      File.rm(path)
-    end)
+    OcrRunner.TestEnv.put_env(:routing_approved, path)
+    on_exit(fn -> File.rm(path) end)
 
     %{path: path}
   end
@@ -44,12 +40,19 @@ defmodule OcrRunner.RoutingPolicyTest do
   end
 
   test "the checked-in table: seeded cells match their defaults, approved ones carry evidence" do
-    Application.delete_env(:ocr_runner, :routing_approved)
+    # the shipped table, not the tests' fixture
+    Application.put_env(
+      :ocr_runner,
+      :routing_approved,
+      Path.expand("../../priv/routing/approved.json", __DIR__)
+    )
+
     table = RoutingPolicy.approved()
 
     for c <- RoutingPolicy.cells(), entry = table[c.id] || c.default do
       if String.starts_with?(entry["approved_by"] || "seed", "seed") do
-        assert Map.take(entry, ~w(accurate volunteer read)) == c.default, c.id
+        keys = ~w(accurate volunteer read)
+        assert Map.take(entry, keys) == Map.take(c.default, keys), c.id
       else
         assert %{"pages" => pages} = entry["evidence"], c.id
         assert pages > 0 and is_binary(entry["accurate"]) and is_binary(entry["volunteer"]), c.id
@@ -59,6 +62,15 @@ defmodule OcrRunner.RoutingPolicyTest do
     # approved 2026-11-29: browser Nemotron reads monotonic Greek for volunteers
     assert %{"volunteer" => "browser-nemotron", "accurate" => "nemotron-page"} =
              table["greek-monotonic"]
+
+    # approved 2026-12-02: Kraken in a browser for Hebrew and medieval vernacular
+    # manuscripts, Hebrew print; its read setting recorded for the accurate pick too
+    for cell <- ~w(hebrew-manuscript hebrew-print manuscript) do
+      assert %{"accurate" => "browser-kraken-ppocr", "volunteer" => "browser-kraken-ppocr"} =
+               table[cell]
+
+      assert table[cell]["accurate_read"] == %{"mode" => "page", "max_side" => 2000}
+    end
   end
 
   test "proposes the lowest cer_w for accurate, a browser model only within the bar" do
@@ -66,11 +78,12 @@ defmodule OcrRunner.RoutingPolicyTest do
       ev(@english, [
         {{"chandra-page", nil}, 0.02},
         {{"nemotron-page", nil}, 0.05},
-        {{"browser-lighton3-1b", @p1024}, 0.025}
+        {{"browser-lighton3-1b", @p1024}, 0.026}
       ])
 
     p = cell(RoutingPolicy.propose(e), "english-print")
     assert p.proposed["accurate"] == "chandra-page" and p.proposed["accurate_cer_w"] == 0.02
+    assert is_nil(p.proposed["accurate_read"])
     assert p.proposed["volunteer"] == "browser-lighton3-1b" and p.proposed["read"] == @p1024
     refute p.changed?
 
@@ -79,6 +92,57 @@ defmodule OcrRunner.RoutingPolicyTest do
     p = cell(RoutingPolicy.propose(e), "english-print")
     assert p.proposed["volunteer"] == "chandra-page" and is_nil(p.proposed["read"])
     assert p.changed?
+
+    assert "volunteers need native chandra-page: the best browser read, browser-lighton3-1b, is at 0.035 vs 0.02" in p.flags
+  end
+
+  test "a browser read within 0.005 of the best native one is the accurate pick too" do
+    # 0.02 + 0.005: on the line counts (cer_w and the cutoff are both rounded)
+    e = ev(@english, [{{"chandra-page", nil}, 0.02}, {{"browser-lighton3-1b", @p1024}, 0.025}])
+    p = cell(RoutingPolicy.propose(e), "english-print")
+    assert p.proposed["accurate"] == "browser-lighton3-1b"
+    assert p.proposed["accurate_read"] == @p1024 and p.proposed["accurate_cer_w"] == 0.025
+    assert p.proposed["volunteer"] == "browser-lighton3-1b"
+    refute Enum.any?(p.flags, &(&1 =~ "volunteers need native"))
+
+    # the best overall is a browser read: it's the accurate pick, with no native evidence at all
+    e = ev(@english, [{{"browser-kraken-ppocr", @p1024}, 0.01}])
+    p = cell(RoutingPolicy.propose(e), "english-print")
+    assert p.native == [] and p.proposed["accurate"] == "browser-kraken-ppocr"
+    assert p.proposed["volunteer"] == "browser-kraken-ppocr"
+  end
+
+  test "the browser copy of the best native model gets a wider margin" do
+    p2048 = %{"mode" => "page", "max_side" => 2048}
+    p2600 = %{"mode" => "page", "max_side" => 2000, "max_pixels" => 2_600_000}
+
+    # Nemotron in a browser, 0.016 behind native Nemotron: within twice the bar
+    e = ev(@english, [{{"nemotron-page", nil}, 0.012}, {{"browser-nemotron", p2048}, 0.028}])
+    p = cell(RoutingPolicy.propose(e), "english-print")
+    assert p.proposed["accurate"] == "nemotron-page"
+    assert p.proposed["volunteer"] == "browser-nemotron" and p.proposed["read"] == p2048
+
+    assert "browser-nemotron (the browser copy of nemotron-page) let in on a wider margin: 0.028 vs 0.012" in p.flags
+
+    # another browser model that far behind isn't let in
+    e = ev(@english, [{{"nemotron-page", nil}, 0.012}, {{"browser-chandra2", p2600}, 0.028}])
+
+    assert cell(RoutingPolicy.propose(e), "english-print").proposed["volunteer"] ==
+             "nemotron-page"
+
+    # for the accurate pick the copy may be up to the bar behind (another model: 0.005)
+    e =
+      ev(@english, [
+        {{"chandra-page", nil}, 0.02},
+        {{"browser-chandra2", p2600}, 0.029},
+        {{"browser-lighton3-1b", @p1024}, 0.027}
+      ])
+
+    p = cell(RoutingPolicy.propose(e), "english-print")
+    assert p.proposed["accurate"] == "browser-chandra2" and p.proposed["accurate_read"] == p2600
+    assert Enum.any?(p.flags, &(&1 =~ "let in on a wider margin: 0.029 vs 0.02"))
+    assert RoutingPolicy.same_model("chandra-page") == "browser-chandra2"
+    assert RoutingPolicy.same_model("tesseract") == nil
   end
 
   test "of the browser reads that clear the bar, the cheapest within 0.005 of the best wins" do
@@ -159,14 +223,18 @@ defmodule OcrRunner.RoutingPolicyTest do
 
     p = cell(RoutingPolicy.propose(e), "english-print")
     assert p.proposed["accurate"] == "chandra-page"
-    refute Enum.any?(p.accurate, &(&1.candidate == {"nemotron-page", nil}))
-    assert "accurate pick within 0.01 of the runner-up" in p.flags
+    refute Enum.any?(p.native, &(&1.candidate == {"nemotron-page", nil}))
+    assert "the two most accurate are within 0.01 of each other" in p.flags
 
-    hebrew =
-      cell(
-        RoutingPolicy.propose(ev(~w(he_print), [{{"chandra-page", nil}, 0.05}])),
-        "hebrew-print"
-      )
+    # a cell with only two eval pages is flagged as thin
+    two =
+      Evals.pages()
+      |> Enum.filter(&(&1.category == "he_print" and &1.ground_truth))
+      |> Enum.take(2)
+
+    thin_ev = Map.new([{{"chandra-page", nil}, Map.new(two, &{&1.id, {0.05, 100}})}])
+    others = Enum.reject(Evals.pages(), &(&1.category == "he_print"))
+    hebrew = cell(RoutingPolicy.propose(thin_ev, two ++ others), "hebrew-print")
 
     assert Enum.any?(hebrew.flags, &(&1 =~ "only 2 eval page"))
 
@@ -269,6 +337,26 @@ defmodule OcrRunner.RoutingPolicyTest do
     assert r.pipeline == "browser-lighton3-1b"
     assert r.read == %{mode: "page", max_side: 1540, max_new_tokens: 8192}
     assert r.reason =~ "1540 px, up to 8192 tokens"
+  end
+
+  test "an approved browser accurate pick routes with its own read" do
+    read = %{"mode" => "page", "max_side" => 2000}
+    e = ev(~w(he_print), [{{"chandra-page", nil}, 0.08}, {{"browser-kraken-ppocr", read}, 0.04}])
+
+    assert RoutingPolicy.approve(["hebrew-print"], "test", RoutingPolicy.propose(e)) == [
+             "hebrew-print"
+           ]
+
+    assert [%{accurate: "browser-kraken-ppocr", accurate_read: ^read}] =
+             RoutingPolicy.history("hebrew-print")
+
+    a = %{scripts: [:hebrew], material: "printed", layout: "simple", has_text: true}
+
+    assert RoutingPolicy.choose(a, :accurate) ==
+             {"browser-kraken-ppocr", "Hebrew print (Kraken PP-OCRv6 in a browser, 2000 px)",
+              read}
+
+    assert RoutingPolicy.choose(a, :volunteer) == RoutingPolicy.choose(a, :accurate)
   end
 
   test "with no eval runs nothing is proposed or approved" do

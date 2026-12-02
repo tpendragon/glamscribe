@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7617.469999909401,
+  "results": [
+    {
+      "spec": "en_handwriting__b38aebc6_010",
+      "text": "<div data-bbox=\"442 30 905 87\" data-label=\"Text\"><p>Concord, 30 March, 1839</p></div><div data-bbox=\"38 132 958 407\" data-label=\"Text\"><p>My dear Sir,<br/>Yesterday I received a letter from<br/>Mr. Baskerville in which he adds the following to<br/>his list of errata, in case we have not got<br/>to the end of printing the Miscellanies. I<br/>presume they will still be in season.</p></div><div data-bbox=\"97 415 974 947\" data-label=\"Text\"><p>\"<u>Diamond Necklace</u> (p. 24 of the separate copy)<br/><u>delete</u> the note about the \"Palais Royal Ger-<br/>den\" at the bottom of the page;— I think<br/>I have since discovered that the date of<br/>that is wrong, it can be dispensed<br/>with there. <u>Walter Scott</u>, p. 296 I<br/>pointed out one error already, a line<br/>to be <u>deleted</u>; p. 300, just after \"beati-<br/>fied ghost-condition\"; occurs a short<br/>sentence \"Let it be so;\" that is an edi-<br/>torial superfluousness, pray <u>delete</u> that;<br/>again, p. 335, last line but one, <u>rondo</u> (in</p></div>",
+      "image_size": [
+        1449,
+        1795
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 371,
+      "preprocess_ms": 750.9800000190735,
+      "first_token_ms": 33146.06500005722,
+      "decode_ms": 22576.884999990463,
+      "tok_per_s": 16.388443312713704,
+      "elapsed_ms": 56473.93000006676
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      64,
+      1,
+      9095,
+      {
+        "browser": 195,
+        "gpu-process": 1823,
+        "utility": 92,
+        "renderer": 6985
+      }
+    ]
+  ],
+  "peak_rss_mb": 10119
+}

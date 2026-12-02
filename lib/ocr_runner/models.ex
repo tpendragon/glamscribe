@@ -18,12 +18,12 @@ defmodule OcrRunner.Models do
 
   @genizah_prompt File.read!(
                     Path.expand(
-                      "../../vlm_server/prompts/genizah_qwen_fragment_transcribe.txt",
+                      "../../priv/prompts/genizah_qwen_fragment_transcribe.txt",
                       __DIR__
                     )
                   )
   @external_resource Path.expand(
-                       "../../vlm_server/prompts/genizah_qwen_fragment_transcribe.txt",
+                       "../../priv/prompts/genizah_qwen_fragment_transcribe.txt",
                        __DIR__
                      )
 
@@ -75,7 +75,7 @@ defmodule OcrRunner.Models do
       name: name,
       backend: :openai,
       url: System.get_env("GENIZAH_URL", "http://localhost:8085"),
-      model: Path.expand("../../vlm_server/models/#{dir}", __DIR__),
+      model: Path.expand("../../native/vlm_server/models/#{dir}", __DIR__),
       mode: :region,
       params_b: 8,
       prompt: @genizah_prompt,
@@ -106,15 +106,15 @@ defmodule OcrRunner.Models do
     }
   end
 
-  @ovis_prompt File.read!(Path.expand("../../vlm_server/prompts/ovisocr3_plain_ocr.txt", __DIR__))
-  @external_resource Path.expand("../../vlm_server/prompts/ovisocr3_plain_ocr.txt", __DIR__)
+  @ovis_prompt File.read!(Path.expand("../../priv/prompts/ovisocr3_plain_ocr.txt", __DIR__))
+  @external_resource Path.expand("../../priv/prompts/ovisocr3_plain_ocr.txt", __DIR__)
   @dots_layout_prompt File.read!(
                         Path.expand(
-                          "../../vlm_server/prompts/dots_mocr_layout_all_en.txt",
+                          "../../priv/prompts/dots_mocr_layout_all_en.txt",
                           __DIR__
                         )
                       )
-  @external_resource Path.expand("../../vlm_server/prompts/dots_mocr_layout_all_en.txt", __DIR__)
+  @external_resource Path.expand("../../priv/prompts/dots_mocr_layout_all_en.txt", __DIR__)
 
   # dots.mocr's structured prompt: JSON layout elements in reading order,
   # tables as HTML (OcrRunner.DotsLayout); whole page at up to `crop_max` px
@@ -135,11 +135,11 @@ defmodule OcrRunner.Models do
     }
   end
 
-  @chandra_prompt File.read!(Path.expand("../../vlm_server/prompts/chandra_ocr.txt", __DIR__))
-  @external_resource Path.expand("../../vlm_server/prompts/chandra_ocr.txt", __DIR__)
+  @chandra_prompt File.read!(Path.expand("../../priv/prompts/chandra_ocr.txt", __DIR__))
+  @external_resource Path.expand("../../priv/prompts/chandra_ocr.txt", __DIR__)
 
-  # GGUF variants served by one llama.cpp `llama-server` (bin/llama,
-  # llama/models.ini): {spec to copy, llama preset id, new name}. Same
+  # GGUF variants served by one llama.cpp `llama-server` (native/llama/serve,
+  # native/llama/models.ini): {spec to copy, llama preset id, new name}. Same
   # prompts/postprocessing as the original; only the runtime differs.
   @gguf [
     {"glm-ocr", "glm-ocr", "glm-ocr-gguf"},
@@ -267,7 +267,7 @@ defmodule OcrRunner.Models do
         name: "lightonocr3-4b",
         backend: :openai,
         url: System.get_env("LIGHTON_URL", "http://localhost:8082"),
-        model: Path.expand("../../vlm_server/models/LightOnOCR-3-4B-mlx-8bit", __DIR__),
+        model: Path.expand("../../native/vlm_server/models/LightOnOCR-3-4B-mlx-8bit", __DIR__),
         mode: :region,
         params_b: 4,
         # transcription mode: image only, no text prompt
@@ -437,7 +437,7 @@ defmodule OcrRunner.Models do
         name: "ovisocr3",
         backend: :openai,
         url: System.get_env("OVIS_URL", "http://localhost:8084"),
-        model: Path.expand("../../vlm_server/models/OvisOCR3-mlx-bf16", __DIR__),
+        model: Path.expand("../../native/vlm_server/models/OvisOCR3-mlx-bf16", __DIR__),
         mode: :region,
         params_b: 0.8,
         prompt: @ovis_prompt,

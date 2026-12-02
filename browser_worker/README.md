@@ -20,6 +20,9 @@ shipped in the image (the Dockerfile copies `browser_worker/*.js` and
 
 Changing a routable model's entry in `ocr.js` changes what volunteers run.
 
+Unit tests for the worker's pure helpers (no browser):
+`node --test browser_worker/test/*.test.mjs`.
+
 Also here: `results/` (bench output; `OcrRunner.RoutingPolicy.browser_benches/0`
 and `mix ocr.evals.import_browser` read it, so it stays at this path),
 `FINDINGS.md` (lab notebook), `model_cards/`, `nemotron_export.py` and
@@ -47,8 +50,14 @@ Results go to `browser_worker/results/` whatever the working directory.
 LightOnOCR-3 0.8B variants, LightOnOCR-2 1B); `bench_ocr.html` merges them
 into `MODELS`.
 
+The eval page images (`evals/images/ID.jpg`, 2000 px) aren't in git;
+`mix ocr.evals.fetch_images` downloads them from IIIF. To run a model over
+every eval page, a few pages per fresh browser: `bench/bench_all.sh` (and
+`docs/EVALS.md` for the whole procedure).
+
 ```sh
 (cd browser_worker && npm install && npx playwright install chromium)
+mix ocr.evals.fetch_images                        # evals/images/ from IIIF
 node browser_worker/bench/serve.mjs 8777 &        # NO_LOCAL_MODELS=1: fetch our builds from the Hub
 # <port> <device> <dtype> <maxSide> <pages> [model]
 MAX_RSS_MB=20000 node browser_worker/bench/bench_ocr.mjs 8777 webgpu q4 1540 \

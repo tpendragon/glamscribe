@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7868.370000004768,
+  "results": [
+    {
+      "spec": "table_en__aeb4838c_030",
+      "text": "<div data-bbox=\"348 47 619 76\" data-label=\"Caption\"><p>TABLE 13<br/>RESIDENTS IN COMMUNAL ESTABLISHMENTS</p></div><div data-bbox=\"223 104 822 384\" data-label=\"Table\"><table border=\"1\"><thead><tr><th>DWELLING TYPE</th><th>HOUSEHOLDS</th><th>NUMBER OF RESIDENTS</th></tr></thead><tbody><tr><td>SELF CATERING</td><td>56</td><td>157</td></tr><tr><td>EDUCATIONAL HOUSING</td><td>4</td><td>79</td></tr><tr><td>GUEST HOUSE</td><td>54</td><td>188</td></tr><tr><td>HOTEL</td><td>149</td><td>1198</td></tr><tr><td>HOSPITAL</td><td>3</td><td>254</td></tr><tr><td>LODGING HOUSE</td><td>26</td><td>489</td></tr><tr><td>BOAT</td><td>8</td><td>20</td></tr><tr><td>NURSES HOME</td><td>30</td><td>165</td></tr><tr><td>OLD PERSONS HOME</td><td>31</td><td>524</td></tr><tr><td>PRISON</td><td>1</td><td>47</td></tr><tr><td>STAFF ACCOMODATION</td><td>18</td><td>156</td></tr><tr><td>SHELTERED HOUSING</td><td>52</td><td>187</td></tr><tr><td>TOTAL</td><td>432</td><td>3464</td></tr></tbody></table></div><div data-bbox=\"480 917 506 932\" data-label=\"Page-Footer\"><p>23</p></div>",
+      "image_size": [
+        1355,
+        1918
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 514,
+      "preprocess_ms": 754.0950000286102,
+      "first_token_ms": 33124.704999923706,
+      "decode_ms": 31227.415000081062,
+      "tok_per_s": 16.427872752152822,
+      "elapsed_ms": 65106.21500003338
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10294
+}

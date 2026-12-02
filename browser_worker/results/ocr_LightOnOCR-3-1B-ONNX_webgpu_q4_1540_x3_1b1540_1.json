@@ -1,0 +1,134 @@
+{
+  "model": "tpendragon/LightOnOCR-3-1B-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1540,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 3428.125,
+  "results": [
+    {
+      "spec": "table_es__6350888a_006",
+      "text": "# BALANCE DE EJECUCIÓN PRESUPUESTARIA DE GASTOS MUNICIPALES AL 31/12/2014\n\n<table>\n  <thead>\n    <tr>\n      <th>CUENTA</th>\n      <th>DENOMINACION</th>\n      <th>Presup. Inicial (M$)</th>\n      <th>Presup. Vigente (M$)</th>\n      <th>Gasto Real (M$)</th>\n      <th>Grado Cumplim. (%)</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>21</td>\n      <td>C x P Gastos en Personal</td>\n      <td>2.807.635</td>\n      <td>3.408.296</td>\n      <td>3.215.758</td>\n      <td>94</td>\n    </tr>\n    <tr>\n      <td>01</td>\n      <td>Personal de Planta</td>\n      <td>1.691.477</td>\n      <td>1.833.792</td>\n      <td>1.705.023</td>\n      <td>93</td>\n    </tr>\n    <tr>\n      <td>02</td>\n      <td>Personal a Contrata</td>\n      <td>698.558</td>\n      <td>816.746</td>\n      <td>809.921</td>\n      <td>99</td>\n    </tr>\n    <tr>\n      <td>03</td>\n      <td>Otras Remuneraciones</td>\n      <td>122.000</td>\n      <td>200.642</td>\n      <td>199.958</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>04</td>\n      <td>Otras Gastos en Personal</td>\n      <td>295.000</td>\n      <td>557.116</td>\n      <td>500.856</td>\n      <td>90</td>\n    </tr>\n    <tr>\n      <td>22</td>\n      <td>C x P Bienes y Servicios de Consumo</td>\n      <td>4.811.820</td>\n      <td>6.012.113</td>\n      <td>5.587.127</td>\n      <td>93</td>\n    </tr>\n    <tr>\n      <td>01</td>\n      <td>Alimentos y Bebidas</td>\n      <td>25.000</td>\n      <td>45.000</td>\n      <td>37.750</td>\n      <td>84</td>\n    </tr>\n    <tr>\n      <td>02</td>\n      <td>Textiles, Vestuario y Calzado</td>\n      <td>4.500</td>\n      <td>14.500</td>\n      <td>7.930</td>\n      <td>55</td>\n    </tr>\n    <tr>\n      <td>03</td>\n      <td>Combustibles y Lubricantes</td>\n      <td>67.500</td>\n      <td>122.500</td>\n      <td>114.657</td>\n      <td>94</td>\n    </tr>\n    <tr>\n      <td>04</td>\n      <td>Materiales de Uso o Consumo</td>\n      <td>83.300</td>\n      <td>167.394</td>\n      <td>175.758</td>\n      <td>89</td>\n    </tr>\n    <tr>\n      <td>05</td>\n      <td>Servicios Básicos</td>\n      <td>515.00</td>\n      <td>903.200</td>\n      <td>826.247</td>\n      <td>91</td>\n    </tr>\n    <tr>\n      <td>06</td>\n      <td>Mantenimiento y Reparaciones</td>\n      <td>8.300</td>\n      <td>65.300</td>\n      <td>46.254</td>\n      <td>71</td>\n    </tr>\n    <tr>\n      <td>07</td>\n      <td>Publicidad y Difusión</td>\n      <td>28.000</td>\n      <td>148.000</td>\n      <td>132.013</td>\n      <td>89</td>\n    </tr>\n    <tr>\n      <td>08</td>\n      <td>Servicios Generales</td>\n      <td>3.739.020</td>\n      <td>4.114.020</td>\n      <td>3.892.325</td>\n      <td>95</td>\n    </tr>\n    <tr>\n      <td>09</td>\n      <td>Arriendos</td>\n      <td>233.00</td>\n      <td>254.000</td>\n      <td>220.982</td>\n      <td>87</td>\n    </tr>\n    <tr>\n      <td>10</td>\n      <td>Servicios Financieros y de Seguros</td>\n      <td>34.500</td>\n      <td>59.500</td>\n      <td>51.967</td>\n      <td>87</td>\n    </tr>\n    <tr>\n      <td>11</td>\n      <td>Servicios Técnicos y Profesionales</td>\n      <td>65.500</td>\n      <td>76.500</td>\n      <td>72.580</td>\n      <td>95</td>\n    </tr>\n    <tr>\n      <td>12</td>\n      <td>Otros Gastos en Bienes y Servicios de Consumo</td>\n      <td>8.200</td>\n      <td>12.199</td>\n      <td>8.664</td>\n      <td>71</td>\n    </tr>\n    <tr>\n      <td>23</td>\n      <td>C x P Prestaciones de Seguridad Social</td>\n      <td>66.500</td>\n      <td>94.799</td>\n      <td>65.041</td>\n      <td>69</td>\n    </tr>\n    <tr>\n      <td>01</td>\n      <td>Prestaciones Previsionales</td>\n      <td>66.500</td>\n      <td>66.500</td>\n      <td>36.742</td>\n      <td>55</td>\n    </tr>\n    <tr>\n      <td>03</td>\n      <td>Prestaciones Sociales del Empleador</td>\n      <td>0</td>\n      <td>28.299</td>\n      <td>28.299</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>24</td>\n      <td>C x P Transferencias Corrientes</td>\n      <td>1.807.900</td>\n      <td>2.243.207</td>\n      <td>2.208.285</td>\n      <td>98</td>\n    </tr>\n    <tr>\n      <td>01</td>\n      <td>Al Sector Privado</td>\n      <td>111.500</td>\n      <td>317.540</td>\n      <td>307.820</td>\n      <td>97</td>\n    </tr>\n    <tr>\n      <td>001</td>\n      <td>Fondos de Emergencia ¹</td>\n      <td>50</td>\n      <td>500</td",
+      "image_size": [
+        1035,
+        1540
+      ],
+      "prompt_tokens": 2102,
+      "new_tokens": 2048,
+      "preprocess_ms": 157.55999994277954,
+      "first_token_ms": 7266.615000009537,
+      "decode_ms": 67844.625,
+      "tok_per_s": 30.171881707651863,
+      "elapsed_ms": 75268.79999995232
+    },
+    {
+      "spec": "table_es__848800b0_005",
+      "text": "# V\n## indicadores medio ambiente y temperatura\n\n### ESTACIÓN TARIJA: PRECIPITACIÓN PLUVIAL⁽¹⁾ ACUMULADA, 2012 - 2018\n*(En milímetros)*\n\n![image](image_1.png)\n\nFuente: Instituto Nacional de Estadística  \n⁽¹⁾ Un milímetro de precipitación equivale a un litro por metro cuadrado  \n(p) Preliminar\n\nLa precipitación pluvial acumulada de la ciudad de Tarija en 2018 fue de 650 milímetros. El mes con mayor precipitación fue enero, con 195 milímetros.\n\nEn 2018, la temperatura promedio del ambiente en la ciudad de Tarija llegó a 18,6°C. En todo el año el valor promedio de la máxima temperatura registrada fue de 29,0°C en el mes de septiembre, y el valor promedio de la mínima que se registró fue de 3,6°C en el mes de junio.\n\n### ESTACIÓN TARIJA: TEMPERATURA MEDIA DEL AMBIENTE, 2018⁽ᵖ⁾\n\n![image](image_2.png)\n\nFuente: Instituto Nacional de Estadística  \n(p) Preliminar\n\n---\n\n# P\n## indicadores índice de precios al consumidor\n\n### TARIJA: PRECIOS PROMEDIO ANUAL DE LOS PRODUCTOS MÁS IMPORTANTES DE LA CANASTA DEL IPC, 2018\n\n<table>\n  <thead>\n    <tr>\n      <th>PRODUCTO</th>\n      <th>Cantidad</th>\n      <th>Precio promedio 2018 (Bs)</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr><td>Pan corriente tamaño grande</td><td>1 unidad</td><td>5,00</td></tr>\n    <tr><td>Arroz de primera</td><td>1 kilo</td><td>6,38</td></tr>\n    <tr><td>Carne de res con hueso (puchero)</td><td>1 kilo</td><td>13,65</td></tr>\n    <tr><td>Carne de res pulpa especial</td><td>1 kilo</td><td>42,68</td></tr>\n    <tr><td>Carne de pollo entero</td><td>1 kilo</td><td>14,16</td></tr>\n    <tr><td>Leche pasteurizada</td><td>920 millilitros</td><td>6,18</td></tr>\n    <tr><td>Queso chaqueño</td><td>1 kilo</td><td>36,75</td></tr>\n    <tr><td>Aceite de girasol</td><td>0,9 litro</td><td>10,92</td></tr>\n    <tr><td>Plátano/banano</td><td>1 unidad</td><td>0,51</td></tr>\n    <tr><td>Cebolla cortada/cabeza</td><td>1 cuartilla</td><td>8,90</td></tr>\n    <tr><td>Tomate tipo perita/llocallito/ovalado</td><td>1 cuartilla</td><td>12,88</td></tr>\n    <tr><td>Arveja verde</td><td>1 cuartilla</td><td>22,59</td></tr>\n    <tr><td>Azúcar granulada blanca</td><td>1 kilo</td><td>5,92</td></tr>\n    <tr><td>Bebidas gaseosas</td><td>2 litros</td><td>10,00</td></tr>\n    <tr><td>Pantalones jeans (Hombre/Mujer)</td><td>1 unidad</td><td>121,99</td></tr>\n    <tr><td>Calzado de cuero, Sandalia (Hombre/Mujer)</td><td>1 par</td><td>185,68</td></tr>\n    <tr><td>Detergente en polvo</td><td>150 gramos</td><td>3,97</td></tr>\n    <tr><td>Servicio de dentista (obturación simple)</td><td>1 servicio</td><td>86,44</td></tr>\n    <tr><td>Almuerzo</td><td>1 unidad</td><td>11,96</td></tr>\n    <tr><td>Pollo broaster</td><td>1 unidad</td><td>15,70</td></tr>\n    <tr><td>Tucumana</td><td>1 unidad</td><td>2,08</td></tr>\n    <tr><td>Champú en frasco</td><td>340 millilitros</td><td>17,49</td></tr>\n    <tr><td>Papel higiénico</td><td>2 unidades</td><td>4,34</td></tr>\n  </tbody>\n</table>\n\nFuente: Instituto Nacional de Estadística\n\nEl Índice de Precios al Consumidor (IPC) es un indicador que mide la variación de precios de un conjunto de bienes y servicios representativos del consumo de los hogares.\n\nEl índice de Precios al Consumidor (IPC) en Tarija registró una variación porcentual acumulada positiva de 1,66% durante el 2018. La división con mayor variación positiva en este período fue Alimentos y Bebidas no Alcohólicas con 3,87%.\n\n---\n\n![image](image_3.png)  \n9 Ciudad de Tarija\n\n![image](image_4.png)  \n10 Mercade Central de Tarija\n",
+      "image_size": [
+        1540,
+        1172
+      ],
+      "prompt_tokens": 2364,
+      "new_tokens": 1384,
+      "preprocess_ms": 125.0550000667572,
+      "first_token_ms": 8243.014999985695,
+      "decode_ms": 44997.360000014305,
+      "tok_per_s": 30.735136461329294,
+      "elapsed_ms": 53365.43000006676
+    },
+    {
+      "spec": "fa_print__5060ccf7_000",
+      "text": "ضمیمه شماره ۴\nقیمت یکشاهی\nاران اراو\nسلام جمهوریت\n\nدراينموقع که ایران - بتاثیدات الهیه - درشاهراه ترقی افتاده با تمام قوا و یک آهنگ قیام نموده است . دراینموقع که فریاد دادخواهانه ملت مظلوم از فجایج و مطالع فراموش نشدندی سلاطین قاجار ، از اطراف مملکت بلند کشته و خلع یداین سلسله را از زمامداری و سلطنت ایران خواستار شده اند .\n\nدر اینموقع که تمام احرار بر کریده و آزاد یخواهان امتحان داده در تمام مملکت در تغییر رئیم باجان و دل مجاهدت و صمیمانه بذل مساعی می‌نمایند . دراینموقع که استقرار اصول مقدس جمهوریت - یعنی طبیعی نرین اصول آزاد کشته بشر - بارعایت مقتضیات ضروریه برای نیختین یار در وطن عزیز نصب العین و کمال مطلوب عامه کشته و ایران قدیم : میرود نکان عظیمی برای اولین مرتبه بخود داده و کلبه مراسم وعادانی که مخالف ترقی و سعادت است ثرک کفته و از کرنش و نعیتم بیخاندان قاجار نجات یابد و بالاخره در اینموقع فوق العاده - موفق نساریخی وی نظیر - و فصل بهار که احساسات پاک عامه با قواعد لا یزال طبیعت دمساز و درهمان موقع که طبیعت مبرود ؟ لباس کهنه پیری را دور و زندکانی قوینی را از سر کبرد و اهالی مملکت هم مبروند ؟ بعد از ۱۸ سال فداکاری و تحمل یلایا یکسره آزاد شده و طرز جدیدی در حبات اجتماعی خود اختیار نمایند ؟ انتظار دارند که در روز اول سالنو - برعکس سنوات سابقه - روی سلام دروغین قدیمی نوروز را که هیچ معنی و حقیقتی نداشت ، ندیده ودر سلام جمهوریت - یعنی نیختین صلای آزادی و زندکانی نو - حاضر شوند .\n\nاین انتظار از طرف ملت طبیعی و سعی در اسریع و عملی شدن این ذکر و قبول تقاضای ملت پر اولیاء امور و ارباب حل و عقد لازم است والا کرفتن سلام نوروز - در قبال تفرات عامه از رئیم سلطنت و یاران تلکرافات نعطل و نحصن ملت ، هیچسان شدید و احساسات نشد اهالی ایالات و ولایات برای تغییر رئیم و استقرار اصول جمهوریت - نوهین با فکار عموم ، جنک و ستمزه با ملت است . موید الاسلام کرمانی - شرف الملك - فداشی علوی - میشر السلطان - رضوی - ضیاء المواعظین\n\n( مطبوعه یوسفوفر شمیه ۲ )\n",
+      "image_size": [
+        1127,
+        1540
+      ],
+      "prompt_tokens": 2322,
+      "new_tokens": 952,
+      "preprocess_ms": 134.22000002861023,
+      "first_token_ms": 7871.600000023842,
+      "decode_ms": 29704.78499996662,
+      "tok_per_s": 32.0150440409203,
+      "elapsed_ms": 37710.60500001907
+    },
+    {
+      "spec": "fa_print__7dbd833b_000",
+      "text": "اعلان\nکرا را آخاطر عموم آقایان صاحبان دواب و وسايط تقلیه شهری را ند کر داده است که مالیات دواب و وسايط تقلیه شهری مصو به مجلس شورای ملی را که برای مصارف تنظیف و تنویر شهر مقرر است پرداخت فرما یند متأسفانه مسا مچه و تعمو یقاقی در پرداخت آن پیش میآید که اداره مالیه برای وصول عوائد من بوره مجبور باقدام دیگر میشود اینست برای آخرین دفعه بو سیله این اعلان تمنی مینما ید که کلیه صاحبان دواب و وسايط تقلیه تا بیستم برج میزان مالیات دواب خود را باداره نواقل پرداخت نما یند پس از انقضاى مدت من بوره بشعب نواقل دروازه های شهر دستور داده خوا هد شد که از کلیه صاحبان دواب بليط ما هيا نه را مطالبه نما یند و درصورت نداشتن ازورود وخروج آما جلوگیری و مالیات ما هيا نه درب دروازه مطالبه و دریافت خوا هد شد پیشکار کل مالیه فارس\nنمره ۱۱۸۷۲ مورخه پنجم میزان ۱۳۰۳\nشمس الدین فطن الملك\nشیراز - مطيع مصطفوی\n",
+      "image_size": [
+        1186,
+        1540
+      ],
+      "prompt_tokens": 2432,
+      "new_tokens": 440,
+      "preprocess_ms": 174.43500006198883,
+      "first_token_ms": 8377.174999952316,
+      "decode_ms": 12951.634999990463,
+      "tok_per_s": 33.895334450077016,
+      "elapsed_ms": 21503.24500000477
+    },
+    {
+      "spec": "fa_print__404aa521_000",
+      "text": "إعلانات ازطرف ایالت فارس نظر با یکه موجب قانون یکانه مرجع دعاوی حقوق مجرای عدله است این جانب ازبد و ورود شفاها و کتبها و عملا عارضین را شخصاً بعد لیه ارائه طریق کرده ام و نظر با یین عقیده ایالت ازاداره ایالتی هم انحصار مر جمعیت دعاوی حقوقی بعد لیه گوشزد عموم شده است اینک نیز برای تا کید در این موضوع بعموم اهالی اعلام میشود در این موقع که جناب مستطاب شریعتدار ملاذ الا نام آقای حاج علم الهدی مدی العلوم استیناف دامت افاضانه که بصفات علم و عمل و حقکذ اری متصف هستند یا دستورات وافیه ازوزارت جلیله عدله اعظم بشیرارمعا ودت کرده اند البته مطابق تعليمات مرکر رفع نواقص ازعد لیه خوا هند نود باید در دعاوی حقوقی اهالی بعد لیه مراجعه نمایند برای پیشرفت آن اداره ازطرف ایالت هم نهایت تقویت و مساعدت بعمل خوا هد آمد و انشاء الله ترتیبات عدله درآتیه رضایت بخش عموم خوا هد بود\n\n* اکبر - ایالت فارس *\n\n* شیراز - مطيع مصطفوي *\n",
+      "image_size": [
+        989,
+        1540
+      ],
+      "prompt_tokens": 2047,
+      "new_tokens": 420,
+      "preprocess_ms": 107.85000002384186,
+      "first_token_ms": 6076.945000052452,
+      "decode_ms": 12505.58999991417,
+      "tok_per_s": 33.505016556825844,
+      "elapsed_ms": 18690.384999990463
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      79,
+      1,
+      2953,
+      {
+        "browser": 194,
+        "gpu-process": 494,
+        "utility": 92,
+        "renderer": 2173
+      }
+    ],
+    [
+      132,
+      2,
+      2984,
+      {
+        "browser": 195,
+        "gpu-process": 492,
+        "utility": 92,
+        "renderer": 2206
+      }
+    ],
+    [
+      170,
+      3,
+      2991,
+      {
+        "browser": 195,
+        "gpu-process": 507,
+        "utility": 92,
+        "renderer": 2197
+      }
+    ],
+    [
+      191,
+      4,
+      2896,
+      {
+        "browser": 196,
+        "gpu-process": 489,
+        "utility": 92,
+        "renderer": 2119
+      }
+    ]
+  ],
+  "peak_rss_mb": 3262
+}

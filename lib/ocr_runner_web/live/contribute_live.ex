@@ -506,7 +506,7 @@ defmodule OcrRunnerWeb.ContributeLive do
               Command-line worker (admin-issued tokens; faster, more accurate models)
             </summary>
             <pre class="mt-2 overflow-x-auto rounded bg-stone-900 p-3 text-xs text-stone-100"><code phx-no-curly-interpolation>mix ocr.fetch_models chandra2-q4
-    llama-server --models-preset llama/models.ini --port 8090 &amp;
+    llama-server --models-preset native/llama/models.ini --port 8090 &amp;
     OCR_RUNTIME=gguf mix ocr.volunteer --server <%= OcrRunnerWeb.Endpoint.url() %> --token YOUR_TOKEN</code></pre>
           </details>
         </section>

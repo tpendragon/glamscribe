@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9109.66000008583,
+  "results": [
+    {
+      "spec": "zh_toc__93d2e177_001",
+      "text": "<div data-bbox=\"61 4 81 21\" data-label=\"Page-Header\">U</div>\n<div data-bbox=\"348 116 559 147\" data-label=\"Section-Header\">\n<h1>目 录</h1>\n</div>\n<div data-bbox=\"60 190 834 220\" data-label=\"List-Group\">\n<p>前 言 ..... 1</p>\n</div>\n<div data-bbox=\"295 264 714 293\" data-label=\"Section-Header\">\n<h2>第一章 沈河区档案馆简介</h2>\n</div>\n<div data-bbox=\"58 335 859 579\" data-label=\"List-Group\">\n<ul style=\"list-style-type: none; padding-left: 0;\">\n<li>一、档案馆历史沿革 ..... 1</li>\n<li>二、馆藏档案综述 ..... 8</li>\n<li>三、馆藏资料综述 ..... 12</li>\n<li>四、档案资料编研综述 ..... 12</li>\n<li>五、利用工作综述 ..... 18</li>\n<li>六、检索工具综述 ..... 20</li>\n<li>七、为利用者提供实际服务设施 ..... 22</li>\n</ul>\n</div>\n<div data-bbox=\"291 622 625 650\" data-label=\"Section-Header\">\n<h2>第二章 全宗介绍</h2>\n</div>\n<div data-bbox=\"325 695 575 722\" data-label=\"Section-Header\">\n<h3>一 区级机关</h3>\n</div>\n<div data-bbox=\"55 728 852 864\" data-label=\"List-Group\">\n<ul style=\"list-style-type: none; padding-left: 0;\">\n<li>中共沈河区委员会 ..... 24</li>\n<li>沈河区人民代表大会常务委员会 ..... 33</li>\n<li>沈河区人民政府 ..... 36</li>\n<li>沈河区革命委员会 ..... 43</li>\n</ul>\n</div>\n<div data-bbox=\"731 915 826 937\" data-label=\"Page-Footer\">\n<p>—1—</p>\n</div>",
+      "image_size": [
+        1300,
+        1999
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 563,
+      "preprocess_ms": 815.2549999952316,
+      "first_token_ms": 39154.19499993324,
+      "decode_ms": 34182.06500005722,
+      "tok_per_s": 16.44137064273499,
+      "elapsed_ms": 74151.5149999857
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      83,
+      1,
+      9028,
+      {
+        "browser": 196,
+        "gpu-process": 1770,
+        "utility": 93,
+        "renderer": 6970
+      }
+    ]
+  ],
+  "peak_rss_mb": 10450
+}

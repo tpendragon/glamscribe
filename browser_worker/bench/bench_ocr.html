@@ -55,7 +55,8 @@
       if (regionMode) {
         const bmp = await createImageBitmap(await loadBlob(spec));
         const l = await layout.detect(bmp);
-        r = await ocr.recognizeRegions(bmp, l.regions, { cropMax,
+        r = await ocr.recognizeRegions(bmp, l.regions, { cropMax, rtl: RTL_CATS.test(spec),
+          ...(q.get("krakenRegions") ? { mode: q.get("krakenRegions") } : {}),
           ...(q.get("cropPixels") ? { cropPixels: Number(q.get("cropPixels")) } : {}),
           ...(q.get("pageMax") ? { pageMax: Number(q.get("pageMax")) } : {}) });
         r.layout_ms = l.elapsed_ms;

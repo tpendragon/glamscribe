@@ -1,0 +1,7 @@
+— 16 —
+
+era stata dimenticata e la lotta sorda non si era fatta sentire nella città dedita ai traffici ed ai commerci; ma, dopo le prime affermazioni italiane del ’48, anche Trieste, con tutta la Venezia Giulia, sentì la sferza austriaca e il programma antiitaliano di germanizzazione si iniziò con una grande speranza di successo.
+
+Kellesperg, l’illuso governatore austriaco, discese con un piano audace di soffocazione e di trasformazione nazionale. Ma questo programma non ebbe l’esito voluto, gli Italiani restavano italiani, ed i Tedeschi continuavano beatamente ad italianizzarsi. Influivano il cielo, l’aria, il sole della terra d’ Italia; ma sopratutto la dolcezza della nostra lingua, e la forza magnetica della nostra civiltà. Trieste e l’ Istria trasfondevano quasi l’ italianità nei nuovi arrivati, il popolo manteneva la fiamma dei più puri ideali e non cedeva alle più ostinate lusinghe.
+
+Il governo austriaco si trovava di fronte ad una volontà di granito, di fronte a un popolo deciso a non transigere e a mantenere intatto il suo carattere. Questi italiani in terra italiana costituivano un gran pericolo per l’Austria, e poichè soffocarli non era possibile, e a trasformarli in tedeschi non si riusciva, il governo abbracciò un programma più accanito di lotta e di favoreggiamento delle popolazioni slave, nemiche nazionali e sociali degli istriani. Data l’ impossibilità di un assorbimento

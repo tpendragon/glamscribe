@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8897.709999918938,
+  "results": [
+    {
+      "spec": "eu_print__0a102079_000",
+      "text": "<div data-bbox=\"79 56 227 155\" data-label=\"Image\"><img alt=\"Logo of the 'acampada BCN' movement, featuring a stylized star inside a circular emblem.\"/></div><div data-bbox=\"200 49 799 162\" data-label=\"Image\"><img alt=\"A black and white photograph showing a large crowd of people gathered in a public square, likely Plaça Catalunya, during a protest or demonstration.\"/></div><div data-bbox=\"776 100 916 152\" data-label=\"Text\"><p>acampada<br/><b>BCN</b></p></div><div data-bbox=\"103 196 889 272\" data-label=\"Section-Header\"><h2>DESALLOTJAMENT DE L'ACAMPADA<br/>DE PLAÇA CATALUNYA</h2></div><div data-bbox=\"71 298 918 370\" data-label=\"Text\"><p>Veins i veines, des de primera hora d'aquest matí els operatius dels Mossos d'Esquadra i de la Guàrdia Urbana estan desallotjant l'acampada de Plaça Catalunya.</p></div><div data-bbox=\"71 371 917 539\" data-label=\"Text\"><p>Sense cap mena de comunicació prèvia i amb un dispositiu desproporcionat, han rodejat la plaça tot impedint l'accés a les diferents persones que s'hi volen acostar. En tot moment, la gent ha tingut una actitud tranquil·la i coherent amb la línia de la protesta. En canvi, els mossos d'esquadra estan actuant de forma violenta i desproporcionada i, alhora es troben desorganitzats i fragmentats fet que crea molta tensió i inseguretat.</p></div><div data-bbox=\"71 541 917 710\" data-label=\"Text\"><p>Animem a tots els indignats que han passat per la plaça durant aquests dies, treballant per a una democràcia real i sense corrupció, intentant transformar la societat des de la pròpia societat, així com aquelles que també se senten indignades, a acostar-se a Plaça Catalunya i a mostrar el descontentament davant d'aquesta actuació policial que posa en evidència les mancances de la democràcia actual. El suport és necessari durant tota la jornada.</p></div><div data-bbox=\"71 746 878 870\" data-label=\"Text\"><p>Hi ha convocada una concentració a la mateixa Plaça Catalunya a les 19h, així com la ja habitual cassolada a la plaça i a tots els barris a les 21h.</p></div>",
+      "image_size": [
+        1362,
+        1910
+      ],
+      "prompt_tokens": 3025,
+      "new_tokens": 665,
+      "preprocess_ms": 789.3399999141693,
+      "first_token_ms": 34980.97000002861,
+      "decode_ms": 39942.81000006199,
+      "tok_per_s": 16.623767832032087,
+      "elapsed_ms": 75713.12000000477
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      85,
+      1,
+      9165,
+      {
+        "browser": 195,
+        "gpu-process": 1820,
+        "utility": 92,
+        "renderer": 7058
+      }
+    ]
+  ],
+  "peak_rss_mb": 11141
+}

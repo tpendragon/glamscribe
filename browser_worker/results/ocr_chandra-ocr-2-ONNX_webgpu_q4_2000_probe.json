@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9752.909999966621,
+  "results": [
+    {
+      "spec": "en_handwriting__e63847cc_002",
+      "text": "<div data-bbox=\"549 54 942 ",
+      "image_size": [
+        1496,
+        1738
+      ],
+      "prompt_tokens": 2983,
+      "new_tokens": 16,
+      "preprocess_ms": 766.9750000238419,
+      "first_token_ms": 45814.30000001192,
+      "decode_ms": 1095.3299999833107,
+      "tok_per_s": 13.69450302669383,
+      "elapsed_ms": 47676.60500001907
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11186
+}

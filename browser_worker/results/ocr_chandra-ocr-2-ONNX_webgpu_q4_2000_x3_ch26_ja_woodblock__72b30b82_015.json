@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9283.100000023842,
+  "results": [
+    {
+      "spec": "ja_woodblock__72b30b82_015",
+      "text": "<div data-bbox=\"899 104 940 925\" data-label=\"Text\"><p>別家あり支あり芳町色い地蔵みくゆる家と大寺領と毘沙門寺大</p></div><div data-bbox=\"859 104 899 672\" data-label=\"Text\"><p>清と表池の湯色小家とすそんじはともくへう</p></div><div data-bbox=\"819 104 859 925\" data-label=\"Text\"><p>○本々色い表例そんじ家めて物くを家西表家小家安紀家安大破又八</p></div><div data-bbox=\"779 104 819 925\" data-label=\"Text\"><p>流くも多し同に丁月忍く本め古下みくるサ千る余あり抱袖の銀</p></div><div data-bbox=\"739 104 779 925\" data-label=\"Text\"><p>表相より折とて号か小死せりもの二人もきより家いほあ方も押つが</p></div><div data-bbox=\"699 104 739 925\" data-label=\"Text\"><p>さる附本家紀家安い逆さい大天の後れを家安信の邪く大破小及が加安</p></div><div data-bbox=\"659 104 699 925\" data-label=\"Text\"><p>様のの我い彦又妹小門内知入家同きりいん呼ひけり家もて果きそ</p></div><div data-bbox=\"619 104 659 925\" data-label=\"Text\"><p>○此う町本家表家そるのと甲相き家一様家とかなと系序け家安</p></div><div data-bbox=\"579 104 619 925\" data-label=\"Text\"><p>表門えつと田沼井彦そ介小家安表家同きそんじ本家津彦りこの本相例</p></div><div data-bbox=\"539 104 579 925\" data-label=\"Text\"><p>とて結来とまうたふ彦町に面仮力と極はと所家相ててて家とて田町</p></div><div data-bbox=\"499 104 539 925\" data-label=\"Text\"><p>家よりそんじ川橋家より家相家小家安大小家安きく大破そ小千人町</p></div><div data-bbox=\"459 104 499 565\" data-label=\"Text\"><p>さてや町とそんじ白山のこあてあは</p></div><div data-bbox=\"419 104 459 925\" data-label=\"Text\"><p>○小石川橋家院表門柳町町家祖家と自清と家多く傍色院中さ</p></div><div data-bbox=\"379 104 419 925\" data-label=\"Text\"><p>そんじ門大木殿家めとととそんじと百坂極家えつ小家安きく大破大源</p></div><div data-bbox=\"339 104 379 925\" data-label=\"Text\"><p>辺紀家安清と家多く松平大寺及家安大木家おめそんじ家同きう</p></div><div data-bbox=\"299 104 339 400\" data-label=\"Text\"><p>あてん坂白山家安家おし</p></div><div data-bbox=\"259 104 299 925\" data-label=\"Text\"><p>○駒込進分より玉子返第十家橋毛を巴志く彼そんじ又結家ケ家屋う</p></div><div data-bbox=\"219 104 259 925\" data-label=\"Text\"><p>家野より庚申橋もまで橋町表町の家く紀家安小家安家清と傾くりの</p></div><div data-bbox=\"179 104 219 925\" data-label=\"Text\"><p>移家安院の門内家安の様門をてて大樹のめ例そて家百中うりまご</p></div><div data-bbox=\"139 104 179 585\" data-label=\"Text\"><p>板橋宿れ家そんじ傾き所家清と大破そ</p></div><div data-bbox=\"99 104 139 755\" data-label=\"Text\"><p>○玉子橋親の社橋宿の家いそんじそくう所家も又清し</p></div><div data-bbox=\"59 104 99 925\" data-label=\"Text\"><p>○上板橋ねり家の通家清と家多くいぬのの良材へ極付うりといふ大樹家</p></div>",
+      "image_size": [
+        1796,
+        1448
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 1286,
+      "preprocess_ms": 819.7649999856949,
+      "first_token_ms": 38195.04000008106,
+      "decode_ms": 79358.66499996185,
+      "tok_per_s": 16.192308678587494,
+      "elapsed_ms": 118373.47000002861
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 12039
+}

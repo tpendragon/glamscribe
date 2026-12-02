@@ -1,0 +1,7 @@
+寿县档案馆指南 (1990), first table-of-contents page (目录). Letterpress/typewriter-like bold simplified Chinese, horizontal left-to-right lines; show-through from the verso (mirrored text) ignored.
+Structure: title 目录; entries = title, dot leaders, page number at right. Leaders dropped; page number appended after one space. Indentation levels (sections, 全宗, 号目录) not encoded. Footer page number "—1—" kept as the last line of ID.md (not in table JSON).
+Judgement calls: (一)…(五) rendered with full-width parentheses （）; wide gap between "第N号全宗"/"N号目录" and the name rendered as a full-width space. Page numbers are printed with letter-spaced digits ("1 1", "2 0"), joined as 11, 20. Arabic numerals in "N号目录" kept half-width as printed.
+Doubtful: the third 号目录 entry (宣传部) is printed with a glyph that looks like "8" (closed loops), although the sequence implies 3; kept as printed "8" (sic) — models reading "3" are understandable. 委 in 县委办公室 has a broken/odd top stroke but is clearly 委.
+Table JSON: rows are ["heading", text] or ["entry", text, page].
+Confidence: high (characters); medium for the 8/3 glyph.
+Transcribed by eye by a subagent (2026-11-30); not yet checked against model outputs.

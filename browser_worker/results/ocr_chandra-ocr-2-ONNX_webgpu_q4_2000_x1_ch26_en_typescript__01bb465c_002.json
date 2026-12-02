@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7682.924999952316,
+  "results": [
+    {
+      "spec": "en_typescript__01bb465c_002",
+      "text": "<div data-bbox=\"260 196 771 243\" data-label=\"Section-Header\"><p>Sixtieth Meeting of the Economic and Financial Group<br/>Council on Foreign Relations<br/>November 18, 1944</p></div><div data-bbox=\"173 272 848 335\" data-label=\"Text\"><p>The Economic and Financial Group of the War and Peace Studies Project held its sixtieth meeting at 4:30 P.M., on November 18, 1944 at 45 East 65th Street, New York. The agenda is attached hereto (Appendix II).</p></div><div data-bbox=\"172 350 907 426\" data-label=\"Text\"><p>Present were: Jacob Viner, joint rapporteur, presiding; Arthur D. Gayer, research secretary; Percy W. Bidwell; Edwin F. Chiniund; Lauchlin Currie; William Diebold, Jr.; Calvin B. Hoover; Winfield W. Riefler; Eugene Staley; Leroy D. Stinebower; Richard C. Snyder. Discussion continued after dinner until 10:30 P.M.</p></div><div data-bbox=\"605 457 780 473\" data-label=\"Text\"><p>Richard C. Snyder</p></div><div data-bbox=\"576 487 817 504\" data-label=\"Text\"><p>Administrative Secretary</p></div>",
+      "image_size": [
+        1429,
+        1819
+      ],
+      "prompt_tokens": 3010,
+      "new_tokens": 356,
+      "preprocess_ms": 752.8899999856949,
+      "first_token_ms": 35335.59500002861,
+      "decode_ms": 21624.230000019073,
+      "tok_per_s": 16.41676952195231,
+      "elapsed_ms": 57712.71500003338
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 12266
+}

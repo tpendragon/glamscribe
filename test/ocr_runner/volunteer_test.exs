@@ -322,6 +322,30 @@ defmodule OcrRunner.VolunteerTest do
     assert "browser-kraken-ppocr" in OcrRunner.Models.browser_pipelines()
   end
 
+  test "clean cuts a model's runaway repetition to one occurrence, as the native pipeline does" do
+    # Chandra looping to its token limit on an Arabic manuscript
+    loop = String.duplicate("<u>دمی</u> <u>یرمی</u> <u>رمیاً</u> <u>پم</u> ", 60)
+    html = "<p>واللذات</p>\n<p>" <> loop <> "</p>"
+
+    text = Volunteer.clean(%{"pipeline" => "browser-chandra2", "text" => html})["text"]
+    assert text =~ "واللذات"
+    assert String.length(text) < 60
+
+    [region] =
+      Volunteer.clean(%{
+        "pipeline" => "browser-lighton3-1b",
+        "regions" => [%{"bbox" => [0, 0, 10, 10], "label" => "text", "text" => loop}]
+      })["regions"]
+
+    assert String.length(region["text"]) < 120
+
+    # ordinary text is untouched
+    prose = "Una línea de texto.\nOtra línea, distinta de la primera."
+
+    assert Volunteer.clean(%{"pipeline" => "browser-lighton3-1b", "text" => prose})["text"] ==
+             prose
+  end
+
   test "clean_regions caps the count and tolerates non-lists" do
     many = for i <- 1..600, do: %{label: "text", bbox: [i, i, i + 1, i + 1]}
     assert length(Volunteer.clean_regions(many)) == 500

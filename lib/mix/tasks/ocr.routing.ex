@@ -47,5 +47,8 @@ defmodule Mix.Tasks.Ocr.Routing do
 
   defp show(c),
     do:
-      "accurate #{c["accurate"]}, volunteers #{c["volunteer"]}#{if c["read"], do: " " <> inspect(c["read"]), else: ""}"
+      "accurate #{c["accurate"]}#{read(c["accurate_read"])}, volunteers #{c["volunteer"]}#{read(c["read"])}"
+
+  defp read(nil), do: ""
+  defp read(r), do: " " <> inspect(r)
 end

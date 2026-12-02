@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 10522.360000014305,
+  "results": [
+    {
+      "spec": "en_handwriting__e63847cc_002",
+      "text": "<div data-bbox=\"549 54 941 132\" data-label=\"Text\"><p>With the Merchants Desk before me<br/>Greenwood Valley, Sat. June 15<sup>th</sup> 1861.</p></div><div data-bbox=\"112 108 251 134\" data-label=\"Text\"><p>Dear sister,</p></div><div data-bbox=\"57 136 942 495\" data-label=\"Text\"><p>Excuse the \"tip top\" style of commencement as I am desirous to say a great deal in this letter. Yours of May 3<sup>rd</sup> &amp; 17<sup>th</sup> combined came safely this morning. I have written innumerable letters to you all since I left, and this is the second only that has made its appearance. I feel assuredly it is welcome and mine - like old prof. Berg's \"brutal features it is 'thier's welcome'\". Why did all you and Angelini's letter and tell me about the Doctr. school? Then there is something dark about little Bates is there? I'll don't dare to take good care of him as I shall hold her responsible for all damage done in my absence - since you have been to the synagogue I suppose anything must be \"a little more than considerable\" to cause you to say \"it beats the fons\". Tell \"Vigil-Deer\" we are under investigation for her kind feelings and would return in time if we could -</p></div><div data-bbox=\"84 487 928 642\" data-label=\"Text\"><p>we are mightily accommodated by Aunt Sally Wilson's reports or how <u>conveniently</u>. We doubt it came from the depths of her heart (?) Happy to hear that George has recovered from this \"cramp\", but let the place himself, in a very precarious situation. I'll send him the history of an unfortunate Shanghaian hissing he will avoid crowing &amp; strutting while belonging to that race.</p></div><div data-bbox=\"78 640 944 947\" data-label=\"Text\"><p>Tell Betsey, I hope she will always live &amp; if Mother don't move. It gave me great pleasure to hear of the demise of Mrs. Col. W. I sent Ophelia a letter by the steamer which sail to-day (I believe) also papers to you and Susan. I'm fearful you never will be brave rec'd the very long letter I sent you descriptive of the whole journey, scenery &amp;c - It was sent by a friend of Bates', I think it a strange that Geddes should have moved to Mr. Todd's - I presume his business must be something that calls him frequently from home thus rendering it disagreeable to Susan or he would not have moved there. Then gossip is afloat - I'll tell the folks if we do not go to China from here and there make a tour of Europe we shall return this winter</p></div>",
+      "image_size": [
+        1312,
+        1524
+      ],
+      "prompt_tokens": 2413,
+      "new_tokens": 682,
+      "preprocess_ms": 646.8149999976158,
+      "first_token_ms": 28332.819999992847,
+      "decode_ms": 47015.35500001907,
+      "tok_per_s": 14.484629542831778,
+      "elapsed_ms": 75994.99000000954
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11528
+}

@@ -1,5 +1,5 @@
 // node browser_worker/bench/bench_ocr.mjs <port> <device> <dtype> <maxSide> <pages> [model]
-// env: MAX_RSS_MB=20000 (kill the browser above this), REGIONS=1 (layout, then each text region read separately) CROP_MAX=1540, BUFFER_CACHE=lazyRelease|disabled|simple|bucket, TAG, MAX_NEW, HEADED
+// env: MAX_RSS_MB=20000 (kill the browser above this), REGIONS=1 (layout, then each text region read separately; Kraken: KRAKEN_REGIONS=assign|crop) CROP_MAX=1540, BUFFER_CACHE=lazyRelease|disabled|simple|bucket, TAG, MAX_NEW, HEADED
 // Runs bench_ocr.html in Chromium (new headless, real GPU) and samples the browser's
 // total RSS with `ps` every 500 ms. Writes browser_worker/results/ocr_<tag>.json.
 import { chromium } from "playwright";
@@ -49,7 +49,7 @@ page.on("console", (m) => console.log("  [page]", m.text().slice(0, 300)));
 page.on("pageerror", (e) => console.log("  [pageerror]", String(e).slice(0, 500)));
 const url = `http://127.0.0.1:${port}/browser_worker/bench/bench_ocr.html?` + new URLSearchParams({ model, device, dtype, maxSide, pages, maxNewTokens: process.env.MAX_NEW || 2048,
   regions: process.env.REGIONS || "", cropMax: process.env.CROP_MAX || 1540, bufferCache: process.env.BUFFER_CACHE || "",
-  cropPixels: process.env.CROP_PIXELS || "", pageMax: process.env.PAGE_MAX || "", maxPixels: process.env.MAX_PIXELS || "" });
+  cropPixels: process.env.CROP_PIXELS || "", krakenRegions: process.env.KRAKEN_REGIONS || "", pageMax: process.env.PAGE_MAX || "", maxPixels: process.env.MAX_PIXELS || "" });
 await page.goto(url);
 let seen = 0;
 const tracer = setInterval(async () => {

@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7771.469999909401,
+  "results": [
+    {
+      "spec": "en_handwriting__2784a5f4_020",
+      "text": "<div data-bbox=\"875 42 908 62\" data-label=\"Page-Header\">13</div><div data-bbox=\"47 56 956 972\" data-label=\"Text\"><p>Marched 24 Miles -<br/>The clouds all day<br/>were very heavy, but yet<br/>beautiful - one Mule<br/>gave out - Received<br/>a note from A' Bannon<br/>stating that he only<br/>invoiced 57 Miles, this<br/>releases Reynolds to<br/>drives from the charge<br/>of losing a mule which<br/>passed a part of the<br/>afternoon in admiring<br/>two Bulls on different<br/>sides of the stream, making<br/>the least fly, and uttering<br/>deep mouthed defiance<br/>neither would drop his</p></div>",
+      "image_size": [
+        1301,
+        1998
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 197,
+      "preprocess_ms": 758.9350000619888,
+      "first_token_ms": 34258.06499993801,
+      "decode_ms": 11927.504999995232,
+      "tok_per_s": 16.432606819286878,
+      "elapsed_ms": 46944.50499999523
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11854
+}

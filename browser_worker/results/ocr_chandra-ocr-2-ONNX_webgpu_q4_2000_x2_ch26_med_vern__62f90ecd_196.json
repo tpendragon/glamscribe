@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8728.495000004768,
+  "results": [
+    {
+      "spec": "med_vern__62f90ecd_196",
+      "text": "<div data-bbox=\"728 72 765 98\" data-label=\"Page-Header\"><p>96</p></div>\n<div data-bbox=\"82 62 708 782\" data-label=\"Text\">\n<p>that shuld do much harme to his seed. And he saide soth<br/>\n  for the good kyng Edward was meded with mercy &amp;<br/>\n  with ferfenesse with mercy ayenst his Enemyes of wa<br/>\n  his And after of Scotland with ferfenesse when he putt<br/>\n  hem to deith for there falsenesse and traitorye as they had<br/>\n  desued hit and wel kept he Englonde fro cold and hete for<br/>\n  he kepte hit from alle maner of Enemyes that came up<br/>\n  on hym to dou hym any wrong. And wel greged he his<br/>\n  mouth whenu he conquerid hit through dynt of sworde<br/>\n  for the pryue kelwyn and daunt his brother kee ad mor<br/>\n  man were don vnto deith for there falsenes and there soth<br/>\n  And he sett on fote on wylle whau he conquerid ther<br/>\n  wylle At which conquest there stayne xxxv thousand p. vii.<br/>\n  hundred oute take hem that were bent in the red hall<br/>\n  And the wallis that he here make shalbe noyous vnto his seed<br/>\n  as men shal here afterwarde in the lyff of h Edward<br/>\n  of Carnatban his sonn. And yet saide Merlyn that he<br/>\n  shuld make cyders crym blode and with brayne also and<br/>\n  that seemed well in his warres there that he had the may<br/>\n  trye. And yet Merlyn saide that there shuld com a xxi<br/>\n  pte oute of the North west during the regne of pe fore<br/>\n  saide dragon that shuld be led by an Ayll greghound that<br/>\n  the dragon shuld colvne a kyng that afterwarde shuld<br/>\n  be oler the see for drede of pe dragon withoute comyn<br/>\n  ayen And that was proved by h John Hayloll that kyng<br/>\n  Edwarde made to be kyng of Scotland that falslyth arose<br/>\n  ayenst hym and afterwarde he freed into his olvne londis<br/>\n  of strance and never com ayen into Scotland for drede<br/>\n  of kyng Edwarde. And yet saide Merlyn the xxiij pte<br/>\n  that shuld lede the greghound shul be faderles vnto a cer<br/>\n  tayne tyme and he saide soth for if the xxiij pte of Scotland<br/>\n  greetly were diseasid sith that h John Hayloll her kyng<br/>\n  feld fro Scotland. And yet saide Merlyn that the sonn<br/>\n  shuld becom th in his tyme as red as any blode in toke<br/>\n  myng of greet mortalite of xxiij pte and that was well<br/>\n  knolwed when the stotte were stayne. And sith saide<br/>\n  Merlyn that the dragon shuld noyess a foy that shuld<br/>\n  mede here her ayenst hym and it shuld not hystyme</p>\n</div>\n<div data-bbox=\"125 885 315 905\" data-label=\"Text\"><p>...m...m...m...</p></div>",
+      "image_size": [
+        1343,
+        1936
+      ],
+      "prompt_tokens": 3007,
+      "new_tokens": 861,
+      "preprocess_ms": 794.1699999570847,
+      "first_token_ms": 34946.44000005722,
+      "decode_ms": 51646.674999952316,
+      "tok_per_s": 16.651604386938637,
+      "elapsed_ms": 87387.28499996662
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      96,
+      1,
+      9619,
+      {
+        "browser": 197,
+        "gpu-process": 2019,
+        "utility": 95,
+        "renderer": 7309
+      }
+    ]
+  ],
+  "peak_rss_mb": 11217
+}

@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9409.050000071526,
+  "results": [
+    {
+      "spec": "fa_print__f67423c8_000",
+      "text": "<div data-bbox=\"347 53 617 167\" data-label=\"Text\"><p>بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p></div><div data-bbox=\"145 194 842 256\" data-label=\"Section-Header\"><h2>ضمیمه شماره ۷ تخت جمشید *</h2></div><div data-bbox=\"145 322 829 669\" data-label=\"Text\"><p>برای استحضار خواطر عموم طبقات خاصه ذوات مقدسه حجج اسلام از<br/>یوم پنجشنبه چهارم شهر جاری صبح ها در مسجد مرحوم حاج میرزا هادی<br/>(مرکز احرار) از طرف ملیون از اول آفتاب تا سه ساعت از آفتاب گذشته<br/>لواى عزای آل الله بر پاست چون ذکر مناقب و مصائب آل الله هم از عمارات<br/>مساجد است بمصادق آیه شریفه ﴿انما یعمر مساجد الله من آمن بالله<br/>والیوم الآخر الخ﴾ تشریف فرما شده و بصرف فتحان قهوه تلخی و بکاء<br/>بر سبط رسول صلی الله علیه وآله ملیون را مرهون خود سازند</p></div><div data-bbox=\"348 722 594 757\" data-label=\"Text\"><p>چهارم شهر صفر المظفر ۱۳۴۳</p></div><div data-bbox=\"143 808 559 843\" data-label=\"Text\"><p>از طرف ملیون (محمد کاظم ذو الریاستین زاده)</p></div><div data-bbox=\"377 902 595 933\" data-label=\"Page-Footer\"><p>شیراز — مطبع مصطفوی</p></div>",
+      "image_size": [
+        1461,
+        1780
+      ],
+      "prompt_tokens": 3021,
+      "new_tokens": 438,
+      "preprocess_ms": 830.6050000190735,
+      "first_token_ms": 37051.74500000477,
+      "decode_ms": 26995.31499993801,
+      "tok_per_s": 16.187994101976713,
+      "elapsed_ms": 64877.66499996185
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11064
+}

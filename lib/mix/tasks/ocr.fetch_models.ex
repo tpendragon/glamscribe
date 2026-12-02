@@ -1,13 +1,13 @@
 defmodule Mix.Tasks.Ocr.FetchModels do
-  @shortdoc "Download and verify model weights (GGUF for bin/llama, page models)"
+  @shortdoc "Download and verify model weights (GGUF for native/llama/serve, page models)"
   @moduledoc """
-      mix ocr.fetch_models                  # everything in llama/weights.json
+      mix ocr.fetch_models                  # everything in native/llama/weights.json
       mix ocr.fetch_models chandra2-q8      # one preset (plus its projector)
       mix ocr.fetch_models page-models      # router, script and layout models for workers
       mix ocr.fetch_models --list
       mix ocr.fetch_models page-models --root priv/data   # into another tree
 
-  GGUF files land in gguf/; page models in router/model/ and
+  GGUF files land in native/gguf/; page models in router/model/ and
   model_server/models/ (from tpendragon/ocr-runner-page-models, at the
   commit the manifest pins), for command-line volunteers and the benches.
   Every file is checked against the pinned SHA-256.

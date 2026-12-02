@@ -1,0 +1,134 @@
+{
+  "model": "tpendragon/LightOnOCR-3-1B-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1540,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 2646.0849999189377,
+  "results": [
+    {
+      "spec": "table_es__024722a2_002",
+      "text": "# ÍNDICE\n\n<table>\n  <tr>\n    <td>1</td>\n    <td>¿Cómo se elabora el Presupuesto?</td>\n    <td>6</td>\n  </tr>\n  <tr>\n    <td>2</td>\n    <td>¿Qué contempla la Ley 61-18 del Presupuesto General del Estado 2019?</td>\n    <td>7</td>\n  </tr>\n  <tr>\n    <td>3</td>\n    <td>Principales variables macroeconómicas que se usaron para elaborar la Ley No. 61-18 del Presupuesto General del Estado 2019</td>\n    <td>8</td>\n  </tr>\n  <tr>\n    <td>4</td>\n    <td>Pilares fundamentales que sirvieron de base para la elaboración de la Ley No. 61-18 del Presupuesto General del Estado 2019</td>\n    <td>9</td>\n  </tr>\n  <tr>\n    <td>5</td>\n    <td>De cada 100 pesos que reciba el gobierno en 2019 provendrán de</td>\n    <td>10</td>\n  </tr>\n  <tr>\n    <td>6</td>\n    <td>En el 2019, se tomará prestado de</td>\n    <td>11</td>\n  </tr>\n  <tr>\n    <td>7</td>\n    <td>Cada 100 pesos que gaste el Gobierno se destinarán a</td>\n    <td>12</td>\n  </tr>\n  <tr>\n    <td>8</td>\n    <td>¿Quién lo gastará? (Clasificación Institucional) Milones RDS</td>\n    <td>13</td>\n  </tr>\n  <tr>\n    <td>9</td>\n    <td>¿En qué se gastará? (Clasificación Económica) Milones RDS</td>\n    <td>14</td>\n  </tr>\n  <tr>\n    <td>10</td>\n    <td>Principales proyectos de inversión Milones RDS</td>\n    <td>15</td>\n  </tr>\n  <tr>\n    <td>11</td>\n    <td>¿Para qué se gastará? (Clasificación Funcional) Milones RDS</td>\n    <td>16</td>\n  </tr>\n  <tr>\n    <td>12</td>\n    <td>Para el 2019 se continuará con la reducción del déficit del Gobierno</td>\n    <td>17</td>\n  </tr>\n  <tr>\n    <td>13</td>\n    <td>¿Dónde se consigue más información acerca del Presupuesto?</td>\n    <td>18</td>\n  </tr>\n  <tr>\n    <td>14</td>\n    <td>Glosario</td>\n    <td>20</td>\n  </tr>\n</table>\n",
+      "image_size": [
+        1540,
+        601
+      ],
+      "prompt_tokens": 1244,
+      "new_tokens": 723,
+      "preprocess_ms": 109.0550000667572,
+      "first_token_ms": 2870.485000014305,
+      "decode_ms": 16225.125,
+      "tok_per_s": 44.498886757420976,
+      "elapsed_ms": 19204.665000081062
+    },
+    {
+      "spec": "table_es__b9e263ba_001",
+      "text": "# TARIFAS YVKE MUNDIAL 550 AM\n\n<table>\n  <thead>\n    <tr>\n      <th>NORMAL</th>\n      <th>20\"</th>\n      <th>30\"</th>\n      <th>40\"</th>\n      <th>60\"</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>LUNES A VIERNES</td>\n      <td>1,496,880.00</td>\n      <td>2,245,320.00</td>\n      <td>2,993,760.00</td>\n      <td>4,490,640.00</td>\n    </tr>\n    <tr>\n      <td>LUNES A SABADO</td>\n      <td>1,774,080.00</td>\n      <td>2,633,400.00</td>\n      <td>4,019,400.00</td>\n      <td>5,308,380.00</td>\n    </tr>\n    <tr>\n      <td>LUNES A DOMINGO</td>\n      <td>2,037,420.00</td>\n      <td>3,049,200.00</td>\n      <td>4,670,820.00</td>\n      <td>6,098,400.00</td>\n    </tr>\n  </tbody>\n</table>\n\n## SELECTIVO\n\n<table>\n  <thead>\n    <tr>\n      <th>LUNES A VIERNES</th>\n      <th>2,217,600.00</th>\n      <th>3,339,600.00</th>\n      <th>4,461,600.00</th>\n      <th>6,692,400.00</th>\n    </tr>\n    <tr>\n      <th>LUNES A SABADO</th>\n      <th>2,626,800.00</th>\n      <th>3,946,800.00</th>\n      <th>5,266,800.00</th>\n      <th>7,912,080.00</th>\n    </tr>\n    <tr>\n      <th>LUNES A DOMINGO</th>\n      <th>3,036,000.00</th>\n      <th>4,567,200.00</th>\n      <th>6,072,000.00</th>\n      <th>9,136,314.00</th>\n    </tr>\n  </thead>\n</table>\n\n## INTERDIARIO\n\n<table>\n  <thead>\n    <tr>\n      <th>LUNES A SABADO</th>\n      <th>831,600.00</th>\n      <th>1,316,700.00</th>\n      <th>1,871,100.00</th>\n      <th>2,633,400.00</th>\n    </tr>\n  </thead>\n</table>\n\n## SUELTAS\n\n<table>\n  <thead>\n    <tr>\n      <th>NORMAL</th>\n      <th>98,406.00</th>\n      <th>123,354.00</th>\n      <th>151,559.10</th>\n      <th>194,040.00</th>\n    </tr>\n    <tr>\n      <th>SELECTIVA</th>\n      <th>149,688.00</th>\n      <th>187,110.00</th>\n      <th>234,234.00</th>\n      <th>291,060.00</th>\n    </tr>\n  </thead>\n</table>\n\n<table>\n  <tbody>\n    <tr>\n      <td>Noticiero Matutino</td>\n      <td>4,989,600.00</td>\n    </tr>\n    <tr>\n      <td>Noticiero Meridiano</td>\n      <td>4,989,600.00</td>\n    </tr>\n    <tr>\n      <td>Noticiero Vespertino</td>\n      <td>4,989,600.00</td>\n    </tr>\n    <tr>\n      <td>Todos los Noticieros</td>\n      <td>14,968,800.00</td>\n    </tr>\n    <tr>\n      <td>Programa de Opinión</td>\n      <td>4,989,600.00</td>\n    </tr>\n    <tr>\n      <td>7 AVANCES MATUTINOS 10\"</td>\n      <td>3,465,000.00</td>\n    </tr>\n    <tr>\n      <td>6 AVANCES VESPERTINOS 10\"</td>\n      <td>3,465,000.00</td>\n    </tr>\n  </tbody>\n</table>\n\n# TARIFAS NACIONALES 2005\n\nMUNDIAL MARGARITA 1020 AM • MUNDIAL LOS ANDES 1040 AM  \nY MUNDIAL ZULIA 1070 AM\n\n<table>\n  <thead>\n    <tr>\n      <th>NORMAL</th>\n      <th>20\"</th>\n      <th>30\"</th>\n      <th>40\"</th>\n      <th>60\"</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>LUNES A VIERNES</td>\n      <td>423,977.40</td>\n      <td>623,700.00</td>\n      <td>845,460.00</td>\n      <td>1,302,840.00</td>\n    </tr>\n    <tr>\n      <td>LUNES A SABADO</td>\n      <td>485,100.00</td>\n      <td>748,440.00</td>\n      <td>997,920.00</td>\n      <td>1,496,880.00</td>\n    </tr>\n    <tr>\n      <td>LUNES A DOMINGO</td>\n      <td>579,348.00</td>\n      <td>859,320.00</td>\n      <td>1,150,380.00</td>\n      <td>1,663,200.00</td>\n    </tr>\n  </tbody>\n</table>\n\n## SELECTIVO\n\n<table>\n  <thead>\n    <tr>\n      <th>LUNES A VIERNES</th>\n      <th>572,369.49</th>\n      <th>984,060.00</th>\n      <th>1,316,700.00</th>\n      <th>1,981,980.00</th>\n    </tr>\n    <tr>\n      <th>LUNES A SABADO</th>\n      <th>776,160.00</th>\n      <th>1,164,240.00</th>\n      <th>1,552,320.00</th>\n      <th>2,342,340.00</th>\n    </tr>\n    <tr>\n      <th>LUNES A DOMINGO</th>\n      <th>900,900.00</th>\n      <th>1,344,420.00</th>\n      <th>1,801,800.00</th>\n      <th>2,702,700.00</th>\n    </tr>\n  </thead>\n</table>\n\n## INTERDIARIO\n\n<table>\n  <thead>\n    <tr>\n      <th>LUNES A SABADO</th>\n      <th>334,926.90</th>\n      <th>374,220.00</th>\n      <th>498,960.00</th>\n      <th>748,440.00</th>\n    </tr>\n  </thead>\n</table>\n\n## SUELTAS\n\n<table>\n  <thead>\n    <tr>\n      <th>NORMAL</th>\n      <th>29,937.60</th>\n      <th>44,906.40</th>\n      <th>59,875.20</th>\n      <th>89,812.80</th>\n    </tr>\n    <tr>\n      <th>SELECTIVA</th>\n      <th>44,906.40</th>\n      <th>67,359.60</th>\n      <th>89,812.80</th>\n      <th>134,719.20</th>\n    </tr>\n  </thead>\n</table>\n",
+      "image_size": [
+        1540,
+        1119
+      ],
+      "prompt_tokens": 2252,
+      "new_tokens": 2282,
+      "preprocess_ms": 116.87000000476837,
+      "first_token_ms": 6469.649999976158,
+      "decode_ms": 74545.14999997616,
+      "tok_per_s": 30.598905495538336,
+      "elapsed_ms": 81131.66999995708
+    },
+    {
+      "spec": "table_es__97014d02_002",
+      "text": "176 - 28\n\n## Venezuela. Productos mas adquiridos por los hogares\n### Primer semestre 2011 al segundo semestre 2011\n\n<table>\n  <thead>\n    <tr>\n      <th colspan=\"2\">1<sup>er</sup> semestre 2011</th>\n      <th colspan=\"2\">2<sup>do</sup> semestre 2011</th>\n    </tr>\n    <tr>\n      <th>Productos</th>\n      <th>%</th>\n      <th>Productos</th>\n      <th>%</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr><td>Arroz</td><td>96,27</td><td>Harina de maíz</td><td>94,15</td></tr>\n    <tr><td>Harina de maíz</td><td>95,24</td><td>Arroz</td><td>94,12</td></tr>\n    <tr><td>Carne de pollo</td><td>95,02</td><td>Azúcar</td><td>93,13</td></tr>\n    <tr><td>Queso blanco</td><td>94,30</td><td>Cebolla</td><td>92,13</td></tr>\n    <tr><td>Azúcar</td><td>94,11</td><td>Carne de pollo</td><td>91,97</td></tr>\n    <tr><td>Cebolla</td><td>93,83</td><td>Queso blanco</td><td>91,30</td></tr>\n    <tr><td>Pasta alimenticia</td><td>93,62</td><td>Pasta alimenticia</td><td>91,29</td></tr>\n    <tr><td>Aceite</td><td>89,19</td><td>Huevo de gallina</td><td>88,24</td></tr>\n    <tr><td>Huevo de gallina</td><td>89,16</td><td>Aceite</td><td>86,30</td></tr>\n    <tr><td>Cate molido</td><td>89,14</td><td>Margarina</td><td>86,28</td></tr>\n  </tbody>\n</table>\n\nFuente: Instituto Nacional de Estadística, INE\n\n- Los tres productos que más adquieren los hogares desde el primer semestre de 2011 son: arroz, harina maíz y carne de pollo. En cambio en el segundo semestre de 2011 son: harina maíz, arroz y azúcar.\n\n- El porcentaje de hogares que adquiere arroz varió de 96,27% a 94,12% del primer semestre de 2011 al segundo semestre de 2011. Y para estos mismos periodos el porcentaje de hogares que adquiere harina de maíz varió de 95,24% a 94,15%.\n\n## Productos más comprados por los hogares en la Red Mercal\n### Primer semestre 2011 al segundo semestre 2011\n\n<table>\n  <thead>\n    <tr>\n      <th colspan=\"2\">1<sup>er</sup> semestre 2011</th>\n      <th colspan=\"2\">2<sup>do</sup> semestre 2011</th>\n    </tr>\n    <tr>\n      <th>Productos</th>\n      <th>Hogares</th>\n      <th>Productos</th>\n      <th>Hogares</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr><td>Azúcar</td><td>2.140.011</td><td>Arroz</td><td>2.188.233</td></tr>\n    <tr><td>Arroz</td><td>2.137.234</td><td>Azúcar</td><td>2.145.493</td></tr>\n    <tr><td>Leche en polvo completa</td><td>2.132.333</td><td>Leche en polvo completa</td><td>2.101.267</td></tr>\n    <tr><td>Aceite</td><td>2.015.482</td><td>Aceite</td><td>1.987.772</td></tr>\n    <tr><td>Atún enlatado</td><td>1.820.290</td><td>Pasta alimenticia</td><td>1.926.073</td></tr>\n    <tr><td>Carne de pollo</td><td>1.699.119</td><td>Carne de pollo</td><td>1.799.364</td></tr>\n    <tr><td>Pasta alimenticia</td><td>1.678.008</td><td>Margarina</td><td>1.729.101</td></tr>\n    <tr><td>Caraotas 2/</td><td>1.673.533</td><td>Atún enlatado</td><td>1.712.630</td></tr>\n    <tr><td>Sardina enlatada</td><td>1.498.883</td><td>Harina de maíz</td><td>1.656.484</td></tr>\n    <tr><td>Margarina</td><td>1.467.661</td><td>Lenteja</td><td>1.642.000</td></tr>\n  </tbody>\n</table>\n\nFuente: Instituto Nacional de Estadística, INE\n\n- Los cuatro productos más comprados por los hogares en la red Mercal para el primer y segundo semestre de 2011 son: Azúcar, Arroz y leche en polvo completa y Aceite.\n\n## Venezuela. Hogares que compran al menos un producto en la red Mercal, según estrato social,\n### Primer semestre 2011 al segundo semestre 2011\n\n<table>\n  <thead>\n    <tr>\n      <th rowspan=\"2\">Estratos</th>\n      <th colspan=\"2\">2011</th>\n      <th colspan=\"2\">2<sup>do</sup> semestre</th>\n    </tr>\n    <tr>\n      <th>1<sup>er</sup> semestre</th>\n      <th>%</th>\n      <th>Total</th>\n      <th>%</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr><td>Total</td><td>6.963.602</td><td>100,00</td><td>7.040.837</td><td>100,00</td></tr>\n    <tr><td>Total que adquiere en red Mercal</td><td>4.036.922</td><td>57,97</td><td>3.884.670</td><td>55,17</td></tr>\n    <tr><td>Estrato I, II y III</td><td>989.426</td><td>14,21</td><td>992.047</td><td>14,09</td></tr>\n    <tr><td>Estrato IV</td><td>2.274.394</td><td>32,66</td><td>2.205.790</td><td>31,33</td></tr>\n    <tr><td>Estrato V</td><td>773.102</td><td>11,10</td><td>686.833</td><td>9,75</td></tr>\n    <tr><td>Total que no adquiere en Red Mercal</td><td>2.926.680</td><td>42,03</td><td>3.156.167</td><td>44,83</td></tr>\n  </tbody>\n</table>\n\nFuente: Instituto Nacional de Estadística, INE\n\n## Hogares que compran al menos un producto en la red Mercal\n### Primer semestre 2011 al segundo semestre 2011\n\n<!-- Image: Bar chart showing \"Total hogares\" for \"Primer semestre 2011\" and \"Segundo semestre 2011\" -->\n- El número de hogares que compran al menos un alimento en la red Mercal varió de 4.036.922 hogares (57,97%) a 3.884.670 hogares (55,17%) entre el primer semestre del 2011 y segundo semestre del 2011.\n\n## Hogares que compran al menos un producto en la red Mercal, por estrato social por estrato social\n### Primer semestre 2011 al segundo semestre 2011\n\n<!-- Image: Bar chart showing \"Total hogares\" for \"Primer semestre 2011\" and \"Segundo semestre 2011\" by \"Estrato I, II y III\", \"Estrato IV\", \"Estrato V\" -->\n- El porcentaje de hogares del estrato V que compran al menos un alimento en la red mercal varió de 11,10% a 9,75% entre el primer semestre de 2011 y segundo semestre de 2011.\n\n- El porcentaje de hogares del estrato IV que compran al menos un alimento en la red mercal varió de 32,66% a 31,33% entre el primer semestre de 2011 y segundo semestre de 2011. Observando que es el estrato con mayor porcentaje que compran al menos un alimento en la red mercal en ambos semestres.\n\nPara mayor información del INE le invitamos a consultar nuestro Portal Web: http://www.ine.gob.ve Teléfonos: (0212) 201.02.16/02.74 RIF: G-20000024-4\n",
+      "image_size": [
+        1199,
+        1540
+      ],
+      "prompt_tokens": 2432,
+      "new_tokens": 2526,
+      "preprocess_ms": 136.3399999141693,
+      "first_token_ms": 7333.84500002861,
+      "decode_ms": 88370.17500007153,
+      "tok_per_s": 28.572988567669537,
+      "elapsed_ms": 95840.3600000143
+    },
+    {
+      "spec": "table_es__671d5344_007",
+      "text": "# Indicadores hidrocarburos\n\n## COCHABAMBA: PRODUCCIÓN DE GAS NATURAL Y PETRÓLEO, 2018(p)\n\n### GAS NATURAL\n**18.857** millones de pies cúbicos\n\n### PETRÓLEO\n**1,03** millones de barriles\n\nEn 2018, Cochabamba produjo **18.857 millones de pies cúbicos de gas natural**. Además, registró una producción de 1,03 millones de barriles de petróleo crudo.\n\nPor otra parte, en este departamento se observó la producción de **577.323 toneladas métricas de cemento**.\n\nFuente: Instituto Nacional de Estadística - Ministerio de Hidrocarburos  \n(p) Preliminar\n\n## COCHABAMBA: PRODUCCIÓN DE CEMENTO, 2018 (p)  \n(En toneladas métricas)\n\n**2018**  \nProducción **577.323**\n\nFuente: Instituto Nacional de Estadística  \n(p) Preliminar\n\nPlanta de cemento Coboce-Capinata\n\n---\n\n# Indicadores índice de precios al consumidor\n\n## REGIÓN METROPOLITANA KANATA⁽¹⁾: PRECIOS PROMEDIO ANUAL DE LOS PRODUCTOS MÁS IMPORTANTES DEL IPC, 2018\n\n<table>\n  <thead>\n    <tr>\n      <th>PRODUCTO</th>\n      <th>Cantidad</th>\n      <th>Precio promedio 2018 (Bs)</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr><td>Pan corriente</td><td>1 unidad</td><td>0,50</td></tr>\n    <tr><td>Arroz (de primera)</td><td>1 cuartilla</td><td>23,50</td></tr>\n    <tr><td>Fideo (pasta larga)</td><td>400 gramos</td><td>5,93</td></tr>\n    <tr><td>Carne de res pulpa especial</td><td>1 kilo</td><td>35,97</td></tr>\n    <tr><td>Carne de pollo</td><td>1 kilo</td><td>13,14</td></tr>\n    <tr><td>Leche pasteurizada</td><td>946 mililitros</td><td>5,93</td></tr>\n    <tr><td>Huevos</td><td>1 unidad</td><td>0,61</td></tr>\n    <tr><td>Tomate</td><td>1 cuartilla</td><td>14,97</td></tr>\n    <tr><td>Papa imilla</td><td>1 arroba</td><td>38,63</td></tr>\n    <tr><td>Pantalones jeans (hombre/mujer)</td><td>1 unidad</td><td>183,62</td></tr>\n    <tr><td>Camisas (hombre)</td><td>1 unidad</td><td>111,81</td></tr>\n    <tr><td>Calzados deportivos (hombre/mujer)</td><td>1 par</td><td>290,81</td></tr>\n    <tr><td>Detergente para lavar ropa</td><td>150 gramos</td><td>3,64</td></tr>\n    <tr><td>Detergentes para lavar vajilla</td><td>1,05 litros</td><td>15,71</td></tr>\n    <tr><td>Servicio de dentista</td><td>1 servicio</td><td>64,76</td></tr>\n    <tr><td>Almuerzo consumido fuera del hogar</td><td>1 unidad</td><td>12,26</td></tr>\n    <tr><td>Cena consumida fuera del hogar</td><td>1 unidad</td><td>12,98</td></tr>\n    <tr><td>Desayuno</td><td>1 unidad</td><td>4,74</td></tr>\n    <tr><td>Corte de cabello</td><td>1 servicio</td><td>19,46</td></tr>\n    <tr><td>Champú en frasco</td><td>340 mililitros</td><td>16,33</td></tr>\n    <tr><td>Papel higiénico</td><td>20 unidades</td><td>30,83</td></tr>\n  </tbody>\n</table>\n\nFuente: Instituto Nacional de Estadística  \n⁽¹⁾ Región Metropolitana de Kanata. Cercado, Guillacollo, Tiquipaya, Vinto, Sipe Sipe, Sacaba, Colcapirigua\n\nEl Índice de Precios al Consumidor (IPC) es un indicador que mide la variación de precios de un conjunto de bienes y servicios representativos del consumo de los hogares.\n\nEl IPC en la Región Metropolitana Kanata⁽¹⁾ registró una variación porcentual acumulada positiva de 1,60% durante el 2018. La división con mayor variación positiva en este período fue Salud con 6,26%.\n\nMercado La Cancha - Cochabamba\n\n12 13\n",
+      "image_size": [
+        1540,
+        1165
+      ],
+      "prompt_tokens": 2364,
+      "new_tokens": 1295,
+      "preprocess_ms": 165.38499999046326,
+      "first_token_ms": 7210.215000033379,
+      "decode_ms": 39043.295000076294,
+      "tok_per_s": 33.142694539420184,
+      "elapsed_ms": 46418.895000100136
+    },
+    {
+      "spec": "table_es__e607a16e_007",
+      "text": "# Cartelera\n\n## MARZO\n\n**JUEVES 10**  \nT/ 19.30 h / Radiotanda-GAM\n\n**VIERNES 11**  \nT/ 19.30 h / Radiotanda-GAM  \nT/ 20.30 h / Algernón, la angustia del conocimiento\n\n**SÁBADO 12**  \nT/ 19.30 h / Radiotanda-GAM  \nT/ 20.30 h / Algernón, la angustia del conocimiento\n\n**DOMINGO 13**  \nT/ 20.30 h / Algernón, la angustia del conocimiento\n\n**JUEVES 17**  \nT/ 19.30 h / Radiotanda-GAM  \nT/ 20.30 h / Algernón, la angustia del conocimiento\n\n**VIERNES 18**  \nT/ 19.30 h / Radiotanda-GAM  \nT/ 20 h / Happy End  \nT/ 20.30 h / Algernón, la angustia del conocimiento\n\n**SÁBADO 19**  \nT/ 19.30 h / Radiotanda-GAM  \nT/ 20 h / Happy End  \nT/ 20.30 h / Algernón, la angustia del conocimiento\n\n**DOMINGO 20**  \nT/ 19.30 h / Happy End  \nT/ 20.30 h / Algernón, la angustia del conocimiento\n\n**MIÉCOLES 23**  \nM/ 20 h / Javiera Mena\n\n**JUEVES 24**  \nT/ 20 h / Happy End  \nT/ 20.30 h / Algernón, la angustia del conocimiento\n\n**VIERNES 25**  \nT/ 20 h / Happy End  \nT/ 20.30 h / Algernón, la angustia del conocimiento\n\n**SÁBADO 26**  \nT/ 20 h / Happy End  \nT/ 20.30 h / Algernón, la angustia del conocimiento\n\n**DOMINGO 27**  \nT/ 19.30 h / Happy End  \nT/ 20.30 h / Algernón, la angustia del conocimiento\n\n**JUEVES 31**  \nT/ 19.30 h / Algernón, la angustia del conocimiento  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III\n\n## ABRIL\n\n**VIERNES 1**  \nT/ 19.30 h / Algernón, la angustia del conocimiento  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III\n\n**SÁBADO 2**  \nT/ 19.30 h / Algernón, la angustia del conocimiento  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III\n\n**DOMINGO 3**  \nC/ 19 h / Shakespeare en el cine  \nT/ 19.30 h / Algernón, la angustia del conocimiento  \nT/ 19.30 h / Happy End\n\n**MARTES 5**  \nC/ 19.30 h / Shakespeare en el cine\n\n**MIÉCOLES 6**  \nC/ 19.30 h / Shakespeare en el cine  \nT/ 20.30 h / Ricardo III\n\n**JUEVES 7**  \nA/ 19.30 h / Gabriela Mistral en cuento y música*  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III\n\n**VIERNES 8**  \nC/ 19.30 h / Shakespeare en el cine  \nT/ 20 h / Happy End  \nD/ 20 h / Danza contra el tiempo  \nT/ 20.30 h / Ricardo III\n\n**SÁBADO 9**  \nA/ 11 h / Feria Vinilo Libre  \nC/ 18 h / Shakespeare en el cine  \nT/ 20 h / Happy End  \nD/ 20 h / Danza contra el tiempo  \nT/ 20.30 h / Ricardo III\n\n**DOMINGO 10**  \nC/ 19 h / Shakespeare en el cine  \nT/ 19.30 h / Happy End\n\n**MIÉCOLES 13**  \nT/ 20.30 h / Ricardo III\n\n**JUEVES 14**  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III\n\n**VIERNES 15**  \nT/ 20 h / Perfoconferencia: Shakespeare, nuestro contemporáneo  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III\n\n**SÁBADO 16**  \nT/ 20 h / Perfoconferencia: Shakespeare, nuestro contemporáneo  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III\n\n**DOMINGO 17**  \nT/ 19.30 h / Happy End\n\n**MARTES 19**  \nA/ 19.30 h / Lectura de Teatros Ejemplares*\n\n**MIÉCOLES 20**  \nA/ 12 h / Foro: Lectura de Teatros Ejemplares  \nA/ 19.30 h / Lectura de Teatros Ejemplares*  \nT/ 20.30 h / Ricardo III\n\n**JUEVES 21**  \nT/ 20 h / Perfoconferencia: Shakespeare, nuestro contemporáneo  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III\n\n**VIERNES 22**  \nT/ 19 h / Las horas negras  \nT/ 20 h / Perfoconferencia: Shakespeare, nuestro contemporáneo  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III\n\n**SÁBADO 23**  \nT/ 19 h / Las horas negras  \nT/ 20 h / Perfoconferencia: Shakespeare, nuestro contemporáneo  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III\n\n**DOMINGO 24**  \nT/ 18 h / Las horas negras  \nT/ 19.30 h / Happy End\n\n**MIÉCOLES 27**  \nA/ 19.30 h / Lanzamiento libro Panorama: el valor de los animales\n\n**JUEVES 28**  \nT/ 19 h / Las horas negras  \nT/ 20 h / Happy End\n\n**VIERNES 29**  \nD/ 19 h / Día de la Danza  \nT/ 19 h / Las horas negras  \nT/ 20 h / Happy End\n\n**SÁBADO 30**  \nT/ 19 h / Las horas negras  \nT/ 20 h / Happy End\n\n*Previo retiro de entradas desde una semana antes de la primera función\n\n---\n\n## EXPOSICIONES E INSTALACIONES:\n\n**Motivos de barro**  \nHasta el 30 Abr  \nSala MAPA- Arte Popular\n\n**Panorama: El valor de los animales**  \n10 Mar al 29 Mayo  \nSala Artes Visuales\n\n**Calendarios japoneses**  \n8 al 31 Mar  \nBiblioGAM\n\n**Manos Libres, arte en prisión**  \n6 al 30 Abr  \nBiblioGAM\n\n---\n\n## SIMBOLOGÍA\n\nT/ Teatro  \nD/ Danza  \nM/ Música  \nC/ Cine  \nA/ Actividad\n\n---\n\nProgramación sujeta a cambios. Revisa gam.cl\n\n---\n\nAUSPICIADOR INSTITUCIONAL  \nMEDIA PARTNERS\n\nEL MERCURIO  \nCNN CHILE  \nDIAL  \nRIOLAB®  \nGlobalNews  \nIntelligent Media Search & Analysis\n\n14 15\n",
+      "image_size": [
+        1540,
+        1121
+      ],
+      "prompt_tokens": 2308,
+      "new_tokens": 1913,
+      "preprocess_ms": 116.56499993801117,
+      "first_token_ms": 6740.889999985695,
+      "decode_ms": 60458.06500005722,
+      "tok_per_s": 31.625226510279322,
+      "elapsed_ms": 67315.51999998093
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      22,
+      1,
+      2810,
+      {
+        "browser": 192,
+        "gpu-process": 502,
+        "utility": 92,
+        "renderer": 2025
+      }
+    ],
+    [
+      103,
+      2,
+      2824,
+      {
+        "browser": 195,
+        "gpu-process": 513,
+        "utility": 92,
+        "renderer": 2024
+      }
+    ],
+    [
+      199,
+      3,
+      2807,
+      {
+        "browser": 195,
+        "gpu-process": 511,
+        "utility": 92,
+        "renderer": 2010
+      }
+    ],
+    [
+      246,
+      4,
+      2883,
+      {
+        "browser": 195,
+        "gpu-process": 540,
+        "utility": 92,
+        "renderer": 2056
+      }
+    ]
+  ],
+  "peak_rss_mb": 3302
+}

@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8409.344999909401,
+  "results": [
+    {
+      "spec": "en_typescript__152e0300_001",
+      "text": "<div data-bbox=\"405 72 609 85\" data-label=\"Section-Header\"><p>DEPARTMENT OF STATE</p></div><div data-bbox=\"338 111 675 127\" data-label=\"Section-Header\"><p>OFFICE OF THE SECRETARY</p></div><div data-bbox=\"396 144 706 159\" data-label=\"Text\"><p>MEMORANDUM, DECEMBER 23, 1915.</p></div><div data-bbox=\"182 191 875 358\" data-label=\"Text\"><p>It is most gratifying to me to be able to welcome you, gentlemen, and to assure you how <del>I</del> honored I feel to be your host on this occasion, where so many distinguished men are gathered from all parts of the continent in the spirit of cooperation and good will which has become the dominant influence in the international relations of the Republics of America.</p></div><div data-bbox=\"182 374 879 481\" data-label=\"Text\"><p>I cannot but congratulate myself that I occupy a position in this Government which gives me opportunity to encourage this spirit and to participate in this great Congress which has so many possibilities for mutual good.</p></div><div data-bbox=\"182 496 889 727\" data-label=\"Text\"><p>A few days ago I was looking at a map of this hemisphere when I was struck by a geographical fact, which was new to me and may be new to you. It is this: There are twenty-one American Republics. Through one of these, Panama, extends the Interoceanic Canal. To the north of Panama are ten Republics, including those in the Carribbean Sea; and to the South are ten republics. Thus the Canal is the political center of Pan America which physically separates but commercially unites the two groups of our American Family of Nations.</p></div><div data-bbox=\"182 741 908 910\" data-label=\"Text\"><p>This channel, the greatest feat of man's ingenuity and labor which the world has witnessed, is the great artery of the Americas, it pulses with the sympathy of mutual interests, and bears on its tide the merchant navies of our nations, laden with the products of the north and south. Though the title may rest in the United States the actual possession is that of all America. Across this great waterway the Republics of the</p></div>",
+      "image_size": [
+        1417,
+        1835
+      ],
+      "prompt_tokens": 2953,
+      "new_tokens": 570,
+      "preprocess_ms": 753.4499999284744,
+      "first_token_ms": 33221.46500003338,
+      "decode_ms": 34691.10500001907,
+      "tok_per_s": 16.401898988218658,
+      "elapsed_ms": 68666.01999998093
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      77,
+      1,
+      9089,
+      {
+        "browser": 195,
+        "gpu-process": 1808,
+        "utility": 92,
+        "renderer": 6994
+      }
+    ]
+  ],
+  "peak_rss_mb": 10397
+}

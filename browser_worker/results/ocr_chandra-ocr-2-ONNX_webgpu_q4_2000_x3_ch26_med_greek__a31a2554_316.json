@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9646.920000076294,
+  "results": [
+    {
+      "spec": "med_greek__a31a2554_316",
+      "text": "<div data-bbox=\"153 49 186 72\" data-label=\"Page-Header\"><p>Τ</p></div>\n<div data-bbox=\"790 68 825 82\" data-label=\"Page-Header\"><p>103</p></div>\n<div data-bbox=\"35 110 375 880\" data-label=\"Text\">\n<p>\n    ἡ ἡσὸς ὅδε<br/>\n    λέξασθε + ἄλ<br/>\n    λήμ' ὅδε λεβρά<br/>\n    μιν ἱμάς + ἡν<br/>\n    ὅθικαι ἱμάς. ἱ<br/>\n    μαι ἱμείσ' ὑσσή<br/>\n    τε. ἡναι καρπὸν<br/>\n    φερητὸ. ἡναι ὀκδρ<br/>\n    πῶς ἱμῶν μὲν +<br/>\n    ἱναι ὅτι ἄμ' αὐτῇ<br/>\n    σιτὸ τὸν ὥραι.<br/>\n    ὅν τῷ ὀνοματί<br/>\n    μου. δὲ ἱμῶν +<br/>\n    αὐτὰ δρ τὸ ἄλο<br/>\n    μαι ἱμῶν. ἱναι α<br/>\n    γναυτὰ ἄλλη<br/>\n    λου + εἰ ὀκὸς<br/>\n    μος ἱμάς μισή.<br/>\n    γνη μὸς κετὸς ὅτι<br/>\n    ὅμοι ὥραι τὸν ὑ\n  </p>\n</div>\n<div data-bbox=\"415 110 755 880\" data-label=\"Text\">\n<p>\n    μῶν μὲν μισή κετ<br/>\n    ὅ δ' ἐκ τὸν κόσμον<br/>\n    ἡ τε. ὀκὸς μὲν αἱ.<br/>\n    τὸ ἱλῶν ὅ φ' ἱλῶ +<br/>\n    ὅτι δ' ὅ δ' ἐκ τὸν κόσ<br/>\n    μον ὀνικ' ἄθ' ἄλ<br/>\n    λήμ' ὅδε λεβρά<br/>\n    μιν ἱμάς ὅ δ' ἐκ τὸν<br/>\n    κόσμον ὅ δ' αὐτὸν<br/>\n    τὸς μισή ἱμάς<br/>\n    ὀκὸς μὲν + μὲν<br/>\n    μὲν ὅν ετετὸν<br/>\n    λόγον. ὀν ἄθ'<br/>\n    ὅ ὅμοι ἱμῶν ὀν<br/>\n    κ' ἄθ' δὲ ὑλὸς. μὲ<br/>\n    ὅ ὅμοι τὸν κυρίου<br/>\n    αὐτὸν + εἰ ὅμοι<br/>\n    ὅ δ' ἄθ' ἄμ' ἡναι<br/>\n    ἱμάς ἄθ' ἄθ'<br/>\n    σιμ + εἰ τὸν λόγον\n  </p>\n</div>",
+      "image_size": [
+        1417,
+        1835
+      ],
+      "prompt_tokens": 2953,
+      "new_tokens": 912,
+      "preprocess_ms": 803.3200000524521,
+      "first_token_ms": 33661.15999996662,
+      "decode_ms": 56273.044999957085,
+      "tok_per_s": 16.18892313363698,
+      "elapsed_ms": 90737.52499997616
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11818
+}

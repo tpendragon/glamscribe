@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8708.144999980927,
+  "results": [
+    {
+      "spec": "med_vern__b8c27b64_024",
+      "text": "<div data-bbox=\"144 139 741 717\" data-label=\"Text\"><p>ices cestoit vne tresgrunt ter-<br/>riblete de veoir vne telle chose<br/><b>E</b>t venant laube du soir<br/>toute laditte compaignie vin-<br/>rent en la tressarfe place du<br/>sarvagosio cestadme du palarz<br/>sudut seigneur ou chascun<br/>en son ordre demourra ferme.<br/><b>E</b>t puis vint vne autre<br/>compaignie de vaillans hoēs<br/>environ cent lesques sap-<br/>pelloient salathy d'est sagi-<br/>tary archiers avecques les<br/>auxz wmpus et la main et<br/>les fleches toutes nouues<br/>transmuez tous en habille</p></div>",
+      "image_size": [
+        1247,
+        2000
+      ],
+      "prompt_tokens": 2902,
+      "new_tokens": 209,
+      "preprocess_ms": 777.9800000190735,
+      "first_token_ms": 32259.365000009537,
+      "decode_ms": 12480.669999957085,
+      "tok_per_s": 16.665771949800387,
+      "elapsed_ms": 45518.014999985695
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11623
+}

@@ -46,6 +46,12 @@ config :ocr_runner,
 # model (OcrRunner.LayoutModel) has its own tests
 config :ocr_runner, layout_detector: OcrRunner.FakeLayout
 
+# routing tests run against a fixed table (the one they were written for),
+# so approving new routes doesn't rewrite them; RoutingPolicyTest checks the
+# shipped priv/routing/approved.json itself
+config :ocr_runner,
+  routing_approved: Path.expand("../test/support/fixtures/routing_approved.json", __DIR__)
+
 # eval runs made in tests write their JSON copies outside the repo
 config :ocr_runner, eval_runs_dir: Path.join(System.tmp_dir!(), "ocr_runner_test_runs")
 

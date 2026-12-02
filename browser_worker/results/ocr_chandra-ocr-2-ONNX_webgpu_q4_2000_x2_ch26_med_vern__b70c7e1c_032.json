@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8743.504999995232,
+  "results": [
+    {
+      "spec": "med_vern__b70c7e1c_032",
+      "text": "<div data-bbox=\"108 104 712 712\" data-label=\"Text\"><p>nimo altero comico adire male coque<br/>gli che reggouano latetza appellan<br/>dogli sceletrati e chattui emmacciado<br/>la debita uedetta p la potentia dello<br/>imperadore totta la quale dice esse<br/>manifesto loco no auece a la uoscha<br/>po pute il termi tanto la uincotia<br/>della pattia che uenendo Lonperadore<br/>tutto afirenze eponedosi a campo presso<br/>alla porta nouy uolle essere secodo luy<br/>scuie co tutto che confortatore fussi<br/>stato di sua uenuta. Morto dappoi<br/>lonperadore arrigho il quale nella se<br/>ghuente state mori abuono conuento<br/>E ogni speranga altutto supduta da<br/>dante po che di gratia luy medesimo<br/>sauea tolta la uia plo parlore esce<br/>uere tutto acattadmy che ghouerna<br/>uano latepubblica et forca none<br/>ce scieua p la quale sperare potesse</p></div>",
+      "image_size": [
+        1314,
+        1979
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 292,
+      "preprocess_ms": 808.5700000524521,
+      "first_token_ms": 34263.33499991894,
+      "decode_ms": 17435.774999976158,
+      "tok_per_s": 16.68982307929518,
+      "elapsed_ms": 52507.67999994755
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10910
+}

@@ -58,7 +58,7 @@ onmessage = async ({ data: cfg }) => {
 };
 
 // The page models (router, script, layout) come from the Hub, pinned to the
-// commit in llama/weights.json ("revision"), whose SHA-256s the command-line
+// commit in native/llama/weights.json ("revision"), whose SHA-256s the command-line
 // volunteers check; a pinned commit's files can't change under us.
 export const PAGE_MODELS =
   "https://huggingface.co/tpendragon/ocr-runner-page-models/resolve/916da9dbb4087cc28d1df9daf459a1435515d0d9/";
@@ -102,33 +102,68 @@ async function getLayout() {
   return layout;
 }
 
+// How far to turn a page clockwise to make it upright: the route's `rotate`
+// is how far it is off (0, 90, 180, 270), as in PageProcessor.process_route/3.
+export const uprightTurn = (unit) => (360 - (unit.route?.rotate || 0)) % 360;
+
+// A box found on an image turned `fix` degrees clockwise, back in the
+// unturned image's pixels (w x h): OcrRunner.Regions.unrotate/4.
+export function unrotateBox([u1, v1, u2, v2], fix, w, h) {
+  switch (fix) {
+    case 90: return [v1, h - u2, v2, h - u1];
+    case 180: return [w - u2, h - v2, w - u1, h - v1];
+    case 270: return [w - v2, u1, w - v1, u2];
+    default: return [u1, v1, u2, v2];
+  }
+}
+
+// A layout box (on the upright image) in the page's full-size pixels: undo
+// the turn, then scale from the fetched image (w x h) to the page.
+export function toPage(bbox, fix, w, h, unit) {
+  const sx = (unit.width || w) / w, sy = (unit.height || h) / h;
+  const [x1, y1, x2, y2] = unrotateBox(bbox, fix, w, h);
+  return [x1 * sx, y1 * sy, x2 * sx, y2 * sy].map(Math.round);
+}
+
+function turn(bitmap, fix) {
+  if (!fix) return bitmap;
+  const quarter = fix === 90 || fix === 270;
+  const cw = quarter ? bitmap.height : bitmap.width, ch = quarter ? bitmap.width : bitmap.height;
+  const canvas = new OffscreenCanvas(cw, ch);
+  const ctx = canvas.getContext("2d");
+  ctx.translate(cw / 2, ch / 2);
+  ctx.rotate((fix * Math.PI) / 180);
+  ctx.drawImage(bitmap, -bitmap.width / 2, -bitmap.height / 2);
+  return canvas.transferToImageBitmap();
+}
+
 // Layout regions for a page, in the page's full-size coordinates, shaped like
 // PageProcessor's output for whole-page models: a "page" region that carries
-// the text's model, then the layout regions (no text of their own). Skipped
-// for pages we rotate, as the CLI does. Returns {regions, layout} or null.
+// the text's model, then the layout regions (no text of their own). Layout
+// runs on the page turned upright; the boxes come back in the page's own
+// pixels (the IIIF canvas). Returns {regions, layout} or null.
 export async function pageRegions(bitmap, unit, pipeline) {
-  if (unit.route?.rotate) return null;
-  const l = await (await getLayout()).detect(bitmap);
+  const fix = uprightTurn(unit);
+  const l = await (await getLayout()).detect(turn(bitmap, fix));
   if (!l.regions.length) return null;
-  const sx = (unit.width || l.width) / l.width, sy = (unit.height || l.height) / l.height;
-  const W = Math.round(l.width * sx), H = Math.round(l.height * sy);
-  const regions = [
-    { order: -1, label: "page", bbox: [0, 0, W, H], score: 1, text: null, model: pipeline, tier: 1 },
-    ...l.regions.map((r) => ({
-      ...r, text: null, model: pipeline, tier: 1,
-      bbox: [r.bbox[0] * sx, r.bbox[1] * sy, r.bbox[2] * sx, r.bbox[3] * sy].map(Math.round),
-    })),
-  ];
+  const regions = layoutRegions(l.regions, fix, bitmap.width, bitmap.height, unit, pipeline);
   return { regions, layout: l };
 }
 
-// Region-mode results (each layout region read separately, with its text) in
-// the page's full-size coordinates, like PageProcessor's region tiers.
-export function regionsInPageCoords(regions, l, unit, pipeline) {
-  const sx = (unit.width || l.width) / l.width, sy = (unit.height || l.height) / l.height;
+// `pageRegions`' mapping: the page region, then each layout region
+export function layoutRegions(regions, fix, w, h, unit, pipeline) {
+  return [
+    { order: -1, label: "page", bbox: toPage([0, 0, w, h], 0, w, h, unit), score: 1, text: null, model: pipeline, tier: 1 },
+    ...regions.map((r) => ({ ...r, text: null, model: pipeline, tier: 1, bbox: toPage(r.bbox, fix, w, h, unit) })),
+  ];
+}
+
+// Region-mode results (each layout region read separately on the upright
+// image, with its text) in the page's full-size coordinates, like
+// PageProcessor's region tiers. `w` x `h`: the fetched image, unturned.
+export function regionsInPageCoords(regions, fix, w, h, unit, pipeline) {
   return regions.map(({ ms, new_tokens, ...r }) => ({
-    ...r, model: r.text == null ? null : pipeline, tier: 1,
-    bbox: [r.bbox[0] * sx, r.bbox[1] * sy, r.bbox[2] * sx, r.bbox[3] * sy].map(Math.round),
+    ...r, model: r.text == null ? null : pipeline, tier: 1, bbox: toPage(r.bbox, fix, w, h, unit),
   }));
 }
 
@@ -248,8 +283,8 @@ async function run(cfg) {
     // over the page's defaults
     const read = { max_side: maxSide, mode: "page", ...(unit.route?.read || {}) };
     // (a runner without region reading, like Nemotron's, reads the whole page)
-    const regionMode = read.mode === "regions" && withLayout && !unit.route?.rotate && !!ocr.recognizeRegions;
-    // a whole-page reading (no layout, a rotated page, or no text regions)
+    const regionMode = read.mode === "regions" && withLayout && !!ocr.recognizeRegions;
+    // a whole-page reading (no layout, or no text regions)
     // uses the route's page size, which can differ from the crop size
     const pageSide = read.page_max_side ?? read.max_side;
     say(`reading page ${unit.page_id} (${regionMode ? "region by region" : "whole page"}, ${regionMode ? read.max_side : pageSide} px)`);
@@ -261,11 +296,14 @@ async function run(cfg) {
 
     let r, seg = null;
     if (regionMode) {
-      const bitmap = await createImageBitmap(image);
-      const l = await (await getLayout()).detect(bitmap);
-      r = await ocr.recognizeRegions(bitmap, l.regions, { cropMax: read.max_side, pageMax: pageSide });
-      r.image_size = [bitmap.width, bitmap.height];
-      seg = { regions: regionsInPageCoords(r.regions, l, unit, MODELS[hosting].pipeline), layout: l };
+      // layout and the crops on the page turned upright
+      const bitmap = await createImageBitmap(image), fix = uprightTurn(unit);
+      const up = turn(bitmap, fix);
+      const l = await (await getLayout()).detect(up);
+      r = await ocr.recognizeRegions(up, l.regions, { cropMax: read.max_side, pageMax: pageSide });
+      r.image_size = [up.width, up.height];
+      seg = { regions: regionsInPageCoords(r.regions, fix, bitmap.width, bitmap.height, unit, MODELS[hosting].pipeline),
+              layout: l };
       say(`page ${unit.page_id}: ${l.regions.length} regions, ${r.new_tokens} tokens in ${(r.elapsed_ms / 1000).toFixed(1)} s`);
     } else {
       const attempt = resumed?.attempt || 0;

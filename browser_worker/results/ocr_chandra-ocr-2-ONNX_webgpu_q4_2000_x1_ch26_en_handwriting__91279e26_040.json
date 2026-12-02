@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7610.579999923706,
+  "results": [
+    {
+      "spec": "en_handwriting__91279e26_040",
+      "text": "<div data-bbox=\"898 32 948 64\" data-label=\"Page-Header\">37</div>\n<div data-bbox=\"82 60 984 950\" data-label=\"Text\">\n<p>Butipill Valley called slow valleys<br/>\n  10 to 15 mile wide saw 1 grave &amp; 1<br/>\n  dug red for the corps of amon that<br/>\n  drawn swimming the river after cattle<br/>\n  30 my Horse some what rested I<br/>\n  started up the valley my company<br/>\n  Being kind over took this But<br/>\n  taking a cut of as they thought<br/>\n  traveled 5 or 6 miles the contrary<br/>\n  direction I continued to crossed<br/>\n  the river the last time<br/>\n  struck across the siere nevado<br/>\n  Mountain &amp; come to dog<br/>\n  spring valley at noon found<br/>\n  good grass and water say By<br/>\n  the balance of the day to es<br/>\n  my self and Horse saw some<br/>\n  vary High Mountain today covered<br/>\n  with Butipill Pine trees 200 ft<br/>\n  High some snow capt<br/>\n  this evening a gentleman By the<br/>\n  A. D. Whitney who was start</p>\n</div>",
+      "image_size": [
+        1497,
+        1737
+      ],
+      "prompt_tokens": 2983,
+      "new_tokens": 310,
+      "preprocess_ms": 759.7549999952316,
+      "first_token_ms": 34064.75,
+      "decode_ms": 18846.954999923706,
+      "tok_per_s": 16.395221403205497,
+      "elapsed_ms": 53671.45999991894
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11171
+}

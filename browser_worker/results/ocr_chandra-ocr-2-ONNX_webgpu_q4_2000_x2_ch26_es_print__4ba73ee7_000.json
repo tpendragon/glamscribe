@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8767.774999976158,
+  "results": [
+    {
+      "spec": "es_print__4ba73ee7_000",
+      "text": "<div data-bbox=\"171 58 816 279\" data-label=\"Section-Header\"><h1>MANIFIESTO DEL SINDICATO \"LUZ Y FUERZA\"<br/>ANTE LOS TRAGICOS ACONTECIMIENTOS<br/>DE LOS ULTIMOS TIEMPOS</h1></div><div data-bbox=\"31 318 493 399\" data-label=\"Text\"><p>El Sindicato de \"Luz y Fuerza\" de la República de Guatemala, por este medio manifiesta al Pueblo de Guatemala, su repudio e indignación por los trágicos acontecimientos acaecidos en los últimos y en todos los tiempos y fundamentalmente por los siguientes:</p></div><div data-bbox=\"31 414 493 669\" data-label=\"Text\"><p>10. La masacre consumada por el Ejército Nacional en los Campesinos de Panzós, es un hecho que llena de ignominia a la sociedad Guatemalteca y concretamente a sus hechores intelectuales y materiales. Este asesinato que golpea a las grandes mayorías de Obreros, campesinos y a las fuerzas democráticas, debe llamarnos la atención para comprender hasta dónde ha llegado el aparato represivo del Estado Burgués, en vías de fascistización, manejado por una minoría que goza de los privilegios que les da el poder económico y el poder político, abusa de ese poder y en su loco afán de riqueza recurre hasta el asesinato en masa. Es tiempo de detenernos a meditar si nuestro deseo es el de llegar a nuestros hijos una Patria regada de sangre humilde e inocente y un sistema económico en donde la mayoría se muere de hambre, mientras un pequeño grupo vive en la opulencia, o si por el contrario, creemos que es tiempo de principiar a luchar por la existencia de una sociedad más justa.</p></div><div data-bbox=\"31 684 492 919\" data-label=\"Text\"><p>20. El 8 de Junio se estará cumpliendo un año del cobarde asesinato del Licenciado Mario López Larrave, quien cayera abatido por la metralla vil y despiadada de quienes no tienen interés en que nuestra Patria viva una etapa mejor, con iguales oportunidades para todos y por el contrario, utilizan el poder para mantener un sistema injusto de explotación. Nuestro Sindicato, rinde homenaje a la memoria del ilustre compañero, Mártir y ejemplo; recordando que el Licenciado López Larrave, murió fiel a sus ideales, sin más defensa que los códigos que portaba en su portafolio como muestra de que tales códigos no sirven para nada. Siendo propicia la oportunidad para preguntar al Señor Ministro de Gobernación sobre el resultado de las pistas que según él, en aquella oportunidad tenían en sus manos y que los conducirían a la captura de los responsables. Mentira, engaño, encubrimientos; nada más que eso.</p></div><div data-bbox=\"508 322 970 537\" data-label=\"Text\"><p>30. Nuevamente se siente la escalada en los precios de todos los artículos y nuevamente los salarios de los trabajadores se quedan cortos, sin poder llenar a satisfacción los presupuestos familiares, lo que nos obligará a nuevas demandas de aumentos salariales para poder seguir sobreviviendo y nuevamente seremos llamados \"subversivos\" y \"agitadores\" cuando planteemos nuestro derecho a la supervivencia. Hasta cuándo el Pueblo aguantará estos interminables y constantes abusos? Estos actos sí son una verdadera actitud de criminalidad social que empuja a la población a la muerte por inanición y que obliga a pensar en la necesidad de acciones efectivas. \"Allí donde se pierde la fe en la Justicia formal y en quienes la administran, nacen las medidas de hecho y la contraviolencia popular\".</p></div><div data-bbox=\"506 553 967 631\" data-label=\"Text\"><p>Por todo lo anterior una vez más, nuestro Sindicato hace un llamado a la conciencia de las autoridades Gubernamentales para que detengan de alguna manera esta injusta situación; El Silencio y la inacción Gubernamental desenmascara su actitud de clase.</p></div><div data-bbox=\"506 649 967 769\" data-label=\"Text\"><p>Hacemos un llamado también, a todo el pueblo explotado Guatemalteco, para que no se conforme con protestar a nivel doméstico y se aglutine en Organizaciones Populares y Sindicales como único medio de defensa posible y finalmente: <b>Invita a todos los Trabajadores y Sectores Populares, para que participen en la manifestación que se realizará el día 8 de Junio del corriente año a partir de las 5 de la tarde, que partiendo de la Plaza Italia llegará al Palacio Nacional.</b></p></div><div data-bbox=\"607 785 862 845\" data-label=\"Text\"><p>POR LA DEFENSA Y DIGNIFICACION DE<br/>LOS TRABAJADORES<br/>SINDICATO DE \"LUZ Y FUERZA\"</p></div><div data-bbox=\"574 861 896 922\" data-label=\"Text\"><p>MIEMBRO DE LA FEDERACION DE TRABAJADORES<br/>DE GUATEMALA (F.T.G.) Y DEL COMITE<br/>NACIONAL DE UNIDAD SINDICAL (C.N.U.S.)</p></div>",
+      "image_size": [
+        1929,
+        1348
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 1235,
+      "preprocess_ms": 791.6399999856949,
+      "first_token_ms": 33378.98000001907,
+      "decode_ms": 75423.05999994278,
+      "tok_per_s": 16.361043956595452,
+      "elapsed_ms": 109593.67999994755
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      118,
+      1,
+      9475,
+      {
+        "browser": 195,
+        "gpu-process": 2002,
+        "utility": 92,
+        "renderer": 7186
+      }
+    ]
+  ],
+  "peak_rss_mb": 10876
+}

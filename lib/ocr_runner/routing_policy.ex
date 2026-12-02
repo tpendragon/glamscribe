@@ -12,15 +12,20 @@ defmodule OcrRunner.RoutingPolicy do
     `chandra-page-gguf-q8` for `chandra-page`; latest result per page) and
     browser benches imported with `mix ocr.evals.import_browser`, per read
     setting.
-  - **Proposal** (`propose/0`): per cell, the pipeline with the lowest
-    character-weighted CER over the cell's eval pages for the accurate
-    profile; for volunteers, a browser variant within the cell's bar (0.01 by
-    default) of that, else the accurate pick. Among the browser variants
-    that clear the bar, those within #{0.005} of the best one are as good,
-    and the one most volunteers can run wins (`browser_cost/1`: download and
-    memory), so a small model isn't passed over for a sliver of accuracy. Only
-    pipelines measured on every page of the cell compete. Cells with fewer
-    than #{3} pages or a margin under 0.01 are flagged.
+  - **Proposal** (`propose/0`): per cell, from the candidates measured on
+    every one of the cell's eval pages, ranked by character-weighted CER.
+    Browser reads are preferred wherever they're close, since a native run
+    needs a volunteer with the model installed and a capable machine:
+    - *accurate*: the most accurate candidate, unless a browser read is
+      within #{0.005} of it (within the cell's bar, 0.01 by default, for the
+      browser copy of the best native model, e.g. Chandra 2 in a browser for
+      `chandra-page`: the gap there is mostly quantization);
+    - *volunteers*: the browser reads within the bar of the most accurate
+      (twice the bar for that browser copy); of those within #{0.005} of the
+      best of them, the one most volunteers can run (`browser_cost/1`:
+      download and memory). Native only when no browser read comes close.
+    Cells with fewer than #{3} pages, a margin under 0.01 or a call near
+    the bar are flagged.
   - **Approved table** (`approved/0`): what the router actually uses. The
     checked-in `priv/routing/approved.json` is the baseline (read-only, so it
     works in a release or container); approvals are rows in the
@@ -37,6 +42,9 @@ defmodule OcrRunner.RoutingPolicy do
   alias OcrRunner.Repo
 
   @bar 0.01
+  # what a choice is: the accurate pick and how a browser reads it, the
+  # volunteer pick and how a browser reads it
+  @choice_keys ~w(accurate accurate_read volunteer read)
   @min_pages 3
   # browser variants this close to the best browser read count as as good
   @near 0.005
@@ -53,6 +61,16 @@ defmodule OcrRunner.RoutingPolicy do
     "browser-lighton3-4b" => 3,
     "browser-chandra2" => 4
   }
+
+  # a native pipeline -> the same model, quantized for the browser
+  @same_model %{
+    "chandra-page" => "browser-chandra2",
+    "lighton4b" => "browser-lighton3-4b",
+    "nemotron-page" => "browser-nemotron"
+  }
+
+  @doc "The browser copy of a native pipeline's model, if there is one."
+  def same_model(pipeline), do: @same_model[pipeline]
 
   @doc "How few volunteers can run a browser pipeline (lower: more can); unknown ones last."
   def browser_cost(pipeline), do: Map.get(@browser_cost, pipeline, 99)
@@ -81,27 +99,32 @@ defmodule OcrRunner.RoutingPolicy do
   """
   def browser_benches do
     r = fn f -> Path.join(@browser_results, f) end
+    # the eval expansion (2026-11-30, waves x1..x3): the added pages, a few
+    # per fresh browser; sorted so a later wave wins for a page
+    waves = fn glob -> glob |> r.() |> Path.wildcard() |> Enum.sort() end
 
     [
       %{
         pipeline: "browser-lighton3-1b",
         read: %{"mode" => "page", "max_side" => 1024},
-        files: [
-          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1024_full50.json"),
-          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1024_added28.json"),
-          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1024_el2.json")
-        ]
+        files:
+          [
+            r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1024_full50.json"),
+            r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1024_added28.json"),
+            r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1024_el2.json")
+          ] ++ waves.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1024_x*_1b1024_*.json")
       },
       %{
         pipeline: "browser-lighton3-1b",
         read: %{"mode" => "page", "max_side" => 1540},
-        files: [
-          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_full50.json"),
-          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_added28.json"),
-          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_added28b.json"),
-          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_el2.json"),
-          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_el2b.json")
-        ]
+        files:
+          [
+            r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_full50.json"),
+            r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_added28.json"),
+            r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_added28b.json"),
+            r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_el2.json"),
+            r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_el2b.json")
+          ] ++ waves.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_x*_1b1540_*.json")
       },
       %{
         pipeline: "browser-lighton3-1b",
@@ -117,21 +140,23 @@ defmodule OcrRunner.RoutingPolicy do
       %{
         pipeline: "browser-lighton3-1b",
         read: %{"mode" => "page", "max_side" => 1540, "max_new_tokens" => 8192},
-        files: [
-          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_tok8k.json"),
-          r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_tok8k_b.json")
-        ]
+        files:
+          [
+            r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_tok8k.json"),
+            r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_tok8k_b.json")
+          ] ++ waves.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_x*_1b1540tok8k_*.json")
       },
       %{
         pipeline: "browser-lighton3-4b",
         read: %{"mode" => "page", "max_side" => 1024},
-        files: [
-          r.("ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_full50.json"),
-          r.("ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_zh_tables.json"),
-          r.("ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_added28.json"),
-          r.("ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_added28b.json"),
-          r.("ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_el2.json")
-        ]
+        files:
+          [
+            r.("ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_full50.json"),
+            r.("ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_zh_tables.json"),
+            r.("ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_added28.json"),
+            r.("ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_added28b.json"),
+            r.("ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_el2.json")
+          ] ++ waves.("ocr_LightOnOCR-3-4B-ONNX_webgpu_q4_1024_x*_4b1024_*.json")
       },
       %{
         pipeline: "browser-chandra2",
@@ -146,10 +171,11 @@ defmodule OcrRunner.RoutingPolicy do
         read: %{"mode" => "page", "max_side" => 2048},
         # the full eval set (the run hit the bench's 30 min limit after 26
         # pages; _b is the rest plus the 6 monotonic Greek pages added after)
-        files: [
-          r.("ocr_Nemotron-3.5-Parse-ONNX_webgpu_q4_0_all.json"),
-          r.("ocr_Nemotron-3.5-Parse-ONNX_webgpu_q4_0_all_b.json")
-        ]
+        files:
+          [
+            r.("ocr_Nemotron-3.5-Parse-ONNX_webgpu_q4_0_all.json"),
+            r.("ocr_Nemotron-3.5-Parse-ONNX_webgpu_q4_0_all_b.json")
+          ] ++ waves.("ocr_Nemotron-3.5-Parse-ONNX_webgpu_q4_0_x*_nemo_*.json")
       },
       # the full eval set (2026-11-29), run a few pages per fresh browser
       # because RSS grows per page; later files win for a page. el_tok8k
@@ -191,7 +217,7 @@ defmodule OcrRunner.RoutingPolicy do
         },
         files:
           r
-          |> then(& &1.("ocr_chandra-ocr-2-ONNX_webgpu_q4_2000_{hw26,all26}_*.json"))
+          |> then(& &1.("ocr_chandra-ocr-2-ONNX_webgpu_q4_2000_{hw26,all26,x*_ch26}_*.json"))
           |> Path.wildcard()
           |> Enum.sort()
       },
@@ -385,7 +411,12 @@ defmodule OcrRunner.RoutingPolicy do
       bar: Keyword.get(opts, :bar, @bar),
       # which of the categories' eval pages are evidence (default: all)
       pages: Keyword.get(opts, :pages, fn _ -> true end),
-      default: %{"accurate" => accurate, "volunteer" => volunteer || accurate, "read" => read}
+      default: %{
+        "accurate" => accurate,
+        "accurate_read" => nil,
+        "volunteer" => volunteer || accurate,
+        "read" => read
+      }
     }
   end
 
@@ -403,18 +434,15 @@ defmodule OcrRunner.RoutingPolicy do
     choice = Map.merge(c.default, Map.get(approved(), c.id, %{}))
 
     case profile do
-      :accurate ->
-        {choice["accurate"], c.title, nil}
-
-      :volunteer ->
-        p = choice["volunteer"]
-
-        if String.starts_with?(p, "browser-"),
-          do:
-            {p, "#{c.title} (#{browser_label(p)} in a browser#{read_note(choice["read"])})",
-             choice["read"]},
-          else: {p, c.title, nil}
+      :accurate -> route(c, choice["accurate"], choice["accurate_read"])
+      :volunteer -> route(c, choice["volunteer"], choice["read"])
     end
+  end
+
+  defp route(c, p, read) do
+    if browser?(p),
+      do: {p, "#{c.title} (#{browser_label(p)} in a browser#{read_note(read)})", read},
+      else: {p, c.title, nil}
   end
 
   defp browser_label("browser-lighton3-1b"), do: "LightOn 3 1B"
@@ -487,6 +515,7 @@ defmodule OcrRunner.RoutingPolicy do
       {a.cell_id,
        %{
          "accurate" => a.accurate,
+         "accurate_read" => a.accurate_read,
          "volunteer" => a.volunteer,
          "read" => a.read,
          "evidence" => a.evidence,
@@ -527,6 +556,7 @@ defmodule OcrRunner.RoutingPolicy do
         Repo.insert!(%OcrRunner.Routing.Approval{
           cell_id: p.cell.id,
           accurate: p.proposed["accurate"],
+          accurate_read: p.proposed["accurate_read"],
           volunteer: p.proposed["volunteer"],
           read: p.proposed["read"],
           evidence: %{
@@ -620,14 +650,13 @@ defmodule OcrRunner.RoutingPolicy do
   # ---------------------------------------------------------------- proposals
 
   @doc """
-  For every cell: `%{cell, approved, proposed, accurate, browser, pages,
-  flags, changed?}`. `accurate` / `browser` are the ranked candidates
+  For every cell: `%{cell, approved, proposed, native, browser, pages,
+  flags, changed?}`. `native` / `browser` are the ranked candidates
   (`%{candidate, cer_w}`) measured on all the cell's pages; `proposed` is nil
   for cells without eval evidence (they keep their approved/default choice).
   """
-  def propose(ev \\ evidence()) do
-    pages =
-      OcrRunner.Evals.pages() |> Enum.filter(& &1.ground_truth) |> Enum.group_by(& &1.category)
+  def propose(ev \\ evidence(), eval_pages \\ OcrRunner.Evals.pages()) do
+    pages = eval_pages |> Enum.filter(& &1.ground_truth) |> Enum.group_by(& &1.category)
 
     table = approved()
 
@@ -639,7 +668,7 @@ defmodule OcrRunner.RoutingPolicy do
         |> Enum.map(& &1.id)
 
       current =
-        Map.merge(c.default, Map.take(Map.get(table, c.id, %{}), ~w(accurate volunteer read)))
+        Map.merge(c.default, Map.take(Map.get(table, c.id, %{}), @choice_keys))
 
       ranked =
         for {cand, by_page} <- ev, ids != [], Enum.all?(ids, &Map.has_key?(by_page, &1)) do
@@ -648,32 +677,17 @@ defmodule OcrRunner.RoutingPolicy do
         |> Enum.sort_by(& &1.cer_w)
 
       {browser, native} = Enum.split_with(ranked, fn %{candidate: {p, _}} -> browser?(p) end)
-
-      proposed =
-        case native do
-          [] ->
-            nil
-
-          [best | _] ->
-            vol = browser |> Enum.filter(&(&1.cer_w <= best.cer_w + c.bar)) |> cheapest_near()
-            {acc_p, nil} = best.candidate
-
-            %{
-              "accurate" => acc_p,
-              "accurate_cer_w" => best.cer_w,
-              "volunteer" => if(vol, do: elem(vol.candidate, 0), else: acc_p),
-              "volunteer_cer_w" => if(vol, do: vol.cer_w, else: best.cer_w),
-              "read" => vol && elem(vol.candidate, 1)
-            }
-        end
+      proposed = pick(ranked, browser, native, c.bar)
 
       flags =
         [
           (length(ids) < @min_pages and ids != []) && "only #{length(ids)} eval page(s)",
           dominant_page(ids, ev),
-          close?(native) && "accurate pick within 0.01 of the runner-up",
+          close?(ranked) && "the two most accurate are within 0.01 of each other",
+          proposed && twin_note(proposed, ranked, native, c.bar),
           proposed && cheaper_note(browser, proposed),
-          proposed && close_bar?(browser, native, c.bar) && "browser call within 0.005 of the bar",
+          proposed && native_note(proposed, browser),
+          proposed && close_bar?(browser, ranked, c.bar) && "browser call within 0.005 of the bar",
           ids == [] && "no eval pages for this kind of page"
         ]
         |> Enum.filter(& &1)
@@ -682,14 +696,13 @@ defmodule OcrRunner.RoutingPolicy do
         cell: c,
         approved: current,
         proposed: proposed,
-        accurate: native,
+        native: native,
         browser: browser,
         pages: length(ids),
         flags: flags,
         changed?:
           proposed != nil and
-            Map.take(proposed, ~w(accurate volunteer read)) !=
-              Map.take(current, ~w(accurate volunteer read))
+            Map.take(proposed, @choice_keys) != Map.take(current, @choice_keys)
       }
     end
   end
@@ -717,13 +730,44 @@ defmodule OcrRunner.RoutingPolicy do
     if n == 0, do: 0.0, else: Float.round(e / n, 4)
   end
 
+  # `ranked` (all candidates), `browser` and `native` are sorted by cer_w;
+  # see the moduledoc for the rule
+  defp pick([], _, _, _), do: nil
+
+  defp pick([best | _], browser, native, bar) do
+    twin = twin(native)
+
+    within = fn margin, twin_margin ->
+      &(&1.cer_w <= cutoff(best, if(elem(&1.candidate, 0) == twin, do: twin_margin, else: margin)))
+    end
+
+    acc = Enum.find(browser, within.(@near, bar)) || best
+    vol = browser |> Enum.filter(within.(bar, 2 * bar)) |> cheapest_near() || acc
+
+    %{
+      "accurate" => elem(acc.candidate, 0),
+      "accurate_read" => elem(acc.candidate, 1),
+      "accurate_cer_w" => acc.cer_w,
+      "volunteer" => elem(vol.candidate, 0),
+      "read" => elem(vol.candidate, 1),
+      "volunteer_cer_w" => vol.cer_w
+    }
+  end
+
+  # cer_w is rounded to 4 places; so is the cutoff, so 0.02 + 0.005 is 0.025
+  defp cutoff(best, margin), do: Float.round(best.cer_w + margin, 4)
+
+  # the browser copy of the best native model's
+  defp twin([%{candidate: {p, nil}} | _]), do: @same_model[p]
+  defp twin(_), do: nil
+
   # `eligible` is sorted by cer_w: of those within @near of the best, the
   # one most volunteers can run (then the more accurate read of it)
   defp cheapest_near([]), do: nil
 
   defp cheapest_near([top | _] = eligible) do
     eligible
-    |> Enum.filter(&(&1.cer_w <= top.cer_w + @near))
+    |> Enum.filter(&(&1.cer_w <= cutoff(top, @near)))
     |> Enum.min_by(fn %{candidate: {p, _}, cer_w: cer} -> {browser_cost(p), cer} end)
   end
 
@@ -733,16 +777,43 @@ defmodule OcrRunner.RoutingPolicy do
 
     how = if cer == top.cer_w, do: "the equally accurate", else: "the slightly more accurate"
 
-    best_p != vol and String.starts_with?(vol, "browser-") and
+    best_p != vol and browser?(vol) and
       "#{vol} preferred to #{how} #{best_p} (#{cer} vs #{top.cer_w}): more volunteers can run it"
   end
 
   defp cheaper_note(_, _), do: false
 
+  # say when a pick got in only on the browser copy's wider margin
+  defp twin_note(proposed, [best | _], [%{candidate: {native_p, _}} | _] = native, bar) do
+    twin = twin(native)
+
+    picked =
+      for {key, margin} <- [{"accurate", @near}, {"volunteer", bar}],
+          twin != nil and proposed[key] == twin,
+          proposed[key <> "_cer_w"] > cutoff(best, margin),
+          uniq: true,
+          do: proposed[key <> "_cer_w"]
+
+    picked != [] &&
+      "#{twin} (the browser copy of #{native_p}) let in on a wider margin: #{hd(picked)} vs #{best.cer_w}"
+  end
+
+  defp twin_note(_, _, [], _), do: false
+
+  # say why volunteers need a native model
+  defp native_note(%{"volunteer" => vol, "volunteer_cer_w" => cer}, [b | _]) do
+    not browser?(vol) and
+      "volunteers need native #{vol}: the best browser read, #{elem(b.candidate, 0)}, is at #{b.cer_w} vs #{cer}"
+  end
+
+  defp native_note(_, []), do: false
+
   defp close?([a, b | _]), do: b.cer_w - a.cer_w < 0.01
   defp close?(_), do: false
 
-  defp close_bar?([b | _], [best | _], bar), do: abs(b.cer_w - (best.cer_w + bar)) < 0.005
+  defp close_bar?([b | _], [best | _], bar),
+    do: b != best and abs(b.cer_w - (best.cer_w + bar)) < 0.005
+
   defp close_bar?(_, _, _), do: false
 
   defp browser?(p), do: String.starts_with?(p, "browser-")

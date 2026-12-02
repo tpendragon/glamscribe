@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8647.159999966621,
+  "results": [
+    {
+      "spec": "table_es__3144865c_003",
+      "text": "<div data-bbox=\"833 152 889 179\" data-label=\"Section-Header\"><h2>Índice</h2></div><div data-bbox=\"560 255 895 856\" data-label=\"Table-Of-Contents\"><table><tr><td><b>Presentación</b></td><td><b>7</b></td></tr><tr><td><b>PRIMERA PARTE</b></td><td></td></tr><tr><td>    <b>1. INTRODUCCIÓN</b></td><td><b>11</b></td></tr><tr><td>    <b>2. DEFINICIÓN</b></td><td><b>13</b></td></tr><tr><td>    <b>3. OBJETIVOS</b></td><td><b>15</b></td></tr><tr><td><b>SEGUNDA PARTE</b></td><td></td></tr><tr><td>    <b>4. CICLO DEL PP (contenidos, procesos, actores y resultados esperados.)</b></td><td><b>19</b></td></tr><tr><td>        4.1. Coordinación Institucional - Definición metodológica</td><td>19</td></tr><tr><td>            4.1.1. Coordinación institucional</td><td>19</td></tr><tr><td>            4.1.2. Definición metodológica</td><td>20</td></tr><tr><td>                a. Plan Operativo</td><td>29</td></tr><tr><td>                b. Estimación de montos o porcentajes disponibles para programas y proyectos.</td><td>29</td></tr><tr><td>                c. Los criterios de distribución territoriales</td><td>32</td></tr><tr><td>        4.2. Información</td><td>25</td></tr><tr><td>        4.3. Asambleas Parroquiales de Priorización</td><td>26</td></tr><tr><td>        4.4. Análisis Técnico y proforma presupuestaria</td><td>27</td></tr><tr><td>        4.5. Aprobación</td><td>27</td></tr><tr><td>        4.6. Validación, firma de Actas de compromiso</td><td>27</td></tr><tr><td>        4.7. Ejecución y Control</td><td>28</td></tr><tr><td>        4.8. Evaluación y reprogramación</td><td>28</td></tr><tr><td><b>TERCERA PARTE</b></td><td></td></tr><tr><td>    <b>5. RECOMENDACIONES</b></td><td><b>31</b></td></tr><tr><td>    <b>6. MARCO LEGAL Y NORMATIVO NACIONAL DE LA PLANIFICACIÓN, EL CONTROL SOCIAL Y EL PRESUPUESTO PARTICIPATIVO EN ECUADOR</b></td><td><b>32</b></td></tr><tr><td>    <b>7. FECHAS CLAVES</b></td><td><b>34</b></td></tr></table></div>",
+      "image_size": [
+        1921,
+        1353
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 797,
+      "preprocess_ms": 804.8099999427795,
+      "first_token_ms": 33289.94500005245,
+      "decode_ms": 47980.96499991417,
+      "tok_per_s": 16.589912270447748,
+      "elapsed_ms": 82075.7199999094
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11387
+}

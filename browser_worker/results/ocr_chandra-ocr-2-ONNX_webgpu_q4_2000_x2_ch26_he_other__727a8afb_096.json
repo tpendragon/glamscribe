@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8880.039999961853,
+  "results": [
+    {
+      "spec": "he_other__727a8afb_096",
+      "text": "<div data-bbox=\"508 126 651 154\" data-label=\"Section-Header\"><h2><u>ה ח ל ט ה</u></h2></div><div data-bbox=\"41 197 925 275\" data-label=\"Text\"><p>בהתאם לפקודת סדרי השלטון והמשפט (תיקון) לשנת תש\"ח - 1948, סעיף ד', מחליטה מועצת המדינה הזמנית בישיבתה מיום ה' כ\"ה אייר תש\"ח (3.6.48), לבחור לישיבה זו של המועצה את ה\"ה</p></div><div data-bbox=\"616 288 815 661\" data-label=\"Text\"><p>מטה אונא<br/>בבה אידלסון<br/>יהודה בורלא<br/>הרב מנחם הגר<br/>מאיר הרטמן<br/>מאיר וילנר<br/>אסף וילקוניץ<br/>משה טצא<br/>יהודה מטאט<br/>אידוב כהן<br/>יוסף סרליץ<br/>ד\"ר א. סטופ<br/>יונה קוסווי</p></div><div data-bbox=\"92 699 934 806\" data-label=\"Text\"><p>הרב וולף גולד, יצחק גרינבוים, ד\"ר אברהם גרנובסקי, אליהו רובקין, זרח ורהפטיג, סעדיה כובאשי, גולדה מאירסון, שמואל מיקוניס, משה קולודני, ד\"ר אברהם קצנלסון, שנבצר מהם להשתתף בישיבת המועצה עקב מסיבות המלחמה.</p></div>",
+      "image_size": [
+        1439,
+        1807
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 459,
+      "preprocess_ms": 797.8550000190735,
+      "first_token_ms": 33490.125,
+      "decode_ms": 27963.28499996662,
+      "tok_per_s": 16.378619321748022,
+      "elapsed_ms": 62251.264999985695
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      71,
+      1,
+      9499,
+      {
+        "browser": 196,
+        "gpu-process": 1976,
+        "utility": 92,
+        "renderer": 7235
+      }
+    ]
+  ],
+  "peak_rss_mb": 10675
+}

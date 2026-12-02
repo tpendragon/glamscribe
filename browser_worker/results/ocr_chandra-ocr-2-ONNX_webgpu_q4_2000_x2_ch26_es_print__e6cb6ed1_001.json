@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8961.905000090599,
+  "results": [
+    {
+      "spec": "es_print__e6cb6ed1_001",
+      "text": "<div data-bbox=\"19 6 95 23\" data-label=\"Page-Header\">47-227</div>\n<div data-bbox=\"75 62 154 146\" data-label=\"Image\">\n<img alt=\"Stylized cross logo\"/>\n</div>\n<div data-bbox=\"164 92 405 125\" data-label=\"Section-Header\">\n<h2>No Serán Olvidadas</h2>\n</div>\n<div data-bbox=\"61 132 933 234\" data-label=\"Text\">\n<p><u>Edelmira Pino Pérez:</u> quien fuera destacada Obrera de la Obra Presbiteriana en Cuba, falleció recientemente. Procedente de Encrucijada, Las Villas, cursó estudios de Bachillerato en La Progresiva. Más tarde se licenció en Educación Cristiana en los Estados Unidos, y por muchos años ejerció el Magisterio en La Progresiva hasta llegar a ser Decana en la Facultad de Comercio de dicha institución. Su testimonio cristiano la hizo ser Presbítero Gobernante por muchos años hasta su fallecimiento. Perteneecía a la 1ra Iglesia Presbiteriana Reformada de La Habana. Miles de estudiantes pasaron por sus manos siendo siempre respetada y muy querida por su carácter afable y cariñoso.</p>\n</div>\n<div data-bbox=\"60 232 933 318\" data-label=\"Text\">\n<p><u>Emelita Arce:</u> Cuando ya estaba terminado este Boletín, listo para ser impreso, hay que modificarlo suprimiendo contenido para incorporar una noticia que nos acaba de llegar. Hace una hora acaba de fallecer Emelita Arce, obrera, enfermera por muchos años de la Obra Presbiteriana, hermana en la fe de grandes valores, actualmente Presbítero Gobernante de la Iglesia de Varadero, y quien fuera pos sus méritos, Presidenta de la Unión de Mujeres Presbiterianas. Recordamos a su mamá, la Sra. Emelia, valiosa columna, fundadora de la Iglesia \"El Fuerte\". Tampoco Emelita será olvidada. Su vivo ejemplo perdurará.</p>\n</div>\n<div data-bbox=\"77 340 344 355\" data-label=\"Section-Header\">\n<h3>LA CATEDRAL ORTODOXA</h3>\n</div>\n<div data-bbox=\"59 357 365 629\" data-label=\"Text\">\n<p>En la Habana Vieja fue inaugurada la Catedral de la Iglesia Ortodoxa. A sugerencia del Co. Fidel Castro fue reconstruido este Templo e inaugurado ante la presencia de Su Eminencia Tarsicio Bertone, Secretario de Estado de Su Santidad, así como autoridades oficiales y religiosas del país. Días después, Su Eminencia ofició una Misa e inauguró el Monumento dedicado a Juan Pablo II en la Ciudad de Santa Clara.</p>\n</div>\n<div data-bbox=\"424 339 467 360\" data-label=\"Section-Header\">\n<h3>UN</h3>\n</div>\n<div data-bbox=\"646 336 713 359\" data-label=\"Section-Header\">\n<h3>AÑO</h3>\n</div>\n<div data-bbox=\"853 335 922 358\" data-label=\"Section-Header\">\n<h3>MÁS</h3>\n</div>\n<div data-bbox=\"394 363 926 537\" data-label=\"Text\">\n<p>Sí, un aniversario más, 491 años, cumplió el pasado 31 de Octubre la Reforma Protestante, hecho trascendente cuando en 1517, Martín Lutero clavó sus 95 Tesis en la Iglesia de Wittemberg, Alemania. Desde entonces la Iglesia Cristiana asistió a una prédica y posición de renovación y surgimiento doctrinal. La Biblia se puso en manos del Pueblo, y el Sacerdocio Universal de los creyentes junto a La Santidad de la vida común y libertad cristiana, forjaron una nueva Iglesia.</p>\n</div>\n<div data-bbox=\"581 541 712 651\" data-label=\"Image\">\n<img alt=\"Illustration of a Bible with a cross on the cover, a candle, and a sprig of holly.\"/>\n</div>\n<div data-bbox=\"89 700 360 748\" data-label=\"Text\">\n<p>DEPARTAMENTO DE HISTORIA<br/>IPRC<br/>SALUD 222, HABANA</p>\n</div>",
+      "image_size": [
+        1416,
+        1836
+      ],
+      "prompt_tokens": 2953,
+      "new_tokens": 1087,
+      "preprocess_ms": 799.914999961853,
+      "first_token_ms": 33379.12999999523,
+      "decode_ms": 65527.55500006676,
+      "tok_per_s": 16.573180549753364,
+      "elapsed_ms": 99706.60000002384
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      109,
+      1,
+      9502,
+      {
+        "browser": 197,
+        "gpu-process": 2007,
+        "utility": 95,
+        "renderer": 7203
+      }
+    ]
+  ],
+  "peak_rss_mb": 11571
+}

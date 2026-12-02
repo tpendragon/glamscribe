@@ -10,12 +10,8 @@ defmodule OcrRunnerWeb.EvalRoutingLiveTest do
 
   setup do
     path = Path.join(System.tmp_dir!(), "approved_#{System.unique_integer([:positive])}.json")
-    Application.put_env(:ocr_runner, :routing_approved, path)
-
-    on_exit(fn ->
-      Application.delete_env(:ocr_runner, :routing_approved)
-      File.rm(path)
-    end)
+    OcrRunner.TestEnv.put_env(:routing_approved, path)
+    on_exit(fn -> File.rm(path) end)
 
     # English print: Chandra 0.02, the browser 1B 0.05 (outside the bar)
     pages =
@@ -53,7 +49,7 @@ defmodule OcrRunnerWeb.EvalRoutingLiveTest do
     assert has_element?(view, "#approve-english-print")
     assert has_element?(view, "#approve-all", "1")
     # kinds with no eval pages say so
-    assert has_element?(view, "#cell-cjk-other", "no eval pages")
+    assert has_element?(view, "#cell-other", "no eval pages")
 
     view |> element("#approve-english-print") |> render_click()
     assert render(view) =~ "Approved: english-print"

@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8896.495000004768,
+  "results": [
+    {
+      "spec": "he_other__3883e30d_000",
+      "text": "<div data-bbox=\"338 84 422 150\" data-label=\"Image\"><img alt=\"A small triangular logo or stamp at the top center of the page.\"/></div>\n<div data-bbox=\"622 74 729 156\" data-label=\"Image\"><img alt=\"A decorative grid pattern in the top right corner.\"/></div>\n<div data-bbox=\"760 74 871 156\" data-label=\"Image\"><img alt=\"A decorative grid pattern in the top right corner.\"/></div>\n<div data-bbox=\"128 188 234 271\" data-label=\"Image\"><img alt=\"A decorative grid pattern on the left side.\"/></div>\n<div data-bbox=\"250 188 324 271\" data-label=\"Image\"><img alt=\"A decorative grid pattern on the left side.\"/></div>\n<div data-bbox=\"338 188 386 271\" data-label=\"Image\"><img alt=\"A decorative grid pattern on the left side.\"/></div>\n<div data-bbox=\"398 188 488 271\" data-label=\"Image\"><img alt=\"A decorative grid pattern on the left side.\"/></div>\n<div data-bbox=\"502 188 598 271\" data-label=\"Image\"><img alt=\"A decorative grid pattern on the left side.\"/></div>\n<div data-bbox=\"612 188 732 271\" data-label=\"Image\"><img alt=\"A decorative grid pattern on the left side.\"/></div>\n<div data-bbox=\"760 188 871 271\" data-label=\"Image\"><img alt=\"A decorative grid pattern on the left side.\"/></div>\n<div data-bbox=\"230 314 801 338\" data-label=\"Section-Header\"><p>מגזא ע\"י קבורת פועלי</p></div>\n<div data-bbox=\"128 346 871 368\" data-label=\"Image\"><img alt=\"A decorative horizontal line of small squares.\"/></div>\n<div data-bbox=\"584 442 771 478\" data-label=\"Section-Header\"><p>בתורתן :-</p></div>\n<div data-bbox=\"120 490 777 700\" data-label=\"List-Group\">\n<table border=\"0\">\n<tr>\n<td>1. עם הופעת גלייזון מס.2</td>\n<td>מאת מ. ה-ת.</td>\n</tr>\n<tr>\n<td>2. אחרי ההוספה</td>\n<td>\" מ. ה-ת.</td>\n</tr>\n<tr>\n<td>3. את מי מיצגים אנשים אלה</td>\n<td>\" דן.</td>\n</tr>\n<tr>\n<td>4. כבודו העצמי של הפועל</td>\n<td>\" אליעזר למ.</td>\n</tr>\n<tr>\n<td>5. מודעה חשובה!</td>\n<td>(אנניין ביי)<br/>פועל שקבל<br/>את ההוספה.</td>\n</tr>\n<tr>\n<td>6. מה עושה הועד?</td>\n<td>\" עוזרצמן.</td>\n</tr>\n<tr>\n<td>7. ספורט לפועלי הקמפיים.</td>\n<td>\" משה (א' שייפ)</td>\n</tr>\n<tr>\n<td>8. לשכת המס ודיקטטור שבח</td>\n<td>\" משלם מסים.</td>\n</tr>\n<tr>\n<td>9. הדים - תשובת המערכת.</td>\n<td></td>\n</tr>\n</table>\n</div>\n<div data-bbox=\"362 737 593 752\" data-label=\"Image\"><img alt=\"A decorative horizontal line of small squares.\"/></div>\n<div data-bbox=\"134 918 442 938\" data-label=\"Page-Footer\"><p>תמוז תש\"ו , יולי 1946</p></div>\n<div data-bbox=\"620 918 841 937\" data-label=\"Page-Footer\"><p>שנה א', מס.2.</p></div>",
+      "image_size": [
+        1435,
+        1812
+      ],
+      "prompt_tokens": 3010,
+      "new_tokens": 1057,
+      "preprocess_ms": 807.3199999332428,
+      "first_token_ms": 35232.24500000477,
+      "decode_ms": 64879.94000005722,
+      "tok_per_s": 16.276217271456613,
+      "elapsed_ms": 100919.50499999523
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      110,
+      1,
+      9552,
+      {
+        "browser": 196,
+        "gpu-process": 2007,
+        "utility": 92,
+        "renderer": 7256
+      }
+    ]
+  ],
+  "peak_rss_mb": 12036
+}

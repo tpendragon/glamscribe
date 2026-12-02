@@ -1,0 +1,10 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "error": "RuntimeError: memory access out of bounds\n    at wasm://wasm/06678346:wasm-function[3360]:0x4cb77c\n    at wasm://wasm/06678346:wasm-function[5601]:0x90226c\n    at wasm://wasm/06678346:wasm-function[224]:0x1b786\n    at wasm://wasm/06678346:wasm-function[15431]:0x16bb31c\n    at wasm://wasm/06678346:wasm-function[11348]:0x11c7e51\n    at wasm://wasm/06678346:wasm-function[2273]:0x32373e\n    at wasm://wasm/06678346:wasm-function[11344]:0x11c4c6b\n    at wasm://wasm/06678346:wasm-function[2273]:0x32373e\n    at wasm://wasm/06678346:wasm-function[5382]:0x897204\n    at wasm://wasm/06678346:wasm-function[5390]:0x89d0ae",
+  "results": [],
+  "rss_trace": [],
+  "peak_rss_mb": 12354
+}

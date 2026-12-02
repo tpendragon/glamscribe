@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8190.639999985695,
+  "results": [
+    {
+      "spec": "ru_print__13ae3155_001",
+      "text": "<div data-bbox=\"190 361 345 406\" data-label=\"Text\"><p>Перевод текста с английского<br/>работа М. С.</p></div><div data-bbox=\"196 444 342 490\" data-label=\"Text\"><p>Обложка, рисунки и клише<br/>работы В. Ермолаевой.</p></div><div data-bbox=\"172 529 370 575\" data-label=\"Text\"><p>Исполнено в типографии Ц. Типограф.<br/>Петроград, Литейный 58.</p></div><div data-bbox=\"35 636 229 922\" data-label=\"Image\"><img alt=\"Decorative emblem featuring a ship on the water, surrounded by figures and a banner at the bottom reading 'ИЗ КНИГИ А. А. КУРЕНКОВА'.\"/>A decorative emblem in the bottom left corner. It features a central illustration of a ship with two masts on a body of water. This central image is enclosed within an ornate, circular frame decorated with scrollwork and small figures. At the bottom of the frame, a banner contains the text 'ИЗ КНИГИ А. А. КУРЕНКОВА'.</div><div data-bbox=\"496 58 971 504\" data-label=\"Image\"><img alt=\"Illustration of a person standing with arms raised, looking up at a landscape with a horse and trees.\"/>A black and white woodcut-style illustration at the top of the right page. It depicts a person standing on the right, facing left with their arms raised in a gesture of reaching or looking up. In the background, there is a landscape with a horse, trees, and a rising sun or moon. The style is graphic and expressive.</div><div data-bbox=\"534 210 851 274\" data-label=\"Text\"><p>Идите мои съ загорѣлыми лицами дѣти,<br/>Слѣдуйте въ порядкѣ, держите наготовѣ оружіе!<br/>При васъ пистолеты? При васъ острые топоры?</p></div><div data-bbox=\"564 274 682 295\" data-label=\"Text\"><p>Піонеры! Піонеры!</p></div><div data-bbox=\"534 295 864 380\" data-label=\"Text\"><p>Мы не можемъ стоять на одномъ мѣстѣ,<br/>Мы должны шагать, должны вынести всѣ опасности,<br/>Вѣдь мы юная сухожильная раса, все зависитъ отъ<br/>Піонеры! Піонеры! [насъ!]</p></div><div data-bbox=\"534 380 864 442\" data-label=\"Text\"><p>О молодежи, западная молодежь,<br/>Нетерпѣливая, дѣятельная, съ мужской гордостью<br/>и товариществомъ,</p></div><div data-bbox=\"534 442 833 486\" data-label=\"Text\"><p>Я вижу тебя, вижу ясно шагающей впередъ —<br/>Піонеры! Піонеры!</p></div><div data-bbox=\"534 486 742 508\" data-label=\"Text\"><p>Старшія расы пріостановились?</p></div><div data-bbox=\"564 508 920 549\" data-label=\"Text\"><p>Изнемогаютъ, заканчиваютъ свой трудъ? Ослабѣли тамъ,<br/>за морями?</p></div><div data-bbox=\"564 550 920 591\" data-label=\"Text\"><p>Такъ мы беремъ на себя вѣчную задачу, всю тяготу<br/>работы —</p></div><div data-bbox=\"594 592 713 613\" data-label=\"Text\"><p>Піонеры! Піонеры!</p></div><div data-bbox=\"564 613 783 634\" data-label=\"Text\"><p>Оставляемъ все прошлое позади.</p></div><div data-bbox=\"564 634 920 676\" data-label=\"Text\"><p>Мы прокладываемъ путь въ новый могучій, многогран-<br/>ный міръ,</p></div><div data-bbox=\"564 676 920 720\" data-label=\"Text\"><p>Молодо и бурно завоевываемъ міръ труда и движенія, —<br/>Піонеры! Піонеры!</p></div><div data-bbox=\"564 720 716 741\" data-label=\"Text\"><p>Бросая стойкіе отряды</p></div><div data-bbox=\"564 741 741 763\" data-label=\"Text\"><p>Въ горы, проходъ, ущелья,</p></div><div data-bbox=\"564 762 922 825\" data-label=\"Text\"><p>Мы завоевываемъ, закрепляемъ ихъ, все смѣемъ, все<br/>держаемъ — мы идемъ по невѣдомымъ дорогамъ —<br/>Піонеры! Піонеры!</p></div><div data-bbox=\"564 824 799 847\" data-label=\"Text\"><p>Мы прорубаемъ первобытные лѣса,</p></div><div data-bbox=\"564 845 922 868\" data-label=\"Text\"><p>Переплываемъ рѣки, зарываемся въ глубокіе рудники,</p></div><div data-bbox=\"564 866 922 910\" data-label=\"Text\"><p>Окидываемъ широкимъ взглядомъ степи, подымаемъ<br/>дѣвственную почву —</p></div><div data-bbox=\"594 910 716 932\" data-label=\"Text\"><p>Піонеры! Піонеры!</p></div>",
+      "image_size": [
+        1951,
+        1333
+      ],
+      "prompt_tokens": 3007,
+      "new_tokens": 1516,
+      "preprocess_ms": 770.7949999570847,
+      "first_token_ms": 34857.830000042915,
+      "decode_ms": 93953.62000000477,
+      "tok_per_s": 16.124977409065487,
+      "elapsed_ms": 129582.24500000477
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      139,
+      1,
+      9210,
+      {
+        "browser": 197,
+        "gpu-process": 1817,
+        "utility": 95,
+        "renderer": 7100
+      }
+    ]
+  ],
+  "peak_rss_mb": 10481
+}

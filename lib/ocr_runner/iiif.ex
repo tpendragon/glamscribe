@@ -270,7 +270,8 @@ defmodule OcrRunner.IIIF do
   # ---- Image API -----------------------------------------------------------
 
   @doc "URL for the whole image scaled to fit within `max` px."
-  def image_url(service, max \\ 2000), do: "#{service}/full/!#{max},#{max}/0/default.jpg"
+  def image_url(service, max \\ 2000, rotation \\ 0),
+    do: "#{service}/full/!#{max},#{max}/#{rotation}/default.jpg"
 
   @doc """
   URL for a region given in full-resolution pixel coords [x1,y1,x2,y2],

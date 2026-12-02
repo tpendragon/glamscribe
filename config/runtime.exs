@@ -162,7 +162,7 @@ if config_env() != :test do
   config :ocr_runner, :admin_emails, admin_emails
 end
 
-# OCR_RUNTIME=gguf routes to llama-server (bin/llama) models where available.
+# OCR_RUNTIME=gguf routes to llama-server (native/llama/serve) models where available.
 case System.get_env("OCR_RUNTIME") do
   "gguf" -> config :ocr_runner, ocr_runtime: :gguf
   "native" -> config :ocr_runner, ocr_runtime: :native

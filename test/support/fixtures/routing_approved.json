@@ -1,0 +1,296 @@
+{
+  "cells": {
+    "hebrew-manuscript": {
+      "accurate": "genizah-v21b",
+      "approved_at": "2026-11-28T00:00:00Z",
+      "approved_by": "seed: the hand-made table",
+      "read": null,
+      "volunteer": "genizah-v21b"
+    },
+    "hebrew-print": {
+      "accurate": "chandra-page",
+      "approved_at": "2026-11-30T02:07:37Z",
+      "approved_by": "tpendragon",
+      "evidence": {
+        "accurate_cer_w": 0.0334,
+        "flags": [
+          "only 2 eval page(s)",
+          "he_print__4a88cd39_000 is 61% of these pages' text, so it decides the call"
+        ],
+        "pages": 2,
+        "volunteer_cer_w": 0.0484
+      },
+      "read": {
+        "max_new_tokens": 8192,
+        "max_pixels": 2600000,
+        "max_side": 2000,
+        "mode": "page"
+      },
+      "volunteer": "browser-chandra2"
+    },
+    "hebrew-other": {
+      "accurate": "chandra-page",
+      "approved_at": "2026-11-28T00:00:00Z",
+      "approved_by": "seed: the hand-made table",
+      "read": null,
+      "volunteer": "chandra-page"
+    },
+    "chinese-table": {
+      "accurate": "chandra-page",
+      "approved_at": "2026-11-28T00:00:00Z",
+      "approved_by": "seed: the hand-made table",
+      "read": {
+        "max_side": 1024,
+        "mode": "page"
+      },
+      "volunteer": "browser-lighton3-4b"
+    },
+    "chinese-toc": {
+      "accurate": "chandra-page",
+      "approved_at": "2026-11-30T02:07:37Z",
+      "approved_by": "tpendragon",
+      "evidence": {
+        "accurate_cer_w": 0.0243,
+        "flags": [],
+        "pages": 6,
+        "volunteer_cer_w": 0.0203
+      },
+      "read": {
+        "max_new_tokens": 8192,
+        "max_pixels": 2600000,
+        "max_side": 2000,
+        "mode": "page"
+      },
+      "volunteer": "browser-chandra2"
+    },
+    "cjk-woodblock": {
+      "accurate": "qwen35-4b>chandra",
+      "approved_at": "2026-11-30T02:07:37Z",
+      "approved_by": "tpendragon",
+      "evidence": {
+        "accurate_cer_w": 0.1194,
+        "flags": [
+          "only 2 eval page(s)",
+          "ja_woodblock__c4a336ce_030 is 54% of these pages' text, so it decides the call"
+        ],
+        "pages": 2,
+        "volunteer_cer_w": 0.1045
+      },
+      "read": {
+        "max_new_tokens": 8192,
+        "max_pixels": 2600000,
+        "max_side": 2000,
+        "mode": "page"
+      },
+      "volunteer": "browser-chandra2"
+    },
+    "cjk-other": {
+      "accurate": "ovis",
+      "approved_at": "2026-11-28T00:00:00Z",
+      "approved_by": "seed: the hand-made table",
+      "read": null,
+      "volunteer": "ovis"
+    },
+    "arabic-manuscript": {
+      "accurate": "chandra-page",
+      "approved_at": "2026-11-28T00:00:00Z",
+      "approved_by": "seed: the hand-made table",
+      "read": null,
+      "volunteer": "chandra-page"
+    },
+    "arabic-other": {
+      "accurate": "chandra-page",
+      "approved_at": "2026-11-30T02:07:37Z",
+      "approved_by": "tpendragon",
+      "evidence": {
+        "accurate_cer_w": 0.0217,
+        "flags": [
+          "only 2 eval page(s)",
+          "ur_print__59877842_001 is 65% of these pages' text, so it decides the call"
+        ],
+        "pages": 2,
+        "volunteer_cer_w": 0.0214
+      },
+      "read": {
+        "max_new_tokens": 8192,
+        "max_pixels": 2600000,
+        "max_side": 2000,
+        "mode": "page"
+      },
+      "volunteer": "browser-chandra2"
+    },
+    "spanish-table": {
+      "accurate": "qwen35-4b>chandra",
+      "approved_at": "2026-11-28T10:31:05Z",
+      "approved_by": "web",
+      "evidence": {
+        "accurate_cer_w": 0.0335,
+        "flags": [
+          "accurate pick within 0.01 of the runner-up"
+        ],
+        "pages": 3,
+        "volunteer_cer_w": 0.0085
+      },
+      "read": {
+        "max_new_tokens": 8192,
+        "max_side": 1540,
+        "mode": "page"
+      },
+      "volunteer": "browser-lighton3-1b"
+    },
+    "table": {
+      "accurate": "lighton4b",
+      "approved_at": "2026-11-28T00:00:00Z",
+      "approved_by": "seed: the hand-made table",
+      "read": null,
+      "volunteer": "lighton4b"
+    },
+    "typescript": {
+      "accurate": "lighton4b",
+      "approved_at": "2026-11-30T02:07:37Z",
+      "approved_by": "tpendragon",
+      "evidence": {
+        "accurate_cer_w": 0.0068,
+        "flags": [
+          "accurate pick within 0.01 of the runner-up",
+          "browser call within 0.005 of the bar"
+        ],
+        "pages": 8,
+        "volunteer_cer_w": 0.0147
+      },
+      "read": {
+        "max_new_tokens": 8192,
+        "max_pixels": 2600000,
+        "max_side": 2000,
+        "mode": "page"
+      },
+      "volunteer": "browser-chandra2"
+    },
+    "handwriting": {
+      "accurate": "chandra-page",
+      "approved_at": "2026-11-28T00:00:00Z",
+      "approved_by": "seed: the hand-made table",
+      "read": null,
+      "volunteer": "chandra-page"
+    },
+    "latin-manuscript": {
+      "accurate": "chandra-page",
+      "approved_at": "2026-11-30T02:07:37Z",
+      "approved_by": "tpendragon",
+      "evidence": {
+        "accurate_cer_w": 0.1574,
+        "flags": [
+          "only 2 eval page(s)",
+          "med_latin__90d78519_040 is 52% of these pages' text, so it decides the call"
+        ],
+        "pages": 2,
+        "volunteer_cer_w": 0.1046
+      },
+      "read": {
+        "max_new_tokens": 8192,
+        "max_pixels": 2600000,
+        "max_side": 2000,
+        "mode": "page"
+      },
+      "volunteer": "browser-chandra2"
+    },
+    "manuscript": {
+      "accurate": "chandra-page",
+      "approved_at": "2026-11-28T00:00:00Z",
+      "approved_by": "seed: the hand-made table",
+      "read": null,
+      "volunteer": "chandra-page"
+    },
+    "english-print": {
+      "accurate": "chandra-page",
+      "approved_at": "2026-11-30T02:07:37Z",
+      "approved_by": "tpendragon",
+      "evidence": {
+        "accurate_cer_w": 0.0045,
+        "flags": [
+          "accurate pick within 0.01 of the runner-up"
+        ],
+        "pages": 6,
+        "volunteer_cer_w": 0.0024
+      },
+      "read": {
+        "max_new_tokens": 8192,
+        "max_pixels": 2600000,
+        "max_side": 2000,
+        "mode": "page"
+      },
+      "volunteer": "browser-chandra2"
+    },
+    "spanish-print": {
+      "accurate": "chandra-page",
+      "approved_at": "2026-11-28T00:00:00Z",
+      "approved_by": "seed: the hand-made table",
+      "read": {
+        "max_side": 1540,
+        "mode": "page"
+      },
+      "volunteer": "browser-lighton3-1b"
+    },
+    "cyrillic-print": {
+      "accurate": "chandra-page",
+      "approved_at": "2026-11-28T00:00:00Z",
+      "approved_by": "seed: the hand-made table",
+      "read": {
+        "max_side": 1540,
+        "mode": "page"
+      },
+      "volunteer": "browser-lighton3-1b"
+    },
+    "greek-monotonic": {
+      "accurate": "nemotron-page",
+      "approved_at": "2026-11-29T06:31:06Z",
+      "approved_by": "cli:tpendragon",
+      "evidence": {
+        "accurate_cer_w": 0.0088,
+        "flags": [],
+        "pages": 11,
+        "volunteer_cer_w": 0.0127
+      },
+      "read": {
+        "max_side": 2048,
+        "mode": "page"
+      },
+      "volunteer": "browser-nemotron"
+    },
+    "greek-polytonic": {
+      "accurate": "qwen35-4b>chandra",
+      "approved_at": "2026-11-30T02:07:37Z",
+      "approved_by": "tpendragon",
+      "evidence": {
+        "accurate_cer_w": 0.0487,
+        "flags": [
+          "accurate pick within 0.01 of the runner-up"
+        ],
+        "pages": 3,
+        "volunteer_cer_w": 0.0536
+      },
+      "read": {
+        "max_new_tokens": 8192,
+        "max_pixels": 2600000,
+        "max_side": 2000,
+        "mode": "page"
+      },
+      "volunteer": "browser-chandra2"
+    },
+    "print": {
+      "accurate": "chandra-page",
+      "approved_at": "2026-11-28T00:00:00Z",
+      "approved_by": "seed: the hand-made table",
+      "read": null,
+      "volunteer": "chandra-page"
+    },
+    "other": {
+      "accurate": "chandra-page",
+      "approved_at": "2026-11-28T00:00:00Z",
+      "approved_by": "seed: the hand-made table",
+      "read": null,
+      "volunteer": "chandra-page"
+    }
+  },
+  "note": "approved routing choices; see OcrRunner.RoutingPolicy"
+}

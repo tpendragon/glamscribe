@@ -1,24 +1,58 @@
 {
   "cells": {
     "hebrew-manuscript": {
-      "accurate": "genizah-v21b",
-      "approved_at": "2026-11-28T00:00:00Z",
-      "approved_by": "seed: the hand-made table",
-      "read": null,
-      "volunteer": "genizah-v21b"
-    },
-    "hebrew-print": {
-      "accurate": "chandra-page",
-      "approved_at": "2026-11-30T02:07:37Z",
+      "accurate": "browser-kraken-ppocr",
+      "accurate_read": {
+        "max_side": 2000,
+        "mode": "page"
+      },
+      "approved_at": "2026-12-02T06:18:26Z",
       "approved_by": "tpendragon",
       "evidence": {
-        "accurate_cer_w": 0.0334,
+        "accurate_cer_w": 0.23,
+        "flags": [],
+        "pages": 14,
+        "volunteer_cer_w": 0.23
+      },
+      "read": {
+        "max_side": 2000,
+        "mode": "page"
+      },
+      "volunteer": "browser-kraken-ppocr"
+    },
+    "hebrew-print": {
+      "accurate": "browser-kraken-ppocr",
+      "accurate_read": {
+        "max_side": 2000,
+        "mode": "page"
+      },
+      "approved_at": "2026-12-02T06:18:26Z",
+      "approved_by": "tpendragon",
+      "evidence": {
+        "accurate_cer_w": 0.0379,
+        "flags": [],
+        "pages": 15,
+        "volunteer_cer_w": 0.0379
+      },
+      "read": {
+        "max_side": 2000,
+        "mode": "page"
+      },
+      "volunteer": "browser-kraken-ppocr"
+    },
+    "hebrew-other": {
+      "accurate": "chandra-page",
+      "accurate_read": null,
+      "approved_at": "2026-12-02T06:18:26Z",
+      "approved_by": "tpendragon",
+      "evidence": {
+        "accurate_cer_w": 0.0841,
         "flags": [
-          "only 2 eval page(s)",
-          "he_print__4a88cd39_000 is 61% of these pages' text, so it decides the call"
+          "browser-chandra2 (the browser copy of chandra-page) let in on a wider margin: 0.0962 vs 0.0841",
+          "browser call within 0.005 of the bar"
         ],
-        "pages": 2,
-        "volunteer_cer_w": 0.0484
+        "pages": 15,
+        "volunteer_cer_w": 0.0962
       },
       "read": {
         "max_new_tokens": 8192,
@@ -28,17 +62,22 @@
       },
       "volunteer": "browser-chandra2"
     },
-    "hebrew-other": {
-      "accurate": "chandra-page",
-      "approved_at": "2026-11-28T00:00:00Z",
-      "approved_by": "seed: the hand-made table",
-      "read": null,
-      "volunteer": "chandra-page"
-    },
     "chinese-table": {
-      "accurate": "chandra-page",
-      "approved_at": "2026-11-28T00:00:00Z",
-      "approved_by": "seed: the hand-made table",
+      "accurate": "browser-lighton3-4b",
+      "accurate_read": {
+        "max_side": 1024,
+        "mode": "page"
+      },
+      "approved_at": "2026-12-02T06:18:26Z",
+      "approved_by": "tpendragon",
+      "evidence": {
+        "accurate_cer_w": 0.014,
+        "flags": [
+          "the two most accurate are within 0.01 of each other"
+        ],
+        "pages": 15,
+        "volunteer_cer_w": 0.014
+      },
       "read": {
         "max_side": 1024,
         "mode": "page"
@@ -46,35 +85,61 @@
       "volunteer": "browser-lighton3-4b"
     },
     "chinese-toc": {
-      "accurate": "chandra-page",
-      "approved_at": "2026-11-30T02:07:37Z",
-      "approved_by": "tpendragon",
-      "evidence": {
-        "accurate_cer_w": 0.0243,
-        "flags": [],
-        "pages": 6,
-        "volunteer_cer_w": 0.0203
-      },
-      "read": {
+      "accurate": "browser-chandra2",
+      "accurate_read": {
         "max_new_tokens": 8192,
         "max_pixels": 2600000,
         "max_side": 2000,
         "mode": "page"
       },
-      "volunteer": "browser-chandra2"
+      "approved_at": "2026-12-02T06:18:26Z",
+      "approved_by": "tpendragon",
+      "evidence": {
+        "accurate_cer_w": 0.0261,
+        "flags": [
+          "the two most accurate are within 0.01 of each other",
+          "browser-lighton3-4b preferred to the slightly more accurate browser-chandra2 (0.0291 vs 0.0261): more volunteers can run it"
+        ],
+        "pages": 15,
+        "volunteer_cer_w": 0.0291
+      },
+      "read": {
+        "max_side": 1024,
+        "mode": "page"
+      },
+      "volunteer": "browser-lighton3-4b"
     },
     "cjk-woodblock": {
-      "accurate": "qwen35-4b>chandra",
-      "approved_at": "2026-11-30T02:07:37Z",
+      "accurate": "lighton4b",
+      "accurate_read": null,
+      "approved_at": "2026-12-02T06:18:26Z",
       "approved_by": "tpendragon",
       "evidence": {
-        "accurate_cer_w": 0.1194,
+        "accurate_cer_w": 0.4914,
         "flags": [
-          "only 2 eval page(s)",
-          "ja_woodblock__c4a336ce_030 is 54% of these pages' text, so it decides the call"
+          "volunteers need native lighton4b: the best browser read, browser-lighton3-1b, is at 0.6287 vs 0.4914"
         ],
-        "pages": 2,
-        "volunteer_cer_w": 0.1045
+        "pages": 9,
+        "volunteer_cer_w": 0.4914
+      },
+      "read": null,
+      "volunteer": "lighton4b"
+    },
+    "cjk-other": {
+      "accurate": "browser-chandra2",
+      "accurate_read": {
+        "max_new_tokens": 8192,
+        "max_pixels": 2600000,
+        "max_side": 2000,
+        "mode": "page"
+      },
+      "approved_at": "2026-12-02T06:18:26Z",
+      "approved_by": "tpendragon",
+      "evidence": {
+        "accurate_cer_w": 0.0627,
+        "flags": [],
+        "pages": 15,
+        "volunteer_cer_w": 0.0627
       },
       "read": {
         "max_new_tokens": 8192,
@@ -84,32 +149,40 @@
       },
       "volunteer": "browser-chandra2"
     },
-    "cjk-other": {
-      "accurate": "ovis",
-      "approved_at": "2026-11-28T00:00:00Z",
-      "approved_by": "seed: the hand-made table",
-      "read": null,
-      "volunteer": "ovis"
-    },
     "arabic-manuscript": {
-      "accurate": "chandra-page",
-      "approved_at": "2026-11-28T00:00:00Z",
-      "approved_by": "seed: the hand-made table",
-      "read": null,
-      "volunteer": "chandra-page"
-    },
-    "arabic-other": {
-      "accurate": "chandra-page",
-      "approved_at": "2026-11-30T02:07:37Z",
+      "accurate": "qwen35-4b>chandra",
+      "accurate_read": null,
+      "approved_at": "2026-12-02T06:18:26Z",
       "approved_by": "tpendragon",
       "evidence": {
-        "accurate_cer_w": 0.0217,
+        "accurate_cer_w": 0.1861,
         "flags": [
-          "only 2 eval page(s)",
-          "ur_print__59877842_001 is 65% of these pages' text, so it decides the call"
+          "volunteers need native qwen35-4b>chandra: the best browser read, browser-kraken-ppocr, is at 0.201 vs 0.1861",
+          "browser call within 0.005 of the bar"
         ],
-        "pages": 2,
-        "volunteer_cer_w": 0.0214
+        "pages": 15,
+        "volunteer_cer_w": 0.1861
+      },
+      "read": null,
+      "volunteer": "qwen35-4b>chandra"
+    },
+    "arabic-other": {
+      "accurate": "browser-chandra2",
+      "accurate_read": {
+        "max_new_tokens": 8192,
+        "max_pixels": 2600000,
+        "max_side": 2000,
+        "mode": "page"
+      },
+      "approved_at": "2026-12-02T06:18:26Z",
+      "approved_by": "tpendragon",
+      "evidence": {
+        "accurate_cer_w": 0.0575,
+        "flags": [
+          "the two most accurate are within 0.01 of each other"
+        ],
+        "pages": 15,
+        "volunteer_cer_w": 0.0575
       },
       "read": {
         "max_new_tokens": 8192,
@@ -120,16 +193,19 @@
       "volunteer": "browser-chandra2"
     },
     "spanish-table": {
-      "accurate": "qwen35-4b>chandra",
-      "approved_at": "2026-11-28T10:31:05Z",
-      "approved_by": "web",
+      "accurate": "browser-lighton3-1b",
+      "accurate_read": {
+        "max_new_tokens": 8192,
+        "max_side": 1540,
+        "mode": "page"
+      },
+      "approved_at": "2026-12-02T06:18:26Z",
+      "approved_by": "tpendragon",
       "evidence": {
-        "accurate_cer_w": 0.0335,
-        "flags": [
-          "accurate pick within 0.01 of the runner-up"
-        ],
-        "pages": 3,
-        "volunteer_cer_w": 0.0085
+        "accurate_cer_w": 0.0764,
+        "flags": [],
+        "pages": 15,
+        "volunteer_cer_w": 0.0764
       },
       "read": {
         "max_new_tokens": 8192,
@@ -139,24 +215,50 @@
       "volunteer": "browser-lighton3-1b"
     },
     "table": {
-      "accurate": "lighton4b",
-      "approved_at": "2026-11-28T00:00:00Z",
-      "approved_by": "seed: the hand-made table",
-      "read": null,
-      "volunteer": "lighton4b"
-    },
-    "typescript": {
-      "accurate": "lighton4b",
-      "approved_at": "2026-11-30T02:07:37Z",
+      "accurate": "browser-chandra2",
+      "accurate_read": {
+        "max_new_tokens": 8192,
+        "max_pixels": 2600000,
+        "max_side": 2000,
+        "mode": "page"
+      },
+      "approved_at": "2026-12-02T06:18:26Z",
       "approved_by": "tpendragon",
       "evidence": {
-        "accurate_cer_w": 0.0068,
+        "accurate_cer_w": 0.0574,
         "flags": [
-          "accurate pick within 0.01 of the runner-up",
+          "the two most accurate are within 0.01 of each other",
+          "browser-chandra2 (the browser copy of chandra-page) let in on a wider margin: 0.0574 vs 0.0507",
+          "browser-lighton3-1b preferred to the slightly more accurate browser-chandra2 (0.0587 vs 0.0574): more volunteers can run it",
           "browser call within 0.005 of the bar"
         ],
-        "pages": 8,
-        "volunteer_cer_w": 0.0147
+        "pages": 15,
+        "volunteer_cer_w": 0.0587
+      },
+      "read": {
+        "max_new_tokens": 8192,
+        "max_side": 1540,
+        "mode": "page"
+      },
+      "volunteer": "browser-lighton3-1b"
+    },
+    "typescript": {
+      "accurate": "browser-chandra2",
+      "accurate_read": {
+        "max_new_tokens": 8192,
+        "max_pixels": 2600000,
+        "max_side": 2000,
+        "mode": "page"
+      },
+      "approved_at": "2026-12-02T06:18:26Z",
+      "approved_by": "tpendragon",
+      "evidence": {
+        "accurate_cer_w": 0.0092,
+        "flags": [
+          "the two most accurate are within 0.01 of each other"
+        ],
+        "pages": 15,
+        "volunteer_cer_w": 0.0092
       },
       "read": {
         "max_new_tokens": 8192,
@@ -167,64 +269,109 @@
       "volunteer": "browser-chandra2"
     },
     "handwriting": {
-      "accurate": "chandra-page",
-      "approved_at": "2026-11-28T00:00:00Z",
-      "approved_by": "seed: the hand-made table",
-      "read": null,
-      "volunteer": "chandra-page"
+      "accurate": "browser-chandra2",
+      "accurate_read": {
+        "max_new_tokens": 8192,
+        "max_pixels": 2600000,
+        "max_side": 2000,
+        "mode": "page"
+      },
+      "approved_at": "2026-12-02T06:18:26Z",
+      "approved_by": "tpendragon",
+      "evidence": {
+        "accurate_cer_w": 0.0597,
+        "flags": [
+          "the two most accurate are within 0.01 of each other",
+          "browser-chandra2 (the browser copy of chandra-page) let in on a wider margin: 0.0597 vs 0.0514",
+          "browser call within 0.005 of the bar"
+        ],
+        "pages": 15,
+        "volunteer_cer_w": 0.0597
+      },
+      "read": {
+        "max_new_tokens": 8192,
+        "max_pixels": 2600000,
+        "max_side": 2000,
+        "mode": "page"
+      },
+      "volunteer": "browser-chandra2"
     },
     "latin-manuscript": {
-      "accurate": "chandra-page",
-      "approved_at": "2026-11-30T02:07:37Z",
-      "approved_by": "tpendragon",
-      "evidence": {
-        "accurate_cer_w": 0.1574,
-        "flags": [
-          "only 2 eval page(s)",
-          "med_latin__90d78519_040 is 52% of these pages' text, so it decides the call"
-        ],
-        "pages": 2,
-        "volunteer_cer_w": 0.1046
-      },
-      "read": {
-        "max_new_tokens": 8192,
-        "max_pixels": 2600000,
-        "max_side": 2000,
+      "accurate": "browser-lighton3-1b",
+      "accurate_read": {
+        "max_side": 1540,
         "mode": "page"
       },
-      "volunteer": "browser-chandra2"
+      "approved_at": "2026-12-02T06:18:26Z",
+      "approved_by": "tpendragon",
+      "evidence": {
+        "accurate_cer_w": 0.1833,
+        "flags": [],
+        "pages": 15,
+        "volunteer_cer_w": 0.1833
+      },
+      "read": {
+        "max_side": 1540,
+        "mode": "page"
+      },
+      "volunteer": "browser-lighton3-1b"
     },
     "manuscript": {
-      "accurate": "chandra-page",
-      "approved_at": "2026-11-28T00:00:00Z",
-      "approved_by": "seed: the hand-made table",
-      "read": null,
-      "volunteer": "chandra-page"
-    },
-    "english-print": {
-      "accurate": "chandra-page",
-      "approved_at": "2026-11-30T02:07:37Z",
-      "approved_by": "tpendragon",
-      "evidence": {
-        "accurate_cer_w": 0.0045,
-        "flags": [
-          "accurate pick within 0.01 of the runner-up"
-        ],
-        "pages": 6,
-        "volunteer_cer_w": 0.0024
-      },
-      "read": {
-        "max_new_tokens": 8192,
-        "max_pixels": 2600000,
+      "accurate": "browser-kraken-ppocr",
+      "accurate_read": {
         "max_side": 2000,
         "mode": "page"
       },
-      "volunteer": "browser-chandra2"
+      "approved_at": "2026-12-02T06:18:26Z",
+      "approved_by": "tpendragon",
+      "evidence": {
+        "accurate_cer_w": 0.1692,
+        "flags": [],
+        "pages": 14,
+        "volunteer_cer_w": 0.1692
+      },
+      "read": {
+        "max_side": 2000,
+        "mode": "page"
+      },
+      "volunteer": "browser-kraken-ppocr"
+    },
+    "english-print": {
+      "accurate": "browser-lighton3-1b",
+      "accurate_read": {
+        "max_side": 1540,
+        "mode": "page"
+      },
+      "approved_at": "2026-12-02T06:18:26Z",
+      "approved_by": "tpendragon",
+      "evidence": {
+        "accurate_cer_w": 0.0105,
+        "flags": [
+          "the two most accurate are within 0.01 of each other"
+        ],
+        "pages": 15,
+        "volunteer_cer_w": 0.0105
+      },
+      "read": {
+        "max_side": 1540,
+        "mode": "page"
+      },
+      "volunteer": "browser-lighton3-1b"
     },
     "spanish-print": {
-      "accurate": "chandra-page",
-      "approved_at": "2026-11-28T00:00:00Z",
-      "approved_by": "seed: the hand-made table",
+      "accurate": "browser-lighton3-1b",
+      "accurate_read": {
+        "max_side": 1540,
+        "mode": "page"
+      },
+      "approved_at": "2026-12-02T06:18:26Z",
+      "approved_by": "tpendragon",
+      "evidence": {
+        "accurate_cer_w": 0.0117,
+        "flags": [],
+        "pages": 15,
+        "volunteer_cer_w": 0.0117
+      },
       "read": {
         "max_side": 1540,
         "mode": "page"
@@ -232,9 +379,21 @@
       "volunteer": "browser-lighton3-1b"
     },
     "cyrillic-print": {
-      "accurate": "chandra-page",
-      "approved_at": "2026-11-28T00:00:00Z",
-      "approved_by": "seed: the hand-made table",
+      "accurate": "browser-lighton3-1b",
+      "accurate_read": {
+        "max_side": 1540,
+        "mode": "page"
+      },
+      "approved_at": "2026-12-02T06:18:26Z",
+      "approved_by": "tpendragon",
+      "evidence": {
+        "accurate_cer_w": 0.0113,
+        "flags": [
+          "the two most accurate are within 0.01 of each other"
+        ],
+        "pages": 15,
+        "volunteer_cer_w": 0.0113
+      },
       "read": {
         "max_side": 1540,
         "mode": "page"
@@ -243,6 +402,7 @@
     },
     "greek-monotonic": {
       "accurate": "nemotron-page",
+      "accurate_read": null,
       "approved_at": "2026-11-29T06:31:06Z",
       "approved_by": "cli:tpendragon",
       "evidence": {
@@ -258,16 +418,18 @@
       "volunteer": "browser-nemotron"
     },
     "greek-polytonic": {
-      "accurate": "qwen35-4b>chandra",
-      "approved_at": "2026-11-30T02:07:37Z",
+      "accurate": "chandra-page",
+      "accurate_read": null,
+      "approved_at": "2026-12-02T06:18:26Z",
       "approved_by": "tpendragon",
       "evidence": {
-        "accurate_cer_w": 0.0487,
+        "accurate_cer_w": 0.0568,
         "flags": [
-          "accurate pick within 0.01 of the runner-up"
+          "browser-chandra2 (the browser copy of chandra-page) let in on a wider margin: 0.0684 vs 0.0568",
+          "browser call within 0.005 of the bar"
         ],
-        "pages": 3,
-        "volunteer_cer_w": 0.0536
+        "pages": 15,
+        "volunteer_cer_w": 0.0684
       },
       "read": {
         "max_new_tokens": 8192,
@@ -278,11 +440,26 @@
       "volunteer": "browser-chandra2"
     },
     "print": {
-      "accurate": "chandra-page",
-      "approved_at": "2026-11-28T00:00:00Z",
-      "approved_by": "seed: the hand-made table",
-      "read": null,
-      "volunteer": "chandra-page"
+      "accurate": "browser-lighton3-1b",
+      "accurate_read": {
+        "max_side": 1540,
+        "mode": "page"
+      },
+      "approved_at": "2026-12-02T06:18:26Z",
+      "approved_by": "tpendragon",
+      "evidence": {
+        "accurate_cer_w": 0.0129,
+        "flags": [
+          "the two most accurate are within 0.01 of each other"
+        ],
+        "pages": 15,
+        "volunteer_cer_w": 0.0129
+      },
+      "read": {
+        "max_side": 1540,
+        "mode": "page"
+      },
+      "volunteer": "browser-lighton3-1b"
     },
     "other": {
       "accurate": "chandra-page",

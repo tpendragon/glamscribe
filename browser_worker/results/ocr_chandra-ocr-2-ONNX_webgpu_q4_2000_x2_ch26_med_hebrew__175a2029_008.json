@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8936.669999957085,
+  "results": [
+    {
+      "spec": "med_hebrew__175a2029_008",
+      "text": "<div data-bbox=\"522 42 704 92\" data-label=\"Page-Header\">\n<p>סנעעה</p>\n</div>\n<div data-bbox=\"375 65 425 115\" data-label=\"Page-Header\">\n<p>5</p>\n</div>\n<div data-bbox=\"85 140 960 945\" data-label=\"Text\">\n<p>\n        נגד טהיגשען וחייה קורא אותיות הנס עליון<br/>\n        להפילו וזה קורא שלא להפילו כיון עדאה<br/>\n        עליא נפל עמוד ותיעבו כיון שננטחאו ונפלו<br/>\n        לארץ תפשוהו יערי והביאוהו אל<br/>\n        הכלוכה אמלל אדונתנו אמורו לו הומך<br/>\n        האותיות טעמו כיון עדאה שכלוכו<br/>\n        האותיות כולכו ונפל בידיהם אמ' כתעזן<br/>\n        פניהם כקלע וכת' אשרי האיש אשר<br/>\n        לא הלך בענת רשעים ובדרך יג' וברח<br/>\n        מפניהם ועמד וסיעתו צפיתה אותה<br/>\n        בדברים נעשן מלתחה אח באחיו ולא<br/>\n        בבנו עד שהעילהו וגרחו עמו וישבו עד<br/>\n        הפסח ולקח חמור ורכב עליו ועלה<br/>\n        לירועלים ואמר לקיעתו רנמ' עני ורוכב<br/>\n        על חמור באו להקריב הפסח ויצא אחד<br/>\n        מנכסו ואמר לייער רעונם בועיע אמור<br/>\n        הוכן\n    </p>\n</div>",
+      "image_size": [
+        1386,
+        1876
+      ],
+      "prompt_tokens": 2982,
+      "new_tokens": 464,
+      "preprocess_ms": 806.1200000047684,
+      "first_token_ms": 34282.579999923706,
+      "decode_ms": 27798.93500006199,
+      "tok_per_s": 16.65531431326299,
+      "elapsed_ms": 62887.63499999046
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      72,
+      1,
+      9504,
+      {
+        "browser": 196,
+        "gpu-process": 1983,
+        "utility": 92,
+        "renderer": 7234
+      }
+    ]
+  ],
+  "peak_rss_mb": 11655
+}

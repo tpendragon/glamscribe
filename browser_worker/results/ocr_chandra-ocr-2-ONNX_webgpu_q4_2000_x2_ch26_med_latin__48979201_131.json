@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8740.185000061989,
+  "results": [
+    {
+      "spec": "med_latin__48979201_131",
+      "text": "<div data-bbox=\"531 46 588 57\" data-label=\"Page-Header\">CANON</div>\n<div data-bbox=\"245 110 558 299\" data-label=\"Text\">\n<p>clarus. Deprouincia numidia. Alyppius<br/>augustinus. &amp; restitutus. Deprouincia bi<br/>zacena. cum scō sene donatiano primite<br/>criseonius. iocundus. &amp; emilianus. Donat<br/>iania stasensis. suerianus. asianus &amp;<br/>donatus. Deprouincia tripolitana. plauti<br/>us. qui ex more legatus unus est missus. q̄<br/>om̄ cum scō sene aurelio unius cognoscunt.</p>\n</div>\n<div data-bbox=\"227 302 544 440\" data-label=\"Text\">\n<p>¶ <b>A</b> quo petat. unius sum concilium. ut cunctis<br/>sive gestis que confecta uis sunt. seu eptis ipse<br/>subscribat. &amp; sub scripserunt. Aurelius<br/>ep̄i eclae carthaginensis huic decreto<br/>consensi. &amp; plecto subscripsi. Similiter<br/>&amp; ceteri ep̄i subscripserunt.</p>\n</div>\n<div data-bbox=\"243 442 539 487\" data-label=\"Section-Header\">\n<p><b>ITEM HUIUS CONCILII INTER FUIT ECLAE<br/>ROMANAE LEGATIO.</b></p>\n</div>\n<div data-bbox=\"222 491 546 826\" data-label=\"Text\">\n<p><b>P</b>ost consulatum gloriosissimorum impe<br/>ratorum honorii. xii. &amp; theodosii. viii.<br/>auḡ. iii. k. unius carthagine in secretario<br/>basilice restituae. cum aurelii ep̄i. unā<br/>cum faustino eclae potentiae provincie<br/>italiae picensi legato romane eclae. cun<br/>centio culistrano. fortunatiano. nepoli<br/>tano. mauriano. uzipparensi. adeodato<br/>simidico. pentadio. carpitano. rusina<br/>no. muzuens. prextaxo. sicilibensi. qd̄<br/>uultileo uerensi. candido. abbortano.<br/>gallonio. uticensi. legatis prouinciae<br/>numidiae procon̄. alipio. thagastensi.<br/>augustino. rpponensium regionis. &amp;</p>\n</div>\n<div data-bbox=\"608 110 902 534\" data-label=\"Text\">\n<p>possidio. cilamensi. legatis prouinciae<br/>numidiae. maximiano. aquiregens. io<br/>cundo. suffitulensi. maximino. suffitu<br/>lensi. &amp; hilarino. horreo cellorum. lega<br/>tis prouinciae bizacene. nouato. stasen<br/>si. &amp; leone. moprens. Legatis prouinciae<br/>mauritaniae stasensis. ninellor usum<br/>anensi. Laurentio. iositano. &amp; numeri<br/>ano. rusguriensi. Legatis prouinciae<br/>mauritaniae. cuediens. ab uniuersali<br/>concilio. iudicab. de locis. astanab. diaco<br/>nib. conedissax. &amp; quibus dampnatis<br/>multis ep̄i. ceterorum pagendorū. monas<br/>te conquererentur. sustinere n̄ posse. &amp;<br/>ad proprias eclas. festinare. placuit<br/>uniuersō concilio. ut ab omnib. eligeren<br/>tur de singulis quibusq. prouincis. qui<br/>propter alia pagenda renderent.</p>\n</div>\n<div data-bbox=\"598 536 886 579\" data-label=\"Text\">\n<p>¶ <b>E</b>t factum ē ut hi adessent quorum sub<br/>scriptiones eos affuisse testantur.</p>\n</div>\n<div data-bbox=\"564 584 904 627\" data-label=\"Section-Header\">\n<p><b>XXV. QUOD EXCOMMUNICATI AD ACCUSATIONEM<br/>ADMITTI NON DEBEANT.</b></p>\n</div>\n<div data-bbox=\"544 629 904 820\" data-label=\"Text\">\n<p><b>P</b>lacuitq. omnib. qm̄ superiorib. con<br/>ciliorum. decretis de prouincis quae ad mitt<br/>endae sint ad accusationem clericorū<br/>iam constitutum. &amp; quae prōne non<br/>admittantur. n̄ expressum est. idcirco<br/>definimus cum rite ad accusationem<br/>non admitti. qui postea quam ex commu<br/>nicati fuerit. impiā ad huc exco</p>\n</div>\n<div data-bbox=\"562 885 605 897\" data-label=\"Page-Footer\">viii.</div>",
+      "image_size": [
+        1411,
+        1842
+      ],
+      "prompt_tokens": 2997,
+      "new_tokens": 1322,
+      "preprocess_ms": 799.1000000238419,
+      "first_token_ms": 34650.799999952316,
+      "decode_ms": 79977.00499999523,
+      "tok_per_s": 16.517247676379963,
+      "elapsed_ms": 115426.90499997139
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10764
+}

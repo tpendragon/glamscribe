@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 11364.485000014305,
+  "results": [
+    {
+      "spec": "zh_toc__461d09c0_001",
+      "text": "<div data-bbox=\"329 104 366 132\" data-label=\"Section-Header\"><h1>目</h1></div><div data-bbox=\"581 107 622 134\" data-label=\"Section-Header\"><h1>录</h1></div><div data-bbox=\"102 166 901 874\" data-label=\"Table-Of-Contents\"><table><tbody><tr><td>沂源县档案馆概况 .....</td><td>1</td></tr><tr><td>档案馆历史沿革 .....</td><td>1</td></tr><tr><td>馆藏档案综述 .....</td><td>3</td></tr><tr><td>馆藏资料综述 .....</td><td>4</td></tr><tr><td>汇编出版档案资料情况 .....</td><td>5</td></tr><tr><td>利用工作综述 .....</td><td>5</td></tr><tr><td>馆藏档案介绍 .....</td><td>8</td></tr><tr><td>全宗介绍 .....</td><td>8</td></tr><tr><td>党委机关及群众团体</td><td></td></tr><tr><td>    中共沂源县委 .....</td><td>9</td></tr><tr><td>    中共沂源县纪委 .....</td><td>36</td></tr><tr><td>    中共沂源县委党校 .....</td><td>38</td></tr><tr><td>    沂源县县直机关党委 .....</td><td>39</td></tr><tr><td>    沂源县总工会 .....</td><td>40</td></tr><tr><td>    共青团沂源县委 .....</td><td>42</td></tr><tr><td>    沂源县妇联 .....</td><td>44</td></tr><tr><td>    沂源县贫协 .....</td><td>46</td></tr><tr><td>政权机关及企事业单位</td><td></td></tr><tr><td>    沂源县人民政府 .....</td><td>47</td></tr><tr><td>    沂源县人口普查办公室 .....</td><td>51</td></tr><tr><td>    沂源县工业普查办公室 .....</td><td>52</td></tr><tr><td>    沂源县人民武装部 .....</td><td>54</td></tr><tr><td>    沂源县人民法院 .....</td><td>61</td></tr><tr><td>    沂源县人民检察院 .....</td><td>63</td></tr></tbody></table></div><div data-bbox=\"600 885 674 902\" data-label=\"Page-Footer\"><p>- 1 -</p></div>",
+      "image_size": [
+        1306,
+        1990
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 666,
+      "preprocess_ms": 817.9450000524521,
+      "first_token_ms": 38459.64999997616,
+      "decode_ms": 40614.44000005722,
+      "tok_per_s": 16.373486868194245,
+      "elapsed_ms": 79892.03500008583
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      91,
+      1,
+      8921,
+      {
+        "browser": 196,
+        "gpu-process": 1758,
+        "utility": 92,
+        "renderer": 6874
+      }
+    ]
+  ],
+  "peak_rss_mb": 12057
+}

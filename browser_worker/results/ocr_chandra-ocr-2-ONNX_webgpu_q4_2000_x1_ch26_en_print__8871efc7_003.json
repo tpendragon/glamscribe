@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7696.875,
+  "results": [
+    {
+      "spec": "en_print__8871efc7_003",
+      "text": "<div data-bbox=\"282 106 950 594\" data-label=\"Image\"><img alt=\"A black and white woodcut-style illustration depicting a man in a hat and coat, carrying a long pole or staff, wrestling with a large tiger in a swampy, wooded area. The tiger is on its belly, and the man is leaning over it, appearing to be struggling. In the background, there are trees and a small structure or hut. The scene is enclosed in a simple rectangular border.\"/></div><div data-bbox=\"343 599 910 616\" data-label=\"Section-Header\"><h3>CROCKETT CATCHING A MEXICAN TIGRESS.</h3></div><div data-bbox=\"298 616 949 838\" data-label=\"Text\"><p>While I was in Texas, I met my old friend General Jimmy Raymond, the wild beast collector for all creation; he wanted about fifty men to go into Mexico, to catch an all tearin she tiger, an her young cubs for his great Zoological Institute. Well, soon as he spoke o' fifty men, I broke out instinctively into a horse laugh fit that lasted nearly an hour. It fairly shook the clothes off my back. \"Fifty men,\" says I? \"Yes,\" says he. \"Why,\" says I, \"Jist you foller me, to the haunt of the crittur, you want, an if I don't kidnap the hull tiger family, then call me a sucken fawn.\" \"Agreed,\" says he, an off we started; we soon got near the tarnal night swamp spot; I walked into it about a hundred yards, feelin my way, till I saw a couple o' small lights which turned out to be a he tiger's eyes keepin watch for his wife an family; he was just springin at me when I caught hold of the two paws of the crittur, twisted 'em, an tied 'em around his neck so tarnal tight, that he died an choked instanter. I then walked up to the nest, grabbed Mrs. Tiger by the throat, pared off her nails, an held her till I choked half of her tomper out, put her four young ones in my great skin cap, an marched out to the General, draggen their mommy arter me by the throat as docile as a kitten.</p></div>",
+      "image_size": [
+        1237,
+        2000
+      ],
+      "prompt_tokens": 2902,
+      "new_tokens": 527,
+      "preprocess_ms": 729.8200000524521,
+      "first_token_ms": 32369.74500000477,
+      "decode_ms": 32013.46499991417,
+      "tok_per_s": 16.430586317395203,
+      "elapsed_ms": 65113.02999997139
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10464
+}

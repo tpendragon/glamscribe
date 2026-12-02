@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8472.634999990463,
+  "results": [
+    {
+      "spec": "zh_toc__05764339_004",
+      "text": "<div data-bbox=\"348 78 635 103\" data-label=\"Page-Header\">GUDIAN YANJIU</div><div data-bbox=\"348 107 635 169\" data-label=\"Page-Header\">古典研究</div><div data-bbox=\"348 185 635 203\" data-label=\"Page-Header\">二零一一年春季卷/总第五期</div><div data-bbox=\"460 316 524 340\" data-label=\"Section-Header\">目录</div><div data-bbox=\"117 353 175 374\" data-label=\"Section-Header\">论文</div><div data-bbox=\"117 382 867 789\" data-label=\"List-Group\"><p>01. 个人与城邦的对抗<br/>——狄开俄波利斯在《阿卡奈人》中的申辩 ..... 黄薇薇</p><p>14. 柏拉图的问候语 ..... 彭磊</p><p>22. 从斯巴达到波斯的“异邦”形象 ..... 陈戎女</p><p>39. 《普罗提诺的生平和著作顺序》阅读笔记（下） ..... 张文江</p><p>55. 尤利西斯的喜剧之死<br/>——《地狱篇》26解读 ..... 朱振宇</p><p>75. 施特劳斯重述《法义》方式初探 ..... 程志敏</p><p>87. 明先王之“所以跡”<br/>——为孔子手定六经备一说 ..... 曾海军</p><p>100. “去家界”进“大同”<br/>——康有为《大同书》解 ..... 刘涛</p></div><div data-bbox=\"117 831 177 852\" data-label=\"Section-Header\">书评</div><div data-bbox=\"117 855 869 899\" data-label=\"List-Group\"><p>113. 诗术之“和”<br/>——对亚里士多德的柏拉图式解读 ..... 徐戩</p></div>",
+      "image_size": [
+        1319,
+        1971
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 531,
+      "preprocess_ms": 822.0499999523163,
+      "first_token_ms": 38898.22500002384,
+      "decode_ms": 32412.2800000906,
+      "tok_per_s": 16.351827146949198,
+      "elapsed_ms": 72132.55500006676
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11304
+}

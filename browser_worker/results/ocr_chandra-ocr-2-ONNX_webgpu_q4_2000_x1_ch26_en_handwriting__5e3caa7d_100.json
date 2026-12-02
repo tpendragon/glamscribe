@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7486.97000002861,
+  "results": [
+    {
+      "spec": "en_handwriting__5e3caa7d_100",
+      "text": "<div data-bbox=\"386 68 895 140\" data-label=\"Text\"><p>Thursday May 19<sup>th</sup> Camp 95<sup>45</sup></p></div><div data-bbox=\"187 145 925 450\" data-label=\"Text\"><p>After bringing the Cattle in, found that two of ours were gone, &amp; 4 of theirs. George W. Barba &amp; myself started after them. After traveling a mile or two, found them &amp; drove to camp. Found our Captain Mr Brown, in company with a Captain from another company, had gone out in such of a fording place. They had decided not to pay the exorbitant fees.</p></div><div data-bbox=\"172 440 925 755\" data-label=\"Text\"><p>After a diligent search. They thought they had found one. And some of our men waded through waist deep. And struck stakes to drive by. The Captain sent down orders to hitch up, and form in order, and drive up. It being some <math>\\frac{3}{4}</math> of a mile above the ferry. While we were getting ready. The other Company went on and we followed. After getting up there</p></div><div data-bbox=\"190 745 925 955\" data-label=\"Text\"><p>Some fifteen or twenty men took a long rope hitched to the front cattle. And started ahead. But the wagon settled in the quick sand, so much, that the water rose in the wagon box. But finally got across all safe. Came back, and raised up their box.</p></div>",
+      "image_size": [
+        1409,
+        1845
+      ],
+      "prompt_tokens": 2997,
+      "new_tokens": 388,
+      "preprocess_ms": 765.0550000667572,
+      "first_token_ms": 34370.74000000954,
+      "decode_ms": 23561.144999980927,
+      "tok_per_s": 16.42534774945417,
+      "elapsed_ms": 58696.94000005722
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      66,
+      1,
+      9183,
+      {
+        "browser": 195,
+        "gpu-process": 1820,
+        "utility": 92,
+        "renderer": 7076
+      }
+    ]
+  ],
+  "peak_rss_mb": 11820
+}

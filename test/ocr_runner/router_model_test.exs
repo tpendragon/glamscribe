@@ -103,6 +103,7 @@ defmodule OcrRunner.RouterModelTest do
     end
   end
 
+  @tag :eval_images
   test "classifies a real eval page in-process" do
     img = File.read!(Path.expand("../../evals/images/el_print__72a9f7ec_000.jpg", __DIR__))
     assert {:ok, raw} = RouterModel.raw(img)

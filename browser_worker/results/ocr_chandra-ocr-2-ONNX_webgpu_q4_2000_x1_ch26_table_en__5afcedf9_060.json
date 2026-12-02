@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7990.649999976158,
+  "results": [
+    {
+      "spec": "table_en__5afcedf9_060",
+      "text": "<div data-bbox=\"114 120 614 138\" data-label=\"Caption\">Table 9: Population aged 3 years and over by island, sex and school attendance - 2010</div>\n<div data-bbox=\"114 135 884 568\" data-label=\"Table\">\n<table border=\"1\">\n<thead>\n<tr>\n<th rowspan=\"2\"></th>\n<th colspan=\"3\">Total</th>\n<th colspan=\"3\">At school</th>\n<th colspan=\"3\">Left school</th>\n<th colspan=\"3\">Never been to school</th>\n</tr>\n<tr>\n<th>Total</th>\n<th>Male</th>\n<th>Female</th>\n<th>Total</th>\n<th>Male</th>\n<th>Female</th>\n<th>Total</th>\n<th>Male</th>\n<th>Female</th>\n<th>Total</th>\n<th>Male</th>\n<th>Female</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Total</td>\n<td>94,312</td>\n<td>46,311</td>\n<td>48,001</td>\n<td>32,138</td>\n<td>15,951</td>\n<td>16,187</td>\n<td>55,358</td>\n<td>27,029</td>\n<td>28,329</td>\n<td>6,816</td>\n<td>3,331</td>\n<td>3,485</td>\n</tr>\n<tr>\n<td>Banaba</td>\n<td>273</td>\n<td>145</td>\n<td>128</td>\n<td>78</td>\n<td>38</td>\n<td>40</td>\n<td>176</td>\n<td>98</td>\n<td>78</td>\n<td>19</td>\n<td>9</td>\n<td>10</td>\n</tr>\n<tr>\n<td>Makin</td>\n<td>1,607</td>\n<td>820</td>\n<td>787</td>\n<td>548</td>\n<td>293</td>\n<td>255</td>\n<td>979</td>\n<td>482</td>\n<td>497</td>\n<td>80</td>\n<td>45</td>\n<td>35</td>\n</tr>\n<tr>\n<td>Butaritari</td>\n<td>4,017</td>\n<td>2,075</td>\n<td>1,942</td>\n<td>1,221</td>\n<td>650</td>\n<td>571</td>\n<td>2,457</td>\n<td>1,269</td>\n<td>1,188</td>\n<td>339</td>\n<td>156</td>\n<td>183</td>\n</tr>\n<tr>\n<td>Marakei</td>\n<td>2,611</td>\n<td>1,294</td>\n<td>1,317</td>\n<td>949</td>\n<td>462</td>\n<td>487</td>\n<td>1,312</td>\n<td>644</td>\n<td>668</td>\n<td>350</td>\n<td>188</td>\n<td>162</td>\n</tr>\n<tr>\n<td>Abaiang</td>\n<td>5,007</td>\n<td>2,504</td>\n<td>2,503</td>\n<td>1,818</td>\n<td>899</td>\n<td>919</td>\n<td>2,241</td>\n<td>1,121</td>\n<td>1,120</td>\n<td>948</td>\n<td>484</td>\n<td>464</td>\n</tr>\n<tr>\n<td>NTarawa</td>\n<td>5,598</td>\n<td>2,778</td>\n<td>2,820</td>\n<td>1,973</td>\n<td>976</td>\n<td>997</td>\n<td>3,132</td>\n<td>1,558</td>\n<td>1,574</td>\n<td>493</td>\n<td>244</td>\n<td>249</td>\n</tr>\n<tr>\n<td>STarawa</td>\n<td>31,359</td>\n<td>14,985</td>\n<td>16,374</td>\n<td>10,670</td>\n<td>5,285</td>\n<td>5,385</td>\n<td>19,146</td>\n<td>8,992</td>\n<td>10,154</td>\n<td>1,543</td>\n<td>708</td>\n<td>835</td>\n</tr>\n<tr>\n<td>Betio</td>\n<td>34,361</td>\n<td>6,942</td>\n<td>7,419</td>\n<td>4,713</td>\n<td>2,340</td>\n<td>2,373</td>\n<td>8,813</td>\n<td>4,194</td>\n<td>4,619</td>\n<td>835</td>\n<td>408</td>\n<td>427</td>\n</tr>\n<tr>\n<td>Malina</td>\n<td>1,829</td>\n<td>899</td>\n<td>930</td>\n<td>539</td>\n<td>264</td>\n<td>275</td>\n<td>1,045</td>\n<td>519</td>\n<td>526</td>\n<td>245</td>\n<td>116</td>\n<td>129</td>\n</tr>\n<tr>\n<td>Abemama</td>\n<td>3,015</td>\n<td>1,460</td>\n<td>1,555</td>\n<td>1,226</td>\n<td>606</td>\n<td>620</td>\n<td>1,685</td>\n<td>807</td>\n<td>878</td>\n<td>104</td>\n<td>47</td>\n<td>57</td>\n</tr>\n<tr>\n<td>Kuria</td>\n<td>914</td>\n<td>470</td>\n<td>444</td>\n<td>323</td>\n<td>174</td>\n<td>149</td>\n<td>508</td>\n<td>257</td>\n<td>251</td>\n<td>83</td>\n<td>39</td>\n<td>44</td>\n</tr>\n<tr>\n<td>Aranuka</td>\n<td>967</td>\n<td>477</td>\n<td>490</td>\n<td>342</td>\n<td>166</td>\n<td>176</td>\n<td>589</td>\n<td>295</td>\n<td>294</td>\n<td>36</td>\n<td>16</td>\n<td>20</td>\n</tr>\n<tr>\n<td>Nonouli</td>\n<td>2,447</td>\n<td>1,223</td>\n<td>1,224</td>\n<td>855</td>\n<td>415</td>\n<td>440</td>\n<td>1,325</td>\n<td>680</td>\n<td>645</td>\n<td>267</td>\n<td>128</td>\n<td>139</td>\n</tr>\n<tr>\n<td>NTabiteuea</td>\n<td>3,395</td>\n<td>1,625</td>\n<td>1,770</td>\n<td>1,330</td>\n<td>606</td>\n<td>724</td>\n<td>1,867</td>\n<td>923</td>\n<td>944</td>\n<td>198</td>\n<td>96</td>\n<td>102</td>\n</tr>\n<tr>\n<td>STabiteuea</td>\n<td>1,205</td>\n<td>619</td>\n<td>586</td>\n<td>373</td>\n<td>194</td>\n<td>179</td>\n<td>672</td>\n<td>350</td>\n<td>322</td>\n<td>160</td>\n<td>75</td>\n<td>85</td>\n</tr>\n<tr>\n<td>Beru</td>\n<td>1,969</td>\n<td>993</td>\n<td>976</td>\n<td>674</td>\n<td>336</td>\n<td>338</td>\n<td>1,099</td>\n<td>560</td>\n<td>539</td>\n<td>196</td>\n<td>97</td>\n<td>99</td>\n</tr>\n<tr>\n<td>Nikunau</td>\n<td>1,771</td>\n<td>927</td>\n<td>844</td>\n<td>645</td>\n<td>322</td>\n<td>323</td>\n<td>1,021</td>\n<td>550</td>\n<td>471</td>\n<td>105</td>\n<td>55</td>\n<td>50</td>\n</tr>\n<tr>\n<td>Onotoa</td>\n<td>1,438</td>\n<td>715</td>\n<td>723</td>\n<td>468</td>\n<td>224</td>\n<td>244</td>\n<td>880</td>\n<td>444</td>\n<td>436</td>\n<td>90</td>\n<td>47</td>\n<td>43</td>\n</tr>\n<tr>\n<td>Tamana</td>\n<td>897</td>\n<td>430</td>\n<td>467</td>\n<td>266</td>\n<td>139</td>\n<td>127</td>\n<td>459</td>\n<td>219</td>\n<td>240</td>\n<td>172</td>\n<td>72</td>\n<td>100</td>\n</tr>\n<tr>\n<td>Aroae</td>\n<td>1,197</td>\n<td>585</td>\n<td>612</td>\n<td>361</td>\n<td>183</td>\n<td>178</td>\n<td>751</td>\n<td>362</td>\n<td>389</td>\n<td>85</td>\n<td>40</td>\n<td>45</td>\n</tr>\n<tr>\n<td>Teeraina</td>\n<td>1,482</td>\n<td>792</td>\n<td>690</td>\n<td>474</td>\n<td>263</td>\n<td>211</td>\n<td>869</td>\n<td>459</td>\n<td>410</td>\n<td>139</td>\n<td>70</td>\n<td>69</td>\n</tr>\n<tr>\n<td>Tabuaeran</td>\n<td>1,777</td>\n<td>898</td>\n<td>879</td>\n<td>618</td>\n<td>298</td>\n<td>320</td>\n<td>1,071</td>\n<td>552</td>\n<td>519</td>\n<td>88</td>\n<td>48</td>\n<td>40</td>\n</tr>\n<tr>\n<td>Kiritimati</td>\n<td>5,148</td>\n<td>2,641</td>\n<td>2,507</td>\n<td>1,669</td>\n<td>817</td>\n<td>852</td>\n<td>3,241</td>\n<td>1,684</td>\n<td>1,557</td>\n<td>238</td>\n<td>140</td>\n<td>98</td>\n</tr>\n<tr>\n<td>Kanton</td>\n<td>28</td>\n<td>14</td>\n<td>14</td>\n<td>5</td>\n<td>1</td>\n<td>4</td>\n<td>20</td>\n<td>10</td>\n<td>10</td>\n<td>3</td>\n<td>3</td>\n<td>-</td>\n</tr>\n</tbody>\n</table>\n</div>\n<div data-bbox=\"858 920 885 935\" data-label=\"Page-Footer\">59</div>",
+      "image_size": [
+        1417,
+        1835
+      ],
+      "prompt_tokens": 2953,
+      "new_tokens": 3513,
+      "preprocess_ms": 744.1100000143051,
+      "first_token_ms": 33167.39999997616,
+      "decode_ms": 218712.20500004292,
+      "tok_per_s": 16.057631534551586,
+      "elapsed_ms": 252623.71500003338
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      261,
+      1,
+      9147,
+      {
+        "browser": 196,
+        "gpu-process": 1830,
+        "utility": 92,
+        "renderer": 7029
+      }
+    ]
+  ],
+  "peak_rss_mb": 11841
+}

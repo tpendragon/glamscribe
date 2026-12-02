@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8120.490000009537,
+  "results": [
+    {
+      "spec": "ru_print__ea3a1831_011",
+      "text": "<div data-bbox=\"175 71 901 261\" data-label=\"Image\"><img alt=\"A black and white illustration showing a landscape with a large, rectangular, wire-mesh structure in the background. In the foreground, there are several trees and bushes, some of which appear to be covered in a similar mesh. A large, dark, cylindrical object, possibly a gun barrel, is visible on the right side of the foreground. The overall scene suggests a military or industrial setting, possibly a training ground or a fortification.\"/></div><div data-bbox=\"239 276 839 296\" data-label=\"Caption\"><p>Справжні гармати замасковані сітками з вилетеними в них гілками.</p></div><div data-bbox=\"164 319 898 370\" data-label=\"Text\"><p>обриси — то та, то інша його частина зливається з фоном, і броневика не видно.</p></div><div data-bbox=\"164 369 901 468\" data-label=\"Text\"><p>Обходячи полігон<sup>1)</sup>, гості зупиняються перед якимись дивними фігурами, обкладеними дерном. Тут, на землі, вони ні на що не схожі, але з повітря, з літака, вони здаються важкими артилерійськими гарматами...</p></div><div data-bbox=\"164 468 902 616\" data-label=\"Text\"><p>Нарешті проходять до кладовища з каплицею серед могил. На війні часто доводиться користатись кладовищами, як бойовими позиціями і вкривати військо за горбками. Все кладовище звичайно не справжнє. Його зробили навмисно так, щоб ворог марно витрачав свої снаряди, невпинно обстрілюючи голе місце.</p></div><div data-bbox=\"164 616 903 716\" data-label=\"Text\"><p>Оглянувши полігон, всі переходять у будинки дослідних станцій та майстерень школи, в яких винаходять нові й нові маскувальні хитрощі. Завідувачі станцій дають пояснення. Все нібито стає зрозумілим, але... виходить, теж ще не все!</p></div><div data-bbox=\"206 716 902 741\" data-label=\"Text\"><p>Завідувач майстерні воєнного гриму за час обходу кілька</p></div><div data-bbox=\"201 772 675 790\" data-label=\"Footnote\"><hr/><p><sup>1)</sup> Полігон — місце призначене для учбового стріляння.</p></div><div data-bbox=\"167 810 186 828\" data-label=\"Page-Footer\"><p>8</p></div>",
+      "image_size": [
+        1456,
+        1786
+      ],
+      "prompt_tokens": 3021,
+      "new_tokens": 736,
+      "preprocess_ms": 782.2750000953674,
+      "first_token_ms": 35234.77999997139,
+      "decode_ms": 44983.67999994755,
+      "tok_per_s": 16.33925903796348,
+      "elapsed_ms": 81000.7350000143
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      89,
+      1,
+      9193,
+      {
+        "browser": 195,
+        "gpu-process": 1812,
+        "utility": 92,
+        "renderer": 7094
+      }
+    ]
+  ],
+  "peak_rss_mb": 10712
+}

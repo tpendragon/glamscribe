@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8642.444999933243,
+  "results": [
+    {
+      "spec": "ja_woodblock__81b6cb6c_007",
+      "text": "<div data-bbox=\"875 135 955 545\" data-label=\"Text\"><p>○ 宿伏<br/>は寺小判判受の留めりて其<br/>の接山乃師にてむしとてなる</p></div>\n<div data-bbox=\"815 135 875 545\" data-label=\"Text\"><p>○ 河内<br/>若山寺時政の祖氏天智十二代<br/>平時方の男也公孫天智七月等アそ<br/>る孫とめにて七代天智執権にえ<br/>と善の若 武平の大鬼の三和<br/>孫なりそれり 鑄形の徳 康保<br/>西月より神 絶あり</p></div>\n<div data-bbox=\"655 135 815 545\" data-label=\"Text\"><p>○ 大山<br/>寺鎮三君<br/>武平の若 武平の大鬼の三和<br/>孫なりそれり 鑄形の徳 康保<br/>西月より神 絶あり</p></div>\n<div data-bbox=\"515 135 655 545\" data-label=\"Text\"><p>○ 馬入<br/>八代師の二<br/>年 武平の若 武平の大鬼の三和<br/>孫なりそれり 鑄形の徳 康保<br/>西月より神 絶あり</p></div>\n<div data-bbox=\"325 135 515 545\" data-label=\"Text\"><p>○ 手浦<br/>流し 武平の若 武平の大鬼の三和<br/>孫なりそれり 鑄形の徳 康保<br/>西月より神 絶あり</p></div>\n<div data-bbox=\"55 135 325 545\" data-label=\"Text\"><p>○ 手浦<br/>流し 武平の若 武平の大鬼の三和<br/>孫なりそれり 鑄形の徳 康保<br/>西月より神 絶あり</p></div>\n<div data-bbox=\"515 550 955 950\" data-label=\"Image\"><img alt=\"Illustration of a landscape with a river, houses, and mountains. Labels include '白木' (Shiraki), 'たぐすた', 'うらへて', 'たぐすた', 'うらへて', 'うらへて', 'うらへて', 'うらへて', 'うらへて', 'うらへて'.\"/></div>\n<div data-bbox=\"55 550 495 950\" data-label=\"Image\"><img alt=\"Illustration of a landscape with a river, houses, and mountains. Labels include 'うらへて', 'うらへて', 'うらへて', 'うらへて', 'うらへて', 'うらへて', 'うらへて', 'うらへて', 'うらへて', 'うらへて'.\"/></div>\n<div data-bbox=\"25 250 55 390\" data-label=\"Text\"><p>一 目 玉 津</p></div>",
+      "image_size": [
+        1866,
+        1394
+      ],
+      "prompt_tokens": 2997,
+      "new_tokens": 774,
+      "preprocess_ms": 798.4199999570847,
+      "first_token_ms": 34506.47000002861,
+      "decode_ms": 46279.299999952316,
+      "tok_per_s": 16.70293198040585,
+      "elapsed_ms": 81584.18999993801
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      90,
+      1,
+      9501,
+      {
+        "browser": 195,
+        "gpu-process": 1993,
+        "utility": 92,
+        "renderer": 7221
+      }
+    ]
+  ],
+  "peak_rss_mb": 10639
+}

@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8700.055000066757,
+  "results": [
+    {
+      "spec": "zh_print__702cc28d_003",
+      "text": "<div data-bbox=\"364 294 596 325\" data-label=\"Section-Header\"><h2>和毛主席握手</h2></div><div data-bbox=\"86 357 869 490\" data-label=\"Text\"><p>九月十八日那天，我和七個同志送一封信給全國人民代表大會，表示我們少年先鋒隊員對大會的熱烈祝賀。我們是多麼希望能到大會會場去看看呀！看看我們親愛的領袖<u>毛主席</u>！和從各地來的代表。</p></div><div data-bbox=\"86 501 869 563\" data-label=\"Text\"><p>在我們熱烈要求下，大會秘書處答應了。我們真是高興極了，我們都跳起來啦。</p></div><div data-bbox=\"82 570 868 748\" data-label=\"Text\"><p>走進<u>懷仁堂</u>，我的心跳得更厲害了。我們來得真巧，大會正要休息十五分鐘。這時我們排着隊走上主席台，當我們向大會代表敬禮時，全場的代表都站了起來，熱烈鼓掌。人這麼多，<u>毛主席</u>到底坐在哪兒呀？我真不知道向哪兒瞧才好。其實，<u>毛主席</u>就坐在主席台不遠的代表席上。他也站在那兒鼓掌啦！</p></div><div data-bbox=\"69 753 865 892\" data-label=\"Text\"><p>休息時，一位同志帶我們到一間休息室去。一進門，就看到了親愛的<u>毛主席</u>。他的臉紅紅的，可健康啦，和照片上一模一樣。我們立刻跑過去拉着<u>毛主席</u>的手，向<u>毛主席</u>問好，<u>毛主席</u>笑着說：“娃娃們好！”他還讓我們回來問小朋友好呢！我本來有很多</p></div><div data-bbox=\"749 906 828 924\" data-label=\"Page-Footer\"><p>• 7 •</p></div>",
+      "image_size": [
+        1387,
+        1875
+      ],
+      "prompt_tokens": 2982,
+      "new_tokens": 488,
+      "preprocess_ms": 806.3949999809265,
+      "first_token_ms": 34001.05499994755,
+      "decode_ms": 29307.210000038147,
+      "tok_per_s": 16.61707136228137,
+      "elapsed_ms": 64114.65999996662
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11671
+}

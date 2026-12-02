@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8596.525000095367,
+  "results": [
+    {
+      "spec": "zh_toc__3a571e0e_000",
+      "text": "<div data-bbox=\"432 157 601 188\" data-label=\"Section-Header\"><h1>目 录</h1></div><div data-bbox=\"450 225 580 248\" data-label=\"Section-Header\"><h2>第 一 册</h2></div><div data-bbox=\"386 283 644 301\" data-label=\"Section-Header\"><h3>第一部分 概 要</h3></div><div data-bbox=\"126 328 933 924\" data-label=\"Table-Of-Contents\"><table><tbody><tr><td>表 1—1</td><td>省、自治区、直辖市户数、人口数和性别比 .....</td><td>(2)</td></tr><tr><td>表 1—2</td><td>省、自治区、直辖市按户口状况分的人口数 .....</td><td>(5)</td></tr><tr><td>表 1—3</td><td>省、自治区、直辖市按农业户口和非农业户口分的人口数 .....</td><td>(8)</td></tr><tr><td>* 表 1—4</td><td>省、自治区、直辖市按市、镇、县分的人口数 .....</td><td>(13)</td></tr><tr><td>表 1—5</td><td>省、自治区、直辖市按市、镇、县分的人口数 .....</td><td>(16)</td></tr><tr><td>表 1—6</td><td>省、自治区、直辖市人口年龄状况 .....</td><td>(20)</td></tr><tr><td>表 1—7</td><td>省、自治区、直辖市人口的文化程度状况 .....</td><td>(29)</td></tr><tr><td>表 1—8</td><td>省、自治区、直辖市在校学生数 .....</td><td>(33)</td></tr><tr><td>表 1—9</td><td>省、自治区、直辖市每十万人拥有小学以上文化程度的人<br/>口数 .....</td><td>(36)</td></tr><tr><td>表 1—10</td><td>省、自治区、直辖市 15 岁及 15 岁以上的文盲、半文盲人<br/>口数 .....</td><td>(38)</td></tr><tr><td>表 1—11</td><td>省、自治区、直辖市各行业门类的人口数 .....</td><td>(40)</td></tr><tr><td>表 1—12</td><td>省、自治区、直辖市各职业大类的人口数 .....</td><td>(46)</td></tr><tr><td>表 1—13</td><td>省、自治区、直辖市不在业人口状况 .....</td><td>(50)</td></tr><tr><td>表 1—14</td><td>省、自治区、直辖市人口分性别的婚姻状况 .....</td><td>(54)</td></tr><tr><td>表 1—15</td><td>省、自治区、直辖市家庭户规模 .....</td><td>(56)</td></tr><tr><td>表 1—16</td><td>省、自治区、直辖市出生人口数(1989.1.1—1990.6.30) .....</td><td>(58)</td></tr><tr><td>表 1—17</td><td>省、自治区、直辖市有生育的妇女按孩次分的出生人口<br/>数(1989.1.1—1990.6.30) .....</td><td>(60)</td></tr><tr><td>表 1—18</td><td>省、自治区、直辖市 15—64 岁按活产子女数分的妇女<br/>人数 .....</td><td>(63)</td></tr><tr><td>表 1—19</td><td>省、自治区、直辖市 15—64 岁按存活子女数分的妇女<br/>人数 .....</td><td>(66)</td></tr><tr><td>表 1—20</td><td>省、自治区、直辖市的死亡人口数 .....</td><td>(69)</td></tr><tr><td>表 1—21</td><td>省、自治区、直辖市按现住地和 1985 年 7 月 1 日常住<br/>地分的人口迁移状况 .....</td><td>(72)</td></tr></tbody></table></div><div data-bbox=\"831 932 911 946\" data-label=\"Page-Footer\"><p>— 1 —</p></div>",
+      "image_size": [
+        1338,
+        1943
+      ],
+      "prompt_tokens": 3007,
+      "new_tokens": 1112,
+      "preprocess_ms": 798.664999961853,
+      "first_token_ms": 34895.830000042915,
+      "decode_ms": 67395.2049999237,
+      "tok_per_s": 16.484852297745185,
+      "elapsed_ms": 103089.69999992847
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 12197
+}

@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8137.799999952316,
+  "results": [
+    {
+      "spec": "en_print__fa725517_012",
+      "text": "<div data-bbox=\"80 84 726 164\" data-label=\"Section-Header\"><h1>THE<br/>INTRODUCTORY ADDRESS</h1></div><div data-bbox=\"211 194 589 218\" data-label=\"Text\"><p>BY HENRY SIPKINS.</p></div><div data-bbox=\"327 248 490 260\" data-label=\"Image\"><img alt=\"decorative separator line\"/>A decorative horizontal line with a central floral or circular motif, flanked by short horizontal dashes.</div><div data-bbox=\"60 296 290 317\" data-label=\"Section-Header\"><h2>BRETHREN,</h2></div><div data-bbox=\"22 326 824 882\" data-label=\"Text\"><p><i>THE</i> object of our assembling at this time, is attended with many incentives to mutual gratulation and pious gratitude. The prohibition of the slave trade (which on this auspicious day, becomes an effectual law) allows us to indulge the delightful reflection, that justice has not yet forsaken her dominion in this sublunary scene; but that she still pleads with a tone of dignity, and in the spirit of truth, for the violated rights of humanity, we are now enabled to contemplate the heart of man with more philanthropy; and to relinquish our suspicion of its general propensity to wrong and oppression. We are now confident that unmerited injuries may still excite pity, and that the sufferings of innocence can sometimes awaken an active and helpful commiseration. That sinful traffic which has wrested so many of our brethren from their parent country, and doomed them to painful and incessant servitude, has been recently extirpated by the parliament of Great-Britain, and from the ensuing act of the legislature of these United States, we hear those glad tidings, which by divine assistance we may hope will ere long become the unanimous voice of the world.</p></div><div data-bbox=\"412 883 432 896\" data-label=\"Page-Footer\"><p>B</p></div>",
+      "image_size": [
+        1120,
+        2000
+      ],
+      "prompt_tokens": 2650,
+      "new_tokens": 488,
+      "preprocess_ms": 678.7450000047684,
+      "first_token_ms": 27030.099999904633,
+      "decode_ms": 29649.695000052452,
+      "tok_per_s": 16.42512680144394,
+      "elapsed_ms": 57358.53999996185
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      66,
+      1,
+      8710,
+      {
+        "browser": 196,
+        "gpu-process": 1813,
+        "utility": 92,
+        "renderer": 6610
+      }
+    ]
+  ],
+  "peak_rss_mb": 11212
+}

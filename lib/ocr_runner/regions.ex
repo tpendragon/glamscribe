@@ -5,6 +5,25 @@ defmodule OcrRunner.Regions do
 
   def area([x1, y1, x2, y2]), do: max(x2 - x1, 0) * max(y2 - y1, 0)
 
+  @doc """
+  A box found on an image turned `rotation` degrees clockwise (as IIIF
+  turns it; the box in the turned image's pixels), back in the unturned
+  image's pixels, `w` x `h`.
+
+      iex> OcrRunner.Regions.unrotate([10, 20, 30, 60], 90, 200, 100)
+      [20, 70, 60, 90]
+      iex> OcrRunner.Regions.unrotate([10, 20, 30, 60], 180, 200, 100)
+      [170, 40, 190, 80]
+      iex> OcrRunner.Regions.unrotate([10, 20, 30, 60], 270, 200, 100)
+      [140, 10, 180, 30]
+  """
+  def unrotate(box, 0, _w, _h), do: box
+  # turned 90: (x, y) -> (h - y, x)
+  def unrotate([u1, v1, u2, v2], 90, _w, h), do: [v1, h - u2, v2, h - u1]
+  def unrotate([u1, v1, u2, v2], 180, w, h), do: [w - u2, h - v2, w - u1, h - v1]
+  # turned 270: (x, y) -> (y, w - x)
+  def unrotate([u1, v1, u2, v2], 270, w, _h), do: [w - v2, u1, w - v1, u2]
+
   def intersection([a1, b1, a2, b2], [c1, d1, c2, d2]) do
     area([max(a1, c1), max(b1, d1), min(a2, c2), min(b2, d2)])
   end

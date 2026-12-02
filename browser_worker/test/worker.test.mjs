@@ -1,0 +1,45 @@
+// node --test browser_worker/test/*.test.mjs   (the worker's pure helpers; no browser)
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+// worker.js is a Web Worker module: give it the globals it touches on load
+globalThis.postMessage = () => {};
+globalThis.onmessage = null;
+const { unrotateBox, toPage, layoutRegions, regionsInPageCoords, uprightTurn } = await import("../worker.js");
+
+test("unrotateBox matches OcrRunner.Regions.unrotate/4 (its doctests)", () => {
+  assert.deepEqual(unrotateBox([10, 20, 30, 60], 90, 200, 100), [20, 70, 60, 90]);
+  assert.deepEqual(unrotateBox([10, 20, 30, 60], 180, 200, 100), [170, 40, 190, 80]);
+  assert.deepEqual(unrotateBox([10, 20, 30, 60], 270, 200, 100), [140, 10, 180, 30]);
+  assert.deepEqual(unrotateBox([10, 20, 30, 60], 0, 200, 100), [10, 20, 30, 60]);
+});
+
+test("the upright turn undoes the route's rotation", () => {
+  assert.equal(uprightTurn({ route: { rotate: 90 } }), 270);
+  assert.equal(uprightTurn({ route: { rotate: 180 } }), 180);
+  assert.equal(uprightTurn({ route: {} }), 0);
+  assert.equal(uprightTurn({}), 0);
+});
+
+test("layout boxes on the upright image land in the page's own pixels", () => {
+  // as PageProcessor's test: a 2000x4000 page lying 90 off, fetched at
+  // 1000x2000; turned 270 it's 2000x1000, and a box there maps back
+  const unit = { width: 2000, height: 4000, route: { rotate: 90 } };
+  assert.deepEqual(toPage([100, 100, 300, 200], 270, 1000, 2000, unit), [1600, 200, 1800, 600]);
+
+  const [page, region] = layoutRegions([{ bbox: [100, 100, 300, 200], label: "text", order: 0 }],
+    270, 1000, 2000, unit, "browser-kraken-ppocr");
+  assert.deepEqual(page.bbox, [0, 0, 2000, 4000]);
+  assert.equal(page.label, "page");
+  assert.deepEqual(region.bbox, [1600, 200, 1800, 600]);
+  assert.equal(region.text, null);
+
+  const [read] = regionsInPageCoords([{ bbox: [100, 100, 300, 200], text: "x", ms: 5, new_tokens: 2 }],
+    270, 1000, 2000, unit, "browser-lighton3-1b");
+  assert.deepEqual(read.bbox, [1600, 200, 1800, 600]);
+  assert.equal(read.model, "browser-lighton3-1b");
+  assert.equal(read.ms, undefined);
+
+  // upright pages only scale
+  assert.deepEqual(toPage([100, 100, 300, 200], 0, 1000, 2000, { width: 2000, height: 4000 }), [200, 200, 600, 400]);
+});

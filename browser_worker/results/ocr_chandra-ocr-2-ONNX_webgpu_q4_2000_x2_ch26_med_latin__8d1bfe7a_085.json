@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9016.635000109673,
+  "results": [
+    {
+      "spec": "med_latin__8d1bfe7a_085",
+      "text": "<div data-bbox=\"244 70 941 875\" data-label=\"Text\"><p>clanculo habebat consuetudinem. Latebat omnes hoc<br/>flagitium diebus multis. abbatem precipue ac monachos<br/>conuentum. quibus cogitare de illo aliquid tale scilicet uide-<br/>bat per magnum. tanta in eo frugalitate. tanta pen-<br/>sabant in moribus honestate. ut profecto uerum est quod<br/>de fama dicitur. Ipsa quid in celo rerum pelagoque<br/>gerantur &amp; tellure uidet totumque iniquum orbem max-<br/>taque. cum ueris passim commenta uagantur in sua<br/>rumorum. Ecce namque cum frater ille magne atoto<br/>conuentu estimationis haberet. a uili plebe<br/>cula undique foris cantabat. Et cum ille miser<br/>neminem crederet conscientiam suam cunctis propter solam<br/>peccati consortem fama illa portentosa per ubli-<br/>cata rem diuulgabat omnem. Crescunt in diebus<br/>demonachorum in uisceribus dubium suspirium auc-<br/>tores &amp; semper auditis aliquid nouum adiecit<br/>auctor atque ut uilibus hominibus uicioque<br/>natura malum magno impudio est latentem bo-<br/>nos ledere. occulte bonorum clandestina de-<br/>tractione dignitatisque &amp; glorie derogare pro posse<br/>obsistere culpa unius monachi iuxta arbi-<br/>trium illorum diffunditur in ceteros monachos.<br/>Culpa uero occasione quoniam committebat ille solus<br/>totus incusatur. totus adicitur ordo monasticus. Que<br/>agnoscentes aliquid laici uicini honesti ac<br/>religiosi prefati cenobii sincere atque constantem<br/>amicum satis egre tulerunt animo. Nempe di-<br/>uersi de causis erga illum locum multi</p></div>",
+      "image_size": [
+        1377,
+        1889
+      ],
+      "prompt_tokens": 2982,
+      "new_tokens": 524,
+      "preprocess_ms": 804.6600000858307,
+      "first_token_ms": 34073.5,
+      "decode_ms": 31440.579999923706,
+      "tok_per_s": 16.634553179402833,
+      "elapsed_ms": 66318.74000000954
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 12121
+}

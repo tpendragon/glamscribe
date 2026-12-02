@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8803.024999976158,
+  "results": [
+    {
+      "spec": "med_latin__06282029_073",
+      "text": "<div data-bbox=\"215 52 940 649\" data-label=\"Text\"><p>corinthū deuenit. Qui dū largā domū ad hospitandū<br/>quereret. quē comitatū illū totū ferre potuisset. &amp; uix in<br/>ueniret. aspexit emīn domū cōgruentis magnitudinis. cāq;<br/>sibi p̄parari ad hospitandū iussit. Cūq; eidē loci icole diceret<br/>īea hē manere n̄ posse. q̄a multis iā annis hanc diabolus<br/>ī habitaret. atq; ideo uacua remansisset. uir uenabilis<br/>daci respondit dicens. Immo ideo hospitari ī domo<br/>eadē debem. si hanc malignū sp̄s īuasit. &amp; abea homi<br/>nū ī habitationē repulit. Cā sibi q̄ parari p̄cepit.<br/>securusq; illa antiq̄ hostis certamina tolleraturus in<br/>trauit. Itaq; ī tempeste noctis silentio. cū uir dī q̄ desce<br/>ret. antiquus hostis īm̄sis uocib; magnisq; clamorib;<br/>cepit imitari rugitus leonū. bilitus peccor; rugitū assi<br/>nq; sibilos serpentū. porcor; stridores. &amp; suricū. Cum<br/>repente datius tot bestiārū uocib; excitat. surrexit<br/>uehēntē irā. &amp; c̄tra antiquū hostē magnis cepit uocib;<br/>clamare dicens. bene c̄tigit t̄ miser. Tu ille q̄ dixisti.<br/>ponā sedē meā ad aq̄lonē. &amp; ero similis altissimo. Ecce<br/>p̄supbiā tuā. porcis &amp; suricib; similis fact̄ es. &amp; q̄ imitari<br/>dū idigne uolueristi. ecce ut dign̄ es bestis imitaris. Ad quā<br/>eī uocē. utita dici. deiectionē suā sp̄s malignū erubuit.<br/>An n̄ erubuit. q̄ eandē domū ad exhibenda monstra q̄<br/>c̄suerat. ulterī n̄ intrauit. Sicq; p̄modū fideliū habita<br/>culū facta ē. Quia dū eī un̄ ueracit̄ fidelis ingressus ē.<br/>abea p̄tin̄ m̄daux sp̄s atq; ī fidelis abscessit. S; oportet<br/>iā ut p̄ora taceam. &amp; adei q̄ dieb; nr̄is s̄ gesta ueniendū ē.</p></div><div data-bbox=\"150 640 942 854\" data-label=\"Text\"><p><b>Q</b>uidā &amp; enī religiosi uiri apulie p̄uincie partib;<br/>cogniti. hoc q̄d apud multor; noticiā longe lateq;<br/>p̄crepuit desabino canusine urbis ep̄o testari solent.<br/>Quia isdē uir longo iā senio oculo; lum̄ amiserat. ita<br/>ut om̄imodo nihil uidere et. Quē rex gothor; totila p̄<br/>phetie habere sp̄m audiens. minime credidit. sed p̄hare<br/>stadiuit quod audiuit. Qui cū ierisdē partib; deue<br/>nisset. hē uir dñi ad prandū rogauit. Cūq; iā uentū<br/>ēet ad m̄sam. rex discūbere noluit. s; ad sabini uene</p></div>",
+      "image_size": [
+        1415,
+        1837
+      ],
+      "prompt_tokens": 2953,
+      "new_tokens": 985,
+      "preprocess_ms": 798.4049999713898,
+      "first_token_ms": 33356.66000008583,
+      "decode_ms": 59551.93499994278,
+      "tok_per_s": 16.523392564841856,
+      "elapsed_ms": 93707
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      103,
+      1,
+      9537,
+      {
+        "browser": 195,
+        "gpu-process": 2017,
+        "utility": 92,
+        "renderer": 7232
+      }
+    ]
+  ],
+  "peak_rss_mb": 10600
+}

@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7450.564999938011,
+  "results": [
+    {
+      "spec": "el_print__d5df6140_022",
+      "text": "<div data-bbox=\"262 57 448 83\" data-label=\"Page-Header\">\n<p>17</p>\n</div>\n<div data-bbox=\"142 99 570 125\" data-label=\"Section-Header\">\n<p>ΑΣΜΑ ΦΘΙΝΟΠΩΡΙΝΟΝ</p>\n</div>\n<div data-bbox=\"169 143 551 181\" data-label=\"Section-Header\">\n<p>Πρὸς τοὺς Ἑλλήνας.</p>\n</div>\n<div data-bbox=\"10 201 729 297\" data-label=\"Text\">\n<p>Τὸ εὐθυμον φθινόπωρον ἦλθε, μαραμένα τί-<br/>πτουν τὰ φύλλα. Μὰς προσκαλεῖ ὁ ζωμὸς τῆς<br/>ἱμπελού. Εἰς τὴν ὑγείαν τῶν λυτρωτῶν!</p>\n</div>\n<div data-bbox=\"10 311 720 469\" data-label=\"Text\">\n<p>Εἰς ὑγείαν τῶν ἡρώων τῆς ξηρᾶς καὶ θαλάσ-<br/>της! εἰς τῶν Ἑλλήνων τὴν ἐλευθερίαν! Λάμ-<br/>πουν αἱ φλόγες τοῦ καιομένου Τουρκικοῦ σόλου·<br/>τῶν Ἑλλήνων τὰ δάκρυα εἰς ἀγαλλιάσιν μετα-<br/>βάλλονται.</p>\n</div>\n<div data-bbox=\"10 485 719 582\" data-label=\"Text\">\n<p>Εἰς ὑγείαν τῶν εἰς τὴν μάχην πεσόντων!<br/>Εἰς τὴν γῆν ἐπιστρέφουν τὰ σώματα· αἱ ψυ-<br/>χαί των πετοῦν εἰς τὰς μονὰς τῶν μακάρων.</p>\n</div>\n<div data-bbox=\"10 594 722 723\" data-label=\"Text\">\n<p>Ἐκεῖ ζοῦν ἀθάνατοι καὶ ἀθάνατος ἡ δόξα<br/>των εἰς τὴν γῆν· ἡ φήμη των πλανᾶται ἀπὸ<br/>στόμα εἰς στόμα, καὶ τὰ δεινά των ἐλησμονή-<br/>ησαν.</p>\n</div>\n<div data-bbox=\"10 735 729 862\" data-label=\"Text\">\n<p>Εἰς ὑγείαν τῶν πολεμησάντων ὑπὲρ Ἑλλά-<br/>δος ξένων! αἰώνιος ἔπαινος δι' αὐτούς! δάφναι<br/>ουτρώονουν εἰς τὴν γῆν τὴν μὲ τὸ αἷμά των<br/>ποτισμένην.</p>\n</div>\n<div data-bbox=\"560 865 584 887\" data-label=\"Page-Footer\">\n<p>3</p>\n</div>",
+      "image_size": [
+        1227,
+        2000
+      ],
+      "prompt_tokens": 2839,
+      "new_tokens": 905,
+      "preprocess_ms": 719.4049999713898,
+      "first_token_ms": 30814.740000009537,
+      "decode_ms": 55274.02499997616,
+      "tok_per_s": 16.354879167934484,
+      "elapsed_ms": 86808.16999995708
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      94,
+      1,
+      8910,
+      {
+        "browser": 195,
+        "gpu-process": 1831,
+        "utility": 92,
+        "renderer": 6792
+      }
+    ]
+  ],
+  "peak_rss_mb": 10086
+}

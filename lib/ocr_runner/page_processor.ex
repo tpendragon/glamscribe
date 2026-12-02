@@ -32,14 +32,12 @@ defmodule OcrRunner.PageProcessor do
   def process(page, "none", opts) do
     t0 = System.monotonic_time(:millisecond)
 
-    with {:ok, img} <- IIIF.fetch_image(IIIF.image_url(page.image_service, @working_size)),
+    with {:ok, img} <- fetch_working(page),
          {:ok, layout} <- layout(img, page, opts) do
-      scale = page.width / layout.width
-
       regions =
         Enum.map(layout.regions, fn r ->
           Map.merge(r, %{
-            bbox: Enum.map(r.bbox, &(&1 * scale)) |> clamp(page),
+            bbox: to_page(r.bbox, layout, page),
             text: nil,
             model: nil,
             tier: nil,
@@ -72,15 +70,14 @@ defmodule OcrRunner.PageProcessor do
     tiers = Models.pipeline(pipeline_name)
     t0 = System.monotonic_time(:millisecond)
 
-    with {:ok, img} <- IIIF.fetch_image(IIIF.image_url(page.image_service, @working_size)),
+    with {:ok, img} <- fetch_working(page),
          {:ok, layout} <- layout(img, page, opts) do
-      scale = page.width / layout.width
       page_area = layout.width * layout.height
 
       regions =
         layout.regions
         |> Enum.map(fn r ->
-          bbox = Enum.map(r.bbox, &(&1 * scale)) |> clamp(page)
+          bbox = to_page(r.bbox, layout, page)
           [x1, y1, x2, y2] = r.bbox
           Map.merge(r, %{bbox: bbox, area: (x2 - x1) * (y2 - y1) / page_area})
         end)
@@ -209,8 +206,28 @@ defmodule OcrRunner.PageProcessor do
   end
 
   defp whole_page_from_page(page) do
-    s = @working_size / max(page.width, page.height)
-    whole_page(round(page.width * s), round(page.height * s), "none")
+    {w, h} = upright_size(page)
+    s = @working_size / max(w, h)
+    whole_page(round(w * s), round(h * s), "none")
+  end
+
+  # the working-size image layout runs on, turned upright (`page.rotation`,
+  # clockwise degrees, set by `process_route/3`)
+  defp fetch_working(page),
+    do: IIIF.fetch_image(IIIF.image_url(page.image_service, @working_size, page[:rotation] || 0))
+
+  defp upright_size(%{rotation: r} = page) when r in [90, 270], do: {page.height, page.width}
+  defp upright_size(page), do: {page.width, page.height}
+
+  # a layout box (upright working-size pixels) in the page's own full-size pixels
+  defp to_page(bbox, layout, page) do
+    {w, _} = upright_size(page)
+    scale = w / layout.width
+
+    bbox
+    |> Enum.map(&(&1 * scale))
+    |> OcrRunner.Regions.unrotate(page[:rotation] || 0, page.width, page.height)
+    |> clamp(page)
   end
 
   defp whole_page(w, h, model) do
@@ -235,10 +252,9 @@ defmodule OcrRunner.PageProcessor do
     # rotate (clockwise) by what the page is off from upright
     fix = rem(360 - rotate, 360)
 
-    {page, opts} =
-      if fix == 0,
-        do: {page, opts},
-        else: {Map.put(page, :rotation, fix), Keyword.put(opts, :layout, false)}
+    # layout runs on the upright page; its regions come back in the page's
+    # own pixels (the IIIF canvas), and crops are turned upright as fetched
+    page = if fix == 0, do: page, else: Map.put(page, :rotation, fix)
 
     with {:ok, r} <- process(page, pipeline, opts) do
       {:ok, Map.put(r, :route, route)}

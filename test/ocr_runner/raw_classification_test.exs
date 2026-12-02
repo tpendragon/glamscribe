@@ -115,6 +115,7 @@ defmodule OcrRunner.RawClassificationTest do
     assert RawClassification.classify(bad) == {:error, :invalid_classification}
   end
 
+  @tag :eval_images
   @tag timeout: 120_000
   test "the coordinator's own models decide the same way through raw outputs" do
     if ScriptModel.available?() and LayoutModel.available?() do

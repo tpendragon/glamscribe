@@ -1000,3 +1000,37 @@ Hebrew print, Chinese tables of contents, woodblock print, Arabic-script
 print, typescript, Latin manuscripts, English print, and Greek print that is
 polytonic or undated. Handwriting stays native (0.079 vs 0.068, just outside
 the bar); Spanish tables stay on LightOn 3 1B.
+
+## Kraken with layout regions; Arabic manuscripts (2026-12-02)
+
+**Kraken reads best on whole pages.** On the 88 pages in Kraken's categories
+(Hebrew, Arabic and medieval manuscripts, Hebrew print and typescript),
+character-weighted CER:
+
+| | whole page | lines assigned to layout regions | each region read alone |
+|---|---|---|---|
+| all 88 | **0.154** | 0.192 | 0.244 |
+| he_print | **0.038** | 0.132 | 0.244 |
+| he_other | **0.109** | 0.180 | 0.308 |
+| med_hebrew | **0.105** | 0.184 | 0.238 |
+| ar_manuscript, med_latin, med_vern, med_greek | about equal | about equal | slightly worse |
+
+`kraken.js` `recognizeRegions` has both modes (`assign`: one read, lines put
+in the region holding their baseline's midpoint; `crop`: each region on a
+white strip the page's height, since blla always resizes to 1800 px tall),
+benched with `REGIONS=1 KRAKEN_REGIONS=assign|crop` (results
+`*_regions1540_kassign_*`, `*_kcrop_*`; not routing evidence). The loss is
+worst on Hebrew. The likely cause, not yet confirmed, is order: the browser's layout orders regions left
+to right, while blla's own reading order handles right-to-left pages. Crop
+mode is also ~5x slower. So routes keep `mode: page`; layout still runs on
+Kraken pages, for segmentation alongside the text.
+
+**Arabic manuscripts.** No browser read clears the bar (best native
+qwen35-4b>chandra 0.186; Kraken 0.201, browser Chandra 2 0.224), but two
+pages decide much of it: Chandra loops on one page each (native on
+`faceb2ac_020`, 0.965; browser on `3e4b143a_076`, which runs out of tokens
+looping). Without those two, native Chandra 0.162, browser Chandra 2 0.180,
+Kraken 0.199. Two fixes came out of this: volunteers' submissions now get
+the native pipeline's runaway-repetition trim (it was missing, so browser
+loops scored worse than native ones), and browser Chandra 2 has its 15th
+page (`faceb2ac_020` had crashed the browser in its first run).

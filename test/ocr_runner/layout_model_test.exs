@@ -197,6 +197,7 @@ defmodule OcrRunner.LayoutModelTest do
 
   describe "with the exported ONNX model" do
     @describetag :layout_onnx
+    @describetag :eval_images
     @page Path.expand("../../evals/images/he_print__4a88cd39_000.jpg", __DIR__)
 
     test "detects regions on a real eval page in the service's response shape" do

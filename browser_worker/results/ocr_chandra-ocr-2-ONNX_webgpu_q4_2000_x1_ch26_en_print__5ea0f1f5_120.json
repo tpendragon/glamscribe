@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7642.514999985695,
+  "results": [
+    {
+      "spec": "en_print__5ea0f1f5_120",
+      "text": "<div data-bbox=\"147 83 634 100\" data-label=\"Page-Header\">PEN AND PENCIL SKETCHES OF BEAR VALLEY.</div><div data-bbox=\"694 86 727 100\" data-label=\"Page-Header\">107</div><div data-bbox=\"47 122 718 450\" data-label=\"Image\"><img alt=\"A detailed pen-and-pencil sketch of the 'OSO' Quartz Mine and Mill in Bear Valley. The illustration shows a cluster of buildings, including a large mill with a tall chimney on the left, several smaller houses, and a central road or path leading through the settlement. The scene is set in a valley with rolling hills in the background, all enclosed within a circular frame of dense trees and brush.\"/></div><div data-bbox=\"230 452 534 467\" data-label=\"Caption\">THE \"OSO\" QUARTZ MINE AND MILL.</div><div data-bbox=\"29 475 380 902\" data-label=\"Text\"><p>of very rich deposits of gold in the neighborhood of Bear Valley. We were in the vicinity ourselves at the time, and cherish a vivid remembrance of the tremendous influx of people into the valley. In one week a large town arose, and it was calculated that within a month from the time that the discovery of the deposits leaked out, three thousand persons were encamped in the neighborhood. The gold was found in veins of what was called, at the time, rotten quartz, but was in reality a talcose schist, between the layers of which, burnt clay and small quartz pebbles were found. The quantity of gold extracted was, for a time, enormous; but, by degrees, it began to give out, and at last the original mine and the surrounding country was deserted, a large body of miners having been seized with the celebrated White River fever. Within a year or two past, the mine fell into the hands of P. N. McKay, Esq., of this city, who is now engaged in making preparations for working it afresh.\"</p></div><div data-bbox=\"378 478 722 776\" data-label=\"Text\"><p>At the present time a fine quartz mill, with one of Howland's patent rotating batteries, is in operation, crushing quartz from the Black Drift, which is worked by the Merced Mining Co. We also find here the dwelling house of the proprietor, as well as boarding houses for the workmen, and other buildings. The well-timbered and nicely shaped hills of the back-ground; the various trails and roads running up the hill sides; and, in the spring time, the whole surrounding country, like a beautiful Brussels carpet, from the variegated hues of the flowering bushes and the green sward, constitute a most perfect landscape, particularly when viewed from the opposite hill, from whence our sketch was taken.</p></div><div data-bbox=\"374 776 715 911\" data-label=\"Text\"><p>The veins in this mine are composed of talcose schist, containing large quantities of iron, with the rock thickly bespangled with gold in minute particles, running through a channel of greenstone, which is the northern flank of a long, mountainous ridge. During the excitement of 1851, this vein yielded nearly</p></div>",
+      "image_size": [
+        1358,
+        1915
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 753,
+      "preprocess_ms": 751.664999961853,
+      "first_token_ms": 32970.84000003338,
+      "decode_ms": 46009.60000002384,
+      "tok_per_s": 16.344415078583822,
+      "elapsed_ms": 79732.10500001907
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 12338
+}

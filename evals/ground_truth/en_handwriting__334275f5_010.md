@@ -1,0 +1,3 @@
+8
+
+Prices are still very high here. Board and lodging $16 per week. Winter wages for a man $40 per month and board. Chinamen are the house servants here, they do everything wash, iron, cook, and scrub, There are Chinawomen here likewise but their occupation is disreputable. The men wore white men's clothes but the women wear trousers and short jackets like what we see in pictures The men shave the front of their[?] head and plait the remainder into a long tail this they wrap round their head. One half of the population is Chinese and is every year increasing. I have been over the Chinese ranches and in their barns and houses, and find that everything they do is done

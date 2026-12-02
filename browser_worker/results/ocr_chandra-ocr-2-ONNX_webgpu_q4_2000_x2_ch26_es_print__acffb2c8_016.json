@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9088.134999990463,
+  "results": [
+    {
+      "spec": "es_print__acffb2c8_016",
+      "text": "<div data-bbox=\"102 83 420 106\" data-label=\"Text\"><p>Lo que es necesario saber:</p></div><div data-bbox=\"102 130 888 197\" data-label=\"Section-Header\"><h2>Sobre la ley de Accidentes del Trabajo y Enfermedades Profesionales</h2></div><div data-bbox=\"766 214 906 231\" data-label=\"Text\"><p>Por Pedro Minay</p></div><div data-bbox=\"119 258 258 447\" data-label=\"Text\"><p><b>«Los programas de prevención de accidentes son imprescindibles en cualquier empresa»</b></p></div><div data-bbox=\"292 258 484 424\" data-label=\"Text\"><p>Las primeras leyes dictadas en Chile sobre Accidentes del Trabajo son del año 1916. A partir desde entonces hay muchas batallas dadas por las organizaciones de los trabajadores para perfeccionar la legislación.</p></div><div data-bbox=\"103 439 484 557\" data-label=\"Text\"><p>En el año 1958, al alero de las grandes organizaciones de los empleadores se crearon las mutuales que incorporan a las prestaciones médicas, un fuerte y planificado programa en Prevención de Riesgos. Todo este proceso culminó con la dictación de la Ley sobre Accidentes del Trabajo.</p></div><div data-bbox=\"103 572 484 639\" data-label=\"Text\"><p>En 1968 se promulga la Ley 16.744 que estableció el Seguro Social Obligatorio contra riesgos de Accidentes del Trabajo y Enfermedades Profesionales.</p></div><div data-bbox=\"103 654 484 757\" data-label=\"Text\"><p>La Ley 16.744 tiene como objetivos prevenir los accidentes del Trabajo y las enfermedades profesionales; Otorgar prestaciones médicas; La rehabilitación profesional; y Prestaciones económicas al trabajador durante su período de incapacidad.</p></div><div data-bbox=\"103 771 486 821\" data-label=\"Text\"><p>Los principios en que se fundamenta la Ley 16.744 sobre Accidentes del Trabajo y Enfermedades Profesionales, son los siguientes:</p></div><div data-bbox=\"103 821 248 889\" data-label=\"List-Group\"><ol><li>1. Solidaridad;</li><li>2. Universalidad;</li><li>3. Integridad, y</li><li>4. Unidad.</li></ol></div><div data-bbox=\"536 258 912 602\" data-label=\"Image\"><img alt=\"A black and white photograph of a middle-aged man with glasses and a light-colored shirt, sitting at a desk and looking down at some papers. He appears to be in a professional or administrative setting.\"/></div><div data-bbox=\"536 618 869 637\" data-label=\"Section-Header\"><h3>A quiénes protege la Ley N° 16.744.</h3></div><div data-bbox=\"536 650 922 890\" data-label=\"List-Group\"><ol><li>1.- Todos los trabajadores por cuenta ajena cualquiera que sean las labores que ejecuten sean ellas manuales o intelectuales o cualquiera que sea la naturaleza de la empresa o institución, servicio a persona por quien trabaje, incluso los servicios domésticos y aprendices;</li><li>2.- Los funcionarios públicos de la Administración Civil del Estado, Municipales y de Instituciones administrativamente descentralizadas del estado;</li><li>3.- Los estudiantes que deben ejecutar trabajos que signifique una fuente de ingreso para el respectivo plantel;</li></ol></div><div data-bbox=\"502 919 527 933\" data-label=\"Page-Footer\"><p>17</p></div><div data-bbox=\"642 927 924 943\" data-label=\"Page-Footer\"><p>Revista Brotes de la Tierra N° 6, año 2006</p></div>",
+      "image_size": [
+        1418,
+        1834
+      ],
+      "prompt_tokens": 2953,
+      "new_tokens": 1002,
+      "preprocess_ms": 746.1000000238419,
+      "first_token_ms": 56026.575000047684,
+      "decode_ms": 75743.93499994278,
+      "tok_per_s": 13.215579570836347,
+      "elapsed_ms": 132516.6100000143
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      142,
+      1,
+      8892,
+      {
+        "browser": 198,
+        "gpu-process": 1717,
+        "utility": 92,
+        "renderer": 6884
+      }
+    ]
+  ],
+  "peak_rss_mb": 10376
+}

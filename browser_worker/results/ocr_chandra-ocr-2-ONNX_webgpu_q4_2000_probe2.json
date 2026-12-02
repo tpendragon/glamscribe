@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9434.884999990463,
+  "results": [
+    {
+      "spec": "en_handwriting__e63847cc_002",
+      "text": "<div data-bbox=\"549 54 942 132\" data-label=\"Text\"><p>With the Merchants Desk before me<br/>Greenwood Valley, Sat. June 22<sup>nd</sup> '81.</p></div><div data-bbox=\"112 107 251 134\" data-label=\"Text\"><p>Dear Sisters,</p></div><div data-bbox=\"57 134 944 492\" data-label=\"Text\"><p>Excuse the \"tip top\" style of commencement as I<br/>am desirous to say a great deal in this letter. Yours of May<br/>21<sup>st</sup> &amp; 17<sup>th</sup> combined came safely this morning. I have written<br/>innumerable letters to you all since I left, and this is the sec-<br/>ond only that has made its appearance. Not absurdly it<br/>is welcome and more - like \"old prof. Berg\" loquat features it<br/>is \"thier's welcome\". Why did you and Angeline's letter and<br/>tell me about the Doct's school? Then there is something dark<br/>about little Pats is there? Tell Aunt Jane to take good care<br/>of him as I shall hold her responsible for all damage done in<br/>my absence - since you have been to the synagogue I suppose<br/>anything must be \"a little more than considerable\" to cause<br/>you to say \"it beats the fens\". Tell \"Lipsi-Deer\" we are under obligation<br/>for her kind feelings and would return her kindness if we could.</p></div><div data-bbox=\"82 487 929 645\" data-label=\"Text\"><p>We are mightily accommodated by Aunt Sally Wilson's opposite<br/>or here commodtly. No doubt it came from the depths of her<br/>heart (?) Happy to hear that George has recovered from the<br/>\"cramp\", but let the place himself, in a very pecuniary situation<br/>He send him the history of an unfortunate Shanghai barking<br/>he will avoid crowing or strutting while belonging to that race.</p></div><div data-bbox=\"79 640 944 946\" data-label=\"Text\"><p>Tell Betsey, I hope she will always live there if Mother don't move.<br/>It gave me great pleasure to hear of the demise of Mrs. Col. W.<br/>I sent Ophelia a letter by the steamer which sailed to-day (I believe)<br/>also papers to you and Susan. I'm fearful you never will be brave<br/>rec'd the very long letter I sent you descriptive of the whole journey<br/>scenery &amp;c - It was sent by a friend of Pats'. I think it very<br/>strange that George should have moved to Mr. Leeds in. I presume<br/>his business must be something that calls him frequently from home<br/>thus rendering it disagreeable to Susan or he would not have<br/>moved there. Then gossip is afloat - Will tell the folks if we<br/>do not go to China from here and thence make a tour of Europe<br/>we shall return this winter.</p></div>",
+      "image_size": [
+        1496,
+        1738
+      ],
+      "prompt_tokens": 2983,
+      "new_tokens": 725,
+      "preprocess_ms": 788,
+      "first_token_ms": 43967.469999969006,
+      "decode_ms": 49636.200000047684,
+      "tok_per_s": 14.586128672205053,
+      "elapsed_ms": 94391.67000001669
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      104,
+      1,
+      9035,
+      {
+        "browser": 195,
+        "gpu-process": 1811,
+        "utility": 93,
+        "renderer": 6937
+      }
+    ]
+  ],
+  "peak_rss_mb": 11356
+}

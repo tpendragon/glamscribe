@@ -1,5 +1,5 @@
 # Allowlist: the checkout holds tens of GB the image must never see (gguf/,
-# browser_worker/models/, router/data/, vlm_server/models/, python venvs,
+# browser_worker/models/, router/data/, native/vlm_server/models/, python venvs,
 # SQLite files, the image cache), so ignore everything and re-include only
 # what the Dockerfile copies.
 *
@@ -12,7 +12,7 @@
 !assets/
 !rel/
 # prompts compiled into OcrRunner.Models
-!vlm_server/prompts/
+!priv/prompts/
 
 # the page models' label files the coordinator decodes classifications with
 # (the models themselves are fetched from Hugging Face by volunteers)

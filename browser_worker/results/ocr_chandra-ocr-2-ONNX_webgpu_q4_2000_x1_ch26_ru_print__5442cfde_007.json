@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8105.320000052452,
+  "results": [
+    {
+      "spec": "ru_print__5442cfde_007",
+      "text": "<div data-bbox=\"192 98 914 149\" data-label=\"Text\"><p>Хохот поднялся, ругань. Тот на этого пальцем тычет, этот на того.</p></div><div data-bbox=\"225 148 796 174\" data-label=\"Text\"><p>— Кто писал?!— дышат на Гришку.</p></div><div data-bbox=\"192 173 914 223\" data-label=\"Text\"><p>— Не показано,— врет Гришка,— видно, сам редактор.</p></div><div data-bbox=\"192 222 914 273\" data-label=\"Text\"><p>— Давай сюды газету. Эге! Лаврентий Комаров расстарался!</p></div><div data-bbox=\"225 272 420 298\" data-label=\"Text\"><p>— Да ну-у!</p></div><div data-bbox=\"225 297 834 323\" data-label=\"Text\"><p>— Ври больше!— взревел Лаврентий.</p></div><div data-bbox=\"225 322 682 348\" data-label=\"Text\"><p>Ткнули ему под нос газету:</p></div><div data-bbox=\"225 347 751 372\" data-label=\"Text\"><p>— Читай сам, коли запомятовал.</p></div><div data-bbox=\"192 371 914 420\" data-label=\"Text\"><p>— Неловко быдто, Лаврентий, своих подводить!</p></div><div data-bbox=\"225 420 702 446\" data-label=\"Text\"><p>— Сам-то безгрешен разве?</p></div><div data-bbox=\"192 444 915 495\" data-label=\"Text\"><p>— Ну-ну, расстарался парень. А я-то за друга почитал!</p></div><div data-bbox=\"192 494 915 567\" data-label=\"Text\"><p>Наладится тятька на огороде самогон гнать, только-только закапает, а Гришка со всех ног летит:</p></div><div data-bbox=\"225 567 794 594\" data-label=\"Text\"><p>— Тятька, тятька! Лаврентий идет!</p></div><div data-bbox=\"192 593 915 644\" data-label=\"Text\"><p>Тятька аппарат опрокинет, закваску на гряды выплеснет.</p></div><div data-bbox=\"225 644 849 673\" data-label=\"Text\"><p>— Тьфу, пропади он совсем. Где он?</p></div><div data-bbox=\"225 672 850 701\" data-label=\"Text\"><p>— Да нет, обознался я. Это Никифор.</p></div><div data-bbox=\"225 700 815 729\" data-label=\"Text\"><p>— Тетка Анна!— пристанет Гришка.</p></div><div data-bbox=\"225 729 341 759\" data-label=\"Text\"><p>— Ну?</p></div><div data-bbox=\"192 759 915 837\" data-label=\"Text\"><p>— Требуй обратно огороды. А то я шел мимо лаврентьевой избы—Лаврентий опять нарандаш точит.</p></div><div data-bbox=\"225 840 480 866\" data-label=\"Text\"><p>Собрался сход.</p></div><div data-bbox=\"193 884 208 899\" data-label=\"Page-Footer\"><p>6</p></div>",
+      "image_size": [
+        1403,
+        1853
+      ],
+      "prompt_tokens": 2997,
+      "new_tokens": 992,
+      "preprocess_ms": 760.1449999809265,
+      "first_token_ms": 34444.78500008583,
+      "decode_ms": 60887.97499990463,
+      "tok_per_s": 16.275791730658675,
+      "elapsed_ms": 96092.90499997139
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      104,
+      1,
+      9163,
+      {
+        "browser": 195,
+        "gpu-process": 1832,
+        "utility": 92,
+        "renderer": 7044
+      }
+    ]
+  ],
+  "peak_rss_mb": 11650
+}

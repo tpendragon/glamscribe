@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8788.060000061989,
+  "results": [
+    {
+      "spec": "fa_print__88f27365_000",
+      "text": "<div data-bbox=\"284 100 664 172\" data-label=\"Section-Header\"><h1>طهرانی قیام کن</h1></div><div data-bbox=\"114 202 824 253\" data-label=\"Text\"><p>امروز از تمام نقاط ایران فریاد جمهوری بلند و خلع سلطنت</p></div><div data-bbox=\"655 285 824 321\" data-label=\"Text\"><p>را خواستارند</p></div><div data-bbox=\"114 364 803 407\" data-label=\"Text\"><p>طهرانیه‌ها - امروز اولادان کاوه می‌خواهند دست جنایتکارانه</p></div><div data-bbox=\"329 442 827 490\" data-label=\"Text\"><p>غاصبین تاج و تخت کیانی را کوتاه نمایند</p></div><div data-bbox=\"111 523 801 574\" data-label=\"Text\"><p>طهرانی - برخیز و با سایر اهالی ایران مساعدت کن</p></div><div data-bbox=\"114 600 829 651\" data-label=\"Text\"><p>قیام شما و دیهیم فریدون را از سری که سازوار آن نیست بردار</p></div><div data-bbox=\"362 683 828 724\" data-label=\"Text\"><p>و جمهوری را با تمام معانی اعلان نما</p></div><div data-bbox=\"198 744 608 787\" data-label=\"Text\"><p>بامضای جمعی از جمهوری طلبان</p></div><div data-bbox=\"318 822 626 857\" data-label=\"Text\"><hr/><p>مطبوعه «سعادت» طهران</p></div>",
+      "image_size": [
+        1469,
+        1770
+      ],
+      "prompt_tokens": 2975,
+      "new_tokens": 464,
+      "preprocess_ms": 785.0699999332428,
+      "first_token_ms": 35277.575000047684,
+      "decode_ms": 28970.485000014305,
+      "tok_per_s": 15.981782838629432,
+      "elapsed_ms": 65033.12999999523
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10907
+}

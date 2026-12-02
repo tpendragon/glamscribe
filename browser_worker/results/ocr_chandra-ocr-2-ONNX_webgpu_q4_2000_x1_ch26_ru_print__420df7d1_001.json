@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7889.634999990463,
+  "results": [
+    {
+      "spec": "ru_print__420df7d1_001",
+      "text": "<div data-bbox=\"19 16 238 267\" data-label=\"Image\"><img alt=\"Illustration of a family in a kitchen. A man in a blue jacket and cap is kneeling, working on a wheel. A woman in a white dress and apron stands behind him, and a small child is also present. There are various kitchen items like a stove and a bowl on the table.\"/></div><div data-bbox=\"263 112 480 213\" data-label=\"Text\"><p>У Німеччині, як і по всіх капіталістичних країнах, гаснуть домни, щодня закривають заводи та фабрики. Шахти припиняють роботу. Чимраз менше виробляють вугілля, чавуна, сталі.</p></div><div data-bbox=\"263 217 480 253\" data-label=\"Text\"><p><b>ГОЛОДНА СМЕРТЬ ЗАГРОЖУЄ КОЖНІЙ РОБІТНИЧІЙ РОДИНІ.</b></p></div><div data-bbox=\"263 261 480 296\" data-label=\"Text\"><p>Багато трудящих не мають роботи та хліба.</p></div><div data-bbox=\"263 294 482 394\" data-label=\"Text\"><p>Щодня нові маси голодних, зубожілих, пограбованих робітників капіталісти викидують за заводські брами. Раніше безробітні одержували допомогу від держави. Але уряд капіталістів скасував її.</p></div><div data-bbox=\"263 392 482 441\" data-label=\"Text\"><p>Ці гроші потрібні капіталістам на будівання панцерників та гармат.</p></div><div data-bbox=\"263 448 482 484\" data-label=\"Text\"><p><b>КАПІТАЛІСТИ ГОТУЮТЬ КРИВАВУ ВІЙНУ ПРОТИ КРАЇНИ РАД.</b></p></div><div data-bbox=\"263 491 484 622\" data-label=\"Text\"><p>Мільйони німецьких трудящих не мають притулку. Власники будинків викидають їх на вулицю: безробітному ні з чого сплачувати за приміщення. Цілий день він тиняється, шукає шматок хліба, а вночі доводиться спати по садах і під парканами.</p></div><div data-bbox=\"263 620 484 720\" data-label=\"Text\"><p>Тим часом крामीці повні краму: є їжа, і одяг, і взуття. У трудящих бракує грошей, щоб нагодувати та одягти свою родину, своїх дітей. Тільки капіталісти мають змогу купувати цей крам.</p></div><div data-bbox=\"263 718 484 817\" data-label=\"Text\"><p>Тисячі лантухів борошна, крупів, кави топлять капіталісти в морі. Це роблять для того, щоб менше було продуктів. Тоді підвищаються ціни і капіталісти матимуть більший прибуток.</p></div><div data-bbox=\"263 822 484 858\" data-label=\"Text\"><p><b>ГОЛОДНА СМЕРТЬ ЗАГРОЖУЄ КОЖНІЙ РОБІТНИЧІЙ РОДИНІ.</b></p></div><div data-bbox=\"21 354 242 610\" data-label=\"Image\"><img alt=\"Illustration of three men in suits sitting around a table. One man is pouring from a bottle into a glass. They appear to be in a formal or business setting.\"/></div><div data-bbox=\"21 724 242 974\" data-label=\"Image\"><img alt=\"Illustration of a large cargo ship sailing on the water. The ship has a flag on its mast and is moving towards the right.\"/></div><div data-bbox=\"542 29 975 184\" data-label=\"Text\"><h1>Straik!</h1></div><div data-bbox=\"518 135 948 664\" data-label=\"Image\"><img alt=\"Illustration of three men standing side-by-side. The man on the left is wearing a green suit and a hat. The man in the middle is wearing a brown suit and smoking a pipe. The man on the right is wearing a blue work uniform with a cap and a tool belt.\"/></div><div data-bbox=\"534 687 934 803\" data-label=\"Text\"><p>Німецький пролетаріат готується до революційного виступу. Швидко зростають лави комуністів. Осередки комуністичної партії утворені по всіх підприємствах країни. Під її проводом робітники провели тисячі успішних страйків, демонстрацій. Під її проводом робітники вирушають на барикади, щоб завоювати владу, щоб здійснити заповіти Володимира Ільїча. Їх гасло:</p></div><div data-bbox=\"610 810 859 847\" data-label=\"Text\"><p><b>ГЕТЬ ФАШИСТСЬКИЙ УРЯД!<br/>ХАЙ ЖИВЕ РАДЯНСЬКА НІМЕЧЧИНА!</b></p></div><div data-bbox=\"542 854 939 894\" data-label=\"Text\"><p>Поруч з досвіденими робітниками на боротьбу з капіталом виступає й молодь, і пролетарська дівора.</p></div>",
+      "image_size": [
+        1830,
+        1420
+      ],
+      "prompt_tokens": 2953,
+      "new_tokens": 1474,
+      "preprocess_ms": 757.3200000524521,
+      "first_token_ms": 33181.85500001907,
+      "decode_ms": 89896.31499993801,
+      "tok_per_s": 16.38554372335524,
+      "elapsed_ms": 123835.49000000954
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      132,
+      1,
+      9110,
+      {
+        "browser": 195,
+        "gpu-process": 1837,
+        "utility": 92,
+        "renderer": 6986
+      }
+    ]
+  ],
+  "peak_rss_mb": 11105
+}

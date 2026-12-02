@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8516.114999890327,
+  "results": [
+    {
+      "spec": "zh_toc__7f8af4bf_002",
+      "text": "<div data-bbox=\"412 189 567 215\" data-label=\"Section-Header\"><h2>目 录</h2></div><div data-bbox=\"73 243 907 911\" data-label=\"Table-Of-Contents\"><table><tr><td>第一章 南方革命政府档案·····</td><td>( 1 )</td></tr><tr><td>    一、南京临时政府·····</td><td>( 1 )</td></tr><tr><td>    二、陆海军大元帅大本营·····</td><td>( 2 )</td></tr><tr><td>    三、广州和武汉国民政府·····</td><td>( 4 )</td></tr><tr><td>第二章 北洋政府档案·····</td><td>( 7 )</td></tr><tr><td>    一、国会·····</td><td>( 7 )</td></tr><tr><td>    二、总统府军事处·····</td><td>( 8 )</td></tr><tr><td>    三、临时执政政府军务厅·····</td><td>( 9 )</td></tr><tr><td>    四、国务院·····</td><td>( 10 )</td></tr><tr><td>    五、内务部·····</td><td>( 12 )</td></tr><tr><td>    六、外交部·····</td><td>( 14 )</td></tr><tr><td>    七、财政部·····</td><td>( 16 )</td></tr><tr><td>    八、教育部·····</td><td>( 18 )</td></tr><tr><td>    九、交通部·····</td><td>( 19 )</td></tr><tr><td>    一〇、农商部·····</td><td>( 20 )</td></tr><tr><td>    一一、司法部·····</td><td>( 22 )</td></tr><tr><td>    一二、大理院·····</td><td>( 23 )</td></tr><tr><td>    一三、总检察厅·····</td><td>( 24 )</td></tr><tr><td>    一四、蒙藏院（蒙藏事务局）·····</td><td>( 25 )</td></tr><tr><td>    一五、陆海军大元帅统率办事处·····</td><td>( 26 )</td></tr><tr><td>    一六、陆军部·····</td><td>( 27 )</td></tr><tr><td>    一七、参陆办公处·····</td><td>( 29 )</td></tr><tr><td>    一八、督办边防（参战）事务处及所属机构·····</td><td>( 30 )</td></tr><tr><td>    一九、步军統領衙门·····</td><td>( 31 )</td></tr><tr><td>    二〇、京畿卫戍总司令部·····</td><td>( 32 )</td></tr></table></div><div data-bbox=\"863 929 884 945\" data-label=\"Page-Footer\"><p>9</p></div>",
+      "image_size": [
+        1298,
+        2000
+      ],
+      "prompt_tokens": 3028,
+      "new_tokens": 829,
+      "preprocess_ms": 812.6749999523163,
+      "first_token_ms": 35183.97000002861,
+      "decode_ms": 50018.71499991417,
+      "tok_per_s": 16.553803911224445,
+      "elapsed_ms": 86015.3599998951
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10819
+}

@@ -1,0 +1,145 @@
+{
+  "model": "tpendragon/LightOnOCR-3-1B-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1540,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 2499.014999985695,
+  "results": [
+    {
+      "spec": "table_en__2dc47427_000",
+      "text": "# TABLE OF CONTENTS\n\n## GOVERNMENT ACTIONS.\n\n1. The crisis in the construction business continues. 1\n2. The inauguration of Reagan pleases the Lucas' government. 1\n3. The literacy campain and demagogy. 2\n4. The financial crisis in Guatemala becomes more severe. 3\n5. The government and the Army deny intervention in El Salvador. 3\n6. New pressure from the coffee growers. 4\n7. The Ministry of Labour regrets that CNUS is working underground. 4\n\n## ACTIONS OF THE REPRESSIVE FORCES.\n\n1. Resurgence of repression against professionals. 5\n2. An ex-chief of police commits suicide. 6\n3. New attack of the press. 7\n4. The repressive forces attack leader of the Christian Democracy party. 7\n5. Discovery of secret burial grounds in this month. 8\n6. Other incidents of repression. 9\n\n## REACTIONS OF THE POPULACE.\n\n1. Attacks and harrassment against the repressive forces. 11\n2. Communication from the Superior Council of the University. 12\n3. Victory of the workers of the Coca-Cola plant. 13\n4. Actions of the popular Front \"31 of January\". 14\n5. Tense climate in the capital city. 14\n\n## REVOLUTIONARY FORCES\n\n1. The FAR carries out actions in support of El Salvador. 15\n2. Actions of the EGP in support of El Salvador. 16\n3. Combative solidarity of ORPA with the brother salvadorian people. 17\n",
+      "image_size": [
+        1196,
+        1540
+      ],
+      "prompt_tokens": 2432,
+      "new_tokens": 352,
+      "preprocess_ms": 156.86500000953674,
+      "first_token_ms": 7314.014999985695,
+      "decode_ms": 9042.539999961853,
+      "tok_per_s": 38.816527214862276,
+      "elapsed_ms": 16513.419999957085
+    },
+    {
+      "spec": "table_en__5f72d2d3_011",
+      "text": "9\n\nin Iran and the respective number of reports filed from the province. The absence of a province on the list does not indicate the absence of human rights violations in the corresponding province overall. Rather, it reflects the reality that some reports do not concern a specific province but apply to the whole country.\n\n<table>\n  <thead>\n    <tr>\n      <th>Provinces Name</th>\n      <th>Reports</th>\n      <th>changes from the previous year</th>\n      <th>Provinces Name</th>\n      <th>Reports</th>\n      <th>changes from the previous year</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>East Azerbaijan</td>\n      <td>318</td>\n      <td>+11</td>\n      <td>Chaharmahal and Bakhtiari</td>\n      <td>62</td>\n      <td>+7</td>\n    </tr>\n    <tr>\n      <td>West Azerbaijan</td>\n      <td>585</td>\n      <td>+35</td>\n      <td>Qom</td>\n      <td>79</td>\n      <td>-19</td>\n    </tr>\n    <tr>\n      <td>Ardebil</td>\n      <td>95</td>\n      <td>-8</td>\n      <td>Kurdistan</td>\n      <td>543</td>\n      <td>-255</td>\n    </tr>\n    <tr>\n      <td>Isfahan</td>\n      <td>402</td>\n      <td>-55</td>\n      <td>Kerman</td>\n      <td>228</td>\n      <td>+36</td>\n    </tr>\n    <tr>\n      <td>Alborz</td>\n      <td>387</td>\n      <td>-49</td>\n      <td>Kermanshah</td>\n      <td>326</td>\n      <td>-32</td>\n    </tr>\n    <tr>\n      <td>Ilam</td>\n      <td>135</td>\n      <td>-60</td>\n      <td>Golestan</td>\n      <td>71</td>\n      <td>-75</td>\n    </tr>\n    <tr>\n      <td>Bushehr</td>\n      <td>184</td>\n      <td>+69</td>\n      <td>Gilan</td>\n      <td>293</td>\n      <td>-32</td>\n    </tr>\n    <tr>\n      <td>Tehran</td>\n      <td>1790</td>\n      <td>-146</td>\n      <td>Lorestan</td>\n      <td>149</td>\n      <td>-6</td>\n    </tr>\n    <tr>\n      <td>Khorasan Razavi</td>\n      <td>425</td>\n      <td>-3</td>\n      <td>Mazandaran</td>\n      <td>181</td>\n      <td>-94</td>\n    </tr>\n    <tr>\n      <td>Khuzestan</td>\n      <td>945</td>\n      <td>+294</td>\n      <td>Markazi</td>\n      <td>187</td>\n      <td>+11</td>\n    </tr>\n    <tr>\n      <td>North Khorasan</td>\n      <td>65</td>\n      <td>-7</td>\n      <td>Hormozgan</td>\n      <td>192</td>\n      <td>+74</td>\n    </tr>\n    <tr>\n      <td>Qazvin</td>\n      <td>151</td>\n      <td>-14</td>\n      <td>Hamedan</td>\n      <td>140</td>\n      <td>+12</td>\n    </tr>\n    <tr>\n      <td>South Khorasan</td>\n      <td>83</td>\n      <td>+29</td>\n      <td>Yazd</td>\n      <td>137</td>\n      <td>+23</td>\n    </tr>\n    <tr>\n      <td>Zanjan</td>\n      <td>92</td>\n      <td>+9</td>\n      <td>Sistan and Baluchestan</td>\n      <td>534</td>\n      <td>-7</td>\n    </tr>\n    <tr>\n      <td>Semnan</td>\n      <td>115</td>\n      <td>+45</td>\n      <td>Kohgiloyeh and Boyerahmad</td>\n      <td>150</td>\n      <td>-23</td>\n    </tr>\n    <tr>\n      <td>Fars</td>\n      <td>312</td>\n      <td>+38</td>\n      <td>Overall*</td>\n      <td>53</td>\n      <td>+8</td>\n    </tr>\n  </tbody>\n</table>\n\nThe following pie chart illustrates the percentages of submitted reports based on the province.\n",
+      "image_size": [
+        1190,
+        1540
+      ],
+      "prompt_tokens": 2432,
+      "new_tokens": 1208,
+      "preprocess_ms": 121.15000009536743,
+      "first_token_ms": 7294.039999961853,
+      "decode_ms": 35169.125,
+      "tok_per_s": 34.31987574328335,
+      "elapsed_ms": 42584.31500005722
+    },
+    {
+      "spec": "table_en__6bb9e159_002",
+      "text": "- 2 -\n\nThe State Representative District includes Randolph, Clay, and part of Calhoun Counties. All the other positions were elected at-large, except the Justice of the Peace, which was elected only by the voters of the Dawson District. All offices require majority vote for elections. Thus, one black candidate, Lucius Holloway, will be in the runoff for Justice of the Peace.\n\n**OBSERVER COVERAGE**\n\nObservers were present in 6 of the 9 precincts in the county. A description of the polling places and number of observers follows:\n\n<table>\n  <thead>\n    <tr>\n      <th>Polling Place</th>\n      <th>Reg. Voters</th>\n      <th colspan=\"2\">Persons Voting</th>\n      <th>Voting Booths</th>\n      <th># Obser</th>\n    </tr>\n    <tr>\n      <th></th>\n      <th></th>\n      <th>White</th>\n      <th>Black</th>\n      <th></th>\n      <th></th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Dawson Armory</td>\n      <td>4727</td>\n      <td>1310</td>\n      <td>956</td>\n      <td>12</td>\n      <td>13</td>\n    </tr>\n    <tr>\n      <td>Bronwood</td>\n      <td>431</td>\n      <td>186</td>\n      <td>88</td>\n      <td>4</td>\n      <td>4</td>\n    </tr>\n    <tr>\n      <td>Sasser</td>\n      <td>399</td>\n      <td>146</td>\n      <td>117</td>\n      <td>4</td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td>Parrott</td>\n      <td>252</td>\n      <td>121</td>\n      <td>34</td>\n      <td>3</td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td>Graves</td>\n      <td>151</td>\n      <td>85</td>\n      <td>14</td>\n      <td>2</td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td>12th Dist.</td>\n      <td>144</td>\n      <td>59</td>\n      <td>21</td>\n      <td>2</td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td>*Herrod</td>\n      <td>59</td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td>0</td>\n    </tr>\n    <tr>\n      <td>*Dover</td>\n      <td>57</td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td>0</td>\n    </tr>\n    <tr>\n      <td>*New Eleventh</td>\n      <td>32</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>0</td>\n    </tr>\n    <tr>\n      <td>Total</td>\n      <td>6252</td>\n      <td>1907</td>\n      <td>1230</td>\n      <td>27</td>\n      <td>27</td>\n    </tr>\n  </tbody>\n</table>\n\n*There were no observers at these polling places.\n",
+      "image_size": [
+        1181,
+        1540
+      ],
+      "prompt_tokens": 2432,
+      "new_tokens": 861,
+      "preprocess_ms": 127.79999995231628,
+      "first_token_ms": 7274.790000081062,
+      "decode_ms": 23939.699999928474,
+      "tok_per_s": 35.92359135672416,
+      "elapsed_ms": 31342.289999961853
+    },
+    {
+      "spec": "table_en__3059af89_010",
+      "text": "Education Law Center\n\n11 | Page\n\n<table>\n  <thead>\n    <tr>\n      <th rowspan=\"2\">Line Item</th>\n      <th colspan=\"2\">2008-2009</th>\n      <th colspan=\"2\">2014-2015</th>\n      <th colspan=\"2\">Per Pupil Change</th>\n    </tr>\n    <tr>\n      <th>Total Approp.</th>\n      <th>Per Pupil</th>\n      <th>Total Approp.</th>\n      <th>Per Pupil</th>\n      <th>$</th>\n      <th>%</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Non-Instructional</td>\n      <td>$260.8M</td>\n      <td>$7,089</td>\n      <td>$258.3M</td>\n      <td>$7,019</td>\n      <td>($70)</td>\n      <td>-10%</td>\n    </tr>\n    <tr>\n      <td>Personal Services - Employee Benefits</td>\n      <td>$100.3M</td>\n      <td>$2,727</td>\n      <td>$129.4M</td>\n      <td>$3,516</td>\n      <td>$789</td>\n      <td>17%</td>\n    </tr>\n    <tr>\n      <td>Total Capital Outlay</td>\n      <td>$4.4M</td>\n      <td>$120</td>\n      <td>$1.2M</td>\n      <td>$32</td>\n      <td>($89)</td>\n      <td>-76%</td>\n    </tr>\n    <tr>\n      <td>Central Services</td>\n      <td>$18.8M</td>\n      <td>$510</td>\n      <td>$15.8M</td>\n      <td>$429</td>\n      <td>($81)</td>\n      <td>-24%</td>\n    </tr>\n    <tr>\n      <td>Oper. And Maint. Of Plant Serv.</td>\n      <td>$99.5M</td>\n      <td>$2,704</td>\n      <td>$75.9M</td>\n      <td>$2,062</td>\n      <td>($642)</td>\n      <td>-31%</td>\n    </tr>\n    <tr>\n      <td>Student Transportation Serv.</td>\n      <td>$32.8M</td>\n      <td>$892</td>\n      <td>$35.1M</td>\n      <td>$954</td>\n      <td>$62</td>\n      <td>-3%</td>\n    </tr>\n    <tr>\n      <td>Food Services</td>\n      <td>$5.0M</td>\n      <td>$136</td>\n      <td>$1.0M</td>\n      <td>$27</td>\n      <td>($109)</td>\n      <td>-82%</td>\n    </tr>\n  </tbody>\n</table>\n\nSource: NJDOE User Friendly Budget, School Based Budget\n",
+      "image_size": [
+        1540,
+        1190
+      ],
+      "prompt_tokens": 2420,
+      "new_tokens": 759,
+      "preprocess_ms": 162.5900000333786,
+      "first_token_ms": 7253.074999928474,
+      "decode_ms": 20517.140000104904,
+      "tok_per_s": 36.94472036532013,
+      "elapsed_ms": 27932.805000066757
+    },
+    {
+      "spec": "table_en__915a3e65_002",
+      "text": "<table>\n  <thead>\n    <tr>\n      <th>County</th>\n      <th>Total</th>\n      <th>Jan</th>\n      <th>Feb</th>\n      <th>Mar</th>\n      <th>Apr</th>\n      <th>May</th>\n      <th>Jun</th>\n      <th>Jul</th>\n      <th>Aug</th>\n      <th>Sep</th>\n      <th>Oct</th>\n      <th>Nov</th>\n      <th>Dec</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Atlantic</td>\n      <td>1,923</td>\n      <td>64</td>\n      <td>91</td>\n      <td>90</td>\n      <td>158</td>\n      <td>182</td>\n      <td>191</td>\n      <td>174</td>\n      <td>173</td>\n      <td>247</td>\n      <td>270</td>\n      <td>163</td>\n      <td>120</td>\n    </tr>\n    <tr>\n      <td>Bergen</td>\n      <td>4,675</td>\n      <td>238</td>\n      <td>307</td>\n      <td>327</td>\n      <td>337</td>\n      <td>449</td>\n      <td>442</td>\n      <td>406</td>\n      <td>488</td>\n      <td>454</td>\n      <td>492</td>\n      <td>355</td>\n      <td>380</td>\n    </tr>\n    <tr>\n      <td>Burlington</td>\n      <td>1,990</td>\n      <td>94</td>\n      <td>120</td>\n      <td>77</td>\n      <td>152</td>\n      <td>184</td>\n      <td>223</td>\n      <td>164</td>\n      <td>189</td>\n      <td>209</td>\n      <td>291</td>\n      <td>170</td>\n      <td>117</td>\n    </tr>\n    <tr>\n      <td>Camden</td>\n      <td>2,334</td>\n      <td>106</td>\n      <td>148</td>\n      <td>144</td>\n      <td>181</td>\n      <td>248</td>\n      <td>187</td>\n      <td>199</td>\n      <td>219</td>\n      <td>269</td>\n      <td>288</td>\n      <td>176</td>\n      <td>169</td>\n    </tr>\n    <tr>\n      <td>Cape May</td>\n      <td>1,299</td>\n      <td>25</td>\n      <td>44</td>\n      <td>21</td>\n      <td>83</td>\n      <td>147</td>\n      <td>183</td>\n      <td>97</td>\n      <td>95</td>\n      <td>253</td>\n      <td>225</td>\n      <td>76</td>\n      <td>50</td>\n    </tr>\n    <tr>\n      <td>Cumberland</td>\n      <td>686</td>\n      <td>28</td>\n      <td>44</td>\n      <td>42</td>\n      <td>52</td>\n      <td>66</td>\n      <td>58</td>\n      <td>62</td>\n      <td>75</td>\n      <td>71</td>\n      <td>99</td>\n      <td>42</td>\n      <td>47</td>\n    </tr>\n    <tr>\n      <td>Essex</td>\n      <td>3,844</td>\n      <td>186</td>\n      <td>266</td>\n      <td>286</td>\n      <td>294</td>\n      <td>315</td>\n      <td>368</td>\n      <td>377</td>\n      <td>357</td>\n      <td>363</td>\n      <td>400</td>\n      <td>320</td>\n      <td>312</td>\n    </tr>\n    <tr>\n      <td>Gloucester</td>\n      <td>1,264</td>\n      <td>50</td>\n      <td>76</td>\n      <td>61</td>\n      <td>103</td>\n      <td>118</td>\n      <td>121</td>\n      <td>110</td>\n      <td>103</td>\n      <td>143</td>\n      <td>201</td>\n      <td>94</td>\n      <td>84</td>\n    </tr>\n    <tr>\n      <td>Hudson</td>\n      <td>4,729</td>\n      <td>276</td>\n      <td>336</td>\n      <td>317</td>\n      <td>401</td>\n      <td>450</td>\n      <td>416</td>\n      <td>450</td>\n      <td>413</td>\n      <td>469</td>\n      <td>442</td>\n      <td>353</td>\n      <td>406</td>\n    </tr>\n    <tr>\n      <td>Hunterdon</td>\n      <td>789</td>\n      <td>19</td>\n      <td>37</td>\n      <td>29</td>\n      <td>55</td>\n      <td>69</td>\n      <td>89</td>\n      <td>63</td>\n      <td>64</td>\n      <td>118</td>\n      <td>138</td>\n      <td>50</td>\n      <td>58</td>\n    </tr>\n    <tr>\n      <td>Mercer</td>\n      <td>1,951</td>\n      <td>91</td>\n      <td>111</td>\n      <td>111</td>\n      <td>153</td>\n      <td>179</td>\n      <td>199</td>\n      <td>175</td>\n      <td>192</td>\n      <td>228</td>\n      <td>227</td>\n      <td>144</td>\n      <td>141</td>\n    </tr>\n    <tr>\n      <td>Middlesex</td>\n      <td>3,404</td>\n      <td>186</td>\n      <td>263</td>\n      <td>221</td>\n      <td>247</td>\n      <td>313</td>\n      <td>294</td>\n      <td>364</td>\n      <td>348</td>\n      <td>304</td>\n      <td>326</td>\n      <td>278</td>\n      <td>260</td>\n    </tr>\n    <tr>\n      <td>Monmouth</td>\n      <td>3,960</td>\n      <td>122</td>\n      <td>179</td>\n      <td>176</td>\n      <td>257</td>\n      <td>401</td>\n      <td>435</td>\n      <td>390</td>\n      <td>377</td>\n      <td>515</td>\n      <td>563</td>\n      <td>304</td>\n      <td>241</td>\n    </tr>\n    <tr>\n      <td>Morris</td>\n      <td>2,529</td>\n     ",
+      "image_size": [
+        1540,
+        1190
+      ],
+      "prompt_tokens": 2420,
+      "new_tokens": 2048,
+      "preprocess_ms": 120.74000000953674,
+      "first_token_ms": 7289.97000002861,
+      "decode_ms": 66253.33500003815,
+      "tok_per_s": 30.896557886464453,
+      "elapsed_ms": 73664.0450000763
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      19,
+      1,
+      2709,
+      {
+        "browser": 191,
+        "gpu-process": 443,
+        "utility": 92,
+        "renderer": 1984
+      }
+    ],
+    [
+      62,
+      2,
+      2776,
+      {
+        "browser": 193,
+        "gpu-process": 484,
+        "utility": 92,
+        "renderer": 2006
+      }
+    ],
+    [
+      93,
+      3,
+      2846,
+      {
+        "browser": 194,
+        "gpu-process": 493,
+        "utility": 92,
+        "renderer": 2067
+      }
+    ],
+    [
+      121,
+      4,
+      2816,
+      {
+        "browser": 194,
+        "gpu-process": 495,
+        "utility": 92,
+        "renderer": 2035
+      }
+    ],
+    [
+      195,
+      5,
+      2749,
+      {
+        "browser": 194,
+        "gpu-process": 456,
+        "utility": 92,
+        "renderer": 2006
+      }
+    ]
+  ],
+  "peak_rss_mb": 3260
+}

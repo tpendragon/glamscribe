@@ -15,7 +15,7 @@ picker, layout and OCR) runs on a volunteer's machine.
 
 ```
           ┌────────────────────────────── Phoenix coordinator ──────────────────────────────┐
-          │ model files: from Hugging Face (page models pinned in llama/weights.json,        │
+          │ model files: from Hugging Face (page models pinned in native/llama/weights.json,        │
           │              browser OCR models); the coordinator hosts none                     │
  Figgy ──▶│ offered pages ──"route" task──▶ any volunteer runs the picker (25 ms)            │
  (IIIF)   │      ◀── classification ── routing table (a lookup) ── route = ONE pipeline      │
@@ -110,7 +110,7 @@ in `config/runtime.exs`.
 | who | how | what they read |
 |---|---|---|
 | **Anyone with a recent Chrome/Edge** | Open `/contribute`, pick a name, press *Start reading*. The model downloads once (~730 MB) and is cached. Close the tab to stop. | English, Spanish (incl. tables), Russian and Greek print, Latin manuscripts (LightOnOCR-3 1B, our own browser build; needs ≥16 GB memory). Opt-in: Japanese woodblock and Chinese tables (LightOnOCR-3 4B, 3.3 GB, needs ≥32 GB), Hebrew print (Chandra OCR 2, 3.3 GB, needs ≥32 GB) |
-| **Collaborators with a GPU or Apple Silicon** | `mix ocr.fetch_models chandra2-q4`, then `llama-server --models-preset llama/models.ini`, then `OCR_RUNTIME=gguf mix ocr.volunteer --server … --token …`. A `mix release` bundle would drop the Elixir requirement. | The full routed pipeline: layout plus Chandra, LightOn 4B and Ovis, at about the quality of our best local stack (cer_w 0.075) |
+| **Collaborators with a GPU or Apple Silicon** | `mix ocr.fetch_models chandra2-q4`, then `llama-server --models-preset native/llama/models.ini`, then `OCR_RUNTIME=gguf mix ocr.volunteer --server … --token …`. A `mix release` bundle would drop the Elixir requirement. | The full routed pipeline: layout plus Chandra, LightOn 4B and Ovis, at about the quality of our best local stack (cer_w 0.075) |
 | **Our own machines** | The same command-line worker, with the MLX models too | Genizah, disputes, and anything no GGUF model handles |
 | **Readers and experts (later)** | Correct text in the viewer | Turns readings into ground truth, and grows the gold set |
 
@@ -184,7 +184,7 @@ dataset without a second, independent match.
   load a model only while pages are waiting for it.
 - **Model hosting.** Hugging Face. Browsers fetch the router, script and
   layout ONNX files from `tpendragon/ocr-runner-page-models` at the commit
-  pinned in `llama/weights.json`, and the browser OCR models from their own
+  pinned in `native/llama/weights.json`, and the browser OCR models from their own
   repos. `mix ocr.volunteer` downloads the layout model from the same commit
   if missing, checking its SHA-256; GGUF weights come from Hugging Face too
   (`mix ocr.fetch_models`).
@@ -235,7 +235,7 @@ MIX_BUILD_PATH=_build/adhoc mix ocr.ingest <figgy-id> --pages 0-11   # or the Li
 open http://localhost:4000/contribute      # browser volunteer: sorts and reads print
 
 # command-line volunteer (reads what browsers can't)
-llama-server --models-preset llama/models.ini --port 8090 &
+llama-server --models-preset native/llama/models.ini --port 8090 &
 OCR_RUNTIME=gguf MIX_BUILD_PATH=_build/adhoc mix ocr.volunteer \
   --server http://localhost:4000 --token <token from /contribute>
 ```

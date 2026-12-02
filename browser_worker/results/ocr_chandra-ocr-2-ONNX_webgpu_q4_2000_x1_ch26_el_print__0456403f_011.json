@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7294.9800000190735,
+  "results": [
+    {
+      "spec": "el_print__0456403f_011",
+      "text": "<div data-bbox=\"289 309 477 328\" data-label=\"Section-Header\"><h2>ΕΝΑΣ ΓΕΡΟΣ</h2></div><div data-bbox=\"238 408 837 493\" data-label=\"Text\"><p>Στοῦ καφενείου τοῦ βοεροῦ τὸ μέσα μέρος<br/>σκυμένος στὸ τραπέζι κάθετ' ἕνας γέρος·<br/>μὲ μιὰν ἐφημερίδα ἐμπρός του, χωρὶς συντροφιά.</p></div><div data-bbox=\"237 529 837 612\" data-label=\"Text\"><p>Καὶ μὲς στῶν ἄθλιων γηρατειῶν τὴν καταφρόνεια<br/>σκέπτεται πόσο λίγο χάρηκε τὰ χρόνια<br/>ποῦ εἶχε καὶ δύναμι, καὶ λόγο, κ' ἐμορφιά.</p></div><div data-bbox=\"237 649 836 732\" data-label=\"Text\"><p>Ξέρει ποῦ γέρασε πολὺ· τὸ νοιώθει, τὸ κυττάζει.<br/>Κ' ἐν τούτοις ὁ καιρὸς ποῦ ἦταν νέος μοιάζει<br/>σὰν χθές. Τί διάστημα μικρό, τί διάστημα μικρό.</p></div><div data-bbox=\"474 793 595 809\" data-label=\"Page-Footer\"><p>— 8 —</p></div>",
+      "image_size": [
+        1324,
+        1963
+      ],
+      "prompt_tokens": 2946,
+      "new_tokens": 422,
+      "preprocess_ms": 748.5700000524521,
+      "first_token_ms": 33027.02499997616,
+      "decode_ms": 25620.97000002861,
+      "tok_per_s": 16.431852502053196,
+      "elapsed_ms": 59396.56500005722
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      67,
+      1,
+      9105,
+      {
+        "browser": 195,
+        "gpu-process": 1814,
+        "utility": 92,
+        "renderer": 7004
+      }
+    ]
+  ],
+  "peak_rss_mb": 10726
+}

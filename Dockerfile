@@ -97,7 +97,7 @@ COPY priv priv
 COPY lib lib
 
 # prompt files read at compile time by OcrRunner.Models
-COPY vlm_server/prompts vlm_server/prompts
+COPY priv/prompts priv/prompts
 
 COPY assets assets
 

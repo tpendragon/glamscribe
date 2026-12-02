@@ -92,7 +92,7 @@ script name still works (unverified).
 
 | layer | runtime | replaces |
 |---|---|---|
-| All VLMs except Nemotron | **`llama-server` router mode**: `llama-server --models-dir models/` with one subdirectory per model holding `*.gguf` + `mmproj*.gguf`, `--models-max N`, and `model` chosen per request | Ollama, mlx-vlm (`vlm_server/`), the Genizah MLX server |
+| All VLMs except Nemotron | **`llama-server` router mode**: `llama-server --models-dir models/` with one subdirectory per model holding `*.gguf` + `mmproj*.gguf`, `--models-max N`, and `model` chosen per request | Ollama, mlx-vlm (`native/vlm_server/`), the Genizah MLX server |
 | Router, layout, RapidOCR, NDL | **ONNX Runtime**: in-process via **Ortex**, or a tiny ORT service | `model_server/` (torch), `classic_server` (keeps ORT) |
 | Tesseract | system `tesseract` or tesseract.js | unchanged |
 | Kraken, MinerU pipeline, Nemotron | Python services (unchanged) until replaced | — |

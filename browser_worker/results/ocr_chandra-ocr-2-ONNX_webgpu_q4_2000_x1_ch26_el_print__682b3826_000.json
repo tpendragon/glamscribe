@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7630.9349999427795,
+  "results": [
+    {
+      "spec": "el_print__682b3826_000",
+      "text": "<div data-bbox=\"42 30 954 150\" data-label=\"Section-Header\"><h1>Η ΑΝΤΙΔΕΞΙΑ<br/>ΠΡΟΕΚΛΟΓΙΚΗ ΕΚΣΤΡΑΤΕΙΑ ΤΕΛΕΙΩΣΕ<br/>Η ΣΤΡΟΦΗ ΔΕΞΙΑ ΣΥΝΕΧΙΖΕΤΑΙ</h1></div><div data-bbox=\"45 194 902 273\" data-label=\"List-Group\"><ul><li>★ Η νέα νίκη του ΠΑΣΟΚ αφετηρία για πιο σκληρή καπιταλιστική διαχείριση</li><li>★ Η ήττα του ΚΚΕ επιβεβαιώνει την αδυναμία της ρεφορμιστικής αριστεράς να σταματήσει τη στροφή δεξιά</li></ul></div><div data-bbox=\"31 298 978 594\" data-label=\"Image\"><img alt=\"A collage of three images. On the left, a black and white photo of a street protest with people waving flags and driving cars. In the center, a newspaper clipping from 'ΝΑΥΠΗΓΕΙΑ ΝΙΑΡΧΟΥ' with the headline '3ος μήνας χωρίς δουλιά...' and a photo of a man in a military uniform. On the right, a black and white photo of a group of people, some in military uniforms, looking down at something on the ground.\"/></div><div data-bbox=\"45 615 961 648\" data-label=\"Section-Header\"><h2>ΝΑ ΟΡΓΑΝΩΣΟΥΜΕ ΤΗΝ ΑΝΤΙΣΤΑΣΗ ΜΑΣ</h2></div><div data-bbox=\"45 670 962 795\" data-label=\"List-Group\"><ul><li>★ Μέσα στους μαζικούς χώρους – ενάντια στις απολύσεις και την ανεργία, ενάντια στον απεργοσπασισμό και την αστυνόμευση, ενάντια στο μιλιταρισμό και τον αντινεολαϊστικό ρατσισμό.</li><li>★ Κεντρικά πολιτικά – για μια επαναστατική αριστερά ικανή να συγκροτήσει κίνημα ενάντια στους διαχειριστές της κρίσης.</li></ul></div><div data-bbox=\"42 854 618 952\" data-label=\"Text\"><p><b>ΣΥΓΚΕΝΤΡΩΣΗ - ΣΥΖΗΤΗΣΗ</b><br/>Πέμπτη 13 Ιούνη ώρα 7 μ.μ.<br/>Αίθουσα ΟΤΟΕ (οδός Σίνα)</p></div><div data-bbox=\"622 835 976 937\" data-label=\"Text\"><p><b>η Μαΐνη</b><br/>περιοδικό της<br/>Ο.Σ.Ε</p></div>",
+      "image_size": [
+        1357,
+        1916
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 701,
+      "preprocess_ms": 743.6349999904633,
+      "first_token_ms": 33199.60500001907,
+      "decode_ms": 41999.65999996662,
+      "tok_per_s": 16.666801588407054,
+      "elapsed_ms": 75942.89999997616
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10407
+}

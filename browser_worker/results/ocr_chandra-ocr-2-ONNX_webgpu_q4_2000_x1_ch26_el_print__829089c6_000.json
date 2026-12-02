@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7702.590000033379,
+  "results": [
+    {
+      "spec": "el_print__829089c6_000",
+      "text": "<div data-bbox=\"46 31 303 221\" data-label=\"Image\"><img alt=\"Logo of the Panhellenic Anti-War Alliance, featuring a red circle with a diagonal slash over a white shield with a black silhouette of a person.\"/></div><div data-bbox=\"332 26 915 222\" data-label=\"Section-Header\"><h1>Συμμαχία<br/>ΣΤΑΜΑΤΗΣΤΕ<br/>ΤΟΝ ΠΟΛΕΜΟ</h1></div><div data-bbox=\"44 237 939 324\" data-label=\"Text\"><p>ΠΑΝΕΛΛΑΔΙΚΟΣ ΑΝΤΙΠΟΛΕΜΙΚΟΣ<br/>ΣΥΝΑΓΕΡΜΟΣ</p></div><div data-bbox=\"39 342 951 608\" data-label=\"Text\"><p><b>15 Φλεβάρη</b><br/><b>12<sup>μ</sup> Σύνταγμα</b></p></div><div data-bbox=\"57 611 961 737\" data-label=\"Text\"><p>συναυλία με γνωστούς καλλιτέχνες<br/>και την ορχήστρα του Μίκη Θεοδωράκη<br/><i>Πορεία στην Αμερικάνικη πρεσβεία</i></p></div><div data-bbox=\"104 756 897 794\" data-label=\"Text\"><p><b>πούλμαν, τρένα, πλοία για την Αθήνα</b></p></div><div data-bbox=\"55 801 274 825\" data-label=\"Text\"><p><b>ΘΕΣΣΑΛΟΝΙΚΗ</b> τρένο<br/>14/2, 10<sup>μ</sup>, Σταθμός ΟΣΕ, <b>6938510011</b></p></div><div data-bbox=\"55 837 249 862\" data-label=\"Text\"><p><b>ΓΙΑΝΝΕΝΑ</b> πούλμαν<br/>15/2, 4<sup>ημ</sup>, Νομαρχία, <b>6932825663</b></p></div><div data-bbox=\"55 873 266 898\" data-label=\"Text\"><p><b>ΠΑΤΡΑ</b> τρένο<br/>15/2, 7<sup>ημ</sup>, Σταθμός ΟΣΕ, <b>6945941217</b></p></div><div data-bbox=\"55 910 228 934\" data-label=\"Text\"><p><b>ΗΡΑΚΛΕΙΟ</b> πλοίο<br/>14/2, 9<sup>ημ</sup>, Λιμάνι, <b>6936856614</b></p></div><div data-bbox=\"363 801 527 837\" data-label=\"Text\"><p><b>ΧΑΝΙΑ-ΡΕΘΥΜΝΟ</b> πλοίο<br/>14/2, 8.30<sup>μ</sup>, Λιμάνι Σούδας<br/><b>6972715314 - 6945188884</b></p></div><div data-bbox=\"363 846 587 871\" data-label=\"Text\"><p><b>ΒΟΛΟΣ</b> πούλμαν<br/>15/2, 6<sup>ημ</sup>, πλ. Ελευθερίας, <b>6972231125</b></p></div><div data-bbox=\"363 880 479 903\" data-label=\"Text\"><p><b>ΓΙΑΝΝΙΤΣΑ</b> πούλμαν<br/><b>6974541520</b></p></div><div data-bbox=\"363 913 553 937\" data-label=\"Text\"><p><b>ΖΑΚΥΝΘΟΣ</b> πούλμαν<br/>14/2, 6.30<sup>μ</sup>, Λιμάνι, <b>6977815669</b></p></div><div data-bbox=\"671 801 846 824\" data-label=\"Text\"><p><b>ΜΥΤΙΛΗΝΗ</b> πλοίο<br/>14/2, 6<sup>μ</sup>, Λιμάνι, <b>6977528970</b></p></div><div data-bbox=\"671 829 777 853\" data-label=\"Text\"><p><b>ΝΑΥΠΑΙΟ</b> πούλμαν<br/><b>6944632528</b></p></div><div data-bbox=\"671 858 886 882\" data-label=\"Text\"><p><b>ΞΑΝΘΗ</b> τρένο<br/>14/2, 6<sup>μ</sup>, Σταθμός ΟΣΕ, <b>6938244172</b></p></div><div data-bbox=\"671 887 944 911\" data-label=\"Text\"><p><b>ΣΥΡΟΣ</b> πλοίο<br/>14/2, 3.30<sup>μ</sup>, Λιμάνι, <b>2281084236, 2281096510</b></p></div><div data-bbox=\"671 915 904 938\" data-label=\"Text\"><p><b>ΧΑΛΚΙΔΑ</b> πούλμαν<br/>15/2, 9<sup>ημ</sup>, Εργατικό Κέντρο, <b>6936257858</b></p></div>",
+      "image_size": [
+        1379,
+        1885
+      ],
+      "prompt_tokens": 2982,
+      "new_tokens": 1504,
+      "preprocess_ms": 759.2250000238419,
+      "first_token_ms": 34046.52999997139,
+      "decode_ms": 92807.52999997139,
+      "tok_per_s": 16.19480660675339,
+      "elapsed_ms": 127613.28499996662
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      135,
+      1,
+      9148,
+      {
+        "browser": 196,
+        "gpu-process": 1817,
+        "utility": 92,
+        "renderer": 7043
+      }
+    ]
+  ],
+  "peak_rss_mb": 10402
+}

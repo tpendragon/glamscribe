@@ -34,7 +34,7 @@ export function configure({ localOnly = true } = {}) {
 // browser pipeline for it, so this lists only the routable browser pipelines
 // (OcrRunner.Models.browser_pipelines/0); bench-only models are in
 // bench/models.js.
-// vlm_server/prompts/chandra_ocr.txt (keep in sync)
+// priv/prompts/chandra_ocr.txt (keep in sync)
 const CHANDRA_PROMPT = "OCR this image to HTML.\n\nOnly use these tags ['math', 'br', 'i', 'b', 'u', 'del', 'sup', 'sub', 'table', 'tr', 'td', 'p', 'th', 'div', 'pre', 'h1', 'h2', 'h3', 'h4', 'h5', 'ul', 'ol', 'li', 'input', 'a', 'span', 'img', 'hr', 'tbody', 'small', 'caption', 'strong', 'thead', 'big', 'code', 'chem'], and these attributes ['class', 'colspan', 'rowspan', 'display', 'checked', 'type', 'border', 'value', 'style', 'href', 'alt', 'align', 'data-bbox', 'data-label'].\n\nGuidelines:\n* Inline math: Surround math with <math>...</math> tags. Math expressions should be rendered in KaTeX-compatible LaTeX. Use display for block math.\n* Tables: Use colspan and rowspan attributes to match table structure.\n* Formatting: Maintain consistent formatting with the image, including spacing, indentation, subscripts/superscripts, and special characters.\n* Images: Include a description of any images in the alt attribute of an <img> tag. Do not fill out the src property. Describe in detail inside the div tag. Also convert charts to high fidelity data, and convert diagrams to mermaid.\n* Forms: Mark checkboxes and radio buttons properly.\n* Text: join lines together properly into paragraphs using <p>...</p> tags.  Use <br> tags for line breaks within paragraphs, but only when absolutely necessary to maintain meaning.\n* Chemistry: Use <chem>...</chem> tags for chemical formulas with reactive SMILES.\n* Lists: Preserve indents and proper list markers.\n* Use the simplest possible HTML structure that accurately represents the content of the block.\n* Make sure the text is accurate and easy for a human to read and interpret.  Reading order should be correct and natural.";
 
 export const MODELS = {
@@ -51,7 +51,7 @@ export const MODELS = {
     label: "LightOnOCR-3 4B (~12 GB memory)",
   },
   // Our q4 export of Chandra OCR 2 (preset chandra2; a Qwen3.5-4B fine-tune,
-  // LinearAttention prefill). Text prompt = vlm_server/prompts/chandra_ocr.txt;
+  // LinearAttention prefill). Text prompt = priv/prompts/chandra_ocr.txt;
   // answers in HTML, which the coordinator turns into text.
   "tpendragon/chandra-ocr-2-ONNX": {
     prompt: CHANDRA_PROMPT, imageFirst: false,

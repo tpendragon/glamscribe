@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8957.33999991417,
+  "results": [
+    {
+      "spec": "es_print__de763d67_003",
+      "text": "<div data-bbox=\"357 125 452 192\" data-label=\"Section-Header\"><h2>SOCIAL</h2></div><div data-bbox=\"153 227 420 375\" data-label=\"Section-Header\"><h3>MAS DERECHOS SOCIALES Y HUMANOS<br/>CONTRA LA MERCANTILIZACION DE LAS<br/>NECESIDADES HUMANAS</h3></div><div data-bbox=\"432 222 486 442\" data-label=\"Text\"><h1>2</h1></div><div data-bbox=\"226 391 420 494\" data-label=\"Text\"><p>El capital y los mercados<br/>no resuelven la inequidad y la pobreza,<br/>solo privatizan los servicios y se lucran con las necesidades.</p></div><div data-bbox=\"160 527 419 600\" data-label=\"Text\"><p>Son derecho fundamental servicios básicos, agua,<br/>electricidad, comunicaciones y saneamiento básico.</p></div><div data-bbox=\"513 125 784 200\" data-label=\"Section-Header\"><h2>CULTURAL Y ESPIRITUAL</h2></div><div data-bbox=\"582 257 823 401\" data-label=\"Section-Header\"><h3>DESCOLONIZAR NUESTROS PUEBLOS<br/>Y NUESTRAS CULTURAS PARA<br/>CONSTRUIR EL VIVIR BIEN</h3></div><div data-bbox=\"514 462 568 692\" data-label=\"Text\"><h1>3</h1></div><div data-bbox=\"582 412 837 542\" data-label=\"Text\"><p>Las culturas milenarias y ancestrales son marginadas<br/>de los procesos económicos y políticos y por lo<br/>mismo su fuerza y energía cultural y espiritual es<br/>despreciada.</p></div><div data-bbox=\"582 572 834 733\" data-label=\"Text\"><p>Esto nos ha llevado a una profunda<br/>deshumanización en el mundo y a la discriminación<br/>de una riqueza espiritual y cultural que puede<br/>darnos las fuerzas necesarias para detener la<br/>brutalidad del capitalismo.</p></div><div data-bbox=\"844 454 985 984\" data-label=\"Image\"><img alt=\"A stylized tree with a brown trunk and branches, filled with colorful leaves and shapes. The leaves are replaced by various colorful handprints in different colors (red, blue, green, yellow, orange) and shapes (heart, star, square, circle). The background is a light blue sky with a few white clouds.\"/></div>",
+      "image_size": [
+        2000,
+        675
+      ],
+      "prompt_tokens": 1768,
+      "new_tokens": 663,
+      "preprocess_ms": 519.2299998998642,
+      "first_token_ms": 12224.72000002861,
+      "decode_ms": 39066.794999957085,
+      "tok_per_s": 16.945336826343887,
+      "elapsed_ms": 51810.74499988556
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10720
+}

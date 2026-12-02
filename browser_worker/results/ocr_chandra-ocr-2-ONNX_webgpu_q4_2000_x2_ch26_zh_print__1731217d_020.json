@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8615.829999923706,
+  "results": [
+    {
+      "spec": "zh_print__1731217d_020",
+      "text": "<div data-bbox=\"26 139 831 208\" data-label=\"Section-Header\"><h1>理论动态275</h1></div><div data-bbox=\"311 242 541 262\" data-label=\"Text\"><p>内部刊物 注意保存</p></div><div data-bbox=\"35 273 344 295\" data-label=\"Text\"><p>中共中央党校理论研究室</p></div><div data-bbox=\"613 273 820 295\" data-label=\"Text\"><p>1981年5月5日</p></div><div data-bbox=\"97 417 796 492\" data-label=\"Section-Header\"><h2>自觉贯彻三中全会路线，<br/>坚定地沿着科学社会主义的轨道前进</h2></div><div data-bbox=\"327 520 525 542\" data-label=\"Text\"><p>冯文彬</p></div><div data-bbox=\"0 575 852 851\" data-label=\"Text\"><p>什么是社会主义社会？在经济不很发达的无产阶级专政国家能不能建设社会主义，怎样建设社会主义？这是一个具有重大理论意义和实践意义的问题。对这个问题，国内外关注的人很多，议论也很多。当前，某些干部和群众，对坚持社会主义道路和党的三中全会以来的路线、方针、政策不能正确理解，从思想上说，主要是因为从理论和实践的结合上解决好这个问题。因此，我想就这个问题谈些看法，和同志们共同研究。</p></div>",
+      "image_size": [
+        1315,
+        1977
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 368,
+      "preprocess_ms": 806.6800000667572,
+      "first_token_ms": 34131.26999998093,
+      "decode_ms": 22046.725000023842,
+      "tok_per_s": 16.646463363588158,
+      "elapsed_ms": 56984.675000071526
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10699
+}

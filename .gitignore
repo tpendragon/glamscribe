@@ -44,14 +44,11 @@ npm-debug.log
 *.db
 *.db-*
 .venv/
-/model_server/.venv/
-/vlm_server/.venv/
 .devbox/
-/vlm_server/models/
 
 # model weights / caches (never commit)
-/vlm_server/models/
-/htr_server/models/
+/native/vlm_server/models/
+/native/htr_server/models/
 *.mlmodel
 *.safetensors
 *.gguf
@@ -66,3 +63,12 @@ gguf/
 
 # agent worktrees
 /.claude/worktrees/
+
+# eval page images: the holding institutions' (served by their IIIF image
+# services), so not redistributed here; `mix ocr.evals.fetch_images`
+# downloads them (docs/EVALS.md)
+/evals/images/
+
+# training and labelling logs
+/router/data/*.log
+/router/data/**/*.log

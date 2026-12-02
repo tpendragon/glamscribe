@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8777.980000019073,
+  "results": [
+    {
+      "spec": "eu_print__0e9da7dd_007",
+      "text": "<div data-bbox=\"31 62 452 241\" data-label=\"Text\"><p>Suriname participeert ook in het Internationaal Biodiversiteits Congres van het Guiana Schild dat reeds vier keren is georganiseerd (2006 in Venezuela, 2010 in Brazilië, 2013 in Suriname, en 2016 in Guyana). Het volgende congres zal in 2019 worden gehouden in Colombia. Aangemerkt dient te worden dat het congres in Suriname in 2013, waarbij de AdeKUS de hoofddrol vervulde, de succesvolste was met het grootste aantal deelnemers. In de diverse landen is er een Nationale Vereniging van Biodiversiteit in het Guiana Schild opgericht. Voor ons land is dat de Vereniging van Biodiversiteit in het Guiana Schild Suriname (VBGSS). Dit forum biedt ook goede gelegenheid voor het verder uitdiepen van regionale samenwerking.</p></div><div data-bbox=\"31 277 132 298\" data-label=\"Section-Header\"><h4>DE WEG VERDER</h4></div><div data-bbox=\"31 299 459 419\" data-label=\"Text\"><p>Een van de eerder gestelde vragen is: Is het mogelijk om alternatieve economische activiteiten te bieden voor de goudmijnbouw? Als wij geen antwoord op deze vraag geven en voortgaan in het business as usual schema dan zal Suriname het imago van bosrijkste land met ongerepte natuur onnodig verliezen. Als antwoord op de vraag kunnen wij werken aan een duurzame ontwikkeling en voordeel halen uit onze HFLD status. Een verenigd AdeKUS kan hierin een goede bijdrage leveren.</p></div><div data-bbox=\"37 907 58 927\" data-label=\"Page-Footer\"><p>12</p></div><div data-bbox=\"331 912 454 932\" data-label=\"Page-Footer\"><p>Dhr. dr. Rudi van Kanten</p></div>",
+      "image_size": [
+        1904,
+        1366
+      ],
+      "prompt_tokens": 3025,
+      "new_tokens": 481,
+      "preprocess_ms": 808.8799999952316,
+      "first_token_ms": 34969.96499991417,
+      "decode_ms": 28920.570000052452,
+      "tok_per_s": 16.59718325050749,
+      "elapsed_ms": 64699.41499996185
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      74,
+      1,
+      9593,
+      {
+        "browser": 195,
+        "gpu-process": 2009,
+        "utility": 92,
+        "renderer": 7296
+      }
+    ]
+  ],
+  "peak_rss_mb": 10614
+}

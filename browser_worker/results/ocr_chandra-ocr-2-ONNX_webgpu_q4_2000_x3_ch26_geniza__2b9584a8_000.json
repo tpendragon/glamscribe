@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9375.675000071526,
+  "results": [
+    {
+      "spec": "geniza__2b9584a8_000",
+      "text": "<div data-bbox=\"880 64 944 140\" data-label=\"Page-Header\"><p>JTSL<br/>ENA<br/>4184</p></div><div data-bbox=\"909 162 924 178\" data-label=\"Page-Header\"><p>3</p></div><div data-bbox=\"135 329 655 812\" data-label=\"Text\"><p>נאקן ה' עליהם אתם ויקל הד' אשר<br/>והיה הד' נעור הד' וליבי טוב כדבר<br/>הד' תסריך קר ואעבר והילכתו לאמר וייל<br/>תסרי יכוין הד' אם לבדו קר הד' והד' לפניו<br/>שדי לא מינאו יעני כל ונדנה חסא לא<br/>ליסו וסאמר ודוקי לאנה קארר לעסד<br/>ולה' לעסד ודוקי ינאחב כשטע ונדקדק<br/>יעקיה ולה' כן כשטע ורב דדקדק לא יע<br/>נכת לאיוב אנה לו כאל ינאחב כשטע ונדקדק<br/>נה כאלו לי עקא ודדא בעינה קודא ינאחבה<br/>ובקו עליהם ודדא אנהם יסר זאנה איוב ולם<br/>ודברדא והינה נביע ינאחב וינאחב איוב מן גביע<br/>לחסנא יחסן לפאנה ולבוק מן לה' ולם י<br/>ידבר לה' מנה ערי חתי כאלו ינאחב ענה הכאן<br/>יהי מי מאד שיד וקטענה אנהבה ולדקדק<br/>לם ינאחב אנהבא קדא אנהבא בל' חנה עלי מן<br/>אסן ינאחב כאלו הד' לה' ולם<br/>לכן ינאחב ודקדק ינאחב ולדקדק ינאחב<br/>מן ינאחב ודקדק כאלו מנה בנאחב ינאחב<br/>ועבריה ויקל לדקדק לדקדק הד' לה' ינאחב</p></div><div data-bbox=\"355 820 410 845\" data-label=\"Text\"><p>4184</p></div><div data-bbox=\"505 830 525 855\" data-label=\"Text\"><p>3</p></div><div data-bbox=\"25 965 165 980\" data-label=\"Page-Footer\"><p>Each square = 1 X 1 cm</p></div><div data-bbox=\"375 955 645 985\" data-label=\"Page-Footer\"><p>FGP / JTS / ABH</p></div>",
+      "image_size": [
+        1395,
+        1863
+      ],
+      "prompt_tokens": 2997,
+      "new_tokens": 747,
+      "preprocess_ms": 826.7150000333786,
+      "first_token_ms": 36433.28499996662,
+      "decode_ms": 47026.96500003338,
+      "tok_per_s": 15.863239313858985,
+      "elapsed_ms": 84286.96500003338
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11868
+}

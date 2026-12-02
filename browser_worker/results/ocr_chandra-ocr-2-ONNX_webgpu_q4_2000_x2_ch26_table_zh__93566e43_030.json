@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8778.27999997139,
+  "results": [
+    {
+      "spec": "table_zh__93566e43_030",
+      "text": "<div data-bbox=\"148 83 942 851\" data-label=\"Table\">\n<table border=\"1\">\n<thead>\n<tr>\n<th>全宗号</th>\n<th>全宗名称</th>\n<th>档案起止时间</th>\n<th>档案数量</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>A54</td>\n<td>中共上海市委基本建设委员会<br/>上海市基本建设委员会</td>\n<td>1956 ~ 1962</td>\n<td>1963</td>\n</tr>\n<tr>\n<td>A55</td>\n<td>中共上海市基本建设设计委员会</td>\n<td>1954 ~ 1969</td>\n<td>611</td>\n</tr>\n<tr>\n<td>A56</td>\n<td>中共上海市委市政建设工作委员会</td>\n<td>1951 ~ 1955</td>\n<td>183</td>\n</tr>\n<tr>\n<td>A57</td>\n<td>中共上海市市政建设委员会</td>\n<td>1955 ~ 1956</td>\n<td>48</td>\n</tr>\n<tr>\n<td>A58</td>\n<td>中共上海市委市政交通政治部</td>\n<td>1956 ~ 1966</td>\n<td>712</td>\n</tr>\n<tr>\n<td>A59</td>\n<td>中共上海市公用事业委员会</td>\n<td>1949 ~ 1953</td>\n<td>366</td>\n</tr>\n<tr>\n<td>A60</td>\n<td>中共上海市委公用事业办公室</td>\n<td>1958 ~ 1960</td>\n<td>30</td>\n</tr>\n<tr>\n<td>A61</td>\n<td>中共上海市沪南水电交通公司委员会</td>\n<td>1952 ~ 1955</td>\n<td>48</td>\n</tr>\n<tr>\n<td>A62</td>\n<td>中共上海市委精简小组办公室<br/>(中共上海市委人口领导小组)</td>\n<td>1961 ~ 1966</td>\n<td>65</td>\n</tr>\n<tr>\n<td>A63</td>\n<td>中共上海市房屋修理公司委员会</td>\n<td>1953 ~ 1958</td>\n<td>10</td>\n</tr>\n<tr>\n<td>A64</td>\n<td>中共上海市地质勘察局委员会</td>\n<td>1958 ~ 1962</td>\n<td>138</td>\n</tr>\n<tr>\n<td>A65</td>\n<td>中共上海市委财贸政治部</td>\n<td>1950 ~ 1966</td>\n<td>919</td>\n</tr>\n<tr>\n<td>A66</td>\n<td>中共上海市委私营工业调查委员会</td>\n<td>1954</td>\n<td>237</td>\n</tr>\n<tr>\n<td>A67</td>\n<td>中共上海市委机关部队工厂学校<br/>副食品生产领导小组</td>\n<td>1959 ~ 1966</td>\n<td>77</td>\n</tr>\n<tr>\n<td>A68</td>\n<td>中共上海市清理物资采购机构采购人员<br/>领导小组办公室</td>\n<td>1960 ~ 1961</td>\n<td>26</td>\n</tr>\n<tr>\n<td>A69</td>\n<td>中共上海市委农村政治部</td>\n<td>1959 ~ 1966</td>\n<td>535</td>\n</tr>\n<tr>\n<td>A70</td>\n<td>中共上海市委农村工作部</td>\n<td>1957 ~ 1959</td>\n<td>240</td>\n</tr>\n<tr>\n<td>A71</td>\n<td>中共上海市委郊区工作委员会<br/>上海市妇女联合会郊区办事处<br/>共青团上海市郊工作委员会</td>\n<td>1949 ~ 1957</td>\n<td>2770</td>\n</tr>\n</tbody>\n</table>\n</div>\n<div data-bbox=\"191 898 242 918\" data-label=\"Page-Footer\">\n<p>962</p>\n</div>",
+      "image_size": [
+        1313,
+        1980
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 1105,
+      "preprocess_ms": 812.6350001096725,
+      "first_token_ms": 34236.43999993801,
+      "decode_ms": 66525.88499999046,
+      "tok_per_s": 16.59504416965153,
+      "elapsed_ms": 101574.96000003815
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      110,
+      1,
+      9532,
+      {
+        "browser": 196,
+        "gpu-process": 2002,
+        "utility": 92,
+        "renderer": 7243
+      }
+    ]
+  ],
+  "peak_rss_mb": 11088
+}

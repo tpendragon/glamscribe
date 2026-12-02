@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9087.02999997139,
+  "results": [
+    {
+      "spec": "eu_print__da3b0bb2_019",
+      "text": "<div data-bbox=\"477 84 608 100\" data-label=\"Page-Header\"><p>— 18 —</p></div><div data-bbox=\"213 121 869 227\" data-label=\"Text\"><p>der Fall wäre. Man muß auch in Zukunft die Urteilslosigkeit des belgischen Volkes berücksichtigen, das von einer Einwohnerzahl von 7 423 784 (1912) nicht weniger als 1 877 599 Analphabeten aufwies, von denen 684 125 über 15 Jahre alt waren. Das sind rund 25 vom Hundert.</p></div><div data-bbox=\"210 227 866 313\" data-label=\"Text\"><p>Auf der gleich tiefen Kulturstufe steht das französische Volk, das in seiner maßlosen Selbstüberhebung nicht übertroffen werden kann. Wir müssen hier wieder, an Hand von Beispielen, den Beweis dieser Urteilslosigkeit erbringen.</p></div><div data-bbox=\"207 311 866 482\" data-label=\"Text\"><p>Als unsere erste Kriegsanleihe so sieghaft gezeichnet war, verbreitete Reuter in sämtlichen französischen und belgischen Zeitungen die nachstehende Meldung: „Die von den Deutschen aufgelegte Kriegsanleihe bedeutet ein großes Fiasco. Insgesamt konnten nur 200 Millionen Mark gezahlt werden. Die deutschen Zeitungen machen in großen Anzeigen verzweifelte Anstrengungen, die deutschen Kapitalisten zu weiteren Zeichnungen zu veranlassen.“</p></div><div data-bbox=\"203 480 864 543\" data-label=\"Text\"><p>Es ist bemerkenswert, daß die englische Presse diese Nachricht damals mit dem Zusatz brachte, daß sie aus französischer Quelle stamme.</p></div><div data-bbox=\"202 544 861 669\" data-label=\"Text\"><p>Am 4. Oktober 1914 verbreitete die Agentur Reuter die nachstehende Meldung: „Es ist amtlich festgestellt, daß die Deutschen sämtliche Knaben von 16 Jahren in Deutschland ausgehoben und unter die Fahnen gestellt haben. Diese Nachricht trug die Überschrift in Fettdruck: „Außerste Anstrengung.“</p></div><div data-bbox=\"198 670 858 844\" data-label=\"Text\"><p>Am gleichen Tage hieß es von der Stadt Hamburg: „Die Hungersnot herrscht in Hamburg und diese Stadt zeigt den in ganz Deutschland herrschenden Zustand. Die ungeheuren Nahrungsmittelvorräte, die man in Hamburg aufgestapelt hat, sind vom Generalstab beschlagnahmt worden, damit die Truppen an der Front ernährt werden können. Der Handel ist lahmgelegt. Über 1500 Schiffe, deren Mannschaften vor Hunger leiden, liegen in den Häfen still. Die</p></div>",
+      "image_size": [
+        1331,
+        1953
+      ],
+      "prompt_tokens": 3007,
+      "new_tokens": 691,
+      "preprocess_ms": 791.460000038147,
+      "first_token_ms": 35044,
+      "decode_ms": 41464.26999998093,
+      "tok_per_s": 16.64083317999611,
+      "elapsed_ms": 77299.73000001907
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 12039
+}

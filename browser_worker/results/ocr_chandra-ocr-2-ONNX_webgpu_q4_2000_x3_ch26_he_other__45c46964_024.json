@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9208.580000042915,
+  "results": [
+    {
+      "spec": "he_other__45c46964_024",
+      "text": "<div data-bbox=\"96 29 131 46\" data-label=\"Page-Header\">11</div>\n<div data-bbox=\"457 45 622 62\" data-label=\"Page-Header\">חזית צעירה</div>\n<div data-bbox=\"63 77 949 162\" data-label=\"Text\">\n<p>ראיית את השמים... אנכי עפתי למרומים, מדדתי אותם, ידעתי את הנפילה, ואולם לא נשברתי, ורק אמנותי בעצמי גברה בי. יחיו בהשליה אשר את האדמה לא ידעו לאהוב. אני יודע את האמת ולקריאתיהם שוב לא אמיננה. יציר האדמה - באדמה אמצא חיי.</p>\n</div>\n<div data-bbox=\"292 176 880 196\" data-label=\"Text\">\n<p>הוא הצטנף על האבן ככדור, כולו גאווה.</p>\n</div>\n<div data-bbox=\"82 208 880 229\" data-label=\"Text\">\n<p>הבהיק הים בזוהר אור, ומשבורי אימים התנפצו אל החופים.</p>\n</div>\n<div data-bbox=\"129 241 947 278\" data-label=\"Text\">\n<p>בנהם אריות אשר למשברים רעם שיר הצפור הגאה, רעדו השמים לקול שיר גבורה נורא-הוד:</p>\n</div>\n<div data-bbox=\"284 290 880 310\" data-label=\"Text\">\n<p>לשגעון אמיצי הלב נשיר שיר שבח ותהילה!</p>\n</div>\n<div data-bbox=\"411 324 880 343\" data-label=\"Text\">\n<p>שגעון האמיצים הוא חכמת החיים!</p>\n</div>\n<div data-bbox=\"62 355 944 409\" data-label=\"Text\">\n<p>הה, תחמס אמיץ! במלחמה עם אויב נפלת שותת דם... ואולם יום יבוא - וטפות דמך החם תתלקחנה כניצוצות בחשכת החיים, ולבבות אין מספר, לבבות אמיצים, יוצתו בצמאון חופש ואור.</p>\n</div>\n<div data-bbox=\"62 421 944 459\" data-label=\"Text\">\n<p>נאמר כי מה!... ואולם בשירת אמיצי הלב ועזי הרוח תהיה לנצח סמל חי, תקרא בגאון אלי חופש ואור!</p>\n</div>\n<div data-bbox=\"362 473 879 491\" data-label=\"Text\">\n<p>לשגעון אמיצי הלב נשיר שיר מזמור!</p>\n</div>\n<div data-bbox=\"409 507 616 521\" data-label=\"Text\">\n<p>* * * * *</p>\n</div>\n<div data-bbox=\"77 493 571 700\" data-label=\"Image\">\n<img alt=\"Illustration of a man with a raised fist, looking upwards, standing in front of a stylized landscape with horizontal lines representing water or a horizon.\"/>\n</div>\n<div data-bbox=\"432 576 951 617\" data-label=\"Section-Header\">\n<h2>במערכת הכושר</h2>\n</div>\n<div data-bbox=\"489 666 947 687\" data-label=\"Text\">\n<p>שיחה עם שליחנו בכנוס העולמי.</p>\n</div>\n<div data-bbox=\"42 700 947 770\" data-label=\"Text\">\n<p>\"כנוס הנוער הדימוקרט\" - מכל הארצות הופיעו שם: מסנגל, מסין, מאינדונזיה, מבריתניה ומארה\"ב. ובזה אולי ערכו של הכנוס - לנוער מכל ארצות העולם. היתה כאן הזדמנות להפגש, לשוחח, להביץ זה את זה. והרבה למדנו שם.</p>\n</div>\n<div data-bbox=\"57 784 944 837\" data-label=\"Text\">\n<p>העובדות ששמענו בשיתות על שליחי הנוער מהארצות הקולו-ניאליות הן מאלפות - הן מהוכחה להכרת שבמלחמת הנוער לזכור - יותי, והן כבטוי לדכוי האימפריאליסטי ולמאבק נגדו.</p>\n</div>\n<div data-bbox=\"57 849 944 937\" data-label=\"Text\">\n<p>דברנו עם הנוער מיוון, מקום שם מגינים חיליים בריטיים ודולריים אמריקאים על הפאשזם. 80% מהנוער הם מחוסרי עבו-דה. בתי ספר כמעט שאין - הבניינים משמשים כבתי סוהר לדמו-קרטים יוונים. 20.000 נוער יוונים הוגלו לאיים האגאיים. ההכרזה - \"לחמתי בנאצים\" מובילה אותך ישר לבית הסוהר.</p>\n</div>",
+      "image_size": [
+        1348,
+        1929
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 1409,
+      "preprocess_ms": 801.3100000619888,
+      "first_token_ms": 33536.34500002861,
+      "decode_ms": 86397.76999998093,
+      "tok_per_s": 16.29671691758145,
+      "elapsed_ms": 120735.42500007153
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11782
+}

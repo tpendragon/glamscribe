@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 10010.380000114441,
+  "results": [
+    {
+      "spec": "ja_print__e1fd0d7a_034",
+      "text": "<div data-bbox=\"642 210 666 351\" data-label=\"Section-Header\"><h1>土の育む力</h1></div><div data-bbox=\"647 559 668 677\" data-label=\"Text\"><p>岡本一雄</p></div><div data-bbox=\"599 106 622 500\" data-label=\"Text\"><p>約半歳の冬籠りから開放されて此南滿洲にも漸く嬉しい春が訪れました。</p></div><div data-bbox=\"472 106 596 726\" data-label=\"Text\"><p>その或朝早く公園を歩き廻つて苗圃には入りますと不圖目に止まつたのが此の情景です。あたりにには再生の悦びに燃へるかの様に諸々の草が力の限り大氣に延び様として居ります、萬物を其懷ろに抱擁して生育せしめる此のか黒き土の持つ潜勢力、是に恵まれる此の青き芽生へ、自分の好む短歌に盛る境涯其儘なので何とかして幾分なりとも此心持ち表現して見度いと思ひましてレンズを向けました。</p></div><div data-bbox=\"437 106 460 397\" data-label=\"Text\"><p>場所を變へて三枚程撮りました其第一印象であります。</p></div><div data-bbox=\"378 212 402 231\" data-label=\"Section-Header\"><h2>肩</h2></div><div data-bbox=\"385 562 405 682\" data-label=\"Text\"><p>小川月舟</p></div><div data-bbox=\"251 108 361 730\" data-label=\"Text\"><p>緊張した柔さ、夫れは若き女性のもつ美の特權のやうにも思はれます。瞋志に燃えた女の形相、憂苦に惟痺した女の風情、ここに特異の美を發見するとしても、然も猶ほ其の中に一種の柔さを見逸すことは出来ません。實に女の美的生命は「緊張した柔さ」の一點にあると思ひます。内より溢れ出る生の歡喜が。轟恐的な柔いアウトラインを作つて、剛直で規劃的な人生に無限の情趣を與へてゐるやうに思はれます。</p></div><div data-bbox=\"137 108 251 732\" data-label=\"Text\"><p>緊張した柔さ。これが私の表現慾をひどく刺戟して斯うした畫を作らせました。柔い線と、柔い光、柔い想念に恍惚としました氣分。然も其の中に一貫した緊張味の表現を或る程度まで試みたつもりであります。たゞ構圖の都合から腰部から股にかけての邊に氣になる線さ、股の丸みを表現する外線の乏しいのは殘念に思つて居りますが、面白いスベ！スを求むるためには仕方なかつたのであります。</p></div>",
+      "image_size": [
+        1465,
+        1774
+      ],
+      "prompt_tokens": 2975,
+      "new_tokens": 731,
+      "preprocess_ms": 808.960000038147,
+      "first_token_ms": 34159.78999996185,
+      "decode_ms": 43946.300000071526,
+      "tok_per_s": 16.611182283805732,
+      "elapsed_ms": 78915.05000007153
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      89,
+      1,
+      9556,
+      {
+        "browser": 195,
+        "gpu-process": 2016,
+        "utility": 92,
+        "renderer": 7253
+      }
+    ]
+  ],
+  "peak_rss_mb": 12075
+}

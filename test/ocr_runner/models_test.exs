@@ -159,8 +159,8 @@ defmodule OcrRunner.ModelsTest do
     refute Enum.any?(Models.browser_pipelines(), &(&1 in native))
   end
 
-  test "every GGUF preset is declared in llama/models.ini" do
-    ini = File.read!(Path.expand("../../llama/models.ini", __DIR__))
+  test "every GGUF preset is declared in native/llama/models.ini" do
+    ini = File.read!(Path.expand("../../native/llama/models.ini", __DIR__))
 
     for {_, spec} <- Models.all(), spec[:gguf_of] do
       assert ini =~ "[#{spec.model}]", "missing preset #{spec.model}"
@@ -173,7 +173,7 @@ defmodule OcrRunner.ModelsTest do
     assert %{backend: :openai, mode: :page, postprocess: :html} = spec
     assert spec.url == Models.llama_url()
 
-    ini = File.read!(Path.expand("../../llama/models.ini", __DIR__))
+    ini = File.read!(Path.expand("../../native/llama/models.ini", __DIR__))
     assert ini =~ "[#{spec.model}]"
 
     files = OcrRunner.Weights.select(OcrRunner.Weights.manifest(), [spec.model])

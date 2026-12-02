@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8864.009999990463,
+  "results": [
+    {
+      "spec": "he_other__e8d6288e_000",
+      "text": "<div data-bbox=\"92 159 247 188\" data-label=\"Text\"><p>מאמץ לומר לו,</p></div>\n<div data-bbox=\"92 201 236 233\" data-label=\"Text\"><p>לעשות מעשה</p></div>\n<div data-bbox=\"680 142 875 172\" data-label=\"Text\"><p>אשר לא ידענו עשינו</p></div>\n<div data-bbox=\"125 280 875 378\" data-label=\"Text\"><p>מאמץ - זהו מעשה המעלה על הדעת והמחשבה<br/>מאמץ זהו מעשה המעלה על הדעת והמחשבה<br/>מאמץ זהו מעשה המעלה על הדעת והמחשבה</p></div>\n<div data-bbox=\"125 400 875 475\" data-label=\"Text\"><p>מאמץ זהו מעשה המעלה על הדעת והמחשבה<br/>מאמץ זהו מעשה המעלה על הדעת והמחשבה</p></div>\n<div data-bbox=\"125 475 875 545\" data-label=\"Text\"><p>מאמץ זהו מעשה המעלה על הדעת והמחשבה<br/>מאמץ זהו מעשה המעלה על הדעת והמחשבה</p></div>\n<div data-bbox=\"125 565 875 645\" data-label=\"Text\"><p>מאמץ זהו מעשה המעלה על הדעת והמחשבה<br/>מאמץ זהו מעשה המעלה על הדעת והמחשבה</p></div>\n<div data-bbox=\"125 645 875 715\" data-label=\"Text\"><p>מאמץ זהו מעשה המעלה על הדעת והמחשבה<br/>מאמץ זהו מעשה המעלה על הדעת והמחשבה</p></div>\n<div data-bbox=\"225 705 755 745\" data-label=\"Text\"><p>מאמץ זהו מעשה המעלה על הדעת והמחשבה</p></div>\n<div data-bbox=\"425 775 540 815\" data-label=\"Text\"><p>מאמץ זהו מעשה המעלה על הדעת והמחשבה</p></div>",
+      "image_size": [
+        2000,
+        1290
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 620,
+      "preprocess_ms": 794.0449999570847,
+      "first_token_ms": 33302.35500001907,
+      "decode_ms": 37149.09000003338,
+      "tok_per_s": 16.662588504844773,
+      "elapsed_ms": 71245.49000000954
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10955
+}

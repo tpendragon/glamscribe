@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8934.209999918938,
+  "results": [
+    {
+      "spec": "es_print__52eee676_000",
+      "text": "<div data-bbox=\"97 37 931 143\" data-label=\"Section-Header\"><h1>Casa de la Cultura de Ñuñoa<br/>y su Historia</h1></div><div data-bbox=\"204 164 866 596\" data-label=\"Image\"><img alt=\"Black and white photograph of the Casa de la Cultura de Ñuñoa, a two-story building with a central entrance and a balcony, surrounded by trees and a fountain in the foreground.\"/>A black and white photograph of the Casa de la Cultura de Ñuñoa. The building is a two-story structure with a central entrance and a balcony. In the foreground, there is a fountain with a central column. The building is surrounded by trees, including palm trees, and a paved area.</div><div data-bbox=\"142 617 882 681\" data-label=\"Text\"><p>Ubicada en Avda. Irarrázaval 4055, y donde también esta<br/>La Biblioteca Municipal de Ñuñoa<br/>\"Gabriela Mistral\"</p></div><div data-bbox=\"319 707 841 758\" data-label=\"Text\"><p><b>Web:</b> <a href=\"http://www.nunoa.cl/biblioteca\">www.nunoa.cl/biblioteca</a><br/><b>E- mail:</b> <a href=\"mailto:biblioteca@nunoa.cl\">biblioteca@nunoa.cl</a></p></div><div data-bbox=\"239 781 884 803\" data-label=\"Text\"><p><b>Fono:</b> 2 253 3956 – 2 253 3957 – 2 253 3959</p></div><div data-bbox=\"392 833 713 855\" data-label=\"Section-Header\"><h2>Horario de Atención:</h2></div><div data-bbox=\"304 885 849 959\" data-label=\"Text\"><table><tbody><tr><td><b>Lunes a Jueves</b></td><td><b>09:00 a 19:00 hrs.</b></td></tr><tr><td><b>Viernes</b></td><td><b>09:00 a 18:00 hrs.</b></td></tr><tr><td><b>Sábado</b></td><td><b>10:00 a 14:00 hrs.</b></td></tr></tbody></table></div>",
+      "image_size": [
+        1293,
+        2000
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 614,
+      "preprocess_ms": 795.6950000524521,
+      "first_token_ms": 34348.62999999523,
+      "decode_ms": 37507.24000000954,
+      "tok_per_s": 16.343511279418163,
+      "elapsed_ms": 72651.56500005722
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      82,
+      1,
+      9473,
+      {
+        "browser": 196,
+        "gpu-process": 1979,
+        "utility": 92,
+        "renderer": 7207
+      }
+    ]
+  ],
+  "peak_rss_mb": 11589
+}

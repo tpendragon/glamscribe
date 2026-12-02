@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8276.875,
+  "results": [
+    {
+      "spec": "ru_print__9c05a890_010",
+      "text": "<div data-bbox=\"132 112 837 184\" data-label=\"Text\"><p>А рядом с Зоопарком Московский совет выстроил недавно большой дом, в котором живут звезды, солнце, луна и планеты...</p></div><div data-bbox=\"184 185 616 208\" data-label=\"Text\"><p>Разумеется, не настоящие звезды.</p></div><div data-bbox=\"132 208 836 254\" data-label=\"Text\"><p>В доме проживают изображения звезд, уменьшенные во много миллионов раз.</p></div><div data-bbox=\"184 255 455 277\" data-label=\"Text\"><p>Это — звездный цирк.</p></div><div data-bbox=\"132 278 836 325\" data-label=\"Text\"><p>Дом, в котором живут звезды, называется «Планетарий».</p></div><div data-bbox=\"132 326 836 373\" data-label=\"Text\"><p>Сверху он, как колпаком, накрыт высоким гладким куполом.</p></div><div data-bbox=\"132 374 836 419\" data-label=\"Text\"><p>Он похож на купол цирка, но гораздо больше и острее его.</p></div><div data-bbox=\"132 420 836 466\" data-label=\"Text\"><p>Он сияет, как громадное серебряное яйцо, торчащее из подставки острым концом вверх.</p></div><div data-bbox=\"132 467 341 700\" data-label=\"Text\"><p>В этом чудовищном полуяйце и помещается весь мир, и грушечный мир. Люди, проходя мимо Планетария, непременно останавливаются.</p></div><div data-bbox=\"132 702 341 771\" data-label=\"Text\"><p>Сияющий купол очень заманчив.</p></div><div data-bbox=\"132 772 341 842\" data-label=\"Text\"><p>Какие чудеса совершаются в нем?</p></div><div data-bbox=\"377 491 828 839\" data-label=\"Image\"><img alt=\"A black and white photograph of the Planetarium in Moscow. The building features a prominent, curved, ribbed structure that resembles a giant egg or a dome, which is the planetarium's roof. Several people are visible walking in the foreground, and a fence is in the background. The sky is clear.\"/></div><div data-bbox=\"145 866 160 880\" data-label=\"Page-Footer\"><p>2</p></div><div data-bbox=\"825 853 846 871\" data-label=\"Page-Footer\"><p>9</p></div>",
+      "image_size": [
+        1452,
+        1791
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 708,
+      "preprocess_ms": 761.4249999523163,
+      "first_token_ms": 33121.610000014305,
+      "decode_ms": 43111.21000003815,
+      "tok_per_s": 16.399446918779926,
+      "elapsed_ms": 76994.24500000477
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11219
+}

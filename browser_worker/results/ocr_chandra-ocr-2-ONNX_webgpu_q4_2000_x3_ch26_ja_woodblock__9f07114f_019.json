@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8660.524999976158,
+  "results": [
+    {
+      "spec": "ja_woodblock__9f07114f_019",
+      "text": "<div data-bbox=\"938 388 962 608\" data-label=\"Page-Header\"><p>南亞墨利加洲考二</p></div>\n<div data-bbox=\"652 222 932 908\" data-label=\"Text\"><p>その風俗人種各國一るらむ。その最も北地亞墨利加魯西亞は住せる種をシヤウチラといふ身材短く欺詐妄言を恥とせば村落をあざを便ふもやうにて流徒もその風俗お互ふぬを盗ひする漁獵を生しむ。そのメスシツヒ河の近辺に二種あり。イロセイ種といふその人強壯しきとの近隣の他種とあるね従ふずと花地近辺に住むる者をシラウキス種とも。天性惡質ありと仁義禮讓の道ありものを知らず歡畜同なりありとのなり</p></div>\n<div data-bbox=\"612 328 648 512\" data-label=\"Section-Header\"><p>南亞墨利加洲</p></div>\n<div data-bbox=\"572 222 612 902\" data-label=\"Text\"><p>南亞墨利加洲の地峽より北亞墨利加洲と南</p></div>\n<div data-bbox=\"52 222 418 908\" data-label=\"Text\"><p>を南亞墨利加洲とも。故に南亞墨利加洲といふ和那麻の地峽より火地に至るまでの名をもちてべし。その部中を暗得山あり。是もなつて世界分二の高山あり。その大山脈三岐とあり。その北部より南部に蟠屈もとの巔に赤道直下ありて太陽の近一とて春夏秋冬の別なく。四時その雪消れとの最も高き峯をシボラツツといふ。その高き我三千六町一里あり。二里二町余あり。のこより是は海面を直下として直立の測りなる算あり。我享和三年西人ヒンホルトといふ者この山を測量して足跡その羊腹をなすとのの時の自ら天下第一の高山とあるへりといふ意貌山あり。暗得山と云ふ亞細亞の</p></div>\n<div data-bbox=\"28 388 52 608\" data-label=\"Page-Footer\"><p>山川今所志卷之二</p></div>\n<div data-bbox=\"28 722 52 758\" data-label=\"Page-Footer\"><p>七</p></div>",
+      "image_size": [
+        1822,
+        1427
+      ],
+      "prompt_tokens": 3010,
+      "new_tokens": 647,
+      "preprocess_ms": 818.4450000524521,
+      "first_token_ms": 37732.72500002384,
+      "decode_ms": 39425.05499994755,
+      "tok_per_s": 16.385519310013883,
+      "elapsed_ms": 77976.22500002384
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11873
+}

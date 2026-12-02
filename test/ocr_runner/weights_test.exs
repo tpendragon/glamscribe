@@ -163,12 +163,12 @@ defmodule OcrRunner.WeightsTest do
     assert Weights.select(entries, []) == entries
   end
 
-  test "the shipped manifest covers every file llama/models.ini references" do
-    ini = File.read!(Path.expand("../../llama/models.ini", __DIR__))
+  test "the shipped manifest covers every file native/llama/models.ini references" do
+    ini = File.read!(Path.expand("../../native/llama/models.ini", __DIR__))
     files = Weights.manifest() |> Enum.map(&elem(&1, 0)) |> MapSet.new()
 
-    for [_, f] <- Regex.scan(~r/^(?:model|mmproj) = gguf\/(\S+)$/m, ini) do
-      assert f in files, "#{f} missing from llama/weights.json"
+    for [_, f] <- Regex.scan(~r/^(?:model|mmproj) = native\/gguf\/(\S+)$/m, ini) do
+      assert f in files, "#{f} missing from native/llama/weights.json"
     end
 
     for {_, e} <- Weights.manifest() do

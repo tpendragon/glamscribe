@@ -1,0 +1,67 @@
+{
+  "model": "tpendragon/LightOnOCR-3-4B-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1024,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9884.22000002861,
+  "results": [
+    {
+      "spec": "table_zh__37703c47_013",
+      "text": "524\n\n北京市西城区档案馆南馆\n\n# 北京市西城区档案馆南馆（原宣武区档案馆）\n## 馆藏档案全宗一览表\n\n<table>\n  <thead>\n    <tr>\n      <th>全宗号</th>\n      <th>全宗名称</th>\n      <th>案卷起止时间</th>\n      <th>案卷数量（卷、件）</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>XW001</td>\n      <td>中共北京市宣武区委员会</td>\n      <td>1949~2010</td>\n      <td>8863卷 11283 件</td>\n    </tr>\n    <tr>\n      <td>XW002</td>\n      <td>北京市宣武区人民政府</td>\n      <td>1949~2010</td>\n      <td>9296卷 10665 件</td>\n    </tr>\n    <tr>\n      <td>XW003</td>\n      <td>北京市宣武区革命委员会★</td>\n      <td>1966~1980</td>\n      <td>1981卷</td>\n    </tr>\n    <tr>\n      <td>XW004</td>\n      <td>北京市宣武区工商业联合会</td>\n      <td>1952~1996</td>\n      <td>422卷 466 件</td>\n    </tr>\n    <tr>\n      <td>XW005</td>\n      <td>北京市宣武区工业局</td>\n      <td>1958~1972</td>\n      <td>112卷</td>\n    </tr>\n    <tr>\n      <td>XW006</td>\n      <td>北京市宣武区“五·七”干校★</td>\n      <td>1968~1978</td>\n      <td>207卷</td>\n    </tr>\n    <tr>\n      <td>XW007</td>\n      <td>北京市宣武区电子工业公司、电器仪表工业公司、仪表工业公司联合全宗★</td>\n      <td>1972~1978</td>\n      <td>93卷</td>\n    </tr>\n    <tr>\n      <td>XW008</td>\n      <td>宣武区落实查抄财物政策办公室★</td>\n      <td>1968~1989</td>\n      <td>7916卷</td>\n    </tr>\n    <tr>\n      <td>XW009</td>\n      <td>北京市宣武区环境卫生管理局</td>\n      <td>1978~2010</td>\n      <td>1107卷 1936 件</td>\n    </tr>\n    <tr>\n      <td>XW010</td>\n      <td>北京市宣武区工会</td>\n      <td>1950~1992</td>\n      <td>646卷 1623 件</td>\n    </tr>\n    <tr>\n      <td>XW011</td>\n      <td>北京市宣武区妇女联合会</td>\n      <td>1950~1996</td>\n      <td>371卷 1452 件</td>\n    </tr>\n    <tr>\n      <td>XW012</td>\n      <td>北京市宣武区财政局</td>\n      <td>1949~2010</td>\n      <td>1585卷 802 件</td>\n    </tr>\n    <tr>\n      <td>XW013</td>\n      <td>北京市宣武区大栅栏街道</td>\n      <td>1958~2010</td>\n      <td>5310卷 2093 件</td>\n    </tr>\n    <tr>\n      <td>XW014</td>\n      <td>北京市宣武区白纸坊街道</td>\n      <td>1958~2010</td>\n      <td>3961卷 4036 件</td>\n    </tr>\n    <tr>\n      <td>XW015</td>\n      <td>北京市宣武区椿树街道</td>\n      <td>1958~2010</td>\n      <td>5489卷 2104 件</td>\n    </tr>\n    <tr>\n      <td>XW016</td>\n      <td>北京市宣武区卫生局</td>\n      <td>1958~2010</td>\n      <td>3049卷 3306 件</td>\n    </tr>\n    <tr>\n      <td>XW017</td>\n      <td>共青团北京市宣武区委员会</td>\n      <td>1950~1996</td>\n      <td>523卷 1254 件</td>\n    </tr>\n    <tr>\n      <td>XW018</td>\n      <td>北京市宣武区城市建设局★</td>\n      <td>1976~1981</td>\n      <td>88卷</td>\n    </tr>\n    <tr>\n      <td>XW019</td>\n      <td>北京市宣武区知识青年上山下乡办公室★</td>\n      <td>1965~1982</td>\n      <td>260卷</td>\n    </tr>\n    <tr>\n      <td>XW020</td>\n      <td>北京市宣武区国土资源和房地产管理局</td>\n      <td>1952~2010</td>\n      <td>5610卷 2568 件</td>\n    </tr>\n    <tr>\n      <td>XW021</td>\n      <td>北京市宣武区天桥街道</td>\n      <td>1958~2010</td>\n      <td>4753卷 2977 件</td>\n    </tr>\n    <tr>\n      <td>XW022</td>\n      <td>北京市宣武区服务公司★</td>\n      <td>1953~1999</td>\n      <td>3419卷</td>\n    </tr>\n    <tr>\n      <td>XW023</td>\n      <td>北京市宣武区百货公司★</td>\n      <td>1953~1999</td>\n      <td>3195卷</td>\n    </tr>\n  </tbody>\n</table>",
+      "image_size": [
+        734,
+        1024
+      ],
+      "prompt_tokens": 750,
+      "new_tokens": 1756,
+      "preprocess_ms": 359.85000002384186,
+      "first_token_ms": 6593.735000014305,
+      "decode_ms": 152288.71499997377,
+      "tok_per_s": 11.524163165998887,
+      "elapsed_ms": 159242.30000001192
+    },
+    {
+      "spec": "table_zh__398145be_011",
+      "text": "# 泉州市档案馆接收单位、应移交档案门类一览表\n\n<table border=\"1\" class=\"dataframe\">\n  <thead>\n    <tr style=\"text-align: right;\">\n      <th>序号</th>\n      <th>全宗号</th>\n      <th>全宗名称</th>\n      <th>档案门类</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>1</td>\n      <td>31</td>\n      <td>泉州市人大常委会</td>\n      <td>文书档案、声像档案、实物档案、重大活动档案（换届选举）、专门档案（建议议案）、电子档案</td>\n    </tr>\n    <tr>\n      <td>2</td>\n      <td>32</td>\n      <td>政协泉州市委员会</td>\n      <td>文书档案、声像档案、实物档案、重大活动档案（换届选举）、（提案）、电子档案</td>\n    </tr>\n    <tr>\n      <td>3</td>\n      <td>33</td>\n      <td>泉州市纪检委（市监察局）</td>\n      <td>文书档案、声像档案、实物档案、重大活动档案（换届选举）、专门档案（纪检监察机关案件、信访）、电子档案</td>\n    </tr>\n    <tr>\n      <td>4</td>\n      <td>34</td>\n      <td>泉州市委办（含市委机要局）</td>\n      <td>文书档案、声像档案、实物档案、重大活动档案、专门档案（机要）、电子档案</td>\n    </tr>\n    <tr>\n      <td>5</td>\n      <td>35</td>\n      <td>中共泉州市委组织部</td>\n      <td>文书档案、声像档案、实物档案、重大活动档案（党代会）、专门档案（死亡干部）、电子档案</td>\n    </tr>\n    <tr>\n      <td>6</td>\n      <td>36</td>\n      <td>中共泉州市委宣传部</td>\n      <td>文书档案、声像档案、实物档案、电子档案</td>\n    </tr>\n    <tr>\n      <td>7</td>\n      <td>37</td>\n      <td>中共泉州市委文明办</td>\n      <td>文书档案、声像档案、实物档案、电子档案</td>\n    </tr>\n    <tr>\n      <td>8</td>\n      <td>38</td>\n      <td>中共泉州市委统战部</td>\n      <td>文书档案、声像档案、实物档案、电子档案</td>\n    </tr>\n    <tr>\n      <td>9</td>\n      <td>39</td>\n      <td>泉州市总工会</td>\n      <td>文书档案、声像档案、实物档案、专门档案（劳模）、电子档案</td>\n    </tr>\n    <tr>\n      <td>10</td>\n      <td>40</td>\n      <td>中共泉州市委台工办</td>\n      <td>文书档案、声像档案、实物档案、电子档案</td>\n    </tr>\n    <tr>\n      <td>11</td>\n      <td>41</td>\n      <td>共青团泉州市委</td>\n      <td>文书档案、声像档案、实物档案、电子档案</td>\n    </tr>\n    <tr>\n      <td>12</td>\n      <td>42</td>\n      <td>泉州市妇联</td>\n      <td>文书档案、声像档案、实物档案、电子档案</td>\n    </tr>\n    <tr>\n      <td>13</td>\n      <td>43</td>\n      <td>中共泉州市直机关工委</td>\n      <td>文书档案、声像档案、实物档案、电子档案</td>\n    </tr>\n    <tr>\n      <td>14</td>\n      <td>44</td>\n      <td>泉州市档案局</td>\n      <td>文书档案、声像档案、实物档案、专门档案（行政执法）、电子档案</td>\n    </tr>\n    <tr>\n      <td>15</td>\n      <td>46</td>\n      <td>中共泉州市委党校</td>\n      <td>文书档案、声像档案、实物档案、科技档案（科研）、专门档案（学籍）、电子档</td>\n    </tr>\n  </tbody>\n</table>\n\n- 224 -",
+      "image_size": [
+        1024,
+        680
+      ],
+      "prompt_tokens": 686,
+      "new_tokens": 1115,
+      "preprocess_ms": 305.7049999833107,
+      "first_token_ms": 6977.014999985695,
+      "decode_ms": 99620.56999999285,
+      "tok_per_s": 11.182429492223141,
+      "elapsed_ms": 106903.28999996185
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      169,
+      1,
+      7331,
+      {
+        "browser": 197,
+        "gpu-process": 1733,
+        "utility": 92,
+        "renderer": 5309
+      }
+    ],
+    [
+      277,
+      2,
+      7243,
+      {
+        "browser": 197,
+        "gpu-process": 1715,
+        "utility": 92,
+        "renderer": 5239
+      }
+    ]
+  ],
+  "peak_rss_mb": 10560
+}

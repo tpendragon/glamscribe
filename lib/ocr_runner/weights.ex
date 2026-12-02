@@ -1,8 +1,8 @@
 defmodule OcrRunner.Weights do
   @moduledoc """
-  Downloads the model files listed in `llama/weights.json`, verifying each
-  file's SHA-256 (pinned in the manifest). GGUF weights for `bin/llama` land
-  in `gguf/`; an entry with a `"dest"` (a path from the repo root) lands
+  Downloads the model files listed in `native/llama/weights.json`, verifying each
+  file's SHA-256 (pinned in the manifest). GGUF weights for `native/llama/serve` land
+  in `native/gguf/`; an entry with a `"dest"` (a path from the repo root) lands
   there instead: the page models volunteers run (`router/model/`,
   `model_server/models/`, group `page-models`). An entry's `"revision"`
   pins the Hub commit it's downloaded from (default `main`).
@@ -15,8 +15,8 @@ defmodule OcrRunner.Weights do
 
   @root Path.expand("../..", __DIR__)
 
-  def manifest_path, do: Path.join(@root, "llama/weights.json")
-  def dir, do: Application.get_env(:ocr_runner, :gguf_dir, Path.join(@root, "gguf"))
+  def manifest_path, do: Path.join(@root, "native/llama/weights.json")
+  def dir, do: Application.get_env(:ocr_runner, :gguf_dir, Path.join(@root, "native/gguf"))
   def root, do: Application.get_env(:ocr_runner, :weights_root, @root)
 
   @doc "Where a manifest entry's file lives locally."

@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8901.034999966621,
+  "results": [
+    {
+      "spec": "ar_manuscript__36bf0da3_100",
+      "text": "<div data-bbox=\"268 98 284 110\" data-label=\"Page-Header\">49</div>\n<div data-bbox=\"309 103 371 152\" data-label=\"Page-Header\">سكنا</div>\n<div data-bbox=\"322 128 892 853\" data-label=\"Text\">\n<p>\n    كنفين ولطيف مايت وحي الله الروح خفيف<br/>\n    نور وطين وهذه الاجساد المايت<br/>\n    البانية هكذا يود نفوسها الباقية البها<br/>\n    كودع وديعه الى وقت ما ورد بها الى<br/>\n    بيتها فانار البيت مصباحه <sup>الشمس</sup><br/>\n    كل احد حسب عمله بالعدل <sup>الذي</sup><br/>\n    هذا الزمان الحاضر او ان العمل والعقيد<br/>\n    المكافاة لان ان لم تكن قيامه فان هو عدل<br/>\n    الله لان كثيرين صد يقيين قد تعبو<br/>\n    في هذا العالم وعوقبوا وقتلوا ظلم وقوم<br/>\n    ايضا منافقون وللناس من تجاوزون<br/>\n    قد استكبروا حياتهم الظاهرة الحاضر<br/>\n    بالتكبر والايام الصالحة العيش فلان الله<br/>\n    صالح هو وعادل رشم يوم القيامة لهذا\n  </p>\n</div>",
+      "image_size": [
+        1495,
+        1739
+      ],
+      "prompt_tokens": 2983,
+      "new_tokens": 335,
+      "preprocess_ms": 796.8399999141693,
+      "first_token_ms": 34063.889999985695,
+      "decode_ms": 20114.384999990463,
+      "tok_per_s": 16.60503167261432,
+      "elapsed_ms": 54975.11499989033
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      64,
+      1,
+      9568,
+      {
+        "browser": 195,
+        "gpu-process": 2013,
+        "utility": 92,
+        "renderer": 7268
+      }
+    ]
+  ],
+  "peak_rss_mb": 10882
+}

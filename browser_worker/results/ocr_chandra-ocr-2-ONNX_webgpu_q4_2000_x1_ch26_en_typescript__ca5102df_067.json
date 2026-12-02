@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8250.77999997139,
+  "results": [
+    {
+      "spec": "en_typescript__ca5102df_067",
+      "text": "<div data-bbox=\"435 58 463 73\" data-label=\"Page-Header\">62</div><div data-bbox=\"336 96 551 112\" data-label=\"Section-Header\"><u>Conflicting Calendars</u></div><div data-bbox=\"80 133 878 365\" data-label=\"Text\"><p>During the years immediately preceding Pearl Harbor Princeton's academic calendar had included two regular terms of about eighteen weeks each, beginning in late September and ending on Commencement day in June. At the end of each term there was an examination period and a two-weeks reading period. A \"lame-duck\" summer session of seven weeks provided an opportunity for undergraduates with scholastic deficiencies to catch up with their more successful classmates. The average attendance at this summer session was about 150. A few courses only were given -- all at the underclass level.<sup>33B</sup></p></div><div data-bbox=\"79 378 861 670\" data-label=\"Text\"><p>The first effect of the war was to substitute for the summer session a summer term with a generous offering of courses at all levels and extending over a period of nine weeks. It was an essential element of the accelerated program. Each course met five times a week. As a concession to the Princeton summer climate, Saturdays and Sundays were kept free from academic engagements. Arts students took three courses (or two courses plus a program of independent departmental reading); engineering students took four courses. All students were required to participate in physical education to the extent of four hours a week. During the summer of 1942 the attendance was 1,712, including 494 newly admitted freshmen just out of school.</p></div><div data-bbox=\"79 683 881 852\" data-label=\"Text\"><p>The fall and spring terms of 1942-1943 conformed to the normal pattern. But by the late winter of 1942-1943 it became clear that so leisurely a calendar as this would no longer meet the University's war-time obligations. It was announced that Princeton had been chosen as a participant in the Army Specialized Training Program, and that the Army had decreed that instruction of its trainees would be conducted on the basis of four terms a year, each term consisting</p></div>",
+      "image_size": [
+        1417,
+        1835
+      ],
+      "prompt_tokens": 2953,
+      "new_tokens": 538,
+      "preprocess_ms": 749.5,
+      "first_token_ms": 33238.35500001907,
+      "decode_ms": 32673.024999976158,
+      "tok_per_s": 16.43557644265849,
+      "elapsed_ms": 66660.87999999523
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      75,
+      1,
+      9067,
+      {
+        "browser": 197,
+        "gpu-process": 1817,
+        "utility": 95,
+        "renderer": 6958
+      }
+    ]
+  ],
+  "peak_rss_mb": 11233
+}

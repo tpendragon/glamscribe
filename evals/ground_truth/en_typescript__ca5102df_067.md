@@ -1,0 +1,9 @@
+62
+
+Conflicting Calendars
+
+During the years immediately preceding Pearl Harbor Princeton's academic calendar had included two regular terms of about eighteen weeks each, beginning in late September and ending on Commencement day in June. At the end of each term there was an examination period and a two-weeks reading period. A "lame-duck" summer session of seven weeks provided an opportunity for undergraduates with scholastic deficiencies to catch up with their more successful classmates. The average attendance at this summer session was about 150. A few courses only were given -- all at the underclass level.33B
+
+The first effect of the war was to substitute for the summer session a summer term with a generous offering of courses at all levels and extending over a period of nine weeks. It was an essential element of the accelereated program. Each course met five times a week. As a concession to the Princeton summer climate, Saturdays and Sundays were kept free from academic engagements. Arts students took three courses (or two courses plus a program of independent departmental reading); engineering students took four courses. All students were required to participate in physical education to the extent of four hours a week. During the summer of 1942 the attendance was 1,712, including 494 newly admitted freshmen just out of school.
+
+The fall and spring terms of 1942-1943 conformed to the normal pattern But by the late winter of 1942-1943 it became clear that so leisurely a calendar as this would no longer meet the University's war-time obligations. It was announced that Princeton had been chosen as a participant in the Army Specialized Training Program, and that the Army had decreed that instruction of its trainees would be conducted on the basis of four terms a year, each term consisting

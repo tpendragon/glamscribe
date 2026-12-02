@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7646.9400000572205,
+  "results": [
+    {
+      "spec": "en_typescript__813ac292_001",
+      "text": "<div data-bbox=\"810 95 875 110\" data-label=\"Page-Header\">11379</div><div data-bbox=\"472 126 507 139\" data-label=\"Page-Header\">-2-</div><div data-bbox=\"79 155 875 201\" data-label=\"Text\"><p>a thorough, practical and skilled mechanic, and that the apprentice is to perform such other duties as are customary in connection with a painting apprentice.\"</p></div><div data-bbox=\"79 218 883 251\" data-label=\"Text\"><p>The apprentice shall enroll and attend classes for at least four hours weekly. Hours spent in school are to be counted as part of the hours of labor.</p></div><div data-bbox=\"79 266 886 328\" data-label=\"Text\"><p>All apprentices under the Plan are required to sign an agreement, which is to be signed also by the employer, and is to be approved by the local painting and decorating apprenticeship committee, and the State Committee on Apprentice Training.</p></div><div data-bbox=\"79 343 875 437\" data-label=\"Text\"><p>In connection with the Plan, the Trade and Industrial Service of the U. S. Office of Education has completed a comprehensive outline of instruction for use in the school work. The information contained in this outline was obtained from discussions with employers and workers in the trade in all parts of the country, and from an analysis of the courses offered in hundreds of vocational schools.</p></div><div data-bbox=\"79 452 520 468\" data-label=\"Section-Header\"><h4>TOLEDO SHEET METAL WORKERS COMPLETE PROGRAM</h4></div><div data-bbox=\"79 484 907 609\" data-label=\"Text\"><p>Determined to raise apprenticeship standards in their trade, employers and employees in the sheet metal industry in Toledo have completed a plan setting forth regulations for the training of apprentices in that trade. The purposes of the Plan are: 1 - \"To provide uniform training for apprenticeship in the sheet metal trade.\" 2 - \"To raise the standards of the entire craft by assuring it of high quality in future journeymen, and through encouraging and assisting present journeymen to upgrade themselves by means of educational opportunities available.\"</p></div><div data-bbox=\"79 624 338 640\" data-label=\"Section-Header\"><h4><u>How the Plan Will Operate</u></h4></div><div data-bbox=\"79 654 886 702\" data-label=\"Text\"><p>Responsibility for the operation of the Plan will fall upon the \"Toledo Sheet Metal Apprentice Committee\", working in cooperation with the Ohio Committee on Apprentice Training.</p></div><div data-bbox=\"79 717 929 779\" data-label=\"Text\"><p>The Sheet Metal Apprentice Committee is composed of: Three representatives of the Toledo Sheet Metal and Roofing Contractors Association; three representatives of local union No. 6 of the Sheet Metal Workers' Union, and the City Director of Vocational Education, who serves without a vote.</p></div><div data-bbox=\"79 794 886 904\" data-label=\"Text\"><p>Functions of this committee will include: Receiving applications of candidates for apprenticeship; investigating the credentials of candidates and making recommendations to employers on the basis of the information secured; maintaining a cumulative record of each apprentice; establishing rules and regulations governing the program, and endorsing them; adjusting differences concerning apprentices; and cooperating with the Board of Vocational Education in the outlining and establishing of related instruction.</p></div>",
+      "image_size": [
+        1415,
+        1838
+      ],
+      "prompt_tokens": 2953,
+      "new_tokens": 848,
+      "preprocess_ms": 747.335000038147,
+      "first_token_ms": 33173.18999993801,
+      "decode_ms": 51901.99500000477,
+      "tok_per_s": 16.319218557974935,
+      "elapsed_ms": 85822.51999998093
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10806
+}

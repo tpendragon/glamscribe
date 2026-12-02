@@ -117,9 +117,18 @@ jobs:
           path: |
             router/model
             model_server/models
-          key: page-models-${{ hashFiles('llama/weights.json') }}
+          key: page-models-${{ hashFiles('native/llama/weights.json') }}
       - name: Fetch page models (sha256-verified, skips cached files)
         run: mix ocr.fetch_models page-models
+      # the eval page images some tests read (tag :eval_images; see
+      # test/support/test_eval_images.ex): from the institutions' IIIF servers
+      - name: Restore eval images
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: evals/images
+          key: eval-images-${{ hashFiles('test/support/test_eval_images.ex') }}
+      - name: Fetch eval images
+        run: mix ocr.evals.fetch_images --ids el_print__72a9f7ec_000,he_print__4a88cd39_000,zh_toc__e762a83c_001
       # Fails below coveralls.json's minimum_coverage (100%). Plain
       # `mix coveralls` (not .github): no upload to coveralls.io, so no token.
       - name: Run tests with coverage

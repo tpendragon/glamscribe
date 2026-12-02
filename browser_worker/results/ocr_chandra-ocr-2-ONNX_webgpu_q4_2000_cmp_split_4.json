@@ -1,0 +1,42 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "visionPatches": 4096,
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9142.40499997139,
+  "results": [
+    {
+      "spec": "en_handwriting__e63847cc_002",
+      "text": "<div data-bbox=\"549 165 942 395\" data-label=\"Text\"><p>With the Merchant's Desk before me<br/>Greenwood Valley, Cat. June 20<sup>th</sup> '85.</p></div><div data-bbox=\"112 329 251 401\" data-label=\"Text\"><p>Dear Sister,</p></div><div data-bbox=\"54 408 942 1000\" data-label=\"Text\"><p>Excuse the \"tip top\" style of commencement as I<br/>am desirous to say a great deal in this letter. Yours of May<br/>24<sup>th</sup> &amp; 17<sup>th</sup> combined came safely this morning. I have written<br/>innumerable letters to you all since I left, and this is the sec-<br/>ond only that has made its appearance. Not assuredly it<br/>is welcome and more - like \"old prof. Berg's\" brutal features it<br/>is \"thier's welcome\". Why did not you send Angeline's letter and<br/>tell me about the Docto. school? Then there is something dark<br/>about little Bates is there? Tell Aunt Jane to take good care<br/>of him as I shall hold her responsible for all damage done in<br/>my absence - since you have been to the synagogue I suppose<br/>anything must be \"a little more than considerable\" to cause<br/>you to say \"it beats the fens\". Tell \"Lips\" Dear we are under obligation<br/>for her kind feelings and would return her thanks if we could -<br/>we are mightily accommodated by Aunt Sally Wilson's opposite<br/>or here <u>convenience</u>. No doubt it came from the depths of her<br/>heart (?) Happy to hear that George has recovered from the<br/>\"cramp\", but let the place himself, in a very pecuniary situation<br/>I'll send him the history of an unfortunate Shanghai barking<br/>he will avoid crowing or strutting while belonging to that race.<br/>Tell Betsey, I hope she will always live that if Mother don't move,</p></div>",
+      "image_size": [
+        1496,
+        1738
+      ],
+      "prompt_tokens": 2983,
+      "new_tokens": 492,
+      "preprocess_ms": 788.2799999713898,
+      "first_token_ms": 20081.150000035763,
+      "decode_ms": 31424.240000009537,
+      "tok_per_s": 15.624880665366959,
+      "elapsed_ms": 52293.67000001669
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      62,
+      1,
+      7307,
+      {
+        "browser": 197,
+        "gpu-process": 1724,
+        "utility": 92,
+        "renderer": 5295
+      }
+    ]
+  ],
+  "peak_rss_mb": 11049
+}

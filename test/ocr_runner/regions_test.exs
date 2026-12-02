@@ -2,6 +2,21 @@ defmodule OcrRunner.RegionsTest do
   use ExUnit.Case, async: true
 
   alias OcrRunner.Regions
+  doctest Regions, only: [unrotate: 4]
+
+  test "unrotate/4 undoes each IIIF turn: a box turned and turned back is itself" do
+    {w, h} = {200, 100}
+    box = [10, 20, 30, 60]
+    # turn the box's corners clockwise as IIIF turns the image, then back
+    turn = fn
+      [x1, y1, x2, y2], 90 -> [h - y2, x1, h - y1, x2]
+      [x1, y1, x2, y2], 180 -> [w - x2, h - y2, w - x1, h - y1]
+      [x1, y1, x2, y2], 270 -> [y1, w - x2, y2, w - x1]
+    end
+
+    for r <- [90, 180, 270], do: assert(Regions.unrotate(turn.(box, r), r, w, h) == box)
+    assert Regions.unrotate(box, 0, w, h) == box
+  end
 
   defp r(order, bbox, opts \\ []) do
     %{

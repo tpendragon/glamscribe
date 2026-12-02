@@ -1,0 +1,56 @@
+{
+  "model": "tpendragon/LightOnOCR-3-4B-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1024,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9166.235000014305,
+  "results": [
+    {
+      "spec": "ja_woodblock__c4a336ce_015",
+      "text": "夜漁 張騫 釣艇玄悠悠 煙波春復秋 惟將一點火 何處宿蘆洲 完初道人沈文憲",
+      "image_size": [
+        1024,
+        849
+      ],
+      "prompt_tokens": 878,
+      "new_tokens": 37,
+      "preprocess_ms": 373.6599999666214,
+      "first_token_ms": 6916.290000021458,
+      "decode_ms": 2156.789999961853,
+      "tok_per_s": 16.691472049034317,
+      "elapsed_ms": 9446.739999949932
+    },
+    {
+      "spec": "ja_woodblock__c4a336ce_030",
+      "text": "詠葉 孔德紹 早秋驚葉落飄零似客心翔飛未肯下猶定惜故林 関西許光祚 山神 倣李思訓筆意",
+      "image_size": [
+        1024,
+        854
+      ],
+      "prompt_tokens": 878,
+      "new_tokens": 46,
+      "preprocess_ms": 362.1100000143051,
+      "first_token_ms": 6650.8949999809265,
+      "decode_ms": 2629.035000026226,
+      "tok_per_s": 17.116546565394184,
+      "elapsed_ms": 9642.040000021458
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      19,
+      1,
+      10391,
+      {
+        "browser": 193,
+        "gpu-process": 2514,
+        "utility": 92,
+        "renderer": 7592
+      }
+    ]
+  ],
+  "peak_rss_mb": 11940
+}

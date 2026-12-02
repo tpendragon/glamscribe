@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8476.379999995232,
+  "results": [
+    {
+      "spec": "table_zh__7f8af4bf_015",
+      "text": "<div data-bbox=\"767 64 826 83\" data-label=\"Text\">续表</div>\n<div data-bbox=\"174 88 480 111\" data-label=\"Section-Header\">全 宗 名 称</div>\n<div data-bbox=\"625 88 889 135\" data-label=\"Section-Header\">全 宗 号 案卷数量<br/>(卷)</div>\n<div data-bbox=\"26 141 889 917\" data-label=\"Table\">\n<table border=\"1\">\n<tbody>\n<tr>\n<td>军政部各被服厂</td>\n<td>811</td>\n<td>873</td>\n</tr>\n<tr>\n<td>后方勤务总司令部及所属</td>\n<td>805</td>\n<td>1,256</td>\n</tr>\n<tr>\n<td>国防部</td>\n<td>783</td>\n<td>890</td>\n</tr>\n<tr>\n<td>国防部二厅</td>\n<td>784</td>\n<td>385</td>\n</tr>\n<tr>\n<td>国防部绥靖、服务、戡建青训四总队和青救团</td>\n<td>786</td>\n<td>237</td>\n</tr>\n<tr>\n<td>国防部史政局和战史编纂委员会</td>\n<td>787</td>\n<td>9,170</td>\n</tr>\n<tr>\n<td>国防部第六厅雷达研究所</td>\n<td>25</td>\n<td>134</td>\n</tr>\n<tr>\n<td>联合勤务总司令部</td>\n<td>806</td>\n<td>3,959</td>\n</tr>\n<tr>\n<td>联勤总部第五补给区司令部及第七兵站总监部</td>\n<td>807</td>\n<td>450</td>\n</tr>\n<tr>\n<td>联勤总部重庆军粮接运处</td>\n<td>808</td>\n<td>76</td>\n</tr>\n<tr>\n<td>联勤系统全宗汇集</td>\n<td>809</td>\n<td>808</td>\n</tr>\n<tr>\n<td>国防部第三被服厂</td>\n<td>812</td>\n<td>680</td>\n</tr>\n<tr>\n<td>中央飞机制造厂</td>\n<td>645</td>\n<td>28</td>\n</tr>\n<tr>\n<td>陆海空军总司令部</td>\n<td>788</td>\n<td>156</td>\n</tr>\n<tr>\n<td>中国陆军总司令部</td>\n<td>789</td>\n<td>107</td>\n</tr>\n<tr>\n<td>海军总司令部</td>\n<td>790</td>\n<td>77</td>\n</tr>\n<tr>\n<td>空军部队</td>\n<td>791</td>\n<td>36</td>\n</tr>\n<tr>\n<td>国民革命军第三方面军司令部</td>\n<td>792</td>\n<td>237</td>\n</tr>\n<tr>\n<td>国民革命军第四方面军司令部</td>\n<td>793</td>\n<td>59</td>\n</tr>\n<tr>\n<td>豫鄂皖三省剿匪总司令部</td>\n<td>795</td>\n<td>310</td>\n</tr>\n<tr>\n<td>东北剿匪总司令部</td>\n<td>796</td>\n<td>169</td>\n</tr>\n<tr>\n<td>东北剿匪总司令部政治工作队</td>\n<td>797</td>\n<td>114</td>\n</tr>\n<tr>\n<td>东北保安长官总司令部</td>\n<td>798</td>\n<td>98</td>\n</tr>\n<tr>\n<td>东北策反委员会</td>\n<td>708</td>\n<td>79</td>\n</tr>\n<tr>\n<td>京、沪、杭、汉各市卫戍与警备司令部</td>\n<td>800</td>\n<td>127</td>\n</tr>\n<tr>\n<td>重庆卫戍总司令部</td>\n<td>801</td>\n<td>622</td>\n</tr>\n<tr>\n<td>重庆及南京防空司令部</td>\n<td>802</td>\n<td>410</td>\n</tr>\n<tr>\n<td>宪兵司令部</td>\n<td>799</td>\n<td>151</td>\n</tr>\n<tr>\n<td>陪都空袭服务总队</td>\n<td>803</td>\n<td>150</td>\n</tr>\n<tr>\n<td>陆军各部队档案汇集</td>\n<td>804</td>\n<td>765</td>\n</tr>\n</tbody>\n</table>\n</div>\n<div data-bbox=\"825 936 875 953\" data-label=\"Page-Footer\">357</div>",
+      "image_size": [
+        1267,
+        2000
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 1308,
+      "preprocess_ms": 801.4900000095367,
+      "first_token_ms": 33275.53499996662,
+      "decode_ms": 79186.2350000143,
+      "tok_per_s": 16.505393898317855,
+      "elapsed_ms": 113263.25999999046
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11476
+}

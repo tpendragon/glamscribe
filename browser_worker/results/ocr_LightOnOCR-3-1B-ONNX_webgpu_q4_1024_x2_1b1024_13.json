@@ -1,0 +1,145 @@
+{
+  "model": "tpendragon/LightOnOCR-3-1B-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1024,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 2593.8550000190735,
+  "results": [
+    {
+      "spec": "table_zh__93566e43_030",
+      "text": "<table border=\"1\" class=\"dataframe\">\n  <thead>\n    <tr style=\"text-align: right;\">\n      <th>全宗号</th>\n      <th>全 宗 名 称</th>\n      <th>档案起止时间</th>\n      <th>档案数量</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>A54</td>\n      <td>中共上海市基本建设委员会<br>上海市基本建设委员会</td>\n      <td>1956 ~ 1962</td>\n      <td>1963</td>\n    </tr>\n    <tr>\n      <td>A55</td>\n      <td>中共上海市基本建设设计委员会</td>\n      <td>1954 ~ 1969</td>\n      <td>611</td>\n    </tr>\n    <tr>\n      <td>A56</td>\n      <td>中共上海市市政建设工作委员会</td>\n      <td>1951 ~ 1955</td>\n      <td>183</td>\n    </tr>\n    <tr>\n      <td>A57</td>\n      <td>中共上海市市政建设委员会</td>\n      <td>1955 ~ 1956</td>\n      <td>48</td>\n    </tr>\n    <tr>\n      <td>A58</td>\n      <td>中共上海市市政交通市政辖区</td>\n      <td>1956 ~ 1966</td>\n      <td>712</td>\n    </tr>\n    <tr>\n      <td>A59</td>\n      <td>中共上海市公用事业委员会</td>\n      <td>1949 ~ 1953</td>\n      <td>366</td>\n    </tr>\n    <tr>\n      <td>A60</td>\n      <td>中共上海市公用事业办公室</td>\n      <td>1958 ~ 1960</td>\n      <td>30</td>\n    </tr>\n    <tr>\n      <td>A61</td>\n      <td>中共上海市沪南水电交通公司委员会</td>\n      <td>1952 ~ 1955</td>\n      <td>48</td>\n    </tr>\n    <tr>\n      <td>A62</td>\n      <td>中共上海市委稍箕小组办公室<br>(中共上海市委人口领导小组)</td>\n      <td>1961 ~ 1966</td>\n      <td>65</td>\n    </tr>\n    <tr>\n      <td>A63</td>\n      <td>中共上海市房屋修理公司委员会</td>\n      <td>1953 ~ 1958</td>\n      <td>10</td>\n    </tr>\n    <tr>\n      <td>A64</td>\n      <td>中共上海市地质考察委员会</td>\n      <td>1958 ~ 1962</td>\n      <td>138</td>\n    </tr>\n    <tr>\n      <td>A65</td>\n      <td>中共上海市委財政辖区</td>\n      <td>1950 ~ 1966</td>\n      <td>919</td>\n    </tr>\n    <tr>\n      <td>A66</td>\n      <td>中共上海市委私营工业调查委员会</td>\n      <td>1954</td>\n      <td>237</td>\n    </tr>\n    <tr>\n      <td>A67</td>\n      <td>中共上海市委机关部队工厂学校<br>副食品生产领导小组</td>\n      <td>1959 ~ 1966</td>\n      <td>77</td>\n    </tr>\n    <tr>\n      <td>A68</td>\n      <td>中共上海市清理物资采购机构采购人员领导小组办公室</td>\n      <td>1960 ~ 1961</td>\n      <td>26</td>\n    </tr>\n    <tr>\n      <td>A69</td>\n      <td>中共上海市委农村辖区</td>\n      <td>1959 ~ 1966</td>\n      <td>535</td>\n    </tr>\n    <tr>\n      <td>A70</td>\n      <td>中共上海市委农村工作部</td>\n      <td>1957 ~ 1959</td>\n      <td>240</td>\n    </tr>\n    <tr>\n      <td>A71</td>\n      <td>中共上海市委郊区工作委员会<br>上海市妇女联合会郊区办事处<br>共青团上海市郊区工作委员会</td>\n      <td>1949 ~ 1957</td>\n      <td>2770</td>\n    </tr>\n  </tbody>\n</table>\n\n962\n",
+      "image_size": [
+        679,
+        1024
+      ],
+      "prompt_tokens": 974,
+      "new_tokens": 1151,
+      "preprocess_ms": 108.69500005245209,
+      "first_token_ms": 2026.25,
+      "decode_ms": 27189.84500002861,
+      "tok_per_s": 42.29520249191527,
+      "elapsed_ms": 29324.790000081062
+    },
+    {
+      "spec": "table_zh__3cc8651d_030",
+      "text": "■附录■\n\n# 北京市档案馆馆藏档案全宗一览表\n\n## 中华人民共和国建立前档案\n\n（截至2012年12月31日）\n\n<table>\n  <thead>\n    <tr>\n      <th>全宗号</th>\n      <th>全宗名称</th>\n      <th>起止时间</th>\n      <th>档案数量</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>J1</td>\n      <td>北平市政府</td>\n      <td>1923–1949</td>\n      <td>9300</td>\n    </tr>\n    <tr>\n      <td>J2</td>\n      <td>北平市社会局</td>\n      <td>1914–1949</td>\n      <td>6779</td>\n    </tr>\n    <tr>\n      <td>J3</td>\n      <td>北平市民政局</td>\n      <td>1928–1949</td>\n      <td>429</td>\n    </tr>\n    <tr>\n      <td>J4</td>\n      <td>北平市教育局</td>\n      <td>1906–1952</td>\n      <td>9250</td>\n    </tr>\n    <tr>\n      <td>J5</td>\n      <td>北平市卫生局</td>\n      <td>1920–1950</td>\n      <td>4383</td>\n    </tr>\n    <tr>\n      <td>J6</td>\n      <td>冀北电力有限公司北平分公司</td>\n      <td>1938–1950</td>\n      <td>1039</td>\n    </tr>\n    <tr>\n      <td>J7</td>\n      <td>华北水利工程总局</td>\n      <td>1760–1949</td>\n      <td>3354</td>\n    </tr>\n    <tr>\n      <td>J8</td>\n      <td>北平市公共交通股份有限公司</td>\n      <td>1914–1949</td>\n      <td>437</td>\n    </tr>\n    <tr>\n      <td>J9</td>\n      <td>北平市财政局</td>\n      <td>1917–1951</td>\n      <td>1387</td>\n    </tr>\n    <tr>\n      <td>J10</td>\n      <td>北平邮政管理局</td>\n      <td>1919–1949</td>\n      <td>1849</td>\n    </tr>\n    <tr>\n      <td>J11</td>\n      <td>北平电车股份有限公司</td>\n      <td>1867–1949</td>\n      <td>1695</td>\n    </tr>\n    <tr>\n      <td>J12</td>\n      <td>北平特别市清理园明园园产业务所</td>\n      <td>1926–1936</td>\n      <td>48</td>\n    </tr>\n    <tr>\n      <td>J13</td>\n      <td>北平市公用局</td>\n      <td>1909–1957</td>\n      <td>1442</td>\n    </tr>\n    <tr>\n      <td>J14</td>\n      <td>北京特别市纂纂劳工委员会</td>\n      <td>1944–1945</td>\n      <td>84</td>\n    </tr>\n    <tr>\n      <td>J15</td>\n      <td>北平市党政接收委员会</td>\n      <td>1932–1949</td>\n      <td>98</td>\n    </tr>\n    <tr>\n      <td>J16</td>\n      <td>北平市各区公所全宗汇集</td>\n      <td>1929–1949</td>\n      <td>431</td>\n    </tr>\n    <tr>\n      <td>J17</td>\n      <td>北平市工务局</td>\n      <td>1914–1949</td>\n      <td>3761</td>\n    </tr>\n    <tr>\n      <td>J18</td>\n      <td>北平市企业公司</td>\n      <td>1934–1950</td>\n      <td>62</td>\n    </tr>\n    <tr>\n      <td>J19</td>\n      <td>各省驻北平（北京）会馆</td>\n      <td>1771–1956</td>\n      <td>487</td>\n    </tr>\n    <tr>\n      <td>J20</td>\n      <td>北平国货陈列馆</td>\n      <td>1923–1949</td>\n      <td>381</td>\n    </tr>\n  </tbody>\n</table>\n\n903\n",
+      "image_size": [
+        720,
+        1024
+      ],
+      "prompt_tokens": 1011,
+      "new_tokens": 1240,
+      "preprocess_ms": 65.74500000476837,
+      "first_token_ms": 2055.610000014305,
+      "decode_ms": 29844.22000002861,
+      "tok_per_s": 41.51557655046144,
+      "elapsed_ms": 31965.575000047684
+    },
+    {
+      "spec": "table_zh__4163455f_018",
+      "text": "# 民国档案\n\n<table border=\"1\" class=\"dataframe\">\n  <thead>\n    <tr style=\"text-align: right;\">\n      <th>全宗号</th>\n      <th>全宗名称</th>\n      <th>起止年代</th>\n      <th>总数</th>\n      <th>备注</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>J001</td>\n      <td>江西省青年留训所</td>\n      <td>1940-1945</td>\n      <td>537</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>J002</td>\n      <td>江西省洋溪特别刑事法庭</td>\n      <td>1933-1935</td>\n      <td>733</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>J003</td>\n      <td>军警政究特司法、党务单人材料</td>\n      <td>1937-1949</td>\n      <td>1703</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>J004</td>\n      <td>南昌高等特刑事法庭</td>\n      <td>1948-1949</td>\n      <td>192</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>J005</td>\n      <td>财政部辖私署江西辖私分处</td>\n      <td>1942-1945</td>\n      <td>618</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>J006</td>\n      <td>江西省动员委员会</td>\n      <td>1937-1949</td>\n      <td>181</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>J007</td>\n      <td>中国民党江西省执行委员会</td>\n      <td>1925-1949</td>\n      <td>329</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>J008</td>\n      <td>检察院监察使署</td>\n      <td>1938-1948</td>\n      <td>1461</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>J009</td>\n      <td>中国青年党江西省执行委员会</td>\n      <td>1946-1948</td>\n      <td>25</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>J010</td>\n      <td>中国民主社会党江西省委员会</td>\n      <td>1946-1948</td>\n      <td>34</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>J011</td>\n      <td>三民主义青年团江西支部部</td>\n      <td>1939-1948</td>\n      <td>49</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>J012</td>\n      <td>各种协会、学会、帮会</td>\n      <td>1947-1949</td>\n      <td>24</td>\n      <td></td>\n    </tr>\n  </tbody>\n</table>\n\n17\n",
+      "image_size": [
+        672,
+        1024
+      ],
+      "prompt_tokens": 937,
+      "new_tokens": 860,
+      "preprocess_ms": 63.27499997615814,
+      "first_token_ms": 1921.2949999570847,
+      "decode_ms": 19852.705000042915,
+      "tok_per_s": 43.268662884888634,
+      "elapsed_ms": 21837.274999976158
+    },
+    {
+      "spec": "table_zh__7f8af4bf_015",
+      "text": "<table>\n### Table - 全宗名称及索卷数量\n*Type: data*\n\n| 全宗名称                          | 全宗号 | 索卷数量（卷） |\n|-----------------------------------|--------|------------------|\n| 军政部各被服厂                   | 811    | 873              |\n| 后方勤务总司令部及所属         | 805    | 1,256            |\n| 国防部                            | 783    | 890              |\n| 国防部二厅                        | 784    | 385              |\n| 国防部经理、服务、撤建青训四总队和青教团 | 786    | 237              |\n| 国防部史政局和战史编纂委员会   | 787    | 9,170            |\n| 国防部第六厅雷达研究所         | 25     | 134              |\n| 联合勤务总司令部                | 806    | 3,959            |\n| 联勤总部第五补给区司令部及第七兵站总监部 | 807    | 450              |\n| 联勤总部重庆军粮接送处         | 808    | 76               |\n| 联勤系统全宗汇集               | 809    | 808              |\n| 国防部第三被服厂                 | 812    | 680              |\n| 中央飞机制造商                | 645    | 28               |\n| 陆海空军总司令部                | 788    | 156              |\n| 中国陆军总司令部                | 789    | 107              |\n| 海军总司令部                     | 790    | 77               |\n| 空军部队                           | 791    | 36               |\n| 国民革命军第三方面军司令部      | 792    | 237              |\n| 国民革命军第四方面军司令部    | 793    | 59               |\n| 汤郡院三省刺班总司令部        | 795    | 310              |\n| 东北刺班总司令部               | 796    | 169              |\n| 东北刺班总司令部政治工作队   | 797    | 114              |\n| 东北保安长官总司令部          | 798    | 98               |\n| 东北策反委员会                  | 708    | 79               |\n| 京、沪、抗、汉各市卫成与警务司令部 | 800    | 127              |\n| 重庆卫成总司令部                | 801    | 622              |\n| 重庆及南京防空司令部           | 802    | 410              |\n| 先兵司令部                       | 799    | 151              |\n| 陆军空装服务总队                | 803    | 150              |\n| 陆军各部队指挥部             | 804    | 765              |\n|                                   |        | 357              |\n\n</table>\n",
+      "image_size": [
+        649,
+        1024
+      ],
+      "prompt_tokens": 937,
+      "new_tokens": 774,
+      "preprocess_ms": 70.48500001430511,
+      "first_token_ms": 1903.7799999713898,
+      "decode_ms": 17796.33999991417,
+      "tok_per_s": 43.435897493739056,
+      "elapsed_ms": 19770.604999899864
+    },
+    {
+      "spec": "table_zh__b8632bcc_017",
+      "text": "<table border=\"1\" class=\"dataframe\">\n  <thead>\n    <tr style=\"text-align: right;\">\n      <th>全宗号</th>\n      <th>全宗名称</th>\n      <th>档案起止年代</th>\n      <th>案卷数量</th>\n      <th>页号</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>74</td>\n      <td>湖北省立衣学院</td>\n      <td>1938～1951</td>\n      <td>396</td>\n      <td>126</td>\n    </tr>\n    <tr>\n      <td>75</td>\n      <td>湖北省企业委员会</td>\n      <td>1940～1949</td>\n      <td>336</td>\n      <td>16</td>\n    </tr>\n    <tr>\n      <td>76</td>\n      <td>汉口市、武昌市商会</td>\n      <td>1929～1949</td>\n      <td>916</td>\n      <td>33</td>\n    </tr>\n    <tr>\n      <td>77</td>\n      <td>湖北省航运局</td>\n      <td>1931～1949</td>\n      <td>69</td>\n      <td>115</td>\n    </tr>\n    <tr>\n      <td>78</td>\n      <td>汉口市总工会</td>\n      <td>1945～1949</td>\n      <td>46</td>\n      <td>29</td>\n    </tr>\n    <tr>\n      <td>79</td>\n      <td>汉口市防护团</td>\n      <td>1946～1949</td>\n      <td>68</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>80</td>\n      <td>汉口市立民众教育馆</td>\n      <td>1939～1949</td>\n      <td>132</td>\n      <td>124</td>\n    </tr>\n    <tr>\n      <td>81</td>\n      <td>湖北省汉阳炼油厂</td>\n      <td>1945～1949</td>\n      <td>50</td>\n      <td>106</td>\n    </tr>\n    <tr>\n      <td>82</td>\n      <td>汉口市工务局 汉口市政府工务科</td>\n      <td>1945～1949</td>\n      <td>179</td>\n      <td>114</td>\n    </tr>\n    <tr>\n      <td>83</td>\n      <td>武昌水电厂</td>\n      <td>1933～1948</td>\n      <td>212</td>\n      <td>110</td>\n    </tr>\n    <tr>\n      <td>84</td>\n      <td>财政部汉口金融管理局</td>\n      <td>1934～1949</td>\n      <td>448</td>\n      <td>60</td>\n    </tr>\n    <tr>\n      <td>85</td>\n      <td>汉口市中山公园管理处</td>\n      <td>1945～1948</td>\n      <td>79</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>86</td>\n      <td>汉口市民众自卫大队司令部</td>\n      <td>1948～1949</td>\n      <td>36</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>87</td>\n      <td>鄂南电力有限公司</td>\n      <td>1945～1952</td>\n      <td>744</td>\n      <td>110</td>\n    </tr>\n    <tr>\n      <td>88</td>\n      <td>汉口市银钱业存款清理委员会</td>\n      <td>1927～1957</td>\n      <td>1081</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>89</td>\n      <td>资源委员会中央电工器材厂</td>\n      <td>1942～1948</td>\n      <td>435</td>\n      <td></td>\n    </tr>\n  </tbody>\n</table>\n\n579\n",
+      "image_size": [
+        659,
+        1024
+      ],
+      "prompt_tokens": 937,
+      "new_tokens": 1132,
+      "preprocess_ms": 55.06000006198883,
+      "first_token_ms": 1917.789999961853,
+      "decode_ms": 26286.330000042915,
+      "tok_per_s": 43.02616607180057,
+      "elapsed_ms": 28259.180000066757
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      32,
+      1,
+      2905,
+      {
+        "browser": 193,
+        "gpu-process": 545,
+        "utility": 92,
+        "renderer": 2076
+      }
+    ],
+    [
+      64,
+      2,
+      2868,
+      {
+        "browser": 194,
+        "gpu-process": 548,
+        "utility": 92,
+        "renderer": 2034
+      }
+    ],
+    [
+      86,
+      3,
+      2922,
+      {
+        "browser": 194,
+        "gpu-process": 549,
+        "utility": 92,
+        "renderer": 2087
+      }
+    ],
+    [
+      106,
+      4,
+      2940,
+      {
+        "browser": 194,
+        "gpu-process": 560,
+        "utility": 92,
+        "renderer": 2093
+      }
+    ],
+    [
+      134,
+      5,
+      2867,
+      {
+        "browser": 195,
+        "gpu-process": 538,
+        "utility": 92,
+        "renderer": 2043
+      }
+    ]
+  ],
+  "peak_rss_mb": 3198
+}

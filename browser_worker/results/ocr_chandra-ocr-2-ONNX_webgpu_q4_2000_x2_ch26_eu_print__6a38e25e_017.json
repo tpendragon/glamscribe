@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8687.725000023842,
+  "results": [
+    {
+      "spec": "eu_print__6a38e25e_017",
+      "text": "<div data-bbox=\"468 63 571 80\" data-label=\"Page-Header\"><p>— 16 —</p></div><div data-bbox=\"164 103 858 285\" data-label=\"Text\"><p>era stata dimenticata e la lotta sorda non si era fatta sentire nella città dedita ai traffici ed ai commerci; ma, dopo le prime affermazioni italiane del '48, anche Trieste, con tutta la Venezia Giulia, sentì la sferza austriaca e il programma antiitaliano di germanizzazione si iniziò con una grande speranza di successo.</p></div><div data-bbox=\"182 292 860 586\" data-label=\"Text\"><p>Kellesperg, l'illusio governatore austriaco, discese con un piano audace di soffocazione e di trasformazione nazionale. Ma questo programma non ebbe l'esito voluto, gli Italiani restavano italiani, ed i Tedeschi continuavano beatamente ad italianizzarsi. Influvano il cielo, l'aria, il sole della terra d' Italia; ma soprattutto la dolcezza della nostra lingua, e la forza magnetica della nostra civiltà. Trieste e l'Istria trasfondevano quasi l'italianità nei nuovi arrivati, il popolo manteneva la fiamma dei più puri ideali e non cedeva alle più ostinate lusinghe.</p></div><div data-bbox=\"182 592 861 858\" data-label=\"Text\"><p>Il governo austriaco si trovava di fronte ad una volontà di granito, di fronte a un popolo deciso a non transigere e a mantenere intatto il suo carattere. Questi italiani in terra italiana costituivano un gran pericolo per l'Austria, e poichè soffocarli non era possibile, e a trasformarli in tedeschi non si riusciva, il governo abbracciò un programma più accanito di lotta e di favoreggiamento delle popolazioni slave, nemiche nazionali e sociali degli istriani. Data l'impossibilità di un assorbimento</p></div>",
+      "image_size": [
+        1341,
+        1938
+      ],
+      "prompt_tokens": 3007,
+      "new_tokens": 473,
+      "preprocess_ms": 806.2200000286102,
+      "first_token_ms": 34897.919999957085,
+      "decode_ms": 28391.55999994278,
+      "tok_per_s": 16.624658877530905,
+      "elapsed_ms": 64095.699999928474
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10809
+}

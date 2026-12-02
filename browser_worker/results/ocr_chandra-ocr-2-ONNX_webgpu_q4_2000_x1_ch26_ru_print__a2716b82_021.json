@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 7965.594999909401,
+  "results": [
+    {
+      "spec": "ru_print__a2716b82_021",
+      "text": "<div data-bbox=\"491 57 576 75\" data-label=\"Page-Header\"><p>— 18 —</p></div><div data-bbox=\"167 87 901 143\" data-label=\"Text\"><p>— Не бойсь!—сказалъ Джекъ,—я и такъ тебѣ вѣрю. Встань, я дарю тебѣ жизнь. Но помни: если ты обидишь хоть одного человѣка, я отрублю тебѣ обѣ твои головы.</p></div><div data-bbox=\"167 145 900 222\" data-label=\"Text\"><p>И повелъ великана въ городъ. Тотъ шель за нимъ, какъ маленькій ребенокъ. Джекъ привелъ его на ярмарку къ содержателю цирка, который посадилъ его въ клетку и сталъ показывать дѣтямъ. Дѣти очень полюбили великана, кормили его сахаромъ, изюмомъ, гладили его по головамъ.</p></div><div data-bbox=\"169 222 900 257\" data-label=\"Text\"><p>А Джека позвали къ себѣ старый король, отецъ прекрасной принцессы Монессы.</p></div><div data-bbox=\"208 260 854 280\" data-label=\"Text\"><p>— Ты спасъ мою дочь,—сказалъ онъ.—Возьми же ее себѣ въ жены.</p></div><div data-bbox=\"208 278 401 296\" data-label=\"Text\"><p>Но Джекъ отвѣтилъ:</p></div><div data-bbox=\"166 298 900 334\" data-label=\"Text\"><p>— Спасибо, не надо. Не охота мнѣ жениться на принцессѣ. Я женюсь на свинопасовой дочкѣ.</p></div><div data-bbox=\"166 336 898 374\" data-label=\"Text\"><p>Вотъ была свадьба! Пировали всю ночь, а потомъ пошли къ великановой клеткѣ и стали кормить великана пряниками.</p></div><div data-bbox=\"680 377 857 392\" data-label=\"Text\"><p><i>Пересказалъ Н. Чуповскій.</i></p></div><div data-bbox=\"332 471 733 762\" data-label=\"Image\"><img alt=\"A black and white illustration showing a giant walking towards the right, carrying a small child on his back. The giant is depicted in silhouette, wearing a hat and a long coat. The child is also in silhouette, running ahead of the giant. The background features a stylized tree on the left and some bushes on the right. The illustration is signed '04.8.1912' in the bottom right corner.\"/></div>",
+      "image_size": [
+        1401,
+        1856
+      ],
+      "prompt_tokens": 2997,
+      "new_tokens": 730,
+      "preprocess_ms": 761.8450000286102,
+      "first_token_ms": 34389.295000076294,
+      "decode_ms": 44589.80999994278,
+      "tok_per_s": 16.349026829244966,
+      "elapsed_ms": 79740.95000004768
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10675
+}

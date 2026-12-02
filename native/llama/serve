@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# One llama.cpp binary serving all GGUF OCR models (OpenAI-compatible API).
+# Models load on first request; see native/llama/models.ini.
+#   brew install llama.cpp   (or: devbox add llama-cpp)
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+exec llama-server --models-preset native/llama/models.ini --models-max "${MODELS_MAX:-3}" \
+  --host 127.0.0.1 --port "${PORT:-8090}" --parallel "${PARALLEL:-2}" "$@"

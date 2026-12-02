@@ -41,6 +41,69 @@ defmodule OcrRunner.Evals do
   @doc "Ids of the gold eval pages."
   def gold_ids, do: MapSet.new(gold_pages(), & &1.id)
 
+  @doc """
+  Download the eval page images the browser benches read
+  (`evals/images/ID.jpg`, longest side 2000 px) from each page's IIIF image
+  service, skipping ones already on disk (`force: true` re-downloads). They
+  aren't kept in git: native evals fetch from IIIF themselves, and anyone can
+  rebuild the folder with `mix ocr.evals.fetch_images`. Options: `:only`
+  (category prefixes), `:ids` (page ids), `:force`, `:req_options`. Returns
+  `%{fetched: n, present: n, failed: [{id, reason}]}`.
+  """
+  def fetch_images(opts \\ []) do
+    only = Keyword.get(opts, :only, [])
+    ids = Keyword.get(opts, :ids, [])
+    dir = Path.join(eval_dir(), "images")
+    File.mkdir_p!(dir)
+
+    pages()
+    |> Enum.filter(
+      &(&1.image_service &&
+          (only == [] or Enum.any?(only, fn c -> String.starts_with?(&1.category, c) end)) &&
+          (ids == [] or &1.id in ids))
+    )
+    |> Enum.reduce(%{fetched: 0, present: 0, failed: []}, fn p, acc ->
+      path = Path.join(dir, p.id <> ".jpg")
+
+      if File.exists?(path) and not Keyword.get(opts, :force, false) do
+        %{acc | present: acc.present + 1}
+      else
+        case download_image(p.image_service, path, opts) do
+          :ok -> %{acc | fetched: acc.fetched + 1}
+          {:error, r} -> %{acc | failed: acc.failed ++ [{p.id, r}]}
+        end
+      end
+    end)
+  end
+
+  defp download_image(service, path, opts) do
+    part = path <> ".part"
+
+    result =
+      [
+        url: OcrRunner.IIIF.image_url(service, 2000),
+        into: File.stream!(part),
+        receive_timeout: 120_000,
+        retry: :transient
+      ]
+      |> OcrRunner.HTTP.new(Keyword.get(opts, :req_options, []))
+      |> Req.get()
+
+    case result do
+      {:ok, %{status: 200}} ->
+        File.rename!(part, path)
+        :ok
+
+      {:ok, %{status: s}} ->
+        File.rm(part)
+        {:error, {:http, s}}
+
+      {:error, e} ->
+        File.rm(part)
+        {:error, e}
+    end
+  end
+
   @doc "Language hints derived from the eval category prefix."
   def hints("med_" <> lang), do: hints(med_lang(lang))
   # table pages: the language after the prefix, as a real page's catalog

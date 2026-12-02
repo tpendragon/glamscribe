@@ -239,7 +239,7 @@ so that path is validated end to end.
 Gotchas: Qwen3.5-family chat templates open a `<think>` block, so llama-server
 returns the transcription as `reasoning_content` (run 85, all pages empty).
 Fixed with `chat-template-kwargs = {"enable_thinking": false}` in
-`llama/models.ini`; the recognizer now errors on this instead of scoring
+`native/llama/models.ini`; the recognizer now errors on this instead of scoring
 blank pages. llama-server returns OpenAI-style token logprobs, so Qwen's
 confidence escalation carries over.
 

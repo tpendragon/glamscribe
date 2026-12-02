@@ -1102,13 +1102,13 @@ defmodule OcrRunner.Volunteer do
   end
 
   defp clean_text(%{"pipeline" => p, "text" => t} = attrs) when is_binary(t),
-    do: %{attrs | "text" => text_cleaner(p).(t)}
+    do: %{attrs | "text" => cleaner(p).(t)}
 
   defp clean_text(attrs), do: attrs
 
   # region mode: each region carries its own reading, which needs the same cleanup
   defp clean_region_texts(%{"pipeline" => p, "regions" => rs} = attrs) when is_list(rs) do
-    f = text_cleaner(p)
+    f = cleaner(p)
 
     rs =
       Enum.map(rs, fn
@@ -1120,6 +1120,23 @@ defmodule OcrRunner.Volunteer do
   end
 
   defp clean_region_texts(attrs), do: attrs
+
+  # the model family's cleanup, then a runaway repetition cut to one
+  # occurrence, as PageProcessor does with a reading Quality flags. Not on
+  # text past any real reading (8192 tokens, ~30k characters): no regex over
+  # an untrusted 200k, which the scorer refuses as too long anyway
+  @trim_max_bytes 100_000
+  defp cleaner(p) do
+    f = text_cleaner(p)
+
+    fn t ->
+      t = f.(t)
+
+      if byte_size(t) <= @trim_max_bytes and OcrRunner.Quality.repetitive?(t),
+        do: OcrRunner.PageProcessor.trim_repetition(t),
+        else: t
+    end
+  end
 
   # what PageProcessor's postprocess does for the same model family
   defp text_cleaner("browser-lighton" <> _), do: &OcrRunner.HtmlText.strip_figure_descriptions/1

@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8791.664999961853,
+  "results": [
+    {
+      "spec": "eu_print__da61df60_024",
+      "text": "<div data-bbox=\"405 71 539 89\" data-label=\"Page-Header\"><p>— 23 —</p></div><div data-bbox=\"96 108 845 284\" data-label=\"Text\"><p>dei Serbi, egli aveva consigliato al Governo alleato di precisare questo suo intendimento con tutta la chiarezza necessaria per rendere impossibile ogni malinteso. (G. B. 75) Il ministro francese degli esteri, Viviani, telegrafò d'urgenza a Londra che « vista la cessazione delle trattative dirette fra Pietroburgo e Vienna, era necessario che il Gabinetto di Londra, ripetesse il più presto possibile, sotto un'altra forma qualsiasi, la sua proposta relativa alla mediazione delle Potenze ». (Russ. 55).</p></div><div data-bbox=\"96 282 848 478\" data-label=\"Text\"><p>L'ambasciatore di Germania a Parigi rinnovò al Sig. Viviani l'assicurazione delle tendenze pacifiche del suo Governo; e avendogli il Sig. Viviani fatto osservare che se la Germania desiderava la pace essa doveva affrettarsi ad aderire alla proposta di mediazione inglese, il barone von Schoen non rispose più, come il 27, con un rifiuto categorico, e si limitò a segnalare certe difficoltà di forma che si opponevano alla mediazione. Le parole « conferenza » o « arbitrato » (egli diceva) spaventerebbero l'Austria.</p></div><div data-bbox=\"96 476 848 576\" data-label=\"Text\"><p>Infine Sir E. Grey rinnovò la sua proposta; e poichè tutte le obiezioni della Germania riguardavano più la forma che il principio della conferenza, si dichiarò pronto a lasciare al giudizio della Germania la questione della forma. (G. B. 84, <i>Franc.</i> 98).</p></div><div data-bbox=\"420 622 809 711\" data-label=\"Section-Header\"><p><b><u>Strana richiesta del Can-</u></b><br/><b><u>celliere germanico (se-</u></b><br/><b><u>ra del 29).</u></b></p></div><div data-bbox=\"98 750 853 908\" data-label=\"Text\"><p>Quella giornata sembrava insomma propizia alla causa della pace: quando a un tratto, a mezzanotte, arrivò a Londra un dispaccio da Berlino che parve <i>molto strano</i>. L'ambasciatore inglese a Berlino raccontava che il Cancelliere lo aveva fatto chiamare in serata, ventiquattro ore dopo il colloquio tanto soddisfacente della vigilia. Il Cancelliere, <i>veniva allora da Potsdam</i>, e appena ritornato, malgrado l'ora incomoda, aveva disturbato l'am-</p></div>",
+      "image_size": [
+        1303,
+        1995
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 684,
+      "preprocess_ms": 818.8650000095367,
+      "first_token_ms": 34171.91499996185,
+      "decode_ms": 41166.46500003338,
+      "tok_per_s": 16.591174393998763,
+      "elapsed_ms": 76157.24500000477
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      85,
+      1,
+      9505,
+      {
+        "browser": 196,
+        "gpu-process": 1997,
+        "utility": 92,
+        "renderer": 7220
+      }
+    ]
+  ],
+  "peak_rss_mb": 11114
+}

@@ -153,7 +153,10 @@ defmodule OcrRunner.PageProcessorProcessTest do
         |> Keyword.get(:regions, @two_regions)
         |> Enum.sort_by(& &1["order"])
         |> Enum.map(fn r -> Map.new(r, fn {k, v} -> {String.to_existing_atom(k), v} end) end)
-        |> FakeLayout.result(1000, 2000)
+        |> then(fn rs ->
+          {w, h} = Keyword.get(opts, :layout_size, {1000, 2000})
+          FakeLayout.result(rs, w, h)
+        end)
       end
     )
 
@@ -524,5 +527,34 @@ defmodule OcrRunner.PageProcessorProcessTest do
     # an unknown rotation counts as upright
     assert {:ok, %{route: %{rotate: 45}}} =
              PageProcessor.process_route(@page, %{pipeline: "t-plain", rotate: 45}, layout: false)
+  end
+
+  test "process_route/3 runs layout on the upright page and keeps regions in the page's pixels" do
+    # the page (2000x4000) lies 90 degrees off: turned 270 it's 4000x2000, so
+    # the upright working image is 2000x1000
+    stub_servers(%{"t-plain" => "Upright region."},
+      regions: [region(0, [100, 100, 300, 200])],
+      layout_size: {2000, 1000}
+    )
+
+    assert {:ok, r} =
+             PageProcessor.process_route(@page, %{"pipeline" => "t-plain", "rotate" => 90})
+
+    assert r.layout_model == "stub-layout" and r.text == "Upright region."
+    assert_received {:image, "/iiif/2/page/full/!2000,2000/270/default.jpg"}
+
+    # upright full size [200, 200, 600, 400] is [1600, 200, 1800, 600] on the
+    # page as served, and its crop is turned upright as fetched
+    assert [%{bbox: bbox}] = r.regions
+    assert Enum.map(bbox, &round/1) == [1600, 200, 1800, 600]
+    assert_received {:image, "/iiif/2/page/1600,200,200,400/full/270/default.jpg"}
+
+    # segmentation only, upside down: the same mapping
+    stub_servers(%{}, regions: [region(0, [100, 100, 300, 200])])
+
+    assert {:ok, %{regions: [%{bbox: b}]}} =
+             PageProcessor.process_route(@page, %{"pipeline" => "none", "rotate" => 180})
+
+    assert Enum.map(b, &round/1) == [1400, 3600, 1800, 3800]
   end
 end

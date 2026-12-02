@@ -161,7 +161,7 @@ defmodule OcrRunnerWeb.EvalRoutingLive do
                 <td class="px-3 py-2">
                   <div class="flex flex-col gap-1">
                     <span class="text-[11px] text-stone-400">accurate</span>
-                    <.choice pipeline={p.approved["accurate"]} />
+                    <.choice pipeline={p.approved["accurate"]} read={p.approved["accurate_read"]} />
                     <span class="text-[11px] text-stone-400">volunteers</span>
                     <.choice pipeline={p.approved["volunteer"]} read={p.approved["read"]} />
                   </div>
@@ -172,6 +172,7 @@ defmodule OcrRunnerWeb.EvalRoutingLive do
                       <span class="text-[11px] text-stone-400">accurate</span>
                       <.choice
                         pipeline={p.proposed["accurate"]}
+                        read={p.proposed["accurate_read"]}
                         cer={p.proposed["accurate_cer_w"]}
                       />
                       <span class="text-[11px] text-stone-400">volunteers</span>
@@ -197,7 +198,7 @@ defmodule OcrRunnerWeb.EvalRoutingLive do
                 <td class="px-3 py-2 text-xs">
                   <ol class="space-y-0.5">
                     <li
-                      :for={r <- Enum.take(p.accurate, 3) ++ Enum.take(p.browser, 2)}
+                      :for={r <- Enum.take(p.native, 3) ++ Enum.take(p.browser, 3)}
                       class="flex justify-between gap-3"
                     >
                       <span

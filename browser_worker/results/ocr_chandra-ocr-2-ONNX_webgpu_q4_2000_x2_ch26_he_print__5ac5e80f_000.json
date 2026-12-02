@@ -1,0 +1,29 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 9145.340000033379,
+  "results": [
+    {
+      "spec": "he_print__5ac5e80f_000",
+      "text": "<div data-bbox=\"332 114 896 202\" data-label=\"Section-Header\"><h1>אזהרה לבנות ישראל!</h1></div><div data-bbox=\"103 241 896 491\" data-label=\"Text\"><p>לאור העובדות בימים האחרונים כשבנות צעירות משרכות דרכן עם חייילים זרים, אנו פונים לבנות אלה באזהרה ונותנים להן את האפשרות להיטיב את דרכן לפני שיפורסמו שמותיהן, כתובותיהן ותמונותיהן אל עמוד הקלון. – דברינו אלה מכוונים בעיקר לתלמידות ובנות צעירות העושות מעשים שאינם לכבוד לעמנו ולארצנו.</p></div><div data-bbox=\"103 506 896 667\" data-label=\"Text\"><p><b>בת ישראל צעירה!</b> אל תמיטי קלון על עמך וחזרי למוטב כל עוד אפשר! – זוהי אזהרתנו הראשונה לכך, אל תאלצונו לאחוז באמצעים נגדכן!</p></div><div data-bbox=\"103 692 896 790\" data-label=\"Text\"><p><b>זכרי!</b> את עתידיך את הורסת במעשיך אלה. – ואם דברינו לא יגיעו ללבך ותמשיכי במעשיך אלה: נוקיעך אל עמוד הקלון...</p></div><div data-bbox=\"103 798 262 842\" data-label=\"Text\"><p><b>בני פנחס</b></p></div>",
+      "image_size": [
+        1819,
+        1429
+      ],
+      "prompt_tokens": 3010,
+      "new_tokens": 427,
+      "preprocess_ms": 826.210000038147,
+      "first_token_ms": 34901.40999996662,
+      "decode_ms": 25537.514999985695,
+      "tok_per_s": 16.681341156343468,
+      "elapsed_ms": 61265.13499999046
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 11336
+}

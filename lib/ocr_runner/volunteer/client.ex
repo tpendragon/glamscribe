@@ -6,7 +6,7 @@ defmodule OcrRunner.Volunteer.Client do
       mix ocr.volunteer --server https://ocr.example.org --token $TOKEN
 
   Only the image comes from the internet (IIIF); all models run on this
-  machine (e.g. `bin/llama` serving GGUF models). The coordinator runs no
+  machine (e.g. `native/llama/serve` serving GGUF models). The coordinator runs no
   models. We tell it which routed pipelines we host
   (`OcrRunner.Models.hostable_pipelines/0`, or `:pipelines`) and accept two
   kinds of unit:
@@ -219,7 +219,7 @@ defmodule OcrRunner.Volunteer.Client do
   @doc """
   Make sure this machine has the page models we don't ship in the repo (the
   layout ONNX), downloading them from Hugging Face at the revision and
-  SHA-256 pinned in `llama/weights.json` if missing. Returns `:ok` or
+  SHA-256 pinned in `native/llama/weights.json` if missing. Returns `:ok` or
   `{:error, reason}`.
   """
   def ensure_models(opts) do

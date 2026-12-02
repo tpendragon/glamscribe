@@ -1,0 +1,41 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "load_ms": 8318.870000004768,
+  "results": [
+    {
+      "spec": "table_en__90ca4c12_060",
+      "text": "<div data-bbox=\"182 67 700 89\" data-label=\"Caption\">Table 4.2 Major causes of infant morbidity (excluding neonatal conditions) below one year - 2000</div>\n<div data-bbox=\"180 102 846 451\" data-label=\"Table\">\n<table border=\"1\">\n<thead>\n<tr>\n<th rowspan=\"2\">Code</th>\n<th rowspan=\"2\">Cause Group</th>\n<th colspan=\"3\">Discharges</th>\n<th rowspan=\"2\">Percent</th>\n</tr>\n<tr>\n<th>Males</th>\n<th>Females</th>\n<th>Both Sexes</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>469</td>\n<td>Others (Signs, Symptoms and Ill - Defined Conditions)</td>\n<td>1,134</td>\n<td>951</td>\n<td>2,085</td>\n<td>24.5</td>\n</tr>\n<tr>\n<td>321</td>\n<td>Pneumonia</td>\n<td>1,067</td>\n<td>949</td>\n<td>2,016</td>\n<td>23.7</td>\n</tr>\n<tr>\n<td>016</td>\n<td>Ill - Defined Intestinal Infections</td>\n<td>728</td>\n<td>524</td>\n<td>1,252</td>\n<td>14.7</td>\n</tr>\n<tr>\n<td>312</td>\n<td>Other Acute Upper Respiratory Infections</td>\n<td>396</td>\n<td>307</td>\n<td>703</td>\n<td>8.3</td>\n</tr>\n<tr>\n<td>208</td>\n<td>AIDS</td>\n<td>164</td>\n<td>139</td>\n<td>303</td>\n<td>3.6</td>\n</tr>\n<tr>\n<td>020</td>\n<td>Pulmonary Tuberculosis</td>\n<td>81</td>\n<td>60</td>\n<td>141</td>\n<td>1.7</td>\n</tr>\n<tr>\n<td>420</td>\n<td>Infections of Skin and Subcutaneous Tissue</td>\n<td>80</td>\n<td>50</td>\n<td>130</td>\n<td>1.5</td>\n</tr>\n<tr>\n<td>220</td>\n<td>Meningitis</td>\n<td>67</td>\n<td>56</td>\n<td>123</td>\n<td>1.4</td>\n</tr>\n<tr>\n<td>323</td>\n<td>Bronchitis, Chronic and Unspecified, Emphysema and Asthma</td>\n<td>65</td>\n<td>40</td>\n<td>105</td>\n<td>1.2</td>\n</tr>\n<tr>\n<td>449</td>\n<td>Others (Congenital Anomalies)</td>\n<td>64</td>\n<td>33</td>\n<td>97</td>\n<td>1.1</td>\n</tr>\n<tr>\n<td></td>\n<td>Causes Specified Above</td>\n<td>3,846</td>\n<td>3,109</td>\n<td>6,955</td>\n<td>81.8</td>\n</tr>\n<tr>\n<td></td>\n<td>Other Causes</td>\n<td>862</td>\n<td>683</td>\n<td>1,545</td>\n<td>18.2</td>\n</tr>\n<tr>\n<td></td>\n<td>All Diseases and Conditions</td>\n<td>4,708</td>\n<td>3,792</td>\n<td>8,500</td>\n<td>100.0</td>\n</tr>\n</tbody>\n</table>\n</div>\n<div data-bbox=\"182 490 671 514\" data-label=\"Caption\">Table 4.3 Major causes of infant mortality (excluding neonatal deaths) below one year - 2000</div>\n<div data-bbox=\"180 529 846 878\" data-label=\"Table\">\n<table border=\"1\">\n<thead>\n<tr>\n<th rowspan=\"2\">Code</th>\n<th rowspan=\"2\">Cause Group</th>\n<th colspan=\"3\">Discharges</th>\n<th rowspan=\"2\">Percent</th>\n</tr>\n<tr>\n<th>Males</th>\n<th>Females</th>\n<th>Both Sexes</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>321</td>\n<td>Pneumonia</td>\n<td>206</td>\n<td>226</td>\n<td>432</td>\n<td>33.2</td>\n</tr>\n<tr>\n<td>469</td>\n<td>Other (Sign, Symptoms and Ill-Defined Conditions)</td>\n<td>174</td>\n<td>130</td>\n<td>304</td>\n<td>23.3</td>\n</tr>\n<tr>\n<td>016</td>\n<td>Ill-Defined Intestinal Infections</td>\n<td>78</td>\n<td>67</td>\n<td>145</td>\n<td>11.1</td>\n</tr>\n<tr>\n<td>208</td>\n<td>AIDS</td>\n<td>61</td>\n<td>56</td>\n<td>117</td>\n<td>9.0</td>\n</tr>\n<tr>\n<td>312</td>\n<td>Other Acute Upper Respiratory Infections</td>\n<td>20</td>\n<td>29</td>\n<td>49</td>\n<td>3.8</td>\n</tr>\n<tr>\n<td>189</td>\n<td>Other Endocrine and Metabolic Diseases, Immunity Disorders</td>\n<td>21</td>\n<td>21</td>\n<td>42</td>\n<td>3.2</td>\n</tr>\n<tr>\n<td>038</td>\n<td>Septicaemia</td>\n<td>16</td>\n<td>18</td>\n<td>34</td>\n<td>2.6</td>\n</tr>\n<tr>\n<td>020</td>\n<td>Pulmonary Tuberculosis</td>\n<td>16</td>\n<td>12</td>\n<td>28</td>\n<td>2.2</td>\n</tr>\n<tr>\n<td>220</td>\n<td>Meningitis</td>\n<td>14</td>\n<td>11</td>\n<td>25</td>\n<td>1.9</td>\n</tr>\n<tr>\n<td>200</td>\n<td>Anemia</td>\n<td>6</td>\n<td>8</td>\n<td>14</td>\n<td>1.1</td>\n</tr>\n<tr>\n<td></td>\n<td>Causes Specified Above</td>\n<td>612</td>\n<td>578</td>\n<td>1,190</td>\n<td>91.4</td>\n</tr>\n<tr>\n<td></td>\n<td>Other Causes</td>\n<td>54</td>\n<td>58</td>\n<td>112</td>\n<td>8.6</td>\n</tr>\n<tr>\n<td></td>\n<td>All Diseases and Condition</td>\n<td>666</td>\n<td>636</td>\n<td>1,302</td>\n<td>100.0</td>\n</tr>\n</tbody>\n</table>\n</div>\n<div data-bbox=\"56 485 69 511\" data-label=\"Page-Footer\">55</div>",
+      "image_size": [
+        1971,
+        1319
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 2037,
+      "preprocess_ms": 746.5400000810623,
+      "first_token_ms": 34199.53999996185,
+      "decode_ms": 125928.93000006676,
+      "tok_per_s": 16.167849595791218,
+      "elapsed_ms": 160875.01000010967
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      170,
+      1,
+      9081,
+      {
+        "browser": 195,
+        "gpu-process": 1812,
+        "utility": 93,
+        "renderer": 6982
+      }
+    ]
+  ],
+  "peak_rss_mb": 10678
+}
