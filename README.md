@@ -86,7 +86,8 @@ while pages are waiting for it. Anyone can register
 page; hidden gold pages catch bad readers, who are suspended and rolled
 back automatically (their pages go back in the queue).
 
-**Admins.** Admins sign in with Google (`Sign in` in the header; env
+**Admins.** Admins sign in with Google at `/auth/google` (the site shows no sign-in
+link: volunteers don't sign in); env
 `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `ADMIN_EMAILS`, comma-separated,
 required in production; only Google-verified emails on that list get in). In
 dev, `/dev/sign-in` signs you in as the first address (`admin@localhost`

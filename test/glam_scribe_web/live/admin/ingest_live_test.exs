@@ -22,9 +22,9 @@ defmodule GlamScribeWeb.Admin.IngestLiveTest do
                live_isolated(conn, GlamScribeWeb.Admin.IngestLive)
     end
 
-    test "see Sign in and no Admin link", %{conn: conn} do
+    test "see no sign-in link and no Admin link", %{conn: conn} do
       {:ok, view, _} = live(conn, ~p"/")
-      assert has_element?(view, "#sign-in[href='/auth/google']")
+      refute has_element?(view, "#sign-in")
       refute has_element?(view, "#sign-out")
       refute has_element?(view, "#nav-admin")
     end

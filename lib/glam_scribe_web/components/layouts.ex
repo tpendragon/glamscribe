@@ -94,15 +94,6 @@ defmodule GlamScribeWeb.Layouts do
             >
               Sign out
             </.link>
-          <% else %>
-            <.link
-              id="sign-in"
-              href={sign_in_path()}
-              class="rounded px-2 py-1 text-stone-400 transition-colors hover:bg-stone-50 hover:text-stone-900"
-              title={sign_in_title()}
-            >
-              Sign in
-            </.link>
           <% end %>
         </div>
       </div>
@@ -195,13 +186,11 @@ defmodule GlamScribeWeb.Layouts do
   # dev builds sign admins in locally (GlamScribeWeb.DevAuthController)
   @dev_admin_login Application.compile_env(:glam_scribe, :dev_admin_login, false)
 
-  @doc false
+  @doc """
+  Where admins sign in. The site links to it nowhere (volunteers don't sign
+  in): admins go to `/auth/google` (`/dev/sign-in` in dev) directly.
+  """
   def sign_in_path(dev_login? \\ @dev_admin_login)
   def sign_in_path(true), do: "/dev/sign-in"
   def sign_in_path(false), do: ~p"/auth/google"
-
-  @doc false
-  def sign_in_title(dev_login? \\ @dev_admin_login)
-  def sign_in_title(true), do: "Sign in as the local admin (dev only)"
-  def sign_in_title(false), do: "Admins sign in with Google"
 end

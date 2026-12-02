@@ -87,12 +87,10 @@ defmodule GlamScribeWeb.DevAuthControllerTest do
     assert Config.Reader.read!("config/config.exs", env: :dev)[:glam_scribe][:dev_admin_login]
   end
 
-  test "the header's sign-in link follows the build" do
+  test "the sign-in path follows the build" do
     assert Layouts.sign_in_path(true) == "/dev/sign-in"
     assert Layouts.sign_in_path(false) == "/auth/google"
-    assert Layouts.sign_in_title(true) =~ "dev only"
-    assert Layouts.sign_in_title(false) =~ "Google"
-    # this (test) build links to Google
+    # this (test) build signs in with Google
     assert Layouts.sign_in_path() == "/auth/google"
   end
 end
