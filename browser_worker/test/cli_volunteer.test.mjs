@@ -81,6 +81,7 @@ test("terminal lines: pages read always, chatter only without --quiet", () => {
   assert.equal(describe({ type: "routed", page_id: 3 }, true), null);
   assert.equal(describe({ type: "log", msg: "loading model" }, true), null);
   assert.equal(describe({ type: "log", msg: "something went wrong (x)" }, true), "something went wrong (x)");
+  assert.equal(describe({ type: "log", msg: "the server refused page 3: x" }, true), "the server refused page 3: x");
   assert.equal(describe({ type: "hosting", model: "m" }), "running m");
   assert.equal(describe({ type: "hosting", model: null }), null);
   assert.equal(describe({ type: "error", msg: "HTTP 401" }), "stopped: HTTP 401");

@@ -6,7 +6,19 @@ import assert from "node:assert/strict";
 const posted = [];
 globalThis.postMessage = (m) => posted.push(m);
 globalThis.onmessage = null;
-const { unrotateBox, toPage, layoutRegions, regionsInPageCoords, uprightTurn, pageImage, supervise, backoffMs, Fatal, loadProgress } = await import("../worker.js");
+const { unrotateBox, toPage, layoutRegions, regionsInPageCoords, uprightTurn, pageImage, supervise, backoffMs, Fatal, loadProgress, refusal } = await import("../worker.js");
+
+test("a refused result says why, in one line", () => {
+  assert.equal(
+    refusal({ error: "invalid_submission",
+              details: { regions: [{}, {}, {}, { bbox: ["is outside the page"] }], text: ["can't be blank"] } }),
+    "invalid_submission; regions.3.bbox is outside the page; text can't be blank");
+  assert.equal(refusal({ error: "pipeline_mismatch" }), "pipeline_mismatch");
+  assert.equal(refusal({}), "no reason given");
+  assert.equal(refusal(undefined), "no reason given");
+  const many = { error: "invalid_submission", details: { a: ["1"], b: ["2"], c: ["3"], d: ["4"] } };
+  assert.equal(refusal(many), "invalid_submission; a 1; b 2; c 3");
+});
 
 test("model loading progress: the total across files, every few seconds", () => {
   const said = [];

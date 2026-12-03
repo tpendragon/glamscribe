@@ -136,7 +136,7 @@ export function describe(m, quiet = false) {
     case "routed": return quiet ? null : `sorted page ${m.page_id}`;
     // (null: the model was let go; the worker's next log says why)
     case "hosting": return m.model ? `running ${m.model}` : null;
-    case "log": return quiet && !/wrong|fail|couldn't|didn't/i.test(m.msg) ? null : m.msg;
+    case "log": return quiet && !/wrong|fail|refused|couldn't|didn't/i.test(m.msg) ? null : m.msg;
     case "error": return `stopped: ${m.msg}`;
     default: return null;
   }

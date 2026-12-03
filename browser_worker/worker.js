@@ -80,6 +80,19 @@ export function loadProgress(label, report = say, now = Date.now, every = 3000) 
   };
 }
 
+// Why the coordinator refused a result, in one line: its `error` and the
+// first few field problems (`details`, nested as GlamScribe.Volunteer.Submission
+// reports them: "regions.3.bbox is outside the page").
+export function refusal(body) {
+  const flat = (d, path) =>
+    Array.isArray(d) && d.every((m) => typeof m === "string")
+      ? d.map((m) => `${path.join(".")} ${m}`)
+      : d && typeof d === "object"
+      ? Object.entries(d).flatMap(([k, v]) => flat(v, [...path, k]))
+      : [];
+  return [body?.error || "no reason given", ...flat(body?.details, []).slice(0, 3)].join("; ");
+}
+
 // Trying again can't help (the coordinator refused the token): the run stops.
 export class Fatal extends Error {}
 
@@ -436,6 +449,8 @@ async function run(cfg, state = {}) {
       },
     });
     const body = await res.json().catch(() => ({}));
+    // (409: the lease lapsed or someone else settled it; nothing to explain)
+    if (!res.ok && res.status !== 409) say(`the server refused page ${unit.page_id}: ${refusal(body)}`);
     state.progressed = true;
     postMessage({ type: "result", page_id: unit.page_id, status: res.status, body, text: r.text, timings: r,
                   image_url: imageUrl });
