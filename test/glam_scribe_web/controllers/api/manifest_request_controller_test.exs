@@ -3,7 +3,7 @@ defmodule GlamScribeWeb.Api.ManifestRequestControllerTest do
   use GlamScribe.HTTPStub
   use Oban.Testing, repo: GlamScribe.Repo
 
-  alias GlamScribe.{HTTPStub, Institutions, ManifestRequests, RateLimiter, Repo}
+  alias GlamScribe.{HTTPStub, Institutions, ManifestRequests, RateLimiter, Repo, Volunteer}
   alias GlamScribe.Library.Item
   alias GlamScribe.Workers.IngestRequest
 
@@ -101,5 +101,48 @@ defmodule GlamScribeWeb.Api.ManifestRequestControllerTest do
     conn = post(conn, ~p"/api/v1/manifest_requests", %{url: @yale})
     assert %{"error" => "rate_limited", "retry_after" => secs} = json_response(conn, 429)
     assert get_resp_header(conn, "retry-after") == [to_string(secs)]
+  end
+
+  describe "with a token" do
+    setup %{ip: ip} do
+      # this address has used up its own limit
+      key = {:manifest_request, ip |> :inet.ntoa() |> to_string()}
+      for _ <- 1..ManifestRequests.per_ip_per_hour(), do: RateLimiter.hit(key, 1000, 3_600_000)
+      :ok
+    end
+
+    defp bearer(conn, token), do: put_req_header(conn, "authorization", "Bearer " <> token)
+
+    defp ask(conn, n),
+      do: post(conn, ~p"/api/v1/manifest_requests", %{url: @yale <> "#{n}"})
+
+    test "an admin-issued token has its own, larger limit", %{conn: conn} do
+      name = "bulk-#{System.unique_integer([:positive])}"
+      {:ok, _, token} = Volunteer.issue_cli_token(name, "admin@example.edu")
+
+      assert ask(conn, 0) |> json_response(429)
+      assert ask(bearer(conn, token), 1) |> json_response(201)
+
+      # counted per token, up to :trusted_per_hour
+      key = {:manifest_request_token, name}
+      for _ <- 2..ManifestRequests.trusted_per_hour(), do: RateLimiter.hit(key, 1000, 3_600_000)
+      assert %{"error" => "rate_limited"} = ask(bearer(conn, token), 2) |> json_response(429)
+    end
+
+    test "a browser token changes nothing; bad and suspended tokens are refused",
+         %{conn: conn} do
+      {:ok, _, browser} = Volunteer.register("Browser#{System.unique_integer([:positive])}")
+      assert ask(bearer(conn, browser), 1) |> json_response(429)
+
+      assert ask(bearer(conn, "nope"), 1) |> json_response(401) == %{"error" => "unauthorized"}
+
+      assert ask(put_req_header(conn, "authorization", "Basic x"), 1) |> json_response(401)
+
+      {:ok, account, cli} =
+        Volunteer.issue_cli_token("gone-#{System.unique_integer([:positive])}", "a@b.edu")
+
+      {:ok, _} = Volunteer.suspend_account(account.id, "a@b.edu")
+      assert ask(bearer(conn, cli), 1) |> json_response(403) == %{"error" => "suspended"}
+    end
   end
 end

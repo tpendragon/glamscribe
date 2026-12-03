@@ -2,7 +2,10 @@ defmodule GlamScribeWeb.Api.ManifestRequestController do
   @moduledoc """
   The `/request` form as JSON (see `GlamScribe.ManifestRequests`): anyone may
   ask for a IIIF manifest from a university library to be queued, with the
-  same checks and limits as the form. No token is needed.
+  same checks and limits as the form. No token is needed; an admin-issued
+  (command-line) token, sent as `Authorization: Bearer <token>`, lifts the
+  limit to `:trusted_per_hour` (default 500) for that token. Other valid
+  tokens change nothing; an unknown one is a 401, a suspended one a 403.
 
       POST /api/v1/manifest_requests      -> 201 | 422 | 429
         body: {"url": "https://<host>.edu/.../manifest.json",
@@ -28,14 +31,40 @@ defmodule GlamScribeWeb.Api.ManifestRequestController do
   """
   use GlamScribeWeb, :controller
 
-  alias GlamScribe.ManifestRequests
+  alias GlamScribe.{ManifestRequests, Volunteer}
   alias GlamScribe.Library.ManifestRequest
   alias GlamScribeWeb.{ClientIP, Plugs.RateLimit}
 
   def create(conn, params) do
+    case trusted(conn) do
+      {:ok, trusted} -> create(conn, params, trusted)
+      {:error, status, error} -> conn |> put_status(status) |> json(%{error: error})
+    end
+  end
+
+  # the name on an admin-issued token, or nil (no token, or a browser one)
+  defp trusted(conn) do
+    case get_req_header(conn, "authorization") do
+      [] ->
+        {:ok, nil}
+
+      ["Bearer " <> token] ->
+        case Volunteer.authenticate(String.trim(token)) do
+          {:ok, %{name: name, cli?: true}} -> {:ok, name}
+          {:ok, _} -> {:ok, nil}
+          {:error, :suspended} -> {:error, :forbidden, "suspended"}
+          :error -> {:error, :unauthorized, "unauthorized"}
+        end
+
+      _ ->
+        {:error, :unauthorized, "unauthorized"}
+    end
+  end
+
+  defp create(conn, params, trusted) do
     attrs = Map.take(params, ~w(url note email))
 
-    case ManifestRequests.create(attrs, ip: ClientIP.get(conn)) do
+    case ManifestRequests.create(attrs, ip: ClientIP.get(conn), trusted: trusted) do
       {:ok, req} ->
         conn
         |> put_status(:created)

@@ -17,9 +17,10 @@ defmodule GlamScribe.ManifestRequests do
   existing item's pages.
 
   Limits (`config :glam_scribe, GlamScribe.ManifestRequests`):
-  `:per_ip_per_hour` (default 10) new requests per client address, and
-  `:pending_per_domain` (default 50) requests waiting on a domain nobody has
-  approved yet. Asking again for a URL that is already waiting returns the
+  `:per_ip_per_hour` (default 10) new requests per client address (or
+  `:trusted_per_hour`, default 500, per admin-issued token: the API's
+  `:trusted` option), and `:pending_per_domain` (default 50) requests
+  waiting on a domain nobody has approved yet. Asking again for a URL that is already waiting returns the
   existing request.
   """
 
@@ -34,14 +35,16 @@ defmodule GlamScribe.ManifestRequests do
   def config, do: Application.get_env(:glam_scribe, __MODULE__, [])
   def per_ip_per_hour, do: Keyword.get(config(), :per_ip_per_hour, 10)
   def pending_per_domain, do: Keyword.get(config(), :pending_per_domain, 50)
+  def trusted_per_hour, do: Keyword.get(config(), :trusted_per_hour, 500)
 
   @doc "An empty request changeset, for the form."
   def change(attrs \\ %{}), do: ManifestRequest.changeset(%ManifestRequest{}, attrs)
 
   @doc """
   Record a request (`%{"url", "note", "email"}`). Options: `:ip` (the
-  client's address, for the per-IP limit; stored only as an HMAC), `:now`
-  (ms, tests).
+  client's address, for the per-IP limit; stored only as an HMAC),
+  `:trusted` (the name on an admin-issued token: its own, larger limit
+  instead of the address's), `:now` (ms, tests).
 
   Returns `{:ok, request}` (a new request, or the one already waiting for
   the same URL), `{:error, changeset}` (the URL's problems are errors on
@@ -50,18 +53,19 @@ defmodule GlamScribe.ManifestRequests do
   def create(attrs, opts \\ []) do
     ip = Keyword.get(opts, :ip) || "unknown"
     now_ms = Keyword.get_lazy(opts, :now, &RateLimiter.now_ms/0)
+    limit = rate_limit(ip, opts[:trusted])
     cs = change(attrs)
 
     with {:ok, _} <- Changeset.apply_action(cs, :insert),
          {:ok, checked} <- check_url(cs),
-         :ok <- check_rate(ip, now_ms),
+         :ok <- check_rate(limit, now_ms),
          {:ok, inst} <- check_institution(cs, checked.domain) do
       cond do
         req = Repo.get_by(ManifestRequest, url: checked.url, status: "pending") ->
           {:ok, Repo.preload(req, [:institution, :item])}
 
         item = Repo.get_by(Item, manifest_url: checked.url) ->
-          insert(cs, checked.url, inst, ip, ip_key(ip), now_ms,
+          insert(cs, checked.url, inst, ip, limit, now_ms,
             status: "queued",
             item_id: item.id
           )
@@ -74,7 +78,7 @@ defmodule GlamScribe.ManifestRequests do
            )}
 
         true ->
-          with {:ok, req} <- insert(cs, checked.url, inst, ip, ip_key(ip), now_ms, []) do
+          with {:ok, req} <- insert(cs, checked.url, inst, ip, limit, now_ms, []) do
             if inst.status == "approved", do: enqueue(req)
             {:ok, req}
           end
@@ -89,8 +93,14 @@ defmodule GlamScribe.ManifestRequests do
     end
   end
 
-  defp check_rate(ip, now_ms) do
-    case RateLimiter.check({:manifest_request, ip}, per_ip_per_hour(), @hour_ms, now_ms) do
+  # {key, per hour}: per address, or per trusted token
+  defp rate_limit(ip, nil), do: {{:manifest_request, ip}, per_ip_per_hour()}
+
+  defp rate_limit(_ip, name) when is_binary(name),
+    do: {{:manifest_request_token, name}, trusted_per_hour()}
+
+  defp check_rate({key, per_hour}, now_ms) do
+    case RateLimiter.check(key, per_hour, @hour_ms, now_ms) do
       :ok -> :ok
       {:error, ms} -> {:error, {:rate_limited, RateLimiter.retry_after_seconds(ms)}}
     end
@@ -109,7 +119,7 @@ defmodule GlamScribe.ManifestRequests do
 
   defp url_error(cs, msg), do: %{Changeset.add_error(cs, :url, msg) | action: :insert}
 
-  defp insert(cs, url, inst, ip, key, now_ms, fields) do
+  defp insert(cs, url, inst, ip, {key, per_hour}, now_ms, fields) do
     {:ok, req} =
       cs
       |> Changeset.put_change(:url, url)
@@ -123,11 +133,9 @@ defmodule GlamScribe.ManifestRequests do
       |> Repo.insert()
 
     # only requests we keep count toward the hourly limit
-    RateLimiter.hit(key, per_ip_per_hour(), @hour_ms, now_ms)
+    RateLimiter.hit(key, per_hour, @hour_ms, now_ms)
     {:ok, Repo.preload(req, [:institution, :item])}
   end
-
-  defp ip_key(ip), do: {:manifest_request, ip}
 
   defp pending_count(inst),
     do:
