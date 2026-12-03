@@ -214,7 +214,12 @@ defmodule GlamScribe.PageProcessor do
   # the working-size image layout runs on, turned upright (`page.rotation`,
   # clockwise degrees, set by `process_route/3`)
   defp fetch_working(page),
-    do: IIIFImage.fetch(page.image_service, @working_size, page[:rotation] || 0)
+    do:
+      IIIFImage.fetch(
+        page.image_service,
+        GlamScribe.IIIF.fit(@working_size, page.width, page.height),
+        page[:rotation] || 0
+      )
 
   defp upright_size(%{rotation: r} = page) when r in [90, 270], do: {page.height, page.width}
   defp upright_size(page), do: {page.width, page.height}

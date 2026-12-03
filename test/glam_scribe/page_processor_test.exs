@@ -241,6 +241,14 @@ defmodule GlamScribe.PageProcessorProcessTest do
     assert_received {:image, "/iiif/2/page/200,600,400,200/full/0/default.jpg"}
   end
 
+  test "a page smaller than the working size is fetched at its own size, not upscaled" do
+    # TAMU refuses (403) to make an image bigger than it is
+    stub_servers(%{"t-plain" => fn _ -> "Some region text." end})
+
+    assert {:ok, _} = PageProcessor.process(%{@page | width: 261, height: 868}, "t-plain")
+    assert_received {:image, "/iiif/2/page/full/!868,868/0/default.jpg"}
+  end
+
   test "default postprocess strips code fences and converts HTML tables" do
     stub_servers(%{"t-plain" => "```markdown\nHello\n```"},
       regions: [region(0, [0, 0, 100, 100])]

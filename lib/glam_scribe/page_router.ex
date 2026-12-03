@@ -33,7 +33,7 @@ defmodule GlamScribe.PageRouter do
   and PP-DocLayoutV3.
   """
   def raw_page(page) do
-    with {:ok, img} <- IIIFImage.fetch(page.image_service, 512),
+    with {:ok, img} <- IIIFImage.fetch(page.image_service, side(512, page)),
          {:ok, heads} <- GlamScribe.RouterModel.raw(img) do
       {:ok,
        page |> refine_raw() |> Map.merge(%{"v" => 1, "page" => Map.delete(heads, "elapsed_ms")})}
@@ -47,7 +47,7 @@ defmodule GlamScribe.PageRouter do
     layout? = Layout.available?()
 
     with true <- script? or layout?,
-         {:ok, img} <- IIIFImage.fetch(page.image_service, 1600) do
+         {:ok, img} <- IIIFImage.fetch(page.image_service, side(1600, page)) do
       %{}
       |> put_ok(
         "script",
@@ -66,6 +66,9 @@ defmodule GlamScribe.PageRouter do
 
   defp put_ok(m, key, {:ok, x}, f), do: Map.put(m, key, f.(x))
   defp put_ok(m, _key, _, _f), do: m
+
+  # no bigger than the page itself (some servers refuse to upscale)
+  defp side(max, page), do: GlamScribe.IIIF.fit(max, page[:width], page[:height])
 
   @doc """
   Add PP-DocLayoutV3's table/TOC call (`GlamScribe.TableKind`) to a

@@ -203,13 +203,14 @@ defmodule GlamScribeWeb.UI do
       assign(assigns,
         w: assigns.width || 1000,
         h: assigns.height || 1400,
-        fs: max(assigns.width || 1000, assigns.height || 1400) / 55
+        fs: max(assigns.width || 1000, assigns.height || 1400) / 55,
+        px: GlamScribe.IIIF.fit(assigns.size, assigns.width, assigns.height)
       )
 
     ~H"""
     <div id={@id} class="relative bg-stone-200 shadow-sm ring-1 ring-stone-300">
       <img
-        src={"#{@image_service}/full/!#{@size},#{@size}/0/default.jpg"}
+        src={"#{@image_service}/full/!#{@px},#{@px}/0/default.jpg"}
         alt={@alt}
         class="block h-auto w-full"
         style={"aspect-ratio: #{@w} / #{@h}"}

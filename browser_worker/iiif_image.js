@@ -8,6 +8,11 @@
 
 export const sizedUrl = (service, side) => `${service}/full/!${side},${side}/0/default.jpg`;
 
+// The side to ask for: `side`, but never more than the image's own longest
+// side when its size is known. Some servers (TAMU's) refuse to upscale (403).
+// Mirrors GlamScribe.IIIF.fit/3.
+export const fitSide = (side, w, h) => (w > 0 && h > 0 ? Math.min(side, Math.max(w, h)) : side);
+
 // within this of the size asked for is close enough (OCR reads worse from a
 // smaller image: for 1600 px, Columbia's listed 1280 isn't, and tiles are)
 const NEAR = 0.95;

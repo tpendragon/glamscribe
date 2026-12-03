@@ -311,6 +311,24 @@ defmodule GlamScribe.IIIF do
 
   # ---- Image API -----------------------------------------------------------
 
+  @doc """
+  The longest side to ask an image server for: `max`, but never more than
+  the image's own longest side when its size (`w` × `h`) is known. Some
+  servers (TAMU's) refuse to upscale (403), so a small page asked for at
+  1600 px comes back as nothing.
+
+      iex> GlamScribe.IIIF.fit(1600, 261, 868)
+      868
+      iex> GlamScribe.IIIF.fit(1600, 3000, 4000)
+      1600
+      iex> GlamScribe.IIIF.fit(1600, nil, nil)
+      1600
+  """
+  def fit(max, w, h) when is_integer(w) and is_integer(h) and w > 0 and h > 0,
+    do: min(max, max(w, h))
+
+  def fit(max, _w, _h), do: max
+
   @doc "URL for the whole image scaled to fit within `max` px."
   def image_url(service, max \\ 2000, rotation \\ 0),
     do: "#{service}/full/!#{max},#{max}/#{rotation}/default.jpg"

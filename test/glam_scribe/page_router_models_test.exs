@@ -9,7 +9,7 @@ defmodule GlamScribe.PageRouterModelsTest do
   alias GlamScribe.{FakeLayout, HTTPStub, PageRouter, RawClassification}
 
   @svc "https://iiif.invalid/iiif/2/page"
-  @page %{image_service: @svc, width: 600, height: 800}
+  @page %{image_service: @svc, width: 1200, height: 1600}
 
   # a white page with dark bars, as a real JPEG the models can decode
   @jpeg (fn ->
@@ -61,6 +61,14 @@ defmodule GlamScribe.PageRouterModelsTest do
       assert %{"width" => 1200, "regions" => [%{"label" => "text"}]} = raw["layout"]
       assert_received {:image, "/iiif/2/page/full/!512,512/0/default.jpg"}
       assert_received {:image, "/iiif/2/page/full/!1600,1600/0/default.jpg"}
+    end
+
+    test "a page smaller than 1600 px is asked for at its own size, not upscaled" do
+      # TAMU refuses (403) to make an image bigger than it is
+      stub()
+      assert {:ok, _} = PageRouter.raw_page(%{@page | width: 261, height: 868})
+      assert_received {:image, "/iiif/2/page/full/!512,512/0/default.jpg"}
+      assert_received {:image, "/iiif/2/page/full/!868,868/0/default.jpg"}
     end
 
     test "the coordinator decides a pipeline from the raw outputs" do

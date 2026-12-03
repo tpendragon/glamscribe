@@ -3,6 +3,8 @@ defmodule GlamScribe.IIIFTest do
 
   alias GlamScribe.IIIF
 
+  doctest GlamScribe.IIIF, only: [fit: 3]
+
   @uuid "4828355f-f1c0-4247-b71d-91ff79ed5db2"
   @fixtures Path.expand("../support/fixtures", __DIR__)
 

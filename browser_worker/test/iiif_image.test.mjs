@@ -1,7 +1,7 @@
 // node --test browser_worker/test/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { planImage, fetchImage, fetchRetry, sizedUrl, ImageUnavailable } from "../iiif_image.js";
+import { planImage, fetchImage, fetchRetry, sizedUrl, fitSide, ImageUnavailable } from "../iiif_image.js";
 
 const S = "https://triclops.example.edu/iiif/2/standard/cul:x";
 // Columbia's (an Image API 2, level 0 server): three fixed sizes, 512 px tiles
@@ -119,4 +119,11 @@ test("a redirect to a library's placeholder image is no image, not a page to rea
   const gone = async (url) => { n++; return { ok: false, status: 503, url }; };
   await assert.rejects(fetchImage(S, 512, { fetch: gone, wait: noWait }), /HTTP 503/);
   assert.equal(n, 1);
+});
+
+test("fitSide never asks for more than the image (TAMU refuses to upscale)", () => {
+  assert.equal(fitSide(1600, 261, 868), 868);
+  assert.equal(fitSide(1600, 3000, 4000), 1600);
+  assert.equal(fitSide(1600, undefined, undefined), 1600);
+  assert.equal(fitSide(2400, 0, 0), 2400);
 });

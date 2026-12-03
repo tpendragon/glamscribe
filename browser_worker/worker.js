@@ -33,7 +33,7 @@
 // and we report back with
 //   {type: "log" | "hosting" | "result" | "routed" | "done" | "error", ...}.
 import { loadOcr, RUNTIME, MODELS } from "./ocr.js";
-import { fetchImage } from "./iiif_image.js";
+import { fetchImage, fitSide } from "./iiif_image.js";
 
 const say = (msg) => postMessage({ type: "log", msg });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -279,7 +279,7 @@ async function run(cfg, state = {}) {
     if (unit.task === "route") {
       // 3a. pick the model for the page: the router wants a 512 px image
       say(`sorting page ${unit.page_id}`);
-      const small = await pageImage(unit.image_service, 512, unit.page_id);
+      const small = await pageImage(unit.image_service, fitSide(512, unit.width, unit.height), unit.page_id);
       if (!small) continue;
       const img = await createImageBitmap(small.blob);
       // send what the models produced; the coordinator makes every decision
@@ -289,7 +289,7 @@ async function run(cfg, state = {}) {
       const sm = await getScript();
       // without the 1600 px image the page classifier's heads go alone
       // (the coordinator takes scripts from the catalog and those heads)
-      const large = await pageImage(unit.image_service, 1600, unit.page_id);
+      const large = await pageImage(unit.image_service, fitSide(1600, unit.width, unit.height), unit.page_id);
       const big = large && await createImageBitmap(large.blob);
       if (sm && big) {
         const s = await sm.classify(big);
@@ -337,7 +337,7 @@ async function run(cfg, state = {}) {
     // (and a page read larger than 1600 px, e.g. Nemotron's 2048, needs a larger image)
     const fetchSide = regionMode ? 2400 : Math.max(1600, pageSide);
     // (fetchImage also copes with level 0 servers' fixed sizes and tiles)
-    const fetched = await pageImage(unit.image_service, fetchSide, unit.page_id);
+    const fetched = await pageImage(unit.image_service, fitSide(fetchSide, unit.width, unit.height), unit.page_id);
     if (!fetched) continue;
     const { blob: image, url: imageUrl } = fetched;
 
