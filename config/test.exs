@@ -71,8 +71,16 @@ config :glam_scribe, GlamScribe.Volunteer,
   registrations_per_ip_per_hour: 1_000_000
 
 # every HTTP request (GlamScribe.HTTP) goes to the test's Req.Test stub
-# (GlamScribe.HTTPStub), without retry backoff; fetched images aren't cached
-config :glam_scribe, req_options: [plug: {Req.Test, GlamScribe.HTTPStub}, retry: false]
+# (GlamScribe.HTTPStub), without retry backoff; fetched images aren't cached.
+# LIVE_HTTP=1 lifts the stub for CI's setup steps (mix ocr.fetch_models,
+# mix ocr.evals.fetch_images), which run in the test env but need the network.
+config :glam_scribe,
+  req_options:
+    if(System.get_env("LIVE_HTTP") == "1",
+      do: [],
+      else: [plug: {Req.Test, GlamScribe.HTTPStub}, retry: false]
+    )
+
 config :glam_scribe, image_cache: nil
 
 # digital-collections scraping: no politeness pauses

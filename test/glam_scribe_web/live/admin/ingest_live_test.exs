@@ -28,7 +28,7 @@ defmodule GlamScribeWeb.Admin.IngestLiveTest do
       # the source repository, top right, for everyone
       assert has_element?(
                view,
-               "#github-link[href='https://github.com/tpendragon/collaborative_ocr']"
+               "#github-link[href='https://github.com/tpendragon/glamscribe']"
              )
 
       # Contribute comes right after Library

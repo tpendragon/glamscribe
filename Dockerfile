@@ -14,11 +14,11 @@
 # Elixir/OTP match .tool-versions.
 #
 # renovate: datasource=hexpm-bob depName=elixir
-ARG ELIXIR_VERSION=1.19.5
+ARG ELIXIR_VERSION=1.19.7
 # renovate: datasource=github-tags depName=erlang packageName=erlang/otp
-ARG OTP_VERSION=27.3.4.16
+ARG OTP_VERSION=27.3.4.20
 # renovate: datasource=docker depName=debian packageName=debian
-ARG DEBIAN_VERSION=trixie-20260824-slim
+ARG DEBIAN_VERSION=trixie-20261123-slim
 # Ortex (a dependency: command-line volunteers run the page models with it)
 # compiles a Rust NIF, and its `ort` crate downloads ONNX Runtime.
 # Matches devbox.json.
@@ -26,7 +26,7 @@ ARG DEBIAN_VERSION=trixie-20260824-slim
 ARG RUST_VERSION=1.98.1
 # Only used to install the browser worker's npm packages.
 # renovate: datasource=node-version depName=node
-ARG NODE_VERSION=26.13.1
+ARG NODE_VERSION=26.14.0
 
 ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-debian-${DEBIAN_VERSION}"
 ARG RUNNER_IMAGE="debian:${DEBIAN_VERSION}"
@@ -39,7 +39,8 @@ FROM ${BUILDER_IMAGE} AS base
 ARG RUST_VERSION
 
 # install build dependencies (git: heroicons/daisyui are git deps)
-RUN apt-get update -y && apt-get install -y build-essential git curl ca-certificates \
+RUN apt-get update -y && apt-get upgrade -y \
+    && apt-get install -y build-essential git curl ca-certificates \
     && apt-get clean && rm -f /var/lib/apt/lists/*_*
 
 ENV RUSTUP_HOME=/usr/local/rustup \
@@ -128,7 +129,7 @@ RUN mix release
 # the compiled release and other runtime necessities
 FROM ${RUNNER_IMAGE}
 
-RUN apt-get update -y && \
+RUN apt-get update -y && apt-get upgrade -y && \
   apt-get install -y libstdc++6 libgcc-s1 openssl libncurses6 locales ca-certificates \
   && apt-get clean && rm -f /var/lib/apt/lists/*_*
 

@@ -197,7 +197,7 @@ defmodule GlamScribeWeb.Layouts do
     """
   end
 
-  @source_url "https://github.com/tpendragon/collaborative_ocr"
+  @source_url "https://github.com/tpendragon/glamscribe"
   @doc "The source repository, linked from the header."
   def source_url, do: @source_url
 

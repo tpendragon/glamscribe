@@ -28,6 +28,27 @@ defmodule GlamScribe.DockerfileTest do
     refute @dockerignore =~ "!evals/runs"
   end
 
+  test "the image builds with the Elixir and OTP that .tool-versions pins" do
+    tools =
+      Path.join(@root, ".tool-versions")
+      |> File.read!()
+      |> String.split("\n", trim: true)
+      |> Map.new(&List.to_tuple(String.split(&1)))
+
+    assert @dockerfile =~
+             "\nARG ELIXIR_VERSION=#{String.replace(tools["elixir"], ~r/-otp-\d+$/, "")}\n"
+
+    assert @dockerfile =~ "\nARG OTP_VERSION=#{tools["erlang"]}\n"
+  end
+
+  test "both images take Debian's security updates, not just the base tag's" do
+    # Grype flags packages fixed after the base image was cut (issue #1)
+    runs = Regex.scan(~r/^RUN apt-get update -y && apt-get upgrade -y/m, @dockerfile)
+    assert length(runs) == 2
+    # every stage that installs packages upgrades first
+    assert length(Regex.scan(~r/apt-get install -y/, @dockerfile)) == length(runs)
+  end
+
   test "no page-model weights in the image: volunteers fetch them from the Hub" do
     refute @dockerfile =~ "fetch_models"
     refute @dockerfile =~ ~r/\bAS models\b/

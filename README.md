@@ -151,7 +151,7 @@ differ by more than 5% CER the page is marked `disputed` for a trusted re-run.
 | llama-server | GGUF models for `mix ocr.volunteer` and evals | `llama-server --models-preset native/llama/models.ini --port 8090` |
 | native model servers | models the eval pipelines run (mlx-vlm, Tesseract, Kraken, …) | `native/README.md`; `native/run_evals.sh` starts each in turn |
 
-Elixir/Erlang via asdf (`.tool-versions`: OTP 27.3.4.16 — devbox's OTP 27.2
+Elixir/Erlang via asdf (`.tool-versions`: OTP 27.3.4.20 — devbox's OTP 27.2
 fails TLS to hex.pm); Python services and the Rust toolchain via devbox
 (`devbox.json`: uv, rustc/cargo 1.98 — needed to compile Ortex, the ONNX NIF).
 Run `mix` inside `devbox shell` (or `devbox run -- mix ...`) the first time you
