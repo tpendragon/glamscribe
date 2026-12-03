@@ -15,7 +15,10 @@ defmodule Mix.Tasks.Ocr.Evals.FetchImages do
 
   @impl true
   def run(args) do
-    Mix.Task.run("app.start")
+    # no app (and no database): just the eval set on disk and Req, so CI can
+    # run it before the test database exists
+    Mix.Task.run("app.config")
+    Application.ensure_all_started([:req, :logger])
 
     {opts, _, _} =
       OptionParser.parse(args, strict: [only: :string, ids: :string, force: :boolean])
