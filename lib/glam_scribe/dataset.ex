@@ -47,6 +47,9 @@ defmodule GlamScribe.Dataset do
   alias GlamScribe.Library.{Item, Page}
 
   @schema "glam_scribe.page/2"
+  # bumped when records change within the schema, so stored exports
+  # regenerate (2: manifest_url and canvas_id are GlamScribe's)
+  @format_rev 2
 
   @doc "The record format's name."
   def schema, do: @schema
@@ -182,7 +185,7 @@ defmodule GlamScribe.Dataset do
 
     max_item = Repo.one(from i in Item, where: i.id in ^item_ids, select: max(i.updated_at))
 
-    [@schema, length(item_ids), :erlang.phash2(item_ids), pages, max_page, max_item]
+    [@schema, @format_rev, length(item_ids), :erlang.phash2(item_ids), pages, max_page, max_item]
     |> Enum.map_join("|", &to_string/1)
     |> then(&:crypto.hash(:sha256, &1))
     |> Base.encode16(case: :lower)
@@ -200,8 +203,16 @@ defmodule GlamScribe.Dataset do
       "record_id" => "#{item.id}/#{page.canvas_index}",
       "item_id" => item.id,
       "item_label" => item.label,
-      "manifest_url" => item.manifest_url,
-      "canvas_id" => page.canvas_id,
+      # GlamScribe's manifest, not the source's: the holding library's
+      # manifest URLs aren't published (scrapers)
+      "manifest_url" => GlamScribeWeb.DataLinks.manifest(item.id),
+      # GlamScribe's canvas (the annotations' target), not the source's,
+      # whose ids embed the source manifest URL
+      "canvas_id" =>
+        GlamScribe.IIIF.Annotations.canvas_id(
+          GlamScribeWeb.DataLinks.iiif_base(item.id),
+          page.canvas_index
+        ),
       "canvas_index" => page.canvas_index,
       "canvas_label" => page.label,
       "image_service" => page.image_service,

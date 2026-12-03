@@ -31,8 +31,9 @@ defmodule GlamScribe.IIIF.Fork do
 
   def build(source, item, pages, records, urls) do
     base = urls.base
-    by_id = Map.new(records, &{&1["canvas_id"], &1})
     by_index = Map.new(records, &{&1["canvas_index"], &1})
+    # records carry GlamScribe's canvas ids; the stored pages know the source's
+    index_of = for p <- pages, p.canvas_id, into: %{}, do: {p.canvas_id, p.canvas_index}
 
     canvases =
       source
@@ -40,7 +41,7 @@ defmodule GlamScribe.IIIF.Fork do
       |> Enum.with_index()
       |> Enum.map(fn {c, n} ->
         record =
-          case Map.get(by_id, c.source_id) || Map.get(by_index, n) do
+          case Map.get(by_index, Map.get(index_of, c.source_id, n)) do
             nil -> nil
             r -> Map.put(r, "canvas_index", n)
           end
@@ -75,18 +76,9 @@ defmodule GlamScribe.IIIF.Fork do
             "format" => "text/html"
           }
         ] ++ if(v2?, do: [], else: List.wrap(src["homepage"])),
+      # not the source manifest: GlamScribe doesn't publish the holding
+      # library's manifest URLs (scrapers)
       "seeAlso" => [
-        %{
-          "id" => item.manifest_url,
-          "type" => "Manifest",
-          "label" => %{"en" => ["Source IIIF manifest"]},
-          "format" => "application/ld+json",
-          "profile" =>
-            if(v2?,
-              do: "http://iiif.io/api/presentation/2/context.json",
-              else: @context
-            )
-        },
         %{
           "id" => urls.jsonl,
           "type" => "Dataset",

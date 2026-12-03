@@ -548,27 +548,19 @@ defmodule GlamScribeWeb.ItemLive do
               >
                 <.icon name="hero-trash" class="size-3.5" /> Delete
               </button>
+              <%!-- the source manifest: admins only, so the page doesn't hand
+                   scrapers the holding library's manifest URLs --%>
               <a
+                id="source-manifest"
                 href={@item.manifest_url}
                 target="_blank"
                 rel="noopener"
                 class="ml-auto text-xs text-stone-400 hover:text-stone-700"
-                title="IIIF manifest"
+                title="Source IIIF manifest"
               >
-                manifest <.icon name="hero-arrow-top-right-on-square-mini" class="size-3" />
+                source manifest <.icon name="hero-arrow-top-right-on-square-mini" class="size-3" />
               </a>
             </.form>
-            <div :if={!admin?(@current_scope)} class="flex items-center">
-              <a
-                href={@item.manifest_url}
-                target="_blank"
-                rel="noopener"
-                class="ml-auto text-xs text-stone-400 hover:text-stone-700"
-                title="IIIF manifest"
-              >
-                manifest <.icon name="hero-arrow-top-right-on-square-mini" class="size-3" />
-              </a>
-            </div>
           </div>
 
           <div id="text-panel" class="flex-1 overflow-y-auto">

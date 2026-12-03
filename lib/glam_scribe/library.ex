@@ -439,6 +439,7 @@ defmodule GlamScribe.Library do
       :id,
       :item_id,
       :canvas_index,
+      :canvas_id,
       :label,
       :image_service,
       :width,

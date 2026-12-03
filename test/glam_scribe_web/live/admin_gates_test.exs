@@ -63,8 +63,10 @@ defmodule GlamScribeWeb.AdminGatesTest do
         assert has_element?(view, "#page-pipeline", "other model")
         assert has_element?(view, "#page-route[title*='can\\'t run in a browser']")
         refute render(view) =~ "chandra-page"
-        # the manifest link is still there
-        assert has_element?(view, "a[title='IIIF manifest']")
+        # no link to the source manifest (scrapers); GlamScribe's own is offered
+        refute has_element?(view, "#source-manifest")
+        refute render(view) =~ "figgy.princeton.edu"
+        assert has_element?(view, "#iiif-manifest")
       end
     end
 
@@ -73,6 +75,7 @@ defmodule GlamScribeWeb.AdminGatesTest do
       {:ok, view, _} = live(conn, ~p"/items/#{@item_id}")
       assert has_element?(view, "#page-pipeline", "volunteer:chandra-page")
       assert has_element?(view, "#reprocess-pipeline option[value='chandra-page']")
+      assert has_element?(view, "#source-manifest[href='https://example.org/manifest']")
 
       view |> form("#reprocess-form", reprocess: %{pipeline: "glm"}) |> render_submit()
       assert has_element?(view, "#flash-info", "glm")

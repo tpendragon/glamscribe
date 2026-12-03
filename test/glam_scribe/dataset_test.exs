@@ -80,7 +80,9 @@ defmodule GlamScribe.DatasetTest do
     assert r0["schema"] == "glam_scribe.page/2"
     assert r0["record_id"] == "#{item.id}/0"
     assert r0["item_label"] == item.label
-    assert r0["manifest_url"] == item.manifest_url
+    # GlamScribe's manifest, never the source's (scrapers)
+    assert r0["manifest_url"] == GlamScribeWeb.DataLinks.manifest(item.id)
+    refute Jason.encode!(r0) =~ item.manifest_url
     assert r0["canvas_label"] == "[1]"
     assert r0["languages"] == ["el"]
     assert r0["language_name"] == "Greek, Modern (1453-)"

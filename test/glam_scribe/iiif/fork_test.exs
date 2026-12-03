@@ -104,12 +104,10 @@ defmodule GlamScribe.IIIF.ForkTest do
 
     assert thumb =~ "!200,150"
 
-    # links: source, dataset, text, item page
-    assert [%{"id" => src, "type" => "Manifest"}, %{"id" => jsonl, "type" => "Dataset"}] =
-             m["seeAlso"]
-
-    assert src == item.manifest_url
+    # links: dataset, text, item page; never the source manifest (scrapers)
+    assert [%{"id" => jsonl, "type" => "Dataset"}] = m["seeAlso"]
     assert jsonl == @urls.jsonl
+    refute Jason.encode!(m) =~ item.manifest_url
     assert [%{"id" => txt, "format" => "text/plain"}] = m["rendering"]
     assert txt == @urls.text
     assert [%{"id" => home}] = m["homepage"]
@@ -140,6 +138,22 @@ defmodule GlamScribe.IIIF.ForkTest do
 
     assert [%{"profile" => "http://iiif.io/api/image/2/level2.json"}] = body1["service"]
     assert c1["label"] == %{"none" => ["[2]"]}
+  end
+
+  test "a source that reordered its canvases: the OCR follows its canvas, not its position",
+       %{item: item, records: records, pages: pages} do
+    source = fixture_json("figgy_v2_manifest.json")
+    source = update_in(source, ["sequences", Access.at(0), "canvases"], &Enum.reverse/1)
+
+    m = Fork.build(source, item, pages, records, @urls)
+    [_first, last] = m["items"]
+    # page 0's text (on its source canvas, now second) lands on the second canvas
+    assert [%{"items" => [_ | _] = annos}] = last["annotations"]
+    assert hd(annos)["target"] =~ @base <> "/canvas/1#xywh="
+    assert hd(annos)["body"]["value"] == "Ἡ Καθημερινή"
+    # records name GlamScribe's canvases; nothing names the source manifest
+    assert hd(records)["canvas_id"] == GlamScribeWeb.DataLinks.iiif_base(item.id) <> "/canvas/0"
+    refute Jason.encode!(m) =~ item.manifest_url
   end
 
   test "annotation targets are xywh on our canvases, with language", %{
@@ -186,7 +200,7 @@ defmodule GlamScribe.IIIF.ForkTest do
     assert [%{"type" => "Agent"}] = m["provider"]
     assert m["behavior"] == ["individuals"]
     assert [_ours, %{"id" => "https://dpul.princeton.edu/catalog/9c1d2e3f"}] = m["homepage"]
-    assert hd(m["seeAlso"])["profile"] == "http://iiif.io/api/presentation/3/context.json"
+    assert [%{"type" => "Dataset"}] = m["seeAlso"]
 
     [c0] = m["items"]
     body = hd(hd(c0["items"])["items"])["body"]

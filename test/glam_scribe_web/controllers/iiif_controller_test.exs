@@ -48,7 +48,7 @@ defmodule GlamScribeWeb.IIIFControllerTest do
 
     m = build_conn() |> get(~p"/iiif/items/#{id}/manifest.json") |> json_response(200)
     assert m["rights"] == "http://rightsstatements.org/vocab/NKC/1.0/"
-    assert hd(m["seeAlso"])["id"] == v2_url()
+    refute Jason.encode!(m) =~ v2_url()
     assert fetches(fetches) == 0
   end
 
@@ -112,7 +112,7 @@ defmodule GlamScribeWeb.IIIFControllerTest do
     assert m["id"] == url(~p"/iiif/items/#{id}/manifest.json")
     assert m["label"] == %{"none" => ["Ἡ Καθημερινή, 1925"]}
     assert m["rights"] == "http://rightsstatements.org/vocab/NKC/1.0/"
-    assert hd(m["seeAlso"])["id"] == v2_url()
+    refute Jason.encode!(m) =~ v2_url()
 
     [c0, c1] = m["items"]
     assert c0["id"] == url(~p"/iiif/items/#{id}/canvas/0")

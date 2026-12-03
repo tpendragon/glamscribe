@@ -83,7 +83,7 @@ defmodule GlamScribeWeb.VolunteerApiTest do
     data = build_conn() |> get(~p"/items/#{item.id}/pages.jsonl") |> response(200)
     [record] = data |> String.split("\n", trim: true) |> Enum.map(&Jason.decode!/1)
     assert record["schema"] == "glam_scribe.page/2"
-    assert record["canvas_id"] == "c0"
+    assert record["canvas_id"] == GlamScribeWeb.DataLinks.iiif_base(item.id) <> "/canvas/0"
     assert record["text"] == "Page zero"
     assert record["provenance"]["pipeline"] == "volunteer:glm-gguf"
     assert record["provenance"]["worker_type"] == "browser"
