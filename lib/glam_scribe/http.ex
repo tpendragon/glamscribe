@@ -6,6 +6,10 @@ defmodule GlamScribe.HTTP do
   was handed, e.g. the volunteer client's `:req_options`).
   """
 
+  @user_agent "GlamScribe (+https://glamscribe.com; collaborative OCR of library collections)"
+  @doc "How the app identifies itself to the servers it fetches from."
+  def user_agent, do: @user_agent
+
   def new(defaults \\ [], overrides \\ []) do
     defaults
     |> Req.new()

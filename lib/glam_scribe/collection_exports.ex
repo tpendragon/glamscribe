@@ -52,7 +52,7 @@ defmodule GlamScribe.CollectionExports do
 
   import Ecto.Query
 
-  alias GlamScribe.{Dataset, Library, Repo}
+  alias GlamScribe.{Cluster, Dataset, Library, Repo}
   alias GlamScribe.Library.{Collection, CollectionItem}
   alias GlamScribe.Workers.ExportCollection
 
@@ -157,15 +157,44 @@ defmodule GlamScribe.CollectionExports do
     item_ids = Library.collection_item_ids(c.id)
     fingerprint = Dataset.records_fingerprint(item_ids)
 
-    case current(c) do
-      {:ok, %{fingerprint: ^fingerprint} = export} ->
-        if Keyword.get(opts, :force, false),
-          do: write(c, item_ids, fingerprint),
-          else: {:unchanged, export}
+    result =
+      case current(c) do
+        {:ok, %{fingerprint: ^fingerprint} = export} ->
+          if Keyword.get(opts, :force, false),
+            do: write(c, item_ids, fingerprint),
+            else: {:unchanged, export}
 
-      _ ->
-        write(c, item_ids, fingerprint)
-    end
+        _ ->
+          write(c, item_ids, fingerprint)
+      end
+
+    with {status, _} when status in [:ok, :unchanged] <- result, do: claim(c)
+    result
+  end
+
+  # ---- which machine has it ---------------------------------------------------------
+
+  # Exports are files on the disk of the machine that generated them. With
+  # several machines, the collection records which one holds the current
+  # export, and a download landing on another machine is replayed there
+  # (`fly-replay`, GlamScribeWeb.DownloadController).
+  defp claim(c) do
+    Repo.update_all(from(x in Collection, where: x.id == ^c.id),
+      set: [export_machine: Cluster.machine_id(), export_node: Atom.to_string(node())]
+    )
+  end
+
+  @doc """
+  Where a download of `collection` should be served: `:here`, or
+  `{:elsewhere, machine_id}` when another machine that's still in the
+  cluster holds the current export.
+  """
+  def holder(%Collection{export_machine: m, export_node: n}) do
+    me = Cluster.machine_id()
+
+    if is_binary(m) and is_binary(me) and m != me and Cluster.alive?(n),
+      do: {:elsewhere, m},
+      else: :here
   end
 
   defp write(c, item_ids, fingerprint) do

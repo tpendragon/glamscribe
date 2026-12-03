@@ -24,7 +24,9 @@ defmodule GlamScribe.DigitalCollections do
   """
 
   @default_base "https://digital-collections.princeton.edu"
-  @user_agent "glamscribe (collaborative OCR coordinator)"
+  # search pages are cheap for Digital Collections: not throttled
+  # (manifests are, GlamScribe.HostThrottle)
+  @user_agent GlamScribe.HTTP.user_agent()
   @uuid ~r/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/
 
   @type collection :: %{

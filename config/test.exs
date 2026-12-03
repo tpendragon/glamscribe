@@ -88,3 +88,7 @@ config :glam_scribe, :admin_emails, ["admin@example.com", "Second.Admin@Example.
 # the volunteer worker's files at /volunteer, as in dev and prod (their cache
 # headers are tested)
 config :glam_scribe, serve_browser_worker: true
+
+# tests don't wait a second between stubbed manifest fetches; the throttle
+# itself is tested with explicit intervals
+config :glam_scribe, GlamScribe.HostThrottle, interval_ms: 0

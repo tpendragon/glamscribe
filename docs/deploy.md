@@ -62,6 +62,15 @@ LiveView accepts sockets from the domain, its `www.` name and
 client's redirect URI is `https://<PHX_HOST>/auth/google/callback`. If you
 pick another app name or domain, change `app` and `PHX_HOST` in `fly.toml`.
 
+Several machines (`fly scale count 2`) work together: `rel/env.sh.eex`
+names each one an Erlang node and DNSCluster joins them, so live updates
+reach every visitor; collection downloads, which are files on the disk of
+the machine that generated them, are replayed to that machine (`fly-replay`);
+manifest fetches stay at one a second per host across all of them
+(`GlamScribe.HostThrottle`, in Postgres). Per-machine limits (API rate
+limits, concurrent downloads) apply per machine, so their totals scale with
+the count. Size the database for `count x (POOL_SIZE + 2)` connections.
+
 The IIIF image cache lives in `/tmp` by default and is rebuilt on demand. To
 keep it across deploys, create a volume (`fly volumes create ocr_cache
 --size 5`), uncomment the `[[mounts]]` block in `fly.toml` and

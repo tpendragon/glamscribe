@@ -70,7 +70,10 @@ defmodule GlamScribe.IIIF do
       as it arrives: `{:error, :too_large}`;
     * 5 s to connect, 15 s between packets, one retry on transient errors,
       and `:deadline_ms` (default 45 s) for the whole thing:
-      `{:error, :timeout}`.
+      `{:error, :timeout}`;
+    * politely: it first waits for the host's next slot
+      (`GlamScribe.HostThrottle`, one request a second per host across
+      every node), and says who's asking (`GlamScribe.HTTP.user_agent/0`).
 
   With `:etag` / `:last_modified` (from an earlier response) it is a
   conditional GET, and an unchanged document gives `:not_modified`.
@@ -92,8 +95,15 @@ defmodule GlamScribe.IIIF do
     deadline = Keyword.get(opts, :deadline_ms, 45_000)
 
     headers =
-      [{"if-none-match", opts[:etag]}, {"if-modified-since", opts[:last_modified]}]
+      [
+        {"user-agent", GlamScribe.HTTP.user_agent()},
+        {"if-none-match", opts[:etag]},
+        {"if-modified-since", opts[:last_modified]}
+      ]
       |> Enum.reject(fn {_, v} -> v in [nil, ""] end)
+
+    # before the deadline starts: a queue for the host isn't a slow server
+    GlamScribe.HostThrottle.wait(url)
 
     task =
       Task.async(fn ->

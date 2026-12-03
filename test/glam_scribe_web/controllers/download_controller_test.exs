@@ -230,6 +230,36 @@ defmodule GlamScribeWeb.DownloadControllerTest do
       _ = :sys.get_state(DownloadLimiter)
     end
 
+    test "with several machines, a download is replayed to the one holding the file",
+         %{collection: c} do
+      GlamScribe.TestEnv.put_env(:machine_id, "machine-a")
+      exported(c)
+      holder = Repo.get!(GlamScribe.Library.Collection, c.id)
+      assert holder.export_machine == "machine-a" and holder.export_node == to_string(node())
+
+      # the same request on machine b: Fly's proxy is asked to replay it on a
+      GlamScribe.TestEnv.put_env(:machine_id, "machine-b")
+      conn = get(build_conn(), ~p"/collections/greek-papers/pages.jsonl")
+      assert conn.status == 307
+      assert header(conn, "fly-replay") == "instance=machine-a"
+
+      # a replayed request is served where it lands, never sent on again
+      conn =
+        build_conn()
+        |> put_req_header("fly-replay-src", "instance=machine-b")
+        |> get(~p"/collections/greek-papers/pages.jsonl")
+
+      assert conn.status == 200
+
+      # the holder left the cluster: this machine answers (and regenerates when it has nothing)
+      Repo.update_all(GlamScribe.Library.Collection, set: [export_node: "gone@nowhere"])
+      assert get(build_conn(), ~p"/collections/greek-papers/pages.jsonl").status == 200
+
+      # off Fly there's one machine
+      GlamScribe.TestEnv.put_env(:machine_id, nil)
+      assert CollectionExports.holder(Repo.get!(GlamScribe.Library.Collection, c.id)) == :here
+    end
+
     test "unknown collection is 404" do
       conn = get(build_conn(), ~p"/collections/nope/pages.jsonl")
       assert json_response(conn, 404)

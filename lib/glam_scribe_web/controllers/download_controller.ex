@@ -80,12 +80,22 @@ defmodule GlamScribeWeb.DownloadController do
         not_found(conn)
 
       collection ->
-        case CollectionExports.current(collection) do
-          {:ok, export} -> send_export(conn, slug, export, format)
-          :none -> export_pending(conn, collection)
+        case {CollectionExports.holder(collection), replayed?(conn)} do
+          # another machine has the file: Fly's proxy re-sends the request there
+          {{:elsewhere, machine}, false} ->
+            conn |> put_resp_header("fly-replay", "instance=#{machine}") |> send_resp(307, "")
+
+          _ ->
+            case CollectionExports.current(collection) do
+              {:ok, export} -> send_export(conn, slug, export, format)
+              :none -> export_pending(conn, collection)
+            end
         end
     end
   end
+
+  # a request Fly already replayed isn't sent on again (no loops)
+  defp replayed?(conn), do: get_req_header(conn, "fly-replay-src") != []
 
   defp send_export(conn, slug, export, format) do
     file = Map.fetch!(export, format)

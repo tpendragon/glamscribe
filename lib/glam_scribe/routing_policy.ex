@@ -594,6 +594,8 @@ defmodule GlamScribe.RoutingPolicy do
     end)
 
     invalidate()
+    # every machine's cache, not just this one's
+    GlamScribe.Cluster.on_others(__MODULE__, :invalidate, [])
     Enum.map(picked, & &1.cell.id)
   end
 

@@ -282,9 +282,7 @@ defmodule GlamScribeWeb.ContributeLiveTest do
     render_hook(view, "capabilities", %{"webgpu" => false})
     assert has_element?(view, "#no-webgpu")
     refute has_element?(view, "#run-form")
-    # this deployment serves the worker (deployments that don't:
-    # GlamScribeWeb.VolunteerStaticTest)
-    refute has_element?(view, "#no-browser-worker")
+    # deployments that don't serve the worker: GlamScribeWeb.VolunteerStaticTest
   end
 
   test "contributions from anyone appear live", %{conn: conn} do

@@ -31,9 +31,11 @@ kill_timeout = "30s"
   PORT = "8080"
   # Fly Postgres is reached over the private IPv6 network
   ECTO_IPV6 = "true"
-  # One machine: no Erlang clustering. To run more, cluster them first
-  # (rel/env.sh.eex RELEASE_NODE + DNS_CLUSTER_QUERY = "glamscribe.internal")
-  # so PubSub reaches every LiveView.
+  # Machines cluster on their own (rel/env.sh.eex names each node; DNSCluster
+  # joins them through glamscribe.internal), so `fly scale count N` works:
+  # PubSub reaches every LiveView, and collection downloads are replayed to
+  # the machine holding the file (GlamScribe.CollectionExports). Each machine
+  # opens POOL_SIZE (default 10) database connections plus Oban's.
 
 [http_service]
   internal_port = 8080
