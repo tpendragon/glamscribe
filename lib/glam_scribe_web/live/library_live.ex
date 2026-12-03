@@ -202,7 +202,11 @@ defmodule GlamScribeWeb.LibraryLive do
           </div>
         </div>
 
-        <ul id="intro-ways" role="list" class="mt-8 grid gap-4 md:grid-cols-3">
+        <ul
+          id="intro-ways"
+          role="list"
+          class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3"
+        >
           <li id="intro-help">
             <.way icon="hero-cpu-chip" title="Lend your computer for a while">
               Open the volunteer page and press Start. While that page stays open, your web

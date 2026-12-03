@@ -253,7 +253,7 @@ defmodule GlamScribeWeb.Admin.CollectionsLive do
               {@collection_count} collections
             </span>
           </div>
-          <div class="overflow-hidden rounded-lg border border-stone-200 bg-white shadow-sm">
+          <div class="relative overflow-x-auto rounded-lg border border-stone-200 bg-white shadow-sm">
             <table class="w-full text-sm">
               <thead class="border-b border-stone-200 bg-stone-50 text-left text-[11px] uppercase tracking-wide text-stone-500">
                 <tr>

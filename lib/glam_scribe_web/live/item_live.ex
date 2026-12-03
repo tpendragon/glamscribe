@@ -331,13 +331,15 @@ defmodule GlamScribeWeb.ItemLive do
         phx-hook=".ItemViewer"
         data-rtl={to_string(rtl?(@item))}
         data-index={@index}
-        class="grid h-[calc(100vh-2.75rem)] grid-cols-[7.5rem_minmax(0,1fr)_minmax(22rem,30rem)]"
+        class="grid grid-cols-[minmax(0,1fr)] lg:h-[calc(100vh-2.75rem)] lg:grid-cols-[7.5rem_minmax(0,1fr)_minmax(22rem,30rem)]"
       >
+        <%!-- phones: the panels stack (image, then text) and the thumbnail
+             rail hides; the toolbar's arrows and page box navigate --%>
         <%!-- thumbnails --%>
         <aside
           id="thumbs-panel"
           aria-label="Pages"
-          class="overflow-y-auto border-r border-stone-200 bg-stone-100/70 p-2"
+          class="hidden overflow-y-auto border-r border-stone-200 bg-stone-100/70 p-2 lg:block"
         >
           <.window_edge
             :if={win_first(@win.pages) > 0}
@@ -397,8 +399,8 @@ defmodule GlamScribeWeb.ItemLive do
         </aside>
 
         <%!-- page image --%>
-        <section class="flex min-w-0 flex-col overflow-hidden bg-stone-200/60">
-          <div class="flex items-center gap-3 border-b border-stone-200 bg-white px-3 py-1.5 text-sm">
+        <section class="flex h-[55vh] min-w-0 flex-col overflow-hidden bg-stone-200/60 lg:h-auto">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-stone-200 bg-white px-3 py-1.5 text-sm">
             <.link
               :if={@index && @index > 0}
               patch={page_path(@item, @index - 1)}
@@ -485,12 +487,12 @@ defmodule GlamScribeWeb.ItemLive do
         </section>
 
         <%!-- text panel --%>
-        <aside class="flex min-w-0 flex-col overflow-hidden border-l border-stone-200 bg-white">
+        <aside class="flex h-[75vh] min-w-0 flex-col overflow-hidden border-t border-stone-200 bg-white lg:h-auto lg:border-t-0 lg:border-l">
           <div class="space-y-2 border-b border-stone-200 px-3 py-2">
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <.status_pill status={@item.status} />
               <.progress done={@done} total={@page_count} />
-              <div class="ml-auto flex items-center gap-1">
+              <div class="ml-auto flex flex-wrap items-center gap-1">
                 <button
                   id="toggle-full-text"
                   phx-click="toggle_mode"

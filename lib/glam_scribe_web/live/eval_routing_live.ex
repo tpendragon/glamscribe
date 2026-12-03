@@ -129,7 +129,7 @@ defmodule GlamScribeWeb.EvalRoutingLive do
           Nothing changes until a proposal is approved. Flags mark calls the evals can't settle yet.
         </p>
 
-        <div class="overflow-x-auto rounded-lg border border-stone-200 bg-white shadow-sm">
+        <div class="relative overflow-x-auto rounded-lg border border-stone-200 bg-white shadow-sm">
           <table id="routing-review" class="w-full text-sm">
             <thead class="border-b border-stone-200 bg-stone-50 text-left text-[11px] uppercase tracking-wide text-stone-500">
               <tr>

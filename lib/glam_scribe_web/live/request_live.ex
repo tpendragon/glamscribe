@@ -69,7 +69,7 @@ defmodule GlamScribeWeb.RequestLive do
   def render(%{live_action: :new} = assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div class="mx-auto grid max-w-5xl gap-10 py-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      <div class="mx-auto grid grid-cols-[minmax(0,1fr)] max-w-5xl gap-10 py-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <section aria-labelledby="request-heading">
           <p class="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-amber-800">
             <span class="h-px w-6 bg-amber-700/60" /> Ask for a collection
@@ -214,7 +214,7 @@ defmodule GlamScribeWeb.RequestLive do
           </.link>
         </div>
 
-        <dl class="mt-6 grid gap-3 text-sm sm:grid-cols-[9rem_minmax(0,1fr)]">
+        <dl class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-3 text-sm sm:grid-cols-[9rem_minmax(0,1fr)]">
           <dt class="font-medium text-stone-600">Link</dt>
           <dd id="request-url" class="break-all text-stone-900">{@request.url}</dd>
           <dt class="font-medium text-stone-600">Library</dt>

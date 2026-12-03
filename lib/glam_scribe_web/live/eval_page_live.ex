@@ -157,7 +157,7 @@ defmodule GlamScribeWeb.EvalPageLive do
 
         <section class="flex min-w-0 flex-col gap-4 p-4">
           <%!-- run switcher --%>
-          <div class="overflow-hidden rounded-lg border border-stone-200 bg-white shadow-sm">
+          <div class="relative overflow-x-auto rounded-lg border border-stone-200 bg-white shadow-sm">
             <table id="page-runs" class="w-full text-xs">
               <thead class="bg-stone-50 text-left text-[10px] uppercase tracking-wide text-stone-500">
                 <tr>

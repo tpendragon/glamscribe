@@ -214,7 +214,7 @@ defmodule GlamScribeWeb.Admin.RequestsLive do
           <h2 class="mb-3 flex items-center gap-2 text-sm font-semibold text-stone-700">
             <.icon name="hero-queue-list" class="size-4" /> Recent requests
           </h2>
-          <div class="overflow-x-auto">
+          <div class="relative overflow-x-auto">
             <table class="w-full text-sm">
               <thead class="border-b border-stone-200 text-left text-[11px] uppercase tracking-wide text-stone-600">
                 <tr>

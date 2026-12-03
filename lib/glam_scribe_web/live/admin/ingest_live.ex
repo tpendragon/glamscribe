@@ -227,7 +227,7 @@ defmodule GlamScribeWeb.Admin.IngestLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope} section={:admin}>
-      <div class="grid gap-6 lg:grid-cols-[12rem_minmax(0,1fr)]">
+      <div class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[12rem_minmax(0,1fr)]">
         <nav id="admin-nav" class="flex flex-row flex-wrap gap-1 text-sm lg:flex-col">
           <p class="hidden px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-stone-400 lg:block">
             Admin
@@ -329,7 +329,7 @@ defmodule GlamScribeWeb.Admin.IngestLive do
               >
                 {@new_token.token}
               </code>
-              <pre class="mt-2 overflow-x-auto rounded bg-stone-900 p-2 text-xs text-stone-100"><code phx-no-curly-interpolation>OCR_RUNTIME=gguf mix ocr.volunteer --server <%= GlamScribeWeb.Endpoint.url() %> --token THE_TOKEN</code></pre>
+              <pre class="mt-2 relative overflow-x-auto rounded bg-stone-900 p-2 text-xs text-stone-100"><code phx-no-curly-interpolation>OCR_RUNTIME=gguf mix ocr.volunteer --server <%= GlamScribeWeb.Endpoint.url() %> --token THE_TOKEN</code></pre>
               <button
                 id="dismiss-cli-token"
                 phx-click="dismiss_token"
@@ -360,39 +360,41 @@ defmodule GlamScribeWeb.Admin.IngestLive do
               </button>
             </.form>
 
-            <table class="mt-4 w-full text-sm">
-              <thead class="border-b border-stone-200 text-left text-[11px] uppercase tracking-wide text-stone-500">
-                <tr>
-                  <th class="py-1.5 font-medium">Worker</th>
-                  <th class="py-1.5 font-medium">Issued by</th>
-                  <th class="py-1.5 font-medium">Issued</th>
-                  <th class="py-1.5"></th>
-                </tr>
-              </thead>
-              <tbody id="cli-accounts" phx-update="stream" class="divide-y divide-stone-100">
-                <tr id="cli-accounts-empty" class="hidden only:table-row">
-                  <td colspan="4" class="py-4 text-center text-xs text-stone-400">
-                    No command-line tokens issued yet.
-                  </td>
-                </tr>
-                <tr :for={{dom_id, a} <- @streams.cli_accounts} id={dom_id}>
-                  <td class="py-1.5 font-medium">{a.name}</td>
-                  <td class="py-1.5 text-xs text-stone-500">{a.issued_by}</td>
-                  <td class="py-1.5 text-xs tabular-nums text-stone-500">{date(a.inserted_at)}</td>
-                  <td class="py-1.5 text-right">
-                    <button
-                      id={"revoke-#{a.id}"}
-                      phx-click="revoke_token"
-                      phx-value-id={a.id}
-                      data-confirm={"Revoke #{a.name}'s token? Their worker stops getting pages."}
-                      class="text-xs text-red-700 transition hover:underline"
-                    >
-                      revoke
-                    </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="relative overflow-x-auto mt-4">
+              <table class="w-full text-sm">
+                <thead class="border-b border-stone-200 text-left text-[11px] uppercase tracking-wide text-stone-500">
+                  <tr>
+                    <th class="py-1.5 font-medium">Worker</th>
+                    <th class="py-1.5 font-medium">Issued by</th>
+                    <th class="py-1.5 font-medium">Issued</th>
+                    <th class="py-1.5"></th>
+                  </tr>
+                </thead>
+                <tbody id="cli-accounts" phx-update="stream" class="divide-y divide-stone-100">
+                  <tr id="cli-accounts-empty" class="hidden only:table-row">
+                    <td colspan="4" class="py-4 text-center text-xs text-stone-400">
+                      No command-line tokens issued yet.
+                    </td>
+                  </tr>
+                  <tr :for={{dom_id, a} <- @streams.cli_accounts} id={dom_id}>
+                    <td class="py-1.5 font-medium">{a.name}</td>
+                    <td class="py-1.5 text-xs text-stone-500">{a.issued_by}</td>
+                    <td class="py-1.5 text-xs tabular-nums text-stone-500">{date(a.inserted_at)}</td>
+                    <td class="py-1.5 text-right">
+                      <button
+                        id={"revoke-#{a.id}"}
+                        phx-click="revoke_token"
+                        phx-value-id={a.id}
+                        data-confirm={"Revoke #{a.name}'s token? Their worker stops getting pages."}
+                        class="text-xs text-red-700 transition hover:underline"
+                      >
+                        revoke
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </section>
 
           <section
@@ -427,76 +429,78 @@ defmodule GlamScribeWeb.Admin.IngestLive do
               />
             </.form>
 
-            <table class="w-full text-sm">
-              <thead class="border-b border-stone-200 text-left text-[11px] uppercase tracking-wide text-stone-500">
-                <tr>
-                  <th class="py-1.5 font-medium">Worker</th>
-                  <th class="py-1.5 font-medium">Token</th>
-                  <th class="py-1.5 text-right font-medium">Live readings</th>
-                  <th class="py-1.5 font-medium">Joined</th>
-                  <th class="py-1.5"></th>
-                </tr>
-              </thead>
-              <tbody id="volunteer-rows" phx-update="stream" class="divide-y divide-stone-100">
-                <tr id="volunteers-empty" class="hidden only:table-row">
-                  <td colspan="5" class="py-4 text-center text-xs text-stone-400">
-                    No volunteers found.
-                  </td>
-                </tr>
-                <tr
-                  :for={{dom_id, %{account: a, readings: n}} <- @streams.volunteers}
-                  id={dom_id}
-                  class={["transition-colors", a.suspended_at && "bg-red-50/60"]}
-                >
-                  <td class="py-1.5 font-medium">
-                    {a.name}
-                    <span
-                      :if={a.suspended_at}
-                      id={"suspended-#{a.id}"}
-                      title={"by #{a.suspended_by}"}
-                      class="ml-1 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-700"
-                    >
-                      suspended
-                    </span>
-                  </td>
-                  <td class="py-1.5 text-xs text-stone-500">
-                    {if a.admin_issued, do: "command line", else: "browser"}
-                  </td>
-                  <td class="py-1.5 text-right text-xs tabular-nums text-stone-600">{n}</td>
-                  <td class="py-1.5 text-xs tabular-nums text-stone-500">{date(a.inserted_at)}</td>
-                  <td class="space-x-3 py-1.5 text-right">
-                    <button
-                      :if={is_nil(a.suspended_at)}
-                      id={"suspend-#{a.id}"}
-                      phx-click="suspend_volunteer"
-                      phx-value-id={a.id}
-                      data-confirm={"Suspend #{a.name}? Their token stops working."}
-                      class="text-xs text-red-700 transition hover:underline"
-                    >
-                      suspend
-                    </button>
-                    <button
-                      :if={a.suspended_at}
-                      id={"unsuspend-#{a.id}"}
-                      phx-click="unsuspend_volunteer"
-                      phx-value-id={a.id}
-                      class="text-xs text-stone-700 transition hover:underline"
-                    >
-                      unsuspend
-                    </button>
-                    <button
-                      id={"rollback-#{a.id}"}
-                      phx-click="rollback_volunteer"
-                      phx-value-id={a.id}
-                      data-confirm={"Roll back all of #{a.name}'s readings and routes? This can't be undone."}
-                      class="text-xs text-red-700 transition hover:underline"
-                    >
-                      roll back
-                    </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="relative overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead class="border-b border-stone-200 text-left text-[11px] uppercase tracking-wide text-stone-500">
+                  <tr>
+                    <th class="py-1.5 font-medium">Worker</th>
+                    <th class="py-1.5 font-medium">Token</th>
+                    <th class="py-1.5 text-right font-medium">Live readings</th>
+                    <th class="py-1.5 font-medium">Joined</th>
+                    <th class="py-1.5"></th>
+                  </tr>
+                </thead>
+                <tbody id="volunteer-rows" phx-update="stream" class="divide-y divide-stone-100">
+                  <tr id="volunteers-empty" class="hidden only:table-row">
+                    <td colspan="5" class="py-4 text-center text-xs text-stone-400">
+                      No volunteers found.
+                    </td>
+                  </tr>
+                  <tr
+                    :for={{dom_id, %{account: a, readings: n}} <- @streams.volunteers}
+                    id={dom_id}
+                    class={["transition-colors", a.suspended_at && "bg-red-50/60"]}
+                  >
+                    <td class="py-1.5 font-medium">
+                      {a.name}
+                      <span
+                        :if={a.suspended_at}
+                        id={"suspended-#{a.id}"}
+                        title={"by #{a.suspended_by}"}
+                        class="ml-1 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-700"
+                      >
+                        suspended
+                      </span>
+                    </td>
+                    <td class="py-1.5 text-xs text-stone-500">
+                      {if a.admin_issued, do: "command line", else: "browser"}
+                    </td>
+                    <td class="py-1.5 text-right text-xs tabular-nums text-stone-600">{n}</td>
+                    <td class="py-1.5 text-xs tabular-nums text-stone-500">{date(a.inserted_at)}</td>
+                    <td class="space-x-3 py-1.5 text-right">
+                      <button
+                        :if={is_nil(a.suspended_at)}
+                        id={"suspend-#{a.id}"}
+                        phx-click="suspend_volunteer"
+                        phx-value-id={a.id}
+                        data-confirm={"Suspend #{a.name}? Their token stops working."}
+                        class="text-xs text-red-700 transition hover:underline"
+                      >
+                        suspend
+                      </button>
+                      <button
+                        :if={a.suspended_at}
+                        id={"unsuspend-#{a.id}"}
+                        phx-click="unsuspend_volunteer"
+                        phx-value-id={a.id}
+                        class="text-xs text-stone-700 transition hover:underline"
+                      >
+                        unsuspend
+                      </button>
+                      <button
+                        id={"rollback-#{a.id}"}
+                        phx-click="rollback_volunteer"
+                        phx-value-id={a.id}
+                        data-confirm={"Roll back all of #{a.name}'s readings and routes? This can't be undone."}
+                        class="text-xs text-red-700 transition hover:underline"
+                      >
+                        roll back
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </section>
         </div>
       </div>

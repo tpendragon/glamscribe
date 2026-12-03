@@ -43,14 +43,20 @@ defmodule GlamScribeWeb.Layouts do
   def app(assigns) do
     ~H"""
     <header class="sticky top-0 z-30 border-b border-stone-200 bg-white/90 backdrop-blur">
-      <div class="flex h-11 items-center gap-4 px-4">
-        <.link navigate={~p"/"} class="flex items-center gap-2 font-semibold tracking-tight">
+      <%!-- phones: icon-only nav and no wordmark, and the breadcrumb truncates,
+           so the bar never sets the page wider than the screen --%>
+      <div class="flex h-11 min-w-0 items-center gap-2 px-3 sm:gap-4 sm:px-4">
+        <.link
+          navigate={~p"/"}
+          class="flex shrink-0 items-center gap-2 font-semibold tracking-tight"
+          aria-label="GlamScribe"
+        >
           <span class="grid size-6 place-items-center rounded bg-stone-900 text-[11px] font-bold text-amber-300">
             Aa
           </span>
-          <span class="text-sm">GlamScribe</span>
+          <span class="hidden text-sm sm:inline">GlamScribe</span>
         </.link>
-        <nav class="flex items-center gap-1 text-sm">
+        <nav id="main-nav" class="flex shrink-0 items-center gap-0.5 text-sm sm:gap-1">
           <.nav_link navigate={~p"/"} active={@section == :library} icon="hero-book-open">
             Library
           </.nav_link>
@@ -87,11 +93,15 @@ defmodule GlamScribeWeb.Layouts do
             Jobs
           </.nav_link>
         </nav>
-        <div :if={@crumbs != []} class="flex min-w-0 items-center gap-2 text-sm text-stone-500">
+        <div
+          :if={@crumbs != []}
+          id="crumbs"
+          class="flex min-w-0 items-center gap-1 text-sm text-stone-500 sm:gap-2"
+        >
           <.icon name="hero-chevron-right-mini" class="size-4 shrink-0 text-stone-300" />
           <div class="flex min-w-0 items-center gap-2 truncate">{render_slot(@crumbs)}</div>
         </div>
-        <div id="session-links" class="ml-auto flex shrink-0 items-center gap-3 text-sm">
+        <div id="session-links" class="ml-auto flex shrink-0 items-center gap-1 text-sm sm:gap-3">
           <%= if admin?(@current_scope) do %>
             <span id="admin-email" class="hidden text-xs text-stone-500 sm:inline">
               {@current_scope.email}
@@ -100,9 +110,11 @@ defmodule GlamScribeWeb.Layouts do
               id="sign-out"
               href={~p"/logout"}
               method="delete"
-              class="rounded px-2 py-1 text-stone-500 transition-colors hover:bg-stone-50 hover:text-stone-900"
+              title="Sign out"
+              class="flex items-center gap-1.5 rounded px-1.5 py-1 text-stone-500 transition-colors hover:bg-stone-50 hover:text-stone-900"
             >
-              Sign out
+              <.icon name="hero-arrow-right-start-on-rectangle" class="size-4 shrink-0" />
+              <span class="sr-only md:not-sr-only">Sign out</span>
             </.link>
           <% end %>
           <a
@@ -152,8 +164,9 @@ defmodule GlamScribeWeb.Layouts do
         )
       ]}
     >
-      <.icon name={@icon} class="size-4" />
-      {render_slot(@inner_block)}
+      <.icon name={@icon} class="size-4 shrink-0" />
+      <%!-- icon-only on phones; the label stays for screen readers --%>
+      <span class="sr-only md:not-sr-only">{render_slot(@inner_block)}</span>
     </.link>
     """
   end

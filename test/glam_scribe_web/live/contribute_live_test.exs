@@ -98,8 +98,6 @@ defmodule GlamScribeWeb.ContributeLiveTest do
   end
 
   test "start/stop drive the browser worker and results update the session", %{conn: conn} do
-    Application.put_env(:glam_scribe, :serve_browser_worker, true)
-    on_exit(fn -> Application.delete_env(:glam_scribe, :serve_browser_worker) end)
     {:ok, _, token} = Volunteer.register("Lovelace")
     {:ok, view, _} = live(conn, ~p"/contribute")
     render_hook(view, "restore", %{"token" => token})
@@ -283,6 +281,33 @@ defmodule GlamScribeWeb.ContributeLiveTest do
     assert has_element?(view, "#no-webgpu")
     refute has_element?(view, "#run-form")
     # deployments that don't serve the worker: GlamScribeWeb.VolunteerStaticTest
+  end
+
+  test "phones are asked to use a computer (the models outgrow a phone tab), but may try",
+       %{conn: conn} do
+    {:ok, _, token} = Volunteer.register("Lovelace")
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    render_hook(view, "restore", %{"token" => token})
+
+    render_hook(view, "capabilities", %{"webgpu" => true, "mobile" => true})
+    assert has_element?(view, "#phone-notice", "laptop or desktop")
+    refute has_element?(view, "#run-form")
+
+    view |> element("#phone-anyway") |> render_click()
+    refute has_element?(view, "#phone-notice")
+    assert has_element?(view, "#run-form")
+  end
+
+  test "desktops (and older clients that don't say) get the run form", %{conn: conn} do
+    {:ok, _, token} = Volunteer.register("Hopper")
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    render_hook(view, "restore", %{"token" => token})
+
+    for caps <- [%{"webgpu" => true, "mobile" => false}, %{"webgpu" => true}] do
+      render_hook(view, "capabilities", caps)
+      refute has_element?(view, "#phone-notice")
+      assert has_element?(view, "#run-form")
+    end
   end
 
   test "contributions from anyone appear live", %{conn: conn} do

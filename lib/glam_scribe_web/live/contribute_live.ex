@@ -54,6 +54,8 @@ defmodule GlamScribeWeb.ContributeLive do
      |> assign(:token, nil)
      |> assign(:new_token, nil)
      |> assign(:webgpu, nil)
+     |> assign(:phone?, false)
+     |> assign(:phone_anyway?, false)
      |> assign(:running, false)
      |> assign(:status, nil)
      |> assign(:session, %{pages: 0, sorted: 0, last: nil})
@@ -149,8 +151,15 @@ defmodule GlamScribeWeb.ContributeLive do
   def handle_event("dismiss_token", _params, socket),
     do: {:noreply, assign(socket, :new_token, nil)}
 
-  def handle_event("capabilities", %{"webgpu" => webgpu}, socket),
-    do: {:noreply, assign(socket, :webgpu, webgpu == true)}
+  def handle_event("capabilities", %{"webgpu" => webgpu} = caps, socket),
+    do:
+      {:noreply,
+       socket |> assign(:webgpu, webgpu == true) |> assign(:phone?, caps["mobile"] == true)}
+
+  # a phone's tab is killed (and reloaded) when the reading models outgrow its
+  # memory; someone with a big tablet can still try
+  def handle_event("phone_anyway", _params, socket),
+    do: {:noreply, assign(socket, :phone_anyway?, true)}
 
   # --- running ------------------------------------------------------------
 
@@ -259,7 +268,7 @@ defmodule GlamScribeWeb.ContributeLive do
       <section class="relative overflow-hidden bg-stone-900 text-stone-100">
         <div class="absolute inset-0 opacity-[0.07] [background-image:radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:18px_18px]">
         </div>
-        <div class="relative mx-auto grid max-w-7xl gap-8 px-4 py-12 md:grid-cols-[1.4fr_1fr] md:items-end">
+        <div class="relative mx-auto grid grid-cols-[minmax(0,1fr)] max-w-7xl gap-8 px-4 py-12 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:items-end">
           <div>
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">
               Collections from university libraries
@@ -296,7 +305,7 @@ defmodule GlamScribeWeb.ContributeLive do
         </div>
       </section>
 
-      <div class="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <div class="mx-auto grid grid-cols-[minmax(0,1fr)] max-w-7xl gap-6 px-4 py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <%!-- left: this browser --%>
         <section
           id="volunteer-panel"
@@ -349,6 +358,26 @@ defmodule GlamScribeWeb.ContributeLive do
                 Chrome or Edge{if @admin?, do: ", or use the command-line worker below", else: ""}.
               </p>
 
+              <div
+                :if={@webgpu != false and @phone? and !@phone_anyway?}
+                id="phone-notice"
+                class="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200"
+              >
+                <p>
+                  Reading pages takes models of a few hundred megabytes, more memory than a phone
+                  gives a browser tab, so the tab would crash and reload. Please volunteer from a
+                  laptop or desktop with Chrome or Edge.
+                </p>
+                <button
+                  type="button"
+                  id="phone-anyway"
+                  phx-click="phone_anyway"
+                  class="mt-2 text-xs font-medium text-amber-800 underline decoration-amber-400 underline-offset-2 transition hover:text-amber-950"
+                >
+                  Try anyway (large tablets)
+                </button>
+              </div>
+
               <p
                 :if={!@browser_worker?}
                 id="no-browser-worker"
@@ -358,7 +387,7 @@ defmodule GlamScribeWeb.ContributeLive do
               </p>
 
               <form
-                :if={@browser_worker? and @webgpu != false}
+                :if={@browser_worker? and @webgpu != false and (!@phone? or @phone_anyway?)}
                 id="run-form"
                 phx-submit="start"
                 class="mt-4 space-y-3"
@@ -505,7 +534,7 @@ defmodule GlamScribeWeb.ContributeLive do
             <summary class="cursor-pointer font-medium text-stone-800">
               Command-line worker (admin-issued tokens; faster, more accurate models)
             </summary>
-            <pre class="mt-2 overflow-x-auto rounded bg-stone-900 p-3 text-xs text-stone-100"><code phx-no-curly-interpolation>mix ocr.fetch_models chandra2-q4
+            <pre class="mt-2 relative overflow-x-auto rounded bg-stone-900 p-3 text-xs text-stone-100"><code phx-no-curly-interpolation>mix ocr.fetch_models chandra2-q4
     llama-server --models-preset native/llama/models.ini --port 8090 &amp;
     OCR_RUNTIME=gguf mix ocr.volunteer --server <%= GlamScribeWeb.Endpoint.url() %> --token YOUR_TOKEN</code></pre>
           </details>
@@ -566,91 +595,95 @@ defmodule GlamScribeWeb.ContributeLive do
               Pages no browser model reads well enough wait for a better model.
             <% end %>
           </p>
-          <table id="demand" class="mt-3 w-full text-sm">
-            <thead class="text-left text-xs uppercase tracking-wide text-stone-400">
-              <tr>
-                <th class="py-1 font-medium">Model</th>
-                <th class="py-1 text-right font-medium">Pages waiting</th>
-                <th class="py-1 text-right font-medium">Readers online</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-stone-100">
-              <tr id="demand-route">
-                <td class="py-1.5">Page picker <span class="text-stone-400">(any browser)</span></td>
-                <td class="py-1.5 text-right tabular-nums">{@summary.demand.to_route}</td>
-                <td class="py-1.5 text-right tabular-nums">{@summary.demand.sorters}</td>
-              </tr>
-            </tbody>
-            <tbody
-              :for={
-                {group, title, note} <-
-                  [{:browser, "Read in a browser", "start reading above"}] ++
-                    if(@admin?,
-                      do: [
-                        {:cli, "Queued for the command-line worker",
-                         "no browser model is close enough on these"}
-                      ],
-                      else: []
-                    )
-              }
-              id={"demand-#{group}"}
-              class="divide-y divide-stone-100"
-            >
-              <tr>
-                <th colspan="3" class="pt-4 pb-1 text-left text-xs font-semibold text-stone-600">
-                  {title} <span class="font-normal text-stone-400">· {note}</span>
-                </th>
-              </tr>
-              <tr
-                :if={demand_group(@summary.demand, group) == []}
-                id={"demand-#{group}-empty"}
+          <div class="relative overflow-x-auto mt-3">
+            <table id="demand" class="w-full text-sm">
+              <thead class="text-left text-xs uppercase tracking-wide text-stone-400">
+                <tr>
+                  <th class="py-1 font-medium">Model</th>
+                  <th class="py-1 text-right font-medium">Pages waiting</th>
+                  <th class="py-1 text-right font-medium">Readers online</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stone-100">
+                <tr id="demand-route">
+                  <td class="py-1.5">
+                    Page picker <span class="text-stone-400">(any browser)</span>
+                  </td>
+                  <td class="py-1.5 text-right tabular-nums">{@summary.demand.to_route}</td>
+                  <td class="py-1.5 text-right tabular-nums">{@summary.demand.sorters}</td>
+                </tr>
+              </tbody>
+              <tbody
+                :for={
+                  {group, title, note} <-
+                    [{:browser, "Read in a browser", "start reading above"}] ++
+                      if(@admin?,
+                        do: [
+                          {:cli, "Queued for the command-line worker",
+                           "no browser model is close enough on these"}
+                        ],
+                        else: []
+                      )
+                }
+                id={"demand-#{group}"}
+                class="divide-y divide-stone-100"
               >
-                <td colspan="3" class="py-1.5 text-xs text-stone-400">Nothing waiting.</td>
-              </tr>
-              <tr :for={row <- demand_group(@summary.demand, group)} id={"demand-#{row.pipeline}"}>
-                <td class="py-1.5">
-                  <.pipeline id={row.pipeline} />
-                  <span class="text-stone-400">{runs_where(row.pipeline)}</span>
-                  <div class="mt-0.5 flex flex-wrap gap-1">
-                    <span
-                      :for={r <- row.reasons}
-                      class="rounded bg-stone-100 px-1.5 py-0.5 text-[11px] text-stone-600"
-                    >
-                      {GlamScribe.PageRouter.describe_reason(r.reason)} · {r.pages}
-                    </span>
-                  </div>
-                </td>
-                <td class="py-1.5 text-right align-top tabular-nums">{row.waiting}</td>
-                <td class="py-1.5 text-right align-top tabular-nums">
-                  <%= if row.hosts == 0 do %>
-                    <span class="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700">
-                      nobody running it
-                    </span>
-                  <% else %>
-                    {row.hosts}
-                  <% end %>
-                </td>
-              </tr>
-            </tbody>
-            <tbody :if={!@admin?} id="demand-non-browser">
-              <tr>
-                <td class="pt-4 pb-1.5 text-xs text-stone-500">
-                  Waiting for {PipelineVisibility.neutral()}
-                </td>
-                <td
-                  id="demand-non-browser-count"
-                  class="pt-4 pb-1.5 text-right align-top tabular-nums"
+                <tr>
+                  <th colspan="3" class="pt-4 pb-1 text-left text-xs font-semibold text-stone-600">
+                    {title} <span class="font-normal text-stone-400">· {note}</span>
+                  </th>
+                </tr>
+                <tr
+                  :if={demand_group(@summary.demand, group) == []}
+                  id={"demand-#{group}-empty"}
                 >
-                  {@summary.demand.non_browser_waiting}
-                </td>
-                <td></td>
-              </tr>
-            </tbody>
-          </table>
+                  <td colspan="3" class="py-1.5 text-xs text-stone-400">Nothing waiting.</td>
+                </tr>
+                <tr :for={row <- demand_group(@summary.demand, group)} id={"demand-#{row.pipeline}"}>
+                  <td class="py-1.5">
+                    <.pipeline id={row.pipeline} />
+                    <span class="text-stone-400">{runs_where(row.pipeline)}</span>
+                    <div class="mt-0.5 flex flex-wrap gap-1">
+                      <span
+                        :for={r <- row.reasons}
+                        class="rounded bg-stone-100 px-1.5 py-0.5 text-[11px] text-stone-600"
+                      >
+                        {GlamScribe.PageRouter.describe_reason(r.reason)} · {r.pages}
+                      </span>
+                    </div>
+                  </td>
+                  <td class="py-1.5 text-right align-top tabular-nums">{row.waiting}</td>
+                  <td class="py-1.5 text-right align-top tabular-nums">
+                    <%= if row.hosts == 0 do %>
+                      <span class="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700">
+                        nobody running it
+                      </span>
+                    <% else %>
+                      {row.hosts}
+                    <% end %>
+                  </td>
+                </tr>
+              </tbody>
+              <tbody :if={!@admin?} id="demand-non-browser">
+                <tr>
+                  <td class="pt-4 pb-1.5 text-xs text-stone-500">
+                    Waiting for {PipelineVisibility.neutral()}
+                  </td>
+                  <td
+                    id="demand-non-browser-count"
+                    class="pt-4 pb-1.5 text-right align-top tabular-nums"
+                  >
+                    {@summary.demand.non_browser_waiting}
+                  </td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
-      <div class="mx-auto grid max-w-7xl gap-6 px-4 pb-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <div class="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-6 px-4 pb-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <section class="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
           <h2 class="flex items-center gap-2 text-lg font-semibold">
             <.icon name="hero-trophy" class="size-5 text-amber-600" /> Volunteers
@@ -658,27 +691,29 @@ defmodule GlamScribeWeb.ContributeLive do
           <p class="mt-1 text-xs text-stone-500">
             Accuracy is measured on hidden pages whose text is already known.
           </p>
-          <table id="leaderboard" class="mt-3 w-full text-sm">
-            <thead class="text-left text-xs uppercase tracking-wide text-stone-400">
-              <tr>
-                <th class="py-1 font-medium">Volunteer</th>
-                <th class="py-1 text-right font-medium">Pages</th>
-                <th class="py-1 text-right font-medium">Accuracy</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-stone-100">
-              <tr :for={row <- @summary.leaderboard} id={"lb-#{row.worker}"}>
-                <td class="py-1.5">{row.worker}</td>
-                <td class="py-1.5 text-right tabular-nums">{row.pages}</td>
-                <td class="py-1.5 text-right tabular-nums">
-                  <.accuracy cer={row.mean_cer} n={row.gold_pages} />
-                </td>
-              </tr>
-              <tr :if={@summary.leaderboard == []}>
-                <td colspan="3" class="py-4 text-center text-stone-400">Nobody yet.</td>
-              </tr>
-            </tbody>
-          </table>
+          <div class="relative overflow-x-auto mt-3">
+            <table id="leaderboard" class="w-full text-sm">
+              <thead class="text-left text-xs uppercase tracking-wide text-stone-400">
+                <tr>
+                  <th class="py-1 font-medium">Volunteer</th>
+                  <th class="py-1 text-right font-medium">Pages</th>
+                  <th class="py-1 text-right font-medium">Accuracy</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stone-100">
+                <tr :for={row <- @summary.leaderboard} id={"lb-#{row.worker}"}>
+                  <td class="py-1.5">{row.worker}</td>
+                  <td class="py-1.5 text-right tabular-nums">{row.pages}</td>
+                  <td class="py-1.5 text-right tabular-nums">
+                    <.accuracy cer={row.mean_cer} n={row.gold_pages} />
+                  </td>
+                </tr>
+                <tr :if={@summary.leaderboard == []}>
+                  <td colspan="3" class="py-4 text-center text-stone-400">Nobody yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </section>
 
         <section class="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
@@ -732,7 +767,10 @@ defmodule GlamScribeWeb.ContributeLive do
 
         export default {
           mounted() {
-            this.pushEvent("capabilities", { webgpu: !!navigator.gpu })
+            // phones: Client Hints where Chrome has them, else the user agent
+            const mobile = navigator.userAgentData?.mobile ??
+              /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+            this.pushEvent("capabilities", { webgpu: !!navigator.gpu, mobile })
             const saved = read()
             if (saved) this.pushEvent("restore", { token: saved })
             const prefs = readInst()

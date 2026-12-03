@@ -39,7 +39,7 @@ defmodule GlamScribeWeb.ModelsLive do
             routing review use the short names; this is what's behind them.
           </p>
         </div>
-        <div class="grid gap-3 md:grid-cols-2">
+        <div class="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
           <section
             :for={{id, m} <- @rows}
             id={GlamScribe.PipelineInfo.anchor(id)}

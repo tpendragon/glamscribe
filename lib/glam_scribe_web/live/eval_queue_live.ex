@@ -99,7 +99,7 @@ defmodule GlamScribeWeb.EvalQueueLive do
             for={@form}
             id="enqueue-form"
             phx-submit="enqueue"
-            class="grid gap-3 sm:grid-cols-5 sm:items-end"
+            class="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-5 sm:items-end"
           >
             <.input field={@form[:pipeline]} type="select" label="Pipeline" options={@pipelines} />
             <.input
@@ -152,32 +152,34 @@ defmodule GlamScribeWeb.EvalQueueLive do
         <section>
           <h2 class="mb-2 text-sm font-semibold">Oban :evals queue</h2>
           <p :if={@jobs == []} class="text-sm text-stone-500">Queue empty.</p>
-          <table :if={@jobs != []} class="w-full text-sm">
-            <thead class="text-left text-xs text-stone-500">
-              <tr>
-                <th class="py-1">job</th><th>pipeline</th><th>mode</th><th>notes</th><th>state</th><th>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr :for={j <- @jobs} id={"job-#{j.id}"} class="border-t border-stone-100">
-                <td class="py-1 tabular-nums">{j.id}</td>
-                <td class="font-medium">{j.args["pipeline"]}</td>
-                <td>{if j.args["layout"] == false, do: "whole page", else: "layout"}</td>
-                <td class="text-stone-600">{j.args["notes"]}</td>
-                <td>{j.state}</td>
-                <td class="text-right">
-                  <button
-                    :if={j.state != "executing" and Scope.admin?(@current_scope)}
-                    id={"cancel-#{j.id}"}
-                    phx-click="cancel"
-                    phx-value-id={j.id}
-                    class="text-xs text-red-700 hover:underline"
-                  >cancel</button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <div :if={@jobs != []} class="relative overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="text-left text-xs text-stone-500">
+                <tr>
+                  <th class="py-1">job</th><th>pipeline</th><th>mode</th><th>notes</th><th>state</th><th>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr :for={j <- @jobs} id={"job-#{j.id}"} class="border-t border-stone-100">
+                  <td class="py-1 tabular-nums">{j.id}</td>
+                  <td class="font-medium">{j.args["pipeline"]}</td>
+                  <td>{if j.args["layout"] == false, do: "whole page", else: "layout"}</td>
+                  <td class="text-stone-600">{j.args["notes"]}</td>
+                  <td>{j.state}</td>
+                  <td class="text-right">
+                    <button
+                      :if={j.state != "executing" and Scope.admin?(@current_scope)}
+                      id={"cancel-#{j.id}"}
+                      phx-click="cancel"
+                      phx-value-id={j.id}
+                      class="text-xs text-red-700 hover:underline"
+                    >cancel</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </section>
 
         <section>

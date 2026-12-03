@@ -93,7 +93,7 @@ defmodule GlamScribeWeb.EvalsLive do
               No finished eval runs yet.
             </div>
           <% else %>
-            <div class="overflow-x-auto rounded-lg border border-stone-200 bg-white shadow-sm">
+            <div class="relative overflow-x-auto rounded-lg border border-stone-200 bg-white shadow-sm">
               <table id="eval-matrix" class="w-full text-sm">
                 <thead class="border-b border-stone-200 bg-stone-50 text-[11px] uppercase tracking-wide text-stone-500">
                   <tr>
@@ -177,7 +177,7 @@ defmodule GlamScribeWeb.EvalsLive do
             <h2 class="text-lg font-semibold tracking-tight">Runs</h2>
             <span class="text-xs text-stone-500">{@run_count} runs</span>
           </div>
-          <div class="overflow-x-auto rounded-lg border border-stone-200 bg-white shadow-sm">
+          <div class="relative overflow-x-auto rounded-lg border border-stone-200 bg-white shadow-sm">
             <table class="w-full text-sm">
               <thead class="border-b border-stone-200 bg-stone-50 text-left text-[11px] uppercase tracking-wide text-stone-500">
                 <tr>
@@ -242,7 +242,7 @@ defmodule GlamScribeWeb.EvalsLive do
 
         <section>
           <h2 class="mb-2 text-sm font-semibold">Eval pages by category</h2>
-          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <.link
               :for={{cat, pages} <- @page_groups}
               navigate={~p"/evals/categories/#{cat}"}

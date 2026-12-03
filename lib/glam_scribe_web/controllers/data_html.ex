@@ -64,7 +64,7 @@ defmodule GlamScribeWeb.DataHTML do
 
   def field_table(assigns) do
     ~H"""
-    <div class="overflow-x-auto rounded-lg ring-1 ring-stone-200">
+    <div class="relative overflow-x-auto rounded-lg ring-1 ring-stone-200">
       <table id={@id} class="w-full text-left text-sm">
         <thead class="bg-stone-50 text-xs uppercase tracking-wide text-stone-500">
           <tr>

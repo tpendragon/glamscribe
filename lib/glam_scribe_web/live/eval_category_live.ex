@@ -72,7 +72,10 @@ defmodule GlamScribeWeb.EvalCategoryLive do
           {@hidden_pages} {if @hidden_pages == 1, do: "page is", else: "pages are"} hidden: used to check volunteers (the means include them).
         </p>
 
-        <section id="category-pages" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <section
+          id="category-pages"
+          class="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        >
           <.link
             :for={p <- @pages}
             id={"category-page-#{p.id}"}
@@ -103,7 +106,7 @@ defmodule GlamScribeWeb.EvalCategoryLive do
           </.link>
         </section>
 
-        <section class="overflow-x-auto rounded-lg border border-stone-200 bg-white">
+        <section class="relative overflow-x-auto rounded-lg border border-stone-200 bg-white">
           <table class="w-full text-sm">
             <thead class="border-b border-stone-200 bg-stone-50 text-[11px] uppercase tracking-wide text-stone-500">
               <tr>
