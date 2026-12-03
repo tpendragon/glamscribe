@@ -86,13 +86,48 @@ export async function stitch(plan, maxSide, get) {
   return canvas.convertToBlob({ type: "image/jpeg", quality: 0.92 });
 }
 
+// A library's stand-in for an image it won't serve (Columbia redirects to
+// `.../placeholder:unavailable/...`): not a page to read.
+const PLACEHOLDER = /\/placeholder(:|%3A)/i;
+
+// An image the library can't give us: the page should be skipped, not read.
+export class ImageUnavailable extends Error {}
+
+const host = (url) => { try { return new URL(url).host; } catch { return url; } };
+
+/**
+ * `f(url)`, again after a pause when the request fails outright (fetch
+ * throws: a dropped connection or timeout, as a busy library's throttling
+ * causes). HTTP errors are answers, returned as they are. The last failure
+ * names the library and URL (a bare "Failed to fetch" doesn't).
+ */
+export async function fetchRetry(f, url, { tries = 3, wait = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  for (let i = 1; ; i++) {
+    try {
+      const res = await f(url);
+      if (res.url && PLACEHOLDER.test(res.url)) {
+        throw new ImageUnavailable(`${host(url)} has no image for this page (it served a placeholder): ${url}`);
+      }
+      return res;
+    } catch (e) {
+      if (e instanceof ImageUnavailable) throw e;
+      if (i >= tries) {
+        throw new ImageUnavailable(`couldn't reach ${host(url)} (${e?.message || e}) after ${tries} tries: ${url}`);
+      }
+      await wait(2000 * 2 ** (i - 1));
+    }
+  }
+}
+
 /**
  * The image as `{blob, url}`: `url` is one to show for it (a stitched
  * image has none of its own; see planImage's `preview`).
- * `opts.fetch` and `opts.stitch` are for tests.
+ * Throws ImageUnavailable when the library can't serve it.
+ * `opts.fetch`, `opts.stitch` and `opts.wait` are for tests.
  */
 export async function fetchImage(service, maxSide, opts = {}) {
-  const f = opts.fetch || fetch;
+  const raw = opts.fetch || fetch;
+  const f = (url) => fetchRetry(raw, url, opts.wait ? { wait: opts.wait } : {});
   const join = opts.stitch || stitch;
   const get = async (url) => {
     const res = await f(url);

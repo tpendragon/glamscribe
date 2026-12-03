@@ -3,9 +3,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 // worker.js is a Web Worker module: give it the globals it touches on load
-globalThis.postMessage = () => {};
+const posted = [];
+globalThis.postMessage = (m) => posted.push(m);
 globalThis.onmessage = null;
-const { unrotateBox, toPage, layoutRegions, regionsInPageCoords, uprightTurn } = await import("../worker.js");
+const { unrotateBox, toPage, layoutRegions, regionsInPageCoords, uprightTurn, pageImage, supervise, backoffMs, Fatal } = await import("../worker.js");
 
 test("unrotateBox matches GlamScribe.Regions.unrotate/4 (its doctests)", () => {
   assert.deepEqual(unrotateBox([10, 20, 30, 60], 90, 200, 100), [20, 70, 60, 90]);
@@ -42,4 +43,52 @@ test("layout boxes on the upright image land in the page's own pixels", () => {
 
   // upright pages only scale
   assert.deepEqual(toPage([100, 100, 300, 200], 0, 1000, 2000, { width: 2000, height: 4000 }), [200, 200, 600, 400]);
+});
+
+test("a page whose image can't be fetched is skipped (and said), not the end of the run", async () => {
+  posted.length = 0;
+  const paused = [];
+  const r = await pageImage("https://iiif.example.edu/x", 1600, "p1",
+    async () => { throw new Error("couldn't reach iiif.example.edu (Failed to fetch) after 3 tries"); },
+    async (ms) => paused.push(ms));
+  assert.equal(r, null);
+  assert.deepEqual(paused, [5000]);
+  assert.match(posted.at(-1).msg, /^skipped page p1: couldn't reach iiif\.example\.edu/);
+
+  const ok = await pageImage("s", 512, "p2", async (s, side) => ({ blob: `${s}@${side}` }));
+  assert.deepEqual(ok, { blob: "s@512" });
+});
+
+test("after anything unexpected the worker starts over after a pause; only a Fatal error stops it", async () => {
+  const paused = [];
+  const pause = async (ms) => paused.push(ms);
+
+  // the coordinator unreachable (a deploy): a fresh worker in 15 s, then longer
+  posted.length = 0;
+  await supervise({ token: "t", failures: 0, resume: { x: 1 } },
+    async () => { throw new TypeError("Failed to fetch"); }, pause);
+  assert.match(posted[0].msg, /something went wrong \(Failed to fetch\); starting again in 15 s/);
+  assert.deepEqual(posted[1], { type: "restart", cfg: { token: "t", failures: 1, resume: null } });
+
+  posted.length = 0;
+  await supervise({ failures: 3 }, async () => { throw new Error("x"); }, pause);
+  assert.equal(posted[1].cfg.failures, 4);
+  assert.deepEqual(paused, [15_000, 120_000]);
+
+  // a page went through before the failure: back to the shortest wait
+  posted.length = 0;
+  await supervise({ failures: 6 }, async (cfg, state) => { state.progressed = true; throw new Error("x"); }, pause);
+  assert.equal(posted[1].cfg.failures, 1);
+
+  // a refused token: stop, saying why
+  posted.length = 0;
+  await supervise({}, async () => { throw new Fatal("the coordinator refused this browser's token (HTTP 401)"); }, pause);
+  assert.deepEqual(posted, [{ type: "error", msg: "the coordinator refused this browser's token (HTTP 401)" }]);
+
+  // a run that ends normally (once: nothing to do) just ends
+  posted.length = 0;
+  await supervise({}, async () => {}, pause);
+  assert.deepEqual(posted, []);
+
+  assert.deepEqual([1, 2, 3, 5, 6, 10].map(backoffMs), [15_000, 30_000, 60_000, 240_000, 300_000, 300_000]);
 });

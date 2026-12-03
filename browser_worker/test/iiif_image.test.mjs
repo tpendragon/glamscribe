@@ -1,7 +1,7 @@
 // node --test browser_worker/test/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { planImage, fetchImage, sizedUrl } from "../iiif_image.js";
+import { planImage, fetchImage, fetchRetry, sizedUrl, ImageUnavailable } from "../iiif_image.js";
 
 const S = "https://triclops.example.edu/iiif/2/standard/cul:x";
 // Columbia's (an Image API 2, level 0 server): three fixed sizes, 512 px tiles
@@ -88,4 +88,35 @@ test("other failures are the page's error, not a reason to look further", async 
   // a listed size that then fails
   await assert.rejects(fetchImage(S, 512, { fetch: fakeFetch({ [`${S}/info.json`]: columbia, [`${S}/full/521,/0/default.jpg`]: 500 }) }),
     /HTTP 500/);
+});
+
+const noWait = async () => {};
+
+test("a request that fails outright is tried again, then named with its library", async () => {
+  let n = 0;
+  const flaky = async (url) => {
+    if (++n < 3) throw new TypeError("Failed to fetch");
+    return { ok: true, status: 200, url, blob: async () => "img" };
+  };
+  const r = await fetchImage(S, 1600, { fetch: flaky, wait: noWait });
+  assert.equal(r.blob, "img");
+  assert.equal(n, 3);
+
+  const waits = [];
+  const down = async () => { throw new TypeError("Failed to fetch"); };
+  await assert.rejects(fetchRetry(down, sizedUrl(S, 1600), { wait: async (ms) => waits.push(ms) }), (e) =>
+    e instanceof ImageUnavailable && /couldn't reach triclops\.example\.edu \(Failed to fetch\) after 3 tries/.test(e.message));
+  assert.deepEqual(waits, [2000, 4000]);
+});
+
+test("a redirect to a library's placeholder image is no image, not a page to read", async () => {
+  const placeholder = async (url) => ({ ok: true, status: 200, blob: async () => "grey",
+    url: "https://triclops.example.edu/iiif/2/standard/placeholder:unavailable/full/!1600,1600/0/default.jpg" });
+  await assert.rejects(fetchImage(S, 1600, { fetch: placeholder, wait: noWait }),
+    (e) => e instanceof ImageUnavailable && /served a placeholder/.test(e.message));
+  // HTTP errors are answers: not retried
+  let n = 0;
+  const gone = async (url) => { n++; return { ok: false, status: 503, url }; };
+  await assert.rejects(fetchImage(S, 512, { fetch: gone, wait: noWait }), /HTTP 503/);
+  assert.equal(n, 1);
 });

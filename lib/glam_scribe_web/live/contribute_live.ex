@@ -820,7 +820,13 @@ defmodule GlamScribeWeb.ContributeLive do
           spawn(cfg) {
             this.stop()
             this.worker = new Worker("/volunteer/worker.js", { type: "module" })
-            this.worker.onerror = (e) => this.send("worker", { type: "error", msg: e.message || "worker failed to load" })
+            // the worker script didn't load (the site mid-deploy, say): try
+            // again shortly rather than stopping the volunteer's run
+            this.worker.onerror = (e) => {
+              this.send("worker", { type: "log", msg: `the worker didn't start (${e.message || "it failed to load"}); trying again in 30 s` })
+              this.stop()
+              this.retrySpawn = setTimeout(() => this.spawn(cfg), 30_000)
+            }
             this.worker.onmessage = ({ data }) => {
               if (data.type === "restart") {
                 this.spawn(data.cfg)
@@ -836,7 +842,7 @@ defmodule GlamScribeWeb.ContributeLive do
             }
             this.worker.postMessage(cfg)
           },
-          stop() { this.worker?.terminate(); this.worker = null },
+          stop() { clearTimeout(this.retrySpawn); this.worker?.terminate(); this.worker = null },
           // progress is only for the screen: while the page's connection is
           // down (a background tab's), drop it. A queued event would time out,
           // and LiveView recovers from that with a full reload, killing the
