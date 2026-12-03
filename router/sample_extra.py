@@ -15,6 +15,8 @@ Usage (from router/):
       random pre-1900 Internet Archive texts scanned by libraries (not Google)
   .venv/bin/python sample_extra.py princeton-ms --per 3
       more interior pages from the Princeton manuscripts already sampled
+  .venv/bin/python sample_extra.py princeton [--languages Urdu,Persian,Arabic,Sindhi]
+      modern printed pages (pamphlets, booklets, ...) in those languages
 
 Pages land in data/images/<id>.jpg at !512,512 (a level 0 server's listed
 size or tiles, downscaled here) and are appended to data/pages.jsonl with
@@ -22,11 +24,13 @@ size or tiles, downscaled here) and are appended to data/pages.jsonl with
 """
 import argparse
 import concurrent.futures as cf
+import glob
 import hashlib
 import io
 import json
 import os
 import random
+import re
 import sys
 import threading
 import time
@@ -239,6 +243,76 @@ def cmd_princeton_ms(a):
     run(jobs[: a.n], a.workers)
 
 
+PDC_SEARCH = "https://digital-collections.princeton.edu/search"
+PDC_ITEM = re.compile(r'href="/i/[^"]*/item/([0-9a-f-]{36})"')
+
+
+def pdc_items(filters, pages=3):
+    """Item ids from Princeton Digital Collections search result pages."""
+    ids = []
+    for page in range(1, pages + 1):
+        qs = [("q", "")] + [(f"filter[{k}][]", v) for k, v in filters] + [("per_page", "50"), ("page", str(page))]
+        body = get(PDC_SEARCH + "?" + urllib.parse.urlencode(qs)).decode("utf-8", "replace")
+        found = list(dict.fromkeys(PDC_ITEM.findall(body)))
+        ids += found
+        if len(found) < 50:
+            break
+    return list(dict.fromkeys(ids))
+
+
+def figgy_manifest(uuid):
+    for kind in ("scanned_resources", "ephemera_folders"):
+        url = f"https://figgy.princeton.edu/concern/{kind}/{uuid}/manifest"
+        try:
+            get_json(url)
+            return url
+        except Exception:  # noqa: BLE001 - the other kind
+            pass
+    return None
+
+
+def eval_item_ids():
+    ids = set()
+    for p in glob.glob(os.path.join(os.path.dirname(ROOT), "evals", "pages*.json")):
+        for e in json.load(open(p)):
+            if isinstance(e, dict) and e.get("manifest_id"):
+                ids.add(e["manifest_id"])
+    return ids
+
+
+def cmd_princeton(a):
+    """Modern printed pages in the given languages and (non-manuscript)
+    formats: Princeton's Urdu, Persian and Arabic holdings are mostly
+    pamphlets and booklets, typeset (often InPage Nastaliq), which the
+    router called manuscript once its Arabic-script manuscripts outnumbered
+    them."""
+    have = existing()
+    taken = {json.loads(l)["item_id"] for l in open(PAGES)} | eval_item_ids()
+    rng = random.Random(a.seed)
+    jobs = []
+    for lang in a.languages.split(","):
+        cell = []
+        for fmt in a.formats.split(","):
+            cell += [(lang, fmt, i) for i in pdc_items([("language", lang), ("format", fmt)], a.result_pages)]
+        cell = [c for c in dict.fromkeys(cell) if c[2] not in taken]
+        rng.shuffle(cell)
+        print(f"{lang}: {len(cell)} candidate items", flush=True)
+        for lang_, fmt, uuid in cell[: a.n]:
+            taken.add(uuid)
+            jobs.append((lang_, fmt, uuid))
+
+    def one(job):
+        lang, fmt, uuid = job
+        url = figgy_manifest(uuid)
+        if not url:
+            return 0
+        return sample_manifest(url, f"princeton_{fmt.lower()}", a.per, have,
+                               {"item_id": uuid, "languages": [lang]})
+    with cf.ThreadPoolExecutor(a.workers) as ex:
+        total = sum(ex.map(one, jobs))
+    print(f"added {total} pages", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -257,9 +331,18 @@ def main():
     s.add_argument("--per", type=int, default=3)
     s.add_argument("--seed", type=int, default=7)
     s.add_argument("--workers", type=int, default=4)
+    s = sp.add_parser("princeton")
+    s.add_argument("--languages", default="Urdu,Persian,Arabic,Sindhi")
+    s.add_argument("--formats", default="Pamphlets,Booklets,Reports,Brochures,Serials,Leaflets,Book")
+    s.add_argument("--n", type=int, default=40, help="items per language")
+    s.add_argument("--per", type=int, default=2)
+    s.add_argument("--result-pages", type=int, default=2)
+    s.add_argument("--seed", type=int, default=7)
+    s.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
     os.makedirs(IMAGES, exist_ok=True)
-    {"manifests": cmd_manifests, "archive": cmd_archive, "princeton-ms": cmd_princeton_ms}[a.cmd](a)
+    {"manifests": cmd_manifests, "archive": cmd_archive, "princeton-ms": cmd_princeton_ms,
+     "princeton": cmd_princeton}[a.cmd](a)
 
 
 if __name__ == "__main__":

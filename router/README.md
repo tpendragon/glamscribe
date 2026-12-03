@@ -72,7 +72,8 @@ The split is by item (hash of item_id): 1,568 train / 257 held-out pages (196 it
 | mnv4-small @512, 25 ep | 2.5M | 0.720 / 0.341 | 0.852 / 0.563 | 0.825 / 0.748 | 0.969 | 0.844 | 0.625 / 0.925 / 0.95 |
 | mnv4-small @512, balanced, 60 ep (shipped until 2026-12-03) | **2.5M** | **0.685 / 0.429** | **0.860 / 0.572** | **0.844 / 0.769** | **0.981** | **0.842** | **0.725 / 0.90 / 0.90** |
 | efficientnet_b0 @512, balanced, 60 ep | 4.0M | 0.697 / 0.398 | 0.864 / 0.637 | 0.821 / 0.737 | 0.953 | 0.858 | 0.725 / 0.90 / 0.95 |
-| **mnv4-small @512, + photographed books, edges aug, cw^0.25 (shipped 2026-12-03)** | **2.5M** | **0.795 / 0.488** | **0.901 / 0.612** | **0.870 / 0.824** | **0.978** | **0.915** | **0.65 / 0.85 / 0.975** |
+| mnv4-small @512, + photographed books, edges aug, cw^0.25 (v2, 2026-12-03) | 2.5M | 0.795 / 0.488 | 0.901 / 0.612 | 0.870 / 0.824 | 0.978 | 0.915 | 0.65 / 0.85 / 0.975 |
+| **v3: + modern Arabic-script print (shipped 2026-12-03)** | **2.5M** | **0.780 / 0.392** | **0.887 / 0.589** | **0.873 / 0.807** | **0.977** | **0.884** | **0.625 / 0.85 / 0.925** |
 
 "Balanced" means rare-script and rare-material oversampling plus a `pos_weight` on the scripts BCE. This trades a little Latin-dominated exact-match accuracy for better rare-script recall. rotated_text has only 6 held-out positives, and the model essentially never fires it (F1 0–0.29), so treat it as unusable for now.
 
@@ -97,6 +98,13 @@ The material head called left-hand pages of printed books photographed open `man
 The held-out split now has 453 pages, and the old model scores 0.863 material accuracy on it. Pages called manuscript in the misrouted book (pp. 330-352): 10/23 with the old model, 0/23 with the new one. Ivy+ printed pages called manuscript: 10/88, now 1/88.
 
 Run: `train.py --arch mobilenetv4_conv_small --size 512 --epochs 60 --cw-power 0.25 --name mnv4_512_edges_cw25_v2`. Hub commit `2241e91c`.
+
+**v3 (same day).** v2 called a typeset 2014 Urdu booklet page `manuscript_premodern` (0.48 vs 0.43 printed). The added Princeton manuscripts are mostly Arabic-script, so Arabic-script pages were 252 manuscript to 145 printed. `sample_extra.py princeton` added 274 modern Urdu, Persian, Arabic and Sindhi pages (pamphlets, booklets, reports, books).
+- Arabic-script print eval pages called printed: old 6/15, v2 5/15, v3 15/15.
+- Held-out material accuracy (now 487 pages): 0.887 (v2 0.885).
+- Trade-offs: 3/43 Princeton manuscript pages called printed, and two Japanese woodblock eval pages missed. Neither costs reading quality: browser-chandra2 reads those woodblock pages at least as well as lighton4b, and Arabic manuscripts on the print route go to browsers (19.5% vs 17.5% CER).
+
+Run name `mnv4_512_v3`; Hub commit `de80f376`.
 
 ## Known confusions
 - **Scripts:** small or rare scripts collapse to `latin`. On the eval pages, the shipped model predicts medieval Greek, both Hebrew prints, medieval Hebrew and the Chinese TOCs as latin, the Greek poster as cyrillic, the Chinese table as arabic, and the woodblock kanji as kana or other. The Russian magazine pages are correct. Cyrillic vs Latin is the weakest common pair (F1 0.56). The teacher reads these correctly at 512 px, so the student is short of data, not resolution.
