@@ -57,6 +57,19 @@ defmodule GlamScribe.InstitutionsTest do
                )
     end
 
+    test "accepts any public website, not only .edu ones" do
+      for {url, domain} <- [
+            {"https://iiif.bodleian.ox.ac.uk/iiif/manifest/x.json", "iiif.bodleian.ox.ac.uk"},
+            {"https://www.e-codices.unifr.ch/metadata/iiif/x/manifest.json",
+             "e-codices.unifr.ch"},
+            {"https://gallica.bnf.fr/iiif/ark:/12148/x/manifest.json", "gallica.bnf.fr"},
+            {"https://example.com/manifest", "example.com"},
+            {"https://evil.edu.example.com/manifest", "evil.edu.example.com"}
+          ] do
+        assert {:ok, %{domain: ^domain}} = Institutions.validate_request_url(url), url
+      end
+    end
+
     test "refuses everything else, with a reason" do
       for {url, reason} <- [
             {"", :blank},
@@ -73,18 +86,22 @@ defmodule GlamScribe.InstitutionsTest do
             {"https://user@figgy.princeton.edu/manifest", :credentials},
             {"https://figgy.princeton.edu:8443/manifest", :port},
             {"https://figgy.princeton.edu:80/manifest", :port},
-            {"https://example.com/manifest", :not_edu},
-            {"https://evil.edu.example.com/manifest", :not_edu},
-            {"https://princeton.edu.evil.com/manifest", :not_edu},
-            {"https://figgy.princeton.edu./manifest", :not_edu},
-            {"https://edu/manifest", :not_edu},
-            {"https://.edu/manifest", :not_edu},
-            {"https://127.0.0.1/manifest", :not_edu},
-            {"https://[::1]/manifest", :not_edu},
-            {"https://localhost/manifest", :not_edu},
-            {"https://foo_bar.edu/manifest", :not_edu},
-            {"https://-bad.edu/manifest", :not_edu},
-            {"https://princetonedu/manifest", :not_edu}
+            {"https://figgy.princeton.edu./manifest", :not_public},
+            {"https://edu/manifest", :not_public},
+            {"https://.edu/manifest", :not_public},
+            {"https://127.0.0.1/manifest", :not_public},
+            {"https://10.0.0.1/manifest", :not_public},
+            {"https://[::1]/manifest", :not_public},
+            {"https://[fdaa::3]/manifest", :not_public},
+            {"https://localhost/manifest", :not_public},
+            {"https://foo.localhost/manifest", :not_public},
+            {"https://glamscribe-db.internal/manifest", :not_public},
+            {"https://glamscribe.flycast/manifest", :not_public},
+            {"https://printer.local/manifest", :not_public},
+            {"https://foo_bar.edu/manifest", :not_public},
+            {"https://-bad.edu/manifest", :not_public},
+            {"https://princetonedu/manifest", :not_public},
+            {"https://x.123/manifest", :not_public}
           ] do
         assert Institutions.validate_request_url(url) == {:error, reason}, inspect(url)
         assert is_binary(Institutions.error_message(reason))

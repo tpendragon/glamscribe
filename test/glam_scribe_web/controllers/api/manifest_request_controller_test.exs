@@ -81,7 +81,7 @@ defmodule GlamScribeWeb.Api.ManifestRequestControllerTest do
     for {params, field} <- [
           {%{}, "url"},
           {%{url: "http://example.edu/m.json"}, "url"},
-          {%{url: "https://example.com/m.json"}, "url"},
+          {%{url: "https://localhost/m.json"}, "url"},
           {%{url: ["x"]}, "url"},
           {%{url: @yale, email: "nope"}, "email"}
         ] do

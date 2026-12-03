@@ -1,9 +1,9 @@
 defmodule GlamScribeWeb.RequestLive do
   @moduledoc """
-  Anyone can ask us to queue an item from a university library
+  Anyone can ask us to queue an item from a library, archive or museum
   (`/request`), and follow what happened to the request
   (`/request/:public_id`). See `GlamScribe.ManifestRequests` for the checks
-  (an `https` link on a `.edu` website, a per-address limit) and why
+  (an `https` link on a public website, a per-address limit) and why
   nothing is fetched before an admin approves the institution.
 
   No sign-in: the status page's address is the requester's handle on it.
@@ -75,10 +75,10 @@ defmodule GlamScribeWeb.RequestLive do
             <span class="h-px w-6 bg-amber-700/60" /> Ask for a collection
           </p>
           <h1 id="request-heading" class="font-text text-3xl tracking-tight text-stone-900">
-            Request pages from a university library
+            Request pages from a library
           </h1>
           <p class="mt-3 text-base leading-relaxed text-stone-700">
-            Many university libraries show old books and papers online as pictures. Send us the
+            Many libraries, archives and museums show old books and papers online as pictures. Send us the
             link to one of them and we'll add it to the queue, so volunteers can turn its pages
             into text that anyone can search and read.
           </p>
@@ -94,7 +94,7 @@ defmodule GlamScribeWeb.RequestLive do
               field={@form[:url]}
               type="url"
               label="Link to the item"
-              hint="Copy the address of the item's IIIF manifest from the library's website. It must start with https:// and come from a website ending in .edu."
+              hint="Copy the address of the item's IIIF manifest from the library's website. It must start with https://."
               placeholder="https://library.example.edu/iiif/item/manifest"
               autocomplete="off"
               required

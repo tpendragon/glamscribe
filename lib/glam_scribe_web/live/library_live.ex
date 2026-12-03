@@ -219,10 +219,10 @@ defmodule GlamScribeWeb.LibraryLive do
           </li>
           <li id="intro-request">
             <.way icon="hero-building-library" title="Ask for a collection">
-              Know of digitized books at a university library? Send us the link. Once we have
+              Know of digitized books at a library, archive or museum? Send us the link. Once we have
               checked the library, its pages join the queue for volunteers to read.
               <:action navigate={~p"/request"} id="intro-request-link">
-                Request pages from a university library
+                Request pages from a library
               </:action>
             </.way>
           </li>
@@ -250,9 +250,8 @@ defmodule GlamScribeWeb.LibraryLive do
               each other and against pages with known text.
             </p>
             <p>
-              Anyone may ask us to queue a manifest from a <code class="font-mono">.edu</code>
-              website. We fetch nothing from a new institution until an admin has approved its
-              domain. Results are published as JSON Lines records and as IIIF annotations on a
+              Anyone may ask us to queue a manifest from a library, archive or museum website.
+              We fetch nothing from a new institution until an admin has approved its domain. Results are published as JSON Lines records and as IIIF annotations on a
               copy of each manifest; see <.link
                 href={~p"/data"}
                 class="text-amber-900 underline underline-offset-2"

@@ -83,6 +83,10 @@ config :glam_scribe,
 
 config :glam_scribe, image_cache: nil
 
+# requested hosts resolve to a public address without DNS (GlamScribe.PublicAddress);
+# tests of the address check pass ManifestRequests.ingest/2 their own :resolve
+config :glam_scribe, request_resolve: fn _host -> {:ok, [{93, 184, 215, 14}]} end
+
 # digital-collections scraping: no politeness pauses
 config :glam_scribe, GlamScribe.Collections, item_delay_ms: 0
 

@@ -22,7 +22,7 @@ defmodule GlamScribeWeb.RequestLiveTest do
     assert has_element?(view, "h1#request-heading")
     assert has_element?(view, "#request-form label[for='request_url']")
     assert has_element?(view, "#request_url[type='url'][aria-describedby='request_url-hint']")
-    assert has_element?(view, "#request_url-hint", ".edu")
+    assert has_element?(view, "#request_url-hint", "https://")
     assert has_element?(view, "textarea#request_note[aria-describedby='request_note-hint']")
     assert has_element?(view, "#request_email-hint", "never shown publicly")
   end
@@ -30,10 +30,10 @@ defmodule GlamScribeWeb.RequestLiveTest do
   test "errors are shown next to the field and announced with it", %{conn: conn} do
     {:ok, view, _} = live(conn, ~p"/request")
 
-    view |> form("#request-form", request: %{url: "https://example.com/m"}) |> render_change()
+    view |> form("#request-form", request: %{url: "https://localhost/m"}) |> render_change()
 
     view
-    |> form("#request-form", request: %{url: "https://example.com/m", note: "x"})
+    |> form("#request-form", request: %{url: "https://localhost/m", note: "x"})
     |> render_submit()
 
     assert has_element?(view, "#request_url[aria-invalid='true']")
@@ -43,7 +43,7 @@ defmodule GlamScribeWeb.RequestLiveTest do
              "#request_url[aria-describedby='request_url-hint request_url-error']"
            )
 
-    assert has_element?(view, "#request_url-error", ".edu")
+    assert has_element?(view, "#request_url-error", "public website")
     assert Repo.aggregate(ManifestRequest, :count) == 0
 
     view

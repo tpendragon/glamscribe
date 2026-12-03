@@ -3,7 +3,7 @@ defmodule GlamScribe.ManifestRequests do
   The public's requests to queue a manifest from another institution.
 
   Anyone may ask (`create/2`, from `/request`): the URL must be `https` on a
-  `.edu` host (`GlamScribe.Institutions.validate_request_url/1`). A request
+  public website (`GlamScribe.Institutions.validate_request_url/1`). A request
   for a domain we haven't approved waits (`"pending"`), and nothing is
   fetched from it, until an admin approves the domain
   (`GlamScribe.Institutions.approve/2`, which enqueues its requests). A
@@ -11,7 +11,8 @@ defmodule GlamScribe.ManifestRequests do
 
   The ingest job (`GlamScribe.Workers.IngestRequest`, `ingest/1`) reads the
   manifest through the normal IIIF path, with redirects followed only to
-  URLs that pass the same checks on the same domain, and creates the item
+  URLs that pass the same checks on the same domain, each host resolving
+  only to public addresses (`GlamScribe.PublicAddress.public_host?/2`), and creates the item
   (`GlamScribe.Library.ingest_manifest/2`). A manifest whose item already
   exists only links the request to it: requests never re-offer or reset an
   existing item's pages.
@@ -27,7 +28,7 @@ defmodule GlamScribe.ManifestRequests do
   import Ecto.Query
   require Logger
   alias Ecto.Changeset
-  alias GlamScribe.{IIIF, Institutions, Library, RateLimiter, Repo}
+  alias GlamScribe.{IIIF, Institutions, Library, PublicAddress, RateLimiter, Repo}
   alias GlamScribe.Library.{Institution, Item, ManifestRequest}
 
   @hour_ms 3_600_000
@@ -242,6 +243,9 @@ defmodule GlamScribe.ManifestRequests do
   job passes `false` until its last attempt) the request stays pending, its
   `error` says we'll try again, and the result is `{:error, {:busy,
   reason}}`.
+
+  `:resolve` (tests) looks hosts up instead of DNS
+  (`GlamScribe.PublicAddress.resolve/1`; `config :glam_scribe, :request_resolve`).
   """
   def ingest(%ManifestRequest{} = req, opts \\ []) do
     req = Repo.preload(req, [:institution, :item], force: true)
@@ -257,12 +261,16 @@ defmodule GlamScribe.ManifestRequests do
         queued(req, item)
 
       true ->
-        fetch_and_ingest(req, Keyword.get(opts, :final, true))
+        resolve =
+          opts[:resolve] ||
+            Application.get_env(:glam_scribe, :request_resolve, &PublicAddress.resolve/1)
+
+        fetch_and_ingest(req, Keyword.get(opts, :final, true), resolve)
     end
   end
 
-  defp fetch_and_ingest(req, final?) do
-    case fetch(req.url, req.institution.domain) do
+  defp fetch_and_ingest(req, final?, resolve) do
+    case fetch(req.url, req.institution.domain, resolve) do
       {:ok, m} ->
         case Repo.get(Item, m.id) do
           # the same item under another URL: link, don't touch it
@@ -312,23 +320,31 @@ defmodule GlamScribe.ManifestRequests do
   @max_redirects 3
 
   # the manifest, following redirects only to URLs that pass the request
-  # checks on the same domain (so an approved host can't point us anywhere)
-  defp fetch(url, domain, hops \\ 0) do
+  # checks on the same domain (so an approved host can't point us anywhere),
+  # each host resolving only to public addresses (so a name pointed at our
+  # own network can't either)
+  defp fetch(url, domain, resolve, hops \\ 0) do
     case Institutions.validate_request_url(url) do
-      {:ok, %{url: url, domain: ^domain}} ->
-        case IIIF.fetch_manifest(url, redirect: false) do
-          {:error, {:redirect, location}} when hops < @max_redirects ->
-            fetch(url |> URI.merge(location) |> URI.to_string(), domain, hops + 1)
-
-          {:error, {:redirect, _}} ->
-            {:error, :too_many_redirects}
-
-          other ->
-            other
-        end
+      {:ok, %{url: url, domain: ^domain, host: host}} ->
+        if PublicAddress.public_host?(host, resolve),
+          do: fetch_public(url, domain, resolve, hops),
+          else: {:error, {:not_public, host}}
 
       _ ->
         {:error, {:off_domain, url}}
+    end
+  end
+
+  defp fetch_public(url, domain, resolve, hops) do
+    case IIIF.fetch_manifest(url, redirect: false) do
+      {:error, {:redirect, location}} when hops < @max_redirects ->
+        fetch(url |> URI.merge(location) |> URI.to_string(), domain, resolve, hops + 1)
+
+      {:error, {:redirect, _}} ->
+        {:error, :too_many_redirects}
+
+      other ->
+        other
     end
   end
 
@@ -359,6 +375,9 @@ defmodule GlamScribe.ManifestRequests do
 
   def describe({:multi_volume, _}),
     do: "The link leads to a work in several volumes; please request one volume's manifest."
+
+  def describe({:not_public, host}),
+    do: "#{String.slice(host, 0, 200)} isn't a website on the public internet."
 
   def describe({:off_domain, url}),
     do:

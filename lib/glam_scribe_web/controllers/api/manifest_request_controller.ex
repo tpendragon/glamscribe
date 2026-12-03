@@ -1,14 +1,14 @@
 defmodule GlamScribeWeb.Api.ManifestRequestController do
   @moduledoc """
   The `/request` form as JSON (see `GlamScribe.ManifestRequests`): anyone may
-  ask for a IIIF manifest from a university library to be queued, with the
+  ask for a IIIF manifest from a library, archive or museum to be queued, with the
   same checks and limits as the form. No token is needed; an admin-issued
   (command-line) token, sent as `Authorization: Bearer <token>`, lifts the
   limit to `:trusted_per_hour` (default 500) for that token. Other valid
   tokens change nothing; an unknown one is a 401, a suspended one a 403.
 
       POST /api/v1/manifest_requests      -> 201 | 422 | 429
-        body: {"url": "https://<host>.edu/.../manifest.json",
+        body: {"url": "https://<host>/.../manifest.json",
                "note": "...",               (optional) for the admins
                "email": "..."}              (optional) for the admins
         201 a request (below). Asking again for a URL that is still waiting

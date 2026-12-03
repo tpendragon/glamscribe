@@ -11,19 +11,20 @@ defmodule GlamScribe.Institutions do
     * an admin ingest (`GlamScribe.Library.ingest/2`, collections, mix tasks)
       approves its domain implicitly (`ensure_approved/2`): admins are
       trusted, and ingesting from a domain is approving it;
-    * a public request (`GlamScribe.ManifestRequests`) for a `.edu` URL
-      creates it as `"pending"` (`ensure_requested/1`). Nothing is fetched
-      from a pending or rejected domain; `approve/2` enqueues its waiting
-      requests, `reject/2` rejects them.
+    * a public request (`GlamScribe.ManifestRequests`) for any public
+      website creates it as `"pending"` (`ensure_requested/1`). Nothing is
+      fetched from a pending or rejected domain; `approve/2` enqueues its
+      waiting requests, `reject/2` rejects them.
 
-  Public requests are limited to `.edu` hosts (`validate_request_url/1`),
-  which is also the SSRF guard: a host that must end in `.edu` can't be an
-  IP literal, `localhost`, or an internal name, and redirects are only
-  followed within the same approved domain (`GlamScribe.ManifestRequests`).
+  Public requests must name a public website (`validate_request_url/1`,
+  `GlamScribe.PublicAddress.public_name?/1`: no IP literal, `localhost`, or
+  internal name); at each fetch the host must also resolve only to public
+  addresses, and redirects are only followed within the same approved domain
+  (`GlamScribe.ManifestRequests`).
   """
 
   import Ecto.Query
-  alias GlamScribe.{ManifestRequests, Repo}
+  alias GlamScribe.{ManifestRequests, PublicAddress, Repo}
   alias GlamScribe.Library.{Institution, Item, ManifestRequest, Page}
 
   # ---- domains and URLs --------------------------------------------------------
@@ -64,19 +65,18 @@ defmodule GlamScribe.Institutions do
 
   def domain_for_url(_), do: nil
 
-  # one or more DNS labels, then "edu": no IP literal, port, or trailing dot
-  @edu_host ~r/\A(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+edu\z/
-
   @doc """
   Check a URL someone asks us to queue: `{:ok, %{url:, host:, domain:}}`
   (the URL normalised: host lowercased, fragment dropped) or
   `{:error, reason}` with reason one of `:blank`, `:invalid`, `:not_https`,
-  `:credentials`, `:port`, `:not_edu` (`error_message/1`).
+  `:credentials`, `:port`, `:not_public` (`error_message/1`).
 
       iex> GlamScribe.Institutions.validate_request_url("https://Figgy.Princeton.edu/concern/x/manifest#top")
       {:ok, %{url: "https://figgy.princeton.edu/concern/x/manifest", host: "figgy.princeton.edu", domain: "princeton.edu"}}
-      iex> GlamScribe.Institutions.validate_request_url("https://evil.edu.example.com/manifest")
-      {:error, :not_edu}
+      iex> GlamScribe.Institutions.validate_request_url("https://www.e-codices.unifr.ch/metadata/iiif/csg-0001/manifest.json")
+      {:ok, %{url: "https://www.e-codices.unifr.ch/metadata/iiif/csg-0001/manifest.json", host: "www.e-codices.unifr.ch", domain: "e-codices.unifr.ch"}}
+      iex> GlamScribe.Institutions.validate_request_url("https://localhost/manifest")
+      {:error, :not_public}
   """
   def validate_request_url(url) when is_binary(url) do
     url = String.trim(url)
@@ -88,7 +88,7 @@ defmodule GlamScribe.Institutions do
          :ok <- if(is_nil(uri.userinfo), do: :ok, else: {:error, :credentials}),
          :ok <- if(uri.port in [nil, 443], do: :ok, else: {:error, :port}),
          host = String.downcase(uri.host || ""),
-         :ok <- if(Regex.match?(@edu_host, host), do: :ok, else: {:error, :not_edu}) do
+         :ok <- if(PublicAddress.public_name?(host), do: :ok, else: {:error, :not_public}) do
       normalised = %URI{uri | host: host, fragment: nil, port: nil} |> URI.to_string()
       {:ok, %{url: normalised, host: host, domain: domain_for_host(host)}}
     end
@@ -113,8 +113,8 @@ defmodule GlamScribe.Institutions do
   def error_message(:credentials), do: "The link can't contain a user name or password."
   def error_message(:port), do: "The link can't include a port number (like :8080)."
 
-  def error_message(:not_edu),
-    do: "We can only accept links to university and college websites (addresses ending in .edu)."
+  def error_message(:not_public),
+    do: "The link must be to a public website (not an IP address or an internal name)."
 
   # ---- lookups -------------------------------------------------------------------
 

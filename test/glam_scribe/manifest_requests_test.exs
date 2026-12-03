@@ -80,13 +80,25 @@ defmodule GlamScribe.ManifestRequestsTest do
       refute_enqueued(worker: IngestRequest)
     end
 
+    test "any library's website, not only a .edu one, waits for approval the same way",
+         %{ip: ip} do
+      serve(%{})
+      url = "https://iiif.bodleian.ox.ac.uk/iiif/manifest/x.json"
+      assert {:ok, req} = create(%{"url" => url}, ip)
+      assert %ManifestRequest{status: "pending", url: ^url} = req
+      assert req.institution.domain == "iiif.bodleian.ox.ac.uk"
+      assert req.institution.status == "pending"
+      refute_received {:http, _}
+      refute_enqueued(worker: IngestRequest)
+    end
+
     test "invalid input is a changeset error on the url (or email)", %{ip: ip} do
       assert {:error, cs} = create(%{"url" => ""}, ip)
       assert %{url: ["Enter the link to the item."]} = errors_on(cs)
 
-      assert {:error, cs} = create(%{"url" => "https://example.com/manifest"}, ip)
+      assert {:error, cs} = create(%{"url" => "https://localhost/manifest"}, ip)
       assert %{url: [msg]} = errors_on(cs)
-      assert msg =~ ".edu"
+      assert msg =~ "public website"
       assert cs.action == :insert
 
       assert {:error, cs} = create(%{"url" => @yale, "email" => "not an email"}, ip)
@@ -284,6 +296,50 @@ defmodule GlamScribe.ManifestRequestsTest do
         assert req.status == "failed", inspect(routes)
         assert req.error =~ msg, "#{inspect(routes)}: #{req.error}"
       end
+    end
+
+    test "a host that resolves to our own network (or nowhere) is never fetched",
+         %{req: req, inst: inst} do
+      {:ok, _} = Institutions.approve(inst, "admin")
+      serve(%{@yale => manifest(@yale)})
+
+      for {addresses, why} <- [
+            {{:ok, [{10, 1, 2, 3}]}, "private"},
+            {{:ok, [{128, 36, 0, 1}, {0xFDAA, 0, 0, 0, 0, 0, 0, 2}]},
+             "one of them on Fly's network"},
+            {{:ok, [{127, 0, 0, 1}]}, "loopback"},
+            {{:error, :nxdomain}, "nowhere"}
+          ] do
+        Repo.update_all(from(r in ManifestRequest, where: r.id == ^req.id),
+          set: [status: "pending", error: nil]
+        )
+
+        assert {:ok, failed} =
+                 ManifestRequests.ingest(Repo.reload(req), resolve: fn _ -> addresses end)
+
+        assert failed.status == "failed", why
+        assert failed.error =~ "isn't a website on the public internet", why
+        refute_received {:http, _}
+      end
+    end
+
+    test "a redirect to a name on the same site that resolves privately isn't followed",
+         %{req: req, inst: inst} do
+      {:ok, _} = Institutions.approve(inst, "admin")
+      inner = "https://intranet.yale.edu/manifest"
+      serve(%{@yale => {:redirect, inner}, inner => manifest(inner)})
+
+      resolve = fn
+        "intranet.yale.edu" -> {:ok, [{192, 168, 1, 5}]}
+        _ -> {:ok, [{128, 36, 0, 1}]}
+      end
+
+      assert {:ok, %{status: "failed", error: error}} =
+               ManifestRequests.ingest(req, resolve: resolve)
+
+      assert error =~ "intranet.yale.edu isn't a website on the public internet"
+      assert_received {:http, @yale}
+      refute_received {:http, ^inner}
     end
 
     test "a busy library is asked again later, and only fails after the last try",
