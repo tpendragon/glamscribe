@@ -19,6 +19,14 @@ export function ortWasmPaths(ortEnv) {
   return cdnBase(version);
 }
 
+// ONNX Runtime warns, on every model load, about graph nodes it can't
+// pre-compute on the CPU for WebGPU and node placement: harmless, but Firefox
+// prints each with a stack trace. Errors still show. Set before a session is
+// created (the level is read when the runtime starts).
+export function quietOrt(ortEnv) {
+  ortEnv.logLevel = "error";
+}
+
 // transformers.js's runtime (its JSEP-less asyncify build, as the bundle expects)
 export function transformersWasmPaths(onnxEnv) {
   const base = cdnBase(onnxEnv?.versions?.web || TRANSFORMERS_ORT_VERSION);

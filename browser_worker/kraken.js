@@ -11,7 +11,7 @@
 // the evals measured). Steps, alternating JS (networks) and Python (geometry):
 //   prep_seg -> blla.onnx -> segment + prep_lines -> rec.onnx per line -> decode
 import * as ort from "./node_modules/onnxruntime-web/dist/ort.webgpu.bundle.min.mjs";
-import { ortWasmPaths } from "./ort_cdn.js";
+import { ortWasmPaths, quietOrt } from "./ort_cdn.js";
 import { readableRegions } from "./ocr.js";
 
 export const MODEL = "tpendragon/kraken-ppocrv6-medium-ONNX";
@@ -63,7 +63,8 @@ async function modelBase(localOnly) {
 async function loadPython(pyodideUrl) {
   const { loadPyodide } = await import(/* @vite-ignore */ `${pyodideUrl}pyodide.mjs`);
   const py = await loadPyodide({ indexURL: pyodideUrl });
-  await py.loadPackage(PACKAGES);
+  // its "Loading …/Loaded …" lines are noise in a volunteer's console
+  await py.loadPackage(PACKAGES, { messageCallback: () => {} });
   py.FS.mkdirTree("/kraken/kocr/bidi");
   for (const f of KOCR_FILES) {
     const src = await (await fetch(new URL(`./kocr/${f}`, import.meta.url))).text();
@@ -115,6 +116,7 @@ export async function loadKraken({ device = "webgpu", localOnly = true, base, py
   const t0 = performance.now();
   base ??= await modelBase(localOnly);
   ort.env.wasm.wasmPaths = ortWasmPaths(ort.env);
+  quietOrt(ort.env);
   const [segMeta, codec, python] = await Promise.all([
     fetch(`${base}blla.json`).then((r) => r.text()),
     fetch(`${base}ppocr_medium.codec.json`).then((r) => r.text()),

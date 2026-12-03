@@ -13,9 +13,11 @@
 //   const { width, height, regions } = await detect(imageBitmap)
 //   // regions: [{bbox: [x1, y1, x2, y2] in image pixels, label, score, order}]
 import * as ort from "./node_modules/onnxruntime-web/dist/ort.all.min.mjs";
-import { ortWasmPaths } from "./ort_cdn.js";
+import { ortWasmPaths, quietOrt } from "./ort_cdn.js";
 
 ort.env.wasm.wasmPaths = ortWasmPaths(ort.env);
+
+quietOrt(ort.env);
 
 export const MODEL_NAME = "PP-DocLayoutV3";
 const MAX_DETECTIONS = 300;

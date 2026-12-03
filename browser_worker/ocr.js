@@ -6,7 +6,7 @@
 import {
   AutoProcessor, AutoModelForImageTextToText, RawImage, TextStreamer, env,
 } from "./node_modules/@huggingface/transformers/dist/transformers.js"; // self-contained bundle (includes onnxruntime-web)
-import { transformersWasmPaths } from "./ort_cdn.js";
+import { transformersWasmPaths, quietOrt } from "./ort_cdn.js";
 
 export const RUNTIME = "transformers.js@4.3.2";
 
@@ -20,6 +20,7 @@ export function configure({ localOnly = true } = {}) {
   env.allowRemoteModels = !localOnly;
   // ORT's .wasm from jsDelivr, matching the bundle's onnxruntime (ort_cdn.js)
   env.backends.onnx.wasm.wasmPaths = transformersWasmPaths(env.backends.onnx);
+  quietOrt(env.backends.onnx);
 }
 
 // Per-model conventions (prompts match lib/glam_scribe/models.ex).

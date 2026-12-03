@@ -123,16 +123,24 @@ defmodule GlamScribeWeb.ContributeLive do
   end
 
   # the hook offers a token saved in this browser (or pasted by the user)
-  def handle_event("restore", %{"token" => token}, socket) when is_binary(token) do
+  # the hook sends the saved token on mount and again after a reconnect (a
+  # deploy restarts the server under it); `resume` says the volunteer was
+  # running, so they rejoin the queue without pressing Start again
+  def handle_event("restore", %{"token" => token} = params, socket) when is_binary(token) do
     with :ok <- GlamScribeWeb.Plugs.RateLimit.check_ip(socket.assigns.client_ip),
          {:ok, name} <- Volunteer.worker_for_token(String.trim(token)) do
-      {:noreply,
-       socket
-       |> assign(me: name, token: String.trim(token))
-       |> push_event("store_token", %{token: String.trim(token)})}
+      socket =
+        socket
+        |> assign(me: name, token: String.trim(token))
+        |> push_event("store_token", %{token: String.trim(token)})
+
+      {:noreply, resume(socket, params["resume"])}
     else
       {:error, secs} ->
-        {:noreply, put_flash(socket, :error, "Too many attempts; try again in #{wait(secs)}.")}
+        {:noreply,
+         socket
+         |> put_flash(:error, "Too many attempts; try again in #{wait(secs)}.")
+         |> push_event("retry_restore", %{after_ms: secs * 1000})}
 
       :error ->
         {:noreply,
@@ -166,25 +174,8 @@ defmodule GlamScribeWeb.ContributeLive do
   # the models this volunteer is willing to run; the worker loads one only
   # when pages are waiting for it
   def handle_event("start", params, socket) do
-    known = Enum.map(@models, &elem(&1, 1))
-    models = params |> get_in(["run", "models"]) |> List.wrap() |> Enum.filter(&(&1 in known))
-
-    institutions = params |> get_in(["run", "institutions"]) |> domains()
-
     if socket.assigns.token do
-      {:noreply,
-       socket
-       |> assign(
-         running: true,
-         allowed: models,
-         chosen_institutions: institutions,
-         status: "Checking what's needed…"
-       )
-       |> push_event("start", %{
-         token: socket.assigns.token,
-         models: models,
-         institutions: institutions
-       })}
+      {:noreply, run(socket, params["run"], true)}
     else
       {:noreply, socket}
     end
@@ -765,16 +756,16 @@ defmodule GlamScribeWeb.ContributeLive do
         const readInst = () => { try { const v = JSON.parse(localStorage.getItem(INST) || "[]"); return Array.isArray(v) ? v : [] } catch { return [] } }
         const writeInst = (v) => { try { localStorage.setItem(INST, JSON.stringify(v || [])) } catch {} }
 
+        // what this browser was running ({models, institutions}), kept until
+        // the volunteer presses Stop, so a reload (a deploy's new assets) or a
+        // reconnect (its server restart) rejoins the queue by itself
+        const RUN = "ocr_volunteer_running"
+        const readRun = () => { try { const v = JSON.parse(localStorage.getItem(RUN) || "null"); return v && typeof v === "object" ? v : null } catch { return null } }
+        const writeRun = (v) => { try { v ? localStorage.setItem(RUN, JSON.stringify(v)) : localStorage.removeItem(RUN) } catch {} }
+
         export default {
           mounted() {
-            // phones: Client Hints where Chrome has them, else the user agent
-            const mobile = navigator.userAgentData?.mobile ??
-              /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
-            this.pushEvent("capabilities", { webgpu: !!navigator.gpu, mobile })
-            const saved = read()
-            if (saved) this.pushEvent("restore", { token: saved })
-            const prefs = readInst()
-            if (prefs.length) this.pushEvent("institutions_pref", { institutions: prefs })
+            this.hello()
 
             this.el.addEventListener("submit", (e) => {
               if (e.target.id !== "token-form") return
@@ -784,14 +775,33 @@ defmodule GlamScribeWeb.ContributeLive do
             })
 
             this.handleEvent("store_token", ({ token }) => write(token))
-            this.handleEvent("forget_token", () => write(null))
-            this.handleEvent("stop", () => this.stop())
+            this.handleEvent("forget_token", () => { write(null); writeRun(null) })
+            this.handleEvent("retry_restore", ({ after_ms }) => {
+              clearTimeout(this.retry)
+              this.retry = setTimeout(() => this.hello(), Math.max(1000, after_ms || 0))
+            })
+            this.handleEvent("stop", () => { writeRun(null); this.stop() })
             this.handleEvent("start", ({ token, models, institutions }) => {
               writeInst(institutions)
+              writeRun({ models, institutions })
               this.start(token, models, institutions)
             })
           },
-          destroyed() { this.stop() },
+          // the server process is new after a reconnect: tell it everything again
+          reconnected() { this.hello() },
+          destroyed() { clearTimeout(this.retry); this.stop() },
+
+          hello() {
+            // phones: Client Hints where Chrome has them, else the user agent
+            const mobile = navigator.userAgentData?.mobile ??
+              /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+            this.pushEvent("capabilities", { webgpu: !!navigator.gpu, mobile })
+            const saved = read()
+            const run = readRun()
+            if (saved) this.pushEvent("restore", run ? { token: saved, resume: { ...run, alive: !!this.worker } } : { token: saved })
+            const prefs = readInst()
+            if (prefs.length) this.pushEvent("institutions_pref", { institutions: prefs })
+          },
 
           start(token, models, institutions = []) {
             this.spawn({ coordinator: location.origin, token, models, institutions, device: "webgpu", maxSide: 1024, once: false })
@@ -823,6 +833,35 @@ defmodule GlamScribeWeb.ContributeLive do
       </script>
     </Layouts.app>
     """
+  end
+
+  # `alive`: the browser's worker survived (a LiveView reconnect, not a
+  # reload), so only this fresh server process needs to know it's running
+  defp resume(socket, %{} = run), do: run(socket, run, run["alive"] != true)
+  defp resume(socket, _), do: socket
+
+  defp run(socket, run, spawn?) do
+    run = if is_map(run), do: run, else: %{}
+    known = Enum.map(@models, &elem(&1, 1))
+    models = run["models"] |> List.wrap() |> Enum.filter(&(&1 in known))
+    institutions = domains(run["institutions"])
+
+    socket =
+      assign(socket,
+        running: true,
+        allowed: models,
+        chosen_institutions: institutions,
+        status: if(spawn?, do: "Checking what's needed…", else: "Reconnected; still running.")
+      )
+
+    if spawn?,
+      do:
+        push_event(socket, "start", %{
+          token: socket.assigns.token,
+          models: models,
+          institutions: institutions
+        }),
+      else: socket
   end
 
   defp token_form(assigns) do

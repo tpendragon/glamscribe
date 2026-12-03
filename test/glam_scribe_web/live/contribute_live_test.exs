@@ -163,6 +163,57 @@ defmodule GlamScribeWeb.ContributeLiveTest do
     assert has_element?(view, "#start")
   end
 
+  test "a volunteer who was running rejoins the queue after a reload or reconnect",
+       %{conn: conn} do
+    {:ok, _, token} = Volunteer.register("Noether")
+    m = "tpendragon/LightOnOCR-3-1B-ONNX"
+
+    # a reload (a deploy's new assets): the worker is gone, so start a new one
+    {:ok, view, _} = live(conn, ~p"/contribute")
+
+    render_hook(view, "restore", %{
+      "token" => token,
+      "resume" => %{"models" => [m, "evil/model"], "institutions" => ["princeton.edu"]}
+    })
+
+    assert_push_event(view, "start", %{
+      token: ^token,
+      models: [^m],
+      institutions: ["princeton.edu"]
+    })
+
+    assert has_element?(view, "#stop")
+
+    # a reconnect (the server restarted under a live page): the browser's
+    # worker is still running, so the new server process only learns that
+    {:ok, view, _} = live(conn, ~p"/contribute")
+
+    render_hook(view, "restore", %{
+      "token" => token,
+      "resume" => %{"models" => [m], "institutions" => [], "alive" => true}
+    })
+
+    refute_push_event(view, "start", _)
+    assert has_element?(view, "#stop")
+    assert render(view) =~ "Reconnected; still running."
+
+    # a mangled resume still rejoins (with nothing chosen it only sorts)
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    render_hook(view, "restore", %{"token" => token, "resume" => %{"models" => "x"}})
+    assert_push_event(view, "start", %{models: []})
+
+    # no resume: signed in, not running; a bad token runs nothing
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    render_hook(view, "restore", %{"token" => token, "resume" => "yes"})
+    refute_push_event(view, "start", _)
+    assert has_element?(view, "#start")
+
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    render_hook(view, "restore", %{"token" => "nope", "resume" => %{"models" => [m]}})
+    refute_push_event(view, "start", _)
+    refute has_element?(view, "#stop")
+  end
+
   test "unknown models are dropped; with none allowed the browser only sorts", %{conn: conn} do
     {:ok, _, token} = Volunteer.register("Turing")
     {:ok, view, _} = live(conn, ~p"/contribute")

@@ -121,6 +121,9 @@ defmodule GlamScribeWeb.ContributeLimitsTest do
       refute has_element?(view, "#me")
       assert render(view) =~ "Too many attempts; try again in"
       assert render(view) =~ "seconds"
+      # the hook tries again by itself once the window has passed
+      assert_push_event(view, "retry_restore", %{after_ms: ms})
+      assert ms > 0
     end
   end
 

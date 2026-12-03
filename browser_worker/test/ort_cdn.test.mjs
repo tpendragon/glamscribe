@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ortWasmPaths, transformersWasmPaths, TRANSFORMERS_ORT_VERSION } from "../ort_cdn.js";
+import { ortWasmPaths, quietOrt, transformersWasmPaths, TRANSFORMERS_ORT_VERSION } from "../ort_cdn.js";
 
 const lock = JSON.parse(readFileSync(new URL("../package-lock.json", import.meta.url)));
 
@@ -29,4 +29,10 @@ test("no module points ORT at local .wasm any more", () => {
     assert.ok(!/wasmPaths\s*=\s*(new URL|\{\s*mjs: new URL)/.test(src), `${f} still serves .wasm itself`);
     assert.ok(src.includes("./ort_cdn.js"), `${f} doesn't use ort_cdn.js`);
   }
+});
+
+test("quietOrt keeps ONNX Runtime to errors", () => {
+  const env = { logLevel: "warning" };
+  quietOrt(env);
+  assert.equal(env.logLevel, "error");
 });
