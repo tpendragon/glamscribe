@@ -23,4 +23,11 @@ defmodule GlamScribeWeb.BackgroundTabTest do
     refute src =~ ~s(this.pushEvent("worker")
     assert src =~ ~r/send\(event, payload\) \{\s*if \(this\.liveSocket\.isConnected\(\)\)/
   end
+
+  test "a worker that fails to load is started again, and Stop cancels that" do
+    src = File.read!(Path.expand("../../lib/glam_scribe_web/live/contribute_live.ex", __DIR__))
+    refute src =~ ~s(this.worker.onerror = (e\) => this.send("worker", { type: "error")
+    assert src =~ ~r/this\.retrySpawn = setTimeout\(\(\) => this\.spawn\(cfg\), 30_000\)/
+    assert src =~ ~r/stop\(\) \{ clearTimeout\(this\.retrySpawn\)/
+  end
 end

@@ -38,6 +38,20 @@ import { fetchImage } from "./iiif_image.js";
 const say = (msg) => postMessage({ type: "log", msg });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// A page whose image can't be fetched (the library down, throttling us, or
+// serving a placeholder) is skipped, not the end of the run: its lease runs
+// out and the queue offers it again later. null when skipped.
+// (`get` and `pause` are for tests)
+export async function pageImage(service, side, pageId, get = fetchImage, pause = sleep) {
+  try {
+    return await get(service, side);
+  } catch (e) {
+    say(`skipped page ${pageId}: ${e?.message || e}`);
+    await pause(5_000);
+    return null;
+  }
+}
+
 // The coordinator rate-limits workers (429 + Retry-After, in seconds): wait
 // as asked and try again, a few times, then hand the 429 to the caller.
 async function polite(request, tries = 5) {
@@ -50,13 +64,36 @@ async function polite(request, tries = 5) {
   }
 }
 
-onmessage = async ({ data: cfg }) => {
+// Trying again can't help (the coordinator refused the token): the run stops.
+export class Fatal extends Error {}
+
+// How long to wait before starting over after an unexpected failure: 15 s,
+// doubling while nothing succeeds, at most 5 minutes.
+export const backoffMs = (failures) => Math.min(300_000, 15_000 * 2 ** Math.max(0, failures - 1));
+
+// A volunteer's tab should keep working unattended: anything unexpected
+// (the coordinator restarting for a deploy, a dropped connection, a model
+// download failing) ends this worker, and after a pause the page starts a
+// fresh one (`restart`, as after a GPU failure), so nothing broken carries
+// over. Only a Fatal error stops the run.
+export async function supervise(cfg, go = run, pause = sleep) {
+  const state = { progressed: false };
   try {
-    await run(cfg);
+    await go(cfg, state);
   } catch (e) {
-    postMessage({ type: "error", msg: String(e?.stack || e) });
+    if (e instanceof Fatal) {
+      postMessage({ type: "error", msg: e.message });
+      return;
+    }
+    const failures = state.progressed ? 1 : (cfg.failures || 0) + 1;
+    const wait = backoffMs(failures);
+    say(`something went wrong (${e?.message || e}); starting again in ${Math.round(wait / 1000)} s`);
+    await pause(wait);
+    postMessage({ type: "restart", cfg: { ...cfg, resume: null, failures } });
   }
-};
+}
+
+onmessage = ({ data: cfg }) => supervise(cfg);
 
 // The page models (router, script, layout) come from the Hub, pinned to the
 // commit in native/llama/weights.json ("revision"), whose SHA-256s the command-line
@@ -186,7 +223,7 @@ export function gpuFailure(e) {
     .test(String(e?.stack || e?.message || e));
 }
 
-async function run(cfg) {
+async function run(cfg, state = {}) {
   const { coordinator, token, model, device = "webgpu", maxSide = 1024, once = false,
           layout: withLayout = true, institutions = [] } = cfg;
   let { models, resume } = cfg;
@@ -232,6 +269,9 @@ async function run(cfg) {
         continue;
       }
       if (lease.status === 429) continue; // still limited after waiting: start over
+      if (lease.status === 401 || lease.status === 403) {
+        throw new Fatal(`the coordinator refused this browser's token (HTTP ${lease.status}); reload the page to get a new one`);
+      }
       if (!lease.ok) throw new Error(`lease failed: HTTP ${lease.status}`);
       unit = await lease.json();
     }
@@ -239,18 +279,23 @@ async function run(cfg) {
     if (unit.task === "route") {
       // 3a. pick the model for the page: the router wants a 512 px image
       say(`sorting page ${unit.page_id}`);
-      const img = await createImageBitmap((await fetchImage(unit.image_service, 512)).blob);
+      const small = await pageImage(unit.image_service, 512, unit.page_id);
+      if (!small) continue;
+      const img = await createImageBitmap(small.blob);
       // send what the models produced; the coordinator makes every decision
       // (GlamScribe.RawClassification): the page classifier's heads, and on
       // the 1600 px image the script model's windows and the layout regions
       const raw = { v: 1, page: (await (await getRouter()).classify(img)).heads };
       const sm = await getScript();
-      const big = await createImageBitmap((await fetchImage(unit.image_service, 1600)).blob);
-      if (sm) {
+      // without the 1600 px image the page classifier's heads go alone
+      // (the coordinator takes scripts from the catalog and those heads)
+      const large = await pageImage(unit.image_service, 1600, unit.page_id);
+      const big = large && await createImageBitmap(large.blob);
+      if (sm && big) {
         const s = await sm.classify(big);
         raw.script = { script: s.script, orientation: s.orientation };
       }
-      if (withLayout) {
+      if (withLayout && big) {
         try {
           const l = await (await getLayout()).detect(big);
           raw.layout = { width: l.width, height: l.height,
@@ -261,6 +306,7 @@ async function run(cfg) {
       }
       const res = await post(`/api/v1/leases/${unit.page_id}`, { task: "route", raw });
       const body = await res.json().catch(() => ({}));
+      state.progressed = true;
       postMessage({ type: "routed", page_id: unit.page_id, status: res.status, body });
       continue;
     }
@@ -291,7 +337,9 @@ async function run(cfg) {
     // (and a page read larger than 1600 px, e.g. Nemotron's 2048, needs a larger image)
     const fetchSide = regionMode ? 2400 : Math.max(1600, pageSide);
     // (fetchImage also copes with level 0 servers' fixed sizes and tiles)
-    const { blob: image, url: imageUrl } = await fetchImage(unit.image_service, fetchSide);
+    const fetched = await pageImage(unit.image_service, fetchSide, unit.page_id);
+    if (!fetched) continue;
+    const { blob: image, url: imageUrl } = fetched;
 
     let r, seg = null;
     if (regionMode) {
@@ -371,6 +419,7 @@ async function run(cfg) {
       },
     });
     const body = await res.json().catch(() => ({}));
+    state.progressed = true;
     postMessage({ type: "result", page_id: unit.page_id, status: res.status, body, text: r.text, timings: r,
                   image_url: imageUrl });
   }
