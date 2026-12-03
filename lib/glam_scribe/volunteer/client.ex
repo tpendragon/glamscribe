@@ -79,7 +79,7 @@ defmodule GlamScribe.Volunteer.Client do
       classification:
         Map.take(
           c,
-          ~w(scripts material material_p layout has_text rotate rotate_source table_kind)
+          ~w(scripts material material_p material_probs layout has_text rotate rotate_source table_kind)
         )
     }
 

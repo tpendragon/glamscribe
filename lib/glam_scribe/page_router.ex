@@ -115,12 +115,13 @@ defmodule GlamScribe.PageRouter do
     {language, metadata} = catalog(catalog)
 
     table_kind = if c["table_kind"] in ["table", "toc"], do: c["table_kind"]
+    {material, material_p, override} = material(c, scripts, metadata)
 
     attrs = %{
       scripts: scripts,
       language: language,
-      material: c["material"],
-      material_p: c["material_p"],
+      material: material,
+      material_p: material_p,
       # a table or TOC found by PP-DocLayoutV3 counts even if the page classifier missed it
       layout: if(table_kind, do: "table_or_toc", else: c["layout"]),
       table_kind: table_kind,
@@ -137,6 +138,7 @@ defmodule GlamScribe.PageRouter do
     route =
       attrs
       |> Map.merge(%{pipeline: pipeline, reason: reason})
+      |> Map.merge(override)
       |> then(&if(&1.orthography, do: &1, else: Map.delete(&1, :orthography)))
 
     # how a browser reads a page routed to a browser pipeline (atom keys, as
@@ -149,6 +151,66 @@ defmodule GlamScribe.PageRouter do
         Map.put(route, :read, for({k, v} <- read, key = @read_keys[k], into: %{}, do: {key, v}))
     end
   end
+
+  # The page classifier calls photographed printed books "manuscript" when
+  # the page stack and binding show at the edge (the versos of a 1928
+  # Earhart book, page after page: its manuscript training pages are mostly
+  # photos of bound codices). When the catalog says the item is a printed
+  # book, the best print class wins instead (`material_override:
+  # "catalog"`, the model's call kept as `material_model`). Not on Arabic,
+  # Hebrew or Syriac pages: lithographed books in those scripts are
+  # handwriting, which the manuscript route reads better. Needs the model's
+  # probabilities (`material_probs`); without them its call stands.
+  @print_materials ~w(printed typewritten woodblock)
+  @lithograph_scripts [:arabic, :hebrew, :syriac]
+
+  defp material(
+         %{"material" => "manuscript_premodern", "material_probs" => %{} = probs} = c,
+         scripts,
+         md
+       ) do
+    best =
+      probs
+      |> Map.take(@print_materials)
+      |> Enum.filter(fn {_, p} -> is_number(p) end)
+      |> Enum.max_by(&elem(&1, 1), fn -> nil end)
+
+    if best && printed_book?(md) && not Enum.any?(scripts, &(&1 in @lithograph_scripts)) do
+      {m, p} = best
+      {m, p, %{material_override: "catalog", material_model: "manuscript_premodern"}}
+    else
+      {c["material"], c["material_p"], %{}}
+    end
+  end
+
+  defp material(c, _scripts, _md), do: {c["material"], c["material_p"], %{}}
+
+  @format_keys ["Format", "Content Type", "Type", "Resource Type"]
+
+  @doc """
+  Whether the catalog record (IIIF metadata, label → value or values) says
+  the item is a printed book: a format or type field naming a book, and not
+  a manuscript.
+
+      iex> GlamScribe.PageRouter.printed_book?(%{"Format" => ["Book"]})
+      true
+      iex> GlamScribe.PageRouter.printed_book?(%{"Content Type" => "Books"})
+      true
+      iex> GlamScribe.PageRouter.printed_book?(%{"Format" => ["Manuscript book"]})
+      false
+      iex> GlamScribe.PageRouter.printed_book?(%{"Format" => "Notebook"})
+      false
+      iex> GlamScribe.PageRouter.printed_book?(nil)
+      false
+  """
+  def printed_book?(%{} = md) do
+    values = for k <- @format_keys, v <- List.wrap(md[k]), is_binary(v), do: v
+
+    Enum.any?(values, &(&1 =~ ~r/\bbooks?\b/i)) and
+      not Enum.any?(values, &(&1 =~ ~r/manuscript/i))
+  end
+
+  def printed_book?(_), do: false
 
   # `GlamScribe.RoutingPolicy`: proposals from the evals, approved on
   # `/evals/routing`. Volunteers get a browser model where the evals show one

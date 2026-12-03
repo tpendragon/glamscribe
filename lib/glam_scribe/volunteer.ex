@@ -704,7 +704,7 @@ defmodule GlamScribe.Volunteer do
   defp public_route(route) when is_map(route), do: Map.drop(route, ["routed_by", "proposed_by"])
   defp public_route(_), do: nil
 
-  @router_keys ~w(scripts material material_p layout has_text rotate rotate_source table_kind)
+  @router_keys ~w(scripts material material_p material_probs layout has_text rotate rotate_source table_kind)
 
   @doc """
   What's waiting and who could do it: `to_route` (pages nobody has sorted

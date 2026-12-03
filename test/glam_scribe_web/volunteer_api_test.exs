@@ -242,6 +242,21 @@ defmodule GlamScribeWeb.VolunteerApiTest do
 
     assert json_response(bad, 422)["error"] == "invalid_classification"
     assert is_nil(Repo.get!(Page, unit["page_id"]).route)
+
+    # a printed book's page called a manuscript (its binding in shot) is
+    # routed as print: the catalog check sees the model's probabilities
+    Repo.update_all(Item, set: [metadata: %{"Format" => ["Book"]}])
+    unit = build_conn() |> authed() |> post(~p"/api/v1/leases", lease) |> json_response(200)
+    ms = %{page | "material" => pick.("material", "manuscript_premodern")}
+
+    build_conn()
+    |> authed()
+    |> post(~p"/api/v1/leases/#{unit["page_id"]}", %{"task" => "route", "raw" => %{"page" => ms}})
+    |> json_response(201)
+
+    route = Repo.get!(Page, unit["page_id"]).route
+    assert route["material_override"] == "catalog" and route["material"] == "printed"
+    assert route["material_model"] == "manuscript_premodern"
   end
 
   test "the command-line client runs exactly the route a volunteer decided", %{item: item} do

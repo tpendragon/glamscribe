@@ -1,7 +1,7 @@
 defmodule GlamScribe.PageRouterTest do
   use ExUnit.Case, async: true
   alias GlamScribe.PageRouter
-  doctest PageRouter, only: [describe_reason: 1]
+  doctest PageRouter, only: [describe_reason: 1, printed_book?: 1]
 
   test "catalog-language scripts win over the classifier" do
     assert PageRouter.resolve_scripts([:arabic], ["latin"]) == [:arabic]
@@ -49,6 +49,58 @@ defmodule GlamScribe.PageRouterTest do
 
       assert PageRouter.decide(c(%{"material" => "manuscript_premodern"}), [:hebrew], :accurate).pipeline ==
                "genizah-v21b"
+    end
+
+    test "a printed book's page the classifier calls a manuscript is read as print" do
+      # the verso of a 1928 Earhart book: page stack and binding in shot
+      verso =
+        c(%{
+          "material" => "manuscript_premodern",
+          "material_p" => 0.804,
+          "material_probs" => %{
+            "manuscript_premodern" => 0.804,
+            "printed" => 0.075,
+            "handwritten_modern" => 0.09,
+            "typewritten" => 0.01
+          }
+        })
+
+      book = %{language: "English", metadata: %{"Format" => ["Book"], "Date" => ["1928"]}}
+
+      r = PageRouter.decide(verso, [:latin], :volunteer, book)
+      # routed as a page the classifier called print
+      print = PageRouter.decide(c(%{}), [:latin], :volunteer, book)
+      assert r.pipeline == print.pipeline and r.reason =~ "English print", inspect(r)
+      assert %{material: "printed", material_p: 0.075} = r
+      assert %{material_override: "catalog", material_model: "manuscript_premodern"} = r
+
+      kraken = PageRouter.decide(verso, [:latin], :volunteer, "English").pipeline
+      refute kraken == print.pipeline
+
+      # the catalog doesn't say printed book: the model's call stands
+      for md <- [%{"Format" => ["Manuscript"]}, %{"Format" => ["Book", "Manuscripts"]}, %{}, nil] do
+        r = PageRouter.decide(verso, [:latin], :volunteer, %{book | metadata: md})
+        assert r.pipeline == kraken and r.material == "manuscript_premodern", inspect(md)
+        refute Map.has_key?(r, :material_override)
+      end
+
+      # lithographed books in Arabic script are handwriting
+      ar = PageRouter.decide(%{verso | "scripts" => ["arabic"]}, [:arabic], :volunteer, book)
+      assert ar.material == "manuscript_premodern"
+      refute Map.has_key?(ar, :material_override)
+
+      # without the probabilities (an older worker), nothing to choose from
+      bare = Map.delete(verso, "material_probs")
+      assert PageRouter.decide(bare, [:latin], :volunteer, book).pipeline == kraken
+
+      no_print = %{verso | "material_probs" => %{"manuscript_premodern" => 0.9, "printed" => nil}}
+      assert PageRouter.decide(no_print, [:latin], :volunteer, book).pipeline == kraken
+
+      # pages called print are untouched
+      refute Map.has_key?(
+               PageRouter.decide(c(%{}), [:latin], :volunteer, book),
+               :material_override
+             )
     end
 
     test "Greek routes carry the catalog's orthography; other routes don't" do

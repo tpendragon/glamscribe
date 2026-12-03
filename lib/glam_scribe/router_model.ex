@@ -148,6 +148,8 @@ defmodule GlamScribe.RouterModel do
       "has_text" => has_text,
       "material" => material,
       "material_p" => Float.round(material_p, 3),
+      # every class's probability, for PageRouter's catalog check
+      "material_probs" => Map.new(probs["material"], fn {k, v} -> {k, Float.round(v / 1, 3)} end),
       "layout" => layout,
       "layout_p" => Float.round(layout_p, 3),
       "orientation" => orient,
