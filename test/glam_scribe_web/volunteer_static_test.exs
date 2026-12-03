@@ -26,6 +26,10 @@ defmodule GlamScribeWeb.VolunteerStaticTest do
     dockerfile = File.read!(Path.expand("../../Dockerfile", __DIR__))
     assert dockerfile =~ "browser_worker/cli.mjs"
     assert dockerfile =~ "browser_worker/cli.sh"
+    # (and in the build context: .dockerignore leaves out what it doesn't list)
+    dockerignore = File.read!(Path.expand("../../.dockerignore", __DIR__))
+    assert dockerignore =~ "\n!browser_worker/cli.mjs\n"
+    assert dockerignore =~ "\n!browser_worker/cli.sh\n"
   end
 
   test "every module the worker imports from its own directory is served", %{conn: conn} do
