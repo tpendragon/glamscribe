@@ -9,7 +9,7 @@ defmodule GlamScribeWeb.DataControllerTest do
     doc = LazyHTML.from_document(html)
 
     for id <-
-          ~w(data-docs downloads record record-fields region-fields provenance-fields coordinates iiif license) do
+          ~w(data-docs downloads record record-fields region-fields provenance-fields coordinates iiif request-api request-api-example license) do
       assert LazyHTML.query(doc, "##{id}") |> Enum.count() == 1, "missing ##{id}"
     end
 
@@ -21,6 +21,12 @@ defmodule GlamScribeWeb.DataControllerTest do
 
     assert LazyHTML.query(doc, ~s(a[href="/schema/glam_scribe.page.v2.json"])) |> Enum.count() ==
              1
+
+    # the manifest request API, with a working example
+    example = doc |> LazyHTML.query("#request-api-example") |> LazyHTML.text()
+    assert example =~ "/api/v1/manifest_requests"
+    assert LazyHTML.query(doc, ~s(#request-api a[href="/request"])) |> Enum.count() == 1
+    refute LazyHTML.text(LazyHTML.query(doc, "#iiif")) =~ "seeAlso"
   end
 
   test "the item page links downloads, the IIIF manifest and Clover", %{conn: conn} do

@@ -156,6 +156,14 @@ defmodule GlamScribe.ManifestRequests do
     |> Repo.preload([:institution, :item])
   end
 
+  @doc "A request by its public id (with institution and item), or nil."
+  def get_by_public_id(public_id) when is_binary(public_id) do
+    case Repo.get_by(ManifestRequest, public_id: public_id) do
+      nil -> nil
+      req -> Repo.preload(req, [:institution, :item])
+    end
+  end
+
   @doc "A request by id (with institution and item), or nil."
   def get(id), do: ManifestRequest |> Repo.get(id) |> Repo.preload([:institution, :item])
 

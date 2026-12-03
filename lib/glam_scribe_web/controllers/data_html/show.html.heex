@@ -132,8 +132,7 @@ target: &lt;canvas&gt;#xywh=x,y,w,h</pre>
       <p>
         Each item has a IIIF Presentation 3 manifest forked from its source (Presentation 2
         sources are converted): the same canvases and images, the source's label, metadata and
-        rights, a <code>seeAlso</code>
-        link to the source manifest, and on each canvas an <code>AnnotationPage</code>
+        rights, and on each canvas an <code>AnnotationPage</code>
         of <code>supplementing</code>
         annotations — one plain-text <code>TextualBody</code>
         per region, targeting <code>canvas#xywh=…</code>, with a <code>language</code>
@@ -144,8 +143,37 @@ target: &lt;canvas&gt;#xywh=x,y,w,h</pre>
         The institution the source manifest comes from is credited in the manifest's
         <code>metadata</code>
         as “Contributing institution” (its name and web domain). In the JSON Lines records,
-        the source is identified by <code>manifest_url</code>; the record format is unchanged.
+        <code>manifest_url</code>
+        is this manifest and <code>canvas_id</code>
+        its canvas.
       </p>
+    </section>
+
+    <section id="request-api" class="space-y-3">
+      <h2 class="text-xl font-semibold text-stone-900">Requesting manifests</h2>
+      <p>
+        Anyone may ask for a IIIF manifest from a university library (an <code>https</code>
+        address on a <code>.edu</code>
+        host) to be read, from <.link
+          navigate={~p"/request"}
+          class="underline decoration-stone-300 underline-offset-2 hover:decoration-stone-500"
+        >the request page</.link>, or as JSON with the same checks and limits (no token needed).
+        A request for a library we haven't approved yet waits, and nothing is fetched from it,
+        until we approve that library. A <code>422</code>
+        names the problem with each field; a <code>429</code>
+        says how many seconds to wait (also in <code>Retry-After</code>).
+      </p>
+      <pre
+        id="request-api-example"
+        phx-no-curly-interpolation
+        class="overflow-x-auto rounded-lg bg-stone-900 p-4 text-xs leading-relaxed text-stone-100"
+      >
+# ask: 201 {"id", "status": "pending" | "queued" | "failed" | "rejected", "institution", "item", "status_url", ...}
+curl -s -X POST <%= url(~p"/api/v1/manifest_requests") %> \
+  -H 'content-type: application/json' \
+  -d '{"url": "https://collections.library.yale.edu/manifests/2002826", "note": "optional, for us"}'
+# check on it later: "queued" once the item exists ("item": {"id", "label", "url"})
+curl -s <%= url(~p"/api/v1/manifest_requests/REQUEST_ID") %></pre>
     </section>
 
     <section id="license" class="space-y-3">

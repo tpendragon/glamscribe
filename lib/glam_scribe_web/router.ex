@@ -92,6 +92,14 @@ defmodule GlamScribeWeb.Router do
     plug GlamScribeWeb.Plugs.RateLimit, :token
   end
 
+  # anyone may ask for a manifest to be queued, as with /request (no token)
+  scope "/api/v1", GlamScribeWeb.Api do
+    pipe_through :api
+
+    post "/manifest_requests", ManifestRequestController, :create
+    get "/manifest_requests/:id", ManifestRequestController, :show
+  end
+
   # Distributed OCR: authorized volunteer workers lease pages and post results
   scope "/api/v1", GlamScribeWeb.Api do
     pipe_through [:api, :worker_auth]
