@@ -84,6 +84,25 @@ defmodule GlamScribeWeb.AdminGatesTest do
       render_submit(view, "reprocess", %{"reprocess" => %{"pipeline" => "evil"}})
       assert has_element?(view, "#flash-error", "Unknown pipeline")
     end
+
+    @tag :admin
+    test "admins can send an item to a browser model", %{conn: conn} do
+      {:ok, view, _} = live(conn, ~p"/items/#{@item_id}")
+
+      for p <- GlamScribe.Models.browser_pipelines() do
+        assert has_element?(
+                 view,
+                 "#reprocess-pipeline optgroup[label='Browser volunteers'] option[value='#{p}']"
+               )
+      end
+
+      view
+      |> form("#reprocess-form", reprocess: %{pipeline: "browser-chandra2"})
+      |> render_submit()
+
+      assert has_element?(view, "#flash-info", "browser-chandra2")
+      assert Library.get_item!(@item_id).pipeline == "browser-chandra2"
+    end
   end
 
   describe "item deletion" do

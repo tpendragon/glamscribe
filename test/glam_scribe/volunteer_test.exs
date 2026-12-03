@@ -51,6 +51,18 @@ defmodule GlamScribe.VolunteerTest do
       assert u.route == %{"pipeline" => "chandra-page", "reason" => "chosen for this item"}
     end
 
+    test "an item sent to a browser model reads the way the routing table reads with it",
+         %{item: item} do
+      read = GlamScribe.RoutingPolicy.usual_read("browser-chandra2")
+      assert %{"max_side" => _} = read
+
+      item |> Ecto.Changeset.change(pipeline: "browser-chandra2") |> Repo.update!()
+      Volunteer.offer_item(item.id)
+
+      {:ok, u} = Volunteer.lease("tab", pipelines: ["browser-chandra2"])
+      assert u.route["pipeline"] == "browser-chandra2" and u.route["read"] == read
+    end
+
     test "re-offering supersedes earlier readings and lets their readers read again",
          %{item: item} do
       Volunteer.offer_item(item.id, 1, [0])

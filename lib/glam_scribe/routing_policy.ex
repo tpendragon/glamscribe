@@ -524,6 +524,38 @@ defmodule GlamScribe.RoutingPolicy do
   @doc false
   def invalidate, do: :persistent_term.erase(__MODULE__)
 
+  @doc """
+  The read options `pipeline` is given most often in the approved routing
+  `table` (its volunteer and accurate choices), or nil when no cell picks
+  it with any. A page an operator sends to a browser pipeline reads like
+  that, not with the browser's defaults.
+
+      iex> table = %{
+      ...>   "a" => %{"volunteer" => "browser-x", "read" => %{"max_side" => 2000}},
+      ...>   "b" => %{"volunteer" => "browser-x", "read" => %{"max_side" => 2000},
+      ...>            "accurate" => "browser-x", "accurate_read" => %{"max_side" => 1024}},
+      ...>   "c" => %{"volunteer" => "tesseract", "read" => nil}
+      ...> }
+      iex> GlamScribe.RoutingPolicy.usual_read("browser-x", table)
+      %{"max_side" => 2000}
+      iex> GlamScribe.RoutingPolicy.usual_read("tesseract", table)
+      nil
+  """
+  def usual_read(pipeline, table \\ approved()) do
+    table
+    |> Map.values()
+    |> Enum.flat_map(fn c ->
+      [{c["volunteer"], c["read"]}, {c["accurate"], c["accurate_read"]}]
+    end)
+    |> Enum.filter(fn {p, read} -> p == pipeline and is_map(read) and read != %{} end)
+    |> Enum.frequencies_by(&elem(&1, 1))
+    |> Enum.max_by(&elem(&1, 1), fn -> nil end)
+    |> case do
+      nil -> nil
+      {read, _} -> read
+    end
+  end
+
   defp baseline do
     case File.read(approved_path()) do
       {:ok, json} -> json |> Jason.decode!() |> Map.get("cells", %{})

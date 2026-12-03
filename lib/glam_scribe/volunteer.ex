@@ -1334,6 +1334,14 @@ defmodule GlamScribe.Volunteer do
     case Repo.get(GlamScribe.Library.Item, item_id) do
       %{pipeline: p} when is_binary(p) and p != "auto" ->
         route = %{"pipeline" => p, "reason" => "chosen for this item", "routed_by" => "operator"}
+
+        # a browser pipeline reads the way the routing table has it read
+        route =
+          case GlamScribe.RoutingPolicy.usual_read(p) do
+            nil -> route
+            read -> Map.put(route, "read", read)
+          end
+
         from(p in pages_q, where: unrouted(p.route)) |> Repo.update_all(set: [route: route])
 
       _ ->

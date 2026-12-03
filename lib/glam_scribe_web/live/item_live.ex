@@ -33,7 +33,7 @@ defmodule GlamScribeWeb.ItemLive do
      |> assign(:current, nil)
      |> assign(:mode, :regions)
      |> assign(:win, %{pages: nil, ft_pages: nil})
-     |> assign(:pipeline_options, ["auto" | Models.pipelines() |> Map.keys() |> Enum.sort()])
+     |> assign(:pipeline_options, pipeline_options())
      |> assign(:reprocess_form, to_form(%{"pipeline" => item.pipeline}, as: :reprocess))
      |> stream_configure(:pages, dom_id: &"thumb-#{&1.id}")
      |> stream_configure(:ft_pages, dom_id: &"ft-page-#{&1.index}")
@@ -231,7 +231,8 @@ defmodule GlamScribeWeb.ItemLive do
       not UserAuth.admin?(socket) ->
         UserAuth.refuse(socket)
 
-      pipeline == "auto" or Map.has_key?(Models.pipelines(), pipeline) ->
+      pipeline == "auto" or Map.has_key?(Models.pipelines(), pipeline) or
+          pipeline in Models.browser_pipelines() ->
         Library.reprocess_item(socket.assigns.item.id, pipeline)
 
         {:noreply,
@@ -310,6 +311,16 @@ defmodule GlamScribeWeb.ItemLive do
   defp page_path(item, index), do: ~p"/items/#{item.id}?page=#{index + 1}"
 
   defp rtl?(item), do: item.viewing_direction in ["right-to-left", "rightToLeft"]
+
+  # what "Reprocess with" offers: the router, then the models volunteers'
+  # browsers run, then those command-line volunteers run
+  defp pipeline_options do
+    [
+      {"Router", ["auto"]},
+      {"Browser volunteers", Enum.sort(Models.browser_pipelines())},
+      {"Command-line volunteers", Models.pipelines() |> Map.keys() |> Enum.sort()}
+    ]
+  end
 
   @impl true
   def render(assigns) do
