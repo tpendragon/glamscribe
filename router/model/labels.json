@@ -132,27 +132,27 @@
  ],
  "metrics": {
   "heldout": {
-   "scripts_exact": 0.6848,
-   "scripts_macro_f1": 0.4289,
+   "scripts_exact": 0.7947,
+   "scripts_macro_f1": 0.4577,
    "scripts_per_class": {
     "latin": {
-     "f1": 0.822,
-     "support": 143
+     "f1": 0.914,
+     "support": 305
     },
     "cyrillic": {
-     "f1": 0.564,
+     "f1": 0.571,
      "support": 32
     },
     "arabic": {
-     "f1": 0.824,
-     "support": 50
+     "f1": 0.907,
+     "support": 76
     },
     "han": {
-     "f1": 0.286,
+     "f1": 0.333,
      "support": 3
     },
     "kana": {
-     "f1": 0.5,
+     "f1": 0.8,
      "support": 3
     },
     "greek": {
@@ -160,11 +160,11 @@
      "support": 2
     },
     "devanagari": {
-     "f1": 0.435,
+     "f1": 0.462,
      "support": 9
     },
     "bengali": {
-     "f1": 0.4,
+     "f1": 0.333,
      "support": 2
     },
     "gurmukhi": {
@@ -176,68 +176,101 @@
      "support": 2
     },
     "other": {
-     "f1": 0.444,
-     "support": 4
+     "f1": 0.4,
+     "support": 5
     },
     "none": {
-     "f1": 0.872,
-     "support": 21
+     "f1": 0.772,
+     "support": 28
     }
    },
-   "material_acc": 0.8599,
-   "material_macro_f1": 0.5717,
+   "material_acc": 0.894,
+   "material_macro_f1": 0.6971,
    "material_confusions": {
-    "mixed_form->printed": 5,
-    "typewritten->printed": 5,
+    "mixed_form->printed": 9,
+    "handwritten_modern->none": 5,
+    "printed->manuscript_premodern": 4,
+    "manuscript_premodern->handwritten_modern": 3,
+    "printed->typewritten": 3,
     "manuscript_premodern->printed": 3,
-    "manuscript_premodern->handwritten_modern": 2,
-    "printed->none": 2,
-    "printed->typewritten": 2,
-    "none->handwritten_modern": 2,
-    "printed->handwritten_modern": 2
+    "typewritten->printed": 3,
+    "none->printed": 2
    },
-   "layout_acc": 0.8444,
-   "layout_macro_f1": 0.7693,
+   "layout_acc": 0.8587,
+   "layout_macro_f1": 0.7896,
    "layout_confusions": {
-    "simple->complex": 9,
-    "complex->multi_column": 6,
-    "complex->simple": 6,
-    "simple->multi_column": 5,
-    "multi_column->simple": 4,
-    "multi_column->complex": 3,
-    "image_only->simple": 2,
-    "image_only->complex": 2
+    "complex->simple": 12,
+    "multi_column->simple": 11,
+    "simple->complex": 8,
+    "complex->multi_column": 7,
+    "simple->image_only": 6,
+    "image_only->simple": 5,
+    "simple->multi_column": 4,
+    "image_only->complex": 3
    },
-   "has_text_acc": 0.9805,
-   "has_text_f1": 0.9895,
-   "has_text_support": 236,
-   "rotated_text_acc": 0.9728,
+   "has_text_acc": 0.9713,
+   "has_text_f1": 0.9847,
+   "has_text_support": 425,
+   "rotated_text_acc": 0.9713,
    "rotated_text_f1": 0.0,
    "rotated_text_support": 6,
-   "orientation_acc_synthetic": 0.8424,
+   "orientation_acc_synthetic": 0.9045,
    "orientation_confusions": {
-    "90->270": 37,
-    "180->0": 37,
-    "270->90": 33,
-    "0->180": 28,
-    "90->0": 6,
-    "180->90": 4
+    "180->0": 54,
+    "90->270": 40,
+    "270->90": 25,
+    "0->180": 19,
+    "270->0": 7,
+    "90->180": 6
    }
   },
   "eval_pages": {
-   "script": 0.725,
-   "material": 0.9,
-   "layout": 0.9,
+   "script": 0.625,
+   "material": 0.85,
+   "layout": 0.95,
    "has_text": 0.9743589743589743,
    "rotated_text": 1.0,
-   "orientation_acc": 0.86,
+   "orientation_acc": 0.871,
    "orientation_wrong": {
-    "ja_woodblock__c4a336ce_030": 90,
-    "he_print__a27f1dd8_000": 180,
+    "ja_woodblock__c4a336ce_030": 270,
+    "zh_toc__deda090d_001": 180,
+    "table_es__8ccffee5_007": 180,
     "he_print__4a88cd39_000": 180,
-    "geniza__b72e881c_002": 180,
+    "es_poster__ee57d217_000": 180,
+    "es_poster__6384385d_000": 180,
+    "table_en__90ca4c12_060": 270,
+    "table_en__915a3e65_002": 90,
+    "ru_print__9c05a890_010": 180,
+    "zh_toc__7f8af4bf_002": 180,
+    "ja_woodblock__f0b3861b_360": 270,
+    "zh_print__702cc28d_003": 180,
+    "zh_print__440670e5_080": 90,
+    "zh_print__df0fd368_001": 270,
+    "ja_print__59affe45_070": 90,
+    "ja_print__5dae77b6_006": 90,
+    "ja_print__3638023f_013": 180,
+    "ja_print__921b6903_000": 90,
+    "ja_print__21ae55e8_000": 90,
+    "ja_print__be6be140_000": 90,
+    "ja_print__e1fd0d7a_034": 270,
+    "ja_print__38bf864a_010": 90,
+    "he_print__c3f03125_000": 180,
+    "he_print__003abfae_006": 180,
+    "he_print__5ac5e80f_000": 180,
+    "he_print__57311b4c_000": 180,
+    "he_print__eba620cd_000": 180,
+    "he_print__c335f609_000": 180,
+    "he_other__ca33eed2_069": 180,
+    "he_other__17e1b3f8_059": 180,
+    "he_other__17e1b3f8_118": 180,
+    "he_other__f3513d0d_056": 180,
+    "med_hebrew__175a2029_008": 180,
+    "med_hebrew__6ef804fc_081": 180,
+    "med_hebrew__4364d327_002": 180,
+    "zh_toc__461d09c0_001": 180,
+    "ja_print__88f1d8fb_006": 90,
     "geniza__99b5065d_000": 180,
-    "table_es__c6513aac_000": 180,
+    "table_zh__e762a83c_007": 180,
     "visual__76dcfd66_027": 180
    },
    "geniza__99b5065d_001_orientation": 180

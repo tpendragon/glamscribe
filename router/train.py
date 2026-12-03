@@ -81,6 +81,42 @@ def rotate_cw(im, k):
     return im if k % 4 == 0 else im.transpose([None, Image.ROTATE_270, Image.ROTATE_180, Image.ROTATE_90][k % 4])
 
 
+def book_edges(im, rng=random):
+    """The page as if photographed in an open book: a stack of page edges on
+    one side, a gutter shadow on the other, a dark backdrop around. Applied
+    whatever the material, so the material head can't read "edges in shot"
+    as "manuscript" (Princeton's manuscripts are photographed as codices and
+    its printed books mostly flat, which taught it exactly that)."""
+    from PIL import ImageDraw
+    im = im.convert("RGB")
+    w, h = im.size
+    left = rng.random() < 0.5  # the stack's side: left on a verso
+    stack = max(2, int(w * rng.uniform(0.02, 0.09)))
+    bg = max(0, int(min(w, h) * rng.uniform(0.0, 0.08)))
+    W, H = w + stack + 2 * bg, h + 2 * bg
+    back = tuple(int(c) for c in (rng.uniform(10, 70),) * 3)
+    out = Image.new("RGB", (W, H), back)
+    x0 = bg + (stack if left else 0)
+    out.paste(im, (x0, bg))
+    d = ImageDraw.Draw(out)
+    paper = [int(c * rng.uniform(0.75, 0.95)) for c in np.asarray(im).reshape(-1, 3).mean(0)]
+    # the page stack: thin lines of slightly varying paper tone, curving in
+    sx = bg if left else bg + w
+    for i in range(stack):
+        tone = tuple(max(0, min(255, int(c + rng.uniform(-35, 15)))) for c in paper)
+        inset = int(bg * 0.3 * abs(i - stack / 2) / stack)
+        d.line([(sx + i, bg + inset), (sx + i, bg + h - 1 - inset)], fill=tone)
+    # the gutter: a shadow fading into the page on the binding side
+    g = int(w * rng.uniform(0.03, 0.12))
+    a = np.asarray(out, dtype=np.float32)
+    ramp = np.linspace(rng.uniform(0.35, 0.7), 1.0, g)[None, :, None]
+    if left:  # verso: the binding is on the right
+        a[bg:bg + h, x0 + w - g:x0 + w] *= ramp[:, ::-1]
+    else:
+        a[bg:bg + h, x0:x0 + g] *= ramp
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8))
+
+
 class Aug:
     """Mild augmentation: no flips (text direction matters)."""
 
@@ -121,8 +157,8 @@ def split_of(item_id, val_frac=0.15):
 
 
 class DS(torch.utils.data.Dataset):
-    def __init__(self, recs, size, train, k=0):
-        self.recs, self.size, self.train, self.k = recs, size, train, k
+    def __init__(self, recs, size, train, k=0, p_edges=0.0):
+        self.recs, self.size, self.train, self.k, self.p_edges = recs, size, train, k, p_edges
         self.imgs = [load_thumb(os.path.join(ROOT, r["image"])) for r in recs]
         self.aug = Aug(size)
 
@@ -133,6 +169,8 @@ class DS(torch.utils.data.Dataset):
         im = self.imgs[i]
         if self.train:
             k = 0 if random.random() < P_UPRIGHT else random.randint(1, 3)
+            if random.random() < self.p_edges:  # upright, before the rotation
+                im = book_edges(im)
             im = self.aug(rotate_cw(im, k))
         else:
             k = self.k
@@ -216,11 +254,12 @@ def losses(out, y, cw):
     return sum(l.values()), l
 
 
-def class_weights(recs, dev):
+def class_weights(recs, dev, power=0.5):
+    """Per-class loss weights 1/count^power (power 0.5: inverse square root)."""
     cw = {}
     for head, classes in (("material", MATERIALS), ("layout", LAYOUTS)):
         c = collections.Counter(r[head] for r in recs)
-        w = torch.tensor([1.0 / math.sqrt(max(c[k], 3)) for k in classes])
+        w = torch.tensor([1.0 / max(c[k], 3) ** power for k in classes])
         cw[head] = (w / w.mean()).to(dev)
     sp = torch.tensor([sum(s in r["scripts"] for r in recs) for s in SCRIPTS], dtype=torch.float32)
     cw["scripts_pos"] = torch.clamp(torch.sqrt((len(recs) - sp) / sp.clamp(min=1)), 1.0, 10.0).to(dev)
@@ -383,6 +422,10 @@ def main():
     ap.add_argument("--no-baseline", action="store_true")
     ap.add_argument("--all-data", action="store_true", help="train on train+val (final model; val metrics then optimistic)")
     ap.add_argument("--name", default=None)
+    ap.add_argument("--cw-power", type=float, default=0.5,
+                    help="material/layout class weights are 1/count^this (lower: less pull toward rare classes)")
+    ap.add_argument("--p-edges", type=float, default=0.25,
+                    help="probability of drawing open-book page edges on a training image (book_edges)")
     ap.add_argument("--labels", default=os.path.join(DATA, "labels.jsonl"))
     a = ap.parse_args()
 
@@ -409,14 +452,14 @@ def main():
     nparams = sum(p.numel() for p in model.parameters())
     print(f"model {a.arch}: {nparams/1e6:.2f}M params")
     sampler = torch.utils.data.WeightedRandomSampler(sample_weights(train_recs), len(train_recs), replacement=True)
-    tr = torch.utils.data.DataLoader(DS(train_recs, a.size, True), batch_size=a.bs, sampler=sampler,
+    tr = torch.utils.data.DataLoader(DS(train_recs, a.size, True, p_edges=a.p_edges), batch_size=a.bs, sampler=sampler,
                                      num_workers=4, persistent_workers=True, drop_last=True)
     va_ds = DS(val_recs, a.size, False)
     va_t = [va_ds[i][0] for i in range(len(va_ds))]
     # orientation eval: every val image at all four synthetic rotations
     va_rot = va_ds  # rendered lazily at k=0..3 in orientation_acc (saves memory)
     pages, ev_t = eval_pages_tensors(a.size)
-    cw = class_weights(train_recs, dev)
+    cw = class_weights(train_recs, dev, a.cw_power)
     bb_params = list(model.backbone.parameters())
     hd_params = [p for n, p in model.named_parameters() if not n.startswith("backbone.")]
     opt = torch.optim.AdamW([{"params": bb_params, "lr": a.lr * 0.5}, {"params": hd_params, "lr": a.lr}],
