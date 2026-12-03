@@ -554,7 +554,15 @@ defmodule GlamScribeWeb.ContributeLive do
               <div class="min-w-0 flex-1 text-sm">
                 <p class="truncate">
                   <strong>{e.worker}</strong>
-                  <span class="text-stone-500">read p. {e.canvas_index + 1} of</span>
+                  <span class="text-stone-500">read</span>
+                  <.link
+                    id={"#{dom_id}-page"}
+                    navigate={~p"/items/#{e.item_id}?page=#{e.canvas_index + 1}"}
+                    class="text-stone-500 underline decoration-stone-300 underline-offset-2 transition-colors hover:text-stone-900 hover:decoration-stone-500"
+                  >
+                    p. {e.canvas_index + 1}
+                  </.link>
+                  <span class="text-stone-500">of</span>
                   <.link navigate={~p"/items/#{e.item_id}"} class="hover:underline">
                     {e.label || e.item_id}
                   </.link>

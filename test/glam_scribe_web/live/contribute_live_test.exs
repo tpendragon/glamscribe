@@ -375,6 +375,15 @@ defmodule GlamScribeWeb.ContributeLiveTest do
     assert has_element?(view, "#activity-#{c.id}", "GLM-OCR in a browser")
     assert has_element?(view, "#stat-done", "1")
     assert has_element?(view, "#lb-someone")
+
+    # the page number opens that page in the viewer (a URL to share)
+    page = Repo.get!(Page, u.page_id)
+    n = page.canvas_index + 1
+    link = element(view, "#activity-#{c.id}-page", "p. #{n}")
+    assert {:error, {:live_redirect, %{to: to}}} = render_click(link)
+    assert to == "/items/item-c?page=#{n}"
+    {:ok, item_view, _} = live(conn, to)
+    assert has_element?(item_view, "#page-jump-input[value='#{n}']")
   end
 
   describe "the feed and leaderboard" do
