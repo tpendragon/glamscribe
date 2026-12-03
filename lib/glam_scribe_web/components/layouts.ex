@@ -76,6 +76,16 @@ defmodule GlamScribeWeb.Layouts do
           >
             Admin
           </.nav_link>
+          <%!-- Oban Web: its own live_session, so a full page load --%>
+          <.nav_link
+            :if={admin?(@current_scope)}
+            id="nav-jobs"
+            navigate="/oban"
+            active={false}
+            icon="hero-queue-list"
+          >
+            Jobs
+          </.nav_link>
         </nav>
         <div :if={@crumbs != []} class="flex min-w-0 items-center gap-2 text-sm text-stone-500">
           <.icon name="hero-chevron-right-mini" class="size-4 shrink-0 text-stone-300" />

@@ -79,6 +79,13 @@ defmodule GlamScribeWeb.LibraryLiveTest do
       assert has_element?(view, "#items-#{@item_id}", "Renamed Book")
     end
 
+    test "a deleted item leaves the list", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/")
+      assert has_element?(view, "#items-#{@item_id}")
+      {:ok, _} = Library.delete_item(@item_id)
+      refute has_element?(view, "#items-#{@item_id}")
+    end
+
     test "the public doesn't see non-browser pipeline names", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/")
       refute has_element?(view, "#items-#{@item_id}", "glm")

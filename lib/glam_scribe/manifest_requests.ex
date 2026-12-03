@@ -288,6 +288,9 @@ defmodule GlamScribe.ManifestRequests do
   def describe(:timeout), do: "The website took too long to answer."
   def describe(:too_many_redirects), do: "The link redirects too many times."
 
+  def describe({:multi_volume, _}),
+    do: "The link leads to a work in several volumes; please request one volume's manifest."
+
   def describe({:off_domain, url}),
     do:
       "The link redirects away from the institution's website (to #{String.slice(url, 0, 200)})."

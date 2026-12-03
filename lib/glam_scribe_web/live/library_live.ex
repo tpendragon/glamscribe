@@ -110,6 +110,9 @@ defmodule GlamScribeWeb.LibraryLive do
     {:noreply, schedule_recount(socket)}
   end
 
+  # its entry is gone, so the update path drops it from the list
+  def handle_info({:item_deleted, id}, socket), do: handle_info({:item_updated, id}, socket)
+
   def handle_info(:recount, socket) do
     {:noreply,
      socket

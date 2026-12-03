@@ -123,7 +123,6 @@ defmodule GlamScribeWeb.Router do
     options "/iiif/*rest", DownloadController, :preflight
   end
 
-  # Operator dashboards, admins only (plug on the HTTP request, on_mount on
   # Dev-only admin sign-in without Google (config/dev.exs sets
   # :dev_admin_login; the route isn't compiled into test or prod builds)
   if Application.compile_env(:glam_scribe, :dev_admin_login, false) do
@@ -134,6 +133,7 @@ defmodule GlamScribeWeb.Router do
     end
   end
 
+  # Operator dashboards, admins only (plug on the HTTP request, on_mount on
   # the socket, and Oban Web's own resolver)
   scope "/dev" do
     pipe_through [:browser, :admin]

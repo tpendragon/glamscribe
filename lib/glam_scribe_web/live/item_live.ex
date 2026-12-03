@@ -247,6 +247,26 @@ defmodule GlamScribeWeb.ItemLive do
     end
   end
 
+  # admins only (the button is hidden from everyone else)
+  def handle_event("delete_item", _, socket) do
+    if UserAuth.admin?(socket) do
+      item = socket.assigns.item
+
+      case Library.delete_item(item.id) do
+        {:ok, _} ->
+          {:noreply,
+           socket
+           |> put_flash(:info, "Deleted “#{item.label || item.id}”.")
+           |> push_navigate(to: ~p"/")}
+
+        {:error, :not_found} ->
+          {:noreply, socket |> put_flash(:error, "Already deleted.") |> push_navigate(to: ~p"/")}
+      end
+    else
+      UserAuth.refuse(socket)
+    end
+  end
+
   @impl true
   def handle_info({:page_updated, _item_id, page_id}, socket) do
     summary = Library.get_page_summary!(page_id)
@@ -280,6 +300,11 @@ defmodule GlamScribeWeb.ItemLive do
 
   def handle_info({:item_updated, id}, socket) do
     {:noreply, assign(socket, :item, Library.get_item_summary!(id))}
+  end
+
+  # deleted (by an admin, maybe in another tab): nothing left to show
+  def handle_info({:item_deleted, _id}, socket) do
+    {:noreply, socket |> put_flash(:info, "This item was deleted.") |> push_navigate(to: ~p"/")}
   end
 
   defp page_path(item, index), do: ~p"/items/#{item.id}?page=#{index + 1}"
@@ -513,6 +538,15 @@ defmodule GlamScribeWeb.ItemLive do
                 class="inline-flex items-center gap-1 rounded bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-700 ring-1 ring-stone-200 transition hover:bg-amber-100 hover:ring-amber-300"
               >
                 <.icon name="hero-arrow-path" class="size-3.5" /> Run
+              </button>
+              <button
+                type="button"
+                id="delete-item"
+                phx-click="delete_item"
+                data-confirm={"Delete “#{@item.label || @item.id}” and all #{@page_count} pages, with their readings? This can't be undone; ingest the manifest again to bring it back."}
+                class="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium text-stone-500 ring-1 ring-stone-200 transition hover:bg-red-50 hover:text-red-700 hover:ring-red-300"
+              >
+                <.icon name="hero-trash" class="size-3.5" /> Delete
               </button>
               <a
                 href={@item.manifest_url}

@@ -43,6 +43,7 @@ defmodule GlamScribeWeb.Admin.IngestLiveTest do
 
       refute has_element?(view, "#sign-out")
       refute has_element?(view, "#nav-admin")
+      refute has_element?(view, "#nav-jobs")
     end
   end
 
@@ -66,6 +67,7 @@ defmodule GlamScribeWeb.Admin.IngestLiveTest do
       assert has_element?(view, "#admin-email", admin_email())
       assert has_element?(view, "#sign-out[href='/logout'][data-method='delete']")
       assert has_element?(view, "#nav-admin")
+      assert has_element?(view, "#nav-jobs[href='/oban']")
     end
 
     test "ingest rejects empty and unparseable input", %{conn: conn} do
@@ -97,6 +99,56 @@ defmodule GlamScribeWeb.Admin.IngestLiveTest do
       render_async(view, 2_000)
       assert has_element?(view, "#flash-info", "Ingested")
       assert [%Item{pipeline: "glm"}] = Repo.all(Item)
+    end
+
+    test "a multi-volume work ingests every volume; failures say which", %{conn: conn} do
+      volume = File.read!("test/support/fixtures/manifest_v2.json") |> Jason.decode!()
+
+      serve = fn missing ->
+        HTTPStub.stub(fn conn ->
+          case conn.request_path do
+            "/work/manifest" ->
+              Req.Test.json(conn, %{
+                "@type" => "sc:Collection",
+                "label" => "The work",
+                "manifests" => [
+                  %{"@id" => "https://example.org/v1/manifest"},
+                  %{"@id" => "https://example.org/v2/manifest"}
+                ]
+              })
+
+            "/v2/manifest" when missing ->
+              Plug.Conn.send_resp(conn, 404, "")
+
+            "/notjson/manifest" ->
+              Req.Test.json(conn, %{"hello" => "world"})
+
+            path ->
+              Req.Test.json(conn, Map.merge(volume, %{"@id" => path, "label" => "Vol. #{path}"}))
+          end
+        end)
+      end
+
+      {:ok, view, _} = live(conn, ~p"/admin")
+      Req.Test.allow(HTTPStub, self(), view.pid)
+
+      ingest = fn url ->
+        view |> form("#ingest-form", ingest: %{input: url}) |> render_submit()
+        render_async(view, 2_000)
+      end
+
+      serve.(true)
+      ingest.("https://example.org/work/manifest")
+      assert has_element?(view, "#flash-error", "volume https://example.org/v2/manifest")
+
+      serve.(false)
+      ingest.("https://example.org/work/manifest")
+      assert has_element?(view, "#flash-info", "Ingested 2 volumes")
+      assert has_element?(view, "#flash-info", "The work — Vol. /v2/manifest")
+      assert Repo.aggregate(Item, :count) == 2
+
+      ingest.("https://example.org/notjson/manifest")
+      assert has_element?(view, "#flash-error", "isn't a IIIF manifest")
     end
 
     test "an unknown pipeline sent by hand is refused", %{conn: conn} do

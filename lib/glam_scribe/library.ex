@@ -42,6 +42,94 @@ defmodule GlamScribe.Library do
     with {:ok, m} <- IIIF.resolve(input), do: ingest_manifest(m, opts)
   end
 
+  @doc """
+  `ingest/2` for any input, multi-volume works included: `{:ok, items}`.
+
+  A multi-volume work (a IIIF Collection, `GlamScribe.IIIF.fetch_manifest/2`)
+  is ingested volume by volume, each labelled with the work's title
+  (`volume_label/2`): a volume's own label is often just "Copy 4" or
+  "Vol. 2". Volumes already in the library keep their pages and progress;
+  only their label is brought in line.
+  """
+  def ingest_all(input, opts \\ []) do
+    case IIIF.resolve(input) do
+      {:ok, m} ->
+        with {:ok, item} <- ingest_manifest(m, opts), do: {:ok, [item]}
+
+      {:error, {:multi_volume, %{label: work, volumes: urls}}} ->
+        ingest_volumes(work, urls, opts)
+
+      error ->
+        error
+    end
+  end
+
+  defp ingest_volumes(work, urls, opts) do
+    Enum.reduce_while(urls, {:ok, []}, fn url, {:ok, items} ->
+      case volume(work, url, opts) do
+        {:ok, item} -> {:cont, {:ok, items ++ [item]}}
+        {:error, reason} -> {:halt, {:error, {:volume, url, reason}}}
+      end
+    end)
+  end
+
+  defp volume(work, url, opts) do
+    case Repo.get(Item, IIIF.item_id(url)) do
+      %Item{} = item ->
+        label = volume_label(item.label, work)
+
+        if label == item.label do
+          {:ok, item}
+        else
+          {:ok, item} = item |> Ecto.Changeset.change(label: label) |> Repo.update()
+          broadcast(item.id, {:item_updated, item.id})
+          {:ok, item}
+        end
+
+      nil ->
+        with {:ok, m} <- IIIF.fetch_manifest(url),
+             do: ingest_manifest(%{m | label: volume_label(m.label, work)}, opts)
+    end
+  end
+
+  @doc """
+  A volume's label with its work's title in front ("Streets in the moon /
+  by Archibald MacLeish. — Copy 4"), unless it already starts with it.
+  """
+  def volume_label(label, work) when work in [nil, ""], do: label
+  def volume_label(label, work) when label in [nil, ""], do: work
+
+  def volume_label(label, work) do
+    if String.starts_with?(label, work), do: label, else: "#{work} — #{label}"
+  end
+
+  @doc """
+  Delete an item and everything about it: its pages and their readings,
+  its stored source manifest and its collection memberships (the database
+  cascades). A manifest request that led to it is kept, unlinked. The
+  collections it was in re-export without it (debounced,
+  `GlamScribe.CollectionExports`). `{:ok, item}` or `{:error, :not_found}`.
+  """
+  def delete_item(id) do
+    case Repo.get(Item, id) do
+      nil ->
+        {:error, :not_found}
+
+      item ->
+        collections =
+          Repo.all(from ci in CollectionItem, where: ci.item_id == ^id, select: ci.collection_id)
+
+        {:ok, item} = Repo.delete(item)
+
+        for c <- collections,
+            do:
+              GlamScribe.CollectionExports.schedule(c, GlamScribe.CollectionExports.debounce_s())
+
+        broadcast(id, {:item_deleted, id})
+        {:ok, item}
+    end
+  end
+
   @doc "`ingest/2` for a manifest already fetched and parsed (`GlamScribe.IIIF.fetch_manifest/2`)."
   def ingest_manifest(m, opts \\ []) do
     url = m.manifest_url

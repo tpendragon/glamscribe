@@ -54,11 +54,40 @@ defmodule GlamScribe.IIIF do
   Fetch and parse the manifest at `url`. The parsed map also carries
   `:source`, the fetched document (`fetch_document/2`), so the caller can
   store it (`GlamScribe.IIIF.ManifestStore.put/2`).
+
+  A multi-volume work is a IIIF Collection of manifests, one per volume:
+  `{:error, {:multi_volume, %{label: work_title, volumes: [manifest_url]}}}`
+  (`GlamScribe.Library.ingest_all/2` ingests each). JSON that is neither:
+  `{:error, :not_a_manifest}`.
   """
   def fetch_manifest(url, opts \\ []) do
-    with {:ok, doc} <- fetch_document(url, opts),
-         do: {:ok, Map.put(parse(doc.json, url), :source, doc)}
+    with {:ok, doc} <- fetch_document(url, opts) do
+      case volumes(doc.json) do
+        nil -> parsed(doc, url)
+        [] -> {:error, :not_a_manifest}
+        urls -> {:error, {:multi_volume, %{label: label(doc.json["label"]), volumes: urls}}}
+      end
+    end
   end
+
+  defp parsed(doc, url) do
+    case parse(doc.json, url) do
+      nil -> {:error, :not_a_manifest}
+      m -> {:ok, Map.put(m, :source, doc)}
+    end
+  end
+
+  @doc """
+  The volume manifests of a IIIF Collection (v2 `manifests`, v3 `items` of
+  type Manifest), or nil for anything that isn't a collection.
+  """
+  def volumes(%{"manifests" => ms}) when is_list(ms),
+    do: for(%{"@id" => u} <- ms, is_binary(u), do: u)
+
+  def volumes(%{"type" => "Collection", "items" => items}) when is_list(items),
+    do: for(%{"type" => "Manifest", "id" => u} <- items, is_binary(u), do: u)
+
+  def volumes(_), do: nil
 
   @max_bytes 20 * 1024 * 1024
 
@@ -255,7 +284,10 @@ defmodule GlamScribe.IIIF do
     }
   end
 
-  defp item_id(url) do
+  def parse(_json, _url), do: nil
+
+  @doc "The item id a manifest URL gives: its UUID, or a hash of the URL."
+  def item_id(url) do
     case Regex.run(~r/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/, url || "") do
       [id] -> id
       _ -> :crypto.hash(:sha, url) |> Base.encode16(case: :lower) |> binary_part(0, 16)

@@ -194,14 +194,20 @@ defmodule GlamScribe.EvalsTest do
       assert ids -- Enum.uniq(ids) == []
     end
 
-    test "every page has required fields, an image, and a ground-truth .md", %{pages: pages} do
+    test "every page has required fields, an image source, and a ground-truth .md", %{
+      pages: pages
+    } do
       for p <- pages do
         for k <- [:id, :category, :image_service, :width, :height, :image] do
           assert Map.get(p, k) not in [nil, ""], "#{p.id} missing #{k}"
         end
 
         assert is_integer(p.width) and p.width > 0 and is_integer(p.height) and p.height > 0
-        assert File.exists?(p.image), "#{p.id}: image #{p.image} missing"
+        # not in git: `mix ocr.evals.fetch_images` puts it here, from image_service
+        assert Path.expand(p.image) ==
+                 Path.expand(Path.join([Evals.eval_dir(), "images", p.id <> ".jpg"])),
+               "#{p.id}: image #{p.image} isn't where fetch_images puts it"
+
         assert is_binary(p.ground_truth), "#{p.id}: ground truth .md missing"
       end
     end

@@ -45,14 +45,16 @@ defmodule Mix.Tasks.Ocr.Ingest do
     pages = opts[:pages]
 
     for input <- inputs do
-      case GlamScribe.Library.ingest(input,
+      case GlamScribe.Library.ingest_all(input,
              pipeline: opts[:pipeline],
              pages: pages,
              replication: opts[:replication] || 1
            ) do
-        {:ok, item} ->
-          n = if pages, do: length(pages), else: item.page_count
-          Mix.shell().info("offered #{n} pages of #{item.id} \"#{item.label}\" to volunteers")
+        {:ok, items} ->
+          for item <- items do
+            n = if pages, do: length(pages), else: item.page_count
+            Mix.shell().info("offered #{n} pages of #{item.id} \"#{item.label}\" to volunteers")
+          end
 
         {:error, e} ->
           Mix.shell().error("failed #{input}: #{inspect(e)}")

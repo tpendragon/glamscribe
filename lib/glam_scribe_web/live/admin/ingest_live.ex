@@ -175,21 +175,18 @@ defmodule GlamScribeWeb.Admin.IngestLive do
   end
 
   defp safe_ingest(input, pipeline) do
-    Library.ingest(input, pipeline: pipeline)
+    Library.ingest_all(input, pipeline: pipeline)
   rescue
     e in ArgumentError -> {:error, Exception.message(e)}
   end
 
   @impl true
-  def handle_async(:ingest, {:ok, {:ok, item}}, socket) do
+  def handle_async(:ingest, {:ok, {:ok, items}}, socket) do
     {:noreply,
      socket
      |> assign(:ingesting, nil)
      |> assign(:form, blank_ingest_form())
-     |> put_flash(
-       :info,
-       "Ingested “#{item.label || item.id}” — #{item.page_count} pages offered to volunteers (see Contribute)"
-     )}
+     |> put_flash(:info, ingested_message(items))}
   end
 
   def handle_async(:ingest, {:ok, {:error, reason}}, socket) do
@@ -206,7 +203,23 @@ defmodule GlamScribeWeb.Admin.IngestLive do
      |> put_flash(:error, "Ingest crashed: #{inspect(reason) |> String.slice(0, 200)}")}
   end
 
+  defp ingested_message([item]),
+    do:
+      "Ingested “#{item.label || item.id}” — #{item.page_count} pages offered to volunteers (see Contribute)"
+
+  defp ingested_message(items) do
+    pages = items |> Enum.map(& &1.page_count) |> Enum.sum()
+
+    "Ingested #{length(items)} volumes (#{Enum.map_join(items, "; ", &(&1.label || &1.id))}) — " <>
+      "#{pages} pages offered to volunteers (see Contribute)"
+  end
+
   defp format_error(msg) when is_binary(msg), do: msg
+  defp format_error(:not_a_manifest), do: "that isn't a IIIF manifest"
+
+  defp format_error({:volume, url, reason}),
+    do: "volume #{url}: #{format_error(reason)}"
+
   defp format_error({:http, status}), do: "manifest request returned HTTP #{status}"
   defp format_error(other), do: inspect(other) |> String.slice(0, 200)
 

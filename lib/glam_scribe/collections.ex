@@ -201,9 +201,10 @@ defmodule GlamScribe.Collections do
         if i > 0 and delay > 0, do: Process.sleep(delay)
 
         case ingest_item(id) do
-          {:ok, item} ->
-            link(c, [item.id])
-            {ok + 1, bad}
+          # a multi-volume work: every volume joins the collection
+          {:ok, items} ->
+            link(c, Enum.map(items, & &1.id))
+            {ok + length(items), bad}
 
           {:error, reason} ->
             msg = if reason == :not_found, do: "no manifest", else: error_message(reason)
@@ -216,7 +217,7 @@ defmodule GlamScribe.Collections do
   end
 
   defp ingest_item(id) do
-    Library.ingest(id)
+    Library.ingest_all(id)
   rescue
     e -> {:error, Exception.message(e)}
   end

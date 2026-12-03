@@ -83,6 +83,51 @@ defmodule GlamScribeWeb.AdminGatesTest do
     end
   end
 
+  describe "item deletion" do
+    setup :seed_item
+
+    for {who, prep} <- [anonymous: &Function.identity/1, non_admin: &__MODULE__.non_admin_conn/1] do
+      test "#{who}: no Delete button, and a hand-sent event is refused", %{conn: conn} do
+        conn = unquote(prep).(conn)
+        {:ok, view, _} = live(conn, ~p"/items/#{@item_id}")
+        refute has_element?(view, "#delete-item")
+
+        render_click(view, "delete_item", %{})
+        assert has_element?(view, "#flash-error", "Only admins")
+        assert Repo.get(Item, @item_id)
+      end
+    end
+
+    @tag :admin
+    test "admins delete an item and land in the library", %{conn: conn} do
+      {:ok, view, _} = live(conn, ~p"/items/#{@item_id}")
+      assert has_element?(view, "#delete-item[data-confirm*='Gated Book']")
+
+      {:ok, library, _} =
+        view |> element("#delete-item") |> render_click() |> follow_redirect(conn, "/")
+
+      assert has_element?(library, "#flash-info", "Deleted “Gated Book”")
+      refute Repo.get(Item, @item_id)
+    end
+
+    @tag :admin
+    test "deleted meanwhile (another tab): the click says so", %{conn: conn} do
+      {:ok, view, _} = live(conn, ~p"/items/#{@item_id}")
+      Repo.delete!(Repo.get!(Item, @item_id))
+
+      {:ok, library, _} =
+        view |> render_click("delete_item", %{}) |> follow_redirect(conn, "/")
+
+      assert has_element?(library, "#flash-error", "Already deleted.")
+    end
+
+    test "viewers of a deleted item are sent to the library", %{conn: conn} do
+      {:ok, view, _} = live(conn, ~p"/items/#{@item_id}")
+      {:ok, _} = Library.delete_item(@item_id)
+      assert_redirect(view, "/")
+    end
+  end
+
   describe "eval queue" do
     for {who, prep} <- [anonymous: &Function.identity/1, non_admin: &__MODULE__.non_admin_conn/1] do
       test "#{who}: can watch, can't enqueue or cancel", %{conn: conn} do
