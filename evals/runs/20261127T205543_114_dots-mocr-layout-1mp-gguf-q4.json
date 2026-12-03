@@ -1,335 +1,345 @@
 {
- "id": 114,
- "at": "2026-11-27T20:55:43",
- "config": {
-  "layout": true,
-  "categories": [
-   "table_zh",
-   "zh_toc"
+  "id": 114,
+  "at": "2026-11-27T20:55:43",
+  "config": {
+    "layout": true,
+    "categories": [
+      "table_zh",
+      "zh_toc"
+    ],
+    "tiers": [
+      {
+        "name": "dots-mocr-layout-1mp-gguf-q4",
+        "backend": "openai",
+        "model": "dots-mocr-q4"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "category": "zh_toc",
+      "stats": {
+        "table": {
+          "row_f1": 0.8983,
+          "page_acc": 1.0,
+          "gt_rows": 15,
+          "hyp_rows": 15
+        },
+        "route": null,
+        "tiers_used": {
+          "1": 4
+        },
+        "cer_ro": 0.0585,
+        "order_tau": 1.0,
+        "ref_chars": 171,
+        "flagged": 0,
+        "layout_ms": 610.8,
+        "confidence": null,
+        "hyp_chars": 173
+      },
+      "cer": 0.0585,
+      "wer": 0.0585,
+      "bow_f1": 0.9437,
+      "elapsed_ms": 2238,
+      "page": "zh_toc__e762a83c_001",
+      "output": "# 目录\n\n## 第一章 档案馆情况\n\n一、历史沿革 (1)\n\n二、业务工作发展情况 (2)\n\n三、档案资料情况 (4)\n\n四、利用工作情况 (6)\n\n## 第二章 馆藏档案情况\n\n### 第一节 建国前档案\n\n旧政权全宗汇集 (9)\n\n### 第二节 新中国成立后重要全宗介绍\n\n一、中共全椒县委员会全宗 (11)\n\n二、全椒县人民政府全宗 (21)\n\n三、全椒县革命委员会全宗 (31)\n\n四、“四清”工作团全宗 (36)\n\n五、区乡镇全宗综合介绍 (38)"
+    },
+    {
+      "category": "zh_toc",
+      "stats": {
+        "table": {
+          "row_f1": 0.9875,
+          "page_acc": 1.0,
+          "gt_rows": 16,
+          "hyp_rows": 16
+        },
+        "route": null,
+        "tiers_used": {
+          "1": 3
+        },
+        "cer_ro": 0.0114,
+        "order_tau": 1.0,
+        "ref_chars": 176,
+        "flagged": 0,
+        "layout_ms": 512.9,
+        "confidence": null,
+        "hyp_chars": 177
+      },
+      "cer": 0.0114,
+      "wer": 0.0114,
+      "bow_f1": 0.9927,
+      "elapsed_ms": 1565,
+      "page": "zh_toc__e762a83c_002",
+      "output": "第三节 专门档案介绍\n\n一、阶级成份档案 (49)\n\n二、土地所有证存根 (51)\n\n三、土地计税常年产量清册 (53)\n\n四、人口档案 (56)\n\n五、林业三定存根 (58)\n\n六、农村专业户、重点户档案 (59)\n\n七、工业普查档案 (61)\n\n八、照片档案 (62)\n\n第三章 藏藏资料介绍\n\n一、文件汇编资料 (64)\n\n二、地方史志 (68)\n\n三、地图图表 (70)\n\n四、图书 (72)\n\n五、报刊杂志 (74)\n\n第四章 索引附录"
+    },
+    {
+      "category": "table_zh",
+      "stats": {
+        "table": {
+          "row_f1": 0.8539,
+          "page_acc": null,
+          "gt_rows": 16,
+          "hyp_rows": 18
+        },
+        "route": null,
+        "tiers_used": {
+          "1": 4
+        },
+        "cer_ro": 0.1226,
+        "order_tau": 1.0,
+        "ref_chars": 359,
+        "flagged": 1,
+        "layout_ms": 512.9,
+        "confidence": null,
+        "hyp_chars": 328
+      },
+      "cer": 0.1226,
+      "wer": 0.1226,
+      "bow_f1": 0.9594,
+      "elapsed_ms": 11594,
+      "page": "table_zh__e762a83c_005",
+      "output": "全椒县档案馆全宗存放地点索引\n\n<table><thead><tr><td rowspan=\"2\">全宗号</td><td rowspan=\"2\">全宗名称 (简称)</td><td rowspan=\"2\">目录号</td><td rowspan=\"2\">目录名称</td><td rowspan=\"2\">档案起止年度</td><td colspan=\"3\">案卷数量</td><td rowspan=\"2\">存放库号</td></tr><tr><td>总对</td><td>未久</td><td>长期</td></tr></thead><tbody><tr><td>10</td><td>县贫讲</td><td>1</td><td>县贫讲</td><td>1965 1981</td><td>51</td><td>20</td><td>29</td><td>1</td></tr><tr><td>11</td><td>上商联</td><td>1</td><td>工商联</td><td>1950 1964</td><td>66</td><td>23</td><td>15</td><td>1</td></tr><tr><td>12</td><td>党史办</td><td>1</td><td>组织史</td><td>1985 1988</td><td>29</td><td>22</td><td>7</td><td>1</td></tr><tr><td>13</td><td>信节办</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>14</td><td>四清工作团</td><td>1</td><td>永久卷</td><td>1964 1965</td><td>202</td><td>202</td><td></td><td>2</td></tr><tr><td></td><td></td><td>2</td><td>长期卷</td><td>1965</td><td>291</td><td></td><td>291</td><td>2</td></tr><tr><td></td><td></td><td>3</td><td>短期卷</td><td>1964 1965</td><td>315</td><td></td><td></td><td>2</td></tr><tr><td></td><td></td><td>4</td><td>阶级成份</td><td>1965</td><td>300</td><td>300</td><td></td><td>2</td></tr><tr><td>15</td><td>革委会</td><td>1</td><td>县革委</td><td>1967 1979</td><td>457</td><td>141</td><td>51</td><td>1</td></tr><tr><td></td><td></td><td>2</td><td>政工组</td><td>1967 1976</td><td>171</td><td>113</td><td>45</td><td>1</td></tr><tr><td></td><td></td><td>3</td><td>人保组</td><td>1966 1974</td><td>99</td><td>33</td><td>8</td><td>1</td></tr><tr><td></td><td></td><td>4</td><td>生产组</td><td>1967 1975</td><td>324</td><td>81</td><td>67</td><td>1</td></tr><tr><td></td><td></td><td>5</td><td>文革办</td><td>1969</td><td>3</td><td></td><td>1</td><td>1</td></tr><tr><td></td><td></td><td>6</td><td>五·六办</td><td>1971</td><td>5</td><td>2</td><td>2</td><td>1</td></tr><tr><td></td><td></td><td>7</td><td>四反办</td><td>1970 1972</td><td>30</td><td>7</td><td>10</td><td>1</td></tr></tbody></table>"
+    },
+    {
+      "category": "table_zh",
+      "stats": {
+        "table": {
+          "row_f1": 0.864,
+          "page_acc": null,
+          "gt_rows": 16,
+          "hyp_rows": 18
+        },
+        "route": null,
+        "tiers_used": {
+          "1": 4
+        },
+        "cer_ro": 0.1128,
+        "order_tau": 1.0,
+        "ref_chars": 399,
+        "flagged": 1,
+        "layout_ms": 556.0,
+        "confidence": null,
+        "hyp_chars": 377
+      },
+      "cer": 0.1128,
+      "wer": 0.1128,
+      "bow_f1": 0.9709,
+      "elapsed_ms": 9789,
+      "page": "table_zh__e762a83c_004",
+      "output": "二、全椒县档案馆全宗存放地点索引\n\n<table><thead><tr><td rowspan=\"2\">全宗号</td><td rowspan=\"2\">全宗名称 (简称)</td><td rowspan=\"2\">号 号</td><td rowspan=\"2\">目录名称</td><td rowspan=\"2\">档案起止年度</td><td colspan=\"3\">案卷数量</td><td rowspan=\"2\">存放库房</td><td rowspan=\"2\">库 号</td></tr><tr><td>总计</td><td>永久</td><td>长期</td></tr></thead><tbody><tr><td>1</td><td>旧政权</td><td>1</td><td>旧政权</td><td>1911-1949</td><td>48</td><td>48</td><td></td><td></td><td>1</td></tr><tr><td>42</td><td>革命历史</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>3</td><td>县委会</td><td>1</td><td>永久卷</td><td>1949-1983</td><td>1178</td><td>1178</td><td></td><td></td><td>1</td></tr><tr><td></td><td>“</td><td>2</td><td>长期卷</td><td>1949-1983</td><td>627</td><td></td><td>627</td><td></td><td>1</td></tr><tr><td></td><td>“</td><td>3</td><td>短期卷</td><td>1950-1981</td><td>784</td><td></td><td></td><td></td><td>1</td></tr><tr><td></td><td>“</td><td>9</td><td>政研室</td><td>1971-1984</td><td>101</td><td>61</td><td>40</td><td></td><td>1</td></tr><tr><td></td><td>“</td><td>10</td><td>肃反办</td><td>1955-1959</td><td>55</td><td>32</td><td>4</td><td></td><td>1</td></tr><tr><td></td><td>“</td><td>12</td><td>体政办</td><td>1983</td><td>9</td><td>2</td><td>7</td><td></td><td>1</td></tr><tr><td></td><td>“</td><td>13</td><td>整党办</td><td>1984-1987</td><td>95</td><td>28</td><td>53</td><td></td><td>1</td></tr><tr><td>4</td><td>紀检会</td><td>1</td><td>紀检会</td><td>1965-1976</td><td>14</td><td>12</td><td>2</td><td></td><td>1</td></tr><tr><td>5</td><td>县直党委</td><td>1</td><td>县直党委</td><td>1964-1976</td><td>39</td><td>39</td><td></td><td></td><td>1</td></tr><tr><td>6</td><td>县党校</td><td>1</td><td>县党校</td><td>1960-1976</td><td>23</td><td>16</td><td>2</td><td></td><td>1</td></tr><tr><td>7</td><td>团县委</td><td>1</td><td>团县委</td><td>1949-1976</td><td>263</td><td>101</td><td>83</td><td></td><td>1</td></tr><tr><td>8</td><td>县妇联</td><td>1</td><td>县妇联</td><td>1950-1976</td><td>144</td><td>40</td><td>60</td><td></td><td>1</td></tr><tr><td>9</td><td>总工会 三代会</td><td>1</td><td>总工会 三代会</td><td>1951-1968</td><td>63</td><td>31</td><td>5</td><td></td><td>1</td></tr></tbody></table>"
+    },
+    {
+      "category": "table_zh",
+      "stats": {
+        "table": {
+          "row_f1": 0.8329,
+          "page_acc": null,
+          "gt_rows": 16,
+          "hyp_rows": 18
+        },
+        "route": null,
+        "tiers_used": {
+          "1": 4
+        },
+        "cer_ro": 0.1425,
+        "order_tau": 1.0,
+        "ref_chars": 379,
+        "flagged": 1,
+        "layout_ms": 532.1,
+        "confidence": null,
+        "hyp_chars": 360
+      },
+      "cer": 0.1425,
+      "wer": 0.1425,
+      "bow_f1": 0.942,
+      "elapsed_ms": 13623,
+      "page": "table_zh__e762a83c_007",
+      "output": "全椒县档案馆全宋存放地点索引\n\n<table><thead><tr><td rowspan=\"2\">全宋号</td><td rowspan=\"2\">全宋名称 (简称)</td><td rowspan=\"2\">目录号</td><td rowspan=\"2\">目录名称</td><td rowspan=\"2\">档案起止年度</td><td colspan=\"3\">案卷数量</td><td rowspan=\"2\">存放库房</td><td rowspan=\"2\">库号</td></tr><tr><td>总计</td><td>永久</td><td>长期</td></tr></thead><tbody><tr><td>24</td><td>县法院</td><td>1</td><td>县法院</td><td>1950 Z 1975</td><td>96</td><td>78</td><td>12</td><td>1</td><td></td></tr><tr><td>25</td><td>司法局</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>26</td><td>县计委</td><td>/</td><td>县计委</td><td>1955 Z 1976</td><td>72</td><td>17</td><td>16</td><td>1</td><td></td></tr><tr><td>27</td><td>统计局</td><td>/</td><td>统计局</td><td>1949 Z 1977</td><td>557</td><td></td><td></td><td>1</td><td></td></tr><tr><td>28</td><td>劳动局</td><td>/</td><td>劳动局</td><td>1954 Z 1966</td><td>9</td><td>3</td><td>1</td><td>1</td><td></td></tr><tr><td>29</td><td>物资局</td><td>/</td><td>物资局</td><td>1955 Z 1976</td><td>47</td><td>17</td><td>4</td><td>1</td><td></td></tr><tr><td>30</td><td>城建局</td><td>/</td><td>城建局</td><td>1970 Z 1976</td><td>7</td><td>1</td><td>6</td><td>1</td><td></td></tr><tr><td>31</td><td>物价局</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>32</td><td>县经委</td><td>/</td><td>县经委</td><td>1973 Z 1976</td><td>23</td><td></td><td>10</td><td>1</td><td></td></tr><tr><td>33</td><td>工业局</td><td>/</td><td>工业局</td><td>1956 Z 1984</td><td>493</td><td>135</td><td>103</td><td>1</td><td></td></tr><tr><td>34</td><td>交通局</td><td>2</td><td>交通局</td><td>1952 Z 1976</td><td>137</td><td>42</td><td>42</td><td>1</td><td></td></tr><tr><td>35</td><td>二轻局</td><td>/</td><td>二轻局</td><td>1955 Z 1976</td><td>250</td><td>99</td><td>76</td><td>1</td><td></td></tr><tr><td>36</td><td>邮电局</td><td>/</td><td>邮电局</td><td>1950 Z 1974</td><td>354</td><td>83</td><td>91</td><td>1</td><td></td></tr><tr><td>37</td><td>供电局</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>38</td><td>农业局</td><td>/</td><td>农业局</td><td>1950 Z 1976</td><td>293</td><td></td><td></td><td>1</td><td></td></tr></tbody></table>"
+    },
+    {
+      "category": "table_zh",
+      "stats": {
+        "table": {
+          "row_f1": 0.7642,
+          "page_acc": null,
+          "gt_rows": 12,
+          "hyp_rows": 14
+        },
+        "route": null,
+        "tiers_used": {
+          "1": 6
+        },
+        "cer_ro": 0.1067,
+        "order_tau": 1.0,
+        "ref_chars": 328,
+        "flagged": 1,
+        "layout_ms": 537.8,
+        "confidence": null,
+        "hyp_chars": 315
+      },
+      "cer": 0.1067,
+      "wer": 0.1067,
+      "bow_f1": 0.9578,
+      "elapsed_ms": 7834,
+      "page": "table_zh__e762a83c_013",
+      "output": "全椒县档案馆全宗存放地点索引\n\n<table><thead><tr><td>主宗号</td><td>全宗名称</td><td>目录号</td><td>目录名称</td><td>档案起止年度</td><td>案卷数量 总计</td><td>案卷数量 永久</td><td>案卷数量 长期</td><td>存放库房</td></tr></thead><tbody><tr><td>75</td><td>药材公司</td><td>/</td><td>药材公司</td><td>19567 1962</td><td>5</td><td></td><td></td><td>2</td></tr><tr><td>76</td><td>汽车站</td><td>/</td><td>汽车站</td><td>19497 1957</td><td>21</td><td></td><td></td><td>2</td></tr><tr><td>77</td><td>航运站</td><td>/</td><td>航运站</td><td>19527 1957</td><td>18</td><td></td><td></td><td>2</td></tr><tr><td>78</td><td>木材公司</td><td>/</td><td>木材公司</td><td>19567 1964</td><td>32</td><td></td><td></td><td>2</td></tr><tr><td>79</td><td>农机厂</td><td>/</td><td>农机厂</td><td>19567 1957</td><td>5</td><td></td><td></td><td>2</td></tr><tr><td>80</td><td>新华书店</td><td>/</td><td>新华书店</td><td>19507 1957</td><td>25</td><td></td><td></td><td>2</td></tr><tr><td>81</td><td>文化馆</td><td>/</td><td>文化馆</td><td>19507 1957</td><td>10</td><td></td><td></td><td>2</td></tr><tr><td>82</td><td>县医院</td><td>/</td><td>县医院</td><td>19507 1957</td><td>13</td><td></td><td></td><td>2</td></tr><tr><td>83</td><td>全椒中学</td><td>/</td><td>全椒中学</td><td>19497 1957</td><td>47</td><td></td><td></td><td>2</td></tr><tr><td>84</td><td>全椒师范</td><td>/</td><td>全椒师范</td><td>19517 1956</td><td>17</td><td></td><td></td><td>2</td></tr></tbody></table>\n\n注、(1)本馆划定全宗84个，实存65个。\n(2)全宗号前加“△”者，均未移交进馆。"
+    },
+    {
+      "category": "table_zh",
+      "stats": {
+        "table": {
+          "row_f1": 0.9294,
+          "page_acc": null,
+          "gt_rows": 21,
+          "hyp_rows": 21
+        },
+        "route": null,
+        "tiers_used": {
+          "1": 3
+        },
+        "cer_ro": 0.1009,
+        "order_tau": 1.0,
+        "ref_chars": 426,
+        "flagged": 1,
+        "layout_ms": 515.3,
+        "confidence": null,
+        "hyp_chars": 404
+      },
+      "cer": 0.1009,
+      "wer": 0.1009,
+      "bow_f1": 0.9758,
+      "elapsed_ms": 12224,
+      "page": "table_zh__deda090d_009",
+      "output": "<table><thead><tr><td>全宗号</td><td>全宗名称</td><td>案卷所属年代</td><td>永久</td><td>长期</td><td>短期</td><td>合计</td><td>最切进馆时</td></tr></thead><tbody><tr><td>20</td><td>人事局</td><td>50-85</td><td>48</td><td>49</td><td></td><td>97</td><td>58.7</td></tr><tr><td>21</td><td>编委</td><td>81-85</td><td>1</td><td>5</td><td></td><td>6</td><td>86.4</td></tr><tr><td>22</td><td>劳动局</td><td>73-84</td><td>8</td><td>22</td><td></td><td>30</td><td>85.4</td></tr><tr><td>23</td><td>民政局</td><td>50-85</td><td>20</td><td>44</td><td></td><td>64</td><td>58.7</td></tr><tr><td>24</td><td>审计局</td><td>84-85</td><td>2</td><td>5</td><td></td><td>7</td><td>86.4</td></tr><tr><td>25</td><td>统计局</td><td>82-85</td><td>4</td><td>5</td><td></td><td>9</td><td>85.4</td></tr><tr><td>26</td><td>物价局</td><td>72-84</td><td>13</td><td>26</td><td></td><td>39</td><td>83.4</td></tr><tr><td>27</td><td>计委</td><td>72-84</td><td>37</td><td>53</td><td></td><td>90</td><td>83.4</td></tr><tr><td>28</td><td>项目办</td><td>81-86</td><td>17</td><td>14</td><td></td><td>31</td><td>83.4</td></tr><tr><td>29</td><td>科委</td><td>74-85</td><td>28</td><td>14</td><td></td><td>42</td><td>81.8</td></tr><tr><td>30</td><td>司法局</td><td>81-85</td><td>3</td><td>5</td><td></td><td>8</td><td>86.5</td></tr><tr><td>31</td><td>检察院</td><td>56-83</td><td>9</td><td>25</td><td></td><td>34</td><td>58.8</td></tr><tr><td>32</td><td>法院</td><td>50-83</td><td>24</td><td>30</td><td></td><td>54</td><td>58.8</td></tr><tr><td>33</td><td>能源办公室</td><td>84-86</td><td>3</td><td>3</td><td></td><td>6</td><td>87.5</td></tr><tr><td>34</td><td>档案局</td><td>56-87</td><td>30</td><td>30</td><td></td><td>60</td><td>58.8</td></tr><tr><td>35</td><td>城建局</td><td>78-86</td><td>43</td><td>26</td><td></td><td>69</td><td>87.5</td></tr><tr><td>36</td><td>文教局</td><td>49-85</td><td>180</td><td>114</td><td></td><td>294</td><td>58.8</td></tr><tr><td>37</td><td>文化局</td><td>79-85</td><td>5</td><td>7</td><td></td><td>12</td><td>86.4</td></tr><tr><td>38</td><td>广播局</td><td>79-85</td><td>7</td><td>6</td><td></td><td>13</td><td>86.7</td></tr><tr><td>39</td><td>计生办</td><td>76-85</td><td>4</td><td>7</td><td></td><td>11</td><td>82.5</td></tr></tbody></table>"
+    },
+    {
+      "category": "table_zh",
+      "stats": {
+        "table": {
+          "row_f1": 0.5667,
+          "page_acc": null,
+          "gt_rows": 17,
+          "hyp_rows": 24
+        },
+        "route": null,
+        "tiers_used": {
+          "1": 11
+        },
+        "cer_ro": 0.0076,
+        "order_tau": 1.0,
+        "ref_chars": 395,
+        "flagged": 0,
+        "layout_ms": 571.7,
+        "confidence": null,
+        "hyp_chars": 396
+      },
+      "cer": 0.0076,
+      "wer": 0.0076,
+      "bow_f1": 0.9987,
+      "elapsed_ms": 3702,
+      "page": "table_zh__7c6686ae_013",
+      "output": "附录\n\n馆藏档案全宗一览\n\n（带*符号者，本指南有专文介绍）\n\n1989.11\n\n民国档案\n\n全宗名称\n\n档案年代 案卷\n\n一、国民党党务机构、行政机构、社会团体档案\n\n* 中国国民党重庆市执行委员会 1938—1949 1293\n\n* 中国国民党四川省直属北碚区执行委员会 1940—1947 4\n\n* 三民主义青年团重庆支团 1941—1947 29\n\n* 重庆市政府 1929—1949 13988\n\n* 四川省第三区行政督察专员公署 1935—1949 2718\n\n* 江巴璧合四县特组峡防团练局 1923—1936 701\n\n* 嘉陵江三峡乡村建设试验区署 1936—1942 853\n\n* 北碚管理局 1942—1949 7930\n\n* 重庆市社会局 1930—1949 7777\n\n* 重庆市警察局 1929—1949 8345\n\n* 重庆市市民政局 1939—1949 1440\n\n* 重庆市财政局 1929—1949 5602\n\n* 重庆市教育局 1942—1949 4364\n\n* 重庆市卫生局 1939—1949 192\n\n* 重庆市工务局 1942—1949 5323\n\n—323—"
+    },
+    {
+      "category": "table_zh",
+      "stats": {
+        "table": {
+          "row_f1": 0.9287,
+          "page_acc": null,
+          "gt_rows": 16,
+          "hyp_rows": 17
+        },
+        "route": null,
+        "tiers_used": {
+          "1": 4
+        },
+        "cer_ro": 0.0583,
+        "order_tau": 1.0,
+        "ref_chars": 652,
+        "flagged": 0,
+        "layout_ms": 556.8,
+        "confidence": null,
+        "hyp_chars": 648
+      },
+      "cer": 0.0583,
+      "wer": 0.0583,
+      "bow_f1": 0.9946,
+      "elapsed_ms": 6834,
+      "page": "table_zh__398145be_011",
+      "output": "泉州市档案馆接收单位、应移交档案门类一览表\n\n<table><thead><tr><td>序号</td><td>全宗号</td><td>全宗名称</td><td>档案门类</td></tr></thead><tbody><tr><td>1</td><td>31</td><td>泉州市人大常委会</td><td>文书档案、声像档案、实物档案、重大活动档案(换届选举)、专门档案(建议议案)、电子档案</td></tr><tr><td>2</td><td>32</td><td>政协泉州市委员会</td><td>文书档案、声像档案、实物档案、重大活动档案(换届选举)、(提案)、电子档案</td></tr><tr><td>3</td><td>33</td><td>泉州市纪委委(市监察局)</td><td>文书档案、声像档案、实物档案、重大活动档案(换届选举)、专门档案(纪检监察机关案件、信访)、电子档案</td></tr><tr><td>4</td><td>34</td><td>泉州市委办(含市委机要局)</td><td>文书档案、声像档案、实物档案、重大活动档案、专门档案(机要)、电子档案</td></tr><tr><td>5</td><td>35</td><td>中共泉州市市委组织部</td><td>文书档案、声像档案、实物档案、重大活动档案(党代会)、专门档案(死亡干部)、电子档案</td></tr><tr><td>6</td><td>36</td><td>中共泉州市宣传部</td><td>文书档案、声像档案、实物档案、电子档案</td></tr><tr><td>7</td><td>37</td><td>中共泉州市委文明办</td><td>文书档案、声像档案、实物档案、电子档案</td></tr><tr><td>8</td><td>38</td><td>中共泉州市委统战部</td><td>文书档案、声像档案、实物档案、电子档案</td></tr><tr><td>9</td><td>39</td><td>泉州市总工会</td><td>文书档案、声像档案、实物档案、专门档案(劳模)、电子档案</td></tr><tr><td>10</td><td>40</td><td>中共泉州市委台工办</td><td>文书档案、声像档案、实物档案、电子档案</td></tr><tr><td>11</td><td>41</td><td>共青团泉州市委</td><td>文书档案、声像档案、实物档案、电子档案</td></tr><tr><td>12</td><td>42</td><td>泉州市妇联</td><td>文书档案、声像档案、实物档案、电子档案</td></tr><tr><td>13</td><td>43</td><td>中共泉州市直机关工委</td><td>文书档案、声像档案、实物档案、电子档案</td></tr><tr><td>14</td><td>44</td><td>泉州市档案局</td><td>文书档案、声像档案、实物档案、专门档案(行政执法)、电子档案</td></tr><tr><td>15</td><td>46</td><td>中共泉州市委党校</td><td>文书档案、声像档案、实物档案、科技档案(科研)、专门档案(学籍)、电子档案</td></tr></tbody></table>"
+    },
+    {
+      "category": "table_zh",
+      "stats": {
+        "table": {
+          "row_f1": 0.948,
+          "page_acc": null,
+          "gt_rows": 24,
+          "hyp_rows": 26
+        },
+        "route": null,
+        "tiers_used": {
+          "1": 5
+        },
+        "cer_ro": 0.0341,
+        "order_tau": 1.0,
+        "ref_chars": 850,
+        "flagged": 1,
+        "layout_ms": 546.5,
+        "confidence": null,
+        "hyp_chars": 821
+      },
+      "cer": 0.0341,
+      "wer": 0.0341,
+      "bow_f1": 0.9826,
+      "elapsed_ms": 10380,
+      "page": "table_zh__37703c47_013",
+      "output": "北京市西城区档案馆南馆（原宣武区档案馆）\n馆藏档案全宗一览表\n\n<table><thead><tr><td>全宗号</td><td>全宗名称</td><td>案卷起止时间</td><td>案卷数量（卷、件）</td></tr></thead><tbody><tr><td>XW001</td><td>中共北京市宣武区委员会</td><td>1949~2010</td><td>8863卷 11283 件</td></tr><tr><td>XW002</td><td>北京市宣武区人民政府</td><td>1949~2010</td><td>9296卷 10665 件</td></tr><tr><td>XW003</td><td>北京市宣武区革命委员会★</td><td>1966~1980</td><td>1981卷</td></tr><tr><td>XW004</td><td>北京市宣武区工商业联合会</td><td>1952~1996</td><td>422卷 466 件</td></tr><tr><td>XW005</td><td>北京市宣武区工业局</td><td>1958~1972</td><td>112卷</td></tr><tr><td>XW006</td><td>北京市宣武区“五·七”干校★</td><td>1968~1978</td><td>207卷</td></tr><tr><td>XW007</td><td>北京市宣武区电子工业公司、电器仪表工</td><td>1972~1978</td><td>93卷</td></tr><tr><td>XW008</td><td>宣武区落实查抄财物政策办公室★</td><td>1968~1989</td><td>7916卷</td></tr><tr><td>XW009</td><td>北京市宣武区环境卫生管理局</td><td>1978~2010</td><td>1107卷 1936 件</td></tr><tr><td>XW010</td><td>北京市宣武区工会</td><td>1950~1992</td><td>646卷 1623 件</td></tr><tr><td>XW011</td><td>北京市宣武区妇女联合会</td><td>1950~1996</td><td>371卷 1452 件</td></tr><tr><td>XW012</td><td>北京市宣武区财政局</td><td>1949~2010</td><td>1585卷 802 件</td></tr><tr><td>XW013</td><td>北京市宣武区大栅栏街道</td><td>1958~2010</td><td>5310卷 2093 件</td></tr><tr><td>XW014</td><td>北京市宣武区白纸坊街道</td><td>1958~2010</td><td>3961卷 4036 件</td></tr><tr><td>XW015</td><td>北京市宣武区椿树街道</td><td>1958~2010</td><td>5489卷 2104 件</td></tr><tr><td>XW016</td><td>北京市宣武区卫生局</td><td>1958~2010</td><td>3049卷 3306 件</td></tr><tr><td>XW017</td><td>共青团北京市宣武区委员会</td><td>1950~1996</td><td>523卷 1254 件</td></tr><tr><td>XW018</td><td>北京市宣武区城市建设局★</td><td>1976~1981</td><td>88卷</td></tr><tr><td>XW019</td><td>北京市宣武区知识青年上山下乡办公室★</td><td>1965~1982</td><td>260卷</td></tr><tr><td>XW020</td><td>北京市宣武区国土资源和房地产管理局</td><td>1952~2010</td><td>5610卷 2568 件</td></tr><tr><td>XW021</td><td>北京市宣武区天桥街道</td><td>1958~2010</td><td>4753卷 2977 件</td></tr><tr><td>XW022</td><td>北京市宣武区服务公司★</td><td>1953~1999</td><td>3419卷</td></tr><tr><td>XW023</td><td>北京市宣武区百货公司★</td><td>1953~1999</td><td>3195卷</td></tr></tbody></table>"
+    }
   ],
-  "tiers": [
-   {
-    "name": "dots-mocr-layout-1mp-gguf-q4",
-    "backend": "openai",
-    "model": "dots-mocr-q4"
-   }
-  ]
- },
- "pages": [
-  {
-   "category": "zh_toc",
-   "stats": {
-    "table": {
-     "row_f1": 0.8983,
-     "page_acc": 1.0,
-     "gt_rows": 15,
-     "hyp_rows": 15
+  "pipeline": "dots-mocr-layout-1mp-gguf-q4",
+  "summary": {
+    "by_category": {
+      "table_zh": {
+        "bow_f1": 0.9727,
+        "cer": 0.0857,
+        "cer_dipl": null,
+        "cer_ro": 0.0857,
+        "cer_w": 0.0768,
+        "order_tau": 1.0,
+        "pages": 8,
+        "sec_per_page": 9.5,
+        "table_row_f1": 0.836,
+        "toc_page_acc": null,
+        "wer": 0.0857
+      },
+      "zh_toc": {
+        "bow_f1": 0.9682,
+        "cer": 0.035,
+        "cer_dipl": null,
+        "cer_ro": 0.035,
+        "cer_w": 0.0346,
+        "order_tau": 1.0,
+        "pages": 2,
+        "sec_per_page": 1.9,
+        "table_row_f1": 0.9429,
+        "toc_page_acc": 1.0,
+        "wer": 0.035
+      }
     },
-    "route": null,
-    "tiers_used": {
-     "1": 4
-    },
-    "cer_ro": 0.0585,
-    "order_tau": 1.0,
-    "ref_chars": 171,
-    "flagged": 0,
-    "layout_ms": 610.8,
-    "confidence": null,
-    "hyp_chars": 173
-   },
-   "cer": 0.0585,
-   "wer": 0.0585,
-   "bow_f1": 0.9437,
-   "elapsed_ms": 2238,
-   "page": "zh_toc__e762a83c_001"
+    "overall": {
+      "bow_f1": 0.9718,
+      "cer": 0.0755,
+      "cer_dipl": null,
+      "cer_ro": 0.0755,
+      "cer_w": 0.0733,
+      "order_tau": 1.0,
+      "pages": 10,
+      "sec_per_page": 8.0,
+      "table_row_f1": 0.8574,
+      "toc_page_acc": 1.0,
+      "wer": 0.0755
+    }
   },
-  {
-   "category": "zh_toc",
-   "stats": {
-    "table": {
-     "row_f1": 0.9875,
-     "page_acc": 1.0,
-     "gt_rows": 16,
-     "hyp_rows": 16
-    },
-    "route": null,
-    "tiers_used": {
-     "1": 3
-    },
-    "cer_ro": 0.0114,
-    "order_tau": 1.0,
-    "ref_chars": 176,
-    "flagged": 0,
-    "layout_ms": 512.9,
-    "confidence": null,
-    "hyp_chars": 177
-   },
-   "cer": 0.0114,
-   "wer": 0.0114,
-   "bow_f1": 0.9927,
-   "elapsed_ms": 1565,
-   "page": "zh_toc__e762a83c_002"
-  },
-  {
-   "category": "table_zh",
-   "stats": {
-    "table": {
-     "row_f1": 0.8539,
-     "page_acc": null,
-     "gt_rows": 16,
-     "hyp_rows": 18
-    },
-    "route": null,
-    "tiers_used": {
-     "1": 4
-    },
-    "cer_ro": 0.1226,
-    "order_tau": 1.0,
-    "ref_chars": 359,
-    "flagged": 1,
-    "layout_ms": 512.9,
-    "confidence": null,
-    "hyp_chars": 328
-   },
-   "cer": 0.1226,
-   "wer": 0.1226,
-   "bow_f1": 0.9594,
-   "elapsed_ms": 11594,
-   "page": "table_zh__e762a83c_005"
-  },
-  {
-   "category": "table_zh",
-   "stats": {
-    "table": {
-     "row_f1": 0.864,
-     "page_acc": null,
-     "gt_rows": 16,
-     "hyp_rows": 18
-    },
-    "route": null,
-    "tiers_used": {
-     "1": 4
-    },
-    "cer_ro": 0.1128,
-    "order_tau": 1.0,
-    "ref_chars": 399,
-    "flagged": 1,
-    "layout_ms": 556.0,
-    "confidence": null,
-    "hyp_chars": 377
-   },
-   "cer": 0.1128,
-   "wer": 0.1128,
-   "bow_f1": 0.9709,
-   "elapsed_ms": 9789,
-   "page": "table_zh__e762a83c_004"
-  },
-  {
-   "category": "table_zh",
-   "stats": {
-    "table": {
-     "row_f1": 0.8329,
-     "page_acc": null,
-     "gt_rows": 16,
-     "hyp_rows": 18
-    },
-    "route": null,
-    "tiers_used": {
-     "1": 4
-    },
-    "cer_ro": 0.1425,
-    "order_tau": 1.0,
-    "ref_chars": 379,
-    "flagged": 1,
-    "layout_ms": 532.1,
-    "confidence": null,
-    "hyp_chars": 360
-   },
-   "cer": 0.1425,
-   "wer": 0.1425,
-   "bow_f1": 0.942,
-   "elapsed_ms": 13623,
-   "page": "table_zh__e762a83c_007"
-  },
-  {
-   "category": "table_zh",
-   "stats": {
-    "table": {
-     "row_f1": 0.7642,
-     "page_acc": null,
-     "gt_rows": 12,
-     "hyp_rows": 14
-    },
-    "route": null,
-    "tiers_used": {
-     "1": 6
-    },
-    "cer_ro": 0.1067,
-    "order_tau": 1.0,
-    "ref_chars": 328,
-    "flagged": 1,
-    "layout_ms": 537.8,
-    "confidence": null,
-    "hyp_chars": 315
-   },
-   "cer": 0.1067,
-   "wer": 0.1067,
-   "bow_f1": 0.9578,
-   "elapsed_ms": 7834,
-   "page": "table_zh__e762a83c_013"
-  },
-  {
-   "category": "table_zh",
-   "stats": {
-    "table": {
-     "row_f1": 0.9294,
-     "page_acc": null,
-     "gt_rows": 21,
-     "hyp_rows": 21
-    },
-    "route": null,
-    "tiers_used": {
-     "1": 3
-    },
-    "cer_ro": 0.1009,
-    "order_tau": 1.0,
-    "ref_chars": 426,
-    "flagged": 1,
-    "layout_ms": 515.3,
-    "confidence": null,
-    "hyp_chars": 404
-   },
-   "cer": 0.1009,
-   "wer": 0.1009,
-   "bow_f1": 0.9758,
-   "elapsed_ms": 12224,
-   "page": "table_zh__deda090d_009"
-  },
-  {
-   "category": "table_zh",
-   "stats": {
-    "table": {
-     "row_f1": 0.5667,
-     "page_acc": null,
-     "gt_rows": 17,
-     "hyp_rows": 24
-    },
-    "route": null,
-    "tiers_used": {
-     "1": 11
-    },
-    "cer_ro": 0.0076,
-    "order_tau": 1.0,
-    "ref_chars": 395,
-    "flagged": 0,
-    "layout_ms": 571.7,
-    "confidence": null,
-    "hyp_chars": 396
-   },
-   "cer": 0.0076,
-   "wer": 0.0076,
-   "bow_f1": 0.9987,
-   "elapsed_ms": 3702,
-   "page": "table_zh__7c6686ae_013"
-  },
-  {
-   "category": "table_zh",
-   "stats": {
-    "table": {
-     "row_f1": 0.9287,
-     "page_acc": null,
-     "gt_rows": 16,
-     "hyp_rows": 17
-    },
-    "route": null,
-    "tiers_used": {
-     "1": 4
-    },
-    "cer_ro": 0.0583,
-    "order_tau": 1.0,
-    "ref_chars": 652,
-    "flagged": 0,
-    "layout_ms": 556.8,
-    "confidence": null,
-    "hyp_chars": 648
-   },
-   "cer": 0.0583,
-   "wer": 0.0583,
-   "bow_f1": 0.9946,
-   "elapsed_ms": 6834,
-   "page": "table_zh__398145be_011"
-  },
-  {
-   "category": "table_zh",
-   "stats": {
-    "table": {
-     "row_f1": 0.948,
-     "page_acc": null,
-     "gt_rows": 24,
-     "hyp_rows": 26
-    },
-    "route": null,
-    "tiers_used": {
-     "1": 5
-    },
-    "cer_ro": 0.0341,
-    "order_tau": 1.0,
-    "ref_chars": 850,
-    "flagged": 1,
-    "layout_ms": 546.5,
-    "confidence": null,
-    "hyp_chars": 821
-   },
-   "cer": 0.0341,
-   "wer": 0.0341,
-   "bow_f1": 0.9826,
-   "elapsed_ms": 10380,
-   "page": "table_zh__37703c47_013"
-  }
- ],
- "pipeline": "dots-mocr-layout-1mp-gguf-q4",
- "summary": {
-  "by_category": {
-   "table_zh": {
-    "bow_f1": 0.9727,
-    "cer": 0.0857,
-    "cer_dipl": null,
-    "cer_ro": 0.0857,
-    "cer_w": 0.0768,
-    "order_tau": 1.0,
-    "pages": 8,
-    "sec_per_page": 9.5,
-    "table_row_f1": 0.836,
-    "toc_page_acc": null,
-    "wer": 0.0857
-   },
-   "zh_toc": {
-    "bow_f1": 0.9682,
-    "cer": 0.035,
-    "cer_dipl": null,
-    "cer_ro": 0.035,
-    "cer_w": 0.0346,
-    "order_tau": 1.0,
-    "pages": 2,
-    "sec_per_page": 1.9,
-    "table_row_f1": 0.9429,
-    "toc_page_acc": 1.0,
-    "wer": 0.035
-   }
-  },
-  "overall": {
-   "bow_f1": 0.9718,
-   "cer": 0.0755,
-   "cer_dipl": null,
-   "cer_ro": 0.0755,
-   "cer_w": 0.0733,
-   "order_tau": 1.0,
-   "pages": 10,
-   "sec_per_page": 8.0,
-   "table_row_f1": 0.8574,
-   "toc_page_acc": 1.0,
-   "wer": 0.0755
-  }
- },
- "notes": "INVALID (no prompt sent: module attribute order bug) - repeat: run-to-run variance (temperature 0.1)"
+  "notes": "INVALID (no prompt sent: module attribute order bug) - repeat: run-to-run variance (temperature 0.1)"
 }

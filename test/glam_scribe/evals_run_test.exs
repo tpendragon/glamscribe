@@ -93,6 +93,37 @@ defmodule GlamScribe.EvalsRunTest do
     assert b.stats.error =~ "404"
   end
 
+  test "the run record keeps each page's output, but not a gold page's", %{dir: dir} do
+    runs = Path.join(dir, "runs")
+    GlamScribe.TestEnv.put_env(:eval_runs_dir, runs)
+
+    pages = dir |> Path.join("pages.json") |> File.read!() |> Jason.decode!()
+
+    File.write!(
+      Path.join(dir, "pages.json"),
+      Jason.encode!(
+        Enum.map(pages, &if(&1["id"] == "en_b", do: Map.put(&1, "gold", true), else: &1))
+      )
+    )
+
+    {{:ok, run, _}, _log} = with_log(fn -> Evals.run("t-ev", layout: false) end)
+
+    [file] = Path.wildcard(Path.join(runs, "*_#{run.id}_t-ev.json"))
+
+    pages =
+      file |> File.read!() |> Jason.decode!() |> Map.fetch!("pages") |> Map.new(&{&1["page"], &1})
+
+    assert pages["en_a"]["output"] =~ "a | b"
+    refute Map.has_key?(pages["en_b"], "output")
+  end
+
+  test "public_output/3: text off gold pages only" do
+    gold = MapSet.new(["g"])
+    assert Evals.public_output("p", "text", gold) == %{output: "text"}
+    assert Evals.public_output("g", "text", gold) == %{}
+    assert Evals.public_output("p", nil, gold) == %{}
+  end
+
   test "run/2: categories filter pages; layout runs by default" do
     GlamScribe.FakeLayout.put(GlamScribe.FakeLayout.result([]))
     {{:ok, run, results}, _log} = with_log(fn -> Evals.run("t-ev", categories: ["en_"]) end)

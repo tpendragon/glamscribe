@@ -32,14 +32,15 @@ defmodule GlamScribe.Evals.Published do
 
   @doc """
   Fold run records (`[{file, record}]`, as in `evals/runs/`) into published
-  records, `%{file name => record}`.
+  records, `%{file name => record}`, without outputs on the pages in
+  `gold_ids`.
   """
-  def build(records) do
+  def build(records, gold_ids \\ GlamScribe.Evals.gold_ids()) do
     records
     |> Enum.reject(fn {_, r} -> String.contains?(r["notes"] || "", "INVALID") end)
     |> Enum.sort_by(fn {_, r} -> {r["at"], r["id"]} end)
     |> Enum.group_by(fn {_, r} -> key(r) end)
-    |> Map.new(fn {_, group} -> fold(group) end)
+    |> Map.new(fn {_, group} -> fold(group, gold_ids) end)
   end
 
   defp key(r) do
@@ -47,8 +48,9 @@ defmodule GlamScribe.Evals.Published do
       {:unrouted, r["pipeline"], (r["config"] || %{})["layout"] != false}
   end
 
-  # the group in run order: later runs win per page
-  defp fold(group) do
+  # the group in run order: later runs win per page. Each page keeps its
+  # output, so /evals/pages/:key shows it, except on gold pages (admin-only)
+  defp fold(group, gold_ids) do
     {_, latest} = List.last(group)
 
     pages =
@@ -56,6 +58,9 @@ defmodule GlamScribe.Evals.Published do
       |> Enum.flat_map(fn {_, r} -> r["pages"] || [] end)
       |> Enum.reduce(%{}, &Map.put(&2, &1["page"], &1))
       |> Map.values()
+      |> Enum.map(
+        &if(MapSet.member?(gold_ids, &1["page"]), do: Map.delete(&1, "output"), else: &1)
+      )
       |> Enum.sort_by(& &1["page"])
 
     config =

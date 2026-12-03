@@ -157,6 +157,27 @@ defmodule GlamScribeWeb.EvalsLiveTest do
     assert has_element?(view, "#results span[title='timeout']", "error")
   end
 
+  test "a run loaded without its text says so instead of an empty diff", %{
+    conn: conn,
+    page: page
+  } do
+    run = Repo.insert!(%Run{pipeline: "scores-only", status: "done", config: %{}, summary: %{}})
+
+    Repo.insert!(%Result{
+      eval_run_id: run.id,
+      page_key: page.id,
+      category: page.category,
+      cer: 0.1,
+      regions: [],
+      stats: %{}
+    })
+
+    {:ok, view, _html} = live(conn, ~p"/evals/pages/#{page.id}?run=#{run.id}")
+    assert has_element?(view, "#output-missing")
+    refute has_element?(view, "#run-output")
+    refute has_element?(view, "#word-diff")
+  end
+
   test "a page no run has read yet has nothing to compare", %{conn: conn, page: page} do
     other = Evals.pages() |> Enum.find(&(&1.ground_truth && &1.id != page.id))
     {:ok, view, _html} = live(conn, ~p"/evals/pages/#{other.id}?run=x")

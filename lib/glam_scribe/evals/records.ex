@@ -4,7 +4,8 @@ defmodule GlamScribe.Evals.Records do
   by `GlamScribe.Evals`) loaded back into the database, so a fresh checkout
   has the evidence behind the routing table (`mix ocr.routing`,
   `/evals/routing`) without re-running every model. Each record keeps its
-  scores and stats per page; model outputs aren't in the records.
+  scores and stats per page, and its output (except on gold pages,
+  `GlamScribe.Evals.public_output/3`), so `/evals/pages/:key` can show it.
 
   Records load in the order they were run, so where several runs measure a
   page the latest still wins. A record already in the database (the one that
@@ -79,6 +80,7 @@ defmodule GlamScribe.Evals.Records do
             bow_f1: p["bow_f1"],
             elapsed_ms: p["elapsed_ms"] && round(p["elapsed_ms"]),
             stats: p["stats"] || %{},
+            output: p["output"],
             regions: [],
             inserted_at: at,
             updated_at: at

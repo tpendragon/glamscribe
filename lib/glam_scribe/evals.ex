@@ -544,6 +544,7 @@ defmodule GlamScribe.Evals do
     dir = Application.get_env(:glam_scribe, :eval_runs_dir, Path.join(eval_dir(), "runs"))
     File.mkdir_p!(dir)
     ts = Calendar.strftime(run.inserted_at, "%Y%m%dT%H%M%S")
+    gold = gold_ids()
 
     data = %{
       id: run.id,
@@ -563,6 +564,7 @@ defmodule GlamScribe.Evals do
             elapsed_ms: r.elapsed_ms,
             stats: r.stats
           }
+          |> Map.merge(public_output(r.page_key, r.output, gold))
         end)
     }
 
@@ -570,6 +572,17 @@ defmodule GlamScribe.Evals do
       Path.join(dir, "#{ts}_#{run.id}_#{run.pipeline}.json"),
       Jason.encode!(data, pretty: true)
     )
+  end
+
+  @doc """
+  A page's output as a run record keeps it (`%{output: text}`), or `%{}` for
+  a gold page (`gold?/1`): its outputs are admin-only, and the records are
+  public.
+  """
+  def public_output(page_key, output, gold_ids \\ gold_ids()) do
+    if is_binary(output) and not MapSet.member?(gold_ids, page_key),
+      do: %{output: output},
+      else: %{}
   end
 
   def json_safe(term), do: term |> Jason.encode!() |> Jason.decode!()

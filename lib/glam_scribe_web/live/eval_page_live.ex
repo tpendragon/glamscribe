@@ -39,8 +39,9 @@ defmodule GlamScribeWeb.EvalPageLive do
         _ -> nil
       end || List.first(results)
 
+    # a run loaded from a record without outputs has only its scores
     diff =
-      if selected,
+      if selected && selected.output,
         do:
           socket.assigns.page.ground_truth
           |> then(&GlamScribe.Metrics.closest_reading(selected.output, &1))
@@ -203,7 +204,10 @@ defmodule GlamScribeWeb.EvalPageLive do
           </div>
 
           <%!-- diff --%>
-          <div :if={@selected} class="rounded-lg border border-stone-200 bg-white shadow-sm">
+          <div
+            :if={@selected && @selected.output}
+            class="rounded-lg border border-stone-200 bg-white shadow-sm"
+          >
             <div class="flex flex-wrap items-center gap-3 border-b border-stone-200 px-3 py-2 text-xs">
               <span class="font-semibold text-stone-700">Word diff</span>
               <span class="text-stone-400">ground truth → {run_label(@selected.eval_run)}</span>
@@ -255,12 +259,16 @@ defmodule GlamScribeWeb.EvalPageLive do
                 <span class="text-stone-400">{run_label(@selected.eval_run)} · run #{@selected.eval_run_id}</span>
               </div>
               <div
+                :if={@selected.output}
                 id="run-output"
                 lang={@lang}
                 dir="auto"
                 class="ocr-text max-h-[70vh] overflow-y-auto whitespace-pre-wrap break-words p-4 text-[15px]"
                 phx-no-format
               >{@selected.output}</div>
+              <p :if={!@selected.output} id="output-missing" class="p-4 text-sm text-stone-500">
+                This run's text wasn't kept, only its scores.
+              </p>
             </div>
           </div>
         </section>

@@ -103,6 +103,23 @@ defmodule GlamScribe.EvalsPublishedTest do
     refute File.exists?(Path.join(pub, "stale.json"))
   end
 
+  test "pages keep their output, except gold pages", %{runs: runs} do
+    with_text = fn id -> Map.put(page(id, 0.1), "output", "text of #{id}") end
+    run(runs, 1, "2026-11-01T10:00:00", "tesseract", [with_text.("a"), with_text.("g")])
+
+    records =
+      for f <- Path.wildcard(Path.join(runs, "*.json")),
+          do: {Path.basename(f), f |> File.read!() |> Jason.decode!()}
+
+    [{_, r}] = records |> Published.build(MapSet.new(["g"])) |> Map.to_list()
+    assert Enum.map(r["pages"], &{&1["page"], &1["output"]}) == [{"a", "text of a"}, {"g", nil}]
+
+    # loaded, the page's text is there to show
+    Records.insert(r, %{})
+    assert Repo.get_by!(Result, page_key: "a").output == "text of a"
+    assert Repo.get_by!(Result, page_key: "g").output == nil
+  end
+
   test "the published records give the routing the same evidence as the whole history",
        %{runs: runs, pub: pub} do
     history(runs)

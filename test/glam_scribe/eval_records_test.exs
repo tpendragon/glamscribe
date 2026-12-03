@@ -33,7 +33,8 @@ defmodule GlamScribe.EvalRecordsTest do
               wer: 0.1,
               bow_f1: 0.9,
               elapsed_ms: 12.6,
-              stats: %{"ref_chars" => 100}
+              stats: %{"ref_chars" => 100},
+              output: "read #{cer}"
             }
           ]
         },
@@ -53,7 +54,9 @@ defmodule GlamScribe.EvalRecordsTest do
     [first, second] = Repo.all(from r in Run, order_by: r.id)
     assert first.config["loaded_from"] == "3_tesseract.json" and second.status == "done"
     assert second.inserted_at == ~N[2026-11-02 10:00:00]
-    assert %Result{elapsed_ms: 13, cer: 0.2} = Repo.get_by!(Result, eval_run_id: second.id)
+
+    assert %Result{elapsed_ms: 13, cer: 0.2, output: "read 0.2"} =
+             Repo.get_by!(Result, eval_run_id: second.id)
 
     assert RoutingPolicy.evidence()[{"tesseract", nil}] == %{"en_print__x_001" => {0.2, 100}}
 
