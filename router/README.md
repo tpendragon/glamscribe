@@ -70,8 +70,9 @@ The split is by item (hash of item_id): 1,568 train / 257 held-out pages (196 it
 | baseline: frozen mnv4-small @512 + logreg | 2.5M | 0.739 / 0.386 | 0.856 / 0.615 | 0.782 / 0.669 | 0.969 | – | 0.70 / 0.775 / 0.90 |
 | mnv4-small @384, 25 ep | 2.5M | 0.712 / 0.330 | 0.856 / 0.558 | 0.817 / 0.755 | 0.965 | 0.831 | 0.65 / 0.85 / 0.925 |
 | mnv4-small @512, 25 ep | 2.5M | 0.720 / 0.341 | 0.852 / 0.563 | 0.825 / 0.748 | 0.969 | 0.844 | 0.625 / 0.925 / 0.95 |
-| **mnv4-small @512, balanced, 60 ep (shipped)** | **2.5M** | **0.685 / 0.429** | **0.860 / 0.572** | **0.844 / 0.769** | **0.981** | **0.842** | **0.725 / 0.90 / 0.90** |
+| mnv4-small @512, balanced, 60 ep (shipped until 2026-12-03) | **2.5M** | **0.685 / 0.429** | **0.860 / 0.572** | **0.844 / 0.769** | **0.981** | **0.842** | **0.725 / 0.90 / 0.90** |
 | efficientnet_b0 @512, balanced, 60 ep | 4.0M | 0.697 / 0.398 | 0.864 / 0.637 | 0.821 / 0.737 | 0.953 | 0.858 | 0.725 / 0.90 / 0.95 |
+| **mnv4-small @512, + photographed books, edges aug, cw^0.25 (shipped 2026-12-03)** | **2.5M** | **0.795 / 0.488** | **0.901 / 0.612** | **0.870 / 0.824** | **0.978** | **0.915** | **0.65 / 0.85 / 0.975** |
 
 "Balanced" means rare-script and rare-material oversampling plus a `pos_weight` on the scripts BCE. This trades a little Latin-dominated exact-match accuracy for better rare-script recall. rotated_text has only 6 held-out positives, and the model essentially never fires it (F1 0–0.29), so treat it as unusable for now.
 
@@ -85,6 +86,17 @@ Orientation (self-supervised: each training thumbnail is rotated cw by k·90° w
 - Held-out accuracy over all 4 synthetic rotations is 0.84. The main confusions are 90↔270 and 0↔180.
 - On the 50 real eval pages (all upright except `geniza__99b5065d_001`), accuracy is 0.86, and `geniza__99b5065d_001` is predicted 180 (p=0.99).
 - However, **upright Hebrew pages are also predicted 180 with high confidence**: `geniza__99b5065d_000`, both `he_print` pages and `geniza__b72e881c_002`. The geniza "pass" is therefore partly a Hebrew bias, since there are only 14 Hebrew training pages. 4-rotation test-time averaging does not fix this. Don't auto-rotate when `hebrew` is predicted.
+
+
+### 2026-12-03: photographed printed books
+The material head called left-hand pages of printed books photographed open `manuscript_premodern` (0.66-0.81). In the first sample, Princeton's manuscripts are photographed as bound codices and its printed books are mostly flat scans, so it learned page edges and bindings as "manuscript".
+- **More data:** `sample_extra.py` added 1,022 teacher-labelled pages: 452 Ivy+ printed books photographed open, 346 Internet Archive library scans and 224 more Princeton manuscripts. Three Columbia placeholder images ("unavailable") were dropped.
+- **Edge augmentation:** `train.py --p-edges 0.25` (`book_edges`) draws a page stack, gutter shadow and dark backdrop on a quarter of training images, whatever their material.
+- **Softer class weights:** `--cw-power 0.25` gives material/layout class weights of 1/count^0.25. The inverse square root pushed printed toward typewritten once printed was ~2,000 pages.
+
+The held-out split now has 453 pages, and the old model scores 0.863 material accuracy on it. Pages called manuscript in the misrouted book (pp. 330-352): 10/23 with the old model, 0/23 with the new one. Ivy+ printed pages called manuscript: 10/88, now 1/88.
+
+Run: `train.py --arch mobilenetv4_conv_small --size 512 --epochs 60 --cw-power 0.25 --name mnv4_512_edges_cw25_v2`. Hub commit `2241e91c`.
 
 ## Known confusions
 - **Scripts:** small or rare scripts collapse to `latin`. On the eval pages, the shipped model predicts medieval Greek, both Hebrew prints, medieval Hebrew and the Chinese TOCs as latin, the Greek poster as cyrillic, the Chinese table as arabic, and the woodblock kanji as kana or other. The Russian magazine pages are correct. Cyrillic vs Latin is the weakest common pair (F1 0.56). The teacher reads these correctly at 512 px, so the student is short of data, not resolution.

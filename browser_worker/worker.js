@@ -99,7 +99,7 @@ onmessage = ({ data: cfg }) => supervise(cfg);
 // commit in native/llama/weights.json ("revision"), whose SHA-256s the command-line
 // volunteers check; a pinned commit's files can't change under us.
 export const PAGE_MODELS =
-  "https://huggingface.co/tpendragon/ocr-runner-page-models/resolve/916da9dbb4087cc28d1df9daf459a1435515d0d9/";
+  "https://huggingface.co/tpendragon/ocr-runner-page-models/resolve/2241e91c34024869e58d9c7689e00e28eed611b0/";
 
 // The router is small (10 MB) and only loaded the first time we get a route task.
 let router;
