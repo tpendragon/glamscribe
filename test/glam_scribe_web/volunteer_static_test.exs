@@ -17,6 +17,30 @@ defmodule GlamScribeWeb.VolunteerStaticTest do
     assert get_resp_header(conn, "cross-origin-embedder-policy") == ["credentialless"]
   end
 
+  test "every module the worker imports from its own directory is served", %{conn: conn} do
+    # a module missing from Endpoint.browser_worker_files is a 404 in the
+    # browser, and the worker fails to load
+    dir = Path.expand("../../browser_worker", __DIR__)
+
+    imported =
+      for f <- GlamScribeWeb.Endpoint.browser_worker_files(),
+          String.ends_with?(f, ".js"),
+          [_, name] <-
+            Regex.scan(
+              ~r/(?:from|import\()\s*["']\.\/([\w.]+\.js)["']/,
+              File.read!(Path.join(dir, f))
+            ),
+          uniq: true,
+          do: name
+
+    assert "iiif_image.js" in imported
+
+    for name <- imported do
+      assert name in GlamScribeWeb.Endpoint.browser_worker_files(), "#{name} isn't served"
+      assert get(conn, "/volunteer/" <> name).status == 200
+    end
+  end
+
   test "its libraries are kept a day", %{conn: conn} do
     conn = get(conn, "/volunteer/kocr/pipeline.py")
     assert conn.status == 200

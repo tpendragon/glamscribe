@@ -13,7 +13,7 @@ defmodule GlamScribe.PageRouter do
      for the `:accurate` or `:volunteer` profile.
   """
 
-  alias GlamScribe.{IIIF, Layout}
+  alias GlamScribe.{IIIFImage, Layout}
 
   # read options as routes carry them (atom keys)
   @read_keys %{
@@ -33,7 +33,7 @@ defmodule GlamScribe.PageRouter do
   and PP-DocLayoutV3.
   """
   def raw_page(page) do
-    with {:ok, img} <- IIIF.fetch_image(IIIF.image_url(page.image_service, 512)),
+    with {:ok, img} <- IIIFImage.fetch(page.image_service, 512),
          {:ok, heads} <- GlamScribe.RouterModel.raw(img) do
       {:ok,
        page |> refine_raw() |> Map.merge(%{"v" => 1, "page" => Map.delete(heads, "elapsed_ms")})}
@@ -47,7 +47,7 @@ defmodule GlamScribe.PageRouter do
     layout? = Layout.available?()
 
     with true <- script? or layout?,
-         {:ok, img} <- IIIF.fetch_image(IIIF.image_url(page.image_service, 1600)) do
+         {:ok, img} <- IIIFImage.fetch(page.image_service, 1600) do
       %{}
       |> put_ok(
         "script",

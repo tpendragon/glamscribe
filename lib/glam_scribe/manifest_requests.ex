@@ -194,17 +194,40 @@ defmodule GlamScribe.ManifestRequests do
 
   def reject(%ManifestRequest{} = req, _by), do: {:error, {:not_pending, req.status}}
 
-  @doc "Enqueue the ingest job for every pending request of an (approved) institution."
+  # between fetches from one library when its waiting requests go at once
+  # (Harvard answered 403 to the third of ten back-to-back fetches)
+  @spacing_s 20
+
+  @doc """
+  Enqueue the ingest job for every pending request of an (approved)
+  institution, `#{@spacing_s}` s apart so a library isn't sent them all at once.
+  """
   def enqueue_pending(%Institution{id: id}) do
-    from(r in ManifestRequest, where: r.institution_id == ^id and r.status == "pending")
+    from(r in ManifestRequest,
+      where: r.institution_id == ^id and r.status == "pending",
+      order_by: r.id
+    )
     |> Repo.all()
-    |> Enum.each(&enqueue/1)
+    |> Enum.with_index()
+    |> Enum.each(fn {req, i} -> enqueue(req, schedule_in: i * @spacing_s) end)
   end
 
-  @doc "Enqueue the ingest job for a request."
-  def enqueue(%ManifestRequest{id: id}) do
-    %{request_id: id} |> GlamScribe.Workers.IngestRequest.new() |> Oban.insert!()
+  @doc "Enqueue the ingest job for a request (`opts`: Oban job options)."
+  def enqueue(%ManifestRequest{id: id}, opts \\ []) do
+    %{request_id: id} |> GlamScribe.Workers.IngestRequest.new(opts) |> Oban.insert!()
   end
+
+  @doc """
+  Try a failed request again (an admin): it's pending and enqueued as if new.
+  Other statuses are left alone.
+  """
+  def retry(%ManifestRequest{status: "failed"} = req) do
+    req = req |> Changeset.change(status: "pending", error: nil) |> Repo.update!()
+    enqueue(req)
+    {:ok, req}
+  end
+
+  def retry(%ManifestRequest{} = req), do: {:error, {:not_failed, req.status}}
 
   # ---- ingest ----------------------------------------------------------------------
 
@@ -213,8 +236,14 @@ defmodule GlamScribe.ManifestRequests do
   (queued, or failed with `error` set when the manifest couldn't be read),
   or `{:error, :not_approved}` (nothing fetched). A request that isn't
   pending any more is returned unchanged.
+
+  A library that's busy or asking us to slow down (`busy?/1`: 403, 429, 5xx,
+  a timeout) is worth asking again: unless `final: true` (the default; the
+  job passes `false` until its last attempt) the request stays pending, its
+  `error` says we'll try again, and the result is `{:error, {:busy,
+  reason}}`.
   """
-  def ingest(%ManifestRequest{} = req) do
+  def ingest(%ManifestRequest{} = req, opts \\ []) do
     req = Repo.preload(req, [:institution, :item], force: true)
 
     cond do
@@ -228,11 +257,11 @@ defmodule GlamScribe.ManifestRequests do
         queued(req, item)
 
       true ->
-        fetch_and_ingest(req)
+        fetch_and_ingest(req, Keyword.get(opts, :final, true))
     end
   end
 
-  defp fetch_and_ingest(req) do
+  defp fetch_and_ingest(req, final?) do
     case fetch(req.url, req.institution.domain) do
       {:ok, m} ->
         case Repo.get(Item, m.id) do
@@ -246,8 +275,18 @@ defmodule GlamScribe.ManifestRequests do
         end
 
       {:error, reason} ->
-        Logger.info("manifest request #{req.id} failed: #{inspect(reason)}")
-        failed(req, describe(reason))
+        if busy?(reason) and not final? do
+          Logger.info("manifest request #{req.id}: will retry after #{inspect(reason)}")
+
+          req
+          |> Changeset.change(error: describe(reason) <> " We'll try again shortly.")
+          |> Repo.update!()
+
+          {:error, {:busy, reason}}
+        else
+          Logger.info("manifest request #{req.id} failed: #{inspect(reason)}")
+          failed(req, describe(reason))
+        end
     end
   rescue
     # JSON that isn't a manifest we can read
@@ -255,6 +294,20 @@ defmodule GlamScribe.ManifestRequests do
       Logger.warning("manifest request #{req.id} crashed: #{Exception.message(e)}")
       failed(req, describe(:not_a_manifest))
   end
+
+  @doc """
+  A failure worth trying again later: the library refusing for now (403,
+  429; Harvard's answer to too many requests), failing (5xx) or slow.
+
+      iex> GlamScribe.ManifestRequests.busy?({:http, 429})
+      true
+      iex> GlamScribe.ManifestRequests.busy?({:http, 404})
+      false
+  """
+  def busy?({:http, s}) when s in [403, 408, 425, 429] or s >= 500, do: true
+  def busy?(:timeout), do: true
+  def busy?(%Req.TransportError{}), do: true
+  def busy?(_), do: false
 
   @max_redirects 3
 

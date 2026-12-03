@@ -93,7 +93,20 @@ defmodule GlamScribeWeb.Admin.RequestsLiveTest do
       assert has_element?(view, "#requests-#{q.id} a[href='/items/done-item']")
       assert has_element?(view, "#requests-#{f.id}", "too long")
       refute has_element?(view, "#reject-request-#{q.id}")
+      refute has_element?(view, "#retry-request-#{q.id}")
       assert has_element?(view, "#institution-#{princeton.id}", "approved")
+
+      # a failed request can be tried again: pending, enqueued, error cleared
+      view |> element("#retry-request-#{f.id}") |> render_click()
+      assert has_element?(view, "#flash-info", "Trying https://figgy.princeton.edu/f again")
+      assert %{status: "pending", error: nil} = Repo.reload(f)
+      assert_enqueued(worker: IngestRequest, args: %{request_id: f.id})
+      refute has_element?(view, "#retry-request-#{f.id}")
+
+      render_click(view, "retry_request", %{"id" => to_string(f.id)})
+      assert has_element?(view, "#flash-error", "pending, not failed")
+      render_click(view, "retry_request", %{"id" => "nope"})
+      assert has_element?(view, "#flash-error", "No such request")
     end
 
     test "approve enqueues the domain's requests", %{conn: conn, yale: yale, r1: r1, r2: r2} do
@@ -106,6 +119,12 @@ defmodule GlamScribeWeb.Admin.RequestsLiveTest do
       assert Repo.reload(yale).approved_by == admin_email()
       assert_enqueued(worker: IngestRequest, args: %{request_id: r1.id})
       assert_enqueued(worker: IngestRequest, args: %{request_id: r2.id})
+
+      # spaced out, so the library isn't sent them all at once
+      [first, second] =
+        all_enqueued(worker: IngestRequest) |> Enum.sort_by(& &1.args["request_id"])
+
+      assert DateTime.diff(second.scheduled_at, first.scheduled_at) in 19..21
     end
 
     test "reject turns down the domain and its requests", %{conn: conn, yale: yale, r1: r1} do

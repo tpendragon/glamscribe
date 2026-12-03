@@ -162,6 +162,11 @@ defmodule GlamScribe.PageProcessorProcessTest do
 
     HTTPStub.stub(fn conn ->
       cond do
+        # a refused size makes the worker ask what the server offers
+        # (GlamScribe.IIIFImage): these servers don't say
+        String.ends_with?(conn.request_path, "/info.json") ->
+          Plug.Conn.send_resp(conn, 404, "")
+
         String.ends_with?(conn.request_path, "/default.jpg") ->
           send(test_pid, {:image, conn.request_path})
 

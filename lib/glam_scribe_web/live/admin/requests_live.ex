@@ -81,6 +81,21 @@ defmodule GlamScribeWeb.Admin.RequestsLive do
     end
   end
 
+  # a failed request (a library that kept refusing, say), fetched again
+  defp admin_event("retry_request", %{"id" => id}, socket) do
+    with {id, ""} <- Integer.parse(to_string(id)),
+         %{} = req <- ManifestRequests.get(id),
+         {:ok, _} <- ManifestRequests.retry(req) do
+      {:noreply, socket |> put_flash(:info, "Trying #{req.url} again.") |> load()}
+    else
+      {:error, {:not_failed, status}} ->
+        {:noreply, put_flash(socket, :error, "That request is #{status}, not failed.")}
+
+      _ ->
+        {:noreply, put_flash(socket, :error, "No such request.")}
+    end
+  end
+
   defp admin_event("edit_name", %{"id" => id}, socket) do
     with_institution(socket, id, fn inst ->
       socket
@@ -265,6 +280,15 @@ defmodule GlamScribeWeb.Admin.RequestsLive do
                       class="text-xs text-red-800 transition hover:underline"
                     >
                       reject
+                    </button>
+                    <button
+                      :if={r.status == "failed"}
+                      id={"retry-request-#{r.id}"}
+                      phx-click="retry_request"
+                      phx-value-id={r.id}
+                      class="text-xs text-stone-700 transition hover:underline"
+                    >
+                      retry
                     </button>
                   </td>
                 </tr>

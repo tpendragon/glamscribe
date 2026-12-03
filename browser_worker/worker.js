@@ -33,6 +33,7 @@
 // and we report back with
 //   {type: "log" | "hosting" | "result" | "routed" | "done" | "error", ...}.
 import { loadOcr, RUNTIME, MODELS } from "./ocr.js";
+import { fetchImage } from "./iiif_image.js";
 
 const say = (msg) => postMessage({ type: "log", msg });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -238,15 +239,13 @@ async function run(cfg) {
     if (unit.task === "route") {
       // 3a. pick the model for the page: the router wants a 512 px image
       say(`sorting page ${unit.page_id}`);
-      const img = await createImageBitmap(
-        await (await fetch(`${unit.image_service}/full/!512,512/0/default.jpg`)).blob());
+      const img = await createImageBitmap((await fetchImage(unit.image_service, 512)).blob);
       // send what the models produced; the coordinator makes every decision
       // (GlamScribe.RawClassification): the page classifier's heads, and on
       // the 1600 px image the script model's windows and the layout regions
       const raw = { v: 1, page: (await (await getRouter()).classify(img)).heads };
       const sm = await getScript();
-      const big = await createImageBitmap(
-        await (await fetch(`${unit.image_service}/full/!1600,1600/0/default.jpg`)).blob());
+      const big = await createImageBitmap((await fetchImage(unit.image_service, 1600)).blob);
       if (sm) {
         const s = await sm.classify(big);
         raw.script = { script: s.script, orientation: s.orientation };
@@ -291,8 +290,8 @@ async function run(cfg) {
     // region crops come from a larger image (each crop up to max_side)
     // (and a page read larger than 1600 px, e.g. Nemotron's 2048, needs a larger image)
     const fetchSide = regionMode ? 2400 : Math.max(1600, pageSide);
-    const imageUrl = `${unit.image_service}/full/!${fetchSide},${fetchSide}/0/default.jpg`;
-    const image = await (await fetch(imageUrl)).blob();
+    // (fetchImage also copes with level 0 servers' fixed sizes and tiles)
+    const { blob: image, url: imageUrl } = await fetchImage(unit.image_service, fetchSide);
 
     let r, seg = null;
     if (regionMode) {

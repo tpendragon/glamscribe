@@ -13,7 +13,7 @@ defmodule GlamScribe.PageProcessor do
   """
 
   require Logger
-  alias GlamScribe.{IIIF, Layout, Models, Quality, Recognizer}
+  alias GlamScribe.{IIIFImage, Layout, Models, Quality, Recognizer}
 
   @working_size 2000
   @crop_max 1600
@@ -214,7 +214,7 @@ defmodule GlamScribe.PageProcessor do
   # the working-size image layout runs on, turned upright (`page.rotation`,
   # clockwise degrees, set by `process_route/3`)
   defp fetch_working(page),
-    do: IIIF.fetch_image(IIIF.image_url(page.image_service, @working_size, page[:rotation] || 0))
+    do: IIIFImage.fetch(page.image_service, @working_size, page[:rotation] || 0)
 
   defp upright_size(%{rotation: r} = page) when r in [90, 270], do: {page.height, page.width}
   defp upright_size(page), do: {page.width, page.height}
@@ -298,13 +298,11 @@ defmodule GlamScribe.PageProcessor do
     spec = resolve_model(spec, page)
 
     with {:ok, crop} <-
-           IIIF.fetch_image(
-             IIIF.region_url(
-               page.image_service,
-               region.bbox,
-               spec[:crop_max] || @crop_max,
-               page[:rotation] || 0
-             )
+           IIIFImage.fetch_region(
+             page.image_service,
+             region.bbox,
+             spec[:crop_max] || @crop_max,
+             page[:rotation] || 0
            ),
          {:ok, res} <- Recognizer.recognize(spec, crop, prompt: Models.prompt(spec, task)) do
       text =

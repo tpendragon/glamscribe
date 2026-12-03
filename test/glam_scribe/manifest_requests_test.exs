@@ -9,6 +9,8 @@ defmodule GlamScribe.ManifestRequestsTest do
   alias GlamScribe.Library.{Item, ManifestRequest, Page}
   alias GlamScribe.Workers.IngestRequest
 
+  doctest GlamScribe.ManifestRequests
+
   @yale "https://collections.library.yale.edu/manifests/2002826"
 
   # every test has its own client address, so the per-IP limit (global ETS)
@@ -273,11 +275,57 @@ defmodule GlamScribe.ManifestRequestsTest do
 
         serve(routes)
 
-        capture_log(fn -> assert :ok = perform_job(IngestRequest, %{request_id: req.id}) end)
+        # (on the job's last attempt: a busy library is otherwise tried again)
+        capture_log(fn ->
+          assert :ok = perform_job(IngestRequest, %{request_id: req.id}, attempt: 6)
+        end)
+
         req = Repo.reload(req)
         assert req.status == "failed", inspect(routes)
         assert req.error =~ msg, "#{inspect(routes)}: #{req.error}"
       end
+    end
+
+    test "a busy library is asked again later, and only fails after the last try",
+         %{req: req, inst: inst} do
+      {:ok, _} = Institutions.approve(inst, "admin")
+
+      for status <- [403, 429, 503] do
+        Repo.update_all(from(r in ManifestRequest, where: r.id == ^req.id),
+          set: [status: "pending", error: nil]
+        )
+
+        serve(%{@yale => {:status, status}})
+
+        capture_log(fn ->
+          assert {:error, {:busy, {:http, ^status}}} =
+                   perform_job(IngestRequest, %{request_id: req.id}, attempt: 1)
+        end)
+
+        # still pending, saying why and that we'll try again
+        assert %{status: "pending", error: error} = Repo.reload(req)
+        assert error =~ "HTTP #{status}" and error =~ "try again"
+      end
+
+      # the next try finds it
+      serve(%{@yale => manifest(@yale)})
+      assert :ok = perform_job(IngestRequest, %{request_id: req.id}, attempt: 2)
+      assert %{status: "queued"} = Repo.reload(req)
+
+      # 5, 10, 20, 40, 80 minutes
+      assert for(a <- 1..5, do: IngestRequest.backoff(%Oban.Job{attempt: a})) ==
+               [300, 600, 1200, 2400, 4800]
+    end
+
+    test "busy?/1: refusals, server errors and timeouts" do
+      assert ManifestRequests.busy?({:http, 503})
+      assert ManifestRequests.busy?(:timeout)
+      assert ManifestRequests.busy?(%Req.TransportError{reason: :econnrefused})
+      refute ManifestRequests.busy?(:not_a_manifest)
+    end
+
+    test "only a failed request can be retried", %{req: req} do
+      assert ManifestRequests.retry(req) == {:error, {:not_failed, "pending"}}
     end
 
     test "describe/1 covers the remaining reasons" do
