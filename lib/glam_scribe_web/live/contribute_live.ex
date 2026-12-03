@@ -181,6 +181,20 @@ defmodule GlamScribeWeb.ContributeLive do
     end
   end
 
+  # the boxes as they're ticked, so the terminal command matches them
+  # (while running they're disabled, and the run's choices stand)
+  def handle_event("pick", params, socket) do
+    run = params["run"] || %{}
+    known = Enum.map(@models, &elem(&1, 1))
+
+    {:noreply,
+     assign(socket,
+       # in the page's order, however they were ticked
+       allowed: Enum.filter(known, &(&1 in List.wrap(run["models"]))),
+       chosen_institutions: domains(run["institutions"])
+     )}
+  end
+
   # the preference saved in this browser (the hook sends it on mount)
   def handle_event("institutions_pref", %{"institutions" => list}, socket),
     do: {:noreply, assign(socket, :chosen_institutions, domains(list))}
@@ -380,6 +394,7 @@ defmodule GlamScribeWeb.ContributeLive do
               <form
                 :if={@browser_worker? and @webgpu != false and (!@phone? or @phone_anyway?)}
                 id="run-form"
+                phx-change="pick"
                 phx-submit="start"
                 class="mt-4 space-y-3"
               >
@@ -470,6 +485,13 @@ defmodule GlamScribeWeb.ContributeLive do
                   </span>
                 </div>
               </form>
+
+              <.terminal_command
+                :if={@token && @browser_worker? && !@phone?}
+                token={@token}
+                models={@allowed}
+                institutions={@chosen_institutions}
+              />
 
               <div id="session" class="mt-5 border-t border-stone-100 pt-4">
                 <p id="status" class="min-h-5 text-sm text-stone-500">{@status}</p>
@@ -918,6 +940,85 @@ defmodule GlamScribeWeb.ContributeLive do
           institutions: institutions
         }),
       else: socket
+  end
+
+  # the same run from a terminal (browser_worker/cli.mjs): a command to copy,
+  # with the ticked models and the volunteer's token (hidden on screen)
+  attr :token, :string, required: true
+  attr :models, :list, required: true
+  attr :institutions, :list, required: true
+
+  defp terminal_command(assigns) do
+    command =
+      GlamScribeWeb.VolunteerCommand.build(
+        assigns.token,
+        assigns.models,
+        assigns.institutions,
+        GlamScribeWeb.Endpoint.url()
+      )
+
+    assigns =
+      assign(assigns,
+        command: command,
+        shown: GlamScribeWeb.VolunteerCommand.masked(command, assigns.token)
+      )
+
+    ~H"""
+    <details id="cli-command" class="group mt-4 rounded-lg border border-stone-200 text-sm">
+      <summary class="flex cursor-pointer select-none items-center gap-2 rounded-lg px-3 py-2 font-medium text-stone-800 transition hover:bg-stone-50">
+        <.icon name="hero-command-line-mini" class="size-4 text-stone-500" />
+        Run it from a terminal instead
+        <.icon
+          name="hero-chevron-down-mini"
+          class="ml-auto size-4 text-stone-400 transition group-open:rotate-180"
+        />
+      </summary>
+      <div class="space-y-2 border-t border-stone-200 px-3 py-3">
+        <p class="text-xs text-stone-500">
+          The same models in a headless Chromium, with no tab to keep open. Paste this into a
+          terminal on a Mac or Linux machine. It uses the models and libraries ticked above,
+          and keeps everything (Chromium, the models, Node.js if you don't have it) in
+          ~/glamscribe-volunteer; run the same line again to start later.
+        </p>
+        <pre
+          id="cli-command-text"
+          class="whitespace-pre-wrap break-all rounded-md bg-stone-900 px-3 py-2 font-mono text-[11px] leading-relaxed text-stone-100"
+        >{@shown}</pre>
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            id="copy-cli-command"
+            type="button"
+            phx-hook=".CopyCommand"
+            data-command={@command}
+            class="inline-flex items-center gap-1.5 rounded-lg bg-stone-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:-translate-y-px hover:bg-stone-700"
+          >
+            <.icon name="hero-clipboard-document-mini" class="size-4" />
+            <span>Copy command</span>
+          </button>
+          <span class="text-xs text-stone-500">
+            It includes your token: anyone with it can read pages under your name.
+          </span>
+        </div>
+      </div>
+      <script :type={Phoenix.LiveView.ColocatedHook} name=".CopyCommand">
+        export default {
+          mounted() {
+            this.el.addEventListener("click", async () => {
+              const label = this.el.querySelector("span")
+              try {
+                await navigator.clipboard.writeText(this.el.dataset.command)
+                label.textContent = "Copied"
+              } catch {
+                label.textContent = "Couldn't copy (the browser refused)"
+              }
+              clearTimeout(this.reset)
+              this.reset = setTimeout(() => { label.textContent = "Copy command" }, 2000)
+            })
+          },
+        }
+      </script>
+    </details>
+    """
   end
 
   defp token_form(assigns) do

@@ -29,6 +29,30 @@ and `mix ocr.evals.import_browser` read it, so it stays at this path),
 `publish_hf.sh` (building and publishing our ONNX exports), `models/`
 (gitignored local copies of model files).
 
+## From a terminal (`cli.sh`, `cli.mjs`; experimental)
+
+For volunteers who'd rather not keep a tab open: the same worker as
+/contribute, run in Chromium's new headless mode, which gets the real GPU
+through WebGPU (Metal on a Mac; Vulkan on Linux, untested). It loads the
+site's own `/volunteer/worker.js`, so it never drifts from what browsers run.
+
+/contribute shows a line to copy, with the volunteer's ticked models and token
+(`GlamScribeWeb.VolunteerCommand`):
+
+    curl -fsSL https://glamscribe.com/volunteer/cli.sh | sh -s -- --token <token> --models lighton-1b,kraken
+
+`cli.sh` keeps everything in `~/glamscribe-volunteer`: Node.js from
+nodejs.org (checksum verified) only if the machine has no Node 18+, the
+pinned Playwright and its Chromium, the browser profile with the models, and
+`cli.mjs`, fetched fresh each run. Delete the folder to remove it all.
+
+`cli.mjs` prints a line per event, with download progress for the
+transformers.js models and a running tally of pages read and sorted (and a
+summary on Ctrl-C). A browser crash, or the browser growing past
+`--max-rss-mb` (default 20000), starts a fresh one after 15 s doubling to 5
+minutes; only a refused token stops it (exit 1). `--help` lists the options;
+the token can also come from `GLAMSCRIBE_TOKEN_FILE` or `GLAMSCRIBE_TOKEN`.
+
 ## Benches (`bench/`)
 
 Not served by Phoenix and not shipped. Each bench is a Playwright script

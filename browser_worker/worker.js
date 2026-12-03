@@ -64,6 +64,22 @@ async function polite(request, tries = 5) {
   }
 }
 
+// A model's loading progress for the status line (and a terminal
+// volunteer's log): transformers.js reports the total across the model's
+// files ("progress_total", sizes looked up first, so the total holds still);
+// say it every few seconds, not every chunk. "loading", not "downloading":
+// a cached model reports too, just faster.
+export function loadProgress(label, report = say, now = Date.now, every = 3000) {
+  let last = now();
+  return (e) => {
+    if (e?.status !== "progress_total" || !(e.total > 0) || e.loaded >= e.total) return;
+    if (now() - last < every) return;
+    last = now();
+    const mb = (b) => Math.round(b / 1e6);
+    report(`loading ${label}: ${Math.floor(e.progress)}% (${mb(e.loaded)} of ${mb(e.total)} MB)`);
+  };
+}
+
 // Trying again can't help (the coordinator refused the token): the run stops.
 export class Fatal extends Error {}
 
@@ -321,7 +337,8 @@ async function run(cfg, state = {}) {
         : runner === "kraken"
         ? await (await import("./kraken.js")).loadKraken({ device, localOnly: false })
         // the coordinator's copy if it serves one, else the Hugging Face CDN
-        : await loadOcr({ model: hosting, device, dtype, localOnly: false });
+        : await loadOcr({ model: hosting, device, dtype, localOnly: false,
+            progress: loadProgress(MODELS[hosting].label.split(" (")[0]) });
       say(`model ready in ${(ocr.load_ms / 1000).toFixed(1)} s`);
     }
     // how to read it: the route's `read` (PageRouter.read_options/2) wins

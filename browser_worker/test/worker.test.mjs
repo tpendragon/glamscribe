@@ -6,7 +6,21 @@ import assert from "node:assert/strict";
 const posted = [];
 globalThis.postMessage = (m) => posted.push(m);
 globalThis.onmessage = null;
-const { unrotateBox, toPage, layoutRegions, regionsInPageCoords, uprightTurn, pageImage, supervise, backoffMs, Fatal } = await import("../worker.js");
+const { unrotateBox, toPage, layoutRegions, regionsInPageCoords, uprightTurn, pageImage, supervise, backoffMs, Fatal, loadProgress } = await import("../worker.js");
+
+test("model loading progress: the total across files, every few seconds", () => {
+  const said = [];
+  let t = 0;
+  const p = loadProgress("LightOnOCR-3 1B", (m) => said.push(m), () => t, 3000);
+  const total = (loaded) => ({ status: "progress_total", loaded, total: 730e6, progress: (100 * loaded) / 730e6 });
+  t = 1000; p(total(100e6));            // too soon after starting
+  t = 3500; p(total(330e6));
+  t = 4000; p(total(400e6));            // too soon after the last
+  p({ status: "progress", file: "a.onnx", loaded: 1, total: 2 }); // one file's: ignored
+  t = 7000; p(total(730e6));            // done: "model ready" follows
+  t = 9000; p({ status: "progress_total", loaded: 0, total: 0, progress: 0 });
+  assert.deepEqual(said, ["loading LightOnOCR-3 1B: 45% (330 of 730 MB)"]);
+});
 
 test("unrotateBox matches GlamScribe.Regions.unrotate/4 (its doctests)", () => {
   assert.deepEqual(unrotateBox([10, 20, 30, 60], 90, 200, 100), [20, 70, 60, 90]);

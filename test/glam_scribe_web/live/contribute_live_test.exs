@@ -163,6 +163,49 @@ defmodule GlamScribeWeb.ContributeLiveTest do
     assert has_element?(view, "#start")
   end
 
+  test "a terminal command to copy follows the ticked boxes and hides the token on screen",
+       %{conn: conn} do
+    {:ok, _, token} = Volunteer.register("Ritchie")
+    {:ok, view, _} = live(conn, ~p"/contribute")
+    refute has_element?(view, "#cli-command")
+
+    render_hook(view, "restore", %{"token" => token})
+    render_hook(view, "capabilities", %{"webgpu" => true})
+    assert has_element?(view, "#cli-command")
+
+    copied = fn ->
+      view
+      |> element("#copy-cli-command")
+      |> render()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.attribute("data-command")
+      |> hd()
+    end
+
+    assert copied.() =~ "--token=#{token} --models lighton-1b"
+    assert copied.() =~ "/volunteer/cli.sh | sh -s --"
+    refute view |> element("#cli-command-text") |> render() =~ token
+    assert has_element?(view, "#cli-command-text", "--token=••••••••")
+
+    view
+    |> form("#run-form",
+      run: %{
+        models: ["tpendragon/kraken-ppocrv6-medium-ONNX", "tpendragon/LightOnOCR-3-1B-ONNX"]
+      }
+    )
+    |> render_change()
+
+    assert copied.() =~ "--models lighton-1b,kraken"
+
+    # nothing ticked: the terminal only sorts pages, as the tab would
+    render_change(view, "pick", %{})
+    assert copied.() =~ "--models none"
+
+    # phones don't get it (nor the run form)
+    render_hook(view, "capabilities", %{"webgpu" => true, "mobile" => true})
+    refute has_element?(view, "#cli-command")
+  end
+
   test "a volunteer who was running rejoins the queue after a reload or reconnect",
        %{conn: conn} do
     {:ok, _, token} = Volunteer.register("Noether")

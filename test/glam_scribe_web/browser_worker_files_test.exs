@@ -103,11 +103,39 @@ defmodule GlamScribeWeb.BrowserWorkerFilesTest do
     refute worker =~ "/models/"
   end
 
-  test "the served files are the top-level .js files the Dockerfile copies" do
+  test "the served files are the top-level .js files the Dockerfile copies, and the terminal volunteer" do
     js = @dir |> Path.join("*.js") |> Path.wildcard() |> Enum.map(&Path.basename/1)
     served = GlamScribeWeb.Endpoint.browser_worker_files()
 
-    assert Enum.sort(js) == Enum.sort(served -- ["index.html"])
+    assert Enum.sort(js) == Enum.sort(served -- ["index.html", "cli.mjs", "cli.sh"])
+    assert "cli.mjs" in served and "cli.sh" in served
     assert File.regular?(Path.join(@dir, "index.html"))
+  end
+
+  # behaviour: browser_worker/test/cli_volunteer.test.mjs
+  test "the command-line browser volunteer offers the models /contribute does" do
+    root = Path.expand("../..", __DIR__)
+    hook = File.read!(Path.join(root, "lib/glam_scribe_web/live/contribute_live.ex"))
+    cli = File.read!(Path.join(root, "browser_worker/cli.mjs"))
+    [models] = Regex.run(~r/@models \[(.*?)\n  \]/s, hook, capture: :all_but_first)
+
+    ids = fn src ->
+      ~r/"(tpendragon\/[^"]+-ONNX)"/ |> Regex.scan(src) |> Enum.map(&List.last/1) |> Enum.sort()
+    end
+
+    [cli_models] = Regex.run(~r/export const MODELS = \{(.*?)\};/s, cli, capture: :all_but_first)
+
+    assert ids.(models) != []
+    assert ids.(cli_models) == ids.(models)
+
+    # and /contribute's terminal command names them as the CLI does
+    pairs =
+      ~r/"?([\w-]+)"?: "(tpendragon\/[^"]+)"/
+      |> Regex.scan(cli_models)
+      |> Map.new(fn [_, name, id] -> {id, name} end)
+
+    assert GlamScribeWeb.VolunteerCommand.names() == pairs
+    # it runs the site's own worker, as the tab does
+    assert cli =~ ~s|new Worker("/volunteer/worker.js", { type: "module" })|
   end
 end

@@ -87,7 +87,8 @@ RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund \
               node_modules/onnxruntime-node node_modules/sharp node_modules/@img \
               node_modules/.bin \
     && find node_modules -name '*.wasm' -delete
-COPY browser_worker/*.js browser_worker/index.html ./
+# (cli.sh and cli.mjs: the terminal volunteer, which /contribute's command fetches)
+COPY browser_worker/*.js browser_worker/cli.mjs browser_worker/cli.sh browser_worker/index.html ./
 # kraken.js's Python (kraken's line finding, run on Pyodide)
 COPY browser_worker/kocr ./kocr
 

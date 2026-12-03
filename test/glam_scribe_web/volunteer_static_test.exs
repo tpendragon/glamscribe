@@ -17,6 +17,17 @@ defmodule GlamScribeWeb.VolunteerStaticTest do
     assert get_resp_header(conn, "cross-origin-embedder-policy") == ["credentialless"]
   end
 
+  test "the command-line volunteer is served for /contribute's command to fetch", %{conn: conn} do
+    assert get(conn, "/volunteer/cli.mjs").resp_body =~ "launchPersistentContext"
+
+    assert get(build_conn(), "/volunteer/cli.sh").resp_body =~
+             "exec node glamscribe-volunteer.mjs"
+
+    dockerfile = File.read!(Path.expand("../../Dockerfile", __DIR__))
+    assert dockerfile =~ "browser_worker/cli.mjs"
+    assert dockerfile =~ "browser_worker/cli.sh"
+  end
+
   test "every module the worker imports from its own directory is served", %{conn: conn} do
     # a module missing from Endpoint.browser_worker_files is a 404 in the
     # browser, and the worker fails to load
