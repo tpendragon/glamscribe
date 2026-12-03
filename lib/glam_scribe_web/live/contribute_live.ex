@@ -771,6 +771,13 @@ defmodule GlamScribeWeb.ContributeLive do
         const readRun = () => { try { const v = JSON.parse(localStorage.getItem(RUN) || "null"); return v && typeof v === "object" ? v : null } catch { return null } }
         const writeRun = (v) => { try { v ? localStorage.setItem(RUN, JSON.stringify(v)) : localStorage.removeItem(RUN) } catch {} }
 
+        // one reader per browser: /contribute open in two tabs would load the
+        // models twice and fight over the GPU. The reading tab holds this
+        // lock; another waits for it and takes over when that tab closes
+        // (unless the volunteer pressed Stop there).
+        const LOCK = "glamscribe-volunteer-worker"
+        const WAITING = "Already reading in another tab of this browser. This tab takes over if that one closes."
+
         export default {
           mounted() {
             this.hello()
@@ -788,7 +795,7 @@ defmodule GlamScribeWeb.ContributeLive do
               clearTimeout(this.retry)
               this.retry = setTimeout(() => this.hello(), Math.max(1000, after_ms || 0))
             })
-            this.handleEvent("stop", () => { writeRun(null); this.stop() })
+            this.handleEvent("stop", () => { writeRun(null); this.endRun() })
             this.handleEvent("start", ({ token, models, institutions }) => {
               writeInst(institutions)
               writeRun({ models, institutions })
@@ -797,7 +804,7 @@ defmodule GlamScribeWeb.ContributeLive do
           },
           // the server process is new after a reconnect: tell it everything again
           reconnected() { this.hello() },
-          destroyed() { clearTimeout(this.retry); this.stop() },
+          destroyed() { clearTimeout(this.retry); this.endRun() },
 
           hello() {
             // phones: Client Hints where Chrome has them, else the user agent
@@ -812,7 +819,35 @@ defmodule GlamScribeWeb.ContributeLive do
           },
 
           start(token, models, institutions = []) {
-            this.spawn({ coordinator: location.origin, token, models, institutions, device: "webgpu", maxSide: 1024, once: false })
+            this.cfg = { coordinator: location.origin, token, models, institutions, device: "webgpu", maxSide: 1024, once: false }
+            // this tab reads already (new settings) or has no Web Locks
+            if (this.release || !navigator.locks) return this.spawn(this.cfg)
+            // already waiting for the other tab (a reconnect starts us again)
+            if (this.waitAbort) return this.send("worker", { type: "log", msg: WAITING })
+            const ac = new AbortController()
+            this.waitAbort = ac
+            navigator.locks.request(LOCK, { ifAvailable: true }, (lock) => {
+              if (lock) return this.hold()
+              this.send("worker", { type: "log", msg: WAITING })
+              navigator.locks.request(LOCK, { signal: ac.signal }, () => this.hold()).catch(() => {})
+            }).catch(() => {})
+          },
+          // the lock is this tab's: read until endRun() lets it go
+          hold() {
+            this.waitAbort = null
+            // the volunteer pressed Stop in the tab that had it: stop here too
+            if (!readRun()) { this.send("stop", {}); return }
+            this.spawn(this.cfg)
+            return new Promise((release) => { this.release = release })
+          },
+          // the volunteer's run is over in this tab: stop waiting, stop the
+          // worker, and let another tab have the lock
+          endRun() {
+            this.waitAbort?.abort()
+            this.waitAbort = null
+            this.stop()
+            this.release?.()
+            this.release = null
           },
           // also how the worker restarts itself after a GPU failure: it can't
           // reset a poisoned ONNX Runtime in place, so it hands us its config

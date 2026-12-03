@@ -56,7 +56,7 @@ defmodule GlamScribeWeb.BrowserWorkerFilesTest do
     hook = File.read!(Path.expand("../../lib/glam_scribe_web/live/contribute_live.ex", __DIR__))
     assert hook =~ ~S|const INST = "ocr_volunteer_institutions"|
     assert hook =~ ~S|this.pushEvent("institutions_pref", { institutions: prefs })|
-    assert hook =~ ~S|this.spawn({ coordinator: location.origin, token, models, institutions,|
+    assert hook =~ ~S|this.cfg = { coordinator: location.origin, token, models, institutions,|
   end
 
   test "a GPU failure restarts the worker with its lease, and both hosts honour it" do
