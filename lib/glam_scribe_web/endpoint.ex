@@ -14,7 +14,13 @@ defmodule GlamScribeWeb.Endpoint do
   # peer address and x- headers: the client's IP for per-client limits
   # (GlamScribeWeb.ClientIP.from_socket/2)
   socket "/live", Phoenix.LiveView.Socket,
-    websocket: [connect_info: [:peer_data, :x_headers, session: @session_options]],
+    # browsers throttle a background tab's timers (Chrome: to once a
+    # minute), so its 30 s heartbeats can arrive late; the default 60 s idle
+    # timeout dropped volunteers' pages
+    websocket: [
+      timeout: 180_000,
+      connect_info: [:peer_data, :x_headers, session: @session_options]
+    ],
     longpoll: [connect_info: [:peer_data, :x_headers, session: @session_options]]
 
   # GET /health (load balancer / fly.io checks), before anything else

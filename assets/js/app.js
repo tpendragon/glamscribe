@@ -28,6 +28,9 @@ import topbar from "../vendor/topbar"
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
+  // a volunteer leaves /contribute running in a background tab: reconnect
+  // there too, rather than waiting until the tab is shown again
+  reconnectWhenHidden: true,
   params: {_csrf_token: csrfToken},
   hooks: {...colocatedHooks},
 })

@@ -820,23 +820,30 @@ defmodule GlamScribeWeb.ContributeLive do
           spawn(cfg) {
             this.stop()
             this.worker = new Worker("/volunteer/worker.js", { type: "module" })
-            this.worker.onerror = (e) => this.pushEvent("worker", { type: "error", msg: e.message || "worker failed to load" })
+            this.worker.onerror = (e) => this.send("worker", { type: "error", msg: e.message || "worker failed to load" })
             this.worker.onmessage = ({ data }) => {
               if (data.type === "restart") {
                 this.spawn(data.cfg)
               } else if (data.type === "result") {
-                this.pushEvent("worker", {
+                this.send("worker", {
                   type: "result", status: data.status, image_url: data.image_url,
                   text: (data.text || "").slice(0, 600),
                   seconds: Math.round((data.timings?.elapsed_ms || 0) / 100) / 10,
                 })
               } else {
-                this.pushEvent("worker", data)
+                this.send("worker", data)
               }
             }
             this.worker.postMessage(cfg)
           },
           stop() { this.worker?.terminate(); this.worker = null },
+          // progress is only for the screen: while the page's connection is
+          // down (a background tab's), drop it. A queued event would time out,
+          // and LiveView recovers from that with a full reload, killing the
+          // worker. The worker talks to the API itself and carries on.
+          send(event, payload) {
+            if (this.liveSocket.isConnected()) this.pushEvent(event, payload)
+          },
         }
       </script>
     </Layouts.app>

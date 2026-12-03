@@ -1,0 +1,26 @@
+defmodule GlamScribeWeb.BackgroundTabTest do
+  @moduledoc """
+  A volunteer leaves /contribute running in a background tab. Browsers
+  throttle its timers, so the LiveView connection drops; these guard the
+  settings that keep that from reloading the page (which kills the worker).
+  """
+  use ExUnit.Case, async: true
+
+  test "the server waits out a throttled tab's late heartbeats" do
+    {_, _, opts} =
+      Enum.find(GlamScribeWeb.Endpoint.__sockets__(), fn {path, _, _} -> path == "/live" end)
+
+    assert opts[:websocket][:timeout] >= 120_000
+  end
+
+  test "the client reconnects in a hidden tab" do
+    assert File.read!(Path.expand("../../assets/js/app.js", __DIR__)) =~
+             ~r/reconnectWhenHidden:\s*true/
+  end
+
+  test "the volunteer hook only sends worker progress while connected" do
+    src = File.read!(Path.expand("../../lib/glam_scribe_web/live/contribute_live.ex", __DIR__))
+    refute src =~ ~s(this.pushEvent("worker")
+    assert src =~ ~r/send\(event, payload\) \{\s*if \(this\.liveSocket\.isConnected\(\)\)/
+  end
+end
