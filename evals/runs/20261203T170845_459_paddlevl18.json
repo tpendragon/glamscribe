@@ -1,0 +1,321 @@
+{
+  "id": 459,
+  "at": "2026-12-03T17:08:45",
+  "config": {
+    "layout": true,
+    "tiers": [
+      {
+        "name": "paddleocr-vl-1.8",
+        "model": "/Users/tpendragon/Projects/ocr_runner/native/vlm_server/models/PaddleOCR-VL-1.8-mlx-bf16",
+        "backend": "openai"
+      }
+    ],
+    "categories": [
+      "en_print"
+    ]
+  },
+  "pipeline": "paddlevl18",
+  "summary": {
+    "by_category": {
+      "en_print": {
+        "bow_f1": 0.9538,
+        "cer": 0.0498,
+        "cer_dipl": null,
+        "cer_ro": 0.0497,
+        "cer_w": 0.0481,
+        "order_tau": 1.0,
+        "pages": 11,
+        "sec_per_page": 7.2,
+        "table_row_f1": 0.0233,
+        "toc_page_acc": null,
+        "wer": 0.0893
+      },
+      "en_print_annotated": {
+        "bow_f1": 0.9536,
+        "cer": 0.1117,
+        "cer_dipl": null,
+        "cer_ro": 0.1117,
+        "cer_w": 0.1117,
+        "order_tau": 1.0,
+        "pages": 1,
+        "sec_per_page": 5.9,
+        "table_row_f1": null,
+        "toc_page_acc": null,
+        "wer": 0.0886
+      }
+    },
+    "overall": {
+      "bow_f1": 0.9538,
+      "cer": 0.055,
+      "cer_dipl": null,
+      "cer_ro": 0.0549,
+      "cer_w": 0.0506,
+      "order_tau": 1.0,
+      "pages": 12,
+      "sec_per_page": 7.1,
+      "table_row_f1": 0.0233,
+      "toc_page_acc": null,
+      "wer": 0.0892
+    }
+  },
+  "pages": [
+    {
+      "category": "en_print",
+      "stats": {
+        "confidence": null,
+        "layout_ms": 578.2,
+        "tiers_used": {
+          "1": 18
+        },
+        "flagged": 0,
+        "ref_chars": 1232,
+        "hyp_chars": 1234,
+        "cer_ro": 0.0016,
+        "order_tau": 1.0
+      },
+      "page": "en_print__df64d289_008",
+      "cer": 0.0016,
+      "wer": 0.0101,
+      "bow_f1": 0.9925,
+      "elapsed_ms": 11404
+    },
+    {
+      "output": "BLACK OPALS\n\nVOLUME 1\n\nSPRING 1927\n\nNUMBER 1\n\nEnnui\n\nLONGINGS\n\nNellie R. Bright\n\nI want to slay all the things just things\nThat they tell me I must do.\n\nI would drown them all in the tears I weep\n\nWhen each breathless day is through.\n\nI want to flee to a cool sand dune\n\nOn a wind-swept beach where the humming tune\n\nOf the wind, and the waves, and the heart of me\n\nDrums in my ears, and my lips are wet with the tang\nof the sea.\n\nI want to feel the rain on my cheek,\n\nThe thrill that comes from a lark’s long note,\n\nI want to see the sky at dawn thru the lacy green of\na willow tree.\n\nI want to look deep in a pool at night, and see the\nstars\n\nFlash flame like the fire in black opals.",
+      "category": "en_print_annotated",
+      "stats": {
+        "confidence": null,
+        "layout_ms": 509.7,
+        "tiers_used": {
+          "1": 19
+        },
+        "flagged": 0,
+        "ref_chars": 752,
+        "hyp_chars": 668,
+        "cer_ro": 0.1117,
+        "order_tau": 1.0
+      },
+      "page": "en_print__df64d289_017",
+      "cer": 0.1117,
+      "wer": 0.0886,
+      "bow_f1": 0.9536,
+      "elapsed_ms": 5852
+    },
+    {
+      "output": "Cartoon Painting and Crayon Books—Continued\n\n265\n\n2023\n\n2025\n\n265 — Smitty Color Book\nBy Bernd\n\n266\n\nAnother of the favorite cartoon characters has been added\nto the famous McLoughlin painting book series. This book pic-\ntures many of the Smitty episodes, printed in outline to be col-\nored, with colored pictures for suggestions in coloring. Contains\ntwenty-four pages, eleven of them in colors. Heavy paper covers,\nwith lithographed design.\n\n2023 — Skeezix Color Book\nBy King\n\nThis attractive paint book will appeal to all the young friends\nof Skeezix everywhere. Contains 28 pages of interesting designs,\neleven pages in colors, and colored covers with new Skeezix pic-\nture. Designs are in bold lines, making coloring easy for little\nfolks.\n\n2025 — Little Orphan Annie Color Book\nBy Harold Gray\n\nThis book pictures many of the adventures of the popular\ncartoon child, Little Orphan Annie. The pictures to be colored\nare printed in outline, and in addition to these there are many\ncolored pictures giving the child suggestions for coloring. Con-\ntains twenty-four pages, eleven of them in colors. Heavy paper\ncovers, with lithographed design.\n\nCartoon Story Books\n266 — Tailspin Tommy\nBy Hal Forest and Glenn Chaffin\n\nA novelty story book — 24 pages, all in color, with continuous story text, every line illustrated by accompanying pictures — depicting new adventures of Tailspin Tommy. Strong board covers, with new design and bright colors.\n\n260 — Felix the Cat\nBy Pat Sullivan\n\nThe ever popular Felix in a picture-story with illustrations made especially for this book. Contains 24 pages, every one in color, with semi-board covers lithographed in color. A big value, popular title in an attractive presentation.\n\nBooks on this page are uniform in size, \\(9\\frac{3}{8}\\) x \\(10\\frac{1}{4}\\)\nPacked 12 of a title in a package, \\(\\frac{1}{2}\\) or 1 gross in carton\nWeight, per gross 40 lbs.\n\n260\n\nMcLOUGHLIN BROS., Inc., Springfield, Mass.",
+      "category": "en_print",
+      "stats": {
+        "confidence": null,
+        "layout_ms": 511.4,
+        "tiers_used": {
+          "1": 18
+        },
+        "flagged": 0,
+        "ref_chars": 1876,
+        "hyp_chars": 1926,
+        "cer_ro": 0.0522,
+        "order_tau": 1.0
+      },
+      "page": "en_print__f130d21a_002",
+      "cer": 0.0528,
+      "wer": 0.068,
+      "bow_f1": 0.9638,
+      "elapsed_ms": 7912
+    },
+    {
+      "output": "McLOUGHLIN BROS.’ CATALOGUE\n\nSpecial Notice\n\nPICTURES FOR FRAMING AND\nADVERTISING PURPOSES\n\nWe beg to give notice that for several years past we have been publishing,\nas a branch of our business, a substantial line of handsome pictures, suitable\nfor Framing and Advertising Purposes.\n\nThe line has been very successful, and has grown so large as to necessitate\na separate and special catalogue, which will be sent to any customer on\ndemand, it being impossible to do the line justice in these pages.\n\nThere are many kinds of pictures, about 155 different subjects, and an assortment of 325 varieties, measuring from \\(4 \\times 5\\) inches to \\(20 \\times 30\\) inches.\n\nThe pictures range over the entire field of popular subjects, including\nFamily Groups, Country Scenes, Fruit and Flower Pieces, Fine Scenery,\nHunting Pictures, Portraits, Fancy Heads, Children, and some excellent\nPatriotic, Religious, and Sacred Pictures.\n\nThere are all styles and prices in the line to suit every shade of requirement.\n\nAddress:—ART DEPARTMENT\nMcLOUGHLIN BROTHERS\nNEW YORK",
+      "category": "en_print",
+      "stats": {
+        "confidence": null,
+        "layout_ms": 547.1,
+        "tiers_used": {
+          "1": 9
+        },
+        "flagged": 0,
+        "ref_chars": 1031,
+        "hyp_chars": 1049,
+        "cer_ro": 0.0349,
+        "order_tau": 1.0
+      },
+      "page": "en_print__2c278ab1_097",
+      "cer": 0.0349,
+      "wer": 0.0606,
+      "bow_f1": 0.9636,
+      "elapsed_ms": 3996
+    },
+    {
+      "output": "THE\n\nINTRODUCTORY ADDRESS\n\nBY HENRY SIPKINS.\n\nBRETHREN,\n\nTHE object of our assembling at this time, is\nattended with many incentives to mutual gratulation\nand pious gratitude. The prohibition of the slave trade\n(which on this auspicious day, becomes an effectual law)\nallows us to indulge the delightful reflection, that just\nice has not yet forsaken her dominion in this sublunary\nscene; but that she still pleads with a tone of dignity,\nand in the spirit of truth, for the violated rights of hu-\nmanity, we are now enabled to contemplate the heart of\nman with more philanthropy; and to relinquish our\nsuspicion of its general propensity to wrong and oppress-\nsion. We are now confident that unmerited injuries may\nstill excite pity, and that the sufferings of innocence can\nsometimes awaken an active and helpful commiseration.\nThat sinful traffic which has wrested so many of our\nbrethren from their parent country, and doomed them to\npainful and incessant servitude, has been recently extir-\npated by the parliament of Great-Britain, and from\nthe ensuing act of the legislature of these United States,\nwe hear those glad tidings, which by divine assistance\nwe may hope will ere long become the unanimous voice\nof the world.\n\nB",
+      "category": "en_print",
+      "stats": {
+        "confidence": null,
+        "layout_ms": 503.2,
+        "tiers_used": {
+          "1": 7
+        },
+        "flagged": 0,
+        "ref_chars": 1217,
+        "hyp_chars": 1225,
+        "cer_ro": 0.0066,
+        "order_tau": 1.0
+      },
+      "page": "en_print__fa725517_012",
+      "cer": 0.0066,
+      "wer": 0.04,
+      "bow_f1": 0.9703,
+      "elapsed_ms": 3529
+    },
+    {
+      "output": "The merry dance, the gay and festive strong,\nBeneath the boughs of misselto's bright green,\nTo jolly Christmas only can belong;\nFor now's the time superior pleasures seen.\nWhile the glad master and his merry dame\nTrip forth delighted to the dulcet measure,\nThe smiling youth attached by ardent flame,\nSteals a sly kiss—and sweet's the stolen pleasure.\nThen jolly Christmas blythe again appear\nO! meet us with your softest, blandest smile;\nBring forth your comforts and our bosoms cheer;\nAnd with thy cheer reward our year of toil.\nBut for that bliss faint is our toils reward;\nFrom day to day it scarce supplies the need.\nBut 'tis your smiles, which grateful we record,\nWhich at this time do to our comforts lead.\nNow smile, kind Friends, and with your smile receive\nThat joy that to a kind heart is given;\nAnd may no sorrows e'er your bosoms grieve,\nBut may you feel, an antepast of heaven.\n\nWhen War with devastating power stalked forth,\nIt stopt the source of works of sterling worth.\nFor while the mind is with destruction fraught,\nNo art that's pleasing can, alas, be taught.\nWould steam have been as now fraught with such power\nTo hurl mankind full fifty miles an hour?—\nHad war continued would the electric stream\nHave yielded more by far than man could dream?—\nOh no! its power's beyond conception grand,\nTransmits in moments news to distant land.\nThen while these wonders stand in bold array,\nAnother wonder we will now display;—\nSay, can a greater wonder e'er be found\nThan light conveyed by syphons under ground?—\nThe power of steam and the electric stream,\nAre grand, 'tis true, and like a fairy dream.\nBut though they do indeed create delight,\nShort would be their use through the gloomy night,\nBut for our Gas, a light almost divine,\nGlittering like suns ennobling every line.\nThe sun, 'tis true, illuminates the day;\nBut then at night our Gas its powers display;\nThen comes our toil, which is to give the light,\n\nWhich by our labour turns to day the night.\nWhen we to dangers are by labour doomed,\nBy anxious toils our energies consumed;\nWhen forced by duty to those toils to go;\nWhat cheers our spirits? what averts our wo?\nAround we know our Friends most kind appear;\nAnd their bland smiles disperseth every fear;\nAnd should mishap, alas! with us prevail,\nRead the results then in the foll'wing tale:\nOne day a Gasman, known to honest fame\nAs kind, and faithful, and devoid of blame,\nSped to his task to 'luminate each lamp,\nAnd by his duty prove of upright stamp.\nWhile thus he did his daily work pursue,\nA furious storm arose of dreadful hue;\nHurling its hailstones down with pelting force,\nWhile he, poor fellow, still pursued his course.\nThe tempest raged with a mighty power,\nAnd drenched this Gasman with its furious shower;\nThe lofty lamps to reach, his ladder high\nHe placed, and up with speed did fly,\nWhen, lo! a sudden, and most vivid flash\nOf forked lightning, caused a horse to dash\nAgainst his ladder, which upset the same,\nAnd down the poor and hapless Gasman came.\nThe frightened horse was by his rider prest,\nBut rushing forth he struck the Gasman's breast.\nSome friends who near, and who beheld his fate,\nInstantly joined to aid his helpless state.\nLong lingered he, long suffered racking pain\nBefore he could his pristine health regain;\nBut when he did renew his daily toils,\nHis gladdened heart received his Patrons' smiles.\nProtected thus by Friends what need we fear?\nThough mishaps meet us, we Friends have near!\nThen gratefully we'll fly and do our duty,\nAnd strive to make our light excel in beauty.\nNow let us, gentle Patrons, bid adieu;\nMay sweetest pleasures ever wait on you;\nMay all around you dwell in peace and love;\nAnd after meet in endless bliss above.\n\nVIEW OF THE GAS WORKS.",
+      "category": "en_print",
+      "stats": {
+        "confidence": null,
+        "layout_ms": 493.7,
+        "tiers_used": {
+          "1": 5
+        },
+        "flagged": 1,
+        "ref_chars": 3842,
+        "hyp_chars": 3725,
+        "cer_ro": 0.032,
+        "order_tau": 1.0
+      },
+      "page": "en_print__6a421185_000",
+      "cer": 0.032,
+      "wer": 0.0352,
+      "bow_f1": 0.9821,
+      "elapsed_ms": 4869
+    },
+    {
+      "output": "( 12 )\n\nwarrantable weapons. The Jews were of a litig-\nious temper, and it grew upon them as they drew\nnear their end. Inveſted with a roman army they\nwould turn their ſwords againſt one another, and\nnothing ſhort of ſlavery or death could cure them\nof malignant practices. So the Aſian churches were\never bickering among themſelves, till at length the\nfables of mahomet were impo’sd upon them, and\nhis ſucceſſors have ſince ruled them with a rod of\niron.\n\nCertain it is, that there are articles of great im-\nportance in policy and religion, which claim the\nattention and concern of society. But when men\nlet loose a malevolent spirit upon any subject, and\ncatch fire at every thing, it is no more than may\nreasonably be expected, that they be consumed in\ntheir own flames.\n\n3. Idleneſs and extravagance.\n\nTheſe bring on poverty ; and like a conſumption waſte the ſubſtance and reduce to the duſt. Neither perſonal ſubſiſtance can be obtained, nor families ſupported, nor the public current charges defrayed, without induſtry. Agriculture and merchandise decay in proportion to the relaxation of the hand of diligence, and want comes on like an armed man. Sumptuous dreſs, equipage, and living beyond the income of thoſe who affect them, are equally fatal. Theſe things melt eſtates, produce",
+      "category": "en_print",
+      "stats": {
+        "confidence": null,
+        "layout_ms": 523.2,
+        "tiers_used": {
+          "1": 5
+        },
+        "flagged": 0,
+        "ref_chars": 1284,
+        "hyp_chars": 1287,
+        "cer_ro": 0.028,
+        "order_tau": 1.0
+      },
+      "page": "en_print__47192e23_011",
+      "cer": 0.028,
+      "wer": 0.1468,
+      "bow_f1": 0.8684,
+      "elapsed_ms": 4836
+    },
+    {
+      "output": "TEMPERANCE HALL,\nHORSEDGE STREET, OLDHAM.\n\nHORSEDGE STREET, OLDHAM.\n\nFOR A SHORT TIME ONLY,\nCommencing SUNDAY, Oct. 16th, 1892\n\nHERR\n\nGOHEEN\n\nThe Celebrated PHRENOLOGIST and MEDICAL ELECTRICIAN, will give a series of highly Popular\n\nLECTURE ENTERTAINMENTS\n\nSKETCHES FROM LIFE & CHARACTER\n\nIllustrated by rapidly drawn Sketches of Eminent Men, Magnificent Lime-light Views, &c.\n\n<fcel>MONDAY October 17th, TUESDAY ,, 18th, WEDNESDAY ,, 19th, THURSDAY ,, 20th, FRIDAY ,, 21st, SATURDAY ,, 22nd, MONDAY ,, 24th,<fcel>HOW TO READ CHARACTER. RIGHT PEOPLE IN WRONG PLACES. HEADS AND THEIR CHARACTERISTICS. THE SCIENCE OF SUCCESS. FACES, AND THE TALE THEY TELL. HOW TO CHOOSE A SUITABLE COMPANION. NOSES, AND WHAT THEY INDICATE.<nl>\n\nA Series of Remarkable Electrical Experiments will be given at the Close of each Lecture.\n\nADMISSION - - - - 1s., 6d., and 3d.\nDOORS OPEN AT 7-30, COMMENCE AT 8.\n\nPrivate Phrenological Examinations in the Ante Room Daily from 10 to 1 and 3 to 5 o'clock.\n\nHERR COHEN’S SUNDAY SERVICES--On Sunday, October 23rd.\nAfternoon at 3. Evening at 6-30. Subject :--“The Manners and Customs of the Jews.”",
+      "category": "en_print",
+      "stats": {
+        "table": {
+          "row_f1": 0.0233,
+          "page_acc": null,
+          "gt_rows": 8,
+          "hyp_rows": 18
+        },
+        "confidence": null,
+        "layout_ms": 510.1,
+        "tiers_used": {
+          "1": 15
+        },
+        "flagged": 1,
+        "ref_chars": 1074,
+        "hyp_chars": 1091,
+        "cer_ro": 0.2058,
+        "order_tau": 1.0
+      },
+      "page": "en_print__b14f6ff8_002",
+      "cer": 0.2058,
+      "wer": 0.2486,
+      "bow_f1": 0.9725,
+      "elapsed_ms": 13208
+    },
+    {
+      "output": "PEN AND PENCIL SKETCHES OF BEAR VALLEY.\n\ncribe\nning\ntroy\nspot\nalone\nf the\nvery\nwell\nhave\nt the\ningle\neet\ned in\ncall-\nough\nquiet\ngood\npany\nth-\nnot\narles\ne are\nspord\nrate\nme-\nness\nhigh-\nlabor-\nate s\nand\nclim-\nwing\nrive,\nOce-\nsor-\nOrte-\nment\nlife-\nd to\ndlers\nused\nthe\nvery\n\n107\n\nTHE “OSO” QUARTZ MINE AND MILL.\n\nof very rich deposits of gold in the\nneighborhood of Bear Valley. We were\nin the vicinity ourselves at the time, and\ncherish a vivid remembrance of the tre-\nmendous influx of people into the valley.\nIn one week a large town arose, and it\nwas calculated that within a month from\nthe time that the discovery of the depos-\nits leaked out, three thousand persons\nwere encamped in the neighborhood.\nThe gold was found in veins of what was\ncalled, at the time, rotten quartz, but\nwas in reality a talcose schist, between\nthe layers of which, burnt clay and small\nquartz pebbles were found. The quant-\nity of gold extracted was, for a time,\nenormous; but, by degrees, it began to\ngive out, and at last the original mine\nand the surrounding country was desert-\ned, a large body of miners having been\nseized with the celebrated White River\nfever. Within a year or two past, the\nmine fell into the hands of P. N. McKay,\nEsq., of this city, who is now engaged in\nmaking preparations for working it\nafresh.”\n\nAt the present time a fine quartz mill,\nwith one of Howland’s patent rotating\nbatteries, is in operation, crushing quartz\nfrom the Black Drift, which is worked\nby the Merced Mining Co. We also find\nhere the dwelling house of the proprie-\ntor, as well as boarding houses for the\nworkmen, and other buildings. The\nwell-timbered and nicely shaped hills of\nthe back-ground; the various trails and\nroads running up the hill sides; and, in\nthe spring time, the whole surrounding\ncountry, like a beautiful Brussels carpet,\nfrom the variegated hues of the flower-\ning bushes and the green sward, constitu-\ntute a most perfect landscape, particularly\nwhen viewed from the opposite hill,\nfrom whence our sketch was taken.\n\nThe veins in this mine are composed\nof talcose schist, containing large quan-\ntities of iron, with the rock thickly be-\nspangled with gold in minute particles,\nrunning through a channel of greenstone,\nwhich is the northern flank of a long,\nmountainous ridge. During the excite-\nment of 1851, this vein yielded nearly",
+      "category": "en_print",
+      "stats": {
+        "confidence": null,
+        "layout_ms": 632.8,
+        "tiers_used": {
+          "1": 7
+        },
+        "flagged": 0,
+        "ref_chars": 2078,
+        "hyp_chars": 2329,
+        "cer_ro": 0.1208,
+        "order_tau": 1.0
+      },
+      "page": "en_print__5ea0f1f5_120",
+      "cer": 0.1208,
+      "wer": 0.1922,
+      "bow_f1": 0.8983,
+      "elapsed_ms": 5868
+    },
+    {
+      "output": "CROCKETT CATCHING A MEXICAN TIGRESS.\n\nWhile I was in Texas, I met my old friend General Jimmy Raymond, the\nwild beast collector for all creation; he wanted about fifty men to go into\nMexico, to catch an all tearin she tiger, an her young cubs for his great\nZoological Institute. Well, soon as he spoke o’ fifty men, I broke out in-\nstinctively into a horse laugh fit that lasted nearly an hour, It fairly shook\nthe clothes off my back. “Fifty men,” says I? “Yes,” says he “Why,”\nsays I, “Jist you foller me, to the haunt of the crittur, you want, an if I\ndon’t kidnap the hull tiger family, then call me a sucken fawn.” “Agreed,”\nsays he, an off we started; we soon got near the tarnal night swamp spot; I\nwalked into it about a hundred yards, feelin my way, till I saw a couple o’\nsmall lights which turned out to be a he tiger’s eyes keepin watch for his\nwife an family; he was just springin at me when I caught hold of the two\npaws of the crittur, twisted ’em, an tied ’em around his neck so tarnal tight,\nthat he died an choked instanter. I then walked up to the nest, grabbed\nMrs. Tiger by the throat, pared off her nails, an held her till I choked half of\nher tomper out, put her four young ones in my great skin cap, an marched\nout to the General, dragged their mommy arter me by the throat as docile\nas a kitten.",
+      "category": "en_print",
+      "stats": {
+        "confidence": null,
+        "layout_ms": 512.1,
+        "tiers_used": {
+          "1": 2
+        },
+        "flagged": 0,
+        "ref_chars": 1317,
+        "hyp_chars": 1319,
+        "cer_ro": 0.0038,
+        "order_tau": 1.0
+      },
+      "page": "en_print__8871efc7_003",
+      "cer": 0.0038,
+      "wer": 0.0193,
+      "bow_f1": 0.9865,
+      "elapsed_ms": 2646
+    },
+    {
+      "output": "The Armour Credit Union Development\n\nThe credit union development in the United States required first the enactment of ade-\nquate credit union laws. The next step, logi-\ncally, involved a considerable experimentation\nwith credit union organization, with many\nindividual credit unions organized on an ex-\nperimental basis within various typical\ngroups. The success of these experiments led\nnormally to plans for mass credit union de-\nvelopment. The credit union organization\nplans now going successfully forward within\nthe packing house industry are the first major\nmanifestation of this mass production pro-\ngram. Within Armour and Company, Swift\n& Company, the Cudahy Company, and Wil-\nson & Company, a large number of credit\nunions are now being organized. The Armour\nand Company development is typical of this\nbroader application of the credit union prin-\nciple. The first Armour and Company credit\nunion was organized at the South Omaha,\nNebraska, plant of the Company in May, 1930.\nIt now has (October, 1933) 1198 members and\nresources of $52,409. Since the date of its\norganization it has made 2833 loans, totalling\n$206,465. It was the result of a long period\nof careful examination of the plan by the per-\nsonnel section of Armour and Company under\nthe direction of Harvey G. Ellerd, Director of\nPersonnel. It was organized for experimental\npurposes and Claude R. Orchard of the Omaha\nPlant Personnel Section was elected President.\nIts success under his direction led to the or-\nganization of a few additional credit unions of\nCompany employees—fifteen all told in 1931—\norganized by Mr. Orchard under Mr. Ellerd’s\ndirection. Mr. Orchard has had charge of the\nsubsequent credit union organization plan\nwithin Armour and Company. In 1932 thirty-\ntwo additional credit unions were organized.",
+      "category": "en_print",
+      "stats": {
+        "confidence": null,
+        "layout_ms": 518.2,
+        "tiers_used": {
+          "1": 2
+        },
+        "flagged": 0,
+        "ref_chars": 1776,
+        "hyp_chars": 1796,
+        "cer_ro": 0.0113,
+        "order_tau": 1.0
+      },
+      "page": "en_print__89c32f73_001",
+      "cer": 0.0113,
+      "wer": 0.08,
+      "bow_f1": 0.9408,
+      "elapsed_ms": 3249
+    },
+    {
+      "output": "EVERYBODY’S MAGAZINE\n\nVol. VI.\n\nJUNE, 1902.\n\nNo. 6.\n\nF0\n\nENTLEMEN—the King!”\n\nThis world-circulating toast, which follows the British flag to every corner of the earth and which unites British people wherever they are found—how it will girdle the earth together during this month of June. So here’s a health unto\n\nHis Majesty ! Long may he live and reign !\n\nHis Majesty. Long may he live and reign?\nWhen the present German Emperor first\ncame to the throne, he is quoted as having\nsaid privately that it was very hard at this\nday and date to be an emperor at all, but\nas he had to try he was going to be as much\nof a real emperor as possible. And judging\nthem to be reasonable beings, I have always\ngiven his brother sovereigns credit for some\nsuch sentiment, hidden deep in their own\nconsciences.\n\nSo, in spite of its political impotency, one must not minimize the usefulness of the British Crown. In fact, it grows more necessary every year. It furnishes a bind-\n\ning link with the colonies, where such links\nare neither many nor strong. Instead of\nthere having been a great loss of prestige\nto the crown through the death of Queen\nVictoria, as many people used to predict,\njust the opposite result has been obtained.\nThe throne is more firmly established to-\nday than it was during some of the years\nwhen the good queen herself sat upon it.\nIt takes long acquaintance with the Engl-\nlish people to see into their devotion to\nthe throne and their loyalty to the person\nof the Sovereign. And this devotion on\nthe part of the great mass of the people,\nwhich used to be largely accounted for as\nreverence for a good old lady, has by no\nmeans shown any sign of diminution since\nthe crown has come to a man, and to a man\nwhose mode of life would at least not be\nsupposed to make him popular with the great\nNonconformist conscience.\n\nHere comes to the throne a man who had\nbeen trained to the trade of royalty from\nhis earliest years. The death of his father\nhad brought him forward when most young\nprinces are still students or working sol-\ndiers. And if he had not escaped the temp-\ntation of his position, neither did he miss",
+      "category": "en_print",
+      "stats": {
+        "confidence": null,
+        "layout_ms": 612.4,
+        "tiers_used": {
+          "1": 12
+        },
+        "flagged": 1,
+        "ref_chars": 2093,
+        "hyp_chars": 2112,
+        "cer_ro": 0.0502,
+        "order_tau": 1.0
+      },
+      "page": "en_print__a590806d_001",
+      "cer": 0.0502,
+      "wer": 0.0812,
+      "bow_f1": 0.9534,
+      "elapsed_ms": 18089
+    }
+  ],
+  "notes": "PaddleOCR-VL 1.8 smoke test (local MLX bf16 conversion, 1MP processor cap)"
+}
