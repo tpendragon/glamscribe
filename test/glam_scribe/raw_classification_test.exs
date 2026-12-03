@@ -115,6 +115,42 @@ defmodule GlamScribe.RawClassificationTest do
     assert RawClassification.classify(bad) == {:error, :invalid_classification}
   end
 
+  test "saturated probabilities sent as JSON integers (1, 0) decode like floats" do
+    # JavaScript's JSON.stringify(1.0) is "1": a confident head arrives as an
+    # integer, which Float.round/2 refused (500s on submit)
+    outs = Map.new(RouterModel.spec()["outputs"], &{&1["name"], &1})
+    exact = fn classes, pick -> Enum.map(classes, &if(to_string(&1) == pick, do: 1, else: 0)) end
+
+    page = %{
+      page()
+      | "material" => exact.(outs["material"]["classes"], "printed"),
+        "layout" => exact.(outs["layout"]["classes"], "simple"),
+        "orientation" => exact.(outs["orientation"]["classes"], "0"),
+        "has_text" => [1],
+        "rotated_text" => [0]
+    }
+
+    script = ScriptModel.spec()["outputs"]["script"]
+
+    raw = %{
+      "page" => page,
+      "script" => %{
+        "script" => List.duplicate(exact.(script, "latin"), 3),
+        "orientation" => List.duplicate([1, 0, 0, 0], 3)
+      },
+      "layout" => %{
+        "width" => 1000,
+        "height" => 1400,
+        "regions" => [%{"bbox" => [50, 100, 950, 1300], "label" => "table", "score" => 1}]
+      }
+    }
+
+    assert {:ok, c} = RawClassification.classify(raw)
+    assert c["material_p"] === 1.0 and c["orientation_p"] === 1.0
+    assert c["material"] == "printed" and c["has_text"]
+    assert c["table_kind"] == "table"
+  end
+
   @tag :eval_images
   @tag timeout: 120_000
   test "the coordinator's own models decide the same way through raw outputs" do

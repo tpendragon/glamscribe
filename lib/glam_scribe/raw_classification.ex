@@ -35,7 +35,7 @@ defmodule GlamScribe.RawClassification do
   @doc "Validate and decide. `{:ok, classification}` or `{:error, :invalid_classification}`."
   def classify(raw) when is_map(raw) do
     with :ok <- validate(raw) do
-      raw = Map.update!(raw, "page", &clamp_page/1)
+      raw = raw |> floats() |> Map.update!("page", &clamp_page/1)
       c = RouterModel.decode(raw["page"], RouterModel.spec())
       {:ok, refine(c, raw)}
     end
@@ -129,6 +129,27 @@ defmodule GlamScribe.RawClassification do
   defp prob?(x), do: is_number(x) and x >= -@eps and x <= 1 + @eps
 
   # the spec's outputs, which validate/1 has checked are lists of numbers
+  # JSON from a browser has no float type: JSON.stringify(1.0) is "1", so a
+  # saturated probability (Firefox's WebGPU gives exact 1s and 0s) arrives as
+  # an integer, which Float.round/2 and friends refuse. Probabilities and
+  # scores become floats; bboxes and sizes stay as sent.
+  defp floats(raw) do
+    raw
+    |> Map.update!("page", fn page -> Map.new(page, fn {k, v} -> {k, float_list(v)} end) end)
+    |> update_present("script", fn s -> Map.new(s, fn {k, v} -> {k, float_list(v)} end) end)
+    |> update_present("layout", fn l ->
+      Map.update(l, "regions", [], fn rs ->
+        Enum.map(rs, &Map.update!(&1, "score", fn s -> s / 1 end))
+      end)
+    end)
+  end
+
+  defp update_present(map, key, fun),
+    do: if(is_map(map[key]), do: Map.update!(map, key, fun), else: map)
+
+  defp float_list(l) when is_list(l), do: Enum.map(l, &float_list/1)
+  defp float_list(x) when is_number(x), do: x / 1
+
   defp clamp_page(page) do
     for o <- RouterModel.spec()["outputs"], reduce: page do
       acc -> Map.update!(acc, o["name"], fn l -> Enum.map(l, &(&1 |> max(0.0) |> min(1.0))) end)
