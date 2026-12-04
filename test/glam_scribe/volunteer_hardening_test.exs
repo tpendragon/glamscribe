@@ -368,53 +368,52 @@ defmodule GlamScribe.VolunteerHardeningTest do
       assert page.status == "done" and page.text == "" and page.pipeline == "volunteer:none"
     end
 
-    test "an untrusted 'none' is a proposal until a second router agrees" do
+    test "an untrusted 'none' is a proposal, checked by reading the page" do
       {:ok, u} = route_lease("bea", item_id: "item-h")
 
       assert {:ok, %{"pipeline" => "none", "status" => "proposed"}} =
                Volunteer.submit_route("bea", u.page_id, @blank, browser_only: true)
 
-      page = Repo.get!(Page, u.page_id)
-      assert page.status == "offered" and page.route == nil and page.text == nil
+      page = Repo.get!(Page, u.page_id) |> Repo.preload(:item)
+      assert page.status == "offered" and page.text == nil
       assert page.route_proposal["routed_by"] == "bea"
 
-      # bea never gets it to sort again, and can't confirm herself
-      {:ok, next} = route_lease("bea", item_id: "item-h")
+      # routed for reading as its kind of page would be with text
+      check = page.route
+      assert check["check"] == "blank" and check["routed_by"] == "bea"
+      assert String.starts_with?(check["pipeline"], "browser-") and check["has_text"]
+
+      assert check ==
+               GlamScribe.PageRouter.blank_check(page.route_proposal, %{
+                 language: page.item.route["language"],
+                 metadata: page.item.metadata
+               })
+
+      # nobody sorts it again
+      {:ok, next} = route_lease("cy", item_id: "item-h")
       refute next.page_id == u.page_id
 
-      Repo.update_all(from(x in Page, where: x.id == ^u.page_id),
-        set: [leased_by: "bea", lease_expires_at: DateTime.add(DateTime.utc_now(), 600, :second)]
-      )
+      # a reader finds nothing: done, as blank
+      {:ok, r} = Volunteer.lease("lab", pipelines: [check["pipeline"]], item_id: "item-h")
+      assert r.page_id == u.page_id and r.route["check"] == "blank"
 
-      assert {:error, :already_routed} =
-               Volunteer.submit_route("bea", u.page_id, @blank, browser_only: true)
-
-      Repo.update_all(from(x in Page, where: x.id == ^u.page_id), set: [leased_by: nil])
-
-      # a second volunteer agrees: done
-      {:ok, u2} = route_lease("cy", item_id: "item-h")
-      assert u2.page_id == u.page_id
-
-      assert {:ok, %{"status" => "routed", "proposed_by" => "bea"}} =
-               Volunteer.submit_route("cy", u.page_id, @blank, browser_only: true)
+      assert {:ok, %{status: "accepted"}} =
+               Volunteer.submit("lab", u.page_id, reading("", check["pipeline"]))
 
       page = Repo.get!(Page, u.page_id)
-      assert page.status == "done" and page.pipeline == "volunteer:none"
-      assert page.route_proposal == nil
+      assert page.status == "done" and page.text == ""
     end
 
-    test "a second router who sees text overrides an untrusted 'none'" do
+    test "a reading that finds text on a page sorted as blank is kept" do
       {:ok, u} = route_lease("bea", item_id: "item-h")
       {:ok, _} = Volunteer.submit_route("bea", u.page_id, @blank, browser_only: true)
-      {:ok, _} = route_lease("cy", item_id: "item-h")
+      p = Repo.get!(Page, u.page_id).route["pipeline"]
 
-      assert {:ok, %{"status" => "routed", "pipeline" => p}} =
-               Volunteer.submit_route("cy", u.page_id, @print, browser_only: true)
+      {:ok, _} = Volunteer.lease("lab", pipelines: [p], item_id: "item-h")
+      {:ok, _} = Volunteer.submit("lab", u.page_id, reading("A colophon.", p))
 
-      refute p == "none"
       page = Repo.get!(Page, u.page_id)
-      assert page.status == "offered" and page.route["pipeline"] == p
-      assert page.route_proposal == nil
+      assert page.status == "done" and page.text == "A colophon."
     end
 
     test "the classification's input label is the coordinator's, not the worker's" do
@@ -571,7 +570,8 @@ defmodule GlamScribe.VolunteerHardeningTest do
       assert id2 == p2.id
       {:ok, _} = Volunteer.submit_route("mallory", p2.id, @blank, browser_only: true)
 
-      assert {:ok, %{routes: 2}} = Volunteer.rollback_worker("mallory")
+      # (the proposal's reading route is mallory's too)
+      assert {:ok, %{routes: 3}} = Volunteer.rollback_worker("mallory")
 
       for id <- [p0.id, p1.id] do
         page = Repo.get!(Page, id)
@@ -579,7 +579,8 @@ defmodule GlamScribe.VolunteerHardeningTest do
       end
 
       assert Repo.reload!(pending).status == "superseded"
-      assert Repo.get!(Page, p2.id).route_proposal == nil
+      p2 = Repo.get!(Page, p2.id)
+      assert p2.route_proposal == nil and p2.route == nil
       assert Repo.get!(Item, "item-h").status == "processing"
     end
 

@@ -580,9 +580,9 @@ defmodule GlamScribe.Volunteer do
       where: p.status in @workable,
       where: p.id not in subquery(done_by(worker)),
       where: subquery(contribution_count) < p.replication,
-      order_by: [asc: p.item_id, asc: p.canvas_index],
       limit: 1
     )
+    |> nearest_done_first()
     |> free_or_mine(worker, now)
     |> hosted(pipelines)
     |> maybe_item(item_id)
@@ -615,15 +615,13 @@ defmodule GlamScribe.Volunteer do
     from(p in Page,
       join: i in assoc(p, :item),
       where: unrouted(p.route),
-      # an untrusted "none" needs a second, different router
-      where: fragment("(?->>'routed_by') IS DISTINCT FROM ?", p.route_proposal, ^worker),
       where:
         (p.status in @workable and
            (is_nil(i.pipeline) or i.pipeline == "auto")) or
           (not is_nil(p.gold_text) and p.status not in @workable),
-      order_by: [asc: p.item_id, asc: p.canvas_index],
       limit: 1
     )
+    |> nearest_done_first()
     |> unrouted_from_institutions(institutions)
     |> free_or_mine(worker, now)
     |> maybe_item(item_id)
@@ -637,6 +635,24 @@ defmodule GlamScribe.Volunteer do
 
   defp unrouted_from_institutions(q, ids),
     do: where(q, [p, i], i.institution_id in ^ids or not is_nil(p.gold_text))
+
+  # Work from the book with the fewest pages left first, so books get
+  # finished rather than all creeping along together; then in page order.
+  # (Hidden test pages don't count, and are taken after.)
+  defp nearest_done_first(q) do
+    left =
+      from(r in Page,
+        where: r.status in @workable and is_nil(r.gold_text),
+        group_by: r.item_id,
+        select: %{item_id: r.item_id, n: count(r.id)}
+      )
+
+    from([p] in q,
+      left_join: l in subquery(left),
+      on: l.item_id == p.item_id,
+      order_by: [asc_nulls_last: l.n, asc: p.item_id, asc: p.canvas_index]
+    )
+  end
 
   # lock only the page row (not joined items, which concurrent leases share)
   defp lock_pick(q), do: lock(q, [p], fragment("FOR UPDATE OF ? SKIP LOCKED", p))
@@ -810,10 +826,11 @@ defmodule GlamScribe.Volunteer do
 
   A route to `none` (no text on the page) finishes the page without a
   reading. From an untrusted token (`browser_only: true`) it is only a
-  proposal (`page.route_proposal`): the page stays unrouted for a second,
-  different router; if that one (or any trusted token) also says `none`
-  the page is done, and if it says there's text, its route stands (a
-  reading still needs agreement). Any other route is stored at once.
+  proposal (`page.route_proposal`), checked by reading the page: it is
+  routed to the model its kind of page would get if it had text
+  (`GlamScribe.PageRouter.blank_check/2`), and an empty reading finishes it
+  as blank (waiting for a second, different sorter left pages stuck when
+  few volunteers sort). Any other route is stored at once.
 
   Returns `{:ok, route}` (with `"status"` `"routed"` or `"proposed"`) or
   `{:error, reason}`.
@@ -826,7 +843,6 @@ defmodule GlamScribe.Volunteer do
       page = locked_page(page_id) || Repo.rollback(:not_found)
       page = Repo.preload(page, :item)
       gold? = gold_unit?(page)
-      proposal = page.route_proposal
 
       cond do
         not is_nil(page.route) ->
@@ -837,9 +853,6 @@ defmodule GlamScribe.Volunteer do
 
         not gold? and page.status not in @workable ->
           Repo.rollback(:not_workable)
-
-        is_map(proposal) and proposal["routed_by"] == worker ->
-          Repo.rollback(:already_routed)
 
         not is_map(classification) or not is_list(classification["scripts"]) ->
           Repo.rollback(:invalid_classification)
@@ -854,16 +867,13 @@ defmodule GlamScribe.Volunteer do
               gold? ->
                 {"routed", [route: route], route}
 
-              # an untrusted "none" with nobody to agree yet: a proposal
-              none? and untrusted? and not is_map(proposal) ->
-                {"proposed", [status: "offered", route_proposal: route], route}
+              # an untrusted "none": a proposal, checked by reading the page
+              none? and untrusted? ->
+                check = GlamScribe.PageRouter.blank_check(route, catalog(page))
+
+                {"proposed", [status: "offered", route_proposal: route, route: check], route}
 
               none? ->
-                route =
-                  if is_map(proposal),
-                    do: Map.put(route, "proposed_by", proposal["routed_by"]),
-                    else: route
-
                 {"routed",
                  [
                    status: "done",
@@ -897,13 +907,13 @@ defmodule GlamScribe.Volunteer do
     end)
   end
 
+  # the catalog record: language, and (for Greek) title and date
+  defp catalog(page),
+    do: %{language: (page.item.route || %{})["language"], metadata: page.item.metadata}
+
   defp decide_route(page, worker, classification) do
     hints = GlamScribe.Router.page_hints(page.item)
-    # the catalog record: language, and (for Greek) title and date
-    catalog = %{
-      language: (page.item.route || %{})["language"],
-      metadata: page.item.metadata
-    }
+    catalog = catalog(page)
 
     classification
     |> Map.take(@router_keys)

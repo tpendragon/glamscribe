@@ -156,8 +156,9 @@ defmodule GlamScribe.VolunteerTest do
       |> Enum.uniq()
     end
 
-    # a Latin-only browser model never sees the Russian item
-    assert items.("latin-reader", ["latin"]) == ["item-1", "item-x"]
+    # a Latin-only browser model never sees the Russian item (and gets the
+    # one-page item first: it's nearest to finished)
+    assert items.("latin-reader", ["latin"]) == ["item-x", "item-1"]
     assert Volunteer.lease("latin-reader", scripts: ["latin"]) == :none
     {:ok, u} = Volunteer.lease("polyglot", scripts: ["latin", "cyrillic", "bogus"])
     assert u.item_id == "item-ru"

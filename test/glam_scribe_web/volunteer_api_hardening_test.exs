@@ -317,7 +317,9 @@ defmodule GlamScribeWeb.VolunteerApiHardeningTest do
 
       assert json_response(resp, 201) == %{"status" => "proposed", "pipeline" => "none"}
       page = Repo.get!(Page, unit["page_id"])
-      assert page.status == "offered" and page.route == nil
+      # checked by reading the page
+      assert page.status == "offered" and page.route["check"] == "blank"
+      assert page.route_proposal["pipeline"] == "none"
 
       # someone else's route lease is refused
       unit2 = lease(token, %{"pipelines" => [], "tasks" => ["route"]}) |> json_response(200)
@@ -328,16 +330,14 @@ defmodule GlamScribeWeb.VolunteerApiHardeningTest do
              })
              |> json_response(409) == %{"error" => "not_leased"}
 
-      # the trusted lab agrees on the first page: done
+      # it's not sorted again
       hold(unit["page_id"], "lab")
 
       assert post_json("tok-lab", ~p"/api/v1/leases/#{unit["page_id"]}", %{
                "task" => "route",
                "classification" => blank
              })
-             |> json_response(201) == %{"status" => "routed", "pipeline" => "none"}
-
-      assert Repo.get!(Page, unit["page_id"]).status == "done"
+             |> json_response(409) == %{"error" => "already_routed"}
     end
   end
 end

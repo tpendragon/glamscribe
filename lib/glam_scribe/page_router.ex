@@ -186,6 +186,22 @@ defmodule GlamScribe.PageRouter do
     |> put_or_drop("read", read && Map.take(read, Map.keys(@read_keys)))
   end
 
+  @doc """
+  The route to read a page a volunteer's sorter called blank (a `none`
+  route, as JSON), so a reading settles it instead of a second sorter: the
+  route its kind of page would get if it had text (`has_text` true; an
+  image-only layout read as a simple page), marked `"check" => "blank"`.
+  An empty reading then finishes it as blank.
+  """
+  def blank_check(%{} = none_route, catalog) do
+    layout = if none_route["layout"] == "image_only", do: "simple", else: none_route["layout"]
+
+    none_route
+    |> Map.merge(%{"has_text" => true, "layout" => layout})
+    |> redecide(:volunteer, catalog)
+    |> Map.put("check", "blank")
+  end
+
   defp put_or_drop(map, key, nil), do: Map.delete(map, key)
   defp put_or_drop(map, key, value), do: Map.put(map, key, value)
 
