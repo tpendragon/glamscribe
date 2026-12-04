@@ -10,9 +10,13 @@ defmodule GlamScribe.IIIF.Fork do
   `requiredStatement` (v2 `attribution`), `rights` (v2 `license` when it is a
   Creative Commons / RightsStatements.org URI, otherwise kept as a "License"
   metadata entry), `viewingDirection`, `behavior` (v2 `viewingHint`),
-  `navDate`, `provider`, `homepage`, thumbnails. The source is linked with
-  `seeAlso` (type `Manifest`), next to our JSON Lines dataset; the plain text
-  is a `rendering`. The item's institution (`GlamScribe.Institutions`), when
+  `navDate`, `provider`, `homepage`, thumbnails, and `seeAlso` on the
+  manifest and on each canvas (a library's own OCR, ALTO or hOCR, and
+  catalog records such as MODS; `see_also/1`). The manifest's `seeAlso`
+  starts with the source manifest (type `Manifest`) and our JSON Lines
+  dataset. (The item page links the source manifest for admins only, out of
+  ordinary scrapers' way; the manifest JSON names it.) The plain text is a
+  `rendering`. The item's institution (`GlamScribe.Institutions`), when
   loaded, is added as a "Contributing institution" metadata entry.
 
   Canvas `n` is the source canvas at position `n` (the same numbering as
@@ -76,17 +80,29 @@ defmodule GlamScribe.IIIF.Fork do
             "format" => "text/html"
           }
         ] ++ if(v2?, do: [], else: List.wrap(src["homepage"])),
-      # not the source manifest: GlamScribe doesn't publish the holding
-      # library's manifest URLs (scrapers)
-      "seeAlso" => [
-        %{
-          "id" => urls.jsonl,
-          "type" => "Dataset",
-          "label" => %{"en" => ["OCR records (JSON Lines, glam_scribe.page/2)"]},
-          "format" => "application/x-ndjson",
-          "profile" => urls.schema
-        }
-      ],
+      # the source manifest and ours, then the source's links (its catalog
+      # record, its own OCR)
+      "seeAlso" =>
+        [
+          %{
+            "id" => item.manifest_url,
+            "type" => "Manifest",
+            "label" => %{"en" => ["Source IIIF manifest"]},
+            "format" => "application/ld+json",
+            "profile" =>
+              if(v2?,
+                do: "http://iiif.io/api/presentation/2/context.json",
+                else: @context
+              )
+          },
+          %{
+            "id" => urls.jsonl,
+            "type" => "Dataset",
+            "label" => %{"en" => ["OCR records (JSON Lines, glam_scribe.page/2)"]},
+            "format" => "application/x-ndjson",
+            "profile" => urls.schema
+          }
+        ] ++ see_also(src["seeAlso"]),
       "rendering" => [
         %{
           "id" => urls.text,
@@ -115,7 +131,7 @@ defmodule GlamScribe.IIIF.Fork do
 
   # ---- canvases --------------------------------------------------------------
 
-  # normalized: %{source_id, label, width, height, image, thumbnail}
+  # normalized: %{source_id, label, width, height, image, thumbnail, see_also}
   defp source_canvases(%{"sequences" => [seq | _]}, _pages) do
     for c <- List.wrap(seq["canvases"]) do
       img = c |> Map.get("images", []) |> List.first() || %{}
@@ -135,7 +151,8 @@ defmodule GlamScribe.IIIF.Fork do
           "height" => res["height"] || c["height"],
           "service" => svc && [v2_service(svc)]
         },
-        thumbnail: thumbnails(c["thumbnail"])
+        thumbnail: thumbnails(c["thumbnail"]),
+        see_also: see_also(c["seeAlso"])
       }
     end
   end
@@ -151,7 +168,8 @@ defmodule GlamScribe.IIIF.Fork do
         width: c["width"],
         height: c["height"],
         image: body,
-        thumbnail: c["thumbnail"]
+        thumbnail: c["thumbnail"],
+        see_also: see_also(c["seeAlso"])
       }
     end
   end
@@ -178,7 +196,8 @@ defmodule GlamScribe.IIIF.Fork do
             }
           ]
         },
-        thumbnail: nil
+        thumbnail: nil,
+        see_also: []
       }
     end
   end
@@ -193,6 +212,7 @@ defmodule GlamScribe.IIIF.Fork do
       "width" => c.width,
       "height" => c.height,
       "thumbnail" => c.thumbnail,
+      "seeAlso" => if(c.see_also == [], do: nil, else: c.see_also),
       "items" => [
         %{
           "id" => "#{id}/page/painting",
@@ -371,6 +391,40 @@ defmodule GlamScribe.IIIF.Fork do
       _ -> nil
     end
   end
+
+  @doc """
+  A source's `seeAlso` (Presentation 2 or 3; one link or a list) as
+  Presentation 3 links: `id`, `type` (`Dataset` unless it says otherwise),
+  and its `label`, `format` and `profile`; links that aren't URLs are
+  dropped.
+
+      iex> GlamScribe.IIIF.Fork.see_also(%{"@id" => "https://x.edu/1.xml", "label" => "OCR text",
+      ...>   "format" => "application/xml", "profile" => "http://www.loc.gov/standards/alto/ns-v2#"})
+      [%{"id" => "https://x.edu/1.xml", "type" => "Dataset", "label" => %{"none" => ["OCR text"]},
+         "format" => "application/xml", "profile" => "http://www.loc.gov/standards/alto/ns-v2#"}]
+  """
+  def see_also(links) do
+    for link <- List.wrap(links), ref = see_also_ref(link), do: ref
+  end
+
+  defp see_also_ref(url) when is_binary(url), do: see_also_ref(%{"id" => url})
+
+  defp see_also_ref(%{} = l) do
+    with id when is_binary(id) <- l["id"] || l["@id"],
+         true <- String.starts_with?(id, ["https://", "http://"]) do
+      reject_nil(%{
+        "id" => id,
+        "type" => if(is_binary(l["type"]), do: l["type"], else: "Dataset"),
+        "label" => lang_map(l["label"]),
+        "format" => if(is_binary(l["format"]), do: l["format"]),
+        "profile" => if(is_binary(l["profile"]), do: l["profile"])
+      })
+    else
+      _ -> nil
+    end
+  end
+
+  defp see_also_ref(_), do: nil
 
   defp reject_nil(map), do: map |> Enum.reject(fn {_k, v} -> is_nil(v) end) |> Map.new()
 end

@@ -104,10 +104,18 @@ defmodule GlamScribe.IIIF.ForkTest do
 
     assert thumb =~ "!200,150"
 
-    # links: dataset, text, item page; never the source manifest (scrapers)
-    assert [%{"id" => jsonl, "type" => "Dataset"}] = m["seeAlso"]
+    # links: the source manifest and our dataset, text, item page
+    assert [src, %{"id" => jsonl, "type" => "Dataset"}] = m["seeAlso"]
     assert jsonl == @urls.jsonl
-    refute Jason.encode!(m) =~ item.manifest_url
+
+    assert src == %{
+             "id" => item.manifest_url,
+             "type" => "Manifest",
+             "label" => %{"en" => ["Source IIIF manifest"]},
+             "format" => "application/ld+json",
+             "profile" => "http://iiif.io/api/presentation/2/context.json"
+           }
+
     assert [%{"id" => txt, "format" => "text/plain"}] = m["rendering"]
     assert txt == @urls.text
     assert [%{"id" => home}] = m["homepage"]
@@ -151,9 +159,8 @@ defmodule GlamScribe.IIIF.ForkTest do
     assert [%{"items" => [_ | _] = annos}] = last["annotations"]
     assert hd(annos)["target"] =~ @base <> "/canvas/1#xywh="
     assert hd(annos)["body"]["value"] == "Ἡ Καθημερινή"
-    # records name GlamScribe's canvases; nothing names the source manifest
+    # records name GlamScribe's canvases
     assert hd(records)["canvas_id"] == GlamScribeWeb.DataLinks.iiif_base(item.id) <> "/canvas/0"
-    refute Jason.encode!(m) =~ item.manifest_url
   end
 
   test "annotation targets are xywh on our canvases, with language", %{
@@ -200,13 +207,85 @@ defmodule GlamScribe.IIIF.ForkTest do
     assert [%{"type" => "Agent"}] = m["provider"]
     assert m["behavior"] == ["individuals"]
     assert [_ours, %{"id" => "https://dpul.princeton.edu/catalog/9c1d2e3f"}] = m["homepage"]
-    assert [%{"type" => "Dataset"}] = m["seeAlso"]
+    assert [%{"type" => "Manifest", "profile" => v3}, %{"type" => "Dataset"}] = m["seeAlso"]
+    assert v3 == "http://iiif.io/api/presentation/3/context.json"
 
     [c0] = m["items"]
     body = hd(hd(c0["items"])["items"])["body"]
     assert [%{"type" => "ImageService3", "id" => _}] = body["service"]
     # canvas ids differ from our records' ids → matched by position
     assert [%{"items" => [_ | _]}] = c0["annotations"]
+  end
+
+  test "the source's seeAlso (its catalog record, its own OCR) is carried over", %{
+    item: item,
+    records: records,
+    pages: pages
+  } do
+    # Stanford's Presentation 2 manifests: MODS on the manifest, ALTO per canvas
+    alto = %{
+      "@id" => "https://stacks.stanford.edu/file/fc444tf1581/00002134_0001.xml",
+      "label" => "OCR text",
+      "format" => "application/xml",
+      "profile" => "http://www.loc.gov/standards/alto/ns-v2#"
+    }
+
+    source =
+      fixture_json("figgy_v2_manifest.json")
+      |> Map.put("seeAlso", %{
+        "@id" => "https://purl.stanford.edu/fc444tf1581.mods",
+        "format" => "application/mods+xml"
+      })
+      |> update_in(
+        ["sequences", Access.at(0), "canvases", Access.at(0)],
+        &Map.put(&1, "seeAlso", [alto, "not a url", 7])
+      )
+
+    m = Fork.build(source, item, pages, records, @urls)
+    assert_valid_v3(m)
+
+    assert [_source, _ours, mods] = m["seeAlso"]
+
+    assert mods == %{
+             "id" => "https://purl.stanford.edu/fc444tf1581.mods",
+             "type" => "Dataset",
+             "format" => "application/mods+xml"
+           }
+
+    [c0, c1] = m["items"]
+
+    assert c0["seeAlso"] == [
+             %{
+               "id" => alto["@id"],
+               "type" => "Dataset",
+               "label" => %{"none" => ["OCR text"]},
+               "format" => "application/xml",
+               "profile" => "http://www.loc.gov/standards/alto/ns-v2#"
+             }
+           ]
+
+    refute Map.has_key?(c1, "seeAlso")
+
+    # Presentation 3 links keep their type; a bare URL becomes a Dataset link
+    v3 =
+      fixture_json("figgy_v3_manifest.json")
+      |> update_in(["items", Access.at(0)], fn c ->
+        Map.put(c, "seeAlso", [
+          %{"id" => "https://x.org/p.hocr", "type" => "Text", "format" => "text/vnd.hocr+html"},
+          "https://x.org/p.xml"
+        ])
+      end)
+
+    [c] = Fork.build(v3, item, [], records, @urls)["items"]
+
+    assert c["seeAlso"] == [
+             %{
+               "id" => "https://x.org/p.hocr",
+               "type" => "Text",
+               "format" => "text/vnd.hocr+html"
+             },
+             %{"id" => "https://x.org/p.xml", "type" => "Dataset"}
+           ]
   end
 
   test "the item's institution is credited in metadata", %{item: item} do
