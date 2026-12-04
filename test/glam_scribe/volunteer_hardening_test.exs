@@ -635,14 +635,15 @@ defmodule GlamScribe.VolunteerHardeningTest do
     end
   end
 
-  test "a reading that cleans down to nothing is refused like any invalid one" do
+  test "a reading that cleans down to nothing is kept as an empty one, so the page moves on" do
     route_all(@browser)
     {:ok, u} = browser_lease("bea")
 
-    assert {:error, %Ecto.Changeset{errors: [text: _]}} =
+    # (LightOn's invented figure: no text on the page)
+    assert {:ok, %Contribution{text: ""}} =
              browser_submit("bea", u.page_id, reading("![image](image_1.png)"))
 
-    assert Repo.get!(Page, u.page_id).leased_by == "bea"
+    assert Repo.get!(Page, u.page_id).leased_by == nil
     # cleanup without a pipeline leaves texts alone
     assert Volunteer.clean(%{"text" => "x"}) == %{"text" => "x", "regions" => []}
   end

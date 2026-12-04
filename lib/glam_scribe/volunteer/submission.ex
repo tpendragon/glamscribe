@@ -2,7 +2,8 @@ defmodule GlamScribe.Volunteer.Submission do
   @moduledoc """
   A worker's OCR result for one page (`POST /api/v1/leases/:page_id`),
   validated before anything is stored: `text` (required, at most
-  #{200_000} characters), `pipeline` (required; must be the leased route's,
+  #{200_000} characters; empty for a page with no text on it, such as a
+  blank sheet or a picture), `pipeline` (required; must be the leased route's,
   checked by `GlamScribe.Volunteer.submit/4`), at most 500 `regions`
   (`GlamScribe.Volunteer.Region`, boxes within the page) and `provenance`
   (`GlamScribe.Volunteer.Provenance`).
@@ -37,12 +38,24 @@ defmodule GlamScribe.Volunteer.Submission do
     params = params |> default("regions", []) |> default("provenance", %{})
 
     %__MODULE__{}
-    |> cast(params, [:text, :pipeline])
-    |> validate_required([:text, :pipeline])
+    # (an empty text is a reading: a blank sheet, a picture)
+    |> cast(params, [:text, :pipeline], empty_values: [nil])
+    |> validate_present(:text)
+    |> validate_required([:pipeline])
     |> validate_length(:text, max: @max_text)
     |> validate_length(:pipeline, max: 100)
     |> cast_regions(bounds)
     |> cast_provenance()
+  end
+
+  @doc """
+  `field` must be given (an empty string counts): unlike `validate_required/2`,
+  which takes "" and whitespace for missing.
+  """
+  def validate_present(cs, field) do
+    if is_nil(get_field(cs, field)),
+      do: add_error(cs, field, "can't be blank", validation: :required),
+      else: cs
   end
 
   defp cast_provenance(cs) do

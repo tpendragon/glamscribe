@@ -196,6 +196,48 @@ defmodule GlamScribe.VolunteerTest do
     assert c.page_id == a.page_id
   end
 
+  test "a page with no text settles with an empty reading, not back to its reader",
+       %{item: item} do
+    Volunteer.offer_item(item.id, 1, [0])
+    route_pages("browser-chandra2")
+    {:ok, u} = Volunteer.lease("tab", pipelines: ["browser-chandra2"])
+
+    # Chandra on a blank sheet: only an image, which cleans to no text
+    blank =
+      ~s(<div data-bbox="0 0 1000 1000" data-label="Image"><img alt="A blank sheet of paper."/></div>)
+
+    assert {:ok, c} =
+             Volunteer.submit("tab", u.page_id, %{result(blank) | pipeline: "browser-chandra2"})
+
+    assert c.text == "" and c.status == "accepted"
+    page = Repo.get!(Page, u.page_id)
+    assert page.status == "done" and page.text == ""
+    assert Volunteer.lease("tab", pipelines: ["browser-chandra2"]) == :none
+
+    # a model that sends no text at all, too; a missing text is still refused
+    Volunteer.offer_item(item.id, 1, [1])
+    route_pages("auto")
+    {:ok, u2} = Volunteer.lease("cli")
+    assert {:error, cs} = Volunteer.submit("cli", u2.page_id, %{result("") | text: nil})
+    assert %{text: ["can't be blank"]} = GlamScribe.Volunteer.Submission.errors(cs)
+    assert {:ok, %{text: ""}} = Volunteer.submit("cli", u2.page_id, result(""))
+  end
+
+  test "a second reading of a page by the same worker is refused", %{item: item} do
+    Volunteer.offer_item(item.id, 2, [0])
+    route_pages()
+    {:ok, u} = Volunteer.lease("alice")
+
+    Repo.insert!(%GlamScribe.Volunteer.Contribution{
+      page_id: u.page_id,
+      worker: "alice",
+      text: "earlier"
+    })
+
+    assert {:error, %Ecto.Changeset{errors: [page_id: _]}} =
+             Volunteer.submit("alice", u.page_id, result("again"))
+  end
+
   test "a single trusted contribution is accepted onto the page", %{item: item} do
     Volunteer.offer_item(item.id)
     route_pages()

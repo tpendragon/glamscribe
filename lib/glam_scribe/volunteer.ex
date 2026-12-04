@@ -1074,8 +1074,11 @@ defmodule GlamScribe.Volunteer do
   defp route_pipeline(%{"pipeline" => p}) when is_binary(p), do: p
   defp route_pipeline(_), do: nil
 
-  # (cleanup can leave no text, e.g. a LightOn reading that was only an
-  # invented figure description: refused like any invalid submission)
+  # (refused only for a second reading by the same worker. Cleanup can
+  # leave no text, e.g. Chandra's image-only HTML for a blank
+  # sheet, or a LightOn reading that was only an invented figure
+  # description: stored as an empty reading, so the page settles like any
+  # other instead of returning to its reader)
   defp insert_contribution(page, worker, attrs) do
     %Contribution{page_id: page.id, worker: worker}
     |> Contribution.changeset(attrs)
@@ -1310,6 +1313,9 @@ defmodule GlamScribe.Volunteer do
           "route" => public_route(page.route)
         })
     })
+    # (an empty reading stays "", as on a page routed to none; a cast would
+    # make it nil)
+    |> Ecto.Changeset.put_change(:text, winner.text)
     |> Repo.update!()
   end
 
