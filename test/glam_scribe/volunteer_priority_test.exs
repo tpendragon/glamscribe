@@ -5,61 +5,51 @@ defmodule GlamScribe.VolunteerPriorityTest do
   import GlamScribe.LibraryFixtures, only: [item!: 1]
 
   alias GlamScribe.{Repo, Volunteer}
-  alias GlamScribe.Library.Page
+  alias GlamScribe.Library.{Item, Page}
 
   @browser "browser-lighton3-1b"
 
-  defp book(id), do: item!(id: id, pages: 0, pipeline: "auto", route: %{"direction" => "ltr"})
+  # a book of `n` pages, the first `done` of them read, the rest offered
+  defp book(id, n, done, route) do
+    item = item!(id: id, pages: n, done: done, pipeline: "auto", route: %{"direction" => "ltr"})
 
-  defp page!(item, i, attrs) do
-    Repo.insert!(
-      struct(
-        %Page{
-          item_id: item.id,
-          canvas_index: i,
-          image_service: "https://iiif.example.org/#{item.id}/#{i}",
-          width: 1000,
-          height: 1400,
-          status: "offered"
-        },
-        attrs
-      )
-    )
+    from(p in Page, where: p.item_id == ^id and p.status == "pending")
+    |> Repo.update_all(set: [status: "offered", route: route])
+
+    item
   end
 
-  # "a-long" sorts first by id, with two pages left; "z-short" has one
-  # page left (finished pages and hidden test pages don't count)
+  # "a-short" is the smaller book, but "z-long" has fewer pages left
   defp books(route) do
-    long = book("a-long")
-    short = book("z-short")
-    for i <- 0..1, do: page!(long, i, route: route)
-    for i <- 0..2, do: page!(short, i, status: "done", text: "read", route: route)
-    for i <- 4..6, do: page!(short, i, gold_text: "known", route: route)
-    left = page!(short, 3, route: route)
-    %{long: long, left: left}
+    short = book("a-short", 3, 0, route)
+    long = book("z-long", 6, 4, route)
+    assert Repo.get!(Item, long.id).pages_done == 4
+    %{short: short, long: long}
   end
 
-  test "a reader gets the page of the book with the fewest pages left" do
-    %{left: left, long: long} = books(%{"pipeline" => @browser})
-
-    assert {:ok, %{page_id: id}} = Volunteer.lease("ann", pipelines: [@browser])
-    assert id == left.id
-
-    # then the hidden test pages of that book, and the next book
-    ids =
-      for w <- ~w(bo cy di ed fay) do
-        {:ok, %{page_id: id}} = Volunteer.lease(w, pipelines: [@browser])
-        Repo.get!(Page, id)
-      end
-
-    assert Enum.map(ids, &{&1.item_id, &1.canvas_index}) ==
-             [{"z-short", 4}, {"z-short", 5}, {"z-short", 6}, {long.id, 0}, {long.id, 1}]
+  defp leased(worker, opts) do
+    {:ok, %{page_id: id}} = Volunteer.lease(worker, opts)
+    page = Repo.get!(Page, id)
+    {page.item_id, page.canvas_index}
   end
 
-  test "a sorter gets the page of the book with the fewest pages left" do
-    %{left: left} = books(nil)
+  test "readers get pages from the book with the fewest pages left, in page order" do
+    books(%{"pipeline" => @browser})
 
-    assert {:ok, %{page_id: id}} = Volunteer.lease("ann", pipelines: [], tasks: ["route"])
-    assert id == left.id
+    assert for(w <- ~w(ann bo cy di ed), do: leased(w, pipelines: [@browser])) ==
+             [{"z-long", 4}, {"z-long", 5}, {"a-short", 0}, {"a-short", 1}, {"a-short", 2}]
+
+    assert Volunteer.lease("fay", pipelines: [@browser]) == :none
+  end
+
+  test "sorters get pages from the book with the fewest pages left" do
+    books(nil)
+    assert leased("ann", pipelines: [], tasks: ["route"]) == {"z-long", 4}
+  end
+
+  test "a book that isn't in progress isn't handed out" do
+    books(%{"pipeline" => @browser})
+    Repo.update_all(Item, set: [status: "done"])
+    assert Volunteer.lease("ann", pipelines: [@browser]) == :none
   end
 end

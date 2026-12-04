@@ -24,7 +24,8 @@ defmodule GlamScribe.VolunteerLeaseRaceTest do
           id: @item,
           label: "Race",
           manifest_url: "https://example.org/race.json",
-          pipeline: "auto"
+          pipeline: "auto",
+          status: "processing"
         })
 
         for i <- 0..(@pages - 1) do

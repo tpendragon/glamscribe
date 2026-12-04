@@ -18,7 +18,12 @@ defmodule GlamScribeWeb.Admin.VolunteerModerationTest do
   end
 
   defp read_a_page(worker) do
-    Repo.insert!(%Item{id: "item-m", label: "Book", manifest_url: "https://example.org/m.json"})
+    Repo.insert!(%Item{
+      id: "item-m",
+      label: "Book",
+      manifest_url: "https://example.org/m.json",
+      status: "processing"
+    })
 
     page =
       Repo.insert!(%Page{

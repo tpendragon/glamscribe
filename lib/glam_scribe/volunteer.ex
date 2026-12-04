@@ -579,17 +579,16 @@ defmodule GlamScribe.Volunteer do
       as: :page,
       where: p.status in @workable,
       where: p.id not in subquery(done_by(worker)),
-      where: subquery(contribution_count) < p.replication,
-      limit: 1
+      where: subquery(contribution_count) < p.replication
     )
-    |> nearest_done_first()
     |> free_or_mine(worker, now)
     |> hosted(pipelines)
-    |> maybe_item(item_id)
-    |> maybe_scripts(scripts)
-    |> from_institutions(institutions)
-    |> lock_pick()
-    |> Repo.one()
+    |> nearest_done_first(fn books ->
+      books
+      |> maybe_book(item_id)
+      |> maybe_scripts(scripts)
+      |> books_from_institutions(institutions)
+    end)
   end
 
   # pages of items from the preferred institutions (nil: any)
@@ -601,6 +600,12 @@ defmodule GlamScribe.Volunteer do
   defp institution_items(ids),
     do: from(i in GlamScribe.Library.Item, where: i.institution_id in ^ids, select: i.id)
 
+  # books from the preferred institutions (nil: any)
+  defp books_from_institutions(q, nil), do: q
+
+  defp books_from_institutions(q, ids) when is_list(ids),
+    do: where(q, [b], b.institution_id in ^ids)
+
   # only pages routed to a pipeline this worker hosts (nil: anything)
   defp hosted(q, nil), do: q
 
@@ -608,50 +613,66 @@ defmodule GlamScribe.Volunteer do
     where(q, [p], route_field(p.route, "pipeline") in ^pipelines)
   end
 
-  # A page nobody has routed yet: open volunteer work on an item that uses
-  # the router (pipeline auto), or a gold page, so test pages
-  # get routed like everything else and their units look the same.
+  # A page nobody has routed yet: a hidden test (gold) page, so test pages
+  # get routed like everything else and their units look the same (there
+  # are few, and each is sorted once), or else open volunteer work on an
+  # item that uses the router (pipeline auto).
   defp next_unrouted(worker, now, item_id, institutions) do
+    unrouted_gold(worker, now, item_id) ||
+      from(p in Page, where: unrouted(p.route) and p.status in @workable)
+      |> free_or_mine(worker, now)
+      |> nearest_done_first(fn books ->
+        books
+        |> where([b], is_nil(b.pipeline) or b.pipeline == "auto")
+        |> maybe_book(item_id)
+        |> books_from_institutions(institutions)
+      end)
+  end
+
+  # gold pages are sorted whatever the worker's institution preference
+  defp unrouted_gold(worker, now, item_id) do
     from(p in Page,
-      join: i in assoc(p, :item),
-      where: unrouted(p.route),
-      where:
-        (p.status in @workable and
-           (is_nil(i.pipeline) or i.pipeline == "auto")) or
-          (not is_nil(p.gold_text) and p.status not in @workable),
+      where: unrouted(p.route) and not is_nil(p.gold_text) and p.status not in @workable,
+      order_by: [asc: p.item_id, asc: p.canvas_index],
       limit: 1
     )
-    |> nearest_done_first()
-    |> unrouted_from_institutions(institutions)
     |> free_or_mine(worker, now)
     |> maybe_item(item_id)
     |> lock_pick()
     |> Repo.one()
   end
 
-  # sorting work from the preferred institutions; gold pages (hidden tests)
-  # are sorted whatever the preference
-  defp unrouted_from_institutions(q, nil), do: q
-
-  defp unrouted_from_institutions(q, ids),
-    do: where(q, [p, i], i.institution_id in ^ids or not is_nil(p.gold_text))
-
-  # Work from the book with the fewest pages left first, so books get
-  # finished rather than all creeping along together; then in page order.
-  # (Hidden test pages don't count, and are taken after.)
-  defp nearest_done_first(q) do
-    left =
-      from(r in Page,
-        where: r.status in @workable and is_nil(r.gold_text),
-        group_by: r.item_id,
-        select: %{item_id: r.item_id, n: count(r.id)}
+  # The first of `pages` (in page order) from the book with the fewest pages
+  # left, so books get finished rather than all creeping along together.
+  # Books are walked in that order (an index on items) and each is probed
+  # for a page (indexes on its open pages), stopping at the first found: a
+  # lease costs about the same with a million pages waiting as with a few.
+  # `books` narrows the books considered.
+  defp nearest_done_first(pages, books) do
+    pick =
+      from([p] in pages,
+        where: p.item_id == parent_as(:book).id,
+        order_by: [asc: p.canvas_index],
+        limit: 1,
+        select: %{id: p.id}
       )
+      |> lock_pick()
 
-    from([p] in q,
-      left_join: l in subquery(left),
-      on: l.item_id == p.item_id,
-      order_by: [asc_nulls_last: l.n, asc: p.item_id, asc: p.canvas_index]
+    from(b in GlamScribe.Library.Item,
+      as: :book,
+      where: b.status == "processing",
+      inner_lateral_join: p in subquery(pick),
+      on: true,
+      order_by: [asc: b.page_count - b.pages_done, asc: b.id],
+      limit: 1,
+      select: p.id
     )
+    |> books.()
+    |> Repo.one()
+    |> case do
+      nil -> nil
+      id -> Repo.get!(Page, id)
+    end
   end
 
   # lock only the page row (not joined items, which concurrent leases share)
@@ -662,10 +683,9 @@ defmodule GlamScribe.Volunteer do
   defp maybe_scripts(q, scripts) do
     accepted = scripts |> GlamScribe.Scripts.parse() |> Enum.map(&to_string/1)
 
-    # every expected script of the item must be one the worker reads (an
-    # item without an expected_scripts list matches anyone)
-    from p in q,
-      join: i in assoc(p, :item),
+    # every expected script of the book must be one the worker reads (a
+    # book without an expected_scripts list matches anyone)
+    from i in q,
       where:
         fragment(
           "(jsonb_typeof(?->'expected_scripts') IS DISTINCT FROM 'array' OR to_jsonb(?::text[]) @> (?->'expected_scripts'))",
@@ -694,6 +714,9 @@ defmodule GlamScribe.Volunteer do
 
   defp maybe_item(q, nil), do: q
   defp maybe_item(q, id), do: where(q, [p], p.item_id == ^id)
+
+  defp maybe_book(q, nil), do: q
+  defp maybe_book(q, id), do: where(q, [b], b.id == ^id)
 
   @doc "The work unit sent to a worker: everything needed to route or OCR the page."
   def unit(%Page{} = page, task) do
