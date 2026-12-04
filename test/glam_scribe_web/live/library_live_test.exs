@@ -156,7 +156,9 @@ defmodule GlamScribeWeb.LibraryLiveTest do
       assert has_element?(view, "#block-0", "Fresh text")
     end
 
-    test "a whole-page reading shows the page text, with layout boxes still drawn", %{conn: conn} do
+    test "a whole-page reading shows the page text, and not the layout boxes it didn't use", %{
+      conn: conn
+    } do
       Library.get_page!(@item_id, 0)
       |> Page.changeset(%{
         text: "Read by a browser",
@@ -185,7 +187,43 @@ defmodule GlamScribeWeb.LibraryLiveTest do
       assert has_element?(view, "#whole-page-text", "Read by a browser")
       assert has_element?(view, "#whole-page-text", "browser-lighton3-1b")
       refute has_element?(view, "#region-blocks")
-      assert has_element?(view, "#page-image svg rect.region-box")
+      refute has_element?(view, "#page-image svg rect.region-box")
+    end
+
+    test "a whole-page reading with the model's own boxes shows those, not the layout's", %{
+      conn: conn
+    } do
+      layout = %{"bbox" => [10, 10, 900, 200], "label" => "text", "order" => 0, "text" => nil}
+
+      model =
+        for {t, i} <- Enum.with_index(["Header", "Body"]) do
+          %{
+            "bbox" => [0, i * 100, 500, i * 100 + 90],
+            "label" => "text",
+            "order" => i,
+            "text" => t,
+            "model" => "browser-chandra2",
+            "source" => "model"
+          }
+        end
+
+      Library.get_page!(@item_id, 0)
+      |> Page.changeset(%{text: "Header\n\nBody", regions: [layout | model]})
+      |> Repo.update!()
+
+      {:ok, view, _html} = live(conn, ~p"/items/#{@item_id}")
+      refute has_element?(view, "#whole-page-text")
+      assert has_element?(view, "#block-0", "Header")
+      assert has_element?(view, "#block-1", "Body")
+      refute has_element?(view, "#block-2")
+
+      boxes =
+        view
+        |> render()
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query("#page-image svg rect.region-box")
+
+      assert Enum.count(boxes) == 2
     end
 
     test "full text toggle and download", %{conn: conn} do

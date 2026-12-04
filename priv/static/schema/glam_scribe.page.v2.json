@@ -37,7 +37,7 @@
     "region": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "bbox", "label", "order", "text", "confidence", "layout_score", "model"],
+      "required": ["id", "bbox", "label", "order", "text", "confidence", "layout_score", "model", "source"],
       "properties": {
         "id": {"type": "string", "pattern": "^r[0-9]+$", "description": "\"r<order>\"; unique within the record."},
         "bbox": {
@@ -52,7 +52,8 @@
         "text": {"type": ["string", "null"], "description": "The region's text, or null when the page was read whole (see the record's text) or the region has no text (figures)."},
         "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1, "description": "Recognition confidence: exp(mean token log-probability) of the kept reading, when the model reports it."},
         "layout_score": {"type": ["number", "null"], "description": "The layout detector's score for this region."},
-        "model": {"type": ["string", "null"], "description": "The model that read this region."}
+        "model": {"type": ["string", "null"], "description": "The model that read this region."},
+        "source": {"enum": ["layout", "model"], "description": "Where the box comes from: the layout model, run on every page (a page read region by region was read from these boxes; a page read whole keeps them, unused), or the reading model itself (a whole-page model that reports a box per block, such as Chandra). The model's boxes, when a page has them, are the ones its IIIF annotations use."}
       }
     },
     "provenance": {

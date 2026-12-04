@@ -485,7 +485,7 @@ defmodule GlamScribeWeb.ItemLive do
                   image_service={@current.image_service}
                   width={@current.width}
                   height={@current.height}
-                  regions={in_reading_order(@current.regions || [])}
+                  regions={in_reading_order(shown_regions(@current.regions))}
                   alt={@current.label}
                 />
               </div>
@@ -649,19 +649,21 @@ defmodule GlamScribeWeb.ItemLive do
               <% (@current.regions || []) == [] -> %>
                 <div dir="auto" class="ocr-text whitespace-pre-wrap p-4 text-[15px]" phx-no-format>{@current.text}</div>
               <% whole_page_reading?(@current) -> %>
-                <%!-- a whole-page model read the page; its regions are layout only --%>
+                <%!-- a whole-page model read the page and reported no boxes: the
+                     layout model's (stored) weren't used for it, so none are shown --%>
                 <div id="whole-page-text">
                   <div class="flex items-center gap-1.5 border-b border-stone-100 px-3 py-2 text-xs text-stone-500">
                     <.icon name="hero-document-text" class="size-4" /> Read as a whole page by
                     <.chip>{PipelineVisibility.label(page_model(@current), @current_scope)}</.chip>
-                    <span class="text-stone-400">· boxes show layout only</span>
                   </div>
                   <div dir="auto" class="ocr-text whitespace-pre-wrap p-4 text-[15px]" phx-no-format>{@current.text}</div>
                 </div>
               <% true -> %>
                 <ol id="region-blocks" class="divide-y divide-stone-100">
                   <li
-                    :for={{r, i} <- Enum.with_index(in_reading_order(@current.regions))}
+                    :for={
+                      {r, i} <- Enum.with_index(in_reading_order(shown_regions(@current.regions)))
+                    }
                     id={"block-#{i}"}
                     data-region={i}
                     class="region-block cursor-default px-3 py-2"
@@ -839,6 +841,8 @@ defmodule GlamScribeWeb.ItemLive do
     </button>
     """
   end
+
+  defp shown_regions(regions), do: GlamScribe.PageData.shown_regions(regions)
 
   # Text read from the whole page while the regions (layout boxes) carry
   # none of their own: show the page text rather than a list of empty boxes.

@@ -6,6 +6,8 @@ defmodule GlamScribe.PageDataTest do
   """
   use GlamScribe.DataCase, async: true
 
+  doctest GlamScribe.PageData, only: [shown_regions: 1]
+
   alias GlamScribe.{Dataset, Library, PageData, Repo}
   alias GlamScribe.Library.{Item, Page}
   alias GlamScribeWeb.UI

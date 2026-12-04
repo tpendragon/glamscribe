@@ -39,7 +39,9 @@ defmodule GlamScribeWeb.DataHTML do
     {"confidence", "number | null",
      "exp(mean token log-probability) of the kept reading, 0–1, when the model reports it."},
     {"layout_score", "number | null", "The layout detector's score."},
-    {"model", "string | null", "The model that read the region."}
+    {"model", "string | null", "The model that read the region."},
+    {"source", "\"layout\" | \"model\"",
+     "The layout model's box (run on every page; a page read whole keeps these unused), or the reading model's own (Chandra reports one per block). Annotations use the model's boxes when a page has them."}
   ]
 
   @provenance_fields [

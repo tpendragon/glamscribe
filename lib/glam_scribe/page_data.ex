@@ -158,6 +158,34 @@ defmodule GlamScribe.PageData do
   defp volunteer?("volunteer:" <> _), do: true
   defp volunteer?(_), do: false
 
+  @doc """
+  The regions to show and annotate for a reading. A page read region by
+  region was read from the layout model's boxes: those. A page read whole
+  was read without them (they stay stored, unused): the boxes the reading
+  model reported itself (`"source" => "model"`, `GlamScribe.ModelBlocks`),
+  or none.
+
+      iex> GlamScribe.PageData.shown_regions([%{"label" => "text"}, %{"label" => "text", "text" => "a", "source" => "model"}])
+      [%{"label" => "text", "text" => "a", "source" => "model"}]
+      iex> GlamScribe.PageData.shown_regions([%{"label" => "text", "text" => "a"}, %{"label" => "image"}])
+      [%{"label" => "text", "text" => "a"}, %{"label" => "image"}]
+      iex> GlamScribe.PageData.shown_regions([%{"label" => "page"}, %{"label" => "text"}])
+      []
+      iex> GlamScribe.PageData.shown_regions(nil)
+      []
+  """
+  def shown_regions(regions) when is_list(regions) do
+    regions = Enum.filter(regions, &is_map/1)
+
+    cond do
+      (model = Enum.filter(regions, &(&1["source"] == "model"))) != [] -> model
+      Enum.any?(regions, &(is_binary(&1["text"]) and &1["text"] != "")) -> regions
+      true -> []
+    end
+  end
+
+  def shown_regions(_), do: []
+
   @doc "A page with regions and stats safe to render (for LiveViews)."
   def display(nil), do: nil
 

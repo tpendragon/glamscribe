@@ -1046,7 +1046,7 @@ defmodule GlamScribe.Volunteer do
                    attrs,
                    GlamScribe.Volunteer.Submission.bounds(page)
                  ) do
-              {:ok, %{"pipeline" => ^routed} = attrs} -> clean(attrs)
+              {:ok, %{"pipeline" => ^routed} = attrs} -> prepare(attrs, page)
               {:ok, _} -> Repo.rollback(:pipeline_mismatch)
               {:error, cs} -> Repo.rollback(cs)
             end
@@ -1145,7 +1145,10 @@ defmodule GlamScribe.Volunteer do
   # description: stored as an empty reading, so the page settles like any
   # other instead of returning to its reader)
   defp insert_contribution(page, worker, attrs) do
-    %Contribution{page_id: page.id, worker: worker}
+    {raw, attrs} = Map.pop(attrs, "raw_output")
+    raw_gz = if is_binary(raw) and raw != attrs["text"], do: :zlib.gzip(raw)
+
+    %Contribution{page_id: page.id, worker: worker, raw_gz: raw_gz}
     |> Contribution.changeset(attrs)
     |> Repo.insert()
     |> case do
@@ -1166,6 +1169,31 @@ defmodule GlamScribe.Volunteer do
 
     settle(Repo.reload!(page), scores)
     Repo.reload!(c)
+  end
+
+  # A validated submission as it's stored: cleaned (`clean/1`), with the
+  # blocks the model reported placed on the page as regions, next to the
+  # layout model's (`GlamScribe.ModelBlocks`), and the raw output kept
+  # (`insert_contribution/3`). Only the coordinator marks a region as the
+  # model's ("source").
+  defp prepare(attrs, page) do
+    raw = attrs["text"]
+    attrs = clean(attrs)
+    layout = Enum.map(attrs["regions"] || [], &Map.delete(&1, "source"))
+
+    regions =
+      case GlamScribe.ModelBlocks.regions(attrs["pipeline"], raw, page) do
+        [] ->
+          layout
+
+        blocks ->
+          blocks = Enum.take(blocks, GlamScribe.Volunteer.Submission.max_regions())
+
+          Enum.take(layout, GlamScribe.Volunteer.Submission.max_regions() - length(blocks)) ++
+            blocks
+      end
+
+    attrs |> Map.put("regions", regions) |> Map.put("raw_output", raw)
   end
 
   @doc """

@@ -12,10 +12,17 @@ defmodule GlamScribe.Volunteer.Contribution do
     field :provenance, :map, default: %{}
     field :status, :string, default: "submitted"
     field :agreement_cer, :float
+    # the model's output before cleaning, gzipped, when cleaning changed it
+    # (set by the coordinator, never cast; `raw/1`)
+    field :raw_gz, :binary
     timestamps()
   end
 
   @statuses ~w(submitted accepted rejected superseded disputed gold)
+
+  @doc "The model's raw output: kept when cleaning changed it, else the text."
+  def raw(%__MODULE__{raw_gz: gz}) when is_binary(gz), do: :zlib.gunzip(gz)
+  def raw(%__MODULE__{text: text}), do: text
 
   def changeset(c, attrs) do
     c

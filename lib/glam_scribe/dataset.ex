@@ -16,7 +16,8 @@ defmodule GlamScribe.Dataset do
         "language_name" => the catalog's own language string, or nil,
         "scripts"       => ISO 15924 codes, e.g. ["Hebr"],
         "regions"       => [%{"id", "bbox" => [x, y, w, h], "label", "order",
-                              "text", "confidence", "layout_score", "model"}],
+                              "text", "confidence", "layout_score", "model",
+                              "source" => "layout" | "model"}],
         "provenance"    => %{"pipeline", "worker_type", "models", "layout_model",
                               "runtime", "client", "route", "contributions", "elapsed_ms"},
         "created_at", "updated_at"   => ISO 8601 UTC
@@ -48,8 +49,9 @@ defmodule GlamScribe.Dataset do
 
   @schema "glam_scribe.page/2"
   # bumped when records change within the schema, so stored exports
-  # regenerate (2: manifest_url and canvas_id are GlamScribe's)
-  @format_rev 2
+  # regenerate (2: manifest_url and canvas_id are GlamScribe's; 3: regions'
+  # source)
+  @format_rev 3
 
   @doc "The record format's name."
   def schema, do: @schema
@@ -256,7 +258,10 @@ defmodule GlamScribe.Dataset do
         "text" => blank_to_nil(r["text"]),
         "confidence" => confidence(r),
         "layout_score" => number_or_nil(r["score"]),
-        "model" => string_or_nil(r["model"])
+        "model" => string_or_nil(r["model"]),
+        # the reading model's own box, or the layout model's (whether or
+        # not the reading used it)
+        "source" => if(r["source"] == "model", do: "model", else: "layout")
       }
     end)
   end
