@@ -660,7 +660,9 @@ defmodule GlamScribe.Volunteer do
 
     from(b in GlamScribe.Library.Item,
       as: :book,
-      where: b.status == "processing",
+      # (an item is "processing" while it has open pages; "queued" too, in
+      # case a path that opened pages left its status behind)
+      where: b.status in ["queued", "processing"],
       inner_lateral_join: p in subquery(pick),
       on: true,
       order_by: [asc: b.page_count - b.pages_done, asc: b.id],

@@ -47,9 +47,12 @@ defmodule GlamScribe.VolunteerPriorityTest do
     assert leased("ann", pipelines: [], tasks: ["route"]) == {"z-long", 4}
   end
 
-  test "a book that isn't in progress isn't handed out" do
+  test "a book that isn't in progress isn't handed out, but a stale \"queued\" one is" do
     books(%{"pipeline" => @browser})
     Repo.update_all(Item, set: [status: "done"])
     assert Volunteer.lease("ann", pipelines: [@browser]) == :none
+
+    Repo.update_all(from(i in Item, where: i.id == "a-short"), set: [status: "queued"])
+    assert leased("ann", pipelines: [@browser]) == {"a-short", 0}
   end
 end

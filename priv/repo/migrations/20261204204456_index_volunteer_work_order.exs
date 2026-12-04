@@ -13,8 +13,8 @@ defmodule GlamScribe.Repo.Migrations.IndexVolunteerWorkOrder do
 
   def change do
     create index(:items, ["(page_count - pages_done)", :id],
-             where: "status = 'processing'",
-             name: :items_processing_pages_left_index
+             where: "status IN ('queued', 'processing')",
+             name: :items_open_pages_left_index
            )
 
     create index(:pages, [:item_id, :canvas_index], where: @open, name: :pages_open_index)
