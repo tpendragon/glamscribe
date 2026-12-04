@@ -80,6 +80,8 @@ defmodule GlamScribe.MixProject do
       {:dns_cluster, "~> 0.3"},
       {:bandit, "~> 1.5"},
       {:req, "~> 0.5"},
+      # language from OCR text, for items whose catalog record names none
+      {:paasaa, "~> 1.0"},
       {:oban, "~> 2.20"},
       {:ortex, "~> 0.1.10"},
       {:stb_image, "~> 1.0"},

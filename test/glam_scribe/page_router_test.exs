@@ -128,6 +128,39 @@ defmodule GlamScribe.PageRouterTest do
       refute Map.has_key?(PageRouter.decide(c(%{}), nil, :volunteer, "English"), :orthography)
     end
 
+    test "a stored route decided again with a language learned later" do
+      stored = fn attrs, catalog ->
+        c(attrs)
+        |> PageRouter.decide(nil, :volunteer, catalog)
+        |> GlamScribe.Evals.json_safe()
+        |> Map.put("routed_by", "tab")
+      end
+
+      # English print with no catalog language: the generic print route
+      route = stored.(%{}, nil)
+      assert route["reason"] == "Print"
+
+      english = PageRouter.redecide(route, :volunteer, %{language: "English", metadata: %{}})
+      assert english["language"] == "English" and english["reason"] =~ "English print"
+      # (the test routing table's English print browser read)
+      assert english["pipeline"] =~ "browser-" and english["read"]["mode"] == "page"
+      assert english["routed_by"] == "tab" and english["material"] == "printed"
+      # the same as deciding with that language in the first place
+      assert english == stored.(%{}, "English")
+
+      # back to a route without a browser read: the old read goes
+      assert english |> PageRouter.redecide(:volunteer, nil) |> Map.has_key?("read") == false
+
+      # Greek: the orthography follows the catalog
+      greek = stored.(%{"scripts" => ["greek"]}, nil)
+      refute Map.has_key?(greek, "orthography")
+
+      mono =
+        PageRouter.redecide(greek, :volunteer, %{language: "Greek", metadata: %{"Date" => "1990"}})
+
+      assert mono["orthography"] == "monotonic"
+    end
+
     test ":volunteer picks the browser model only where evals show it's as good" do
       vol = fn attrs, hint, lang -> PageRouter.decide(c(attrs), hint, :volunteer, lang) end
       browser = "browser-lighton3-1b"

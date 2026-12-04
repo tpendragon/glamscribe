@@ -1000,7 +1000,11 @@ defmodule GlamScribe.Volunteer do
         auto_flag(worker)
 
       {:ok, c} ->
-        Library.refresh_item_status(Repo.get!(Page, c.page_id).item_id)
+        item_id = Repo.get!(Page, c.page_id).item_id
+        Library.refresh_item_status(item_id)
+        # a finished page's text can tell an item's language when its
+        # catalog record doesn't
+        if c.status == "accepted", do: GlamScribe.ItemLanguage.update(item_id)
         broadcast(c)
 
       _ ->

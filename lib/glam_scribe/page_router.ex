@@ -155,6 +155,40 @@ defmodule GlamScribe.PageRouter do
     end
   end
 
+  @doc """
+  A stored route (`decide/4`'s, as JSON: string keys) decided again under a
+  new `catalog` (as for `decide/4`), from the page attributes it recorded:
+  for when an item's language becomes known after its pages were sorted
+  (`GlamScribe.ItemLanguage`). Who routed it and the rest stay.
+  """
+  def redecide(%{} = route, profile, catalog) when profile in [:accurate, :volunteer] do
+    {language, metadata} = catalog(catalog)
+    scripts = GlamScribe.Scripts.parse(List.wrap(route["scripts"]))
+    orthography = if :greek in scripts, do: GlamScribe.GreekOrthography.of(metadata, language)
+
+    attrs = %{
+      scripts: scripts,
+      language: language,
+      material: route["material"],
+      material_p: route["material_p"],
+      layout: route["layout"],
+      table_kind: route["table_kind"],
+      has_text: route["has_text"],
+      rotate: route["rotate"],
+      orthography: orthography
+    }
+
+    {pipeline, reason, read} = pick(attrs, profile)
+
+    route
+    |> Map.merge(%{"language" => language, "pipeline" => pipeline, "reason" => reason})
+    |> put_or_drop("orthography", orthography)
+    |> put_or_drop("read", read && Map.take(read, Map.keys(@read_keys)))
+  end
+
+  defp put_or_drop(map, key, nil), do: Map.delete(map, key)
+  defp put_or_drop(map, key, value), do: Map.put(map, key, value)
+
   # The page classifier calls photographed printed books "manuscript" when
   # the page stack and binding show at the edge (the versos of a 1928
   # Earhart book, page after page: its manuscript training pages are mostly
