@@ -1249,7 +1249,14 @@ defmodule GlamScribe.Volunteer do
   end
 
   # what PageProcessor's postprocess does for the same model family
-  defp text_cleaner("browser-lighton" <> _), do: &GlamScribe.HtmlText.strip_figure_descriptions/1
+  # (LightOnOCR-3 read with the prompt "grounding" boxes its blocks:
+  # GlamScribe.ModelBlocks)
+  defp text_cleaner("browser-lighton" <> _),
+    do:
+      &(&1
+        |> GlamScribe.ModelBlocks.lighton_text()
+        |> GlamScribe.HtmlText.strip_figure_descriptions())
+
   # Chandra answers in HTML
   defp text_cleaner("browser-chandra" <> _), do: &GlamScribe.HtmlText.to_text/1
   # Nemotron Parse sends its raw tagged blocks

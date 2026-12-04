@@ -66,13 +66,15 @@
           // DRY=0.8 turns llama.cpp-style DRY on at that multiplier, DRY=0 off
           ...(q.get("dry") ? { dry: Number(q.get("dry")) ? { multiplier: Number(q.get("dry")),
             ...(q.get("dryAllowed") ? { allowedLength: Number(q.get("dryAllowed")) } : {}) } : false } : {}),
-          ...(q.get("maxPixels") ? { maxPixels: Number(q.get("maxPixels")) } : {}) });
+          ...(q.get("maxPixels") ? { maxPixels: Number(q.get("maxPixels")) } : {}),
+          // prompt=grounding: LightOnOCR-3 boxes its blocks
+          ...(q.get("prompt") ? { prompt: q.get("prompt") } : {}) });
       }
       results.push({ spec, ...r });
       log(`${spec}: ${(r.elapsed_ms / 1000).toFixed(1)} s, ${r.new_tokens} tok, ${r.tok_per_s?.toFixed(1)} tok/s, first ${r.first_token_ms.toFixed(0)} ms`);
       window.__progress = results;
     }
-    window.__done = { ...opts, maxSide, regionMode, cropMax, load_ms: ocr.load_ms, results, ua: navigator.userAgent };
+    window.__done = { ...opts, maxSide, regionMode, cropMax, prompt: q.get("prompt") || null, load_ms: ocr.load_ms, results, ua: navigator.userAgent };
   } catch (e) {
     log("ERROR " + (e?.stack || e));
     window.__done = { ...opts, maxSide, error: String(e?.stack || e), results: window.__progress || [] };

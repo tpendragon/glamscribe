@@ -115,6 +115,24 @@ defmodule GlamScribe.VolunteerModelBlocksTest do
     assert [%{"bbox" => [0, 0, 2000, 1500], "source" => "model"}] = page.regions
   end
 
+  test "LightOn read with grounding: its blocks are placed, its box lines left out of the text" do
+    raw =
+      "![title](100,50,900,100) # Chapter I\n\n![text](100,120,900,500) It was a dark night.\n\n" <>
+        "![image](100,520,900,900) A ship at sea.\n\n![page_number](450,950,550,980) 12"
+
+    {c, page} = read!(page!("browser-lighton3-1b"), raw, [])
+
+    assert c.text == "# Chapter I\n\nIt was a dark night.\n\n12"
+    assert Contribution.raw(Repo.reload!(c)) == raw
+
+    assert [
+             %{"label" => "title", "bbox" => [200, 150, 1800, 300], "text" => "# Chapter I"},
+             %{"label" => "text", "text" => "It was a dark night."},
+             %{"label" => "image", "text" => nil},
+             %{"label" => "page_number", "text" => "12", "source" => "model"}
+           ] = page.regions
+  end
+
   test "a model without blocks keeps the layout boxes, and no raw copy of unchanged text" do
     {c, page} = read!(page!("browser-lighton3-1b"), "Plain text.", @layout)
 
@@ -149,6 +167,19 @@ defmodule GlamScribe.VolunteerModelBlocksTest do
              %{"label" => "text", "raw_label" => nil}
            ] =
              GlamScribe.ModelBlocks.regions(@chandra, bad, page)
+
+    # other models report no blocks
+    assert GlamScribe.ModelBlocks.regions("browser-kraken-ppocr", @html, page) == []
+
+    # LightOn: a box with its corners the wrong way round is skipped; one
+    # ending the reading has no text
+    assert [%{label: "footer", text: nil}] =
+             GlamScribe.ModelBlocks.lighton(
+               "![text](500,10,400,20) gone\n![footer](1,950,999,990)"
+             )
+
+    assert GlamScribe.ModelBlocks.lighton_text("![text](1,2,3,4) kept\n![footer](1,950,999,990)") ==
+             "kept"
 
     # an unknown rotation counts as upright
     assert GlamScribe.ModelBlocks.to_page([0, 0, 1000, 1000], 20, 30, 45) == [0, 0, 20, 30]

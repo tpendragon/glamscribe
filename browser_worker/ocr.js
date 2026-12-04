@@ -235,10 +235,12 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
   }
 
   async function recognize(blob, { maxSide = 1024, maxNewTokens = MODELS[model]?.maxNewTokens ?? 2048,
-                                   rotate = 0, crop = null, maxPixels = Infinity, dry = MODELS[model]?.dry ?? null } = {}) {
+                                   rotate = 0, crop = null, maxPixels = Infinity, dry = MODELS[model]?.dry ?? null,
+                                   // another prompt than the model's own (benches: LightOnOCR-3's "grounding")
+                                   prompt: promptOverride = null } = {}) {
     const t0 = performance.now();
     const image = await toRawImage(blob, maxSide, rotate, crop, maxPixels);
-    const { prompt: promptText, imageFirst } = MODELS[model];
+    const { imageFirst } = MODELS[model], promptText = promptOverride ?? MODELS[model].prompt;
     const content = promptText ? [{ type: "image" }, { type: "text", text: promptText }] : [{ type: "image" }];
     const prompt = processor.apply_chat_template([{ role: "user", content }], { add_generation_prompt: true });
     const inputs = imageFirst ? await processor(image, prompt) : await processor(prompt, image);

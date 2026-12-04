@@ -11,6 +11,11 @@ defmodule GlamScribe.ModelBlocks do
   turned upright and then turned back to the page's own pixels (the IIIF
   canvas), like the layout model's boxes.
 
+  LightOnOCR-3 reports blocks when asked with the prompt `grounding`:
+  `![label](x1,y1,x2,y2)` (0-1000) at the start of each block's markdown,
+  on the same line (as the 1B writes it) or the line before (as its model
+  card shows it). (Read with its usual empty prompt, it reports none.)
+
   The regions come out as stored regions are (`GlamScribe.Volunteer.Region`):
   `bbox` `[x1, y1, x2, y2]` in full-resolution pixels, a layout `label`
   (the model's own in `raw_label`), reading `order`, `text` (nil for a
@@ -44,6 +49,17 @@ defmodule GlamScribe.ModelBlocks do
     "Chart" => "image"
   }
 
+  # LightOnOCR-3's grounding labels ("+" marks a block continued from the
+  # previous page or column)
+  @lighton_labels %{
+    "list" => "text",
+    "code" => "algorithm",
+    "image" => "image",
+    "chart" => "image",
+    "header_image" => "image",
+    "footer_image" => "image"
+  }
+
   @block ~r/<div\b[^>]*\bdata-bbox="([^"]*)"[^>]*>/iu
   @label ~r/\bdata-label="([^"]*)"/iu
 
@@ -54,17 +70,23 @@ defmodule GlamScribe.ModelBlocks do
   """
   def regions(pipeline, raw, page)
 
-  def regions("browser-chandra" <> _ = pipeline, raw, %{width: w, height: h} = page)
+  def regions("browser-" <> model = pipeline, raw, %{width: w, height: h} = page)
       when is_binary(raw) and is_integer(w) and is_integer(h) and w > 0 and h > 0 do
     rotate = (page.route || %{})["rotate"]
 
-    raw
-    |> chandra()
+    {blocks, labels} =
+      cond do
+        String.starts_with?(model, "chandra") -> {chandra(raw), @chandra_labels}
+        String.starts_with?(model, "lighton") -> {lighton(raw), @lighton_labels}
+        true -> {[], %{}}
+      end
+
+    blocks
     |> Enum.with_index()
     |> Enum.map(fn {b, i} ->
       %{
         "bbox" => to_page(b.box, w, h, rotate),
-        "label" => Map.get(@chandra_labels, b.label, "text"),
+        "label" => label(labels, b.label),
         "raw_label" => b.label && String.slice(b.label, 0, 40),
         "order" => i,
         "text" => b.text,
@@ -76,6 +98,106 @@ defmodule GlamScribe.ModelBlocks do
   end
 
   def regions(_pipeline, _raw, _page), do: []
+
+  # Chandra's labels are mapped; LightOn's are ours already, but for a few
+  defp label(labels, nil), do: Map.get(labels, nil, "text")
+
+  defp label(labels, l) do
+    bare = String.trim_trailing(l, "+")
+
+    cond do
+      Map.has_key?(labels, bare) -> labels[bare]
+      labels == @lighton_labels and GlamScribe.Layout.text_label?(bare) -> bare
+      true -> "text"
+    end
+  end
+
+  @grounding ~r/^!\[([A-Za-z_]+\+?)\]\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*\)[ \t]*/mu
+
+  @doc ~S"""
+  LightOnOCR-3's grounding blocks: `%{box, label, text}` as for `chandra/1`,
+  the text a block's markdown (nil for a picture or chart, whose content is
+  a description or extracted data). `[]` for a reading without them.
+
+      iex> GlamScribe.ModelBlocks.lighton("![title](80,70,920,140)\n# Report\n\n![text](80,175,920,225)\nRevenue rose.\n\n![image](100,300,900,700)\nA bar chart.")
+      [
+        %{box: [80, 70, 920, 140], label: "title", text: "# Report"},
+        %{box: [80, 175, 920, 225], label: "text", text: "Revenue rose."},
+        %{box: [100, 300, 900, 700], label: "image", text: nil}
+      ]
+      iex> GlamScribe.ModelBlocks.lighton("![header](150,33,389,85) Carl Van Doren\n\n![text](148,170,949,577) Washington's crossing")
+      [
+        %{box: [150, 33, 389, 85], label: "header", text: "Carl Van Doren"},
+        %{box: [148, 170, 949, 577], label: "text", text: "Washington's crossing"}
+      ]
+      iex> GlamScribe.ModelBlocks.lighton("Plain text, read without grounding.")
+      []
+  """
+  def lighton(text) when is_binary(text) do
+    starts = Regex.scan(@grounding, text, return: :index)
+
+    starts
+    |> Enum.with_index()
+    |> Enum.flat_map(fn {[{at, len}, l | coords], i} ->
+      upto =
+        case Enum.at(starts, i + 1) do
+          [{next, _} | _] -> next
+          nil -> byte_size(text)
+        end
+
+      label = binary_part(text, elem(l, 0), elem(l, 1))
+      body = text |> binary_part(at + len, upto - at - len) |> String.trim()
+
+      case coords
+           |> Enum.map(fn {a, n} -> binary_part(text, a, n) end)
+           |> Enum.join(" ")
+           |> box() do
+        nil -> []
+        box -> [%{box: box, label: label, text: lighton_block_text(label, body)}]
+      end
+    end)
+  end
+
+  defp lighton_block_text(label, body) do
+    if Map.get(@lighton_labels, String.trim_trailing(label, "+")) == "image" or body == "",
+      do: nil,
+      else: body
+  end
+
+  @doc ~S"""
+  The text of a LightOnOCR-3 reading: with grounding, its blocks' text in
+  order (pictures' descriptions and charts' data left out, as are any
+  blocks' box lines); without, as it is.
+
+      iex> GlamScribe.ModelBlocks.lighton_text("Intro.\n\n![text](80,175,920,225)\nRevenue rose.\n\n![image](1,2,3,4)\nA chart.\n\n![page_number](450,950,550,980)\n12")
+      "Intro.\n\nRevenue rose.\n\n12"
+      iex> GlamScribe.ModelBlocks.lighton_text("No boxes here.")
+      "No boxes here."
+  """
+  def lighton_text(text) when is_binary(text) do
+    case Regex.run(@grounding, text, return: :index) do
+      nil ->
+        text
+
+      [{first, _} | _] ->
+        before = text |> binary_part(0, first) |> String.trim()
+
+        blocks =
+          Regex.split(@grounding, binary_part(text, first, byte_size(text) - first),
+            include_captures: true
+          )
+          |> Enum.drop(1)
+          |> Enum.chunk_every(2)
+          # (a split keeps the text after each box line, "" at the end)
+          |> Enum.flat_map(fn [line, body] ->
+            [_, label | _] = Regex.run(@grounding, line)
+            body = String.trim(body)
+            if lighton_block_text(label, body), do: [body], else: []
+          end)
+
+        [before | blocks] |> Enum.reject(&(&1 == "")) |> Enum.join("\n\n")
+    end
+  end
 
   @doc """
   Chandra's blocks: `%{box: [x1, y1, x2, y2] (0-1000), label, text}`, in
