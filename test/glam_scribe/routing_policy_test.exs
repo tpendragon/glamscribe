@@ -16,6 +16,21 @@ defmodule GlamScribe.RoutingPolicyTest do
       Evals.pages() |> Enum.filter(&(&1.ground_truth && &1.category in cats)) |> Enum.map(& &1.id)
 
   # evidence where every page of `cats` has the same CER for a candidate
+  @english_attrs %{
+    scripts: [:latin],
+    material: "printed",
+    layout: "simple",
+    language: "English",
+    has_text: true
+  }
+
+  @english_page %{
+    "scripts" => ["latin"],
+    "material" => "printed",
+    "layout" => "simple",
+    "has_text" => true
+  }
+
   defp ev(cats, cands),
     do: Map.new(cands, fn {cand, cer} -> {cand, Map.new(ids(cats), &{&1, {cer, 100}})} end)
 
@@ -87,13 +102,28 @@ defmodule GlamScribe.RoutingPolicyTest do
     assert p.proposed["volunteer"] == "browser-lighton3-1b" and p.proposed["read"] == @p1024
     refute p.changed?
 
-    # 0.035 is more than 0.01 behind: volunteers get the accurate pick, a change
-    e = ev(@english, [{{"chandra-page", nil}, 0.02}, {{"browser-lighton3-1b", @p1024}, 0.035}])
-    p = cell(RoutingPolicy.propose(e), "english-print")
-    assert p.proposed["volunteer"] == "chandra-page" and is_nil(p.proposed["read"])
-    assert p.changed?
+    # 0.035 is more than 0.01 behind, but volunteers read in browsers only:
+    # they still get the most accurate browser read, and the flags say so
+    e =
+      ev(@english, [
+        {{"chandra-page", nil}, 0.02},
+        {{"browser-lighton3-1b", @p1024}, 0.035},
+        {{"browser-kraken-ppocr", @p1024}, 0.05}
+      ])
 
-    assert "volunteers need native chandra-page: the best browser read, browser-lighton3-1b, is at 0.035 vs 0.02" in p.flags
+    p = cell(RoutingPolicy.propose(e), "english-print")
+    assert p.proposed["volunteer"] == "browser-lighton3-1b" and p.proposed["read"] == @p1024
+    refute p.proposed["volunteer_near?"]
+
+    assert "no browser read is near chandra-page (0.02): volunteers get the most accurate, browser-lighton3-1b at 0.035" in p.flags
+
+    # no browser read measured at all: the native pick stands in the table,
+    # and volunteers get its browser copy (`choose/2`)
+    p =
+      cell(RoutingPolicy.propose(ev(@english, [{{"chandra-page", nil}, 0.02}])), "english-print")
+
+    assert p.proposed["volunteer"] == "chandra-page"
+    assert "no browser read measured: volunteers get browser-chandra2" in p.flags
   end
 
   test "a browser read within 0.005 of the best native one is the accurate pick too" do
@@ -103,7 +133,7 @@ defmodule GlamScribe.RoutingPolicyTest do
     assert p.proposed["accurate"] == "browser-lighton3-1b"
     assert p.proposed["accurate_read"] == @p1024 and p.proposed["accurate_cer_w"] == 0.025
     assert p.proposed["volunteer"] == "browser-lighton3-1b"
-    refute Enum.any?(p.flags, &(&1 =~ "volunteers need native"))
+    refute Enum.any?(p.flags, &(&1 =~ "no browser read"))
 
     # the best overall is a browser read: it's the accurate pick, with no native evidence at all
     e = ev(@english, [{{"browser-kraken-ppocr", @p1024}, 0.01}])
@@ -124,11 +154,11 @@ defmodule GlamScribe.RoutingPolicyTest do
 
     assert "browser-nemotron (the browser copy of nemotron-page) let in on a wider margin: 0.028 vs 0.012" in p.flags
 
-    # another browser model that far behind isn't let in
+    # another browser model that far behind isn't let in on the margin (it's
+    # only there as the most accurate browser read)
     e = ev(@english, [{{"nemotron-page", nil}, 0.012}, {{"browser-chandra2", p2600}, 0.028}])
-
-    assert cell(RoutingPolicy.propose(e), "english-print").proposed["volunteer"] ==
-             "nemotron-page"
+    p = cell(RoutingPolicy.propose(e), "english-print")
+    assert p.proposed["volunteer"] == "browser-chandra2" and not p.proposed["volunteer_near?"]
 
     # for the accurate pick the copy may be up to the bar behind (another model: 0.005)
     e =
@@ -269,7 +299,8 @@ defmodule GlamScribe.RoutingPolicyTest do
 
   test "approving a proposal records it in the database and the router uses it at once",
        %{path: path} do
-    e = ev(@english, [{{"chandra-page", nil}, 0.02}, {{"browser-lighton3-1b", @p1024}, 0.04}])
+    p2600 = %{"mode" => "page", "max_side" => 2000, "max_pixels" => 2_600_000}
+    e = ev(@english, [{{"chandra-page", nil}, 0.02}, {{"browser-chandra2", p2600}, 0.021}])
     proposals = RoutingPolicy.propose(e)
     assert cell(proposals, "english-print").changed?
 
@@ -281,35 +312,36 @@ defmodule GlamScribe.RoutingPolicyTest do
     # a database row with its evidence; nothing is written to disk
     refute File.exists?(path)
     [row] = RoutingPolicy.history("english-print")
-    assert row.volunteer == "chandra-page" and row.approved_by == "test"
+    assert row.volunteer == "browser-chandra2" and row.approved_by == "test"
 
-    assert row.evidence["accurate_cer_w"] == 0.02 and
+    assert row.evidence["accurate_cer_w"] == 0.021 and
              row.evidence["pages"] == length(ids(@english))
 
     assert RoutingPolicy.approved()["english-print"]["approved_by"] == "test"
 
-    a = %{
-      scripts: [:latin],
-      material: "printed",
-      layout: "simple",
-      language: "English",
-      has_text: true
-    }
+    assert RoutingPolicy.choose(@english_attrs, :volunteer) ==
+             {"browser-chandra2", "English print (Chandra 2 in a browser, 2.6 MP)", p2600}
 
-    assert RoutingPolicy.choose(a, :volunteer) == {"chandra-page", "English print", nil}
-
-    c = %{
-      "scripts" => ["latin"],
-      "material" => "printed",
-      "layout" => "simple",
-      "has_text" => true
-    }
-
-    r = PageRouter.decide(c, nil, :volunteer, "English")
-    assert r.pipeline == "chandra-page" and not Map.has_key?(r, :read)
+    r = PageRouter.decide(@english_page, nil, :volunteer, "English")
+    assert r.pipeline == "browser-chandra2" and r.read.max_pixels == 2_600_000
 
     # and the proposal now agrees with what's approved
     refute cell(RoutingPolicy.propose(e), "english-print").changed?
+  end
+
+  test "an approved native model reaches volunteers as its browser copy" do
+    # no browser read measured: the table keeps native Chandra
+    e = ev(@english, [{{"chandra-page", nil}, 0.02}])
+    RoutingPolicy.approve(["english-print"], "test", RoutingPolicy.propose(e))
+    assert RoutingPolicy.approved()["english-print"]["volunteer"] == "chandra-page"
+
+    read = RoutingPolicy.usual_read("browser-chandra2")
+
+    assert {"browser-chandra2", "English print (Chandra 2 in a browser" <> _, ^read} =
+             RoutingPolicy.choose(@english_attrs, :volunteer)
+
+    assert {"chandra-page", "English print", nil} =
+             RoutingPolicy.choose(@english_attrs, :accurate)
   end
 
   test "an approved read with a token limit reaches the route and its reason" do
@@ -403,12 +435,13 @@ defmodule GlamScribe.RoutingPolicyTest do
   test "export writes the choices in force as a baseline file, which then reads back", %{
     path: path
   } do
-    e = ev(@english, [{{"chandra-page", nil}, 0.02}, {{"browser-lighton3-1b", @p1024}, 0.04}])
+    p2600 = %{"mode" => "page", "max_side" => 2000, "max_pixels" => 2_600_000}
+    e = ev(@english, [{{"chandra-page", nil}, 0.02}, {{"browser-chandra2", p2600}, 0.021}])
     RoutingPolicy.approve(["english-print"], "test", RoutingPolicy.propose(e))
     :ok = RoutingPolicy.export(path)
 
     cells = (path |> File.read!() |> Jason.decode!())["cells"]
-    assert cells["english-print"]["volunteer"] == "chandra-page"
+    assert cells["english-print"]["volunteer"] == "browser-chandra2"
     # in match order, every cell present
     assert Map.keys(cells) |> Enum.sort() ==
              RoutingPolicy.cells() |> Enum.map(& &1.id) |> Enum.sort()

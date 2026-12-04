@@ -151,7 +151,7 @@ defmodule GlamScribeWeb.VolunteerApiTest do
 
   test "workers sort pages over HTTP; the server only applies the table", %{conn: conn} do
     Repo.update_all(Page, set: [route: nil])
-    lease_body = %{"pipelines" => ["chandra-page"], "tasks" => ["route", "ocr"]}
+    lease_body = %{"pipelines" => ["browser-chandra2"], "tasks" => ["route", "ocr"]}
 
     # a worker that says nothing about what it hosts gets no reading work
     assert build_conn() |> authed() |> post(~p"/api/v1/leases") |> response(204)
@@ -173,11 +173,12 @@ defmodule GlamScribeWeb.VolunteerApiTest do
         }
       })
 
-    assert %{"status" => "routed", "pipeline" => "chandra-page"} = json_response(resp, 201)
+    # (Chandra in a browser: volunteers read in browsers only)
+    assert %{"status" => "routed", "pipeline" => "browser-chandra2"} = json_response(resp, 201)
 
     ocr = build_conn() |> authed() |> post(~p"/api/v1/leases", lease_body) |> json_response(200)
     assert ocr["task"] == "ocr" and ocr["page_id"] == unit["page_id"]
-    assert ocr["route"]["pipeline"] == "chandra-page"
+    assert ocr["route"]["pipeline"] == "browser-chandra2"
 
     demand = build_conn() |> authed() |> get(~p"/api/v1/demand") |> json_response(200)
     assert demand["to_route"] == 1
@@ -225,7 +226,7 @@ defmodule GlamScribeWeb.VolunteerApiTest do
         "raw" => %{"v" => 1, "page" => page, "layout" => toc}
       })
 
-    assert %{"status" => "routed", "pipeline" => "lighton4b"} = json_response(resp, 201)
+    assert %{"status" => "routed", "pipeline" => "browser-lighton3-4b"} = json_response(resp, 201)
     route = Repo.get!(Page, unit["page_id"]).route
     assert route["input"] == "raw" and route["table_kind"] == "toc"
 
@@ -321,7 +322,7 @@ defmodule GlamScribeWeb.VolunteerApiTest do
     assert_received {:pipeline, "chandra-page-gguf-q8"}
   end
 
-  test "the command-line client sorts pages with its local picker, then reads its own picks",
+  test "the command-line client sorts pages with its local picker; the reading is left to browsers",
        %{item: item} do
     Repo.update_all(Page, set: [route: nil])
     parent = self()
@@ -348,11 +349,12 @@ defmodule GlamScribeWeb.VolunteerApiTest do
       req_options: [plug: GlamScribeWeb.Endpoint, retry: false]
     ]
 
-    # 2 route units + 2 ocr units
-    assert {:ok, 4} = Client.run(opts)
+    # 2 route units; volunteers read in browsers only, so its native
+    # Chandra gets none of them
+    assert {:ok, 2} = Client.run(opts)
     assert_received {:classified, "https://iiif.example.org/p0"}
     pages = Repo.all(from p in Page, where: p.item_id == ^item.id)
-    assert Enum.all?(pages, &(&1.text == "read with chandra-page"))
+    assert Enum.all?(pages, &(&1.route["pipeline"] == "browser-chandra2" and is_nil(&1.text)))
     assert Enum.all?(pages, &(&1.route["routed_by"] == "alice"))
   end
 

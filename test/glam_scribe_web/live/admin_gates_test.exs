@@ -71,18 +71,24 @@ defmodule GlamScribeWeb.AdminGatesTest do
     end
 
     @tag :admin
-    test "admins reprocess with a chosen pipeline and see every name", %{conn: conn} do
+    test "admins reprocess with a chosen browser pipeline and see every name", %{conn: conn} do
       {:ok, view, _} = live(conn, ~p"/items/#{@item_id}")
       assert has_element?(view, "#page-pipeline", "volunteer:chandra-page")
-      assert has_element?(view, "#reprocess-pipeline option[value='chandra-page']")
+      # volunteers read in browsers only: no command-line models to pick
+      refute has_element?(view, "#reprocess-pipeline option[value='chandra-page']")
       assert has_element?(view, "#source-manifest[href='https://example.org/manifest']")
 
-      view |> form("#reprocess-form", reprocess: %{pipeline: "glm"}) |> render_submit()
-      assert has_element?(view, "#flash-info", "glm")
-      assert Library.get_item!(@item_id).pipeline == "glm"
+      view
+      |> form("#reprocess-form", reprocess: %{pipeline: "browser-chandra2"})
+      |> render_submit()
 
-      render_submit(view, "reprocess", %{"reprocess" => %{"pipeline" => "evil"}})
-      assert has_element?(view, "#flash-error", "Unknown pipeline")
+      assert has_element?(view, "#flash-info", "browser-chandra2")
+      assert Library.get_item!(@item_id).pipeline == "browser-chandra2"
+
+      for bad <- ["evil", "glm"] do
+        render_submit(view, "reprocess", %{"reprocess" => %{"pipeline" => bad}})
+        assert has_element?(view, "#flash-error", "Unknown pipeline #{bad}")
+      end
     end
 
     @tag :admin

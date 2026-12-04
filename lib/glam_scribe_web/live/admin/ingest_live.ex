@@ -1,7 +1,7 @@
 defmodule GlamScribeWeb.Admin.IngestLive do
   @moduledoc """
   The admin landing page (`/admin`): ingest an item from a IIIF manifest
-  (with an optional pipeline), issue command-line worker tokens, moderate
+  (with an optional browser pipeline), issue trusted tokens, moderate
   volunteers (suspend an account, roll back everything a worker
   contributed), and links to the operator dashboards.
 
@@ -37,7 +37,7 @@ defmodule GlamScribeWeb.Admin.IngestLive do
   defp pipeline_options do
     [
       {"auto (router decides)", "auto"}
-      | Models.pipelines() |> Map.keys() |> Enum.sort() |> Enum.map(&{&1, &1})
+      | Models.browser_pipelines() |> Enum.sort() |> Enum.map(&{&1, &1})
     ]
   end
 
@@ -83,7 +83,7 @@ defmodule GlamScribeWeb.Admin.IngestLive do
     else
       pipeline = if params["pipeline"] in [nil, "", "auto"], do: nil, else: params["pipeline"]
 
-      if pipeline && not Map.has_key?(Models.pipelines(), pipeline) do
+      if pipeline && pipeline not in Models.browser_pipelines() do
         {:noreply, put_flash(socket, :error, "Unknown pipeline #{pipeline}")}
       else
         {:noreply,
@@ -308,12 +308,12 @@ defmodule GlamScribeWeb.Admin.IngestLive do
             class="rounded-lg border border-stone-200 bg-white p-4 shadow-sm"
           >
             <h2 class="mb-1 flex items-center gap-2 text-sm font-semibold text-stone-700">
-              <.icon name="hero-command-line" class="size-4" /> Command-line worker tokens
+              <.icon name="hero-key" class="size-4" /> Trusted tokens
             </h2>
             <p class="mb-3 max-w-2xl text-xs text-stone-500">
-              Browser volunteers make their own tokens on Contribute; those only get pages for
-              models that run in a browser. A token issued here may also lease pages for the
-              other pipelines, read with <code class="font-mono">mix ocr.volunteer</code>.
+              Browser volunteers make their own tokens on Contribute. A token issued here is
+              trusted: higher lease limits, its "no text on this page" calls stand without a
+              second sorter, and it may request more manifests an hour.
             </p>
 
             <div

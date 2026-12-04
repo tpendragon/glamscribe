@@ -267,18 +267,18 @@ defmodule GlamScribeWeb.ContributeLiveTest do
 
   @tag :admin
   test "admins see which models nobody is running", %{conn: conn} do
-    GlamScribe.Repo.update_all(Page, set: [route: %{"pipeline" => "genizah-v21b"}])
+    GlamScribe.Repo.update_all(Page, set: [route: %{"pipeline" => "browser-kraken-ppocr"}])
     {:ok, view, _} = live(conn, ~p"/contribute")
-    assert has_element?(view, "#demand-genizah-v21b", "nobody running it")
+    assert has_element?(view, "#demand-browser-kraken-ppocr", "nobody running it")
     assert has_element?(view, "#queue-orphaned", "2")
 
-    Volunteer.lease("lab", pipelines: ["genizah-v21b"], tasks: ["ocr"])
+    Volunteer.lease("lab", pipelines: ["browser-kraken-ppocr"], tasks: ["ocr"])
     {:ok, view, _} = live(conn, ~p"/contribute")
-    refute has_element?(view, "#demand-genizah-v21b", "nobody running it")
+    refute has_element?(view, "#demand-browser-kraken-ppocr", "nobody running it")
   end
 
   @tag :admin
-  test "admins see browser work separated from command-line work, with the router's reasons",
+  test "admins see the browser models' work with the router's reasons, and no command-line worker",
        %{conn: conn} do
     [p0, p1] = Repo.all(Page)
 
@@ -297,12 +297,11 @@ defmodule GlamScribeWeb.ContributeLiveTest do
 
     {:ok, view, _} = live(conn, ~p"/contribute")
     assert has_element?(view, "#demand-browser #demand-browser-lighton3-4b", "Chinese table")
-    assert has_element?(view, "#demand-cli #demand-ovis", "Chinese table of contents · 1")
-    refute has_element?(view, "#demand-browser #demand-ovis")
-    refute has_element?(view, "#demand-cli-empty")
-    refute has_element?(view, "#demand-non-browser")
-    refute has_element?(view, "#queue-non-browser")
-    assert has_element?(view, "#cli-instructions")
+    # (a page routed to a native model before volunteers read only in browsers)
+    refute has_element?(view, "#demand-ovis")
+    refute has_element?(view, "#demand-cli")
+    refute has_element?(view, "#cli-instructions")
+    refute render(view) =~ "command-line worker"
   end
 
   describe "the public" do
@@ -320,14 +319,13 @@ defmodule GlamScribeWeb.ContributeLiveTest do
       :ok
     end
 
-    test "sees browser models and only a count of the rest", %{conn: conn} do
+    test "sees browser models only", %{conn: conn} do
       {:ok, view, _} = live(conn, ~p"/contribute")
       assert has_element?(view, "#demand-browser #demand-browser-lighton3-4b")
       refute has_element?(view, "#demand-cli")
       refute has_element?(view, "#demand-ovis")
-      assert has_element?(view, "#demand-non-browser-count", "1")
-      assert has_element?(view, "#queue-non-browser", "1")
-      assert has_element?(view, "#queue-non-browser", "can't run in a browser yet")
+      refute has_element?(view, "#demand-non-browser")
+      refute has_element?(view, "#queue-non-browser")
       refute render(view) =~ "ovis"
       refute render(view) =~ "command-line"
       refute has_element?(view, "#cli-instructions")
@@ -354,7 +352,9 @@ defmodule GlamScribeWeb.ContributeLiveTest do
   end
 
   @tag :admin
-  test "admins see non-browser model names in the feed and the CLI hints", %{conn: conn} do
+  test "admins see non-browser model names in the feed, and no command-line hints", %{
+    conn: conn
+  } do
     Repo.update_all(Page, set: [route: %{"pipeline" => "ovis"}])
     {:ok, view, _} = live(conn, ~p"/contribute")
     {:ok, u} = Volunteer.lease("lab", pipelines: ["ovis"])
@@ -364,7 +364,8 @@ defmodule GlamScribeWeb.ContributeLiveTest do
     {:ok, _, token} = Volunteer.register("Emmy")
     render_hook(view, "restore", %{"token" => token})
     render_hook(view, "capabilities", %{"webgpu" => false})
-    assert has_element?(view, "#no-webgpu", "command-line worker")
+    assert has_element?(view, "#no-webgpu")
+    refute has_element?(view, "#no-webgpu", "command-line")
   end
 
   test "browsers without WebGPU get a fallback message", %{conn: conn} do

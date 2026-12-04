@@ -455,9 +455,40 @@ defmodule GlamScribe.RoutingPolicy do
 
     case profile do
       :accurate -> route(c, choice["accurate"], choice["accurate_read"])
-      :volunteer -> route(c, choice["volunteer"], choice["read"])
+      :volunteer -> route(c, browser_choice(choice["volunteer"], choice["read"]))
     end
   end
+
+  # volunteers read in browsers only: a native pick (an approval from
+  # before that, or a cell with no browser evidence) becomes its browser
+  # copy, read the way the table usually reads it
+  defp browser_choice(p, read) do
+    if browser?(p) do
+      {p, read}
+    else
+      b = browser_copy(p)
+      {b, usual_read(b)}
+    end
+  end
+
+  @fallback_browser "browser-chandra2"
+
+  @doc """
+  What a volunteer's browser runs for `pipeline`: itself if it's a browser
+  pipeline, else the same model's browser copy, else Chandra 2.
+
+      iex> GlamScribe.RoutingPolicy.browser_copy("lighton4b")
+      "browser-lighton3-4b"
+      iex> GlamScribe.RoutingPolicy.browser_copy("ovis")
+      "browser-chandra2"
+      iex> GlamScribe.RoutingPolicy.browser_copy("browser-nemotron")
+      "browser-nemotron"
+  """
+  def browser_copy(pipeline) do
+    if browser?(pipeline), do: pipeline, else: @same_model[pipeline] || @fallback_browser
+  end
+
+  defp route(c, {p, read}), do: route(c, p, read)
 
   defp route(c, p, read) do
     if browser?(p),
@@ -804,7 +835,11 @@ defmodule GlamScribe.RoutingPolicy do
     end
 
     acc = Enum.find(browser, within.(@near, bar)) || best
-    vol = browser |> Enum.filter(within.(bar, 2 * bar)) |> cheapest_near() || acc
+    near = browser |> Enum.filter(within.(bar, 2 * bar)) |> cheapest_near()
+    # volunteers read in browsers only: with none within the bar, the most
+    # accurate browser read (none measured: the native pick, which
+    # `choose/2` turns into its browser copy)
+    vol = near || List.first(browser) || acc
 
     %{
       "accurate" => elem(acc.candidate, 0),
@@ -812,7 +847,8 @@ defmodule GlamScribe.RoutingPolicy do
       "accurate_cer_w" => acc.cer_w,
       "volunteer" => elem(vol.candidate, 0),
       "read" => elem(vol.candidate, 1),
-      "volunteer_cer_w" => vol.cer_w
+      "volunteer_cer_w" => vol.cer_w,
+      "volunteer_near?" => near != nil
     }
   end
 
@@ -862,13 +898,16 @@ defmodule GlamScribe.RoutingPolicy do
 
   defp twin_note(_, _, [], _), do: false
 
-  # say why volunteers need a native model
-  defp native_note(%{"volunteer" => vol, "volunteer_cer_w" => cer}, [b | _]) do
-    not browser?(vol) and
-      "volunteers need native #{vol}: the best browser read, #{elem(b.candidate, 0)}, is at #{b.cer_w} vs #{cer}"
-  end
+  # say when no browser read is near the best (volunteers get the most
+  # accurate one anyway), or none was measured
+  defp native_note(%{"volunteer_near?" => true}, _), do: false
 
-  defp native_note(_, []), do: false
+  defp native_note(%{"volunteer" => vol, "volunteer_cer_w" => cer} = p, [_ | _]),
+    do:
+      "no browser read is near #{p["accurate"]} (#{p["accurate_cer_w"]}): volunteers get the most accurate, #{vol} at #{cer}"
+
+  defp native_note(%{"volunteer" => vol}, []),
+    do: "no browser read measured: volunteers get #{browser_copy(vol)}"
 
   defp close?([a, b | _]), do: b.cer_w - a.cer_w < 0.01
   defp close?(_), do: false

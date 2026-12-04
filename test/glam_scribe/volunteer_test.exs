@@ -39,16 +39,22 @@ defmodule GlamScribe.VolunteerTest do
   describe "offering items" do
     test "an item with a hand-picked pipeline skips sorting: its pages are routed to it",
          %{item: item} do
+      # (picked before volunteers read only in browsers: its browser copy)
       item |> Ecto.Changeset.change(pipeline: "chandra-page") |> Repo.update!()
       Volunteer.offer_item(item.id)
 
-      assert Repo.all(Page) |> Enum.all?(&(&1.route["pipeline"] == "chandra-page"))
+      assert Repo.all(Page) |> Enum.all?(&(&1.route["pipeline"] == "browser-chandra2"))
       assert Volunteer.lease("sorter", pipelines: [], tasks: ["route"]) == :none
       assert Volunteer.lease("tab", pipelines: ["browser-glm"]) == :none
+      assert Volunteer.lease("cli", pipelines: ["chandra-page"]) == :none
 
-      {:ok, u} = Volunteer.lease("cli", pipelines: ["chandra-page"])
+      {:ok, u} = Volunteer.lease("tab", pipelines: ["browser-chandra2"])
       assert u.task == "ocr"
-      assert u.route == %{"pipeline" => "chandra-page", "reason" => "chosen for this item"}
+
+      assert u.route["pipeline"] == "browser-chandra2" and
+               u.route["reason"] == "chosen for this item"
+
+      assert u.route["read"] == GlamScribe.RoutingPolicy.usual_read("browser-chandra2")
     end
 
     test "an item sent to a browser model reads the way the routing table reads with it",
@@ -514,21 +520,21 @@ defmodule GlamScribe.VolunteerTest do
       assert Repo.get!(Page, u.page_id).leased_by == "ada"
 
       {:ok, route} = Volunteer.submit_route("ada", u.page_id, @print)
-      # the most accurate pick for print, by canonical name
-      assert route["pipeline"] == "chandra-page" and route["routed_by"] == "ada"
+      # print: Chandra, in a browser (volunteers read in browsers only)
+      assert route["pipeline"] == "browser-chandra2" and route["routed_by"] == "ada"
       page = Repo.get!(Page, u.page_id)
       assert page.status == "offered" and is_nil(page.leased_by)
 
       # someone hosting other models never gets it to read
       assert {:ok, %{task: "route"}} =
-               Volunteer.lease("lia", pipelines: ["lighton4b"], tasks: ["route", "ocr"])
+               Volunteer.lease("lia", pipelines: ["browser-lighton3-4b"], tasks: ["route", "ocr"])
 
-      assert Volunteer.lease("lia", pipelines: ["lighton4b"]) == :none
+      assert Volunteer.lease("lia", pipelines: ["browser-lighton3-4b"]) == :none
 
       # someone hosting Chandra does, with the route (minus who sorted it)
-      {:ok, o} = Volunteer.lease("cho", pipelines: ["chandra-page"])
+      {:ok, o} = Volunteer.lease("cho", pipelines: ["browser-chandra2"])
       assert o.task == "ocr" and o.page_id == u.page_id
-      assert o.route["pipeline"] == "chandra-page"
+      assert o.route["pipeline"] == "browser-chandra2"
       refute Map.has_key?(o.route, "routed_by")
     end
 
@@ -620,9 +626,9 @@ defmodule GlamScribe.VolunteerTest do
 
       d = Volunteer.demand()
       assert d.to_route == 2 and d.sorters == 1
-      assert [%{pipeline: "chandra-page", waiting: 1, hosts: 0}] = d.pipelines
+      assert [%{pipeline: "browser-chandra2", waiting: 1, hosts: 0}] = d.pipelines
 
-      Volunteer.lease("cho", pipelines: ["chandra-page"], tasks: ["ocr"])
+      Volunteer.lease("cho", pipelines: ["browser-chandra2"], tasks: ["ocr"])
       assert [%{hosts: 1}] = Volunteer.demand().pipelines
 
       # presence expires after a lease period
@@ -723,9 +729,11 @@ defmodule GlamScribe.VolunteerTest do
       {:ok, _} = Volunteer.submit_route("ada", gold.id, @print)
       assert Repo.get!(Page, gold.id).status == "gold"
 
-      assert Volunteer.lease("lia", pipelines: ["lighton4b"], gold: true) == :none
-      {:ok, g} = Volunteer.lease("cho", pipelines: ["chandra-page"], gold: true)
-      assert g.page_id == gold.id and g.task == "ocr" and g.route["pipeline"] == "chandra-page"
+      assert Volunteer.lease("lia", pipelines: ["browser-lighton3-4b"], gold: true) == :none
+      {:ok, g} = Volunteer.lease("cho", pipelines: ["browser-chandra2"], gold: true)
+
+      assert g.page_id == gold.id and g.task == "ocr" and
+               g.route["pipeline"] == "browser-chandra2"
     end
   end
 

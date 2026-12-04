@@ -231,8 +231,7 @@ defmodule GlamScribeWeb.ItemLive do
       not UserAuth.admin?(socket) ->
         UserAuth.refuse(socket)
 
-      pipeline == "auto" or Map.has_key?(Models.pipelines(), pipeline) or
-          pipeline in Models.browser_pipelines() ->
+      pipeline == "auto" or pipeline in Models.browser_pipelines() ->
         Library.reprocess_item(socket.assigns.item.id, pipeline)
 
         {:noreply,
@@ -313,12 +312,11 @@ defmodule GlamScribeWeb.ItemLive do
   defp rtl?(item), do: item.viewing_direction in ["right-to-left", "rightToLeft"]
 
   # what "Reprocess with" offers: the router, then the models volunteers'
-  # browsers run, then those command-line volunteers run
+  # browsers run (the only place volunteers read)
   defp pipeline_options do
     [
       {"Router", ["auto"]},
-      {"Browser volunteers", Enum.sort(Models.browser_pipelines())},
-      {"Command-line volunteers", Models.pipelines() |> Map.keys() |> Enum.sort()}
+      {"Browser volunteers", Enum.sort(Models.browser_pipelines())}
     ]
   end
 

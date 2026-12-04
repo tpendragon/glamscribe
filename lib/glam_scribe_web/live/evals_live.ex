@@ -113,7 +113,7 @@ defmodule GlamScribeWeb.EvalsLive do
                   <tr
                     :for={
                       {profile, title, note} <- [
-                        {:volunteer, "Routed: volunteers", "browser where it's as good"},
+                        {:volunteer, "Routed: volunteers", "browser models only"},
                         {:accurate, "Routed: accurate", "best model, any runtime"}
                       ]
                     }

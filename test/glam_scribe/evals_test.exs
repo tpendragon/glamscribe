@@ -71,14 +71,16 @@ defmodule GlamScribe.EvalsTest do
     # which pipelines, not how many pages (eval pages get added)
     defp picks(r, cat, profile), do: r[cat][profile] |> Enum.map(&elem(&1, 0))
 
-    test "browser models where they're as good; the rest queued for other runtimes", %{
+    test "volunteers get browser models only; the accurate profile keeps native ones", %{
       routes: r
     } do
       assert picks(r, "en_print", :volunteer) == ["browser-chandra2"]
       assert picks(r, "en_print", :accurate) == ["chandra-page"]
       assert picks(r, "ru_print", :volunteer) == ["browser-lighton3-1b"]
-      assert picks(r, "en_handwriting", :volunteer) == ["chandra-page"]
-      assert picks(r, "geniza", :volunteer) == ["genizah-v21b"]
+      # approved for native models: their browser copy, or browser Chandra 2
+      assert picks(r, "en_handwriting", :volunteer) == ["browser-chandra2"]
+      assert picks(r, "geniza", :volunteer) == ["browser-chandra2"]
+      assert picks(r, "geniza", :accurate) == ["genizah-v21b"]
       assert picks(r, "visual", :volunteer) == ["none"]
     end
 

@@ -20,7 +20,8 @@ defmodule Mix.Tasks.Ocr.RoutingImportBrowserTest do
 
   describe "ocr.routing" do
     setup do
-      # English print: Chandra 0.02, the browser 1B 0.05 (outside the bar)
+      # English print: Chandra 0.02, browser Chandra 2 0.05 (outside the bar, but
+      # the only browser read: volunteers read in browsers only)
       pages =
         Evals.pages()
         |> Enum.filter(&(&1.ground_truth && &1.category in ~w(en_print en_pamphlet)))
@@ -28,8 +29,11 @@ defmodule Mix.Tasks.Ocr.RoutingImportBrowserTest do
 
       for {pipeline, config, cer} <- [
             {"chandra-page-gguf-q8", %{"layout" => true}, 0.02},
-            {"browser-lighton3-1b",
-             %{"browser" => true, "read" => %{"mode" => "page", "max_side" => 1024}}, 0.05}
+            {"browser-chandra2",
+             %{
+               "browser" => true,
+               "read" => %{"mode" => "page", "max_side" => 2000, "max_pixels" => 2_600_000}
+             }, 0.05}
           ] do
         eval_run!(
           %{pipeline: pipeline, config: config},
@@ -44,8 +48,7 @@ defmodule Mix.Tasks.Ocr.RoutingImportBrowserTest do
       Routing.run([])
       out = shell_text()
       assert out =~ "english-print"
-      assert out =~ "->  accurate chandra-page, volunteers chandra-page"
-      assert out =~ ~s(volunteers browser-lighton3-1b %{"max_side" => 1024)
+      assert out =~ "->  accurate chandra-page, volunteers browser-chandra2"
     end
 
     test "approves named cells, then has nothing left to approve" do

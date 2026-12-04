@@ -44,8 +44,7 @@ defmodule GlamScribeWeb.ContributeLive do
     {:ok,
      socket
      |> assign(:page_title, "Contribute")
-     # admins see the command-line worker and every pipeline; the public
-     # sees browser models and a count of the rest
+     # admins see every pipeline's name; the public sees browser models
      |> assign(:admin?, UserAuth.admin?(socket))
      |> assign(:registration, Volunteer.registration())
      |> assign(:browser_worker?, Application.get_env(:glam_scribe, :serve_browser_worker, false))
@@ -298,14 +297,6 @@ defmodule GlamScribeWeb.ContributeLive do
               still to sort · <span id="queue-orphaned">{orphaned(@summary.demand)}</span>
               waiting for a model nobody is running
             </p>
-            <p
-              :if={!@admin? and @summary.demand.non_browser_waiting > 0}
-              id="queue-non-browser"
-              class="mt-1 text-xs text-stone-400"
-            >
-              <span class="tabular-nums">{@summary.demand.non_browser_waiting}</span>
-              {if @summary.demand.non_browser_waiting == 1, do: "page is", else: "pages are"} waiting for {PipelineVisibility.neutral()}
-            </p>
           </div>
         </div>
       </section>
@@ -360,7 +351,7 @@ defmodule GlamScribeWeb.ContributeLive do
                 class="mt-4 rounded-lg bg-stone-100 p-3 text-sm text-stone-600"
               >
                 This browser doesn't offer WebGPU, which in-browser reading needs. Try a recent
-                Chrome or Edge{if @admin?, do: ", or use the command-line worker below", else: ""}.
+                Chrome or Edge.
               </p>
 
               <div
@@ -542,15 +533,6 @@ defmodule GlamScribeWeb.ContributeLive do
               </p>
               <.token_form />
           <% end %>
-
-          <details :if={@admin?} id="cli-instructions" class="mt-6 text-sm text-stone-600">
-            <summary class="cursor-pointer font-medium text-stone-800">
-              Command-line worker (admin-issued tokens; faster, more accurate models)
-            </summary>
-            <pre class="mt-2 relative overflow-x-auto rounded bg-stone-900 p-3 text-xs text-stone-100"><code phx-no-curly-interpolation>mix ocr.fetch_models chandra2-q4
-    llama-server --models-preset native/llama/models.ini --port 8090 &amp;
-    OCR_RUNTIME=gguf mix ocr.volunteer --server <%= GlamScribeWeb.Endpoint.url() %> --token YOUR_TOKEN</code></pre>
-          </details>
         </section>
 
         <%!-- right: everyone --%>
@@ -607,14 +589,8 @@ defmodule GlamScribeWeb.ContributeLive do
             <.icon name="hero-queue-list" class="size-5 text-amber-600" /> Waiting for readers
           </h2>
           <p class="mt-1 text-xs text-stone-500">
-            The page picker sends a page to a browser model wherever our evaluations show one
-            reads that kind of page about as well as the best model.
-            <%= if @admin? do %>
-              Everything else waits for the command-line worker (admin-issued tokens), so it
-              still gets the best reading.
-            <% else %>
-              Pages no browser model reads well enough wait for a better model.
-            <% end %>
+            The page picker sends each page to the browser model our evaluations show reads
+            that kind of page best.
           </p>
           <div class="relative overflow-x-auto mt-3">
             <table id="demand" class="w-full text-sm">
@@ -636,15 +612,7 @@ defmodule GlamScribeWeb.ContributeLive do
               </tbody>
               <tbody
                 :for={
-                  {group, title, note} <-
-                    [{:browser, "Read in a browser", "start reading above"}] ++
-                      if(@admin?,
-                        do: [
-                          {:cli, "Queued for the command-line worker",
-                           "no browser model is close enough on these"}
-                        ],
-                        else: []
-                      )
+                  {group, title, note} <- [{:browser, "Read in a browser", "start reading above"}]
                 }
                 id={"demand-#{group}"}
                 class="divide-y divide-stone-100"
@@ -663,7 +631,6 @@ defmodule GlamScribeWeb.ContributeLive do
                 <tr :for={row <- demand_group(@summary.demand, group)} id={"demand-#{row.pipeline}"}>
                   <td class="py-1.5">
                     <.pipeline id={row.pipeline} />
-                    <span class="text-stone-400">{runs_where(row.pipeline)}</span>
                     <div class="mt-0.5 flex flex-wrap gap-1">
                       <span
                         :for={r <- row.reasons}
@@ -683,20 +650,6 @@ defmodule GlamScribeWeb.ContributeLive do
                       {row.hosts}
                     <% end %>
                   </td>
-                </tr>
-              </tbody>
-              <tbody :if={!@admin?} id="demand-non-browser">
-                <tr>
-                  <td class="pt-4 pb-1.5 text-xs text-stone-500">
-                    Waiting for {PipelineVisibility.neutral()}
-                  </td>
-                  <td
-                    id="demand-non-browser-count"
-                    class="pt-4 pb-1.5 text-right align-top tabular-nums"
-                  >
-                    {@summary.demand.non_browser_waiting}
-                  </td>
-                  <td></td>
                 </tr>
               </tbody>
             </table>
@@ -1090,14 +1043,8 @@ defmodule GlamScribeWeb.ContributeLive do
   defp orphaned(%{pipelines: rows}),
     do: rows |> Enum.filter(&(&1.hosts == 0)) |> Enum.map(& &1.waiting) |> Enum.sum()
 
-  # waiting work by where it can be read ("none" pages need no reader)
+  # waiting work for browser models ("none" pages need no reader)
   defp demand_group(%{pipelines: rows}, :browser), do: Enum.filter(rows, & &1[:browser])
-
-  defp demand_group(%{pipelines: rows}, :cli),
-    do: Enum.reject(rows, &(&1[:browser] or &1.pipeline == "none"))
-
-  defp runs_where("browser-" <> _), do: "(browser)"
-  defp runs_where(_), do: "(command line)"
 
   defp model_name("browser-glm"), do: "GLM-OCR in a browser"
   defp model_name("browser-lighton1b"), do: "LightOn 1B in a browser"

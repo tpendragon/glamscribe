@@ -92,13 +92,13 @@ defmodule GlamScribeWeb.Admin.IngestLiveTest do
 
       view
       |> form("#ingest-form",
-        ingest: %{input: "https://example.org/iiif/book1/manifest", pipeline: "glm"}
+        ingest: %{input: "https://example.org/iiif/book1/manifest", pipeline: "browser-nemotron"}
       )
       |> render_submit()
 
       render_async(view, 2_000)
       assert has_element?(view, "#flash-info", "Ingested")
-      assert [%Item{pipeline: "glm"}] = Repo.all(Item)
+      assert [%Item{pipeline: "browser-nemotron"}] = Repo.all(Item)
     end
 
     test "a multi-volume work ingests every volume; failures say which", %{conn: conn} do

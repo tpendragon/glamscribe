@@ -1343,6 +1343,9 @@ defmodule GlamScribe.Volunteer do
 
     case Repo.get(GlamScribe.Library.Item, item_id) do
       %{pipeline: p} when is_binary(p) and p != "auto" ->
+        # volunteers read in browsers only: a model picked before that is
+        # read by its browser copy
+        p = GlamScribe.RoutingPolicy.browser_copy(p)
         route = %{"pipeline" => p, "reason" => "chosen for this item", "routed_by" => "operator"}
 
         # a browser pipeline reads the way the routing table has it read

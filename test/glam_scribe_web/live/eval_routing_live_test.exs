@@ -13,14 +13,18 @@ defmodule GlamScribeWeb.EvalRoutingLiveTest do
     GlamScribe.TestEnv.put_env(:routing_approved, path)
     on_exit(fn -> File.rm(path) end)
 
-    # English print: Chandra 0.02, the browser 1B 0.05 (outside the bar)
+    # English print: Chandra 0.02, browser Chandra 2 0.05 (outside the bar, but
+    # the only browser read: volunteers read in browsers only)
     pages =
       Evals.pages() |> Enum.filter(&(&1.ground_truth && &1.category in ~w(en_print en_pamphlet)))
 
     for {pipeline, config, cer} <- [
           {"chandra-page-gguf-q8", %{"layout" => true}, 0.02},
-          {"browser-lighton3-1b",
-           %{"browser" => true, "read" => %{"mode" => "page", "max_side" => 1024}}, 0.05}
+          {"browser-chandra2",
+           %{
+             "browser" => true,
+             "read" => %{"mode" => "page", "max_side" => 2000, "max_pixels" => 2_600_000}
+           }, 0.05}
         ] do
       run = Repo.insert!(%Run{pipeline: pipeline, status: "done", config: config})
 
@@ -56,7 +60,7 @@ defmodule GlamScribeWeb.EvalRoutingLiveTest do
     refute has_element?(view, "#approve-english-print")
     assert has_element?(view, "#cell-english-print", "agrees")
 
-    assert [%{volunteer: "chandra-page", approved_by: "web:admin@example.com"}] =
+    assert [%{volunteer: "browser-chandra2", approved_by: "web:admin@example.com"}] =
              GlamScribe.RoutingPolicy.history("english-print")
 
     refute File.exists?(path)

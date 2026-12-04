@@ -1,6 +1,6 @@
 defmodule GlamScribe.PageRouterTest do
   use ExUnit.Case, async: true
-  alias GlamScribe.PageRouter
+  alias GlamScribe.{PageRouter, RoutingPolicy}
   doctest PageRouter, only: [describe_reason: 1, printed_book?: 1]
 
   test "catalog-language scripts win over the classifier" do
@@ -74,13 +74,14 @@ defmodule GlamScribe.PageRouterTest do
       assert %{material: "printed", material_p: 0.075} = r
       assert %{material_override: "catalog", material_model: "manuscript_premodern"} = r
 
-      kraken = PageRouter.decide(verso, [:latin], :volunteer, "English").pipeline
-      refute kraken == print.pipeline
+      ms = PageRouter.decide(verso, [:latin], :volunteer, "English")
+      assert ms.material == "manuscript_premodern" and not (ms.reason =~ "print")
+      manuscript = ms.reason
 
       # the catalog doesn't say printed book: the model's call stands
       for md <- [%{"Format" => ["Manuscript"]}, %{"Format" => ["Book", "Manuscripts"]}, %{}, nil] do
         r = PageRouter.decide(verso, [:latin], :volunteer, %{book | metadata: md})
-        assert r.pipeline == kraken and r.material == "manuscript_premodern", inspect(md)
+        assert r.reason == manuscript and r.material == "manuscript_premodern", inspect(md)
         refute Map.has_key?(r, :material_override)
       end
 
@@ -91,10 +92,10 @@ defmodule GlamScribe.PageRouterTest do
 
       # without the probabilities (an older worker), nothing to choose from
       bare = Map.delete(verso, "material_probs")
-      assert PageRouter.decide(bare, [:latin], :volunteer, book).pipeline == kraken
+      assert PageRouter.decide(bare, [:latin], :volunteer, book).reason == manuscript
 
       no_print = %{verso | "material_probs" => %{"manuscript_premodern" => 0.9, "printed" => nil}}
-      assert PageRouter.decide(no_print, [:latin], :volunteer, book).pipeline == kraken
+      assert PageRouter.decide(no_print, [:latin], :volunteer, book).reason == manuscript
 
       # pages called print are untouched
       refute Map.has_key?(
@@ -138,7 +139,7 @@ defmodule GlamScribe.PageRouterTest do
 
       # English print with no catalog language: the generic print route
       route = stored.(%{}, nil)
-      assert route["reason"] == "Print"
+      assert route["reason"] =~ "Print ("
 
       english = PageRouter.redecide(route, :volunteer, %{language: "English", metadata: %{}})
       assert english["language"] == "English" and english["reason"] =~ "English print"
@@ -149,7 +150,7 @@ defmodule GlamScribe.PageRouterTest do
       assert english == stored.(%{}, "English")
 
       # back to a route without a browser read: the old read goes
-      assert english |> PageRouter.redecide(:volunteer, nil) |> Map.has_key?("read") == false
+      assert english |> PageRouter.redecide(:accurate, nil) |> Map.has_key?("read") == false
 
       # Greek: the orthography follows the catalog
       greek = stored.(%{"scripts" => ["greek"]}, nil)
@@ -197,10 +198,11 @@ defmodule GlamScribe.PageRouterTest do
       la = vol.(%{"material" => "manuscript_premodern"}, nil, "Latin")
       assert la.pipeline == "browser-chandra2" and la.read == chandra
 
-      # Japanese woodblock: Chandra 2; other CJK stays on Ovis
+      # Japanese woodblock: Chandra 2; other CJK, approved for native Ovis,
+      # goes to Chandra 2 too (volunteers read in browsers only)
       ja = vol.(%{"material" => "woodblock"}, [:han, :kana], "Japanese")
       assert ja.pipeline == "browser-chandra2" and ja.read == chandra
-      assert vol.(%{}, [:han], "Chinese").pipeline == "ovis"
+      assert vol.(%{}, [:han], "Chinese").pipeline == "browser-chandra2"
 
       # Hebrew print (also with English): Chandra 2;
       # Hebrew manuscripts and tables stay off the browser
@@ -211,23 +213,25 @@ defmodule GlamScribe.PageRouterTest do
         assert he.rotate == 0
       end
 
-      assert vol.(%{"material" => "manuscript_premodern"}, [:hebrew], "Hebrew").pipeline ==
-               "genizah-v21b"
-
-      assert vol.(%{"layout" => "table_or_toc"}, [:hebrew], "Hebrew").pipeline == "chandra-page"
-
-      # the rest stays on the accurate pick, with no browser read options
+      # the rest was approved for a native model: volunteers get its browser
+      # copy (Chandra, LightOn 4B), or browser Chandra 2 when it has none,
+      # read the way the table usually reads that model
       for {attrs, hint, lang, want} <- [
-            {%{}, nil, "French", "chandra-page"},
-            {%{}, nil, nil, "chandra-page"},
-            {%{"layout" => "table_or_toc"}, nil, "English", "lighton4b"},
-            {%{"material" => "manuscript_premodern"}, nil, "English", "chandra-page"},
-            {%{"layout" => "table_or_toc"}, [:cyrillic], "Russian", "lighton4b"},
-            {%{}, [:cyrillic, :greek], nil, "chandra-page"}
+            {%{"material" => "manuscript_premodern"}, [:hebrew], "Hebrew", "browser-chandra2"},
+            {%{"layout" => "table_or_toc"}, [:hebrew], "Hebrew", "browser-chandra2"},
+            {%{}, nil, "French", "browser-chandra2"},
+            {%{}, nil, nil, "browser-chandra2"},
+            {%{"layout" => "table_or_toc"}, nil, "English", "browser-lighton3-4b"},
+            {%{"material" => "manuscript_premodern"}, nil, "English", "browser-chandra2"},
+            {%{"layout" => "table_or_toc"}, [:cyrillic], "Russian", "browser-lighton3-4b"},
+            {%{}, [:cyrillic, :greek], nil, "browser-chandra2"}
           ] do
         r = vol.(attrs, hint, lang)
         assert r.pipeline == want, "#{inspect({attrs, hint, lang})} -> #{r.pipeline}"
-        refute Map.has_key?(r, :read)
+
+        assert r.read ==
+                 RoutingPolicy.usual_read(want)
+                 |> Map.new(fn {k, v} -> {String.to_existing_atom(k), v} end)
       end
 
       # the local accurate profile never picks a browser model
@@ -271,8 +275,11 @@ defmodule GlamScribe.PageRouterTest do
       assert PageRouter.decide(unk, [:han], :volunteer, "Chinese").pipeline ==
                "browser-lighton3-4b"
 
-      # plain Chinese text and Japanese tables keep Ovis
-      assert PageRouter.decide(zh(%{}), [:han], :volunteer, "Chinese").pipeline == "ovis"
+      # plain Chinese text (native Ovis for the accurate profile): browser Chandra 2
+      assert PageRouter.decide(zh(%{}), [:han], :volunteer, "Chinese").pipeline ==
+               "browser-chandra2"
+
+      assert PageRouter.decide(zh(%{}), [:han], :accurate, "Chinese").pipeline == "ovis"
 
       # Japanese tables fall in the CJK table-of-contents cell, approved for
       # browser Chandra 2 on 2026-11-29
@@ -282,13 +289,15 @@ defmodule GlamScribe.PageRouterTest do
                "browser-chandra2"
     end
 
-    test "a table the page classifier missed takes English print off the browser" do
+    test "a table the page classifier missed takes English print to LightOn 4B" do
       en = c(%{"table_kind" => "table"})
 
       assert PageRouter.decide(c(%{}), nil, :volunteer, "English").pipeline ==
                "browser-chandra2"
 
-      assert PageRouter.decide(en, nil, :volunteer, "English").pipeline == "lighton4b"
+      # (approved for native LightOn 4B: its browser copy)
+      assert PageRouter.decide(en, nil, :volunteer, "English").pipeline == "browser-lighton3-4b"
+      assert PageRouter.decide(en, nil, :accurate, "English").pipeline == "lighton4b"
       # Spanish tables were measured in the browser at 1540 px
       es = PageRouter.decide(en, nil, :volunteer, "Spanish")
       assert es.pipeline == "browser-lighton3-1b" and es.read.max_side == 1540

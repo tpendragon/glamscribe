@@ -9,11 +9,11 @@ defmodule GlamScribe.LibraryDispatchTest do
     item = GlamScribe.LibraryFixtures.item!(pages: 1)
     Repo.update_all(Page, set: [status: "done", text: "old"])
 
-    Library.reprocess_item(item.id, "chandra-page")
+    Library.reprocess_item(item.id, "browser-lighton3-1b")
 
     p = Repo.get_by!(Page, item_id: item.id)
     assert p.status == "offered"
-    assert p.route["pipeline"] == "chandra-page"
+    assert p.route["pipeline"] == "browser-lighton3-1b"
   end
 
   test "ingest/2 with :pages offers only the selected canvases" do
