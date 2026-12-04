@@ -384,10 +384,11 @@ defmodule GlamScribe.VolunteerHardeningTest do
       assert String.starts_with?(check["pipeline"], "browser-") and check["has_text"]
 
       assert check ==
-               GlamScribe.PageRouter.blank_check(page.route_proposal, %{
-                 language: page.item.route["language"],
-                 metadata: page.item.metadata
-               })
+               GlamScribe.PageRouter.blank_check(
+                 page.route_proposal,
+                 %{language: page.item.route["language"], metadata: page.item.metadata},
+                 Volunteer.book_kind("item-h")
+               )
 
       # nobody sorts it again
       {:ok, next} = route_lease("cy", item_id: "item-h")
@@ -402,6 +403,32 @@ defmodule GlamScribe.VolunteerHardeningTest do
 
       page = Repo.get!(Page, u.page_id)
       assert page.status == "done" and page.text == ""
+    end
+
+    test "a blank page is checked as the kind of page the rest of its book is" do
+      assert Volunteer.book_kind("item-h") == %{}
+
+      # two pages sorted as print (one by hand, which records no kind)
+      {:ok, a} = route_lease("ann", item_id: "item-h")
+      {:ok, print} = Volunteer.submit_route("ann", a.page_id, @print)
+
+      Repo.update_all(from(p in Page, where: p.item_id == "item-h" and p.canvas_index == 2),
+        set: [route: %{"pipeline" => @browser, "routed_by" => "operator"}]
+      )
+
+      assert Volunteer.book_kind("item-h") == %{"material" => "printed", "scripts" => ["latin"]}
+
+      # a blank page shows no material and no script
+      {:ok, u} = route_lease("bea", item_id: "item-h")
+      blank = %{@blank | "material" => "none", "scripts" => []}
+      {:ok, _} = Volunteer.submit_route("bea", u.page_id, blank, browser_only: true)
+
+      check = Repo.get!(Page, u.page_id).route
+      assert check["material"] == "printed" and check["check"] == "blank"
+      assert check["pipeline"] == print["pipeline"] and check["reason"] == print["reason"]
+
+      # a blank check isn't counted as the book's kind
+      assert Volunteer.book_kind("item-h") == %{"material" => "printed", "scripts" => ["latin"]}
     end
 
     test "a reading that finds text on a page sorted as blank is kept" do

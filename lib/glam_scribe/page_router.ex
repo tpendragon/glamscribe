@@ -192,11 +192,23 @@ defmodule GlamScribe.PageRouter do
   route its kind of page would get if it had text (`has_text` true; an
   image-only layout read as a simple page), marked `"check" => "blank"`.
   An empty reading then finishes it as blank.
+
+  A blank page shows no material ("none") and often no script, which would
+  make it "Unclassified"; `book` gives the kind of page the rest of its book
+  is (`%{"material" => ..., "scripts" => [...]}`, from
+  `GlamScribe.Volunteer.book_kind/1`), used where the page says nothing.
   """
-  def blank_check(%{} = none_route, catalog) do
+  def blank_check(%{} = none_route, catalog, book \\ %{}) do
     layout = if none_route["layout"] == "image_only", do: "simple", else: none_route["layout"]
 
+    from_book =
+      for {key, unknown} <- [{"material", [nil, "none"]}, {"scripts", [nil, []]}],
+          none_route[key] in unknown and book[key] not in unknown,
+          into: %{},
+          do: {key, book[key]}
+
     none_route
+    |> Map.merge(from_book)
     |> Map.merge(%{"has_text" => true, "layout" => layout})
     |> redecide(:volunteer, catalog)
     |> Map.put("check", "blank")

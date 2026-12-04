@@ -853,7 +853,7 @@ defmodule GlamScribe.Volunteer do
   reading. From an untrusted token (`browser_only: true`) it is only a
   proposal (`page.route_proposal`), checked by reading the page: it is
   routed to the model its kind of page would get if it had text
-  (`GlamScribe.PageRouter.blank_check/2`), and an empty reading finishes it
+  (`GlamScribe.PageRouter.blank_check/3`), and an empty reading finishes it
   as blank (waiting for a second, different sorter left pages stuck when
   few volunteers sort). Any other route is stored at once.
 
@@ -894,7 +894,8 @@ defmodule GlamScribe.Volunteer do
 
               # an untrusted "none": a proposal, checked by reading the page
               none? and untrusted? ->
-                check = GlamScribe.PageRouter.blank_check(route, catalog(page))
+                check =
+                  GlamScribe.PageRouter.blank_check(route, catalog(page), book_kind(page.item_id))
 
                 {"proposed", [status: "offered", route_proposal: route, route: check], route}
 
@@ -933,6 +934,31 @@ defmodule GlamScribe.Volunteer do
   end
 
   # the catalog record: language, and (for Greek) title and date
+  @doc """
+  The kind of page most of a book's sorted pages with text are:
+  `%{"material" => ..., "scripts" => [...]}`, or `%{}` when none are sorted
+  yet (or only by hand, which records no kind). For checking pages called
+  blank (`GlamScribe.PageRouter.blank_check/3`).
+  """
+  def book_kind(item_id) do
+    from(p in Page,
+      where:
+        p.item_id == ^item_id and is_nil(p.gold_text) and
+          route_field(p.route, "pipeline") != "none" and
+          route_field(p.route, "material") not in ["none"] and
+          is_nil(route_field(p.route, "check")),
+      group_by: [route_field(p.route, "material"), fragment("?->'scripts'", p.route)],
+      order_by: [desc: count(p.id)],
+      limit: 1,
+      select: %{
+        "material" => route_field(p.route, "material"),
+        "scripts" => fragment("?->'scripts'", p.route)
+      }
+    )
+    |> Repo.one()
+    |> Kernel.||(%{})
+  end
+
   defp catalog(page),
     do: %{language: (page.item.route || %{})["language"], metadata: page.item.metadata}
 

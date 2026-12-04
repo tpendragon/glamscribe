@@ -9,6 +9,52 @@ defmodule GlamScribe.PageRouterTest do
     assert PageRouter.resolve_scripts([], ["greek"]) == [:greek]
   end
 
+  describe "blank_check/3" do
+    # a sorter's "none" for a blank page, as stored
+    defp blank(attrs) do
+      %{
+        "scripts" => ["latin"],
+        "material" => "none",
+        "layout" => "image_only",
+        "has_text" => false,
+        "rotate" => 0
+      }
+      |> Map.merge(attrs)
+      |> PageRouter.decide(nil, :volunteer, "English")
+      |> GlamScribe.Evals.json_safe()
+      |> Map.put("routed_by", "bea")
+    end
+
+    @english %{language: "English", metadata: %{}}
+    @print_book %{"material" => "printed", "scripts" => ["latin"]}
+
+    test "a blank page of a print book is read as the book's print" do
+      check = PageRouter.blank_check(blank(%{"scripts" => []}), @english, @print_book)
+      print = PageRouter.blank_check(blank(%{"material" => "printed"}), @english)
+
+      assert check["pipeline"] == print["pipeline"] and check["reason"] == print["reason"]
+      assert check["material"] == "printed" and check["scripts"] == ["latin"]
+      assert check["check"] == "blank" and check["has_text"] and check["layout"] == "simple"
+      assert check["routed_by"] == "bea"
+    end
+
+    test "with nothing from the page or its book, it's unclassified" do
+      check = PageRouter.blank_check(blank(%{}), @english)
+      assert check["reason"] =~ "Unclassified"
+      assert PageRouter.blank_check(blank(%{}), @english, %{}) == check
+    end
+
+    test "what the page shows wins over its book" do
+      check =
+        PageRouter.blank_check(blank(%{"material" => "printed"}), @english, %{
+          "material" => "handwritten_modern",
+          "scripts" => ["greek"]
+        })
+
+      assert check["material"] == "printed" and check["scripts"] == ["latin"]
+    end
+  end
+
   describe "decide/3 (the no-model step a coordinator runs)" do
     defp c(attrs) do
       Map.merge(
