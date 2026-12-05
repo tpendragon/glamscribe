@@ -54,6 +54,19 @@ defmodule GlamScribeWeb.VolunteerApiInstitutionsTest do
     end
   end
 
+  test "avoid_hosts: other hosts' pages meanwhile; a malformed list is a 422", %{cli: cli} do
+    Repo.update_all(from(p in Page, where: p.item_id == "b-yale"),
+      set: [image_service: "https://images.yale.edu/iiif/x"]
+    )
+
+    # (a name that isn't a host is ignored)
+    body = %{"pipelines" => ["glm-gguf"], "avoid_hosts" => ["iiif.example.org", "x%"]}
+    assert %{"item_id" => "b-yale"} = cli |> lease(body) |> json_response(200)
+
+    resp = lease(cli, %{"pipelines" => ["glm-gguf"], "avoid_hosts" => "iiif.example.org"})
+    assert json_response(resp, 422) == %{"error" => "invalid_avoid_hosts"}
+  end
+
   test "demand narrows to the preference (comma list or array)", %{cli: cli, browser: browser} do
     all = cli |> authed() |> get(~p"/api/v1/demand") |> json_response(200)
     assert [%{"pipeline" => "glm-gguf", "waiting" => 2}] = all["pipelines"]

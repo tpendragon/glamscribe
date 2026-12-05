@@ -390,6 +390,11 @@ defmodule GlamScribe.Volunteer do
       gets no work (`GlamScribe.Institutions.preference_ids/1`). Hidden test
       (gold) pages aren't any institution's and are served regardless, so a
       preference can't be used to dodge them.
+    * `:avoid_hosts` — image hosts the worker can't reach for now (a
+      library throttling it, or down): no pages served from them, nor
+      from the books of their institutions (`Institutions.host_ids/1`), so
+      the worker reads something else meanwhile instead of being handed
+      the page it just gave up on.
     * `:item_id`, `:gold` (force/skip a hidden test page), `:now` (tests).
 
   Every call also records the worker's presence (what it hosts, when it was
@@ -426,6 +431,7 @@ defmodule GlamScribe.Volunteer do
     pipelines = opts[:pipelines] |> capped() |> leasable(browser_only?)
     record_presence(worker, pipelines, tasks, now)
     institutions = GlamScribe.Institutions.preference_ids(opts[:institutions])
+    avoid = avoiding(opts[:avoid_hosts])
 
     gold? = Keyword.get_lazy(opts, :gold, fn -> :rand.uniform() < gold_rate() end)
 
@@ -442,14 +448,14 @@ defmodule GlamScribe.Volunteer do
             {"ocr", page}
 
           page =
-              next_page(worker, now, opts[:item_id], opts[:scripts], pipelines, institutions) ->
+              next_page(worker, now, opts, pipelines, institutions, avoid) ->
             {"ocr", page}
 
           true ->
             nil
         end ||
           if "route" in tasks do
-            if page = next_unrouted(worker, now, opts[:item_id], institutions),
+            if page = next_unrouted(worker, now, opts[:item_id], institutions, avoid),
               do: {"route", page}
           end
 
@@ -567,7 +573,7 @@ defmodule GlamScribe.Volunteer do
         select: c.page_id
       )
 
-  defp next_page(worker, now, item_id, scripts, pipelines, institutions) do
+  defp next_page(worker, now, opts, pipelines, institutions, avoid) do
     # rejected readings don't count toward a page's replication
     contribution_count =
       from(c in Contribution,
@@ -583,13 +589,31 @@ defmodule GlamScribe.Volunteer do
     )
     |> free_or_mine(worker, now)
     |> hosted(pipelines)
+    |> not_from(avoid)
     |> nearest_done_first(fn books ->
       books
-      |> maybe_book(item_id)
-      |> maybe_scripts(scripts)
+      |> maybe_book(opts[:item_id])
+      |> maybe_scripts(opts[:scripts])
       |> books_from_institutions(institutions)
+      |> books_not_from(avoid)
     end)
   end
+
+  # {institution ids, image service prefixes} of the hosts a worker avoids
+  defp avoiding(hosts) when is_list(hosts) and hosts != [],
+    do: {GlamScribe.Institutions.host_ids(hosts), Enum.map(hosts, &"https://#{&1}/%")}
+
+  defp avoiding(_), do: nil
+
+  defp not_from(q, nil), do: q
+
+  defp not_from(q, {_ids, prefixes}),
+    do: Enum.reduce(prefixes, q, fn pre, q -> where(q, [p], not like(p.image_service, ^pre)) end)
+
+  defp books_not_from(q, {[_ | _] = ids, _}),
+    do: where(q, [b], is_nil(b.institution_id) or b.institution_id not in ^ids)
+
+  defp books_not_from(q, _), do: q
 
   # pages of items from the preferred institutions (nil: any)
   defp from_institutions(q, nil), do: q
@@ -617,15 +641,17 @@ defmodule GlamScribe.Volunteer do
   # get routed like everything else and their units look the same (there
   # are few, and each is sorted once), or else open volunteer work on an
   # item that uses the router (pipeline auto).
-  defp next_unrouted(worker, now, item_id, institutions) do
+  defp next_unrouted(worker, now, item_id, institutions, avoid) do
     unrouted_gold(worker, now, item_id) ||
       from(p in Page, where: unrouted(p.route) and p.status in @workable)
       |> free_or_mine(worker, now)
+      |> not_from(avoid)
       |> nearest_done_first(fn books ->
         books
         |> where([b], is_nil(b.pipeline) or b.pipeline == "auto")
         |> maybe_book(item_id)
         |> books_from_institutions(institutions)
+        |> books_not_from(avoid)
       end)
   end
 

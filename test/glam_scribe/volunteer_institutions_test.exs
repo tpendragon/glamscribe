@@ -95,6 +95,40 @@ defmodule GlamScribe.VolunteerInstitutionsTest do
     end
   end
 
+  describe "hosts a worker can't reach" do
+    setup %{y: y} do
+      Repo.update_all(from(p in Page, where: p.item_id == ^y.id),
+        set: [image_service: "https://images.yale.edu/iiif/x"]
+      )
+
+      :ok
+    end
+
+    test "it gets other pages meanwhile, not the one it gave up on" do
+      route_all()
+      assert {:ok, %{item_id: "a-princeton", page_id: gave_up}} = lease("w1", [])
+
+      # Princeton's books (its institution's domain), whichever host serves them
+      assert {:ok, %{item_id: "b-yale"}} = lease("w1", avoid_hosts: ["figgy.princeton.edu"])
+
+      # pages served from the host, whoever's books they are
+      assert {:ok, %{item_id: "b-yale", page_id: other}} =
+               lease("w2", avoid_hosts: ["iiif.example.org"])
+
+      refute other == gave_up
+      assert lease("w3", avoid_hosts: ["iiif.example.org", "images.yale.edu"]) == :none
+      assert {:ok, %{item_id: "a-princeton"}} = lease("w4", avoid_hosts: [])
+    end
+
+    test "sorting too" do
+      assert {:ok, %{task: "route", item_id: "b-yale"}} =
+               lease("s1", tasks: ["route"], avoid_hosts: ["iiif.example.org"])
+
+      assert {:ok, %{task: "route", item_id: "b-yale"}} =
+               lease("s2", tasks: ["route"], avoid_hosts: ["www.princeton.edu", "nowhere"])
+    end
+  end
+
   describe "sorting work (route tasks)" do
     test "respects the preference" do
       assert {:ok, %{task: "route", item_id: "b-yale"}} =

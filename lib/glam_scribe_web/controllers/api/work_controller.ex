@@ -8,8 +8,10 @@ defmodule GlamScribeWeb.Api.WorkController do
            "tasks": ["route", "ocr"],           default ["ocr"]
            "scripts": ["latin"],                (optional) writing systems it reads
            "item_id": "...",                    (optional)
-           "institutions": ["princeton.edu"]}   (optional) only these institutions'
+           "institutions": ["princeton.edu"],   (optional) only these institutions'
                                                 items, in queue order; absent/[]: any
+           "avoid_hosts": ["iiif.x.edu"]}       (optional) image hosts it can't reach
+                                                for now: other pages meanwhile
         Self-registered (browser) tokens only get pages for browser
         pipelines; admin-issued tokens may also get the others.
         unit: {"task": "ocr" | "route", "page_id", "image_service", "route", ...}
@@ -75,17 +77,22 @@ defmodule GlamScribeWeb.Api.WorkController do
          # a worker that doesn't say what it hosts gets no reading work
          {:ok, pipelines} <- string_list(params["pipelines"], :pipelines, []),
          {:ok, tasks} <- string_list(params["tasks"], :tasks, ["ocr"]),
-         {:ok, institutions} <- string_list(params["institutions"], :institutions, nil) do
+         {:ok, institutions} <- string_list(params["institutions"], :institutions, nil),
+         {:ok, avoid_hosts} <- string_list(params["avoid_hosts"], :avoid_hosts, nil) do
       {:ok,
        [
          item_id: item_id,
          scripts: scripts,
          pipelines: pipelines,
          tasks: tasks,
-         institutions: institutions
+         institutions: institutions,
+         avoid_hosts: avoid_hosts && Enum.filter(avoid_hosts, &host?/1)
        ]}
     end
   end
+
+  # a bare host name (it goes into a LIKE pattern)
+  defp host?(h), do: Regex.match?(~r/^[a-z0-9.-]+$/i, h)
 
   defp optional_string(nil, _), do: {:ok, nil}
   defp optional_string(s, _) when is_binary(s) and byte_size(s) <= 200, do: {:ok, s}

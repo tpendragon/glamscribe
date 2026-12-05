@@ -313,4 +313,14 @@ defmodule GlamScribe.Institutions do
         select: i.id
     )
   end
+
+  @doc """
+  Ids of the institutions whose items a worker is avoiding, given the
+  image hosts it can't reach right now (`"repository.library.brown.edu"`):
+  each host's domain (`domain_for_host/1`), any status. `[]` for none.
+  """
+  def host_ids(hosts) when is_list(hosts) do
+    domains = hosts |> Enum.map(&domain_for_host/1) |> Enum.reject(&is_nil/1)
+    Repo.all(from i in Institution, where: i.domain in ^domains, select: i.id)
+  end
 end

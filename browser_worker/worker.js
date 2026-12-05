@@ -38,15 +38,41 @@ import { fetchImage, fitSide } from "./iiif_image.js";
 const say = (msg) => postMessage({ type: "log", msg });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Image hosts this worker can't reach for now (a library throttling us, or
+// down): each failure keeps us away from the host longer (5, 10, 20, 40, then
+// 60 minutes); a page read from it clears it. The lease asks for pages from
+// other hosts meanwhile (`avoid_hosts`), instead of the page we gave up on.
+export function hostBackoff(now = Date.now) {
+  const hosts = new Map(); // host -> {failures, until}
+  const host = (url) => { try { return new URL(url).host; } catch { return null; } };
+  return {
+    failed(url) {
+      const h = host(url);
+      if (!h) return 0;
+      const failures = (hosts.get(h)?.failures || 0) + 1;
+      const minutes = Math.min(60, 5 * 2 ** (failures - 1));
+      hosts.set(h, { failures, until: now() + minutes * 60_000 });
+      return minutes;
+    },
+    ok(url) { hosts.delete(host(url)); },
+    avoid: () => [...hosts].filter(([, v]) => v.until > now()).map(([h]) => h).slice(0, 32),
+  };
+}
+
 // A page whose image can't be fetched (the library down, throttling us, or
 // serving a placeholder) is skipped, not the end of the run: its lease runs
-// out and the queue offers it again later. null when skipped.
+// out and the queue offers it again later, and we keep away from its host
+// for a while (`hosts`, a hostBackoff). null when skipped.
 // (`get` and `pause` are for tests)
-export async function pageImage(service, side, pageId, get = fetchImage, pause = sleep) {
+export async function pageImage(service, side, pageId, hosts = null, get = fetchImage, pause = sleep) {
   try {
-    return await get(service, side);
+    const got = await get(service, side);
+    hosts?.ok(service);
+    return got;
   } catch (e) {
-    say(`skipped page ${pageId}: ${e?.message || e}`);
+    const minutes = hosts?.failed(service);
+    say(`skipped page ${pageId}: ${e?.message || e}` +
+        (minutes ? `; trying other libraries' pages for ${minutes} min` : ""));
     await pause(5_000);
     return null;
   }
@@ -280,6 +306,7 @@ async function run(cfg, state = {}) {
   const preferBody = prefer.length ? { institutions: prefer } : {};
   const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
   const version = codeVersion();
+  const hosts = hostBackoff();
   const post = (path, body = {}) =>
     polite(() => fetch(coordinator + path, { method: "POST", headers, body: JSON.stringify(body) }))
       .then(version.seen);
@@ -315,6 +342,7 @@ async function run(cfg, state = {}) {
     if (!unit) {
       const lease = await post("/api/v1/leases", {
         pipelines: hosting ? [MODELS[hosting].pipeline] : [], tasks: ["route", "ocr"], ...preferBody,
+        ...(hosts.avoid().length ? { avoid_hosts: hosts.avoid() } : {}),
       });
       if (lease.status === 204) {
         if (once) break;
@@ -333,7 +361,7 @@ async function run(cfg, state = {}) {
     if (unit.task === "route") {
       // 3a. pick the model for the page: the router wants a 512 px image
       say(`sorting page ${unit.page_id}`);
-      const small = await pageImage(unit.image_service, fitSide(512, unit.width, unit.height), unit.page_id);
+      const small = await pageImage(unit.image_service, fitSide(512, unit.width, unit.height), unit.page_id, hosts);
       if (!small) continue;
       const img = await createImageBitmap(small.blob);
       // send what the models produced; the coordinator makes every decision
@@ -343,7 +371,7 @@ async function run(cfg, state = {}) {
       const sm = await getScript();
       // without the 1600 px image the page classifier's heads go alone
       // (the coordinator takes scripts from the catalog and those heads)
-      const large = await pageImage(unit.image_service, fitSide(1600, unit.width, unit.height), unit.page_id);
+      const large = await pageImage(unit.image_service, fitSide(1600, unit.width, unit.height), unit.page_id, hosts);
       const big = large && await createImageBitmap(large.blob);
       if (sm && big) {
         const s = await sm.classify(big);
@@ -392,7 +420,7 @@ async function run(cfg, state = {}) {
     // (and a page read larger than 1600 px, e.g. Nemotron's 2048, needs a larger image)
     const fetchSide = regionMode ? 2400 : Math.max(1600, pageSide);
     // (fetchImage also copes with level 0 servers' fixed sizes and tiles)
-    const fetched = await pageImage(unit.image_service, fitSide(fetchSide, unit.width, unit.height), unit.page_id);
+    const fetched = await pageImage(unit.image_service, fitSide(fetchSide, unit.width, unit.height), unit.page_id, hosts);
     if (!fetched) continue;
     const { blob: image, url: imageUrl } = fetched;
 

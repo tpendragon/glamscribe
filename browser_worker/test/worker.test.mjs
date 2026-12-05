@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 const posted = [];
 globalThis.postMessage = (m) => posted.push(m);
 globalThis.onmessage = null;
-const { unrotateBox, toPage, layoutRegions, regionsInPageCoords, uprightTurn, pageImage, supervise, backoffMs, Fatal, loadProgress, refusal, codeVersion } = await import("../worker.js");
+const { unrotateBox, toPage, layoutRegions, regionsInPageCoords, uprightTurn, pageImage, supervise, backoffMs, Fatal, loadProgress, refusal, codeVersion, hostBackoff } = await import("../worker.js");
 
 test("a refused result says why, in one line", () => {
   assert.equal(
@@ -74,15 +74,41 @@ test("layout boxes on the upright image land in the page's own pixels", () => {
 test("a page whose image can't be fetched is skipped (and said), not the end of the run", async () => {
   posted.length = 0;
   const paused = [];
-  const r = await pageImage("https://iiif.example.edu/x", 1600, "p1",
+  const r = await pageImage("https://iiif.example.edu/x", 1600, "p1", null,
     async () => { throw new Error("couldn't reach iiif.example.edu (Failed to fetch) after 3 tries"); },
     async (ms) => paused.push(ms));
   assert.equal(r, null);
   assert.deepEqual(paused, [5000]);
   assert.match(posted.at(-1).msg, /^skipped page p1: couldn't reach iiif\.example\.edu/);
 
-  const ok = await pageImage("s", 512, "p2", async (s, side) => ({ blob: `${s}@${side}` }));
+  const ok = await pageImage("s", 512, "p2", null, async (s, side) => ({ blob: `${s}@${side}` }));
   assert.deepEqual(ok, { blob: "s@512" });
+});
+
+test("a host that fails is avoided for longer each time, until a page from it reads", async () => {
+  let t = 0;
+  const hosts = hostBackoff(() => t);
+  const fail = async () => { throw new Error("couldn't reach it (Failed to fetch)"); };
+  const pause = async () => {};
+  const brown = "https://repository.library.brown.edu/iiif/image/bdr:x";
+  posted.length = 0;
+
+  assert.equal(await pageImage(brown, 1600, "p1", hosts, fail, pause), null);
+  assert.match(posted.at(-1).msg, /trying other libraries' pages for 5 min$/);
+  assert.deepEqual(hosts.avoid(), ["repository.library.brown.edu"]);
+
+  // the backoff doubles, up to an hour
+  for (const want of [10, 20, 40, 60, 60]) assert.equal(hosts.failed(brown), want);
+  t += 59 * 60_000;
+  assert.deepEqual(hosts.avoid(), ["repository.library.brown.edu"]);
+  t += 2 * 60_000;
+  assert.deepEqual(hosts.avoid(), []);
+
+  // once its pages read again, a host starts over
+  assert.ok(await pageImage(brown, 512, "p2", hosts, async () => ({ blob: "b" }), pause));
+  assert.equal(hosts.failed(brown), 5);
+  // (a service that isn't a URL is nobody's host)
+  assert.equal(hosts.failed("not a url"), 0);
 });
 
 test("after anything unexpected the worker starts over after a pause; only a Fatal error stops it", async () => {
