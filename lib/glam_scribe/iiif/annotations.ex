@@ -11,8 +11,9 @@ defmodule GlamScribe.IIIF.Annotations do
   (read whole-page) gets one annotation on the whole canvas.
 
   `base` is the forked item's IIIF base URL,
-  `https://<host>/iiif/items/<item_id>`; canvas `n` is `\#{base}/canvas/n`
-  and its annotation page `\#{base}/canvas/n/annotations.json`.
+  `https://<host>/iiif/items/<item_id>`; canvas `n` is `\#{base}/canvas/n`,
+  its annotation page `\#{base}/canvas/n/annotations.json` and its text,
+  as plain text, `\#{base}/canvas/n/text.txt` (`text_id/2`).
   """
 
   @iiif_context "http://iiif.io/api/presentation/3/context.json"
@@ -20,6 +21,7 @@ defmodule GlamScribe.IIIF.Annotations do
 
   def canvas_id(base, n), do: "#{base}/canvas/#{n}"
   def page_id(base, n), do: "#{base}/canvas/#{n}/annotations.json"
+  def text_id(base, n), do: "#{base}/canvas/#{n}/text.txt"
 
   @doc """
   The AnnotationPage for canvas `n`. `record` may be nil (page not finished:

@@ -4,6 +4,7 @@ defmodule GlamScribeWeb.IIIFController do
 
       GET /iiif/items/:id/manifest.json                     forked manifest (GlamScribe.IIIF.Fork)
       GET /iiif/items/:id/canvas/:n/annotations.json        canvas n's supplementing AnnotationPage
+      GET /iiif/items/:id/canvas/:n/text.txt                canvas n's text (empty until it's read)
 
   The source manifest is the one stored at ingest
   (`GlamScribe.IIIF.ManifestStore`; fetched once for older items); if there
@@ -77,6 +78,21 @@ defmodule GlamScribeWeb.IIIFController do
         |> put_resp_content_type(@iiif, nil)
         |> DownloadController.disposition("inline", "#{id}.canvas-#{index}.annotations.json")
         |> Freshness.send_fresh(body, fresh.last_modified)
+      else
+        _ -> DownloadController.not_found(conn)
+      end
+    end)
+  end
+
+  # a canvas's `rendering`: what Clover shows as the page's transcript
+  def canvas_text(conn, %{"id" => id, "n" => n}) do
+    DownloadController.with_item(conn, id, fn %{item: item} = fresh ->
+      with {index, ""} when index >= 0 <- Integer.parse(n),
+           {:ok, record} <- Dataset.canvas_record(item, index) do
+        conn
+        |> put_resp_content_type("text/plain", "utf-8")
+        |> DownloadController.disposition("inline", "#{id}.canvas-#{index}.txt")
+        |> Freshness.send_fresh((record && record["text"]) || "", fresh.last_modified)
       else
         _ -> DownloadController.not_found(conn)
       end

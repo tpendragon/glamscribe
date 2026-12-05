@@ -127,6 +127,7 @@ defmodule GlamScribeWeb.Router do
     get "/collections/:slug/pages.jsonl.gz", DownloadController, :collection_pages_gz
     get "/iiif/items/:id/manifest.json", IIIFController, :manifest
     get "/iiif/items/:id/canvas/:n/annotations.json", IIIFController, :canvas_annotations
+    get "/iiif/items/:id/canvas/:n/text.txt", IIIFController, :canvas_text
 
     options "/items/:id/*rest", DownloadController, :preflight
     options "/collections/:slug/*rest", DownloadController, :preflight

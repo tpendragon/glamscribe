@@ -186,6 +186,30 @@ defmodule GlamScribeWeb.IIIFControllerTest do
            |> Map.get(:status) == 304
   end
 
+  test "a canvas's text, as plain text", %{id: id} do
+    conn = get(build_conn(), ~p"/iiif/items/#{id}/canvas/0/text.txt")
+    assert conn.status == 200
+    assert header(conn, "content-type") == "text/plain; charset=utf-8"
+    assert header(conn, "access-control-allow-origin") == "*"
+
+    {:ok, record} =
+      GlamScribe.Dataset.canvas_record(GlamScribe.Repo.get!(GlamScribe.Library.Item, id), 0)
+
+    assert conn.resp_body == record["text"]
+
+    manifest = build_conn() |> get(~p"/iiif/items/#{id}/manifest.json") |> json_response(200)
+    assert [%{"id" => text_url}] = hd(manifest["items"])["rendering"]
+    assert text_url == url(~p"/iiif/items/#{id}/canvas/0/text.txt")
+
+    # unfinished: nothing yet; no such canvas: 404
+    GlamScribe.Repo.get_by!(GlamScribe.Library.Page, item_id: id, canvas_index: 1)
+    |> Ecto.Changeset.change(status: "offered")
+    |> GlamScribe.Repo.update!()
+
+    assert build_conn() |> get(~p"/iiif/items/#{id}/canvas/1/text.txt") |> response(200) == ""
+    assert build_conn() |> get(~p"/iiif/items/#{id}/canvas/9/text.txt") |> Map.get(:status) == 404
+  end
+
   test "an unfinished canvas has an empty page", %{id: id} do
     GlamScribe.Repo.get_by!(GlamScribe.Library.Page, item_id: id, canvas_index: 1)
     |> Ecto.Changeset.change(status: "offered")

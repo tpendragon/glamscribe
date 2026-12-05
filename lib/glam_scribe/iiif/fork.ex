@@ -16,7 +16,10 @@ defmodule GlamScribe.IIIF.Fork do
   starts with the source manifest (type `Manifest`) and our JSON Lines
   dataset. (The item page links the source manifest for admins only, out of
   ordinary scrapers' way; the manifest JSON names it.) The plain text is a
-  `rendering`. The item's institution (`GlamScribe.Institutions`), when
+  `rendering`, and so is each canvas's own (Cookbook 0017), once it is read:
+  viewers that treat OCR on regions as text to select and search rather
+  than to read (Clover, following Cookbook 0068) show it as the page's
+  transcript. The item's institution (`GlamScribe.Institutions`), when
   loaded, is added as a "Contributing institution" metadata entry.
 
   Canvas `n` is the source canvas at position `n` (the same numbering as
@@ -228,10 +231,27 @@ defmodule GlamScribe.IIIF.Fork do
           ]
         }
       ],
-      "annotations" => [Annotations.annotation_page(base, n, record)]
+      "annotations" => [Annotations.annotation_page(base, n, record)],
+      "rendering" => canvas_text(base, n, record)
     }
     |> reject_nil()
   end
+
+  # the page's text as a file of its own, once there is some
+  defp canvas_text(base, n, %{"text" => text} = record) when is_binary(text) and text != "" do
+    [
+      %{
+        "id" => Annotations.text_id(base, n),
+        "type" => "Text",
+        "label" => %{"en" => ["OCR text"]},
+        "format" => "text/plain",
+        "language" => record["languages"]
+      }
+      |> reject_nil()
+    ]
+  end
+
+  defp canvas_text(_base, _n, _record), do: nil
 
   @doc """
   A Presentation 2 image service reference as Presentation 3 expects it:

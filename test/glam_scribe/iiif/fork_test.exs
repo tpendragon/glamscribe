@@ -146,6 +146,20 @@ defmodule GlamScribe.IIIF.ForkTest do
 
     assert [%{"profile" => "http://iiif.io/api/image/2/level2.json"}] = body1["service"]
     assert c1["label"] == %{"none" => ["[2]"]}
+
+    # each read canvas's own text, for viewers that show a page's transcript
+    r0 = Enum.find(records, &(&1["canvas_index"] == 0))
+    assert is_binary(r0["text"]) and r0["text"] != ""
+
+    assert [
+             %{
+               "id" => @base <> "/canvas/0/text.txt",
+               "type" => "Text",
+               "format" => "text/plain"
+             } = rendering
+           ] = c0["rendering"]
+
+    assert rendering["language"] == r0["languages"]
   end
 
   test "a source that reordered its canvases: the OCR follows its canvas, not its position",
@@ -363,8 +377,9 @@ defmodule GlamScribe.IIIF.ForkTest do
            ]
 
     assert [c0] = m["items"]
-    # no record for the canvas: an empty annotation page
+    # no record for the canvas: an empty annotation page, and no text yet
     assert [%{"items" => []}] = c0["annotations"]
+    refute Map.has_key?(c0, "rendering")
   end
 
   test "no source: canvases rebuilt from stored pages", %{
