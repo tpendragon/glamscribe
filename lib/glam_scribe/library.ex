@@ -56,6 +56,9 @@ defmodule GlamScribe.Library do
       {:ok, m} ->
         with {:ok, item} <- ingest_manifest(m, opts), do: {:ok, [item]}
 
+      {:error, {:multi_volume, %{volumes: []}}} ->
+        {:error, "that is a collection of collections: request it on /request instead"}
+
       {:error, {:multi_volume, %{label: work, volumes: urls}}} ->
         ingest_volumes(work, urls, opts)
 

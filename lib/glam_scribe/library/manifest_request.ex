@@ -3,8 +3,11 @@ defmodule GlamScribe.Library.ManifestRequest do
   Someone's request that a manifest be queued (`GlamScribe.ManifestRequests`).
 
   `status`: `"pending"` (waiting for its institution's approval, or for the
-  ingest job), `"queued"` (the item exists; `item_id`), `"rejected"` (by an
-  admin) or `"failed"` (the manifest couldn't be read; `error`).
+  ingest job), `"queued"` (the item exists; `item_id`), `"collection"` (the
+  link was a IIIF Collection, titled `label`: each of its members is
+  requested on its own, a child request with this one as `parent`),
+  `"rejected"` (by an admin) or `"failed"` (the manifest couldn't be read;
+  `error`).
 
   `public_id` is the requester's handle on it (`/request/:public_id`);
   `email` and `note` are only shown to admins; `ip_hash` is an HMAC of the
@@ -22,9 +25,12 @@ defmodule GlamScribe.Library.ManifestRequest do
     field :email, :string
     field :ip_hash, :string
     field :decided_by, :string
+    field :label, :string
 
     belongs_to :institution, GlamScribe.Library.Institution
     belongs_to :item, GlamScribe.Library.Item, type: :string
+    belongs_to :parent, __MODULE__
+    has_many :children, __MODULE__, foreign_key: :parent_id
     timestamps()
   end
 

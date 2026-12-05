@@ -17,6 +17,15 @@ defmodule GlamScribe.ManifestRequests do
   exists only links the request to it: requests never re-offer or reset an
   existing item's pages.
 
+  A link to a IIIF Collection (a library's collection, or a work in several
+  volumes) becomes a `"collection"` request (`label` its title): each
+  manifest or collection it lists is requested on its own, a child request
+  (`parent_id`) that goes through the same checks and waits for its own
+  domain's approval, 5 s apart. Its items are labelled with the
+  collection's title in front (`GlamScribe.Library.volume_label/2`), as an
+  admin's multi-volume ingest does. Collections nest at most 3 deep,
+  and one may list at most `:max_collection_members` (default 10,000).
+
   Limits (`config :glam_scribe, GlamScribe.ManifestRequests`):
   `:per_ip_per_hour` (default 10) new requests per client address (or
   `:trusted_per_hour`, default 500, per admin-issued token: the API's
@@ -37,6 +46,13 @@ defmodule GlamScribe.ManifestRequests do
   def per_ip_per_hour, do: Keyword.get(config(), :per_ip_per_hour, 10)
   def pending_per_domain, do: Keyword.get(config(), :pending_per_domain, 50)
   def trusted_per_hour, do: Keyword.get(config(), :trusted_per_hour, 500)
+  def max_collection_members, do: Keyword.get(config(), :max_collection_members, 10_000)
+
+  # between the ingest jobs of a collection's members (each fetch also waits
+  # for the host's slot, `GlamScribe.HostThrottle`)
+  @child_spacing_s 5
+  # a collection's members' members' ... : the top request is depth 0
+  @max_depth 3
 
   @doc "An empty request changeset, for the form."
   def change(attrs \\ %{}), do: ManifestRequest.changeset(%ManifestRequest{}, attrs)
@@ -63,7 +79,7 @@ defmodule GlamScribe.ManifestRequests do
          {:ok, inst} <- check_institution(cs, checked.domain) do
       cond do
         req = Repo.get_by(ManifestRequest, url: checked.url, status: "pending") ->
-          {:ok, Repo.preload(req, [:institution, :item])}
+          {:ok, Repo.preload(req, [:institution, :item, :parent])}
 
         item = Repo.get_by(Item, manifest_url: checked.url) ->
           insert(cs, checked.url, inst, ip, limit, now_ms,
@@ -135,7 +151,7 @@ defmodule GlamScribe.ManifestRequests do
 
     # only requests we keep count toward the hourly limit
     RateLimiter.hit(key, per_hour, @hour_ms, now_ms)
-    {:ok, Repo.preload(req, [:institution, :item])}
+    {:ok, Repo.preload(req, [:institution, :item, :parent])}
   end
 
   defp pending_count(inst),
@@ -158,31 +174,65 @@ defmodule GlamScribe.ManifestRequests do
 
   # ---- reading ------------------------------------------------------------------
 
-  @doc "A request by its public id (with institution and item); `Ecto.NoResultsError` if unknown."
+  @doc """
+  A request by its public id (with institution, item and the collection
+  it's a member of); `Ecto.NoResultsError` if unknown.
+  """
   def get_by_public_id!(public_id) when is_binary(public_id) do
     ManifestRequest
     |> Repo.get_by!(public_id: public_id)
-    |> Repo.preload([:institution, :item])
+    |> Repo.preload([:institution, :item, :parent])
   end
 
-  @doc "A request by its public id (with institution and item), or nil."
+  @doc "A request by its public id (as `get_by_public_id!/1`), or nil."
   def get_by_public_id(public_id) when is_binary(public_id) do
     case Repo.get_by(ManifestRequest, public_id: public_id) do
       nil -> nil
-      req -> Repo.preload(req, [:institution, :item])
+      req -> Repo.preload(req, [:institution, :item, :parent])
     end
   end
 
   @doc "A request by id (with institution and item), or nil."
-  def get(id), do: ManifestRequest |> Repo.get(id) |> Repo.preload([:institution, :item])
+  def get(id), do: ManifestRequest |> Repo.get(id) |> Repo.preload([:institution, :item, :parent])
 
-  @doc "The newest requests (any status), with institution and item."
+  @doc """
+  The newest requests (any status) that people sent, with institution and
+  item: a collection's members aren't listed (`child_counts/1`).
+  """
   def list_recent(limit \\ 50) do
     Repo.all(
       from r in ManifestRequest,
+        where: is_nil(r.parent_id),
         order_by: [desc: r.id],
         limit: ^limit,
-        preload: [:institution, :item]
+        preload: [:institution, :item, :parent]
+    )
+  end
+
+  @doc """
+  How many of each collection request's members are in each status:
+  `%{request_id => %{status => count}}` for `ids`.
+  """
+  def child_counts(ids) do
+    from(r in ManifestRequest,
+      where: r.parent_id in ^ids,
+      group_by: [r.parent_id, r.status],
+      select: {r.parent_id, r.status, count()}
+    )
+    |> Repo.all()
+    |> Enum.reduce(%{}, fn {parent, status, n}, acc ->
+      Map.update(acc, parent, %{status => n}, &Map.put(&1, status, n))
+    end)
+  end
+
+  @doc "A collection request's first `limit` members, in its order, with their items."
+  def list_children(%ManifestRequest{id: id}, limit \\ 200) do
+    Repo.all(
+      from r in ManifestRequest,
+        where: r.parent_id == ^id,
+        order_by: r.id,
+        limit: ^limit,
+        preload: [:item]
     )
   end
 
@@ -230,6 +280,26 @@ defmodule GlamScribe.ManifestRequests do
 
   def retry(%ManifestRequest{} = req), do: {:error, {:not_failed, req.status}}
 
+  @doc """
+  Try a collection request's failed members again (an admin), spaced like
+  the first time: `{:ok, count}`.
+  """
+  def retry_failed_children(%ManifestRequest{id: id}) do
+    failed =
+      Repo.all(
+        from r in ManifestRequest,
+          where: r.parent_id == ^id and r.status == "failed",
+          order_by: r.id
+      )
+
+    for {req, i} <- Enum.with_index(failed) do
+      req |> Changeset.change(status: "pending", error: nil) |> Repo.update!()
+      enqueue(req, schedule_in: i * @child_spacing_s)
+    end
+
+    {:ok, length(failed)}
+  end
+
   # ---- ingest ----------------------------------------------------------------------
 
   @doc """
@@ -244,11 +314,12 @@ defmodule GlamScribe.ManifestRequests do
   `error` says we'll try again, and the result is `{:error, {:busy,
   reason}}`.
 
-  `:resolve` (tests) looks hosts up instead of DNS
+  `:max_members` (tests) overrides `max_collection_members/0`. `:resolve`
+  (tests) looks hosts up instead of DNS
   (`GlamScribe.PublicAddress.resolve/1`; `config :glam_scribe, :request_resolve`).
   """
   def ingest(%ManifestRequest{} = req, opts \\ []) do
-    req = Repo.preload(req, [:institution, :item], force: true)
+    req = Repo.preload(req, [:institution, :item, :parent], force: true)
 
     cond do
       req.status != "pending" ->
@@ -265,11 +336,12 @@ defmodule GlamScribe.ManifestRequests do
           opts[:resolve] ||
             Application.get_env(:glam_scribe, :request_resolve, &PublicAddress.resolve/1)
 
-        fetch_and_ingest(req, Keyword.get(opts, :final, true), resolve)
+        max = opts[:max_members] || max_collection_members()
+        fetch_and_ingest(req, Keyword.get(opts, :final, true), resolve, max)
     end
   end
 
-  defp fetch_and_ingest(req, final?, resolve) do
+  defp fetch_and_ingest(req, final?, resolve, max) do
     case fetch(req.url, req.institution.domain, resolve) do
       {:ok, m} ->
         case Repo.get(Item, m.id) do
@@ -278,9 +350,14 @@ defmodule GlamScribe.ManifestRequests do
             queued(req, item)
 
           nil ->
+            work = req.parent && req.parent.label
+            m = %{m | label: Library.volume_label(m.label, work)}
             {:ok, item} = Library.ingest_manifest(m, institution: req.institution)
             queued(req, item)
         end
+
+      {:error, {:multi_volume, collection}} ->
+        expand(req, collection, max)
 
       {:error, reason} ->
         if busy?(reason) and not final? do
@@ -348,11 +425,94 @@ defmodule GlamScribe.ManifestRequests do
     end
   end
 
+  # a IIIF Collection: request each member on its own
+  defp expand(req, %{label: label, volumes: volumes, collections: collections}, max) do
+    urls = Enum.uniq(volumes ++ collections)
+
+    cond do
+      depth(req) >= @max_depth ->
+        failed(req, describe(:too_deep))
+
+      length(urls) > max ->
+        failed(req, describe({:too_many, length(urls), max}))
+
+      true ->
+        {:ok, n} = Repo.transaction(fn -> request_members(req, urls) end)
+        Logger.info("manifest request #{req.id}: a collection of #{length(urls)}; #{n} requested")
+
+        req
+        |> Changeset.change(status: "collection", label: label, error: nil)
+        |> Repo.update!()
+        |> Repo.preload([:institution, :item, :parent], force: true)
+        |> then(&{:ok, &1})
+    end
+  end
+
+  defp depth(%ManifestRequest{parent_id: nil}), do: 0
+  defp depth(%ManifestRequest{parent_id: id}), do: 1 + depth(Repo.get!(ManifestRequest, id))
+
+  # the members that pass the request checks (a collection's own links are
+  # often http: asked for over https), each in its domain's institution;
+  # none for a rejected domain or a link already waiting. Returns how many
+  # were requested.
+  defp request_members(req, urls) do
+    {_insts, _scheduled, n} =
+      for url <- urls,
+          {:ok, checked} <- [Institutions.validate_request_url(https(url))],
+          reduce: {%{}, 0, 0} do
+        {insts, scheduled, n} ->
+          inst = insts[checked.domain] || Institutions.ensure_requested(checked.domain)
+          insts = Map.put(insts, checked.domain, inst)
+
+          case request_member(req, checked.url, inst, scheduled) do
+            :skipped -> {insts, scheduled, n}
+            :queued -> {insts, scheduled, n + 1}
+            :enqueued -> {insts, scheduled + 1, n + 1}
+          end
+      end
+
+    n
+  end
+
+  defp request_member(_req, _url, %Institution{status: "rejected"}, _scheduled), do: :skipped
+
+  defp request_member(req, url, inst, scheduled) do
+    fields = [
+      public_id: Base.url_encode64(:crypto.strong_rand_bytes(12), padding: false),
+      url: url,
+      institution_id: inst.id,
+      ip_hash: req.ip_hash,
+      parent_id: req.id
+    ]
+
+    cond do
+      Repo.exists?(from r in ManifestRequest, where: r.url == ^url and r.status == "pending") ->
+        :skipped
+
+      item = Repo.get_by(Item, manifest_url: url) ->
+        Repo.insert!(struct(ManifestRequest, fields ++ [status: "queued", item_id: item.id]))
+        :queued
+
+      true ->
+        child = Repo.insert!(struct(ManifestRequest, fields))
+
+        if inst.status == "approved" do
+          enqueue(child, schedule_in: scheduled * @child_spacing_s)
+          :enqueued
+        else
+          :queued
+        end
+    end
+  end
+
+  defp https("http://" <> rest), do: "https://" <> rest
+  defp https(url), do: url
+
   defp queued(req, item) do
     req
     |> Changeset.change(status: "queued", item_id: item.id, error: nil)
     |> Repo.update!()
-    |> Repo.preload([:institution, :item], force: true)
+    |> Repo.preload([:institution, :item, :parent], force: true)
     |> then(&{:ok, &1})
   end
 
@@ -373,8 +533,12 @@ defmodule GlamScribe.ManifestRequests do
   def describe(:timeout), do: "The website took too long to answer."
   def describe(:too_many_redirects), do: "The link redirects too many times."
 
-  def describe({:multi_volume, _}),
-    do: "The link leads to a work in several volumes; please request one volume's manifest."
+  def describe(:too_deep),
+    do: "The link leads to collections inside collections, too many levels deep for us."
+
+  def describe({:too_many, n, max}),
+    do:
+      "The collection lists #{n} items, more than we take at once (#{max}). Please request its parts."
 
   def describe({:not_public, host}),
     do: "#{String.slice(host, 0, 200)} isn't a website on the public internet."

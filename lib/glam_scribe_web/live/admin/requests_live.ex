@@ -7,7 +7,9 @@ defmodule GlamScribeWeb.Admin.RequestsLive do
     * Domains waiting for a decision, with their pending request count and
       a few of the requested URLs: approve (its pending requests are
       enqueued for ingest) or reject (they are rejected).
-    * Recent requests: reject a single pending one.
+    * Recent requests: reject a single pending one, retry a failed one; a
+      collection's members aren't listed one by one, only counted, and
+      its failed ones can be retried together.
     * Every institution: rename (its display name in the library and on
       the contribute page).
 
@@ -41,6 +43,7 @@ defmodule GlamScribeWeb.Admin.RequestsLive do
     socket
     |> assign(:pending_count, length(pending))
     |> assign(:request_count, length(requests))
+    |> assign(:member_counts, ManifestRequests.child_counts(Enum.map(requests, & &1.id)))
     |> stream(:pending_domains, pending, reset: true)
     |> stream(:institutions, institutions, reset: true)
     |> stream(:requests, requests, reset: true)
@@ -93,6 +96,16 @@ defmodule GlamScribeWeb.Admin.RequestsLive do
 
       _ ->
         {:noreply, put_flash(socket, :error, "No such request.")}
+    end
+  end
+
+  defp admin_event("retry_members", %{"id" => id}, socket) do
+    with {id, ""} <- Integer.parse(to_string(id)),
+         %{status: "collection"} = req <- ManifestRequests.get(id) do
+      {:ok, n} = ManifestRequests.retry_failed_children(req)
+      {:noreply, socket |> put_flash(:info, "Trying #{n} of its items again.") |> load()}
+    else
+      _ -> {:noreply, put_flash(socket, :error, "No such collection request.")}
     end
   end
 
@@ -263,6 +276,13 @@ defmodule GlamScribeWeb.Admin.RequestsLive do
                       item
                     </.link>
                     <p :if={r.error} class="mt-0.5 max-w-xs text-[11px] text-rose-800">{r.error}</p>
+                    <p
+                      :if={r.status == "collection"}
+                      id={"request-members-#{r.id}"}
+                      class="mt-0.5 max-w-xs text-[11px] text-stone-700"
+                    >
+                      {r.label}: {member_summary(Map.get(@member_counts, r.id, %{}))}
+                    </p>
                   </td>
                   <td class="max-w-xs py-1.5 pr-3 text-xs text-stone-700">
                     <p :if={r.note} class="line-clamp-3">{r.note}</p>
@@ -280,6 +300,15 @@ defmodule GlamScribeWeb.Admin.RequestsLive do
                       class="text-xs text-red-800 transition hover:underline"
                     >
                       reject
+                    </button>
+                    <button
+                      :if={Map.get(@member_counts, r.id, %{})["failed"]}
+                      id={"retry-members-#{r.id}"}
+                      phx-click="retry_members"
+                      phx-value-id={r.id}
+                      class="text-xs text-stone-700 transition hover:underline"
+                    >
+                      retry failed items
                     </button>
                     <button
                       :if={r.status == "failed"}
@@ -375,8 +404,15 @@ defmodule GlamScribeWeb.Admin.RequestsLive do
   end
 
   defp badge("approved"), do: "bg-emerald-50 text-emerald-800"
-  defp badge("queued"), do: "bg-emerald-50 text-emerald-800"
+  defp badge(s) when s in ["queued", "collection"], do: "bg-emerald-50 text-emerald-800"
   defp badge("pending"), do: "bg-amber-50 text-amber-900"
   defp badge("failed"), do: "bg-rose-50 text-rose-800"
   defp badge(_rejected), do: "bg-stone-100 text-stone-700"
+
+  # "103 items: 90 queued, 10 pending, 3 failed"
+  defp member_summary(counts) do
+    total = counts |> Map.values() |> Enum.sum()
+    by = counts |> Enum.sort() |> Enum.map_join(", ", fn {status, n} -> "#{n} #{status}" end)
+    "#{total} items" <> if(by == "", do: "", else: ": " <> by)
+  end
 end

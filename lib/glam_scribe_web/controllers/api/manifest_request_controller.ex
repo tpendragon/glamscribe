@@ -20,11 +20,18 @@ defmodule GlamScribeWeb.Api.ManifestRequestController do
       GET /api/v1/manifest_requests/:id   -> 200 a request | 404
 
       a request:
-        {"id", "url", "status": "pending" | "queued" | "failed" | "rejected",
+        {"id", "url",
+         "status": "pending" | "queued" | "collection" | "failed" | "rejected",
          "error": nil | "...",
          "institution": {"domain", "name", "status": "pending" | "approved" | ...},
          "item": nil | {"id", "label", "url"},
+         "label": nil | the collection's title,
+         "members": nil | {"queued": n, "pending": n, ...}  (a collection's),
+         "parent": nil | the status_url of the collection it's a member of,
          "status_url", "page_url"}
+
+  A link to a IIIF Collection becomes `"collection"`: each manifest (or
+  collection) it lists is requested on its own, with the same checks.
 
   A request for an institution we haven't approved stays `pending`, and
   nothing is fetched from it, until an admin approves the institution.
@@ -104,10 +111,17 @@ defmodule GlamScribeWeb.Api.ManifestRequestController do
       },
       item:
         req.item && %{id: req.item.id, label: req.item.label, url: url(~p"/items/#{req.item.id}")},
+      # a IIIF Collection: its title, and how many of its members (each a
+      # request of its own) are in each status
+      label: req.label,
+      members: if(req.status == "collection", do: members(req)),
+      parent: req.parent && url(~p"/api/v1/manifest_requests/#{req.parent.public_id}"),
       status_url: url(~p"/api/v1/manifest_requests/#{req.public_id}"),
       page_url: url(~p"/request/#{req.public_id}")
     }
   end
+
+  defp members(req), do: Map.get(ManifestRequests.child_counts([req.id]), req.id, %{})
 
   defp errors(cs) do
     Ecto.Changeset.traverse_errors(cs, fn {msg, opts} ->

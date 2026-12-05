@@ -55,17 +55,25 @@ defmodule GlamScribe.IIIF do
   `:source`, the fetched document (`fetch_document/2`), so the caller can
   store it (`GlamScribe.IIIF.ManifestStore.put/2`).
 
-  A multi-volume work is a IIIF Collection of manifests, one per volume:
-  `{:error, {:multi_volume, %{label: work_title, volumes: [manifest_url]}}}`
-  (`GlamScribe.Library.ingest_all/2` ingests each). JSON that is neither:
-  `{:error, :not_a_manifest}`.
+  A IIIF Collection (a multi-volume work, one manifest per volume, or a
+  library's collection of items, perhaps of other collections):
+  `{:error, {:multi_volume, %{label: title, volumes: [manifest_url],
+  collections: [collection_url]}}}` (`GlamScribe.Library.ingest_all/2`
+  ingests each volume; `GlamScribe.ManifestRequests` requests each member).
+  JSON that is neither, or an empty collection: `{:error, :not_a_manifest}`.
   """
   def fetch_manifest(url, opts \\ []) do
     with {:ok, doc} <- fetch_document(url, opts) do
-      case volumes(doc.json) do
-        nil -> parsed(doc, url)
-        [] -> {:error, :not_a_manifest}
-        urls -> {:error, {:multi_volume, %{label: label(doc.json["label"]), volumes: urls}}}
+      case {volumes(doc.json), collections(doc.json)} do
+        {nil, _} ->
+          parsed(doc, url)
+
+        {[], []} ->
+          {:error, :not_a_manifest}
+
+        {urls, nested} ->
+          {:error,
+           {:multi_volume, %{label: label(doc.json["label"]), volumes: urls, collections: nested}}}
       end
     end
   end
@@ -78,16 +86,41 @@ defmodule GlamScribe.IIIF do
   end
 
   @doc """
-  The volume manifests of a IIIF Collection (v2 `manifests`, v3 `items` of
-  type Manifest), or nil for anything that isn't a collection.
+  The manifests of a IIIF Collection (v2 `manifests`, or `members` of type
+  `sc:Manifest`; v3 `items` of type Manifest), or nil for anything that
+  isn't a collection.
   """
   def volumes(%{"manifests" => ms}) when is_list(ms),
     do: for(%{"@id" => u} <- ms, is_binary(u), do: u)
+
+  def volumes(%{"members" => ms}) when is_list(ms), do: members(ms, "sc:Manifest")
+  def volumes(%{"collections" => cs}) when is_list(cs), do: []
 
   def volumes(%{"type" => "Collection", "items" => items}) when is_list(items),
     do: for(%{"type" => "Manifest", "id" => u} <- items, is_binary(u), do: u)
 
   def volumes(_), do: nil
+
+  @doc """
+  The collections a IIIF Collection lists (v2 `collections`, or `members`
+  of type `sc:Collection`; v3 `items` of type Collection): `[]` for none.
+
+      iex> GlamScribe.IIIF.collections(%{"collections" => [%{"@id" => "https://x.org/c1"}], "members" => [%{"@type" => "sc:Collection", "@id" => "https://x.org/c2"}]})
+      ["https://x.org/c1", "https://x.org/c2"]
+      iex> GlamScribe.IIIF.collections(%{"type" => "Collection", "items" => [%{"type" => "Collection", "id" => "https://x.org/c"}, %{"type" => "Manifest", "id" => "https://x.org/m"}]})
+      ["https://x.org/c"]
+      iex> GlamScribe.IIIF.collections(%{"label" => "a manifest"})
+      []
+  """
+  def collections(%{"type" => "Collection", "items" => items}) when is_list(items),
+    do: for(%{"type" => "Collection", "id" => u} <- items, is_binary(u), do: u)
+
+  def collections(json) when is_map(json) do
+    v2 = for %{"@id" => u} <- List.wrap(json["collections"]), is_binary(u), do: u
+    v2 ++ members(List.wrap(json["members"]), "sc:Collection")
+  end
+
+  defp members(ms, type), do: for(%{"@type" => ^type, "@id" => u} <- ms, is_binary(u), do: u)
 
   @max_bytes 20 * 1024 * 1024
 

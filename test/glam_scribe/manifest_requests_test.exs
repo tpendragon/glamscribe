@@ -276,7 +276,6 @@ defmodule GlamScribe.ManifestRequestsTest do
         {%{@yale => %{"something" => "else"}}, "IIIF manifest"},
         # manifest-shaped but unreadable
         {%{@yale => %{"sequences" => [1]}}, "IIIF manifest"},
-        {%{@yale => %{"manifests" => [%{"@id" => "https://yale.edu/v1"}]}}, "several volumes"},
         {%{@yale => {:redirect, @yale}}, "too many"}
       ]
 

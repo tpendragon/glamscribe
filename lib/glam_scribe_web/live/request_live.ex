@@ -33,9 +33,14 @@ defmodule GlamScribeWeb.RequestLive do
 
   defp apply_action(%{assigns: %{live_action: :show}} = socket, %{"public_id" => id}) do
     # an unknown id is a 404 (Ecto.NoResultsError)
+    req = ManifestRequests.get_by_public_id!(id)
+    members = if req.status == "collection", do: ManifestRequests.list_children(req), else: []
+
     socket
     |> assign(:page_title, "Your request")
-    |> assign(:request, ManifestRequests.get_by_public_id!(id))
+    |> assign(:request, req)
+    |> assign(:counts, Map.get(ManifestRequests.child_counts([req.id]), req.id, %{}))
+    |> stream(:members, members, reset: true)
   end
 
   @impl true
@@ -94,7 +99,7 @@ defmodule GlamScribeWeb.RequestLive do
               field={@form[:url]}
               type="url"
               label="Link to the item"
-              hint="Copy the address of the item's IIIF manifest from the library's website. It must start with https://."
+              hint="Copy the address of the item's IIIF manifest from the library's website, or of a IIIF collection to ask for all of its items. It must start with https://."
               placeholder="https://library.example.edu/iiif/item/manifest"
               autocomplete="off"
               required
@@ -203,6 +208,9 @@ defmodule GlamScribeWeb.RequestLive do
           <p :if={@request.status == "failed" && @request.error} id="request-error" class="mt-2">
             {@request.error}
           </p>
+          <p :if={@request.status == "collection"} id="request-collection-counts" class="mt-2">
+            {collection_counts(@counts)}
+          </p>
           <.link
             :if={@request.item}
             id="request-item-link"
@@ -222,9 +230,53 @@ defmodule GlamScribeWeb.RequestLive do
             {@request.institution.name}
             <span class="text-stone-600">({@request.institution.domain})</span>
           </dd>
+          <dt :if={@request.label} class="font-medium text-stone-600">Collection</dt>
+          <dd :if={@request.label} id="request-label" class="text-stone-900">{@request.label}</dd>
+          <dt :if={@request.parent} class="font-medium text-stone-600">Part of</dt>
+          <dd :if={@request.parent} class="text-stone-900">
+            <.link
+              id="request-parent-link"
+              navigate={~p"/request/#{@request.parent.public_id}"}
+              class="underline underline-offset-4"
+            >
+              {@request.parent.label || @request.parent.url}
+            </.link>
+          </dd>
           <dt class="font-medium text-stone-600">Sent</dt>
           <dd class="text-stone-900">{Calendar.strftime(@request.inserted_at, "%-d %B %Y")}</dd>
         </dl>
+
+        <section :if={@request.status == "collection"} aria-labelledby="members-heading" class="mt-8">
+          <h2 id="members-heading" class="font-text text-xl text-stone-900">In this collection</h2>
+          <ul
+            id="request-members"
+            phx-update="stream"
+            class="mt-3 divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white text-sm"
+          >
+            <li id="request-members-empty" class="hidden px-4 py-3 text-stone-600 only:block">
+              Nothing in it could be requested.
+            </li>
+            <li
+              :for={{dom_id, m} <- @streams.members}
+              id={dom_id}
+              class="flex items-center justify-between gap-3 px-4 py-2 transition hover:bg-stone-50"
+            >
+              <.link
+                navigate={if m.item, do: ~p"/items/#{m.item_id}", else: ~p"/request/#{m.public_id}"}
+                class="min-w-0 truncate text-stone-900 underline-offset-4 hover:underline"
+                title={m.url}
+              >
+                {(m.item && m.item.label) || m.label || m.url}
+              </.link>
+              <span class={[
+                "shrink-0 rounded-full border px-2 py-0.5 text-xs",
+                status_class(m.status)
+              ]}>
+                {member_status(m.status)}
+              </span>
+            </li>
+          </ul>
+        </section>
 
         <p class="mt-8 flex flex-wrap gap-4 text-sm">
           <.link
@@ -248,6 +300,7 @@ defmodule GlamScribeWeb.RequestLive do
       "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 shadow-xs transition placeholder:text-stone-500 hover:border-stone-400 focus:border-amber-600 focus:outline-none focus:ring-4 focus:ring-amber-500/15"
 
   defp status_title(%{status: "queued"}), do: "Added to the queue"
+  defp status_title(%{status: "collection"}), do: "Collection added"
   defp status_title(%{status: "rejected"}), do: "We can't add this one"
   defp status_title(%{status: "failed"}), do: "We couldn't read this link"
   defp status_title(%{institution: %{status: "approved"}}), do: "Adding it to the queue"
@@ -255,6 +308,10 @@ defmodule GlamScribeWeb.RequestLive do
 
   defp status_text(%{status: "queued"}),
     do: "The item is in the library. Volunteers will turn its pages into text as they go."
+
+  defp status_text(%{status: "collection"}),
+    do:
+      "The link is a collection, so we asked for each of its items on its own. Each one joins the queue as we fetch it."
 
   defp status_text(%{status: "rejected"}),
     do: "We looked at this request and decided not to add it. Thank you for suggesting it."
@@ -270,8 +327,31 @@ defmodule GlamScribeWeb.RequestLive do
     do:
       "We haven't worked with #{inst.name} (#{inst.domain}) before, so a person will check it first. We won't visit the link until then."
 
-  defp status_class("queued"), do: "border-emerald-200 bg-emerald-50 text-emerald-950"
+  defp status_class(s) when s in ["queued", "collection"],
+    do: "border-emerald-200 bg-emerald-50 text-emerald-950"
+
   defp status_class("rejected"), do: "border-stone-300 bg-stone-100 text-stone-900"
   defp status_class("failed"), do: "border-rose-200 bg-rose-50 text-rose-950"
   defp status_class(_), do: "border-amber-200 bg-amber-50 text-amber-950"
+
+  defp member_status("queued"), do: "in the library"
+  defp member_status("collection"), do: "a collection"
+  defp member_status("pending"), do: "waiting"
+  defp member_status(other), do: other
+
+  # "4 items · 2 in the library · 1 waiting · 1 we couldn't read"
+  defp collection_counts(counts) do
+    total = counts |> Map.values() |> Enum.sum()
+    queued = Map.get(counts, "queued", 0) + Map.get(counts, "collection", 0)
+
+    [
+      "#{total} #{if total == 1, do: "item", else: "items"}",
+      "#{queued} in the library",
+      counts["pending"] && "#{counts["pending"]} waiting",
+      counts["failed"] && "#{counts["failed"]} we couldn't read",
+      counts["rejected"] && "#{counts["rejected"]} turned down"
+    ]
+    |> Enum.reject(&is_nil/1)
+    |> Enum.join(" · ")
+  end
 end

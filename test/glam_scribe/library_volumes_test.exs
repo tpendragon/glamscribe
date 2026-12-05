@@ -85,12 +85,26 @@ defmodule GlamScribe.LibraryVolumesTest do
       assert IIIF.volumes(v3) == ["https://example.org/v1"]
       assert IIIF.volumes(%{"manifests" => [%{"label" => "no id"}]}) == []
       assert IIIF.volumes(%{"items" => []}) == nil
+      assert IIIF.volumes(%{"collections" => [%{"@id" => "https://example.org/c"}]}) == []
+
+      assert IIIF.volumes(%{
+               "members" => [
+                 %{"@type" => "sc:Manifest", "@id" => "https://example.org/m"},
+                 %{"@type" => "sc:Collection", "@id" => "https://example.org/c"}
+               ]
+             }) == ["https://example.org/m"]
 
       for {body, want} <- [
             {%{"manifests" => []}, {:error, :not_a_manifest}},
             {%{"hello" => "world"}, {:error, :not_a_manifest}},
             {v3,
-             {:error, {:multi_volume, %{label: "A work", volumes: ["https://example.org/v1"]}}}}
+             {:error,
+              {:multi_volume,
+               %{
+                 label: "A work",
+                 volumes: ["https://example.org/v1"],
+                 collections: ["https://example.org/nested"]
+               }}}}
           ] do
         HTTPStub.stub(&Req.Test.json(&1, body))
         assert IIIF.fetch_manifest("https://example.org/x/manifest") == want
@@ -130,6 +144,13 @@ defmodule GlamScribe.LibraryVolumesTest do
       # neither volume's manifest was fetched again
       refute_received {:fetched, "/concern/scanned_resources/" <> @vol1 <> _}
       refute_received {:fetched, "/concern/scanned_resources/" <> @vol2 <> _}
+    end
+
+    test "a collection of collections isn't ingested here" do
+      HTTPStub.stub(&Req.Test.json(&1, %{"collections" => [%{"@id" => "https://example.org/c"}]}))
+
+      assert {:error, msg} = Library.ingest_all("https://example.org/top/manifest")
+      assert msg =~ "collection of collections"
     end
 
     test "a volume that can't be fetched stops the work, naming it" do
