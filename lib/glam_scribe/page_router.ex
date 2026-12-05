@@ -22,7 +22,10 @@ defmodule GlamScribe.PageRouter do
     "page_max_side" => :page_max_side,
     "max_pixels" => :max_pixels,
     "max_new_tokens" => :max_new_tokens,
-    "dry" => :dry
+    "dry" => :dry,
+    # another prompt than the model's own, on a whole-page read (LightOnOCR-3's
+    # "grounding": boxes per block, GlamScribe.ModelBlocks)
+    "prompt" => :prompt
   }
 
   @doc """

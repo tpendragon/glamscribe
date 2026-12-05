@@ -1,0 +1,265 @@
+{
+  "model": "tpendragon/LightOnOCR-3-1B-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1540,
+  "regionMode": false,
+  "cropMax": 1540,
+  "prompt": "grounding",
+  "load_ms": 2686.2100000083447,
+  "results": [
+    {
+      "spec": "table_es__706be4aa_010",
+      "text": "![text](97,77,894,110) Pero un mayor desglose del tramo de Extrema Pobreza (del 1 al 9 veintil) revela aun mayores inequidades en la distribución del ingreso como se puede observar del Cuadro No.6.\n\n![caption](440,129,555,145) Cuadro No.6\n\n![caption](195,148,796,164) Hogares y Personas con Ingreso Medio Diario inferior a 1\\$ estadounidense\n\n![table](182,162,806,335) <table>\n  <thead>\n    <tr>\n      <th>Veintiles</th>\n      <th>Hogares</th>\n      <th>Personas</th>\n      <th>Ingreso Medio diario Percápita (Lps.)</th>\n      <th>Ingreso Medio diario Percápita (US&dollar;)</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>1</td>\n      <td>66,846</td>\n      <td>435,142</td>\n      <td>1.45</td>\n      <td>0.09</td>\n    </tr>\n    <tr>\n      <td>2</td>\n      <td>66,942</td>\n      <td>439,059</td>\n      <td>3.52</td>\n      <td>0.21</td>\n    </tr>\n    <tr>\n      <td>3</td>\n      <td>67,109</td>\n      <td>418,311</td>\n      <td>5.35</td>\n      <td>0.32</td>\n    </tr>\n    <tr>\n      <td>4</td>\n      <td>67,034</td>\n      <td>395,727</td>\n      <td>7.24</td>\n      <td>0.44</td>\n    </tr>\n    <tr>\n      <td>5</td>\n      <td>66,445</td>\n      <td>372,673</td>\n      <td>9.24</td>\n      <td>0.56</td>\n    </tr>\n    <tr>\n      <td>6</td>\n      <td>67,106</td>\n      <td>379,768</td>\n      <td>11.39</td>\n      <td>0.69</td>\n    </tr>\n    <tr>\n      <td>7</td>\n      <td>66,772</td>\n      <td>366,314</td>\n      <td>13.78</td>\n      <td>0.84</td>\n    </tr>\n    <tr>\n      <td>8</td>\n      <td>67,098</td>\n      <td>362,476</td>\n      <td>16.39</td>\n      <td>0.99</td>\n    </tr>\n    <tr>\n      <td>Total</td>\n      <td>535,352</td>\n      <td>3,169,471</td>\n      <td>-</td>\n      <td>-</td>\n    </tr>\n  </tbody>\n</table>\n\n![text](179,333,510,359) Fuente. Encuesta Permanente de Hogares, Mayo del 2002. 1\\$ Estadounidense = 16.40 de lempira\n\n![text](96,379,894,496) Este cuadro indica que dentro de la población en Extrema Pobreza el estrato del 1 al 8 veintil, integrado por 3,169,471 personas (el 89.7% del total de personas en Extrema Pobreza), tiene ingresos medios inferiores a 1\\$ estadounidense diario. Calculando un Indice de Severidad de Pobreza¹, resulta que de cada 100 personas viviendo en Extrema Pobreza, 90 vive con menos de 1 \\$ estadounidense al día. Probablemente buena parte de estos hogares y personas se encuentren en el ámbito rural, en donde la población de estos estratos, por lo general, no tiene permanentemente ingresos monetarios provenientes de remuneraciones y ganancias.\n\n![text](95,512,894,650) La población pobre sin embargo, o sea la que no cubre con su ingreso percápita mensual el costo de la Canasta Básica de 1,101.2 lempiras mensuales, comprende hasta el 13avo veintil y representa 4,848,718 personas. De acuerdo a cálculos efectuados, para que estas personas alcancen la Línea de Pobreza (cubran el costo de la Canasta Básica mensual), requieren disponer de 5,339.4 millones de lempiras mensuales, pero solo disponen de 2,254.5 millones, lo cual significa que habría que trasladar hacia esos sectores recursos por valor de 3,084.9 millones de lempiras mensuales, o sea cerca de 37,018.8 millones de lempiras anuales, el 38.9% del PIB al Costo de Factores del año 2002 que fue de 95,141.0 millones de lempiras.\n\n![text](95,670,893,789) La Grafica No.5 se refiere a esta situación, en donde la primer barra representa el ingreso (2,254.5 millones de lempiras) del que dispone actualmente la población pobre (del 1 al 13avo veintil); la segunda barra muestra la cantidad de recursos (3,084.9 millones de lempiras) mensuales que se necesitaría transferir a los 4.8 millones de población pobre para que alcancen la Línea de Pobreza (el Costo de la Canasta Básica Mensual) y la tercera barra (5,339.4 millones de lempiras) es la suma de las dos cantidades anteriores de la que mensualmente debería disponer la población pobre, para cubrir el Costo de la Canasta Básica.\n\n![footnote](96,911,715,925) ¹ Población más pobre (del 1 al 8 veintil) dividido entre la Población en Pobreza Extrema multiplicado por 100\n\n![footer](379,933,588,948) Instituto Nacional de Estadística\n\n![page_number](874,926,896,944) 7\n",
+      "image_size": [
+        1212,
+        1540
+      ],
+      "prompt_tokens": 2490,
+      "new_tokens": 1669,
+      "preprocess_ms": 162.0649999976158,
+      "first_token_ms": 7548.110000014305,
+      "decode_ms": 50080.869999974966,
+      "tok_per_s": 33.30613066428027,
+      "elapsed_ms": 57791.04499998689
+    },
+    {
+      "spec": "table_es__8439a852_009",
+      "text": "![title](131,69,446,89) CUENCAS HIDROGRÁFICAS DE INTERÉS NACIONAL\n\n![text](899,57,955,77) Agua\n\n![title](555,69,899,89) REDUCCION DE CARGA CONTAMINANTE POR PROVINCIAS\n\n![table](551,96,955,438) <table>\n  <thead>\n    <tr>\n      <th>Provincias</th>\n      <th>2002</th>\n      <th></th>\n      <th>2003</th>\n      <th></th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td></td>\n      <td>Carga dispuesta ton DBO/año</td>\n      <td>Carga reducida %</td>\n      <td>Carga dispuesta ton DBO/año</td>\n      <td>Carga reducida %</td>\n    </tr>\n    <tr>\n      <td>Cuba</td>\n      <td>204 495</td>\n      <td>10,8</td>\n      <td>185 060</td>\n      <td>9,0</td>\n    </tr>\n    <tr>\n      <td>Pinar del Río</td>\n      <td>12 738</td>\n      <td>4,2</td>\n      <td>11 865</td>\n      <td>6,0</td>\n    </tr>\n    <tr>\n      <td>La Habana</td>\n      <td>15 030</td>\n      <td>4,0</td>\n      <td>13 405</td>\n      <td>9,3</td>\n    </tr>\n    <tr>\n      <td>Ciudad de La Habana</td>\n      <td>29 759</td>\n      <td>2,9</td>\n      <td>28 501</td>\n      <td>-</td>\n    </tr>\n    <tr>\n      <td>Matanzas</td>\n      <td>30 040</td>\n      <td>28,1</td>\n      <td>23 451</td>\n      <td>6,6</td>\n    </tr>\n    <tr>\n      <td>Villa Clara</td>\n      <td>11 247</td>\n      <td>4,4</td>\n      <td>8 285</td>\n      <td>1,7</td>\n    </tr>\n    <tr>\n      <td>Cienfuegos</td>\n      <td>8 436</td>\n      <td>7,7</td>\n      <td>10 492</td>\n      <td>4,2</td>\n    </tr>\n    <tr>\n      <td>Sancti Spíritus</td>\n      <td>12 003</td>\n      <td>9,4</td>\n      <td>11 111</td>\n      <td>4,8</td>\n    </tr>\n    <tr>\n      <td>Ciego de Avila</td>\n      <td>14 131</td>\n      <td>3,2</td>\n      <td>13 881</td>\n      <td>1,8</td>\n    </tr>\n    <tr>\n      <td>Camagüey</td>\n      <td>10 715</td>\n      <td>13,2</td>\n      <td>10 519</td>\n      <td>16,5</td>\n    </tr>\n    <tr>\n      <td>Las Tunas</td>\n      <td>8 751</td>\n      <td>14,5</td>\n      <td>7 531</td>\n      <td>4,8</td>\n    </tr>\n    <tr>\n      <td>Holguín</td>\n      <td>12 330</td>\n      <td>-</td>\n      <td>10 506</td>\n      <td>6,8</td>\n    </tr>\n    <tr>\n      <td>Granma</td>\n      <td>15 207</td>\n      <td>-</td>\n      <td>12 822</td>\n      <td>8,9</td>\n    </tr>\n    <tr>\n      <td>Santiago de Cuba</td>\n      <td>14 307</td>\n      <td>4,6</td>\n      <td>13 797</td>\n      <td>3,7</td>\n    </tr>\n    <tr>\n      <td>Guantánamo</td>\n      <td>7 830</td>\n      <td>5,4</td>\n      <td>7 021</td>\n      <td>12,1</td>\n    </tr>\n    <tr>\n      <td>Isla de la Juventud</td>\n      <td>1 971</td>\n      <td>33,0</td>\n      <td>1 873</td>\n      <td>5,3</td>\n    </tr>\n  </tbody>\n</table>\n\n![text](564,440,646,456) Fuente: CIGEA\n\n![page_number](909,453,931,472) 14\n\n![title](44,524,398,544) CUENCAS HIDROGRAFICAS DE INTERES NACIONAL, 2003\n\n![text](927,533,958,553) Agua\n\n![table](40,559,957,916) <table>\n  <thead>\n    <tr>\n      <th>Cuencas</th>\n      <th>Provincias que abarcan</th>\n      <th>Extensión superficial (Mha)</th>\n      <th>Población (Mhab)</th>\n      <th>Afectación</th>\n      <th></th>\n      <th>Por salinidad (Mha)</th>\n      <th>Area deforestada (Mha)</th>\n      <th>Focos contaminantes (U)</th>\n      <th>Carga dispuesta (ton DBO/año)</th>\n      <th>Carga reducida (%)</th>\n      <th>Gastos de inversión para el medio ambiente (MP)</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td>Por erosión</td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td>Media (Mha)</td>\n      <td>Fuerte (Mha)</td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Cuba</td>\n      <td></td>\n      <td>11 086,0</td>\n      <td>11 250,9</td>\n      <td>11 236,7</td>\n      <td>762,7</td>\n      <td>1 001,3</td>\n      <td>208,5</td>\n      <td>2 047</td>\n      <td>185 060,0</td>\n      <td>9,0</td>\n      <td>232 985,1</td>\n    </tr>\n    <tr>\n      <td>Porciento CIN/Cuba a)</td>\n      <td></td>\n      <td>15,2</td>\n      <td>22,1</td>\n      <td>4,3</td>\n      <td>35,6</td>\n      <td>16,1</td>\n      <td>33,8</td>\n      <td>24</td>\n      <td>17,7</td>\n      <td>-</td>\n      <td>15,5</td>\n    </tr>\n    <tr>\n     ",
+      "image_size": [
+        1540,
+        1390
+      ],
+      "prompt_tokens": 2815,
+      "new_tokens": 2048,
+      "preprocess_ms": 142.35000002384186,
+      "first_token_ms": 9237.92999997735,
+      "decode_ms": 71246.17500001192,
+      "tok_per_s": 28.731366982152483,
+      "elapsed_ms": 80626.45500001311
+    },
+    {
+      "spec": "table_es__848800b0_005",
+      "text": "![title](190,35,500,90) ## ESTACIÓN TARIJA: PRECIPITACIÓN PLUVIAL$^{(1)}$ ACUMULADA, 2012 - 2018 (En milímetros)\n\n![chart](207,98,496,346) <table>\n  <thead>\n    <tr>\n      <th>Year</th>\n      <th>Precipitación pluvial (En milímetros)</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>2012</td>\n      <td>572</td>\n    </tr>\n    <tr>\n      <td>2013</td>\n      <td>441</td>\n    </tr>\n    <tr>\n      <td>2014</td>\n      <td>486</td>\n    </tr>\n    <tr>\n      <td>2015</td>\n      <td>759</td>\n    </tr>\n    <tr>\n      <td>2016</td>\n      <td>387</td>\n    </tr>\n    <tr>\n      <td>2017</td>\n      <td>496</td>\n    </tr>\n    <tr>\n      <td>2018</td>\n      <td>650</td>\n    </tr>\n  </tbody>\n</table>\n\n![text](224,379,381,425) Fuente: Instituto Nacional de Estadística $^{(1)}$ Un milímetro de precipitación equivale a un litro por metro cuadrado  \n(p) Preliminar\n\n![title](190,438,494,479) ## ESTACIÓN TARIJA: TEMPERATURA MEDIA DEL AMBIENTE, 2018$^{(p)}$\n\n![chart](190,480,496,978) <table>\n  <thead>\n    <tr>\n      <th>Month</th>\n      <th>Max Temp (°C)</th>\n      <th>Min Temp (°C)</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Enero</td>\n      <td>20.6</td>\n      <td>21.1</td>\n    </tr>\n    <tr>\n      <td>Febrero</td>\n      <td>20.2</td>\n      <td>19.1</td>\n    </tr>\n    <tr>\n      <td>Marzo</td>\n      <td>19.9</td>\n      <td>16.1</td>\n    </tr>\n    <tr>\n      <td>Abril</td>\n      <td>20.3</td>\n      <td>13.5</td>\n    </tr>\n    <tr>\n      <td>Mayo</td>\n      <td>17.4</td>\n      <td>14.5</td>\n    </tr>\n    <tr>\n      <td>Junio</td>\n      <td>13.5</td>\n      <td>20.1</td>\n    </tr>\n    <tr>\n      <td>Julio</td>\n      <td>16.1</td>\n      <td>20.5</td>\n    </tr>\n    <tr>\n      <td>Agosto</td>\n      <td>14.5</td>\n      <td>20.5</td>\n    </tr>\n    <tr>\n      <td>Septiembre</td>\n      <td>19.1</td>\n      <td>20.5</td>\n    </tr>\n    <tr>\n      <td>Octubre</td>\n      <td>20.1</td>\n      <td>20.5</td>\n    </tr>\n    <tr>\n      <td>Noviembre</td>\n      <td>20.5</td>\n      <td>20.5</td>\n    </tr>\n    <tr>\n      <td>Diciembre</td>\n      <td>21.1</td>\n      <td>20.5</td>\n    </tr>\n    <tr>\n      <td>Promedio</td>\n      <td>18.6</td>\n      <td>20.5</td>\n    </tr>\n  </tbody>\n</table>\n\n![text](224,936,316,962) Fuente: Instituto Nacional de Estadística  \n(p) Preliminar\n\n![title](531,29,785,64) ## TARIJA: PRECIOS PROMEDIO ANUAL DE LOS PRODUCTOS MÁS IMPORTANTES DE LA CANASTA DEL IPC, 2018\n\n![table](505,75,800,848) <table>\n  <thead>\n    <tr>\n      <th>PRODUCTO</th>\n      <th>Cantidad</th>\n      <th>Precio promedio 2018 (Bs)</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Pan corriente tamaño grande</td>\n      <td>1 unidad</td>\n      <td>5,00</td>\n    </tr>\n    <tr>\n      <td>Arroz de primera</td>\n      <td>1 kilo</td>\n      <td>6,38</td>\n    </tr>\n    <tr>\n      <td>Carne de res con hueso (puchero)</td>\n      <td>1 kilo</td>\n      <td>13,65</td>\n    </tr>\n    <tr>\n      <td>Carne de res pulpa especial</td>\n      <td>1 kilo</td>\n      <td>42,68</td>\n    </tr>\n    <tr>\n      <td>Carne de pollo entero</td>\n      <td>1 kilo</td>\n      <td>14,16</td>\n    </tr>\n    <tr>\n      <td>Leche pasteurizada</td>\n      <td>920 millilitros</td>\n      <td>6,18</td>\n    </tr>\n    <tr>\n      <td>Queso chaqueño</td>\n      <td>1 kilo</td>\n      <td>36,75</td>\n    </tr>\n    <tr>\n      <td>Aceite de girasol</td>\n      <td>0,9 litro</td>\n      <td>10,92</td>\n    </tr>\n    <tr>\n      <td>Plátano/banano</td>\n      <td>1 unidad</td>\n      <td>0,51</td>\n    </tr>\n    <tr>\n      <td>Cebolla cortada/cabeza</td>\n      <td>1 cuartilla</td>\n      <td>8,90</td>\n    </tr>\n    <tr>\n      <td>Tomate tipo perita/llocallito/ovalado</td>\n      <td>1 cuartilla</td>\n      <td>12,88</td>\n    </tr>\n    <tr>\n      <td>Arveja verde</td>\n      <td>1 cuartilla</td>\n      <td>22,59</td>\n    </tr>\n    <tr>\n      <td>Azúcar granulada blanca</td>\n      <td>1 kilo</td>\n      <td>5,92</td>\n    </tr>\n    <tr>\n      <td>Bebidas gaseosas</td>\n      <td>2 litros</td>\n      <td>10,00</td>\n    </tr>\n    <tr>\n      <td>Pantalones jeans (Hombre/Mujer)</td>\n      <td>1 unidad</td>\n      <td>121,99</td>\n    </tr>\n    <tr>\n      <td>Calzado de cuero, Sandalia (Hombre/Mujer)</td>\n      <td>1 par</td>\n      <td>185,68</td>\n    </tr>\n    <tr>\n      <td>Detergente en polvo</td>\n      <td>150 gramos</td>\n      <td>3,97</td>\n    </tr>\n    <tr>\n      <td>Servicio de dentista (obturación simple)</td>\n      <td>1 servicio</td>\n      <td>86,44</td>\n    </tr>\n    <tr>\n      <td>Almuerzo</td>\n      <td>1 unidad</td>\n      <td>11,96</td>\n    </tr>\n    <tr>\n      <td>Pollo broaster</td",
+      "image_size": [
+        1540,
+        1172
+      ],
+      "prompt_tokens": 2367,
+      "new_tokens": 2048,
+      "preprocess_ms": 124.50999999046326,
+      "first_token_ms": 7135.984999984503,
+      "decode_ms": 64197.5150000155,
+      "tok_per_s": 31.885969417967438,
+      "elapsed_ms": 71458.00999999046
+    },
+    {
+      "spec": "table_es__8ccffee5_007",
+      "text": "![text](44,30,231,132) Todito eso lo aprendi recién nomás, en un taller de capacitación organizado por CIPCA!. Uyyy se me hizo tarde, me voy porque me están esperando para medir las troncas\n\n![text](137,279,188,325) Que te vaya bien!\n\n![text](268,30,483,150) Yo también me voy compadre! Gracias por tus consejos, ahora sé que para tener una producción permanente de madera y otros productos, mi tierra necesita de un Manejo Forestal Sostenible...hoy mismo empezaré a trabajar así\n\n![text](153,580,340,684) ¡Hay que aprovechar y cuidar el bosque para mejorar nuestras condiciones de vida y asegurar el futuro de nuestros hijos!\n\n![page_number](246,959,261,979) 14\n\n![title](650,55,853,80) ## OFICINAS DE INFORMACIÓN Y CONSULTAS:\n\n![table](535,81,968,558) <table>\n  <thead>\n    <tr>\n      <th>LUGAR</th>\n      <th>CIUDAD/COMUNIDAD</th>\n      <th>DIRECCIÓN</th>\n      <th>TELÉFONO(S)</th>\n      <th>FAX</th>\n      <th>CORREO ELECTRÓNICO</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>DIRECCIÓN GENERAL DE CIPCA</td>\n      <td>La Paz</td>\n      <td>Pasaje Fabiani, Av. 20 de Octubre y Campos 2578</td>\n      <td>2-2432272<br>2-2432276</td>\n      <td>2-2432269</td>\n      <td>cipca@caoba.entelnet.bo</td>\n    </tr>\n    <tr>\n      <td>CIPCA SANTA CRUZ</td>\n      <td>Sta. Cruz de la Sierra</td>\n      <td>Av. 26 de Febrero 652</td>\n      <td>3-3527366<br>3-3521884</td>\n      <td>3-3532338</td>\n      <td>cipcascz@scbbs-bo.com</td>\n    </tr>\n    <tr>\n      <td>SUPERINTENDENCIA FORESTAL</td>\n      <td>Sta. Cruz de la Sierra</td>\n      <td>Av. 2 de Agosto</td>\n      <td>3-3488392<br>3-3335204<br>3-3488331</td>\n      <td>3-3488391</td>\n      <td>siforestal@cotas.com.bo</td>\n    </tr>\n    <tr>\n      <td>UNIDAD OPERATIVA DE BOSQUE</td>\n      <td>Sta. Rosa del Sara</td>\n      <td>Ex-hopital Melchor Pinto Parada (a 2 cuadras de la plaza principal)</td>\n      <td>3-231285</td>\n      <td>3-231259</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>UNIDAD FORESTAL MUNICIPAL</td>\n      <td>Sta. Rosa del Sara</td>\n      <td>Ex-hopital Melchor Pinto Parada (a 2 cuadras de la plaza principal)</td>\n      <td>3-231878<br>3-237237</td>\n      <td></td>\n      <td></td>\n    </tr>\n  </tbody>\n</table>\n\n![image](33,36,244,478) Three people outdoors: one in hat, one with bicycle, one in hat, with speech bubbles in Spanish.\n\n![image](30,506,488,948) Three people standing in a forest with text: ¡Hay que aprovechar y cuidar el bosque para mejorar nuestras condiciones de vida y asegurar el futuro de nuestros hijos!\n\n![text](664,576,831,599) Cartilla elaborada con apoyo del:\n\n![title](688,608,785,654) **Bolivia**\n\n![text](753,659,805,922) SNV\n\n![text](529,920,972,956) Servicio holandés de cooperación al desarrollo\n",
+      "image_size": [
+        1540,
+        939
+      ],
+      "prompt_tokens": 1919,
+      "new_tokens": 1126,
+      "preprocess_ms": 132.38999998569489,
+      "first_token_ms": 4940.540000021458,
+      "decode_ms": 28441.694999992847,
+      "tok_per_s": 39.554604604271404,
+      "elapsed_ms": 33514.625
+    },
+    {
+      "spec": "table_es__97014d02_002",
+      "text": "![header](829,20,928,40) 176 - 28\n\n![title](94,55,436,87) ## Venezuela. Productos mas adquiridos por los hogares Primer semestre 2011 al segundo semestre 2011\n\n![table](56,92,488,242) <table>\n  <thead>\n    <tr>\n      <th colspan=\"2\">1<sup>er</sup> semestre 2011</th>\n      <th colspan=\"2\">2<sup>do</sup> semestre 2011</th>\n    </tr>\n    <tr>\n      <th>Productos</th>\n      <th>%</th>\n      <th>Productos</th>\n      <th>%</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr><td>Arroz</td><td>96,27</td><td>Harina de maíz</td><td>94,15</td></tr>\n    <tr><td>Harina de maíz</td><td>95,24</td><td>Arroz</td><td>94,12</td></tr>\n    <tr><td>Carne de pollo</td><td>95,02</td><td>Azúcar</td><td>93,13</td></tr>\n    <tr><td>Queso blanco</td><td>94,30</td><td>Cebolla</td><td>92,13</td></tr>\n    <tr><td>Azúcar</td><td>94,11</td><td>Carne de pollo</td><td>91,97</td></tr>\n    <tr><td>Cebolla</td><td>93,83</td><td>Queso blanco</td><td>91,30</td></tr>\n    <tr><td>Pasta alimenticia</td><td>93,62</td><td>Pasta alimenticia</td><td>91,29</td></tr>\n    <tr><td>Aceite</td><td>89,19</td><td>Huevo de gallina</td><td>88,24</td></tr>\n    <tr><td>Huevo de gallina</td><td>89,16</td><td>Aceite</td><td>86,30</td></tr>\n    <tr><td>Cate molido</td><td>89,14</td><td>Margarina</td><td>86,28</td></tr>\n  </tbody>\n</table>\n\n![text](57,248,200,259) Fuente: Instituto Nacional de Estadística, INE\n\n![list](57,269,489,314)\n- Los tres productos que más adquieren los hogares desde el primer semestre de 2011 son: arroz, harina maíz y carne de pollo. En cambio en el segundo semestre de 2011 son: harina maíz, arroz y azúcar.\n\n![list](57,329,489,389)\n- El porcentaje de hogares que adquiere arroz varió de 96,27% a 94,12% del primer semestre de 2011 al segundo semestre de 2011. Y para estos mismos periodos el porcentaje de hogares que adquiere harina de maíz varió de 95,24% a 94,15%.\n\n![title](212,401,815,433) ## Venezuela. Hogares que compran al menos un producto en la red Mercal, según estrato social, Primer semestre 2011 al segundo semestre 2011\n\n![table](56,437,943,551) <table>\n  <thead>\n    <tr>\n      <th rowspan=\"2\">Estratos</th>\n      <th colspan=\"2\">2011</th>\n      <th colspan=\"2\">2<sup>do</sup> semestre</th>\n    </tr>\n    <tr>\n      <th>1<sup>er</sup> semestre</th>\n      <th>%</th>\n      <th>Total</th>\n      <th>%</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr><td>Total</td><td>6.963.602</td><td>100,00</td><td>7.040.837</td><td>100,00</td></tr>\n    <tr><td>Total que adquiere en red Mercal</td><td>4.036.922</td><td>57,97</td><td>3.884.670</td><td>55,17</td></tr>\n    <tr><td>Estrato I, II y III</td><td>989.426</td><td>14,21</td><td>992.047</td><td>14,09</td></tr>\n    <tr><td>Estrato IV</td><td>2.274.394</td><td>32,66</td><td>2.205.790</td><td>31,33</td></tr>\n    <tr><td>Estrato V</td><td>773.102</td><td>11,10</td><td>686.833</td><td>9,75</td></tr>\n    <tr><td>Total que no adquiere en Red Mercal</td><td>2.926.680</td><td>42,03</td><td>3.156.167</td><td>44,83</td></tr>\n  </tbody>\n</table>\n\n![text](57,559,200,568) Fuente: Instituto Nacional de Estadística, INE\n\n![title](77,588,456,619) ## Hogares que compran al menos un producto en la red Mercal Primer semestre 2011 al segundo semestre 2011\n\n![chart](521,618,942,805) <table>\n  <thead>\n    <tr>\n      <th>Productos</th>\n      <th>Primer semestre 2011</th>\n      <th>Segundo semestre 2011</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Estrato I, II y III</td>\n      <td>989426</td>\n      <td>992047</td>\n    </tr>\n    <tr>\n      <td>Estrato IV</td>\n      <td>2274394</td>\n      <td>2205790</td>\n    </tr>\n    <tr>\n      <td>Estrato V</td>\n      <td>773102</td>\n      <td>686833</td>\n    </tr>\n  </tbody>\n</table>\n\n![list](57,820,489,879)\n- El número de hogares que compran al menos un alimento en la red Mercal varió de 4.036.922 hogares (57,97%) a 3.884.670 hogares (55,17%) entre el primer semestre del 2011 y segundo semestre del 2011.\n\n![title](539,55,921,87) ## Productos más comprados por los hogares en la Red Mercal Primer semestre 2011 al segundo semestre 2011\n\n![table](515,92,942,240) <table>\n  <thead>\n    <tr>\n      <th colspan=\"2\">1<sup>er</sup> semestre 2011</th>\n      <th colspan=\"2\">2<sup>do</sup> semestre 2011</th>\n    </tr>\n    <tr>\n      <th>Productos</th>\n      <th>Hogares</th>\n      <th>Productos</th>\n      <th>Hogares</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr><td>Azúcar</td><td",
+      "image_size": [
+        1199,
+        1540
+      ],
+      "prompt_tokens": 2435,
+      "new_tokens": 2048,
+      "preprocess_ms": 117.5949999988079,
+      "first_token_ms": 7356.460000008345,
+      "decode_ms": 65245.96999999881,
+      "tok_per_s": 31.37358521913365,
+      "elapsed_ms": 72720.02500000596
+    },
+    {
+      "spec": "table_es__b9e263ba_001",
+      "text": "![title](629,35,869,58) # TARIFAS YVKE MUNDIAL 550 AM\n\n![table](546,65,951,152) <table>\n  <thead>\n    <tr>\n      <th>NORMAL</th>\n      <th>20\"</th>\n      <th>30\"</th>\n      <th>40\"</th>\n      <th>60\"</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>LUNES A VIERNES</td>\n      <td>1,496,880.00</td>\n      <td>2,245,320.00</td>\n      <td>2,993,760.00</td>\n      <td>4,490,640.00</td>\n    </tr>\n    <tr>\n      <td>LUNES A SABADO</td>\n      <td>1,774,080.00</td>\n      <td>2,633,400.00</td>\n      <td>4,019,400.00</td>\n      <td>5,308,380.00</td>\n    </tr>\n    <tr>\n      <td>LUNES A DOMINGO</td>\n      <td>2,037,420.00</td>\n      <td>3,049,200.00</td>\n      <td>4,670,820.00</td>\n      <td>6,098,400.00</td>\n    </tr>\n  </tbody>\n</table>\n\n![title](546,160,612,180) ## SELECTIVO\n\n![table](546,186,951,244) <table>\n  <thead>\n    <tr>\n      <th>LUNES A VIERNES</th>\n      <td>2,217,600.00</td>\n      <td>3,339,600.00</td>\n      <td>4,461,600.00</td>\n      <td>6,692,400.00</td>\n    </tr>\n    <tr>\n      <th>LUNES A SABADO</th>\n      <td>2,626,800.00</td>\n      <td>3,946,800.00</td>\n      <td>5,266,800.00</td>\n      <td>7,912,080.00</td>\n    </tr>\n    <tr>\n      <th>LUNES A DOMINGO</th>\n      <td>3,036,000.00</td>\n      <td>4,567,200.00</td>\n      <td>6,072,000.00</td>\n      <td>9,136,314.00</td>\n    </tr>\n  </thead>\n</table>\n\n![title](546,251,618,271) ## INTERDIARIO\n\n![table](546,279,951,299) <table>\n  <thead>\n    <tr>\n      <th>LUNES A SABADO</th>\n      <td>831,600.00</td>\n      <td>1,316,700.00</td>\n      <td>1,871,100.00</td>\n      <td>2,633,400.00</td>\n    </tr>\n  </thead>\n</table>\n\n![title](546,306,598,326) ## SUELTAS\n\n![table](546,333,951,375) <table>\n  <thead>\n    <tr>\n      <th>NORMAL</th>\n      <td>98,406.00</td>\n      <td>123,354.00</td>\n      <td>151,559.10</td>\n      <td>194,040.00</td>\n    </tr>\n    <tr>\n      <th>SELECTIVA</th>\n      <td>149,688.00</td>\n      <td>187,110.00</td>\n      <td>234,234.00</td>\n      <td>291,060.00</td>\n    </tr>\n  </thead>\n</table>\n\n![table](546,396,951,550) <table>\n  <tbody>\n    <tr>\n      <td>Noticiero Matutino</td>\n      <td>4,989,600.00</td>\n    </tr>\n    <tr>\n      <td>Noticiero Meridiano</td>\n      <td>4,989,600.00</td>\n    </tr>\n    <tr>\n      <td>Noticiero Vespertino</td>\n      <td>4,989,600.00</td>\n    </tr>\n    <tr>\n      <td>Todos los Noticieros</td>\n      <td>14,968,800.00</td>\n    </tr>\n    <tr>\n      <td>Programa de Opinión</td>\n      <td>4,989,600.00</td>\n    </tr>\n    <tr>\n      <td>7 AVANCES MATUTINOS 10\"</td>\n      <td>3,465,000.00</td>\n    </tr>\n    <tr>\n      <td>6 AVANCES VESPERTINOS 10\"</td>\n      <td>3,465,000.00</td>\n    </tr>\n  </tbody>\n</table>\n\n![title](662,578,837,598) # TARIFAS NACIONALES 2005\n\n![title](553,598,946,634) MUNDIAL MARGARITA 1020 AM • MUNDIAL LOS ANDES 1040 AM Y MUNDIAL ZULIA 1070 AM\n\n![table](546,642,951,729) <table>\n  <thead>\n    <tr>\n      <th>NORMAL</th>\n      <th>20\"</th>\n      <th>30\"</th>\n      <th>40\"</th>\n      <th>60\"</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>LUNES A VIERNES</td>\n      <td>423,977.40</td>\n      <td>623,700.00</td>\n      <td>845,460.00</td>\n      <td>1,302,840.00</td>\n    </tr>\n    <tr>\n      <td>LUNES A SABADO</td>\n      <td>485,100.00</td>\n      <td>748,440.00</td>\n      <td>997,920.00</td>\n      <td>1,496,880.00</td>\n    </tr>\n    <tr>\n      <td>LUNES A DOMINGO</td>\n      <td>579,348.00</td>\n      <td>859,320.00</td>\n      <td>1,150,380.00</td>\n      <td>1,663,200.00</td>\n    </tr>\n  </tbody>\n</table>\n\n![title](546,737,612,758) ## SELECTIVO\n\n![table](546,765,950,824) <table>\n  <thead>\n    <tr>\n      <th>LUNES A VIERNES</th>\n      <td>572,369.49</td>\n      <td>984,060.00</td>\n      <td>1,316,700.00</td>\n      <td>1,",
+      "image_size": [
+        1540,
+        1119
+      ],
+      "prompt_tokens": 2255,
+      "new_tokens": 2048,
+      "preprocess_ms": 108.7800000011921,
+      "first_token_ms": 6415.854999989271,
+      "decode_ms": 62283.534999996424,
+      "tok_per_s": 32.86582882619167,
+      "elapsed_ms": 68808.16999998689
+    },
+    {
+      "spec": "table_es__c6513aac_000",
+      "text": "![header](9,19,266,36) II. CUENTAS NACIONALES / NATIONAL ACCOUNTS\n\n![text](25,53,587,75) Source- UN Statistical Yearbook For Latin America And The Caribbean,1995.\n\n![title](9,85,342,155) 131. PRODUCTO INTERNO BRUTO TOTAL, A PRECIOS CONSTANTES DE MERCADO TOTAL GROSS DOMESTIC PRODUCT, AT CONSTANT MARKET PRICES\n\n![text](27,173,325,190) (Millones de dólares a precios de 1980 / Millions of dollars at 1980 prices)\n\n![table](3,196,468,809) <table>\n  <thead>\n    <tr>\n      <th>País</th>\n      <th>1970</th>\n      <th>1980</th>\n      <th>1982</th>\n      <th>1985</th>\n      <th>1988</th>\n      <th>1989</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Argentina</td>\n      <td>88 247.2</td>\n      <td>116 067.0</td>\n      <td>105 910.0</td>\n      <td>104 559.0</td>\n      <td>113 064.6</td>\n      <td>106 052.7</td>\n    </tr>\n    <tr>\n      <td>Bolivia</td>\n      <td>2 986.7</td>\n      <td>4 380.0</td>\n      <td>4 227.8</td>\n      <td>3 976.1</td>\n      <td>4 095.6</td>\n      <td>4 240.6</td>\n    </tr>\n    <tr>\n      <td>Brasil</td>\n      <td>106 409.7</td>\n      <td>243 500.5</td>\n      <td>234 978.0</td>\n      <td>259 328.0</td>\n      <td>288 548.1</td>\n      <td>297 557.6</td>\n    </tr>\n    <tr>\n      <td>Chile</td>\n      <td>20 159.6</td>\n      <td>25 798.9</td>\n      <td>23 847.5</td>\n      <td>25 112.2</td>\n      <td>30 062.9</td>\n      <td>32 973.5</td>\n    </tr>\n    <tr>\n      <td>Colombia</td>\n      <td>19 149.2</td>\n      <td>32 479.0</td>\n      <td>33 556.5</td>\n      <td>36 821.2</td>\n      <td>43 327.8</td>\n      <td>44 856.9</td>\n    </tr>\n    <tr>\n      <td>Costa Rica</td>\n      <td>2 078.6</td>\n      <td>3 545.0</td>\n      <td>3 208.8</td>\n      <td>3 578.9</td>\n      <td>4 065.5</td>\n      <td>4 287.7</td>\n    </tr>\n    <tr>\n      <td>Ecuador</td>\n      <td>4 919.0</td>\n      <td>11 489.9</td>\n      <td>12 133.3</td>\n      <td>12 705.4</td>\n      <td>13 532.9</td>\n      <td>13 554.3</td>\n    </tr>\n    <tr>\n      <td>El Salvador</td>\n      <td>2 738.7</td>\n      <td>3 503.9</td>\n      <td>2 946.8</td>\n      <td>3 010.6</td>\n      <td>3 102.0</td>\n      <td>3 115.0</td>\n    </tr>\n    <tr>\n      <td>Guatemala</td>\n      <td>4 491.9</td>\n      <td>7 801.4</td>\n      <td>7 608.5</td>\n      <td>7 362.3</td>\n      <td>7 951.2</td>\n      <td>8 248.8</td>\n    </tr>\n    <tr>\n      <td>Haití</td>\n      <td>864.6</td>\n      <td>1 373.4</td>\n      <td>1 289.2</td>\n      <td>1 306.7</td>\n      <td>1 309.8</td>\n      <td>1 323.6</td>\n    </tr>\n    <tr>\n      <td>Honduras</td>\n      <td>1 455.0</td>\n      <td>2 515.7</td>\n      <td>2 547.4</td>\n      <td>2 691.0</td>\n      <td>3 027.1</td>\n      <td>3 170.4</td>\n    </tr>\n    <tr>\n      <td>México</td>\n      <td>92 119.3</td>\n      <td>175 918.0</td>\n      <td>190 149.1</td>\n      <td>193 641.5</td>\n      <td>192 195.2</td>\n      <td>198 630.8</td>\n    </tr>\n    <tr>\n      <td>Nicaragua</td>\n      <td>2 024.3</td>\n      <td>2 069.5</td>\n      <td>2 162.7</td>\n      <td>2 136.2</td>\n      <td>1 838.1</td>\n      <td>1 806.9</td>\n    </tr>\n    <tr>\n      <td>Panamá</td>\n      <td>2 262.2</td>\n      <td>3 441.6</td>\n      <td>3 854.0</td>\n      <td>4 075.7</td>\n      <td>3 890.8</td>\n      <td>3 886.1</td>\n    </tr>\n    <tr>\n      <td>Paraguay</td>\n      <td>1 768.3</td>\n      <td>4 067.5</td>\n      <td>4 389.4</td>\n      <td>4 575.4</td>\n      <td>5 086.5</td>\n      <td>5 387.1</td>\n    </tr>\n    <tr>\n      <td>Perú</td>\n      <td>14 062.3</td>\n      <td>20 581.0</td>\n      <td>21 532.8</td>\n      <td>20 297.5</td>\n      <td>21 832.4</td>\n      <td>19 320.3</td>\n    </tr>\n    <tr>\n      <td>República Dominicana</td>\n      <td>3 258.6</td>\n      <td>6 437.6</td>\n      <td>6 796.0</td>\n      <td>7 128.2</td>\n      <td>8 265.8</td>\n      <td>8 660.8</td>\n    </",
+      "image_size": [
+        1540,
+        1189
+      ],
+      "prompt_tokens": 2423,
+      "new_tokens": 2048,
+      "preprocess_ms": 156.26499998569489,
+      "first_token_ms": 7269.485000014305,
+      "decode_ms": 64896.54499998689,
+      "tok_per_s": 31.54251123847061,
+      "elapsed_ms": 72322.29499998689
+    },
+    {
+      "spec": "table_es__c717c47e_002",
+      "text": "![header](38,29,388,45) Guía metodológica para la determinación de Tasas Tributarias de los gobiernos autónomos\n\n![text](38,446,142,462) **Ministerio de Autonomías**\n\n![text](38,479,155,514) **Ministro de Autonomías:** Hugo José Siles Núñez del Prado\n\n![text](38,528,166,545) **Servicio Estatal de Autonomías**\n\n![text](38,560,133,595) **Directora Ejecutiva a.i.:** Pamela A. Vargas Gorena\n\n![text](38,610,268,644) **Director de Asuntos Autonómicos Económico Financieros** Juan Alejandro Saavedra Castellanos\n\n![text](38,661,309,710) **Elaboración:** Jefe de la Unidad de Análisis Económico de Recursos Competenciales Carlos A. Montes Rodríguez\n\n![text](38,725,220,775) **Elaboración Modelo “Ley de Creación de Tasa”** Raul Salta Gutiérrez Luis Loma Aragonés\n\n![text](38,794,138,845) **Edición y Diagramación:** Gabriela Bascopé Guzmán Ronald N. Romero Poma\n\n![text](38,862,131,898) **Impresión:** Impresiones Quality SRL\n\n![text](40,913,122,930) *Noviembre de 2015*\n\n![page_number](50,946,66,972) 2\n\n![header](835,29,959,45) Servicio Estatal de Autonomías\n\n![title](548,256,655,296) ## Contenido\n\n![text](549,324,959,530) Presentación ........................................................................................................... 5  \nI. Competencias de los niveles de Gobierno relacionadas a tributos ........................... 7 II. Marco Legal ........................................................................................................ 7 III. Definiciones fundamentales ............................................................................ 9 IV. Procedimiento general para la determinación de Tasas Tributarias ................. 11  \nV. La determinación de los costos del servicio .......................................................... 14 VI. Procedimiento para la gestión de la Ley de Creación de Tasas Tributarias ....... 18 VII. Propuesta de Proyecto de Ley “tipo” .......................................................... 19\n\n![text](509,653,535,926) F1102 45 3064\n\n![page_number](938,946,951,972) 3\n",
+      "image_size": [
+        1540,
+        1033
+      ],
+      "prompt_tokens": 2087,
+      "new_tokens": 693,
+      "preprocess_ms": 100.96500000357628,
+      "first_token_ms": 5888.449999988079,
+      "decode_ms": 17944.97499999404,
+      "tok_per_s": 38.56232733677422,
+      "elapsed_ms": 23934.389999985695
+    },
+    {
+      "spec": "table_es__d72675bd_001",
+      "text": "![title](588,31,981,155) Horario de Tutorías ## Segundo Semestre 2014-15\n\n![title](27,168,138,194) ### Biologia (BIOL)\n\n![table](24,190,327,700) <table>\n  <thead>\n    <tr>\n      <th>Curso</th>\n      <th>Día</th>\n      <th>Hora</th>\n      <th>Salón</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td rowspan=\"12\">BIOL 3101</td>\n      <td rowspan=\"4\">Lunes</td>\n      <td>9:00am-10:30am</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td>10:30am-12:00m</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td>1:00pm-2:00pm</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td>2:30pm-4:00pm</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td rowspan=\"6\">Martes</td>\n      <td>8:30am-10:00am</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td>10:00am-11:30am</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td>10:30am-12:00m</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td>11:30am-12:50pm</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td>1:00pm-2:30pm</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td>2:30pm-4:00pm</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td rowspan=\"2\">Miércoles</td>\n      <td>8:30am-10:00am</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td>12:00m-1:20pm</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td rowspan=\"6\">Jueves</td>\n      <td>8:30am-10:00am</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td>10:00am-12:00m</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td>1:00pm-2:30pm</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td>2:00pm-4:00pm</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td>2:30pm-4:00pm</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td>8:30am-10:00am</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td rowspan=\"2\">Viernes</td>\n      <td>10:00am-12:00m</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td>2:30pm-4:00pm</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td>BIOL 3102</td>\n      <td>Martes</td>\n      <td>2:30pm-4:00pm</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td>Miércoles</td>\n      <td>2:30pm-4:00pm</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td>Viernes</td>\n      <td>9:00am-11:00am</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td>BIOL 4545</td>\n      <td>Lunes</td>\n      <td>9:00am-1:00pm</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td>Miércoles</td>\n      <td>8:00am-11:00am</td>\n      <td>A-316</td>\n    </tr>\n  </tbody>\n</table>\n\n![title](25,719,242,747) ### Ciencia de Cómputos (CCOM)\n\n![table](22,745,325,908) <table>\n  <thead>\n    <tr>\n      <th>Curso</th>\n      <th>Día</th>\n      <th>Hora</th>\n      <th>Salón</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td rowspan=\"3\">CCOM 3030</td>\n      <td rowspan=\"2\">Martes</td>\n      <td>4:00pm-6:00pm</td>\n      <td>A-141</td>\n    </tr>\n    <tr>\n      <td>2:30pm-4:00pm</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td>Jueves</td>\n      <td>2:30pm-4:00pm</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td rowspan=\"3\">CCOM 3033</td>\n      <td>Martes</td>\n      <td>11:30am-1:00pm</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td>Miércoles</td>\n      <td>11:30am-2:30am</td>\n      <td>A-316</td>\n    </tr>\n    <tr>\n      <td>Jueves</td>\n      <td>11:30am-1:00pm</td>\n      <td>A-316</td>\n    </tr>\n  </tbody>\n</table>\n\n![title](348,168,505,195) ### Matemáticas (MATE)\n\n![table](346,191,642,438) <table>\n  <thead>\n    <tr>\n      <th>Curso</th>\n      <th>Día</th>\n      <th>Hora</th>\n      <th>Salón</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>MATE 3001</td>\n      <td>Lunes</td>\n      <td>9:00am-10:00am</td>\n      <td>A-207A</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td>Jueves</td>\n      <td>8:00am-9:00am</td>\n      <td>A-207A</td>\n    </tr>\n    <tr>\n      <td>MATE 3023</td>\n      <td>Lunes</td>\n      <td>4:00pm-5:30pm</td>\n      <td>A-207A</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td>Martes</td>\n      <td>9:00am-10:30am</td>\n      <td>A-207A</td>\n    </tr>\n    <tr>\n      <td>MATE 3024</td>\n      <td>Lunes</td>\n      <td>2:30pm-4:00pm</",
+      "image_size": [
+        1540,
+        1183
+      ],
+      "prompt_tokens": 2423,
+      "new_tokens": 2048,
+      "preprocess_ms": 123.15999999642372,
+      "first_token_ms": 7281.82000002265,
+      "decode_ms": 65119.85499998927,
+      "tok_per_s": 31.43434517783151,
+      "elapsed_ms": 72524.83500000834
+    },
+    {
+      "spec": "table_es__e607a16e_007",
+      "text": "![title](55,96,170,140) # Cartelera\n\n![title](66,179,116,206) ## MARZO\n\n![text](53,264,175,299) **JUEVES 10** T/ 19.30 h / Radiotanda-GAM\n\n![text](53,314,175,380) **VIERNES 11** T/ 19.30 h / Radiotanda-GAM T/ 20.30 h / Algernón, la angustia del conocimiento\n\n![text](53,395,175,461) **SÁBADO 12** T/ 19.30 h / Radiotanda-GAM T/ 20.30 h / Algernón, la angustia del conocimiento\n\n![text](53,476,175,529) **DOMINGO 13** T/ 20.30 h / Algernón, la angustia del conocimiento\n\n![text](53,544,175,610) **JUEVES 17** T/ 19.30 h / Radiotanda-GAM T/ 20.30 h / Algernón, la angustia del conocimiento\n\n![text](53,626,175,700) **VIERNES 18** T/ 19.30 h / Radiotanda-GAM T/ 20 h / Happy End T/ 20.30 h / Algernón, la angustia del conocimiento\n\n![text](53,715,175,804) **SÁBADO 19** T/ 19.30 h / Radiotanda-GAM T/ 20 h / Happy End T/ 20.30 h / Algernón, la angustia del conocimiento\n\n![text](198,264,318,330) **DOMINGO 20** T/ 19.30 h / Happy End T/ 20.30 h / Algernón, la angustia del conocimiento\n\n![text](198,346,305,380) **MIÉCOLES 23** M/ 20 h / Javiera Mena\n\n![text](198,396,318,461) **JUEVES 24** T/ 20 h / Happy End T/ 20.30 h / Algernón, la angustia del conocimiento\n\n![text](198,476,318,541) **VIERNES 25** T/ 20 h / Happy End T/ 20.30 h / Algernón, la angustia del conocimiento\n\n![text](198,557,318,622) **SÁBADO 26** T/ 20 h / Happy End T/ 20.30 h / Algernón, la angustia del conocimiento\n\n![text](198,638,318,703) **DOMINGO 27** T/ 19.30 h / Happy End T/ 20.30 h / Algernón, la angustia del conocimiento\n\n![text](198,719,318,804) **JUEVES 31** T/ 19.30 h / Algernón, la angustia del conocimiento T/ 20 h / Happy End T/ 20.30 h / Ricardo III\n\n![title](375,179,416,210) ## ABRIL\n\n![text](359,264,475,348) **VIERNES 1** T/ 19.30 h / Algernón, la angustia del conocimiento T/ 20 h / Happy End T/ 20.30 h / Ricardo III\n\n![text](359,364,475,461) **SÁBADO 2** T/ 19.30 h / Algernón, la angustia del conocimiento T/ 20 h / Happy End T/ 20.30 h / Ricardo III\n\n![text](359,476,475,561) **DOMINGO 3** C/ 19 h / Shakespeare en el cine T/ 19.30 h / Algernón, la angustia del conocimiento T/ 19.30 h / Happy End\n\n![text](359,576,475,611) **MARTES 5** C/ 19.30 h / Shakespeare en el cine\n\n![text](359,626,475,692) **MIÉCOLES 6** C/ 19.30 h / Shakespeare en el cine T/ 20.30 h / Ricardo III\n\n![text](359,708,475,794) **JUEVES 7** A/ 19.30 h / Gabriela Mistral en cuento y música* T/ 20 h / Happy End T/ 20.30 h / Ricardo III\n\n![text](548,103,655,200) **VIERNES 8** C/ 19.30 h / Shakespeare en el cine T/ 20 h / Happy End D/ 20 h / Danza contra el tiempo T/ 20.30 h / Ricardo III\n\n![text](548,215,655,348) **SÁBADO 9** A/ 11 h / Feria Vinilo Libre C/ 18 h / Shakespeare en el cine T/ 20 h / Happy End D/ 20 h / Danza contra el tiempo T/ 20.30 h / Ricardo III\n\n![text](548,364,655,439) **DOMINGO 10** C/ 19 h / Shakespeare en el cine T/ 19.30 h / Happy End\n\n![text](548,455,655,490) **MIÉCOLES 13** T/ 20.30 h / Ricardo III\n\n![text](548,506,655,561) **JUEVES 14** T/ 20 h / Happy End T/ 20.30 h / Ricardo III\n\n![text](548,576,655,673) **VIERNES 15** T/ 20 h / Perfoconferencia: Shakespeare, nuestro contemporáneo T/ 20 h / Happy End T/ 20.30 h / Ricardo III\n\n![text](548,689,655,785) **SÁBADO 16** T/ 20 h / Perfoconferencia: Shakespeare, nuestro contemporáneo T/ 20 h / Happy End T/ 20.30 h / Ricardo III\n\n![text](548,801,655,837) **DOMINGO 17** T/ 19.30 h / Happy End\n\n![text](688,103,785,158) **MARTES 19** A/ 19.30 h / Lectura de Teatros Ejemplares*\n\n![text](688,174,785,270) **MIÉCOLES 20** A/ 12 h / Foro: Lectura de Teatros Ejemplares A/ 19.30 h / Lectura de Teatros Ejemplares* T/ 20.30 h / Ricardo III\n\n![text](688,286,785,382) **JUEVES 21** T/ 20 h / Perfoconferencia: Shakespeare, nuestro contemporáneo T/ 20 h / Happy End T/ 20.30 h / Ricardo III\n\n![text](688,398,785,504) **VIERNES 22** T/ 19 h / Las horas negras T/ 20 h / Perfoconferencia: Shakespeare, nuestro contemporáneo T/ 20 h / Happy End T/ 20.30 h / Ricardo III\n\n![text](688,520,785,627) **SÁBADO",
+      "image_size": [
+        1540,
+        1121
+      ],
+      "prompt_tokens": 2311,
+      "new_tokens": 2048,
+      "preprocess_ms": 119.08000001311302,
+      "first_token_ms": 6658.199999988079,
+      "decode_ms": 63221.82500001788,
+      "tok_per_s": 32.37805931732311,
+      "elapsed_ms": 69999.10500001907
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      61,
+      1,
+      2954,
+      {
+        "browser": 196,
+        "gpu-process": 524,
+        "utility": 101,
+        "renderer": 2133
+      }
+    ],
+    [
+      141,
+      2,
+      2885,
+      {
+        "browser": 197,
+        "gpu-process": 522,
+        "utility": 101,
+        "renderer": 2066
+      }
+    ],
+    [
+      213,
+      3,
+      2922,
+      {
+        "browser": 198,
+        "gpu-process": 520,
+        "utility": 101,
+        "renderer": 2104
+      }
+    ],
+    [
+      247,
+      4,
+      2946,
+      {
+        "browser": 198,
+        "gpu-process": 533,
+        "utility": 101,
+        "renderer": 2114
+      }
+    ],
+    [
+      319,
+      5,
+      3016,
+      {
+        "browser": 198,
+        "gpu-process": 569,
+        "utility": 101,
+        "renderer": 2148
+      }
+    ],
+    [
+      388,
+      6,
+      2986,
+      {
+        "browser": 198,
+        "gpu-process": 543,
+        "utility": 101,
+        "renderer": 2144
+      }
+    ],
+    [
+      461,
+      7,
+      2950,
+      {
+        "browser": 199,
+        "gpu-process": 538,
+        "utility": 101,
+        "renderer": 2113
+      }
+    ],
+    [
+      485,
+      8,
+      3004,
+      {
+        "browser": 199,
+        "gpu-process": 543,
+        "utility": 101,
+        "renderer": 2162
+      }
+    ],
+    [
+      557,
+      9,
+      2962,
+      {
+        "browser": 199,
+        "gpu-process": 544,
+        "utility": 101,
+        "renderer": 2118
+      }
+    ]
+  ],
+  "peak_rss_mb": 3318
+}

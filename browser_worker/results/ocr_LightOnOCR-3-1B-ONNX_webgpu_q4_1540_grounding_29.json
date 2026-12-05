@@ -1,0 +1,265 @@
+{
+  "model": "tpendragon/LightOnOCR-3-1B-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1540,
+  "regionMode": false,
+  "cropMax": 1540,
+  "prompt": "grounding",
+  "load_ms": 2742.4800000190735,
+  "results": [
+    {
+      "spec": "table_zh__deda090d_009",
+      "text": "![table](115,122,886,857) <table border=\"1\" class=\"dataframe\">\n  <thead>\n    <tr>\n      <th>全宗号</th>\n      <th>全宗名称</th>\n      <th>案卷所届年代</th>\n      <th colspan=\"3\">案卷数</th>\n      <th>合计</th>\n      <th>最进馆时</th>\n    </tr>\n    <tr>\n      <th></th>\n      <th></th>\n      <th></th>\n      <th>永久</th>\n      <th>长期</th>\n      <th>短期</th>\n      <th></th>\n      <th></th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>20</td>\n      <td>人事局</td>\n      <td>50-85</td>\n      <td>48</td>\n      <td>49</td>\n      <td></td>\n      <td>97</td>\n      <td>58.7</td>\n    </tr>\n    <tr>\n      <td>21</td>\n      <td>编委</td>\n      <td>81-85</td>\n      <td>1</td>\n      <td>5</td>\n      <td></td>\n      <td>6</td>\n      <td>86.4</td>\n    </tr>\n    <tr>\n      <td>22</td>\n      <td>劳动局</td>\n      <td>73-84</td>\n      <td>8</td>\n      <td>22</td>\n      <td></td>\n      <td>30</td>\n      <td>85.4</td>\n    </tr>\n    <tr>\n      <td>23</td>\n      <td>民政局</td>\n      <td>50-85</td>\n      <td>20</td>\n      <td>44</td>\n      <td></td>\n      <td>64</td>\n      <td>58.7</td>\n    </tr>\n    <tr>\n      <td>24</td>\n      <td>审计局</td>\n      <td>84-85</td>\n      <td>2</td>\n      <td>5</td>\n      <td></td>\n      <td>7</td>\n      <td>86.4</td>\n    </tr>\n    <tr>\n      <td>25</td>\n      <td>统计局</td>\n      <td>82-85</td>\n      <td>4</td>\n      <td>5</td>\n      <td></td>\n      <td>9</td>\n      <td>85.4</td>\n    </tr>\n    <tr>\n      <td>26</td>\n      <td>物价局</td>\n      <td>72-84</td>\n      <td>13</td>\n      <td>26</td>\n      <td></td>\n      <td>39</td>\n      <td>83.4</td>\n    </tr>\n    <tr>\n      <td>27</td>\n      <td>计委</td>\n      <td>72-84</td>\n      <td>37</td>\n      <td>53</td>\n      <td></td>\n      <td>90</td>\n      <td>83.4</td>\n    </tr>\n    <tr>\n      <td>28</td>\n      <td>项目办</td>\n      <td>81-86</td>\n      <td>17</td>\n      <td>14</td>\n      <td></td>\n      <td>31</td>\n      <td>83.4</td>\n    </tr>\n    <tr>\n      <td>29</td>\n      <td>科委</td>\n      <td>74-85</td>\n      <td>28</td>\n      <td>14</td>\n      <td></td>\n      <td>42</td>\n      <td>81.8</td>\n    </tr>\n    <tr>\n      <td>30</td>\n      <td>司法局</td>\n      <td>81-85</td>\n      <td>3</td>\n      <td>5</td>\n      <td></td>\n      <td>8</td>\n      <td>86.5</td>\n    </tr>\n    <tr>\n      <td>31</td>\n      <td>检案院</td>\n      <td>56-83</td>\n      <td>9</td>\n      <td>25</td>\n      <td></td>\n      <td>34</td>\n      <td>58.8</td>\n    </tr>\n    <tr>\n      <td>32</td>\n      <td>法院</td>\n      <td>50-83</td>\n      <td>24</td>\n      <td>30</td>\n      <td></td>\n      <td>54</td>\n      <td>58.8</td>\n    </tr>\n    <tr>\n      <td>33</td>\n      <td>能源办公室</td>\n      <td>84-86</td>\n      <td>3</td>\n      <td>3</td>\n      <td></td>\n      <td>6</td>\n      <td>87.5</td>\n    </tr>\n    <tr>\n      <td>34</td>\n      <td>档案局</td>\n      <td>56-87</td>\n      <td>30</td>\n      <td>30</td>\n      <td></td>\n      <td>60</td>\n      <td>58.8</td>\n    </tr>\n    <tr>\n      <td>35</td>\n      <td>城建局</td>\n      <td>78-86</td>\n      <td>43</td>\n      <td>26</td>\n      <td></td>\n      <td>69</td>\n      <td>87.5</td>\n    </tr>\n    <tr>\n      <td>36</td>\n      <td>文教局</td>\n      <td>49-85</td>\n      <td>180</td>\n      <td>114</td>\n      <td></td>\n      <td>294</td>\n      <td>58.8</td>\n    </tr>\n    <tr>\n      <td>37</td>\n      <td>文化局</td>\n      <td>79-85</td>\n      <td>5</td>\n      <td>7</td>\n      <td></td>\n      <td>12</td>\n      <td>86.4</td>\n    </tr>\n    <tr>\n      <td>38</td>\n      <td>广播局</td>\n      <td>79-85</td>\n      <td>7</td>\n      <td>6</td>\n      <td></td>\n      <td>13</td>\n      <td>86.7</td>\n    </tr>\n    <tr>\n      <td>39</td>\n      <td>计生办</td>\n      <td>76-85</td>\n      <td>4</td>\n      <td>7</td>\n      <td></td>\n      <td>11</td>\n      <td>82.5</td>\n    </tr>\n  </tbody>\n</table>\n\n![page_number](649,848,746,870) <p>-206-\n",
+      "image_size": [
+        1054,
+        1540
+      ],
+      "prompt_tokens": 2160,
+      "new_tokens": 1837,
+      "preprocess_ms": 149.7199999988079,
+      "first_token_ms": 6164.995000004768,
+      "decode_ms": 52964.83000001311,
+      "tok_per_s": 34.66451228106548,
+      "elapsed_ms": 59279.54500001669
+    },
+    {
+      "spec": "table_zh__e762a83c_004",
+      "text": "![title](229,53,689,96) # 二. 全株目錄\n\n## 全株名稱表引\n\n![table](51,96,828,866) <table border=\"1\" class=\"dataframe\">\n  <thead>\n    <tr style=\"text-align: right;\">\n      <th>全宗号</th>\n      <th>全宗名稱<br>(簡稱)</th>\n      <th>目号号</th>\n      <th>目名稱</th>\n      <th>株案起<br>止年度</th>\n      <th colspan=\"3\">案卷數量</th>\n      <th>編號序<br>序号</th>\n    </tr>\n    <tr style=\"text-align: right;\">\n      <th></th>\n      <th></th>\n      <th></th>\n      <th></th>\n      <th></th>\n      <th>新</th>\n      <th>収</th>\n      <th>長期</th>\n      <th></th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>1</td>\n      <td>旧政权</td>\n      <td>1</td>\n      <td>旧政权</td>\n      <td>1911<br>1929</td>\n      <td>48</td>\n      <td>48</td>\n      <td></td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>2</td>\n      <td>革命吏</td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>3</td>\n      <td>县委会</td>\n      <td>1</td>\n      <td>永交卷</td>\n      <td>1949<br>1983</td>\n      <td>1178</td>\n      <td>1178</td>\n      <td></td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>”</td>\n      <td>”</td>\n      <td>2</td>\n      <td>長期卷</td>\n      <td>1949<br>1983</td>\n      <td>627</td>\n      <td></td>\n      <td>627</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>”</td>\n      <td>”</td>\n      <td>3</td>\n      <td>冠期卷</td>\n      <td>1950<br>1981</td>\n      <td>784</td>\n      <td></td>\n      <td></td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>”</td>\n      <td>”</td>\n      <td>9</td>\n      <td>政研堂</td>\n      <td>1971<br>1984</td>\n      <td>101</td>\n      <td>61</td>\n      <td>40</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>”</td>\n      <td>”</td>\n      <td>10</td>\n      <td>青反林</td>\n      <td>1955<br>1959</td>\n      <td>55</td>\n      <td>32</td>\n      <td>4</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>”</td>\n      <td>”</td>\n      <td>12</td>\n      <td>体庶林</td>\n      <td>1983</td>\n      <td>9</td>\n      <td>2</td>\n      <td>7</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>”</td>\n      <td>”</td>\n      <td>13</td>\n      <td>整堂林</td>\n      <td>1984<br>1987</td>\n      <td>95</td>\n      <td>28</td>\n      <td>53</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>4</td>\n      <td>究検食</td>\n      <td>1</td>\n      <td>究検食</td>\n      <td>1965<br>1976</td>\n      <td>14</td>\n      <td>12</td>\n      <td>2</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>5</td>\n      <td>县直堂委</td>\n      <td>1</td>\n      <td>县直堂委</td>\n      <td>1964<br>1976</td>\n      <td>39</td>\n      <td>39</td>\n      <td></td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>6</td>\n      <td>县党校</td>\n      <td>1</td>\n      <td>县党校</td>\n      <td>1960<br>1976</td>\n      <td>23</td>\n      <td>16</td>\n      <td>2</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>7</td>\n      <td>团单县委</td>\n      <td>1</td>\n      <td>团单县委</td>\n      <td>1949<br>1976</td>\n      <td>263</td>\n      <td>101</td>\n      <td>83</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>8</td>\n      <td>县姑賠</td>\n      <td>1</td>\n      <td>县姑賠</td>\n      <td>1950<br>1976</td>\n      <td>141</td>\n      <td>40</td>\n      <td>60</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>9</td>\n      <td>旅工会<br>三代食</td>\n      <td>1</td>\n      <td>旅工会<br>三代食</td>\n      <td>1951<br>1968</td>\n      <td>63</td>\n      <td>31</td>\n      <td>5</td>\n      <td>1</td>\n    </tr>\n  </tbody>\n</table>\n\n![page_number](366,868,486,892) - 18 -\n",
+      "image_size": [
+        960,
+        1540
+      ],
+      "prompt_tokens": 1995,
+      "new_tokens": 1685,
+      "preprocess_ms": 103.0499999821186,
+      "first_token_ms": 5582.254999995232,
+      "decode_ms": 48119.715000003576,
+      "tok_per_s": 34.99605099489627,
+      "elapsed_ms": 53805.01999998093
+    },
+    {
+      "spec": "table_zh__e762a83c_005",
+      "text": "![title](369,58,799,101) # 金枝目桿案館金宗有頌志案引\n\n![table](156,98,928,875) <table border=\"1\" class=\"dataframe\">\n  <thead>\n    <tr style=\"text-align: right;\">\n      <th>金宗号</th>\n      <th>金宗名称<br>[簡稱]</th>\n      <th>目录号</th>\n      <th>目录名稱</th>\n      <th>桿案起止年度</th>\n      <th colspan=\"3\">案卷數量</th>\n      <th>有頌序号</th>\n    </tr>\n    <tr style=\"text-align: right;\">\n      <th></th>\n      <th></th>\n      <th></th>\n      <th></th>\n      <th></th>\n      <th>卷</th>\n      <th>枚</th>\n      <th>angelog</th>\n      <th></th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>10</td>\n      <td>貝負搃</td>\n      <td>1</td>\n      <td>貝負搃</td>\n      <td>1965<br>21981</td>\n      <td>51</td>\n      <td>20</td>\n      <td>29</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>11</td>\n      <td>上商聯</td>\n      <td>1</td>\n      <td>上商聯</td>\n      <td>1950<br>21964</td>\n      <td>66</td>\n      <td>23</td>\n      <td>15</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>12</td>\n      <td>党吏升</td>\n      <td>1</td>\n      <td>組級吏</td>\n      <td>1985<br>21988</td>\n      <td>29</td>\n      <td>22</td>\n      <td>7</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>13</td>\n      <td>信茂升</td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>14</td>\n      <td>四清工作团</td>\n      <td>1</td>\n      <td>永久卷</td>\n      <td>1964<br>21965</td>\n      <td>202</td>\n      <td>202</td>\n      <td></td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>2</td>\n      <td>angelog卷</td>\n      <td>1965</td>\n      <td>291</td>\n      <td></td>\n      <td>291</td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>3</td>\n      <td>短期卷</td>\n      <td>1964<br>21965</td>\n      <td>315</td>\n      <td></td>\n      <td></td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>4</td>\n      <td>齋級賦沖</td>\n      <td>1965</td>\n      <td>300</td>\n      <td>300</td>\n      <td></td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td>15</td>\n      <td>單委食</td>\n      <td>1</td>\n      <td>長革委</td>\n      <td>1967<br>21979</td>\n      <td>457</td>\n      <td>141</td>\n      <td>51</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>2</td>\n      <td>政工組</td>\n      <td>1967<br>21976</td>\n      <td>171</td>\n      <td>113</td>\n      <td>45</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>3</td>\n      <td>人保組</td>\n      <td>1966<br>21974</td>\n      <td>99</td>\n      <td>33</td>\n      <td>8</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>4</td>\n      <td>生仲組</td>\n      <td>1967<br>21975</td>\n      <td>324</td>\n      <td>81</td>\n      <td>67</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>5</td>\n      <td>文革升</td>\n      <td>1969</td>\n      <td>3</td>\n      <td>1</td>\n      <td>1</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>6</td>\n      <td>五·六升</td>\n      <td>1971</td>\n      <td>5</td>\n      <td>2</td>\n      <td>2</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td>7</td>\n      <td>回反升</td>\n      <td>1970<br>21972</td>\n      <td>30</td>\n      <td>7</td>\n      <td>10</td>\n      <td>1</td>\n    </tr>\n  </tbody>\n</table>\n",
+      "image_size": [
+        981,
+        1540
+      ],
+      "prompt_tokens": 2050,
+      "new_tokens": 1600,
+      "preprocess_ms": 114.93999999761581,
+      "first_token_ms": 5715.659999996424,
+      "decode_ms": 45837.09999999404,
+      "tok_per_s": 34.88440586337722,
+      "elapsed_ms": 51667.69999998808
+    },
+    {
+      "spec": "table_zh__e762a83c_007",
+      "text": "![title](319,59,746,103) # 全株目錄案籍全未有前則点索引\n\n![table](131,98,926,898) <table border=\"1\" class=\"dataframe\">\n  <thead>\n    <tr style=\"text-align: right;\">\n      <th>全索号</th>\n      <th>全索名稱<br>[簡稱]</th>\n      <th>目索号</th>\n      <th>目索名稱</th>\n      <th>株案起止年度</th>\n      <th colspan=\"3\">案卷數量</th>\n      <th>館號序号</th>\n      <th></th>\n    </tr>\n    <tr style=\"text-align: right;\">\n      <th></th>\n      <th></th>\n      <th></th>\n      <th></th>\n      <th></th>\n      <th>總計</th>\n      <th>次</th>\n      <th>槩期</th>\n      <th></th>\n      <th></th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>24</td>\n      <td>县法院</td>\n      <td>1</td>\n      <td>县法院</td>\n      <td>1950<br>2/1975</td>\n      <td>96</td>\n      <td>78</td>\n      <td>12</td>\n      <td>1</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>25</td>\n      <td>司法局</td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>26</td>\n      <td>县計委</td>\n      <td>1</td>\n      <td>县計委</td>\n      <td>1955<br>2/1976</td>\n      <td>72</td>\n      <td>17</td>\n      <td>16</td>\n      <td>1</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>27</td>\n      <td>統計局</td>\n      <td>1</td>\n      <td>統計局</td>\n      <td>1949<br>2/1977</td>\n      <td>557</td>\n      <td></td>\n      <td></td>\n      <td>1</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>28</td>\n      <td>革礦局</td>\n      <td>1</td>\n      <td>革礦局</td>\n      <td>1954<br>2/1966</td>\n      <td>9</td>\n      <td>3</td>\n      <td>1</td>\n      <td>1</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>29</td>\n      <td>物資局</td>\n      <td>1</td>\n      <td>物資局</td>\n      <td>1955<br>2/1976</td>\n      <td>47</td>\n      <td>17</td>\n      <td>4</td>\n      <td>1</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>30</td>\n      <td>城建局</td>\n      <td>1</td>\n      <td>城建局</td>\n      <td>1970<br>2/1976</td>\n      <td>7</td>\n      <td>1</td>\n      <td>6</td>\n      <td>1</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>31</td>\n      <td>物價局</td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>32</td>\n      <td>县經委</td>\n      <td>1</td>\n      <td>县經委</td>\n      <td>1973<br>2/1976</td>\n      <td>23</td>\n      <td></td>\n      <td>10</td>\n      <td>1</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>33</td>\n      <td>工业局</td>\n      <td>1</td>\n      <td>工业局</td>\n      <td>1956<br>2/1984</td>\n      <td>493</td>\n      <td>135</td>\n      <td>103</td>\n      <td>1</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>34</td>\n      <td>交通局</td>\n      <td>2</td>\n      <td>交通局</td>\n      <td>1952<br>2/1976</td>\n      <td>137</td>\n      <td>42</td>\n      <td>42</td>\n      <td>1</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>35</td>\n      <td>二級局</td>\n      <td>1</td>\n      <td>二級局</td>\n      <td>1955<br>2/1976</td>\n      <td>250</td>\n      <td>99</td>\n      <td>76</td>\n      <td>1</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>36</td>\n      <td>師电局</td>\n      <td>1</td>\n      <td>師电局</td>\n      <td>1950<br>2/1974</td>\n      <td>354</td>\n      <td>83</td>\n      <td>91</td>\n      <td>1</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>37</td>\n      <td>供電局</td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>38</td>\n      <td>农业局</td>\n      <td>1</td>\n      <td>农业局</td>\n      <td>1950<br>2/1976</td>\n      <td>293</td>\n      <td></td>\n      <td></td>\n      <td>1</td>\n      <td></td>\n    </tr>\n  </tbody>\n</table>\n\n![page_number](383,890,496,918) -81-\n",
+      "image_size": [
+        1016,
+        1540
+      ],
+      "prompt_tokens": 2105,
+      "new_tokens": 1761,
+      "preprocess_ms": 143.01499998569489,
+      "first_token_ms": 5838.25,
+      "decode_ms": 50979.86500000954,
+      "tok_per_s": 34.52343390865532,
+      "elapsed_ms": 56961.12999999523
+    },
+    {
+      "spec": "table_zh__e762a83c_013",
+      "text": "![title](320,66,750,107) # 全叢目搃案館全宗有前帖点索引\n\n![table](146,107,908,692) <table border=\"1\" class=\"dataframe\">\n  <thead>\n    <tr style=\"text-align: right;\">\n      <th>案号</th>\n      <th>全宗名称</th>\n      <th>目录号</th>\n      <th>目录名称</th>\n      <th>搃案起止年度</th>\n      <th colspan=\"3\">案卷数量</th>\n      <th colspan=\"2\">存档番号</th>\n    </tr>\n    <tr style=\"text-align: right;\">\n      <th></th>\n      <th></th>\n      <th></th>\n      <th></th>\n      <th></th>\n      <th>卷计</th>\n      <th>枚</th>\n      <th>收期</th>\n      <th></th>\n      <th></th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>75</td>\n      <td>菊林园</td>\n      <td>1</td>\n      <td>菊林园</td>\n      <td>19567<br>1962</td>\n      <td>5</td>\n      <td></td>\n      <td></td>\n      <td>2</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>76</td>\n      <td>洗车站</td>\n      <td>1</td>\n      <td>洗车站</td>\n      <td>19497<br>1957</td>\n      <td>21</td>\n      <td></td>\n      <td></td>\n      <td>2</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>77</td>\n      <td>航空站</td>\n      <td>1</td>\n      <td>航空站</td>\n      <td>19527<br>1957</td>\n      <td>18</td>\n      <td></td>\n      <td></td>\n      <td>2</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>78</td>\n      <td>林林园</td>\n      <td>1</td>\n      <td>林林园</td>\n      <td>19567<br>1964</td>\n      <td>32</td>\n      <td></td>\n      <td></td>\n      <td>2</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>79</td>\n      <td>衣机厂</td>\n      <td>1</td>\n      <td>衣机厂</td>\n      <td>19567<br>1957</td>\n      <td>5</td>\n      <td></td>\n      <td></td>\n      <td>2</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>80</td>\n      <td>新华站</td>\n      <td>1</td>\n      <td>新华站</td>\n      <td>19507<br>1957</td>\n      <td>25</td>\n      <td></td>\n      <td></td>\n      <td>2</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>81</td>\n      <td>文化馆</td>\n      <td>1</td>\n      <td>文化馆</td>\n      <td>19507<br>1957</td>\n      <td>10</td>\n      <td></td>\n      <td></td>\n      <td>2</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>82</td>\n      <td>县医院</td>\n      <td>1</td>\n      <td>县医院</td>\n      <td>19507<br>1957</td>\n      <td>13</td>\n      <td></td>\n      <td></td>\n      <td>2</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>83</td>\n      <td>全检厅</td>\n      <td>1</td>\n      <td>全检厅</td>\n      <td>19497<br>1957</td>\n      <td>47</td>\n      <td></td>\n      <td></td>\n      <td>2</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>84</td>\n      <td>全检厅</td>\n      <td>1</td>\n      <td>全检厅</td>\n      <td>19517<br>1956</td>\n      <td>17</td>\n      <td></td>\n      <td></td>\n      <td>2</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td>2</td>\n      <td></td>\n    </tr>\n  </tbody>\n</table>\n\n![text](209,703,744,733) 泉. (1), 本馆判定全宗84个, 宝存65个。\n\n![text](269,731,828,759) (2), 全宗号前加“△”者, 均未移交进馆。\n\n![page_number](454,875,582,903) -37-\n",
+      "image_size": [
+        979,
+        1540
+      ],
+      "prompt_tokens": 1995,
+      "new_tokens": 1410,
+      "preprocess_ms": 99.4699999988079,
+      "first_token_ms": 5571.7300000190735,
+      "decode_ms": 38029.064999997616,
+      "tok_per_s": 37.05060852797954,
+      "elapsed_ms": 43700.2650000155
+    },
+    {
+      "spec": "ur_print__0121b4fe_005",
+      "text": "![list](69,100,894,185)\n- 4 متعلق سرکاری ادارول اور سرکاری حکام ا البکارول کی نشاندہی کریں، چن سے رابطہ کرنا اور سہولیات پر بات کرنا مطلوب ہے - اگر نکاسی آب کا مسلہ ہے تو براہ راست اس مکملہ اور اس عمل کی نشاندہی کریں لعوض اوقات ایک مسلک کو حل کرنے کے لیکھ کی مکملہ کے مختلف شیخ ہو سکتے ہیں -\n\n![list](69,190,894,333)\n- 5 مکملہ کے درست البکارکی نشاندہی کریں. چس سے رابطہ کیا جاۓ - ضروری نہیں ایسا شخص ادارے کا سر براہ ہو یا کوئی سینہ را فیسر ہو - بلکہ وہ شخص جو ادارول میں براہ راست آپ کے مسلک کو حل کرنے یا اس میں رہنمائی کر نے کی پوزیشن میں ہو - و گیر و مدارول آ فیسر ان کی بھی نشاندہی کریں -\n\n![list](306,355,884,392)\n- 6 متعلق مکملہ کے متعلق آ فیسر سے براہ راست رابطہ کریں -\n\n![image](20,403,884,629) photo of a man in a turban sitting at a desk with papers\n\n![text](159,625,734,668) ہوم بیشہ ورک تصور اور مساکل سے آگاہ کریں اور ان کے کام سے متعلق بتا نہیں -\n\n![text](396,675,669,709) آئیں ان کے شہری مساکل کے متعلق بتا نہیں -\n\n![text](489,716,669,750) آئیں متعلقہ بیشتریل فراہم کریں -\n\n![text](69,755,734,800) ان سے مساکل کے حل کے لیے اس وقت تک خود سے مشورہ نہ دیں - جب تک وہ خود چھکہ مشورہ نہ دیں آئیں خود سے کسی حل پر چنچہ دیں -\n\n![text](70,805,734,909) سرکاری البکارول کو میشک اور ور کشاپ میں مدعو کریں آئیں خود سے مسلک کی حساسیت کو محسوس کرنے کا موقہ دیں -\n\n![page_number](888,922,919,946) 3\n",
+      "image_size": [
+        1073,
+        1540
+      ],
+      "prompt_tokens": 2215,
+      "new_tokens": 821,
+      "preprocess_ms": 111.66999998688698,
+      "first_token_ms": 6211.825000017881,
+      "decode_ms": 21177.119999974966,
+      "tok_per_s": 38.721034777201496,
+      "elapsed_ms": 27500.614999979734
+    },
+    {
+      "spec": "ur_print__59877842_001",
+      "text": "![text](490,50,534,72) (٢)\n\n![text](248,74,750,100) ثُرِيْرَةٍ اسْمَاعِيلِ خَانِ مِينَ تَبْدِيَ كَمْ سَمَاجِي اسْبَابِ اورِ انْ كَا حِلْ\n\n![text](140,112,824,144) اسْ مَضْمُونِ مِينَ جَدْ مَفْرُوضَاتِ كَمْ يَبْشِرْ نَظْرِ يَةِ مَعْلُومِ كَرْنِ كَمْ كُوشْرِ كَمْ گُثْيِ هِمْ.\n\n![text](140,148,824,179) كَهْ ثُرِيْرَةٍ اسْمَاعِيلِ خَانِ مِينَ كَهَانِ تِكْ انْ مَفْرُوضَاتِ كَا شُوتِ يَا عَدَمْ ثُهُوتِ مُلْتَا هِمْ. اسْ طَرْجِ\n\n![text](139,183,823,214) فَرَاهُمْ شَدَّةٍ مَعْلُومَاتِ كَمْ رُوشْنِي مِينَ جَدْ سَفَارْشَاتِ مَرْتِبِ كَمْ گُثْيِ هِمْ. جَوْ مَضْمُونِ كَمْ آخَرْ\n\n![text](400,222,822,248) مِينَ درْجِ هِمْ- مَفْرُوضَاتِ كَمْ تَفْصِيلِ درْجِ ذِيلِ هِمْ =\n\n![text](200,253,822,281) ۱- تَبْدِيَ ( يَهْمِيْهْرُونِ كَمْ دِقْ) جَدْوْتِ كَمْ بِيَمَارِي هِمْ. اسْلَمْ يَةِ بِيَمَارِي\n\n![text](189,283,822,314) اِيَكْ مَرْيِزْ سِحْ كَسْيِ بِهِي تَدْرَرْسْتِ آرْدِمْ كَوْ مَخْتَلْفِ ذَرْاِنْعْ، مَثَلًا سَانْتَهْ\n\n![text](399,316,822,342) رَهْنِي يَا سَانْتَهْ كَمَانْيْ يَبْنِيْ سِحْ لَكْ سَكْتِي هِمْ.\n\n![text](189,342,750,369) ۲- جُونَكَةٍ يَةِ بِيَمَارِي لَمِيْرْ عَرْصَةٍ كَمْ هِمْ اسْلَمْ اگرْ سَرْ بِرَاهْ خَانَةَ اسْمِينَ مِبْتَلَا\n\n![text](189,369,750,398) هُوْ جَائْحْ تَوْ افْرَادَ خَانَةَ كَمْ افْرَادِي كَامُونِ كَمْ دُوعَيْتِ مِينَ تَبْدِيلِي آ جَانِي\n\n![text](189,398,822,425) هِمْ اورْوْهْ كَامْ جَوْ يَهْلِحْ سَرْ بِرَاهْ خَانَةَ خُودِ كِيَا كَرْتَا تَهَا. ابْ يَا تَوْ كَسْيْ\n\n![text](140,425,822,455) دُوسْرِيْ فَرْدَ كَوْ كَرْتَا يَرْتَا هِمْ، يَا يَهْرْ اسْرْ كَامْ كَوْ كُوشْيْ بِهِي دُوسْرَا فَرْدَ نَهْمِينْ\n\n![text](189,455,822,483) كَرْ سَكْتَا ( مَثَلًا مَلَازِمْتِ يَا هَمْرْ ) اسْرْ وَجْهْ سِحْ يَا تَوْ خَانَدَانْ كَمْ مَجْوُوعْيْ\n\n![text](189,483,822,509) اسْتَعْدَارَ كَارْ مِينْ كَمْيْ آ جَانِي هِمْ يَا يَهْرْ سَرْ بِرَاهْ خَانَةَ كَا بَدَلْ مِهْيَا نَهْ\n\n![text](189,509,822,537) هُوْ سَكْتِيْ كَيْ وَجْهْ سِحْ خَانَدَانْ كَيْ آمْدَنْيْ مِينْ خُودِ هِمْ كَمْيْ وَاقْعْ هُوْ جَانِي\n\n![text](189,537,822,566) هِمْ. اگْرْ سَرْبِرَاهْ خَانَةَ كَمْ عَلَوْهْ كُوشْيْ دُوسْرَا فَرْدَ اسْرْ بِيَمَارِي مِينْ مِبْتَلَا هُوْ\n\n![text](399,566,822,592) جَائْحْ تَوْ بِهِيْ اسْيْ طَرْجِ كَمْ حَالَاتِ يَبْدَا هُوْ سَكْتِيْ هِمْ.\n\n![text](140,592,750,622) ۳- اسْرْ مَرْزْ كَيْ وَجْهْ سِحْ مَرْيِضُونِ مِينْ خَامْ طُورْ بِرْ اورْ اهْلْ خَانَةْ مِينْ عَامْ طُورْ\n\n![text](189,622,822,650) بِرْ يَاسِيْتْ خُوفِ اورْ تَفْكَرَاتِ كَيْ كَيْفَيْتْ يَبْدَا هُوْ جَانِي هِمْ. اورْ سَتَقْبَلْ كَمْ\n\n![text](189,650,822,679) مَتَعَلَّقْ طَرْجِ طَرْجِ كَمْ خُوفْ يَبْدَا هُوْ جَائْحْ هِمْ، جَوْ نَفْسِيْتَيْ طُورْ بِرْ عَلاْجْ\n\n![text](299,683,822,709) اورْ صَحْتْ يَابِي كَمْ عَمْلِ مِينْ رَكَاوْت",
+      "image_size": [
+        1053,
+        1540
+      ],
+      "prompt_tokens": 2160,
+      "new_tokens": 2048,
+      "preprocess_ms": 136.83000001311302,
+      "first_token_ms": 6068.669999986887,
+      "decode_ms": 61174.96999999881,
+      "tok_per_s": 33.46139769255367,
+      "elapsed_ms": 67380.46999999881
+    },
+    {
+      "spec": "ur_print__d7e02719_003",
+      "text": "۵\nکے ساتھ چس خلوص و محببت اور مہان نوازی کا مظاهرہ کیا ہے اس کے لئے بھی میں ان کا اور خصوصی طور پر آپ کا شکر یا ادراکتا ہوں۔ میں پاکستان کی طرف سے فیرجانب دار تحرکیب کے نئے مہرول بولیویا، گریناڈا، مرتیم، بھارگوا، محبب وطن مجازا اور اپنے ہمایہ ملک ایران کو مہارک بادویتا ہوں چس کے ساتھ پاکستان اخترت کے داعی رشتول میں منسک ہے۔ ایرانی عوام نے اپنے عظیم رہنمائیت اشر روح اشر تجھیں کی و لودر اگیر قیاوت میں مسلسل جد و جد ہے جو کا میانی حاصل کی ہے، پاکستان کے عوام کو اس پر بڑی خوشی ہے اور ہم اسلامی مجموعہ ایران کے قیام کا خیر مقدم کرتے ہیں۔ ۱۹۵۰ء سے شروع ہوئے و اسے عرض میں کو لیو، بولو اور بندوئنگ میں جو ابتدائی کو ششین کی گئی تھیں۔ پاکستان ان میں پوری طرح تشریک رہا ہے اور جیسا کہ صد ہے ور دے نے حال بھی میں کہا تھا کہ ابی کو ششول کے تیچے میں فیرجانب دار تحرکیب نے با قاعده شکل اختیاری۔ میں نے گر ششہ سال بلغاریا کا نفرس کہ موقی پراپے پنچام میں کہا تھا کہ پاکستان کی پالیسی اپنی نوع او رہیت کے اعتبار سے ابتدار ہے بھی فیرجانب دار رہی ہے۔ بندوئنگ کا نفرس میں پر اس بقائے بھی کہ جو اصول مرتبہ کے گئے ہے اور چن کی فیرجانب دار تحرکیب نے مجموعہ جماعتیت کی ہے، وہی اصول پاکستان کی خارجہ پالیسی کی بنیاد ہیں۔ فیرجانب دار قویول کے لئے خاص طور پر یہ اصول اور مقاصد مخصوص سیاسی نفیس ہیں نہ بھوڈ تصورات بلکہ یہ وہ اصول ہیں جنہیں پوری نئی نوع انسان کے لئے مستقل اور بنیادی اہمیت حاصل ہے۔ ان مہول کی پاینڈی کی نے یا نکر نے ہے وہ فرق پیدا ہو سکتا ہے جو محفوظ اور عدم محفوظ آزادی اور غلامی اور اس اور جنگ میں ہے۔ اس کے یہ بات بنیادی اہمیت رکھتی ہے کہ ہو انا کا نفرس ان اصول کی نہ صرف جماعتی کرے بلکہ ان پر کار بندگی رہے تاکہ فیرجانب دار تحرکیب کا بنیادی کردار بہتر ہے۔ اس کا نفرس میں مارشل شیوٹی موجود گی ہمارے لئے با عرض افتخار ہے اور مہان مناسب معلوم ہوتا ہے کہ انہوں نے فیرجانب دار تحرکیب کے اجراء ارتفاع اور اسٹکام میں جو اہم کردار ادراکیا ہے ہم اس کا اختراف کریں۔ دوسری جنگ عظیم کے بعد دنیا میں حروف بلکوں کا وجود عمل میں آیا\n\n۳\nمیں اس قوم کے بھیچھے ملکین عوام کی نما ندگی کا شرف حاصل ہے۔ پاکستان کا معاشرہ اپنے مزاج کے اعتبار سے اسلامی ہے۔ اسی وجہ سے ہم عالیہ اخترت، عدل اور مسادات کے اصول پر کار بند ہیں انسانی حقوق کا احترام سماجی اضافات اور مختلف عقائد و نظریات کے ساتھ رواداری اسلام کے بنیادی اصول میں شامل ہیں۔ فیرجانب دار تحرکیب میں پاکستان کی شمولیت فیرجانب دار ملکول کی چھٹی سرہاہ کا نفرس میں پاکستان کی شرکت بڑا اہم واقعہ ہے اور اس سے پاکستان کے عوام مہمت مطمئن ہیں۔ یہ گویا اس حقیقت کا اختراف ہے کہ عادلان اور منصفہ عالی نظام قائم گر کے کی مشترک کو ششول میں پاکستان براہ کا تشریک رہا ہے۔ فیرجانب دار ملکول کی تحرکیب میں پاکستان کی با قاعده شمولیت اور اس کے پر چوشخ خیر مقدم کو میں بڑی قدر کی نگاہ ہے و یہ کھتا ہوں اور پاکستان کی حکومت اور عوام کی طرف سے اس کے لئے دلی شکر یا ادراکتا ہوں۔ جناب صدر، فیرجانب دار ملکول کی تحرکیب کی اس کا نفرس کی صدارت کا منصب جلیل منصوص ہے پر میں آپ کو خلوص دل سے مہارک بادویش کرتا ہوں۔ آپ کی اپنے ملک کی آزادی اور ترقی کی جد و جد میں جرت متنازد قیادت ہے مثل اور لا زوال ہے۔ ہمیں اس بات کا پور ایقین ہے کہ آپ نے چس تدبرہ فهم و فراسست اور لہیت کا مظاهرہ کیا ہے اس سے آنہوہ بر سول میں تحرکیب کے مقاصد کو اور تقویت پہنچے گی۔ بھی نوع انسان کی مشترک فلاج و بہووی کی جو عظیم زندہ داریان بہمارے کا ندھول پر ہمیں اشر تعالی اہمیں پوری کر نے کے لئے ہمیں توقیق دے اور بہاری رہنما فرماتے۔ گر ششہ تین پرس کے دوران سری لکھا نے چس خوئی کے ساتھ فیرجانب دار تحرکیب کی رہنما فرماتے اس کے ل",
+      "image_size": [
+        1540,
+        998
+      ],
+      "prompt_tokens": 2031,
+      "new_tokens": 2048,
+      "preprocess_ms": 102.66999998688698,
+      "first_token_ms": 5682.915000021458,
+      "decode_ms": 59529.70499998331,
+      "tok_per_s": 34.38619425378597,
+      "elapsed_ms": 65315.289999991655
+    },
+    {
+      "spec": "visual__76dcfd66_027",
+      "text": "",
+      "image_size": [
+        1070,
+        1540
+      ],
+      "prompt_tokens": 2215,
+      "new_tokens": 1,
+      "preprocess_ms": 111.26499998569489,
+      "first_token_ms": 6252.050000011921,
+      "decode_ms": 0.2849999964237213,
+      "tok_per_s": null,
+      "elapsed_ms": 6363.5999999940395
+    },
+    {
+      "spec": "visual__c3e5b123_000",
+      "text": "![image](209,200,825,866) ornate relief carving of a lion with crown, flanked by two lions\n\n![text](314,748,716,868) ALL THE WORLD GOING TO SEE THE GREAT EXHIBITION OF 1851.\n",
+      "image_size": [
+        1540,
+        1249
+      ],
+      "prompt_tokens": 2535,
+      "new_tokens": 75,
+      "preprocess_ms": 127.81999999284744,
+      "first_token_ms": 7727.735000014305,
+      "decode_ms": 1916.7450000047684,
+      "tok_per_s": 38.60711779595925,
+      "elapsed_ms": 9772.300000011921
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      62,
+      1,
+      2920,
+      {
+        "browser": 195,
+        "gpu-process": 498,
+        "utility": 97,
+        "renderer": 2131
+      }
+    ],
+    [
+      116,
+      2,
+      2912,
+      {
+        "browser": 196,
+        "gpu-process": 496,
+        "utility": 97,
+        "renderer": 2124
+      }
+    ],
+    [
+      168,
+      3,
+      2923,
+      {
+        "browser": 196,
+        "gpu-process": 504,
+        "utility": 97,
+        "renderer": 2126
+      }
+    ],
+    [
+      225,
+      4,
+      2829,
+      {
+        "browser": 196,
+        "gpu-process": 467,
+        "utility": 97,
+        "renderer": 2069
+      }
+    ],
+    [
+      269,
+      5,
+      3039,
+      {
+        "browser": 197,
+        "gpu-process": 563,
+        "utility": 97,
+        "renderer": 2182
+      }
+    ],
+    [
+      297,
+      6,
+      3013,
+      {
+        "browser": 197,
+        "gpu-process": 559,
+        "utility": 97,
+        "renderer": 2160
+      }
+    ],
+    [
+      364,
+      7,
+      3070,
+      {
+        "browser": 198,
+        "gpu-process": 564,
+        "utility": 97,
+        "renderer": 2212
+      }
+    ],
+    [
+      429,
+      8,
+      3077,
+      {
+        "browser": 198,
+        "gpu-process": 566,
+        "utility": 97,
+        "renderer": 2216
+      }
+    ],
+    [
+      435,
+      9,
+      3195,
+      {
+        "browser": 198,
+        "gpu-process": 587,
+        "utility": 97,
+        "renderer": 2313
+      }
+    ]
+  ],
+  "peak_rss_mb": 3334
+}

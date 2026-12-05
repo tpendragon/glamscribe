@@ -1,0 +1,68 @@
+{
+  "model": "tpendragon/LightOnOCR-3-1B-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1540,
+  "regionMode": false,
+  "cropMax": 1540,
+  "prompt": "grounding",
+  "load_ms": 2883.494999974966,
+  "results": [
+    {
+      "spec": "en_typescript__e7b4db01_001",
+      "text": "![header](150,33,389,85) Carl Van Doren 41 Central Park West New York\n\n![text](228,66,890,129) *A Recently Discovered Letter of the American Revolution.*\n\n![text](299,125,802,151) INTRODUCTION BY CARL VAN DOREN\n\n![text](148,170,949,577) Washington's crossing the Delaware and defeating the Hessians at Trenton on the day after Christmas seems to us so memorable an event that we now assume everybody in the neighborhood then must have seen how important it was. But Mrs. Fields of Whitehill near Bordentown, in a letter that has just come to light, barely referred to the battle and instead wrote to her sister about the domestic happenings at Whitehill from December 8 to January 12, particularly about the British and Hessian officers who called on her, and about the Hessian captain who took quarters at her house. \"He gave me no trouble as he found his own Privision and Brought a Cook with him. I had no Soldiers Quarter'd in the house but his Attendance which consisted of a Cook, a Footman, a Waiting Man, a Butler, & a Hosseler. He kept eight horses, and is the sweetest little Dutchman you ever see, the Politest Obliging Creature in the World.\"\n\n![text](148,588,952,759) Writing on the day General Hugh Mercer died at Princeton, Mrs. Fields had heard he was wounded but recovering. She furnishes some interesting information about Joseph Galloway and Jonathan Odell, who came with others to tea at her house almost every day through on the night of the 26-27th left to follow Christmas, and then the day/after the tea left the train at the British Army in \"a precipitate flight at about one O'Clock.\"\n\n![text](148,770,952,938) She seems to have been on the side of the Americans in her sentiment, but to have taken it for granted that as a noncombatant she was not to be molested. There was no total war in Bordentown. This is a valuable and fascinating document on the while daily life of a household where the Revolution passed by its very door.\n\n![text](676,918,840,936) Carl Van Doren C.V.D.\n\n![text](289,933,639,974) Stotton paper follows\n",
+      "image_size": [
+        1200,
+        1540
+      ],
+      "prompt_tokens": 2435,
+      "new_tokens": 566,
+      "preprocess_ms": 162.5649999976158,
+      "first_token_ms": 7605.104999989271,
+      "decode_ms": 14336.830000013113,
+      "tok_per_s": 39.4089906903746,
+      "elapsed_ms": 22104.5
+    },
+    {
+      "spec": "en_print__df64d289_008",
+      "text": "![title](414,199,652,222) # BLACK OPALS\n\n![text](245,235,816,269) LEWIS ALEXANDER is a well known New Negro poet. He resides in Washington.\n\n![text](245,274,815,305) VIOLA ARRINGTON is a senior in the Philadelphia High School for Girls.\n\n![text](245,309,816,342) MARTHA BASCOM is a student in the Philadelphia School of Design for Women.\n\n![text](245,346,815,379) NELLIE R. BRIGHT is associated with the Philadelphia Public Schools.\n\n![text](240,385,755,405) LORRAINE CHAMBERS is a young Philadelphian.\n\n![text](240,407,813,439) MAE V. COWDERY is a senior in the Philadelphia High School for Girls.\n\n![text](241,445,815,479) HAROLD N. DINGWALD is a student in the University of Pennsylvania. His home is British Guiana.\n\n![text](240,482,813,514) ARTHUR HUFF FAUSET is associated with the Philadelphia Public Schools.\n\n![text](240,518,813,551) ALLAN RANDALL FREELON designed the cover. He is associated with the Philadelphia Public Schools.\n\n![text](237,555,810,577) LANGSTON HUGHES is the well known New Negro poet.\n\n![text](240,579,810,611) ALAIN LOCKE, author of “The New Negro,” is the father of the New Negro movement.\n\n![text](239,614,809,635) BEATRICE E. MILLER is a freshman in Temple University.\n\n![text](239,638,810,670) ROSANNA J. PINKETT is associated with the Philadelphia Public Schools.\n\n![text](239,675,809,709) MARGARET ROSELLE designed some of the decorations. She is a student in the Philadelphia Normal School.\n\n![text](239,712,809,745) CARLYLE M. TUCKER is a junior in the University of Pennsylvania.\n\n![text](238,750,809,783) MARION TURNER is a freshman in the University of Pennsylvania.\n\n![text](235,787,808,820) JAMES H. YOUNG is associated with the Philadelphia Public Schools.\n",
+      "image_size": [
+        1036,
+        1540
+      ],
+      "prompt_tokens": 2105,
+      "new_tokens": 644,
+      "preprocess_ms": 92.38499999046326,
+      "first_token_ms": 5946.729999989271,
+      "decode_ms": 16971.985000014305,
+      "tok_per_s": 37.88596325058371,
+      "elapsed_ms": 23011.09999999404
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      25,
+      1,
+      2698,
+      {
+        "browser": 193,
+        "gpu-process": 426,
+        "utility": 100,
+        "renderer": 1980
+      }
+    ],
+    [
+      48,
+      2,
+      2753,
+      {
+        "browser": 195,
+        "gpu-process": 453,
+        "utility": 100,
+        "renderer": 2006
+      }
+    ]
+  ],
+  "peak_rss_mb": 3292
+}

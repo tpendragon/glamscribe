@@ -1,0 +1,276 @@
+{
+  "model": "tpendragon/LightOnOCR-3-1B-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1540,
+  "regionMode": false,
+  "cropMax": 1540,
+  "prompt": "grounding",
+  "load_ms": 2851.949999988079,
+  "results": [
+    {
+      "spec": "table_en__90ca4c12_060",
+      "text": "![caption](183,70,700,92) 55\n\nTable 4.2 Major causes of infant morbidity (excluding neonatal conditions) below one year - 2000\n\n![table](181,106,848,458) <table border=\"1\" class=\"dataframe\">\n  <thead>\n    <tr style=\"text-align: right;\">\n      <th>Code</th>\n      <th>Cause Group</th>\n      <th colspan=\"4\">Discharges</th>\n    </tr>\n    <tr style=\"text-align: right;\">\n      <th></th>\n      <th></th>\n      <th>Males</th>\n      <th>Females</th>\n      <th>Both Sexes</th>\n      <th>Percent</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>469</td>\n      <td>Others (Signs, Symptoms and Ill - Defined Conditions)</td>\n      <td>1,134</td>\n      <td>951</td>\n      <td>2,085</td>\n      <td>24.5</td>\n    </tr>\n    <tr>\n      <td>321</td>\n      <td>Pneumonia</td>\n      <td>1,067</td>\n      <td>949</td>\n      <td>2,016</td>\n      <td>23.7</td>\n    </tr>\n    <tr>\n      <td>016</td>\n      <td>Ill - Defined Intestinal Infections</td>\n      <td>728</td>\n      <td>524</td>\n      <td>1,252</td>\n      <td>14.7</td>\n    </tr>\n    <tr>\n      <td>312</td>\n      <td>Other Acute Upper Respiratory Infections</td>\n      <td>396</td>\n      <td>307</td>\n      <td>703</td>\n      <td>8.3</td>\n    </tr>\n    <tr>\n      <td>208</td>\n      <td>AIDS</td>\n      <td>164</td>\n      <td>139</td>\n      <td>303</td>\n      <td>3.6</td>\n    </tr>\n    <tr>\n      <td>020</td>\n      <td>Pulmonary Tuberculosis</td>\n      <td>81</td>\n      <td>60</td>\n      <td>141</td>\n      <td>1.7</td>\n    </tr>\n    <tr>\n      <td>420</td>\n      <td>Infections of Skin and Subcutaneous Tissue</td>\n      <td>80</td>\n      <td>50</td>\n      <td>130</td>\n      <td>1.5</td>\n    </tr>\n    <tr>\n      <td>220</td>\n      <td>Meningitis</td>\n      <td>67</td>\n      <td>56</td>\n      <td>123</td>\n      <td>1.4</td>\n    </tr>\n    <tr>\n      <td>323</td>\n      <td>Bronchitis, Chronic and Unspecified, Emphysema and Asthma</td>\n      <td>65</td>\n      <td>40</td>\n      <td>105</td>\n      <td>1.2</td>\n    </tr>\n    <tr>\n      <td>449</td>\n      <td>Others (Congenital Anomalies)</td>\n      <td>64</td>\n      <td>33</td>\n      <td>97</td>\n      <td>1.1</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td>Causes Specified Above</td>\n      <td>3,846</td>\n      <td>3,109</td>\n      <td>6,955</td>\n      <td>81.8</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td>Other Causes</td>\n      <td>862</td>\n      <td>683</td>\n      <td>1,545</td>\n      <td>18.2</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td>All Diseases and Conditions</td>\n      <td>4,708</td>\n      <td>3,792</td>\n      <td>8,500</td>\n      <td>100.0</td>\n    </tr>\n  </tbody>\n</table>\n\n![caption](183,492,675,514) Table 4.3 Major causes of infant mortality (excluding neonatal deaths) below one year - 2000\n\n![table](181,531,848,888) <table border=\"1\" class=\"dataframe\">\n  <thead>\n    <tr style=\"text-align: right;\">\n      <th>Code</th>\n      <th>Cause Group</th>\n      <th colspan=\"4\">Discharges</th>\n    </tr>\n    <tr style=\"text-align: right;\">\n      <th></th>\n      <th></th>\n      <th>Males</th>\n      <th>Females</th>\n      <th>Both Sexes</th>\n      <th>Percent</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>321</td>\n      <td>Pneumonia</td>\n      <td>206</td>\n      <td>226</td>\n      <td>432</td>\n      <td>33.2</td>\n    </tr>\n    <tr>\n      <td>469</td>\n      <td>Other (Sign, Symptoms and Ill-Defined Conditions)</td>\n      <td>174</td>\n      <td>130</td>\n      <td>304</td>\n      <td>23.3</td>\n    </tr>\n    <tr>\n      <td>016</td>\n      <td>Ill-Defined Intestinal Infections</td>\n      <td>78</td>\n      <td>67</td>\n      <td>145</td>\n      <td>11.1</td>\n    </tr>\n    <tr>\n      <td>208</td>\n      <td>AIDS</td>\n      <td>61</td>\n      <td>56</td>\n      <td>117</td>\n      <td>9.0</td>\n    </tr>\n    <tr>\n      <td>312</td>\n      <td>Other Acute Upper Respiratory Infections</td>\n      <td>20</td>\n      <td>29</td>\n      <td>49</td>\n      <td>3.8</td>\n    </tr>\n    <tr>\n      <td>189</td>\n      <td>Other Endocrine and Metabolic Diseases, Immunity Disorders</td>\n      <td>21</td>\n      <td>21</td>\n      <td>42</td>\n      <td>3.2</td>\n    </tr>\n    <tr>\n      <td>038</td>\n      <td>Septicaemia</td>\n      <td>16</td>\n      <td>18</td>\n      <td>34</td>\n      <td>2.6</td>\n    </tr>\n    <tr>\n      <td>020</td>\n      <td>Pulmonary Tuberculosis</td>\n      <td>16</td>\n      <td>12</td>\n      <td>28</td>\n      <td>2.2</td>\n    </tr>\n    <tr>\n      <td>220</td>\n      <td>Menigitis</td>\n      <td>14</td>\n      <td>11</td>\n      <td>25</td>\n      <td>1.9</td>\n    </tr>\n    <tr>\n      <td>200</td>\n      <td>Anemia</td>\n      <td>6</td>\n      <td>8</td>\n      <td>14</td>\n      <td>1.1</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td>Causes Specified Above</td>\n      <td>612</td>\n      <td>578</td>\n      <td>",
+      "image_size": [
+        1540,
+        1030
+      ],
+      "prompt_tokens": 2087,
+      "new_tokens": 2048,
+      "preprocess_ms": 149.57499998807907,
+      "first_token_ms": 5873.305000007153,
+      "decode_ms": 59430.409999996424,
+      "tok_per_s": 34.4436459381674,
+      "elapsed_ms": 65453.289999991655
+    },
+    {
+      "spec": "table_en__915a3e65_002",
+      "text": "![title](298,90,699,160) # Marriages by Month and County of Occurrence ## New Jersey, 2022\n\n![table](51,89,948,852) <table>\n  <thead>\n    <tr>\n      <th>County</th>\n      <th>Total</th>\n      <th>Jan</th>\n      <th>Feb</th>\n      <th>Mar</th>\n      <th>Apr</th>\n      <th>May</th>\n      <th>Jun</th>\n      <th>Jul</th>\n      <th>Aug</th>\n      <th>Sep</th>\n      <th>Oct</th>\n      <th>Nov</th>\n      <th>Dec</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Atlantic</td>\n      <td>1,923</td>\n      <td>64</td>\n      <td>91</td>\n      <td>90</td>\n      <td>158</td>\n      <td>182</td>\n      <td>191</td>\n      <td>174</td>\n      <td>173</td>\n      <td>247</td>\n      <td>270</td>\n      <td>163</td>\n      <td>120</td>\n    </tr>\n    <tr>\n      <td>Bergen</td>\n      <td>4,675</td>\n      <td>238</td>\n      <td>307</td>\n      <td>327</td>\n      <td>337</td>\n      <td>449</td>\n      <td>442</td>\n      <td>406</td>\n      <td>488</td>\n      <td>454</td>\n      <td>492</td>\n      <td>355</td>\n      <td>380</td>\n    </tr>\n    <tr>\n      <td>Burlington</td>\n      <td>1,990</td>\n      <td>94</td>\n      <td>120</td>\n      <td>77</td>\n      <td>152</td>\n      <td>184</td>\n      <td>223</td>\n      <td>164</td>\n      <td>189</td>\n      <td>209</td>\n      <td>291</td>\n      <td>170</td>\n      <td>117</td>\n    </tr>\n    <tr>\n      <td>Camden</td>\n      <td>2,334</td>\n      <td>106</td>\n      <td>148</td>\n      <td>144</td>\n      <td>181</td>\n      <td>248</td>\n      <td>187</td>\n      <td>199</td>\n      <td>219</td>\n      <td>269</td>\n      <td>288</td>\n      <td>176</td>\n      <td>169</td>\n    </tr>\n    <tr>\n      <td>Cape May</td>\n      <td>1,299</td>\n      <td>25</td>\n      <td>44</td>\n      <td>21</td>\n      <td>83</td>\n      <td>147</td>\n      <td>183</td>\n      <td>97</td>\n      <td>95</td>\n      <td>253</td>\n      <td>225</td>\n      <td>76</td>\n      <td>50</td>\n    </tr>\n    <tr>\n      <td>Cumberland</td>\n      <td>686</td>\n      <td>28</td>\n      <td>44</td>\n      <td>42</td>\n      <td>52</td>\n      <td>66</td>\n      <td>58</td>\n      <td>62</td>\n      <td>75</td>\n      <td>71</td>\n      <td>99</td>\n      <td>42</td>\n      <td>47</td>\n    </tr>\n    <tr>\n      <td>Essex</td>\n      <td>3,844</td>\n      <td>186</td>\n      <td>266</td>\n      <td>286</td>\n      <td>294</td>\n      <td>315</td>\n      <td>368</td>\n      <td>377</td>\n      <td>357</td>\n      <td>363</td>\n      <td>400</td>\n      <td>320</td>\n      <td>312</td>\n    </tr>\n    <tr>\n      <td>Gloucester</td>\n      <td>1,264</td>\n      <td>50</td>\n      <td>76</td>\n      <td>61</td>\n      <td>103</td>\n      <td>118</td>\n      <td>121</td>\n      <td>110</td>\n      <td>103</td>\n      <td>143</td>\n      <td>201</td>\n      <td>94</td>\n      <td>84</td>\n    </tr>\n    <tr>\n      <td>Hudson</td>\n      <td>4,729</td>\n      <td>276</td>\n      <td>336</td>\n      <td>317</td>\n      <td>401</td>\n      <td>450</td>\n      <td>416</td>\n      <td>450</td>\n      <td>413</td>\n      <td>469</td>\n      <td>442</td>\n      <td>353</td>\n      <td>406</td>\n    </tr>\n    <tr>\n      <td>Hunterdon</td>\n      <td>789</td>\n      <td>19</td>\n      <td>37</td>\n      <td>29</td>\n      <td>55</td>\n      <td>69</td>\n      <td>89</td>\n      <td>63</td>\n      <td>64</td>\n      <td>118</td>\n      <td>138</td>\n      <td>50</td>\n      <td>58</td>\n    </tr>\n    <tr>\n      <td>Mercer</td>\n      <td>1,951</td>\n      <td>91</td>\n      <td>111</td>\n      <td>111</td>\n      <td>153</td>\n      <td>179</td>\n      <td>199</td>\n      <td>175</td>\n      <td>192</td>\n      <td>228</td>\n      <td>227</td>\n      <td>144</td>\n      <td>141</td>\n    </tr>\n    <tr>\n      <td>Middlesex</td>\n      <td>3,404</td>\n      <td>186</td>\n      <td>263</td>\n      <td>221</td>\n      <td>247</td>\n      <td>313</td>\n      <td>294</td>\n      <td>364</td>\n      <td>348</td>\n      <td>304</td>\n      <td>326</td>\n      <td>278</td>\n      <td>260</td>\n    </tr>\n    <tr>\n      <td>Monmouth</td>\n      <td>3,960</td>\n      <td>122</td>\n      <td>179</td>\n      <td>176</td>\n      <td>257</td>\n      <td>401</td>\n      <td>435</td>\n      <td>390</td>\n      <td>377</td>\n      <td>515</td>\n      <td",
+      "image_size": [
+        1540,
+        1190
+      ],
+      "prompt_tokens": 2423,
+      "new_tokens": 2048,
+      "preprocess_ms": 123.53499999642372,
+      "first_token_ms": 7272.955000013113,
+      "decode_ms": 64862.314999997616,
+      "tok_per_s": 31.559157270289766,
+      "elapsed_ms": 72258.80500000715
+    },
+    {
+      "spec": "table_en__a6836d1e_003",
+      "text": "![title](433,83,555,101) # Employment\n\n![text](123,114,860,299) The net loss in the number of cotton goods workers between April and July, as judged by mills reporting to the BLS, was almost evenly divided between the North and the South, with declines of 5,500 and 5,100 respectively.$^{1/}$ Percentagewise, the decline was 9.1 percent for the North and 1.6 percent for the South. During the period, 53 of the 66 areas experienced net losses ranging from 0.1 to 10.7 percent. Only 1 of the 18 Northern areas as against 12 of the 36 Southern areas showed increases during the period. One of the Southern and four of the Northern areas reflected decreases of 10 percent or more.$^{2/}$ This is in contrast to a loss of less than 10 percent in the entire industry during the previous 12 months, and a loss of 2.5 percent during the period April to July.\n\n![title](231,322,746,372) ## Frequency Distribution of Percentage Changes in Employment in 18 Northern and 48 Southern Areas April to July 1944\n\n![table](120,381,862,612) <table>\n  <thead>\n    <tr>\n      <th>Percentage changes in employment</th>\n      <th colspan=\"2\">Number of areas</th>\n    </tr>\n    <tr>\n      <th></th>\n      <th>North</th>\n      <th>South</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td colspan=\"3\"><strong>Decreases</strong></td>\n    </tr>\n    <tr>\n      <td>0.1 to 2.4 percent</td>\n      <td>2</td>\n      <td>19</td>\n    </tr>\n    <tr>\n      <td>2.5 to 9.9 percent</td>\n      <td>11</td>\n      <td>16</td>\n    </tr>\n    <tr>\n      <td>10.0 percent or more</td>\n      <td>4</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td colspan=\"3\"><strong>Increases</strong></td>\n    </tr>\n    <tr>\n      <td>0.1 to 2.4 percent</td>\n      <td>1</td>\n      <td>10</td>\n    </tr>\n    <tr>\n      <td>2.5 percent or more</td>\n      <td>-</td>\n      <td>1</td>\n    </tr>\n  </tbody>\n</table>\n\n![text](121,616,706,635) **NOTE:** Area 13 shows an increase of less than 0.1 percent\n\n![text](121,653,886,746) The decline in employment was more marked early in the period April to July. Net losses from the previous month were reported for 62 areas in May and 63 areas in June, but only 35 areas in July. On the other hand, 29 areas reported increases between June and July, ranging from 0.8 to 9.8 percent for the 27 Southern areas and from 1.3 to 3.0 percent for the two Northern areas.\n\n![footnote](120,796,895,925) $^{1/}$ It is apparent that the sum of total employment, or the net decline in the number employed for the Northern and Southern areas is not equal to the data shown for the United States total, which reflects the entire industry. The former are figures representing a sample, the latter are estimates adjusted to represent a 100 percent coverage of the industry. For a more complete discussion, see the footnote at the end of the tables presented in this supplement, or the summary in the report previously published.\n\n![footnote](119,928,685,948) $^{2/}$ The 5 areas were Areas Nos. 11, 49, 56, 58, and 65.\n\n![page_number](469,948,522,966) - 3 -\n",
+      "image_size": [
+        1180,
+        1540
+      ],
+      "prompt_tokens": 2435,
+      "new_tokens": 1001,
+      "preprocess_ms": 132.42500001192093,
+      "first_token_ms": 7338.509999990463,
+      "decode_ms": 27957.77500000596,
+      "tok_per_s": 35.76822547573213,
+      "elapsed_ms": 35428.710000008345
+    },
+    {
+      "spec": "table_en__aeb4838c_030",
+      "text": "![caption](468,48,539,62) TABLE 13\n\n![caption](354,64,620,78) RESIDENTS IN COMMUNAL ESTABLISHMENTS\n\n![table](221,105,827,388) <table border=\"1\" class=\"dataframe\">\n  <thead>\n    <tr style=\"text-align: right;\">\n      <th>DWELLING TYPE</th>\n      <th>HOUSEHOLDS</th>\n      <th>NUMBER OF RESIDENTS</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>SELF CATERING</td>\n      <td>56</td>\n      <td>157</td>\n    </tr>\n    <tr>\n      <td>EDUCATIONAL HOUSING</td>\n      <td>4</td>\n      <td>79</td>\n    </tr>\n    <tr>\n      <td>GUEST HOUSE</td>\n      <td>54</td>\n      <td>188</td>\n    </tr>\n    <tr>\n      <td>HOTEL</td>\n      <td>149</td>\n      <td>1198</td>\n    </tr>\n    <tr>\n      <td>HOSPITAL</td>\n      <td>3</td>\n      <td>254</td>\n    </tr>\n    <tr>\n      <td>LODGING HOUSE</td>\n      <td>26</td>\n      <td>489</td>\n    </tr>\n    <tr>\n      <td>BOAT</td>\n      <td>8</td>\n      <td>20</td>\n    </tr>\n    <tr>\n      <td>NURSES HOME</td>\n      <td>30</td>\n      <td>165</td>\n    </tr>\n    <tr>\n      <td>OLD PERSONS HOME</td>\n      <td>31</td>\n      <td>524</td>\n    </tr>\n    <tr>\n      <td>PRISON</td>\n      <td>1</td>\n      <td>47</td>\n    </tr>\n    <tr>\n      <td>STAFF ACCOMODATION</td>\n      <td>18</td>\n      <td>156</td>\n    </tr>\n    <tr>\n      <td>SHELTERED HOUSING</td>\n      <td>52</td>\n      <td>187</td>\n    </tr>\n    <tr>\n      <td>TOTAL</td>\n      <td>432</td>\n      <td>3464</td>\n    </tr>\n  </tbody>\n</table>\n\n![page_number](478,916,508,935) 23\n",
+      "image_size": [
+        1088,
+        1540
+      ],
+      "prompt_tokens": 2215,
+      "new_tokens": 656,
+      "preprocess_ms": 149.03499999642372,
+      "first_token_ms": 6246.425000011921,
+      "decode_ms": 16810.409999996424,
+      "tok_per_s": 38.9639515038681,
+      "elapsed_ms": 23205.87000000477
+    },
+    {
+      "spec": "table_en__df22edf1_040",
+      "text": "![caption](147,44,850,72) TABLE 7.7. PERCENTAGE DISTRIBUTION OF EMPLOYED PERSONS IN THE PAST WEEK BY SEX AND INDUSTRIAL GROUP 2001 AND 2011\n\n![table](26,85,973,812) <table border=\"1\" class=\"dataframe\">\n  <thead>\n    <tr style=\"text-align: right;\">\n      <th rowspan=\"2\">Major Industry</th>\n      <th colspan=\"6\">2011</th>\n      <th colspan=\"6\">2001</th>\n    </tr>\n    <tr style=\"text-align: right;\">\n      <th>Male</th>\n      <th>Female</th>\n      <th>Total</th>\n      <th>% Male</th>\n      <th>% Female</th>\n      <th>% Total</th>\n      <th>Male</th>\n      <th>Female</th>\n      <th>Total</th>\n      <th>% Male</th>\n      <th>% Female</th>\n      <th>% Total</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Agriculture, Forestry, and Fishing</td>\n      <td>3,652</td>\n      <td>584</td>\n      <td>4,236</td>\n      <td>13.2</td>\n      <td>2.1</td>\n      <td>15.3</td>\n      <td>4,483</td>\n      <td>821</td>\n      <td>5,304</td>\n      <td>17.8</td>\n      <td>3.3</td>\n      <td>21.0</td>\n    </tr>\n    <tr>\n      <td>Mining and Quarrying</td>\n      <td>187</td>\n      <td>25</td>\n      <td>212</td>\n      <td>0.7</td>\n      <td>0.1</td>\n      <td>0.8</td>\n      <td>152</td>\n      <td>14</td>\n      <td>167</td>\n      <td>0.6</td>\n      <td>0.1</td>\n      <td>0.7</td>\n    </tr>\n    <tr>\n      <td>Manufacturing</td>\n      <td>909</td>\n      <td>539</td>\n      <td>1,448</td>\n      <td>3.3</td>\n      <td>1.9</td>\n      <td>5.2</td>\n      <td>1,136</td>\n      <td>828</td>\n      <td>1,965</td>\n      <td>4.5</td>\n      <td>3.3</td>\n      <td>7.8</td>\n    </tr>\n    <tr>\n      <td>Electricity, Gas &amp; Water</td>\n      <td>...</td>\n      <td>...</td>\n      <td>...</td>\n      <td>...</td>\n      <td>...</td>\n      <td>...</td>\n      <td>337</td>\n      <td>79</td>\n      <td>417</td>\n      <td>1.3</td>\n      <td>0.3</td>\n      <td>1.7</td>\n    </tr>\n    <tr>\n      <td>Electricity, Gas steam and air conditioning supply</td>\n      <td>232</td>\n      <td>59</td>\n      <td>291</td>\n      <td>0.8</td>\n      <td>0.2</td>\n      <td>1.0</td>\n      <td>...</td>\n      <td>...</td>\n      <td>...</td>\n      <td>...</td>\n      <td>...</td>\n      <td>...</td>\n    </tr>\n    <tr>\n      <td>Water Supply Sewage waste management and remediation activities</td>\n      <td>159</td>\n      <td>40</td>\n      <td>199</td>\n      <td>0.6</td>\n      <td>0.1</td>\n      <td>0.7</td>\n      <td>...</td>\n      <td>...</td>\n      <td>...</td>\n      <td>...</td>\n      <td>...</td>\n      <td>...</td>\n    </tr>\n    <tr>\n      <td>Construction</td>\n      <td>2,861</td>\n      <td>82</td>\n      <td>2,943</td>\n      <td>10.3</td>\n      <td>0.3</td>\n      <td>10.6</td>\n      <td>2,409</td>\n      <td>51</td>\n      <td>2,460</td>\n      <td>9.6</td>\n      <td>0.2</td>\n      <td>9.8</td>\n    </tr>\n    <tr>\n      <td>Wholesale and Retail Trade</td>\n      <td>1,948</td>\n      <td>2,382</td>\n      <td>4,330</td>\n      <td>7.0</td>\n      <td>8.6</td>\n      <td>15.6</td>\n      <td>1,754</td>\n      <td>2,141</td>\n      <td>3,895</td>\n      <td>7.0</td>\n      <td>8.5</td>\n      <td>15.4</td>\n    </tr>\n    <tr>\n      <td>Transport, Storage &amp; Communications</td>\n      <td>...</td>\n      <td>...</td>\n      <td>...</td>\n      <td>...</td>\n      <td>...</td>\n      <td>...</td>\n      <td>1,244</td>\n      <td>340</td>\n      <td>1,584</td>\n      <td>4.9</td>\n      <td>1.3</td>\n      <td>6.3</td>\n    </tr>\n    <tr>\n      <td>Transportation and storage</td>\n      <td>1,095</td>\n      <td>206</td>\n      <td>1,301</td>\n      <td>3.9</td>\n      <td>0.7</td>\n      <td>4.7</td>\n      <td>...</td>\n      <td>...</td>\n      <td>...</td>\n      <td>...</td>\n      <td>...</td>\n      <td>...</td>\n    </tr>\n    <tr>\n      <td>Accommodation and food service activities</td>\n      <td>554</td>\n      <td>1,305</td>\n      <td>1,859</td>\n      <td>2.0</td>\n      <td>4.7</td>\n      <td>6.7</td>\n      <td>346</td>\n      <td>964</td>\n      <td>1,309</td>\n      <td>1.4</td>\n      <td>3.8</td>\n      <td>5.2</td>\n    </tr>\n    <tr>\n      <td>Information and communication</td>\n      <td>296</td>\n      <td>173</td>\n      <td>469</td>\n      <td>1.1</td>\n      <td>0.6</td>\n      <td>1.7</td>\n      <td>...</td>\n      <td>...</td>\n      <td>...</td>\n      <td>...</td>\n      <td>...</td>\n      <td>...</td>\n    </tr>\n    <tr>\n      <td>Financial and insurance activities</td>\n      <td>237</td>\n      <td>478</td>\n      <td>715</td>\n      <td>0.9</td>\n      <td>1.7</td>\n      <td>2.6</td>\n      <td>192</td>\n      <td>419</td>\n      <td>611</td>\n      <td>0.8</td>\n      <td>1.7</td>\n      <td>2.4</td>\n    </tr>\n    <tr>\n      <td>Real Estate, Renting and Business Activities</td>\n",
+      "image_size": [
+        1190,
+        1540
+      ],
+      "prompt_tokens": 2435,
+      "new_tokens": 2048,
+      "preprocess_ms": 116.61000001430511,
+      "first_token_ms": 7311.674999982119,
+      "decode_ms": 64890.215000003576,
+      "tok_per_s": 31.54558819076015,
+      "elapsed_ms": 72318.5
+    },
+    {
+      "spec": "table_es__024722a2_002",
+      "text": "![title](709,65,775,138) # ÍNDICE\n\n![table](525,196,974,842) <table>\n  <tr>\n    <td>1</td>\n    <td>¿Cómo se elabora el Presupuesto?</td>\n    <td>6</td>\n  </tr>\n  <tr>\n    <td>2</td>\n    <td>¿Qué contempla la Ley 61-18 del Presupuesto General del Estado 2019?</td>\n    <td>7</td>\n  </tr>\n  <tr>\n    <td>3</td>\n    <td>Principales variables macroeconómicas que se usaron para elaborar la Ley No. 61-18 del Presupuesto General del Estado 2019</td>\n    <td>8</td>\n  </tr>\n  <tr>\n    <td>4</td>\n    <td>Pilares fundamentales que sirvieron de base para la elaboración de la Ley No. 61-18 del Presupuesto General del Estado 2019</td>\n    <td>9</td>\n  </tr>\n  <tr>\n    <td>5</td>\n    <td>De cada 100 pesos que reciba el gobierno en 2019 provendrán de</td>\n    <td>10</td>\n  </tr>\n  <tr>\n    <td>6</td>\n    <td>En el 2019, se tomará prestado de</td>\n    <td>11</td>\n  </tr>\n  <tr>\n    <td>7</td>\n    <td>Cada 100 pesos que gaste el Gobierno se destinarán a</td>\n    <td>12</td>\n  </tr>\n  <tr>\n    <td>8</td>\n    <td>¿Quién lo gastará? (Clasificación Institucional) Milones RDS</td>\n    <td>13</td>\n  </tr>\n  <tr>\n    <td>9</td>\n    <td>¿En qué se gastará? (Clasificación Económica) Milones RDS</td>\n    <td>14</td>\n  </tr>\n  <tr>\n    <td>10</td>\n    <td>Principales proyectos de inversión Milones RDS</td>\n    <td>15</td>\n  </tr>\n  <tr>\n    <td>11</td>\n    <td>¿Para qué se gastará? (Clasificación Funcional) Milones RDS</td>\n    <td>16</td>\n  </tr>\n  <tr>\n    <td>12</td>\n    <td>Para el 2019 se continuará con la reducción del déficit del Gobierno</td>\n    <td>17</td>\n  </tr>\n  <tr>\n    <td>13</td>\n    <td>¿Dónde se consigue más información acerca del Presupuesto?</td>\n    <td>18</td>\n  </tr>\n  <tr>\n    <td>14</td>\n    <td>Glosario</td>\n    <td>20</td>\n  </tr>\n</table>\n",
+      "image_size": [
+        1540,
+        601
+      ],
+      "prompt_tokens": 1247,
+      "new_tokens": 761,
+      "preprocess_ms": 66.44500002264977,
+      "first_token_ms": 2816.219999998808,
+      "decode_ms": 17145.169999986887,
+      "tok_per_s": 44.327352834680624,
+      "elapsed_ms": 20027.835000008345
+    },
+    {
+      "spec": "table_es__3144865c_003",
+      "text": "![title](818,148,892,188) Índice\n\n![table](568,246,900,866) <table>\n  <tr>\n    <td>Presentación</td>\n    <td>7</td>\n  </tr>\n  <tr>\n    <td>PRIMERA PARTE</td>\n    <td></td>\n  </tr>\n  <tr>\n    <td>1. INTRODUCCIÓN</td>\n    <td>11</td>\n  </tr>\n  <tr>\n    <td>2. DEFINICIÓN</td>\n    <td>13</td>\n  </tr>\n  <tr>\n    <td>3. OBJETIVOS</td>\n    <td>15</td>\n  </tr>\n  <tr>\n    <td>SEGUNDA PARTE</td>\n    <td></td>\n  </tr>\n  <tr>\n    <td>4. CICLO DEL PP (contenidos, procesos, actores y resultados esperados.)</td>\n    <td>19</td>\n  </tr>\n  <tr>\n    <td>4.1. Coordinación Institucional - Definición metodológica</td>\n    <td>19</td>\n  </tr>\n  <tr>\n    <td>4.1.1. Coordinación institucional</td>\n    <td>19</td>\n  </tr>\n  <tr>\n    <td>4.1.2. Definición metodológica</td>\n    <td>20</td>\n  </tr>\n  <tr>\n    <td>a. Plan Operativo</td>\n    <td>29</td>\n  </tr>\n  <tr>\n    <td>b. Estimación de montos o porcentajes disponibles para programas y proyectos.</td>\n    <td>29</td>\n  </tr>\n  <tr>\n    <td>c. Los criterios de distribución territoriales</td>\n    <td>32</td>\n  </tr>\n  <tr>\n    <td>4.2. Información</td>\n    <td>25</td>\n  </tr>\n  <tr>\n    <td>4.3. Asambleas Parroquiales de Priorización</td>\n    <td>26</td>\n  </tr>\n  <tr>\n    <td>4.4. Análisis Técnico y proforma presupuestaria</td>\n    <td>27</td>\n  </tr>\n  <tr>\n    <td>4.5. Aprobación</td>\n    <td>27</td>\n  </tr>\n  <tr>\n    <td>4.6. Validación, firma de Actas de compromiso</td>\n    <td>27</td>\n  </tr>\n  <tr>\n    <td>4.7. Ejecución y Control</td>\n    <td>28</td>\n  </tr>\n  <tr>\n    <td>4.8. Evaluación y reprogramación</td>\n    <td>28</td>\n  </tr>\n  <tr>\n    <td>TERCERA PARTE</td>\n    <td></td>\n  </tr>\n  <tr>\n    <td>5. RECOMENDACIONES</td>\n    <td>31</td>\n  </tr>\n  <tr>\n    <td>6. MARCO LEGAL Y NORMATIVO NACIONAL DE LA PLANIFICACIÓN, EL CONTROL SOCIAL Y EL PRESUPUESTO PARTICIPATIVO EN ECUADOR</td>\n    <td>32</td>\n  </tr>\n  <tr>\n    <td>7. FECHAS CLAVES</td>\n    <td>34</td>\n  </tr>\n</table>\n",
+      "image_size": [
+        1540,
+        1085
+      ],
+      "prompt_tokens": 2199,
+      "new_tokens": 869,
+      "preprocess_ms": 145.14500001072884,
+      "first_token_ms": 6254.609999984503,
+      "decode_ms": 22310.064999997616,
+      "tok_per_s": 38.90620668295197,
+      "elapsed_ms": 28709.819999992847
+    },
+    {
+      "spec": "table_es__6350888a_006",
+      "text": "![title](199,53,734,68) # BALANCE DE EJECUCIÓN PRESUPUESTARIA DE GASTOS MUNICIPALES AL 31/12/2014\n\n![table](101,66,868,812) <table>\n  <thead>\n    <tr>\n      <th>CUENTA</th>\n      <th>DENOMINACION</th>\n      <th>Presup. Inicial (M&dollar;)</th>\n      <th>Presup. Vigente (M&dollar;)</th>\n      <th>Gasto Real (M&dollar;)</th>\n      <th>Grado Cumplim. (%)</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>21</td>\n      <td>C x P Gastos en Personal</td>\n      <td>2.807.635</td>\n      <td>3.408.296</td>\n      <td>3.215.758</td>\n      <td>94</td>\n    </tr>\n    <tr>\n      <td>01</td>\n      <td>Personal de Planta</td>\n      <td>1.691.477</td>\n      <td>1.833.792</td>\n      <td>1.705.023</td>\n      <td>93</td>\n    </tr>\n    <tr>\n      <td>02</td>\n      <td>Personal a Contrata</td>\n      <td>698.558</td>\n      <td>816.746</td>\n      <td>809.921</td>\n      <td>99</td>\n    </tr>\n    <tr>\n      <td>03</td>\n      <td>Otras Remuneraciones</td>\n      <td>122.000</td>\n      <td>200.642</td>\n      <td>199.958</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>04</td>\n      <td>Otras Gastos en Personal</td>\n      <td>295.000</td>\n      <td>557.116</td>\n      <td>500.856</td>\n      <td>90</td>\n    </tr>\n    <tr>\n      <td>22</td>\n      <td>C x P Bienes y Servicios de Consumo</td>\n      <td>4.811.820</td>\n      <td>6.012.113</td>\n      <td>5.587.127</td>\n      <td>93</td>\n    </tr>\n    <tr>\n      <td>01</td>\n      <td>Alimentos y Bebidas</td>\n      <td>25.000</td>\n      <td>45.000</td>\n      <td>37.750</td>\n      <td>84</td>\n    </tr>\n    <tr>\n      <td>02</td>\n      <td>Textiles, Vestuario y Calzado</td>\n      <td>4.500</td>\n      <td>14.500</td>\n      <td>7.930</td>\n      <td>55</td>\n    </tr>\n    <tr>\n      <td>03</td>\n      <td>Combustibles y Lubricantes</td>\n      <td>67.500</td>\n      <td>122.500</td>\n      <td>114.657</td>\n      <td>94</td>\n    </tr>\n    <tr>\n      <td>04</td>\n      <td>Materiales de Uso o Consumo</td>\n      <td>83.300</td>\n      <td>167.394</td>\n      <td>175.758</td>\n      <td>89</td>\n    </tr>\n    <tr>\n      <td>05</td>\n      <td>Servicios Básicos</td>\n      <td>515.00</td>\n      <td>903.200</td>\n      <td>826.247</td>\n      <td>91</td>\n    </tr>\n    <tr>\n      <td>06</td>\n      <td>Mantenimiento y Reparaciones</td>\n      <td>8.300</td>\n      <td>65.300</td>\n      <td>46.254</td>\n      <td>71</td>\n    </tr>\n    <tr>\n      <td>07</td>\n      <td>Publicidad y Difusión</td>\n      <td>28.000</td>\n      <td>148.000</td>\n      <td>132.013</td>\n      <td>89</td>\n    </tr>\n    <tr>\n      <td>08</td>\n      <td>Servicios Generales</td>\n      <td>3.739.020</td>\n      <td>4.114.020</td>\n      <td>3.892.325</td>\n      <td>95</td>\n    </tr>\n    <tr>\n      <td>09</td>\n      <td>Arriendos</td>\n      <td>233.00</td>\n      <td>254.000</td>\n      <td>220.982</td>\n      <td>87</td>\n    </tr>\n    <tr>\n      <td>10</td>\n      <td>Servicios Financieros y de Seguros</td>\n      <td>34.500</td>\n      <td>59.500</td>\n      <td>51.967</td>\n      <td>87</td>\n    </tr>\n    <tr>\n      <td>11</td>\n      <td>Servicios Técnicos y Profesionales</td>\n      <td>65.500</td>\n      <td>76.500</td>\n      <td>72.580</td>\n      <td>95</td>\n    </tr>\n    <tr>\n      <td>12</td>\n      <td>Otros Gastos en Bienes y Servicios de Consumo</td>\n      <td>8.200</td>\n      <td>12.199</td>\n      <td>8.664</td>\n      <td>71</td>\n    </tr>\n    <tr>\n      <td>23</td>\n      <td>C x P Prestaciones de Seguridad Social</td>\n      <td>66.500</td>\n      <td>94.799</td>\n      <td>65.041</td>\n      <td>69</td>\n    </tr>\n    <tr>\n      <td>01</td>\n      <td>Prestaciones Previsionales</td>\n      <td>66.500</td>\n      <td>66.500</td>\n      <td>36.742</td>\n      <td>55</td>\n    </tr>\n    <tr>\n      <td>03</td>\n      <td>Prestaciones Sociales del Empleador</td>\n      <td>0</td>\n      <td>28.299</td>\n      <td>28.299</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>24</td>\n      <td>C x P Transferencias Corrientes</td>\n      <td>1.807.900</td>\n      <td>2.243.207</td>\n      <td>2.208.285</td>\n      <td>98</td>\n    </tr>\n    <tr>\n      <td>01</td>\n      <td>Al Sector Privado</td>\n      <td>111.500</td>\n      <td>317.540</td>\n      <td>307.820</td>\n      <td>97</td>\n    </tr>\n    <",
+      "image_size": [
+        1035,
+        1540
+      ],
+      "prompt_tokens": 2105,
+      "new_tokens": 2048,
+      "preprocess_ms": 106.48499998450279,
+      "first_token_ms": 5848.645000010729,
+      "decode_ms": 59973.84499999881,
+      "tok_per_s": 34.13154517606868,
+      "elapsed_ms": 65928.97499999404
+    },
+    {
+      "spec": "table_es__671d5344_007",
+      "text": "![title](150,448,194,470) # Indicadores hidrocarburos\n\n![title](218,75,479,115) ## COCHABAMBA: PRODUCCIÓN DE GAS NATURAL Y PETRÓLEO, 2018(p)\n\n![text](272,132,346,150) **GAS NATURAL**\n\n![text](229,160,398,184) 18.857 millones de pies cúbicos\n\n![text](375,198,429,220) **PETRÓLEO**\n\n![text](333,229,468,255) 1,03 millones de barriles\n\n![text](20,446,194,555) En 2018, Cochabamba produjo 18.857 millones de pies cúbicos de gas natural. Además, registró una producción de 1,03 millones de barriles de petróleo crudo.\n\n![text](16,559,194,638) Por otra parte, en este departamento se observó la producción de 577.323 toneladas métricas de cemento.\n\n![title](235,555,475,614) ## COCHABAMBA: PRODUCCIÓN DE CEMENTO, 2018 (p) (En toneladas métricas)\n\n![text](175,709,229,735) **2018**\n\n![text](135,750,266,775) Producción 577.323\n\n![text](207,906,325,931) Fuente: Instituto Nacional de Estadística (p) Preliminar\n\n![image](805,22,988,210) logo \"IPC Indicadores índice de precios al consumidor\"\n\n![image](16,25,179,212) logo \"Indicadores hidrocarburos\"\n\n![image](216,25,488,483) Illustration of gas natural production: 18,857 million cubic meters, petrochemical production: 1,03 million barrels.\n\n![image](216,646,488,900) Yellow cement mixer truck with 'CEMENTO' on side, labeled 2018 Producción 577.323\n\n![image](16,844,179,998) Planta de cemento Coboce-Capinata\n\n![page_number](14,962,38,986) 12\n\n![title](540,22,775,75) # REGIÓN METROPOLITANA KANATA(1): PRECIOS PROMEDIO ANUAL DE LOS PRODUCTOS MÁS IMPORTANTES DEL IPC, 2018\n\n![table](511,81,803,782) <table>\n  <thead>\n    <tr>\n      <th>PRODUCTO</th>\n      <th>Cantidad</th>\n      <th>Precio promedio 2018 (Bs)</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Pan corriente</td>\n      <td>1 unidad</td>\n      <td>0,50</td>\n    </tr>\n    <tr>\n      <td>Arroz (de primera)</td>\n      <td>1 cuartilla</td>\n      <td>23,50</td>\n    </tr>\n    <tr>\n      <td>Fideo (pasta larga)</td>\n      <td>400 gramos</td>\n      <td>5,93</td>\n    </tr>\n    <tr>\n      <td>Carne de res pulpa especial</td>\n      <td>1 kilo</td>\n      <td>35,97</td>\n    </tr>\n    <tr>\n      <td>Carne de pollo</td>\n      <td>1 kilo</td>\n      <td>13,14</td>\n    </tr>\n    <tr>\n      <td>Leche pasteurizada</td>\n      <td>946 mililitros</td>\n      <td>5,93</td>\n    </tr>\n    <tr>\n      <td>Huevos</td>\n      <td>1 unidad</td>\n      <td>0,61</td>\n    </tr>\n    <tr>\n      <td>Tomate</td>\n      <td>1 cuartilla</td>\n      <td>14,97</td>\n    </tr>\n    <tr>\n      <td>Papa imilla</td>\n      <td>1 arroba</td>\n      <td>38,63</td>\n    </tr>\n    <tr>\n      <td>Pantalones jeans (hombre/mujer)</td>\n      <td>1 unidad</td>\n      <td>183,62</td>\n    </tr>\n    <tr>\n      <td>Camisas (hombre)</td>\n      <td>1 unidad</td>\n      <td>111,81</td>\n    </tr>\n    <tr>\n      <td>Calzados deportivos (hombre/mujer)</td>\n      <td>1 par</td>\n      <td>290,81</td>\n    </tr>\n    <tr>\n      <td>Detergente para lavar ropa</td>\n      <td>150 gramos</td>\n      <td>3,64</td>\n    </tr>\n    <tr>\n      <td>Detergentes para lavar vajilla</td>\n      <td>1,05 litros</td>\n      <td>15,71</td>\n    </tr>\n    <tr>\n      <td>Servicio de dentista</td>\n      <td>1 servicio</td>\n      <td>64,76</td>\n    </tr>\n    <tr>\n      <td>Almuerzo consumido fuera del hogar</td>\n      <td>1 unidad</td>\n      <td>12,26</td>\n    </tr>\n    <tr>\n      <td>Cena consumida fuera del hogar</td>\n      <td>1 unidad</td>\n      <td>12,98</td>\n    </tr>\n    <tr>\n      <td>Desayuno</td>\n      <td>1 unidad</td>\n      <td>4,74</td>\n    </tr>\n    <tr>\n      <td>Corte de cabello</td>\n      <td>1 servicio</td>\n      <td>19,46</td>\n    </tr>\n    <tr>\n      <td>Champú en frasco</td>\n      <td>340 mililitros</td>\n      <td>16,33</td>\n    </tr>\n    <tr>\n      <td>Papel higiénico</td>\n      <td>20 unidades</td>\n      <td>30,83</td>\n    </tr>\n  </tbody>\n</table>\n\n![text](512,782,762,815) Fuente: Instituto Nacional de Estadística (1) Región Metropolitana de Kanata. Cercado, Guillacollo, Tiquipaya, Vinto, Sipe Sipe, Sacaba, Colcapirrus\n\n![title](859,299,985,399) # Indicadores índice de precios al consumidor\n\n![text](838,368,983,494) El Índice de Precios al Consumidor (IPC) es un indicador que mide la variación de precios de un conjunto de bienes y servicios representativos del consumo de los hogares.\n\n![text](838,499,983,675) El IPC en la Región Metropolitana Kanata(1) registró una variación porcentual acumulada positiva de 1,60% durante el 2018. La división con mayor variación positiva en este período fue Salud con 6,26%.\n\n![image](579,818,744,960) icon with % symbol and two arrows: one green up, one red down\n\n![image](805,822,988,998) Mercado La Cancha - Cochabamba\n\n![caption](805,954,959,969) Mercado La Cancha - Cochabamba\n\n![page_number](959,9",
+      "image_size": [
+        1540,
+        1165
+      ],
+      "prompt_tokens": 2367,
+      "new_tokens": 2048,
+      "preprocess_ms": 116.07499998807907,
+      "first_token_ms": 7142.800000011921,
+      "decode_ms": 64136.715000003576,
+      "tok_per_s": 31.916196518638127,
+      "elapsed_ms": 71395.59000000358
+    },
+    {
+      "spec": "table_es__69f9b03d_000",
+      "text": "![title](94,58,909,123) # CALENDARIO DE VACUNACION\n\n![table](96,130,907,756) <table border=\"1\" class=\"dataframe\">\n  <thead>\n    <tr style=\"text-align: right;\">\n      <th>EDAD</th>\n      <th>BCG</th>\n      <th>Triple Bacteriana (DPT)</th>\n      <th>Anti haemophilus (Hib)</th>\n      <th>Sabln</th>\n      <th>Triple viral (SRP)</th>\n      <th>Doble adultos (DTA)</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td></td>\n      <td>Tuberculosis</td>\n      <td>Difteria Tos Convulsa Tétanos</td>\n      <td>Meningitis Neumonías</td>\n      <td>Antipolio-mielitis</td>\n      <td>Sarampión Paperas Rubeola</td>\n      <td>Difteria Tétanos</td>\n    </tr>\n    <tr>\n      <td>Recién nacido</td>\n      <td>1º dosis</td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>2 meses</td>\n      <td></td>\n      <td>1º dosis</td>\n      <td>1º dosis</td>\n      <td>1º dosis</td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>4 meses</td>\n      <td></td>\n      <td>2º dosis</td>\n      <td>2º dosis</td>\n      <td>2º dosis</td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>6 meses</td>\n      <td></td>\n      <td>3º dosis</td>\n      <td>3º dosis</td>\n      <td>3º dosis</td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>12 meses</td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td>1º dosis</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>18 meses</td>\n      <td></td>\n      <td>4º dosis</td>\n      <td>4º dosis</td>\n      <td>4º dosis</td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>6 años</td>\n      <td>refuerzo</td>\n      <td>refuerzo</td>\n      <td></td>\n      <td>refuerzo</td>\n      <td>refuerzo</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>16 años</td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td>refuerzo</td>\n    </tr>\n    <tr>\n      <td>Cada 10 años</td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td>refuerzo</td>\n    </tr>\n  </tbody>\n</table>\n\n![image](46,636,140,906) logo \"A\" on shield with cartoon character\n\n![image](855,636,962,886) cartoon character with red hair and mustache holding a sword\n\n![title](183,769,818,813) LA VACUNACION PREVIENE EL CONTAGIO Y TRANSMISION DE ENFERMEDADES.\n\n![text](133,856,466,894) AUMENTA LAS DEFENSAS (producción de anticuerpos )\n\n![text](533,856,903,894) IMPIDE LA ACCION DESTRUCTIVA DE LOS MICROORGANISMOS\n",
+      "image_size": [
+        1540,
+        750
+      ],
+      "prompt_tokens": 1527,
+      "new_tokens": 1013,
+      "preprocess_ms": 75.24000000953674,
+      "first_token_ms": 3584.9600000083447,
+      "decode_ms": 24206.92999997735,
+      "tok_per_s": 41.80621003989134,
+      "elapsed_ms": 27867.12999999523
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      69,
+      1,
+      2915,
+      {
+        "browser": 195,
+        "gpu-process": 499,
+        "utility": 98,
+        "renderer": 2124
+      }
+    ],
+    [
+      141,
+      2,
+      2934,
+      {
+        "browser": 195,
+        "gpu-process": 503,
+        "utility": 98,
+        "renderer": 2138
+      }
+    ],
+    [
+      177,
+      3,
+      2938,
+      {
+        "browser": 195,
+        "gpu-process": 508,
+        "utility": 98,
+        "renderer": 2137
+      }
+    ],
+    [
+      200,
+      4,
+      2953,
+      {
+        "browser": 196,
+        "gpu-process": 505,
+        "utility": 98,
+        "renderer": 2155
+      }
+    ],
+    [
+      272,
+      5,
+      2887,
+      {
+        "browser": 196,
+        "gpu-process": 495,
+        "utility": 98,
+        "renderer": 2099
+      }
+    ],
+    [
+      292,
+      6,
+      2924,
+      {
+        "browser": 196,
+        "gpu-process": 511,
+        "utility": 98,
+        "renderer": 2119
+      }
+    ],
+    [
+      321,
+      7,
+      2943,
+      {
+        "browser": 197,
+        "gpu-process": 506,
+        "utility": 98,
+        "renderer": 2143
+      }
+    ],
+    [
+      386,
+      8,
+      2856,
+      {
+        "browser": 197,
+        "gpu-process": 474,
+        "utility": 98,
+        "renderer": 2087
+      }
+    ],
+    [
+      459,
+      9,
+      2885,
+      {
+        "browser": 198,
+        "gpu-process": 505,
+        "utility": 98,
+        "renderer": 2085
+      }
+    ],
+    [
+      486,
+      10,
+      2871,
+      {
+        "browser": 198,
+        "gpu-process": 487,
+        "utility": 98,
+        "renderer": 2088
+      }
+    ]
+  ],
+  "peak_rss_mb": 3335
+}

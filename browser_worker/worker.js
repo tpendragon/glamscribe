@@ -393,7 +393,10 @@ async function run(cfg, state = {}) {
           ...(read.max_new_tokens ? { maxNewTokens: read.max_new_tokens } : {}),
           // the route can turn the model's DRY repetition penalty off (tables,
           // whose rows repeat legitimately)
-          ...(read.dry === false ? { dry: false } : {}) });
+          ...(read.dry === false ? { dry: false } : {}),
+          // the route can ask for another prompt (LightOnOCR-3's "grounding",
+          // which boxes each block)
+          ...(read.prompt ? { prompt: read.prompt } : {}) });
       } catch (e) {
         if (!gpuFailure(e)) throw e;
         // WebGPU now and then can't allocate or map a buffer on a big page
@@ -442,7 +445,8 @@ async function run(cfg, state = {}) {
           ? { max_side: read.max_side, mode: "regions", whole_page: !!r.whole_page }
           : { max_side: pageSide, mode: "page", ...(read.max_pixels ? { max_pixels: read.max_pixels } : {}),
               ...(read.max_new_tokens ? { max_new_tokens: read.max_new_tokens } : {}),
-              ...(read.dry === false ? { dry: false } : {}) },
+              ...(read.dry === false ? { dry: false } : {}),
+              ...(read.prompt ? { prompt: read.prompt } : {}) },
         route: unit.route,
         ...(seg && { layout_model: seg.layout.model, layout_ms: seg.layout.elapsed_ms,
                      layout_device: seg.layout.device }),

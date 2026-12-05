@@ -86,6 +86,28 @@ defmodule GlamScribe.RoutingPolicyTest do
 
       assert table[cell]["accurate_read"] == %{"mode" => "page", "max_side" => 2000}
     end
+
+    # approved 2026-12-04: LightOn reads English and Spanish print with its
+    # "grounding" prompt (a box per block); not where the bench found it worse
+    for cell <- ~w(english-print spanish-print),
+        do: assert(table[cell]["read"]["prompt"] == "grounding")
+
+    for cell <- ~w(cyrillic-print latin-manuscript table spanish-table),
+        do: refute(Map.has_key?(table[cell]["read"], "prompt"))
+
+    # and a page routed there is read so
+    print = %{
+      "scripts" => ["latin"],
+      "material" => "printed",
+      "layout" => "simple",
+      "has_text" => true,
+      "rotate" => 0
+    }
+
+    assert %{pipeline: "browser-lighton3-1b", read: %{prompt: "grounding", mode: "page"}} =
+             GlamScribe.PageRouter.decide(print, nil, :volunteer, "English")
+
+    refute GlamScribe.PageRouter.decide(print, nil, :volunteer, "Russian")[:read][:prompt]
   end
 
   test "proposes the lowest cer_w for accurate, a browser model only within the bar" do

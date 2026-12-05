@@ -235,6 +235,28 @@ defmodule GlamScribeWeb.VolunteerApiHardeningTest do
       assert [%{provenance: %{"read" => %{"dry" => false}}}] = Repo.all(Volunteer.Contribution)
     end
 
+    test "a page read with another prompt records it; a non-string one is refused", %{
+      token: token
+    } do
+      unit = lease(token) |> json_response(200)
+      read = %{"max_side" => 1540, "mode" => "page"}
+
+      bad = reading("x") |> Map.put("provenance", %{"read" => Map.put(read, "prompt", 1)})
+      resp = post_json(token, ~p"/api/v1/leases/#{unit["page_id"]}", bad)
+
+      assert %{"provenance" => %{"read" => ["has invalid prompt"]}} =
+               json_response(resp, 422)["details"]
+
+      ok =
+        reading("x") |> Map.put("provenance", %{"read" => Map.put(read, "prompt", "grounding")})
+
+      resp = post_json(token, ~p"/api/v1/leases/#{unit["page_id"]}", ok)
+      assert %{"status" => "accepted"} = json_response(resp, 201)
+
+      assert [%{provenance: %{"read" => %{"prompt" => "grounding"}}}] =
+               Repo.all(Volunteer.Contribution)
+    end
+
     test "the command-line client's real result shape is accepted and trusted" do
       Repo.update_all(Page, set: [route: %{"pipeline" => "glm-gguf"}])
 

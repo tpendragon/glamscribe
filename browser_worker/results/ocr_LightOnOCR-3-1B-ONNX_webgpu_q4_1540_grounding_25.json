@@ -1,0 +1,276 @@
+{
+  "model": "tpendragon/LightOnOCR-3-1B-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1540,
+  "regionMode": false,
+  "cropMax": 1540,
+  "prompt": "grounding",
+  "load_ms": 2546.219999998808,
+  "results": [
+    {
+      "spec": "table_en__077ec1a5_080",
+      "text": "![header](179,42,876,74) The AMERICAN NEGOTIATOR. 31\n\n![text](125,85,860,127) Sterling reduced into Plantation Currency, and the Value of the PISTOLE in Currency.\n\n![title](258,133,730,164) EXCHANGE 135.\n\n![table](116,172,860,907) <table border=\"1\" class=\"dataframe\">\n  <thead>\n    <tr style=\"text-align: right;\">\n      <th>Sterling.</th>\n      <th colspan=\"4\">Currency.</th>\n      <th>Shillings.</th>\n      <th colspan=\"4\">Currency.</th>\n      <th colspan=\"2\">Gold the Ounce, Sterling.</th>\n      <th colspan=\"2\">Value of the Piftole in Curren.</th>\n    </tr>\n    <tr style=\"text-align: right;\">\n      <th>l.</th>\n      <th>l.</th>\n      <th>s.</th>\n      <th>d. q.</th>\n      <th></th>\n      <th></th>\n      <th>l.</th>\n      <th>s.</th>\n      <th>d. q.</th>\n      <th></th>\n      <th>s.</th>\n      <th>d. q.</th>\n      <th>s.</th>\n      <th>d. q.</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>1</td>\n      <td>1</td>\n      <td>07</td>\n      <td>0</td>\n      <td>0</td>\n      <td>1</td>\n      <td>0</td>\n      <td>01</td>\n      <td>4</td>\n      <td>1</td>\n      <td>77</td>\n      <td>0</td>\n      <td>022</td>\n      <td>6</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>2</td>\n      <td>2</td>\n      <td>14</td>\n      <td>0</td>\n      <td>0</td>\n      <td>2</td>\n      <td>0</td>\n      <td>02</td>\n      <td>8</td>\n      <td>2</td>\n      <td>77</td>\n      <td>1</td>\n      <td>022</td>\n      <td>6</td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td>3</td>\n      <td>4</td>\n      <td>01</td>\n      <td>0</td>\n      <td>0</td>\n      <td>3</td>\n      <td>0</td>\n      <td>04</td>\n      <td>0</td>\n      <td>2</td>\n      <td>77</td>\n      <td>2</td>\n      <td>022</td>\n      <td>6</td>\n      <td>3</td>\n    </tr>\n    <tr>\n      <td>4</td>\n      <td>5</td>\n      <td>08</td>\n      <td>0</td>\n      <td>0</td>\n      <td>4</td>\n      <td>0</td>\n      <td>05</td>\n      <td>4</td>\n      <td>3</td>\n      <td>77</td>\n      <td>3</td>\n      <td>022</td>\n      <td>7</td>\n      <td>0</td>\n    </tr>\n    <tr>\n      <td>5</td>\n      <td>6</td>\n      <td>15</td>\n      <td>0</td>\n      <td>0</td>\n      <td>5</td>\n      <td>0</td>\n      <td>06</td>\n      <td>9</td>\n      <td>0</td>\n      <td>77</td>\n      <td>4</td>\n      <td>022</td>\n      <td>7</td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td>6</td>\n      <td>8</td>\n      <td>02</td>\n      <td>0</td>\n      <td>0</td>\n      <td>6</td>\n      <td>0</td>\n      <td>08</td>\n      <td>1</td>\n      <td>1</td>\n      <td>77</td>\n      <td>5</td>\n      <td>022</td>\n      <td>7</td>\n      <td>3</td>\n    </tr>\n    <tr>\n      <td>7</td>\n      <td>9</td>\n      <td>09</td>\n      <td>0</td>\n      <td>0</td>\n      <td>7</td>\n      <td>0</td>\n      <td>09</td>\n      <td>5</td>\n      <td>2</td>\n      <td>77</td>\n      <td>6</td>\n      <td>022</td>\n      <td>8</td>\n      <td>0</td>\n    </tr>\n    <tr>\n      <td>8</td>\n      <td>10</td>\n      <td>16</td>\n      <td>0</td>\n      <td>0</td>\n      <td>8</td>\n      <td>0</td>\n      <td>10</td>\n      <td>9</td>\n      <td>2</td>\n      <td>77</td>\n      <td>7</td>\n      <td>022</td>\n      <td>8</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>9</td>\n      <td>12</td>\n      <td>03</td>\n      <td>0</td>\n      <td>0</td>\n      <td>9</td>\n      <td>0</td>\n      <td>12</td>\n      <td>1</td>\n      <td>3</td>\n      <td>77</td>\n      <td>8</td>\n      <td>022</td>\n      <td>8</td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td>10</td>\n      <td>13</td>\n      <td>10</td>\n      <td>0</td>\n      <td>0</td>\n      <td>10</td>\n      <td>0</td>\n      <td>13</td>\n      <td>6</td>\n      <td>0</td>\n      <td>77</td>\n      <td>9</td>\n      <td>022</td>\n      <td>8</td>\n      <td>3</td>\n    </tr>\n    <tr>\n      <td>20</td>\n      <td>27</td>\n      <td>00</td>\n      <td>0</td>\n      <td>0</td>\n      <td>11</td>\n      <td>0</td>\n      <td>14</td>\n      <td>10</td>\n      <td>1</td>\n      <td>77</td>\n      <td>10</td>\n      <td>022</td>\n      <td>9</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>30</td>\n      <td>40</td>\n      <td>10</td>\n      <td>0</td>\n      <td>0</td>\n      <td>12</td>\n      <td>0</td>\n      <td>16</td>\n      <td>2</td>\n      <td>2</td>\n      <td>77</td>\n      <td>11</td>\n      <td>022</td>\n      <td>9</td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td>40</td>\n      <td>54</td>\n      <td>00</td>\n      <td>0</td>\n      <td>0</td>\n      <td>13</td>\n      <td>0</td>\n      <td>17</td>\n      <td>6</td>\n      <td>2</td>\n      <td>",
+      "image_size": [
+        890,
+        1540
+      ],
+      "prompt_tokens": 1830,
+      "new_tokens": 2048,
+      "preprocess_ms": 133.77500000596046,
+      "first_token_ms": 4655.2750000059605,
+      "decode_ms": 56728.89499998093,
+      "tok_per_s": 36.083903978751714,
+      "elapsed_ms": 61517.94499999285
+    },
+    {
+      "spec": "table_en__2317730f_005",
+      "text": "![header](67,37,920,77) II. February hatn 28 Days. 1766\n\n![text](95,92,714,192) “Tho’ splendid all, no Splendor void of Use ; “Use rivals Beauty : Art contends with Power ; “No wanton Waste, am’d effaſe Expence ; “The great ECONOMIST adjusting all “To prudent Pomp, magnificently wife.\n\n![text](68,214,920,259) Laft Quarter 2 Day at Noon | First Quarter 16 Day 3 Afternoon New Moon 9 Day 7h 27mMorn | Full Moon 24 Day 3h 17m Aftern.\n\n![text](73,279,920,303) M.W. Courts, Aspeſts, Weather, &c. O.S. rO s. F,ſea, D’s pl. r D s.\n\n![table](70,288,938,829) <table>\n  <tr>\n    <td>1</td>\n    <td>7</td>\n    <td>* b ♀ Boldness in a politician,</td>\n    <td>21</td>\n    <td>7</td>\n    <td>3</td>\n    <td>5</td>\n    <td>4</td>\n    <td>32</td>\n    <td>ſecrets</td>\n    <td>Morn.</td>\n  </tr>\n  <tr>\n    <td>2</td>\n    <td>E</td>\n    <td>Sex.ugeſ. PurificationVirginMary</td>\n    <td>22</td>\n    <td>7</td>\n    <td>2</td>\n    <td>5</td>\n    <td>5</td>\n    <td>23</td>\n    <td>14</td>\n    <td>1 17</td>\n  </tr>\n  <tr>\n    <td>3</td>\n    <td>2</td>\n    <td>(Ω 29~~ 4 ♀ Vc</td>\n    <td>23</td>\n    <td>7</td>\n    <td>1</td>\n    <td>5</td>\n    <td>6</td>\n    <td>14</td>\n    <td>28</td>\n    <td>2 28</td>\n  </tr>\n  <tr>\n    <td>4</td>\n    <td>3</td>\n    <td>is like aſtion in an orator ;</td>\n    <td>24</td>\n    <td>7</td>\n    <td>0</td>\n    <td>5</td>\n    <td>7</td>\n    <td>6</td>\n    <td>thighs</td>\n    <td>3 37</td>\n  </tr>\n  <tr>\n    <td>5</td>\n    <td>4</td>\n    <td>Eagle’s Heart rifeſ 4h 7m Mor</td>\n    <td>25</td>\n    <td>6</td>\n    <td>59</td>\n    <td>6</td>\n    <td>7</td>\n    <td>58</td>\n    <td>26</td>\n    <td>4 42</td>\n  </tr>\n  <tr>\n    <td>6</td>\n    <td>5</td>\n    <td>8 ♀ Θ the ſeſt, ſecond</td>\n    <td>26</td>\n    <td>6</td>\n    <td>57</td>\n    <td>6</td>\n    <td>8</td>\n    <td>50</td>\n    <td>knees</td>\n    <td>5 32</td>\n  </tr>\n  <tr>\n    <td>7</td>\n    <td>6</td>\n    <td>● Perige and third</td>\n    <td>27</td>\n    <td>6</td>\n    <td>55</td>\n    <td>6</td>\n    <td>9</td>\n    <td>42</td>\n    <td>25</td>\n    <td>6 12</td>\n  </tr>\n  <tr>\n    <td>8</td>\n    <td>7</td>\n    <td>qualification. You may</td>\n    <td>28</td>\n    <td>6</td>\n    <td>54</td>\n    <td>6</td>\n    <td>10</td>\n    <td>34</td>\n    <td>legs</td>\n    <td>6 52</td>\n  </tr>\n  <tr>\n    <td>9</td>\n    <td>E</td>\n    <td>Quinqua. now expect</td>\n    <td>29</td>\n    <td>6</td>\n    <td>52</td>\n    <td>6</td>\n    <td>11</td>\n    <td>25</td>\n    <td>24</td>\n    <td>D ſets</td>\n  </tr>\n  <tr>\n    <td>10</td>\n    <td>2</td>\n    <td>blustering winds, which may</td>\n    <td>30</td>\n    <td>6</td>\n    <td>51</td>\n    <td>6</td>\n    <td>12</td>\n    <td>16</td>\n    <td>feet</td>\n    <td>6 38</td>\n  </tr>\n  <tr>\n    <td>11</td>\n    <td>3</td>\n    <td>Inf.C. Northamp. Shrove Tuesday</td>\n    <td>31</td>\n    <td>6</td>\n    <td>50</td>\n    <td>6</td>\n    <td>1</td>\n    <td>6</td>\n    <td>23</td>\n    <td>7 50</td>\n  </tr>\n  <tr>\n    <td>12</td>\n    <td>4</td>\n    <td>Aſb Wednesday perhaps, blow</td>\n    <td>Fe</td>\n    <td>6</td>\n    <td>49</td>\n    <td>6</td>\n    <td>1</td>\n    <td>56</td>\n    <td>head</td>\n    <td>8 58</td>\n  </tr>\n  <tr>\n    <td>13</td>\n    <td>5</td>\n    <td>Δ ♀ Φ up a ſmart ſtorm.</td>\n    <td>2</td>\n    <td>6</td>\n    <td>48</td>\n    <td>6</td>\n    <td>2</td>\n    <td>45</td>\n    <td>19</td>\n    <td>10 4</td>\n  </tr>\n  <tr>\n    <td>14</td>\n    <td>6</td>\n    <td>Valentine. A woman, who</td>\n    <td>3</td>\n    <td>6</td>\n    <td>47</td>\n    <td>6</td>\n    <td>3</td>\n    <td>34</td>\n    <td>neck</td>\n    <td>11 9</td>\n  </tr>\n  <tr>\n    <td>15</td>\n    <td>7</td>\n    <td>7 *’s ſet 1h 22m poſſeſſes</td>\n    <td>4</td>\n    <td>6</td>\n    <td>45</td>\n    <td>6</td>\n    <td>4</td>\n    <td>22</td>\n    <td>15</td>\n    <td>Morn.</td>\n  </tr>\n  <tr>\n    <td>16</td>\n    <td>E</td>\n    <td>1ſt Sunday in Lent. beauty</td>\n    <td>5</td>\n    <td>6</td>\n    <td>44</td>\n    <td>6</td>\n    <td>5</td>\n    <td>10</td>\n    <td>28</td>\n    <td>1 25</td>\n  </tr>\n  <tr>\n    <td>17</td>\n    <td>2</td>\n    <td>Inf C",
+      "image_size": [
+        886,
+        1540
+      ],
+      "prompt_tokens": 1830,
+      "new_tokens": 2048,
+      "preprocess_ms": 97.34999999403954,
+      "first_token_ms": 4614.245000004768,
+      "decode_ms": 57156.22999998927,
+      "tok_per_s": 35.814118600901146,
+      "elapsed_ms": 61867.82499998808
+    },
+    {
+      "spec": "table_en__2dc47427_000",
+      "text": "![title](300,68,513,90) # TABLE OF CONTENTS\n\n![title](102,148,316,166) ## GOVERMENT ACTIONS.\n\n![list](100,177,880,307)\n1. The crisis in the construction business continues. 1\n2. The inauguration of Reagan pleases the Lucas' government. 1\n3. The literacy campain and demagogy. 2\n4. The financial crisis in Guatemala becomes more severe. 3\n5. The government and the Army deny intervention in El Salvador. 3\n6. New pressure from the coffee growers. 4\n7. The Ministry of Labour regrets that CNUS is working underground. 4\n\n![title](100,322,500,340) ## ACTIONS OF THE REPRESSIVE FORCES.\n\n![list](100,351,880,464)\n1. Resurgence of repression against professionals. 5\n2. An ex-chief of police commits suicide. 6\n3. New attack of the press. 7\n4. The repressive forces attack leader of the Christian Democracy party. 7\n5. Discovery of secret burial grounds in this month. 8\n6. Other incidents of repression. 9\n\n![title](100,479,412,498) ## REACTIONS OF THE POPULACE.\n\n![list](100,509,889,603)\n1. Attacks and harrassment against the repressive forces. 11\n2. Communication from the Superior Council of the University. 12\n3. Victory of the workers of the Coca-Cola plant. 13\n4. Actions of the popular Front \"31 of January\". 14\n5. Tense climate in the capital city. 14\n\n![title](100,618,350,635) ## REVOLUTIONARY FORCES\n\n![list](100,648,889,744)\n1. The FAR carries out actions in support of El Salvador. 15\n2. Actions of the EGP in support of El Salvador. 16\n3. Combative solidarity of ORPA with the brother salvadorian people. 17\n",
+      "image_size": [
+        1196,
+        1540
+      ],
+      "prompt_tokens": 2435,
+      "new_tokens": 521,
+      "preprocess_ms": 130.47500002384186,
+      "first_token_ms": 7315.794999986887,
+      "decode_ms": 13379.455000013113,
+      "tok_per_s": 38.865559172588895,
+      "elapsed_ms": 20825.725000023842
+    },
+    {
+      "spec": "table_en__3059af89_010",
+      "text": "![text](44,121,62,284) Education Law Center\n\n![page_number](55,784,75,886) 11 | Page\n\n![table](89,112,792,363) <table>\n  <thead>\n    <tr>\n      <th rowspan=\"2\">Line Item</th>\n      <th colspan=\"2\">2008-2009</th>\n      <th colspan=\"2\">2014-2015</th>\n      <th colspan=\"2\">Per Pupil Change</th>\n    </tr>\n    <tr>\n      <th>Total Approp.</th>\n      <th>Per Pupil</th>\n      <th>Total Approp.</th>\n      <th>Per Pupil</th>\n      <th>&dollar;</th>\n      <th>%</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Non-Instructional</td>\n      <td>&dollar;260.8M</td>\n      <td>&dollar;7,089</td>\n      <td>&dollar;258.3M</td>\n      <td>&dollar;7,019</td>\n      <td>(&dollar;70)</td>\n      <td>-10%</td>\n    </tr>\n    <tr>\n      <td>Personal Services - Employee Benefits</td>\n      <td>&dollar;100.3M</td>\n      <td>&dollar;2,727</td>\n      <td>&dollar;129.4M</td>\n      <td>&dollar;3,516</td>\n      <td>&dollar;789</td>\n      <td>17%</td>\n    </tr>\n    <tr>\n      <td>Total Capital Outlay</td>\n      <td>&dollar;4.4M</td>\n      <td>&dollar;120</td>\n      <td>&dollar;1.2M</td>\n      <td>&dollar;32</td>\n      <td>(&dollar;89)</td>\n      <td>-76%</td>\n    </tr>\n    <tr>\n      <td>Central Services</td>\n      <td>&dollar;18.8M</td>\n      <td>&dollar;510</td>\n      <td>&dollar;15.8M</td>\n      <td>&dollar;429</td>\n      <td>(&dollar;81)</td>\n      <td>-24%</td>\n    </tr>\n    <tr>\n      <td>Oper. And Maint. Of Plant Serv.</td>\n      <td>&dollar;99.5M</td>\n      <td>&dollar;2,704</td>\n      <td>&dollar;75.9M</td>\n      <td>&dollar;2,062</td>\n      <td>(&dollar;642)</td>\n      <td>-31%</td>\n    </tr>\n    <tr>\n      <td>Student Transportation Serv.</td>\n      <td>&dollar;32.8M</td>\n      <td>&dollar;892</td>\n      <td>&dollar;35.1M</td>\n      <td>&dollar;954</td>\n      <td>&dollar;62</td>\n      <td>-3%</td>\n    </tr>\n    <tr>\n      <td>Food Services</td>\n      <td>&dollar;5.0M</td>\n      <td>&dollar;136</td>\n      <td>&dollar;1.0M</td>\n      <td>&dollar;27</td>\n      <td>(&dollar;109)</td>\n      <td>-82%</td>\n    </tr>\n  </tbody>\n</table>\n\n![text](87,363,398,384) Source: NJDOE User Friendly Budget, School Based Budget\n",
+      "image_size": [
+        1540,
+        1190
+      ],
+      "prompt_tokens": 2423,
+      "new_tokens": 934,
+      "preprocess_ms": 165.7999999821186,
+      "first_token_ms": 7242.950000017881,
+      "decode_ms": 25762.689999997616,
+      "tok_per_s": 36.21516231418716,
+      "elapsed_ms": 33171.439999997616
+    },
+    {
+      "spec": "table_en__4be2e367_006",
+      "text": "![text](0,146,100,168) s: 1785.\n\n![text](0,198,79,216) n bare.\n\n![text](0,253,29,272) n.\n\n![table](0,298,209,900) <table>\n  <thead>\n    <tr>\n      <th>s p.</th>\n      <th>r. D s.</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>nees</td>\n      <td>0 44</td>\n    </tr>\n    <tr>\n      <td>13</td>\n      <td>1 32</td>\n    </tr>\n    <tr>\n      <td>27</td>\n      <td>2 17</td>\n    </tr>\n    <tr>\n      <td>egs</td>\n      <td>2 59</td>\n    </tr>\n    <tr>\n      <td>26</td>\n      <td>3 25</td>\n    </tr>\n    <tr>\n      <td>eet</td>\n      <td>3 55</td>\n    </tr>\n    <tr>\n      <td>25</td>\n      <td>4 21</td>\n    </tr>\n    <tr>\n      <td>ead</td>\n      <td>4 47</td>\n    </tr>\n    <tr>\n      <td>25</td>\n      <td>D sets</td>\n    </tr>\n    <tr>\n      <td>eck</td>\n      <td>8 46</td>\n    </tr>\n    <tr>\n      <td>zi</td>\n      <td>10 13</td>\n    </tr>\n    <tr>\n      <td>rms</td>\n      <td>11 12</td>\n    </tr>\n    <tr>\n      <td>20</td>\n      <td>morn.</td>\n    </tr>\n    <tr>\n      <td>eaft</td>\n      <td>0 13</td>\n    </tr>\n    <tr>\n      <td>8</td>\n      <td>1 4</td>\n    </tr>\n    <tr>\n      <td>art</td>\n      <td>1 39</td>\n    </tr>\n    <tr>\n      <td>3</td>\n      <td>2 11</td>\n    </tr>\n    <tr>\n      <td>6</td>\n      <td>2 36</td>\n    </tr>\n    <tr>\n      <td>lly</td>\n      <td>2 59</td>\n    </tr>\n    <tr>\n      <td>8</td>\n      <td>3 22</td>\n    </tr>\n    <tr>\n      <td>9</td>\n      <td>3 39</td>\n    </tr>\n    <tr>\n      <td>ins</td>\n      <td>3 59</td>\n    </tr>\n    <tr>\n      <td>2</td>\n      <td>4 19</td>\n    </tr>\n    <tr>\n      <td>rets</td>\n      <td>D rife</td>\n    </tr>\n    <tr>\n      <td>9</td>\n      <td>8 36</td>\n    </tr>\n    <tr>\n      <td>ghs</td>\n      <td>9 37</td>\n    </tr>\n    <tr>\n      <td>5</td>\n      <td>10 41</td>\n    </tr>\n    <tr>\n      <td>8</td>\n      <td>11 38</td>\n    </tr>\n    <tr>\n      <td>ees</td>\n      <td>morn.</td>\n    </tr>\n    <tr>\n      <td>4</td>\n      <td>0 23</td>\n    </tr>\n  </tbody>\n</table>\n\n![text](229,135,809,166) V Mo. M A Y, hath 31 Days. 1785.\n\n![text](252,170,722,235) Betwixt the midst and these the Gods assign’d Two habitable seats for human kind: And cross their limits cut a sloping way, Which the Twelve Signs in beauteous order sway:\n\n![text](279,246,690,333) Last Quarter 1 Day, 8 h. Afternoon. New Moon 8 Day, 11 $\\frac{3}{4}$ h. Morning. First Quarter 15 Day, 11 h. Night. Full Moon 23. Day, 10 $\\frac{3}{4}$ h. Afternoon. Last Quarter 30 Day, 4 h. Afternoon.\n\n![table](230,338,818,888) <table>\n  <thead>\n    <tr>\n      <th>M</th>\n      <th>W</th>\n      <th>CALENDAR, &c.</th>\n      <th>r. O s.</th>\n      <th>H. Ti.</th>\n      <th>D’s p.</th>\n      <th>r. D s.</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>1</td>\n      <td>B</td>\n      <td>St. Philip and James.</td>\n      <td>5 3 7 2</td>\n      <td>14</td>\n      <td>legs</td>\n      <td>1 1</td>\n    </tr>\n    <tr>\n      <td>2</td>\n      <td>2</td>\n      <td>○ faft of cl. 3m. D &amp; 5</td>\n      <td>2 7 3</td>\n      <td>7</td>\n      <td>21</td>\n      <td>1 30</td>\n    </tr>\n    <tr>\n      <td>3</td>\n      <td>3</td>\n      <td>8 17 $\\frac{3}{4}$ D’s lat. 1 10 N. 5</td>\n      <td>1 7 4</td>\n      <td>1</td>\n      <td>feet</td>\n      <td>2 1</td>\n    </tr>\n    <tr>\n      <td>4</td>\n      <td>4</td>\n      <td>Gen. Election Newport. 5</td>\n      <td>0 7 4</td>\n      <td>5 2</td>\n      <td>20</td>\n      <td>2 27</td>\n    </tr>\n    <tr>\n      <td>5</td>\n      <td>5</td>\n      <td>● Perigee. The clouds 4 58 8 5 18</td>\n      <td></td>\n      <td></td>\n      <td>head</td>\n      <td>2 54</td>\n    </tr>\n    <tr>\n      <td>6</td>\n      <td>6</td>\n      <td>denote rain, 4 57 8 6 2</td>\n      <td></td>\n      <td></td>\n      <td>19</td>\n      <td>3 22</td>\n    </tr>\n    <tr>\n      <td>7</td>\n      <td>7</td>\n      <td>7*s fet 8 h. 5 m. Full ti. 4 56 8 6 57</td>\n      <td></td>\n      <td></td>\n      <td>neck</td>\n      <td>3 47</td>\n    </tr>\n    <tr>\n      <td>8</td>\n      <td>B</td>\n      <td>1st past Ascension. 4 55 8 7 57</td>\n      <td></td>\n      <td></td>\n      <td>18</td>\n      <td>D sets</td>\n    </tr>\n    <tr>\n      <td>9</td>\n      <td>2</td>\n      <td>perhaps thunder in 4 54 8 8 56</td>\n      <td></td>\n      <td></td>\n      <td>arms</td>\n      <td>8 59</td>\n    </tr>\n    <tr>\n      <td>10</td>\n      <td>3</td>\n      <td>K. of France acc. 1774. 4 53 8 9 55.</td>\n      <td></td>\n      <td></td",
+      "image_size": [
+        1080,
+        1540
+      ],
+      "prompt_tokens": 2215,
+      "new_tokens": 2048,
+      "preprocess_ms": 108.03499999642372,
+      "first_token_ms": 6243.344999998808,
+      "decode_ms": 61775.95500001311,
+      "tok_per_s": 33.13586977327288,
+      "elapsed_ms": 68127.33500000834
+    },
+    {
+      "spec": "table_en__5afcedf9_060",
+      "text": "![table](115,122,888,568) <table>\n  <thead>\n    <tr>\n      <th colspan=\"13\">Table 9: Population aged 3 years and over by island, sex and school attendance - 2010</th>\n    </tr>\n    <tr>\n      <th rowspan=\"2\"></th>\n      <th colspan=\"3\">Total</th>\n      <th colspan=\"3\">At school</th>\n      <th colspan=\"3\">Left school</th>\n      <th colspan=\"3\">Never been to school</th>\n    </tr>\n    <tr>\n      <th>Total</th>\n      <th>Male</th>\n      <th>Female</th>\n      <th>Total</th>\n      <th>Male</th>\n      <th>Female</th>\n      <th>Total</th>\n      <th>Male</th>\n      <th>Female</th>\n      <th>Total</th>\n      <th>Male</th>\n      <th>Female</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Total</td>\n      <td>94,312</td>\n      <td>46,311</td>\n      <td>48,001</td>\n      <td>32,138</td>\n      <td>15,951</td>\n      <td>16,187</td>\n      <td>55,358</td>\n      <td>27,029</td>\n      <td>28,329</td>\n      <td>6,816</td>\n      <td>3,331</td>\n      <td>3,485</td>\n    </tr>\n    <tr>\n      <td>Banaba</td>\n      <td>273</td>\n      <td>145</td>\n      <td>128</td>\n      <td>78</td>\n      <td>38</td>\n      <td>40</td>\n      <td>176</td>\n      <td>98</td>\n      <td>78</td>\n      <td>19</td>\n      <td>9</td>\n      <td>10</td>\n    </tr>\n    <tr>\n      <td>Makin</td>\n      <td>1,607</td>\n      <td>820</td>\n      <td>787</td>\n      <td>548</td>\n      <td>293</td>\n      <td>255</td>\n      <td>979</td>\n      <td>482</td>\n      <td>497</td>\n      <td>80</td>\n      <td>45</td>\n      <td>35</td>\n    </tr>\n    <tr>\n      <td>Butaritari</td>\n      <td>4,017</td>\n      <td>2,075</td>\n      <td>1,942</td>\n      <td>1,221</td>\n      <td>650</td>\n      <td>571</td>\n      <td>2,457</td>\n      <td>1,269</td>\n      <td>1,188</td>\n      <td>339</td>\n      <td>156</td>\n      <td>183</td>\n    </tr>\n    <tr>\n      <td>Marakei</td>\n      <td>2,611</td>\n      <td>1,294</td>\n      <td>1,317</td>\n      <td>949</td>\n      <td>462</td>\n      <td>487</td>\n      <td>1,312</td>\n      <td>644</td>\n      <td>668</td>\n      <td>350</td>\n      <td>188</td>\n      <td>162</td>\n    </tr>\n    <tr>\n      <td>Abaiang</td>\n      <td>5,007</td>\n      <td>2,504</td>\n      <td>2,503</td>\n      <td>1,818</td>\n      <td>899</td>\n      <td>919</td>\n      <td>2,241</td>\n      <td>1,121</td>\n      <td>1,120</td>\n      <td>948</td>\n      <td>484</td>\n      <td>464</td>\n    </tr>\n    <tr>\n      <td>NTarawa</td>\n      <td>5,598</td>\n      <td>2,778</td>\n      <td>2,820</td>\n      <td>1,973</td>\n      <td>976</td>\n      <td>997</td>\n      <td>3,132</td>\n      <td>1,558</td>\n      <td>1,574</td>\n      <td>493</td>\n      <td>244</td>\n      <td>249</td>\n    </tr>\n    <tr>\n      <td>STarawa</td>\n      <td>31,359</td>\n      <td>14,985</td>\n      <td>16,374</td>\n      <td>10,670</td>\n      <td>5,285</td>\n      <td>5,385</td>\n      <td>19,146</td>\n      <td>8,992</td>\n      <td>10,154</td>\n      <td>1,543</td>\n      <td>708</td>\n      <td>835</td>\n    </tr>\n    <tr>\n      <td>Betio</td>\n      <td>14,361</td>\n      <td>6,942</td>\n      <td>7,429</td>\n      <td>4,713</td>\n      <td>2,340</td>\n      <td>2,373</td>\n      <td>8,813</td>\n      <td>4,194</td>\n      <td>4,619</td>\n      <td>835</td>\n      <td>408</td>\n      <td>427</td>\n    </tr>\n    <tr>\n      <td>Maiana</td>\n      <td>1,829</td>\n      <td>899</td>\n      <td>930</td>\n      <td>539</td>\n      <td>264</td>\n      <td>275</td>\n      <td>1,045</td>\n      <td>519</td>\n      <td>526</td>\n      <td>245</td>\n      <td>116</td>\n      <td>129</td>\n    </tr>\n    <tr>\n      <td>Abemama</td>\n      <td>3,015</td>\n      <td>1,460</td>\n      <td>1,555</td>\n      <td>1,226</td>\n      <td>606</td>\n      <td>620</td>\n      <td>1,685</td>\n      <td>807</td>\n      <td>878</td>\n      <td>104</td>\n      <td>47</td>\n      <td>57</td>\n    </tr>\n    <tr>\n      <td>Kuria</td>\n      <td>914</td>\n      <td>470</td>\n      <td>444</td>\n      <td>323</td>\n      <td>174</td>\n      <td>149</td>\n      <td>508</td>\n      <td>257</td>\n      <td>251</td>\n      <td>83</td>\n      <td>39</td>\n      <td>44</td>\n    </tr>\n    <tr>\n      <td>Aranuka</td>\n      <td>967</td>\n      <td>477",
+      "image_size": [
+        1190,
+        1540
+      ],
+      "prompt_tokens": 2435,
+      "new_tokens": 2048,
+      "preprocess_ms": 118.72999998927116,
+      "first_token_ms": 7346.284999996424,
+      "decode_ms": 65216.55500000715,
+      "tok_per_s": 31.387735828729003,
+      "elapsed_ms": 72681.56999999285
+    },
+    {
+      "spec": "table_en__5f72d2d3_011",
+      "text": "![page_number](94,66,115,86) 9\n\n![text](109,103,885,200) in Iran and the respective number of reports filed from the province. The absence of a province on the list does not indicate the absence of human rights violations in the corresponding province overall. Rather, it reflects the reality that some reports do not concern a specific province but apply to the whole country.\n\n![table](71,205,933,877) <table>\n  <thead>\n    <tr>\n      <th>Provinces Name</th>\n      <th>Reports</th>\n      <th>changes from the previous year</th>\n      <th>Provinces Name</th>\n      <th>Reports</th>\n      <th>changes from the previous year</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>East Azerbaijan</td>\n      <td>318</td>\n      <td>+11</td>\n      <td>Chaharmahal and Bakhtiari</td>\n      <td>62</td>\n      <td>+7</td>\n    </tr>\n    <tr>\n      <td>West Azerbaijan</td>\n      <td>585</td>\n      <td>+35</td>\n      <td>Qom</td>\n      <td>79</td>\n      <td>-19</td>\n    </tr>\n    <tr>\n      <td>Ardebil</td>\n      <td>95</td>\n      <td>-8</td>\n      <td>Kurdistan</td>\n      <td>543</td>\n      <td>-255</td>\n    </tr>\n    <tr>\n      <td>Isfahan</td>\n      <td>402</td>\n      <td>-55</td>\n      <td>Kerman</td>\n      <td>228</td>\n      <td>+36</td>\n    </tr>\n    <tr>\n      <td>Alborz</td>\n      <td>387</td>\n      <td>-49</td>\n      <td>Kermanshah</td>\n      <td>326</td>\n      <td>-32</td>\n    </tr>\n    <tr>\n      <td>Ilam</td>\n      <td>135</td>\n      <td>-60</td>\n      <td>Golestan</td>\n      <td>71</td>\n      <td>-75</td>\n    </tr>\n    <tr>\n      <td>Bushehr</td>\n      <td>184</td>\n      <td>+69</td>\n      <td>Gilan</td>\n      <td>293</td>\n      <td>-32</td>\n    </tr>\n    <tr>\n      <td>Tehran</td>\n      <td>1790</td>\n      <td>-146</td>\n      <td>Lorestan</td>\n      <td>149</td>\n      <td>-6</td>\n    </tr>\n    <tr>\n      <td>Khorasan Razavi</td>\n      <td>425</td>\n      <td>-3</td>\n      <td>Mazandaran</td>\n      <td>181</td>\n      <td>-94</td>\n    </tr>\n    <tr>\n      <td>Khuzestan</td>\n      <td>945</td>\n      <td>+294</td>\n      <td>Markazi</td>\n      <td>187</td>\n      <td>+11</td>\n    </tr>\n    <tr>\n      <td>North Khorasan</td>\n      <td>65</td>\n      <td>-7</td>\n      <td>Hormozgan</td>\n      <td>192</td>\n      <td>+74</td>\n    </tr>\n    <tr>\n      <td>Qazvin</td>\n      <td>151</td>\n      <td>-14</td>\n      <td>Hamedan</td>\n      <td>140</td>\n      <td>+12</td>\n    </tr>\n    <tr>\n      <td>South Khorasan</td>\n      <td>83</td>\n      <td>+29</td>\n      <td>Yazd</td>\n      <td>137</td>\n      <td>+23</td>\n    </tr>\n    <tr>\n      <td>Zanjan</td>\n      <td>92</td>\n      <td>+9</td>\n      <td>Sistan and Baluchestan</td>\n      <td>534</td>\n      <td>-7</td>\n    </tr>\n    <tr>\n      <td>Semnan</td>\n      <td>115</td>\n      <td>+45</td>\n      <td>Kohgiloyeh and Boyerahmad</td>\n      <td>150</td>\n      <td>-23</td>\n    </tr>\n    <tr>\n      <td>Fars</td>\n      <td>312</td>\n      <td>+38</td>\n      <td>Overall*</td>\n      <td>53</td>\n      <td>+8</td>\n    </tr>\n  </tbody>\n</table>\n\n![text](110,878,855,898) The following pie chart illustrates the percentages of submitted reports based on the province.\n",
+      "image_size": [
+        1190,
+        1540
+      ],
+      "prompt_tokens": 2435,
+      "new_tokens": 1283,
+      "preprocess_ms": 155.21500000357628,
+      "first_token_ms": 7365.889999985695,
+      "decode_ms": 37218.034999996424,
+      "tok_per_s": 34.4456659251388,
+      "elapsed_ms": 44739.139999985695
+    },
+    {
+      "spec": "table_en__6bb9e159_002",
+      "text": "![page_number](497,85,569,105) - 2 -\n\n![text](189,133,875,262) The State Representative District includes Randolph, Clay, and part of Calhoun Counties. All the other positions were elected at-large, except the Justice of the Peace, which was elected only by the voters of the Dawson District. All offices require majority vote for elections. Thus, one black candidate, Lucius Holloway, will be in the runoff for Justice of the Peace.\n\n![title](434,275,660,294) **OBSERVER COVERAGE**\n\n![text](195,305,850,356) Observers were present in 6 of the 9 precincts in the county. A description of the polling places and number of observers follows:\n\n![table](191,372,988,729) <table>\n  <thead>\n    <tr>\n      <th>Polling Place</th>\n      <th>Reg. Voters</th>\n      <th colspan=\"2\">Persons Voting</th>\n      <th>Voting Booths</th>\n      <th># Obser</th>\n    </tr>\n    <tr>\n      <th></th>\n      <th></th>\n      <th>White</th>\n      <th>Black</th>\n      <th></th>\n      <th></th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Dawson Armory</td>\n      <td>4727</td>\n      <td>1310</td>\n      <td>956</td>\n      <td>12</td>\n      <td>13</td>\n    </tr>\n    <tr>\n      <td>Bronwood</td>\n      <td>431</td>\n      <td>186</td>\n      <td>88</td>\n      <td>4</td>\n      <td>4</td>\n    </tr>\n    <tr>\n      <td>Sasser</td>\n      <td>399</td>\n      <td>146</td>\n      <td>117</td>\n      <td>4</td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td>Parrott</td>\n      <td>252</td>\n      <td>121</td>\n      <td>34</td>\n      <td>3</td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td>Graves</td>\n      <td>151</td>\n      <td>85</td>\n      <td>14</td>\n      <td>2</td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td>12th Dist.</td>\n      <td>144</td>\n      <td>59</td>\n      <td>21</td>\n      <td>2</td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td>*Herrod</td>\n      <td>59</td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td>0</td>\n    </tr>\n    <tr>\n      <td>*Dover</td>\n      <td>57</td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td>0</td>\n    </tr>\n    <tr>\n      <td>*New Eleventh</td>\n      <td>32</td>\n      <td>—</td>\n      <td>—</td>\n      <td>—</td>\n      <td>0</td>\n    </tr>\n    <tr>\n      <td>Total</td>\n      <td>6252</td>\n      <td>1907</td>\n      <td>1230</td>\n      <td>27</td>\n      <td>27</td>\n    </tr>\n  </tbody>\n</table>\n\n![text](200,788,804,807) *There were no observers at these polling places.\n",
+      "image_size": [
+        1181,
+        1540
+      ],
+      "prompt_tokens": 2435,
+      "new_tokens": 977,
+      "preprocess_ms": 122.01499998569489,
+      "first_token_ms": 7338.830000013113,
+      "decode_ms": 27219.609999984503,
+      "tok_per_s": 35.85650198517009,
+      "elapsed_ms": 34680.45499998331
+    },
+    {
+      "spec": "table_en__82144997_000",
+      "text": "![page_number](923,29,966,66) 55\n\n![title](179,183,819,199) # TABLE OF STANDARD RATES OF PAY—EASTERN TERRITORY\n\n![title](372,219,638,233) ## CONDUCTORS AND TRAINMEN\n\n![title](378,253,632,269) ### EFFECTIVE OCTOBER 16, 1948\n\n![table](160,289,842,798) <table>\n  <thead>\n    <tr>\n      <th rowspan=\"2\">CLASS OF SERVICE AND OCCUPATION</th>\n      <th rowspan=\"2\">Daily Rate</th>\n      <th rowspan=\"2\">Mileage Rate</th>\n      <th colspan=\"2\">HOURLY RATE</th>\n      <th colspan=\"2\">GUARANTEES</th>\n    </tr>\n    <tr>\n      <th>Pro-rata</th>\n      <th>Time and One-Half</th>\n      <th>Daily Earnings</th>\n      <th>Monthly</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>PASSENGER SERVICE:</td>\n      <td>&dollar;</td>\n      <td>(Cents)</td>\n      <td>(Cents)</td>\n      <td>(Cents)</td>\n      <td>&dollar;</td>\n      <td>&dollar;</td>\n    </tr>\n    <tr>\n      <td>Conductors</td>\n      <td>12.64</td>\n      <td>8.43</td>\n      <td>158.00</td>\n      <td>—</td>\n      <td>12.94</td>\n      <td>379.20</td>\n    </tr>\n    <tr>\n      <td>Assistant Conductors and Ticket Collectors</td>\n      <td>11.35</td>\n      <td>7.57</td>\n      <td>142.00</td>\n      <td>—</td>\n      <td>11.65</td>\n      <td>340.50</td>\n    </tr>\n    <tr>\n      <td>Baggagemen</td>\n      <td>10.66</td>\n      <td>7.11</td>\n      <td>133.25</td>\n      <td>—</td>\n      <td>10.96</td>\n      <td>319.80</td>\n    </tr>\n    <tr>\n      <td>Baggagemen (A)</td>\n      <td>11.00</td>\n      <td>7.33</td>\n      <td>137.50</td>\n      <td>—</td>\n      <td>11.30</td>\n      <td>330.00</td>\n    </tr>\n    <tr>\n      <td>Baggagemen (B)</td>\n      <td>11.34</td>\n      <td>7.56</td>\n      <td>141.75</td>\n      <td>—</td>\n      <td>11.64</td>\n      <td>340.20</td>\n    </tr>\n    <tr>\n      <td>Baggagemen (C)</td>\n      <td>11.68</td>\n      <td>7.79</td>\n      <td>146.00</td>\n      <td>—</td>\n      <td>11.98</td>\n      <td>350.40</td>\n    </tr>\n    <tr>\n      <td>Flagmen and Brakemen</td>\n      <td>10.49</td>\n      <td>6.99</td>\n      <td>131.25</td>\n      <td>—</td>\n      <td>10.79</td>\n      <td>314.70</td>\n    </tr>\n    <tr>\n      <td colspan=\"7\">\n        <strong>NOTES:</strong><br>\n        (A)—BAGGAGEMEN—<br>\n        1—Handling either dynamo OR express.<br>\n        2—Handling U. S. Mail of prescribed volume.<br>\n        (B)—BAGGAGEMEN—<br>\n        1—Handling both dynamo and express.<br>\n        2—Handling dynamo and U. S. Mail of prescribed volume.<br>\n        3—Handling express and U. S. Mail of prescribed volume.<br>\n        (C)—Baggagemen handling both dynamo and express and also handling U. S. Mail of prescribed volume.\n      </td>\n    </tr>\n    <tr>\n      <td>THROUGH FREIGHT SERVICE:</td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Conductors</td>\n      <td>12.06</td>\n      <td>12.06</td>\n      <td>150.75</td>\n      <td>226.25</td>\n      <td>—</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Flagmen and Brakemen</td>\n      <td>10.64</td>\n      <td>10.64</td>\n      <td>133.00</td>\n      <td>199.50</td>\n      <td>—</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>LOCAL AND WAY FREIGHT SERVICE:</td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Conductors</td>\n      <td>12.62</td>\n      <td>12.62</td>\n      <td>157.75</td>\n      <td>236.75</td>\n      <td>—</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Flagmen and Brakemen</td>\n      <td>11.07</td>\n      <td>11.07</td>\n      <td>138.50</td>\n      <td>207.75</td>\n      <td>—</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>YARD SERVICE:</td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Employees represented by Order of Railway Conductors and Brotherhood of Railroad Trainmen</td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Car Retarder Operators</td>\n      <td>13.38</td>\n      <td>—</td>\n      <td>167.25</td>\n      <td>251.00</td>\n      <td>—</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Conductors (Foremen)</td>\n      <td>12.91</td>\n      <td>—</td>\n      <td>161.50</td>\n      <td>242.25</td>\n      <td>13.11</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Brakemen (Helpers)</td>\n      <td>12.06</td>\n      <td>—</td>\n      <td>150.75</td>\n      <td>226.25</td>\n      <td>12.26</td>\n      <td>—</td>\n    </tr>\n    <tr>\n      <td>Switchtenders</td>\n      <td>10.51</td>\n      <td>—</td>\n      <td>131.50</td>\n      <td>197.25</td>\n      <td>10.71</td>\n      <",
+      "image_size": [
+        1201,
+        1540
+      ],
+      "prompt_tokens": 2435,
+      "new_tokens": 2048,
+      "preprocess_ms": 121.73500001430511,
+      "first_token_ms": 7360.884999990463,
+      "decode_ms": 65096.30500000715,
+      "tok_per_s": 31.445717233870266,
+      "elapsed_ms": 72578.92500001192
+    },
+    {
+      "spec": "table_en__879b02da_003",
+      "text": "![table](150,44,942,898) <table>\n  <thead>\n    <tr>\n      <th>Cat. Page</th>\n      <th>No.</th>\n      <th>Title</th>\n      <th>Pkg. Lb. Wgt.</th>\n      <th>Quan. per Pcs. Doz.</th>\n      <th>Each</th>\n      <th>Gross</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td colspan=\"7\">Boxed Books</td>\n    </tr>\n    <tr>\n      <td>12</td>\n      <td>1033</td>\n      <td>Religious Books Boxed</td>\n      <td>6 13</td>\n      <td>&dollar; .70</td>\n      <td>&dollar;100.80</td>\n    </tr>\n    <tr>\n      <td>12</td>\n      <td>1030</td>\n      <td>Color Classics Boxed</td>\n      <td>6 15</td>\n      <td>.70</td>\n      <td>100.80</td>\n    </tr>\n    <tr>\n      <td>12</td>\n      <td>1031</td>\n      <td>Color Classics Boxed</td>\n      <td>6 15</td>\n      <td>.70</td>\n      <td>100.80</td>\n    </tr>\n    <tr>\n      <td>13</td>\n      <td>1034</td>\n      <td>“Long May It Wave”</td>\n      <td>6 15</td>\n      <td>.70</td>\n      <td>100.80</td>\n    </tr>\n    <tr>\n      <td>13</td>\n      <td>1023</td>\n      <td>Rock-a-Bye Doll Box</td>\n      <td>6 16</td>\n      <td>.65</td>\n      <td>84.30</td>\n    </tr>\n    <tr>\n      <td colspan=\"7\">Picture Story Books</td>\n    </tr>\n    <tr>\n      <td>14</td>\n      <td>104</td>\n      <td>This Way to the Farm</td>\n      <td>6 22</td>\n      <td>1.00</td>\n      <td>144.00</td>\n    </tr>\n    <tr>\n      <td>14</td>\n      <td>109</td>\n      <td>Sunshine Story Book</td>\n      <td>6 22</td>\n      <td>1.00</td>\n      <td>144.00</td>\n    </tr>\n    <tr>\n      <td>14</td>\n      <td>110</td>\n      <td>Bedtime Stories for Wide-Awake Children</td>\n      <td>6 22</td>\n      <td>1.00</td>\n      <td>144.00</td>\n    </tr>\n    <tr>\n      <td>15</td>\n      <td>111</td>\n      <td>A Child’s Faith</td>\n      <td>6 15</td>\n      <td>1.00</td>\n      <td>144.00</td>\n    </tr>\n    <tr>\n      <td>15</td>\n      <td>114</td>\n      <td>Rollicking Rhymes</td>\n      <td>6 9</td>\n      <td>1.00</td>\n      <td>144.00</td>\n    </tr>\n    <tr>\n      <td>15</td>\n      <td>115</td>\n      <td>Once Upon a Time Tales</td>\n      <td>6 9</td>\n      <td>1.00</td>\n      <td>144.00</td>\n    </tr>\n    <tr>\n      <td colspan=\"7\">Westfield Classics</td>\n    </tr>\n    <tr>\n      <td>16</td>\n      <td>52</td>\n      <td>Song of the Little Brown Bird</td>\n      <td>6 7</td>\n      <td>.50</td>\n      <td>72.00</td>\n    </tr>\n    <tr>\n      <td>16</td>\n      <td>53</td>\n      <td>Stars and Stripes Forever</td>\n      <td>6 7</td>\n      <td>.50</td>\n      <td>72.00</td>\n    </tr>\n    <tr>\n      <td>16</td>\n      <td>58</td>\n      <td>Sleepy Time Stories</td>\n      <td>6 7</td>\n      <td>.50</td>\n      <td>72.00</td>\n    </tr>\n    <tr>\n      <td colspan=\"7\">Cathedral Classics</td>\n    </tr>\n    <tr>\n      <td>17</td>\n      <td>54</td>\n      <td>Lord’s Prayer Pictured for Children</td>\n      <td>6 9</td>\n      <td>.50</td>\n      <td>72.00</td>\n    </tr>\n    <tr>\n      <td>17</td>\n      <td>55</td>\n      <td>“The Lord Is My Shepherd–”</td>\n      <td>6 9</td>\n      <td>.50</td>\n      <td>72.00</td>\n    </tr>\n    <tr>\n      <td>17</td>\n      <td>59</td>\n      <td>Bible Stories Told for Children</td>\n      <td>6 9</td>\n      <td>.50</td>\n      <td>72.00</td>\n    </tr>\n    <tr>\n      <td colspan=\"7\">Little Color Classics</td>\n    </tr>\n    <tr>\n      <td>18</td>\n      <td>880</td>\n      <td>Assortment Patriotic Books</td>\n      <td>12 3¼</td>\n      <td>.15</td>\n      <td>21.60</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td>881</td>\n      <td>The Star-Spangled Banner</td>\n      <td>12 3¼</td>\n      <td>.15</td>\n      <td>21.60</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td>882</td>\n      <td>Our America</td>\n      <td>12 3¼</td>\n      <td>.15</td>\n      <td>21.60</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td>898</td>\n      <td>The Story of Our Army</td>\n      <td>12 3¼</td>\n      <td>.15</td>\n      <td>21.60</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td>899</td>\n      <td>The Story of Our Navy</td>\n      <td>12 3¼</td>\n      <td>.15</td>\n      <td>21.60</td>\n    </tr>\n    <tr>\n      <td>19</td>\n      <td>850</td>\n      <td>Assortment</td>\n      <td>12 3¼</td>\n      <td>.15</td>\n      <td>21.60</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td>800</td>\n      <td>Peter Rabbit</td>\n      <td>12 3¼</td>\n      <td>.15</td>\n      <td>21.60</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td>801</td>\n      <td>Henny Penny</td>\n      <td>12 3¼</td>\n      <td>.15</td>\n      <td>21.60</td>\n    </tr>\n    <tr>\n      <td></td>\n      <td>802</td>\n      <td>Goldilocks and the Three Bears</td>\n      <td>12 3¼</td>\n      <td>.15",
+      "image_size": [
+        959,
+        1540
+      ],
+      "prompt_tokens": 1995,
+      "new_tokens": 2048,
+      "preprocess_ms": 100.125,
+      "first_token_ms": 5575.549999982119,
+      "decode_ms": 58598.67000001669,
+      "tok_per_s": 34.932533451687846,
+      "elapsed_ms": 64274.34499999881
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      64,
+      1,
+      2886,
+      {
+        "browser": 195,
+        "gpu-process": 481,
+        "utility": 97,
+        "renderer": 2114
+      }
+    ],
+    [
+      126,
+      2,
+      2994,
+      {
+        "browser": 195,
+        "gpu-process": 528,
+        "utility": 97,
+        "renderer": 2175
+      }
+    ],
+    [
+      148,
+      3,
+      2999,
+      {
+        "browser": 195,
+        "gpu-process": 539,
+        "utility": 97,
+        "renderer": 2168
+      }
+    ],
+    [
+      181,
+      4,
+      3006,
+      {
+        "browser": 195,
+        "gpu-process": 536,
+        "utility": 97,
+        "renderer": 2178
+      }
+    ],
+    [
+      249,
+      5,
+      3000,
+      {
+        "browser": 196,
+        "gpu-process": 533,
+        "utility": 97,
+        "renderer": 2175
+      }
+    ],
+    [
+      321,
+      6,
+      3004,
+      {
+        "browser": 197,
+        "gpu-process": 534,
+        "utility": 97,
+        "renderer": 2177
+      }
+    ],
+    [
+      366,
+      7,
+      2968,
+      {
+        "browser": 197,
+        "gpu-process": 532,
+        "utility": 97,
+        "renderer": 2143
+      }
+    ],
+    [
+      400,
+      8,
+      3008,
+      {
+        "browser": 197,
+        "gpu-process": 533,
+        "utility": 97,
+        "renderer": 2181
+      }
+    ],
+    [
+      474,
+      9,
+      2983,
+      {
+        "browser": 197,
+        "gpu-process": 535,
+        "utility": 97,
+        "renderer": 2155
+      }
+    ],
+    [
+      538,
+      10,
+      2909,
+      {
+        "browser": 197,
+        "gpu-process": 504,
+        "utility": 97,
+        "renderer": 2111
+      }
+    ]
+  ],
+  "peak_rss_mb": 3457
+}

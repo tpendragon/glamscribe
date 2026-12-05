@@ -41,7 +41,8 @@ defmodule GlamScribe.Volunteer.Provenance do
     "max_new_tokens" => &__MODULE__.int?/1,
     "mode" => &__MODULE__.short_string?/1,
     "whole_page" => &__MODULE__.bool?/1,
-    "dry" => &__MODULE__.bool?/1
+    "dry" => &__MODULE__.bool?/1,
+    "prompt" => &__MODULE__.short_string?/1
   }
 
   @model_ref %{

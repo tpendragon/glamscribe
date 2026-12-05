@@ -347,7 +347,7 @@
         "max_side": 1540,
         "mode": "page"
       },
-      "approved_at": "2026-12-02T06:18:26Z",
+      "approved_at": "2026-12-04T23:00:00Z",
       "approved_by": "tpendragon",
       "evidence": {
         "accurate_cer_w": 0.0105,
@@ -355,11 +355,13 @@
           "the two most accurate are within 0.01 of each other"
         ],
         "pages": 15,
-        "volunteer_cer_w": 0.0105
+        "volunteer_cer_w": 0.0105,
+        "note": "grounding prompt (boxes per block): bench 2026-12-04, en_* cer_w 0.028 -> 0.024, es_print 0.004 -> 0.002"
       },
       "read": {
         "max_side": 1540,
-        "mode": "page"
+        "mode": "page",
+        "prompt": "grounding"
       },
       "volunteer": "browser-lighton3-1b"
     },
@@ -369,17 +371,19 @@
         "max_side": 1540,
         "mode": "page"
       },
-      "approved_at": "2026-12-02T06:18:26Z",
+      "approved_at": "2026-12-04T23:00:00Z",
       "approved_by": "tpendragon",
       "evidence": {
         "accurate_cer_w": 0.0117,
         "flags": [],
         "pages": 15,
-        "volunteer_cer_w": 0.0117
+        "volunteer_cer_w": 0.0117,
+        "note": "grounding prompt (boxes per block): bench 2026-12-04, en_* cer_w 0.028 -> 0.024, es_print 0.004 -> 0.002"
       },
       "read": {
         "max_side": 1540,
-        "mode": "page"
+        "mode": "page",
+        "prompt": "grounding"
       },
       "volunteer": "browser-lighton3-1b"
     },
