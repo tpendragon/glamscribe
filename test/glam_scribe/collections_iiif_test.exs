@@ -126,6 +126,55 @@ defmodule GlamScribe.CollectionsIiifTest do
     assert Repo.reload!(again).collection_id == c.id
   end
 
+  test "a collection served in pages is one collection", %{req: req} do
+    # Northwestern's API: each page lists its items and links the next page,
+    # same title, its ampersand escaped as in HTML
+    m1 = "#{@site}/aldridge:1/manifest.json"
+    m2 = "#{@site}/aldridge:2/manifest.json"
+    page2 = "#{@collection}?as=iiif&page=2"
+
+    HTTPStub.stub(fn conn ->
+      url = "https://#{conn.host}#{conn.request_path}"
+
+      json =
+        case {url, conn.query_string} do
+          {@collection, "as=iiif&page=2"} ->
+            collection("Aldridge Collection", [m2])
+
+          {@collection, _} ->
+            collection("Aldridge Collection", [m1], [String.replace(page2, "&", "&amp;")])
+
+          {^m1, _} ->
+            manifest(m1, "One")
+
+          {^m2, _} ->
+            manifest(m2, "Two")
+        end
+
+      Req.Test.json(conn, json)
+    end)
+
+    expand(req)
+    c = Repo.reload!(req).collection_id
+
+    [first, next] =
+      Repo.all(from r in ManifestRequest, where: r.parent_id == ^req.id, order_by: r.id)
+
+    assert next.url == page2
+
+    expand(next)
+    assert Repo.reload!(next).collection_id == c
+
+    [last] = Repo.all(from r in ManifestRequest, where: r.parent_id == ^next.id)
+    assert :ok = perform_job(IngestRequest, %{request_id: first.id})
+    assert :ok = perform_job(IngestRequest, %{request_id: last.id})
+
+    # two items: the next page isn't counted as one
+    assert %{item_count: 2, ingested_count: 2, status: "done"} = Repo.get!(Collection, c)
+    assert length(members(%{id: c})) == 2
+    assert Repo.aggregate(from(x in Collection, where: x.kind == "iiif"), :count) == 1
+  end
+
   test "a collection of collections isn't one; each of its collections is", %{req: req} do
     sub = "#{@site}/2/medical/manifest.json"
     m = "#{@site}/medical:1/manifest.json"

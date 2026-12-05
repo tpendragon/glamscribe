@@ -518,8 +518,12 @@ defmodule GlamScribe.ManifestRequests do
     end
   end
 
-  defp https("http://" <> rest), do: "https://" <> rest
-  defp https(url), do: url
+  # (and a link copied out of HTML, as Northwestern's next pages are, with
+  # its ampersands unescaped)
+  defp https(url), do: url |> String.replace("&amp;", "&") |> to_https()
+
+  defp to_https("http://" <> rest), do: "https://" <> rest
+  defp to_https(url), do: url
 
   defp queued(req, item) do
     req =
@@ -569,12 +573,23 @@ defmodule GlamScribe.ManifestRequests do
         else: manifests?
 
     if manifests? do
-      c = Collections.for_iiif(req.url, req.label)
+      c = page_of(req) || Collections.for_iiif(req.url, req.label)
       req |> Changeset.change(collection_id: c.id) |> Repo.update!()
       Collections.add_items(c, for(m <- members, m.item_id, do: m.item_id))
       {:ok, Collections.tally(c)}
     else
       :none
+    end
+  end
+
+  # a collection served in pages (Northwestern's API) links each next page
+  # as a collection of the same title: it's the same collection
+  defp page_of(%ManifestRequest{parent_id: nil}), do: nil
+
+  defp page_of(%ManifestRequest{parent_id: id, label: label}) do
+    case Repo.get(ManifestRequest, id) |> Repo.preload(:collection) do
+      %ManifestRequest{label: ^label, collection: %Collection{} = c} -> c
+      _ -> nil
     end
   end
 

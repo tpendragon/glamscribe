@@ -282,8 +282,9 @@ defmodule GlamScribe.Collections do
 
   @doc """
   Bring a requested collection's counters and status up to date from its
-  members' requests: `item_count` all of them, `ingested_count` those in
-  the library (or themselves collections), `failed_count` those that
+  members' requests (not those that are collections themselves):
+  `item_count` all of them, `ingested_count` those in the library,
+  `failed_count` those that
   failed or were turned down; `"running"` while any wait, else `"done"`.
   """
   def tally(%Collection{kind: "iiif", id: id} = c) do
@@ -303,8 +304,8 @@ defmodule GlamScribe.Collections do
 
     c
     |> update!(%{
-      item_count: n.(Map.keys(counts)),
-      ingested_count: n.(["queued", "collection"]),
+      item_count: n.(Map.keys(counts) -- ["collection"]),
+      ingested_count: n.(["queued"]),
       failed_count: n.(["failed", "rejected"]),
       status: if(waiting > 0, do: "running", else: "done"),
       completed_at:
