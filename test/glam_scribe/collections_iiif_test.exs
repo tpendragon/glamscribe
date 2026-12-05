@@ -126,29 +126,35 @@ defmodule GlamScribe.CollectionsIiifTest do
     assert Repo.reload!(again).collection_id == c.id
   end
 
-  test "a collection served in pages is one collection", %{req: req} do
+  test "a collection served in pages is one collection, however many pages", %{req: req} do
     # Northwestern's API: each page lists its items and links the next page,
-    # same title, its ampersand escaped as in HTML
-    m1 = "#{@site}/aldridge:1/manifest.json"
-    m2 = "#{@site}/aldridge:2/manifest.json"
-    page2 = "#{@collection}?as=iiif&page=2"
+    # same title, its ampersand escaped as in HTML; five pages, past the
+    # nesting limit
+    item = &"#{@site}/aldridge:#{&1}/manifest.json"
+
+    page = fn
+      1 -> @collection
+      n -> "#{@collection}?as=iiif&page=#{n}"
+    end
 
     HTTPStub.stub(fn conn ->
-      url = "https://#{conn.host}#{conn.request_path}"
+      n =
+        case conn.query_string do
+          "as=iiif&page=" <> n -> String.to_integer(n)
+          _ -> 1
+        end
 
       json =
-        case {url, conn.query_string} do
-          {@collection, "as=iiif&page=2"} ->
-            collection("Aldridge Collection", [m2])
+        cond do
+          conn.request_path =~ "aldridge:" ->
+            manifest("https://#{conn.host}#{conn.request_path}", "One of them")
 
-          {@collection, _} ->
-            collection("Aldridge Collection", [m1], [String.replace(page2, "&", "&amp;")])
+          n < 5 ->
+            next = String.replace(page.(n + 1), "&", "&amp;")
+            collection("Aldridge Collection", [item.(n)], [next])
 
-          {^m1, _} ->
-            manifest(m1, "One")
-
-          {^m2, _} ->
-            manifest(m2, "Two")
+          true ->
+            collection("Aldridge Collection", [item.(n)])
         end
 
       Req.Test.json(conn, json)
@@ -157,21 +163,30 @@ defmodule GlamScribe.CollectionsIiifTest do
     expand(req)
     c = Repo.reload!(req).collection_id
 
-    [first, next] =
-      Repo.all(from r in ManifestRequest, where: r.parent_id == ^req.id, order_by: r.id)
+    last =
+      Enum.reduce(2..5, req, fn n, parent ->
+        [next] =
+          Repo.all(
+            from r in ManifestRequest,
+              where: r.parent_id == ^parent.id and like(r.url, "%page=%")
+          )
 
-    assert next.url == page2
+        assert next.url == page.(n)
+        expand(next)
+        assert %{status: "collection", collection_id: ^c} = Repo.reload!(next)
+        next
+      end)
 
-    expand(next)
-    assert Repo.reload!(next).collection_id == c
+    assert last.url == page.(5)
 
-    [last] = Repo.all(from r in ManifestRequest, where: r.parent_id == ^next.id)
-    assert :ok = perform_job(IngestRequest, %{request_id: first.id})
-    assert :ok = perform_job(IngestRequest, %{request_id: last.id})
+    for r <- Repo.all(from r in ManifestRequest, where: like(r.url, "%aldridge:%")),
+        do: assert(:ok = perform_job(IngestRequest, %{request_id: r.id}))
 
-    # two items: the next page isn't counted as one
-    assert %{item_count: 2, ingested_count: 2, status: "done"} = Repo.get!(Collection, c)
-    assert length(members(%{id: c})) == 2
+    # five items: the next pages aren't counted as items
+    assert %{item_count: 5, ingested_count: 5, failed_count: 0, status: "done"} =
+             Repo.get!(Collection, c)
+
+    assert length(members(%{id: c})) == 5
     assert Repo.aggregate(from(x in Collection, where: x.kind == "iiif"), :count) == 1
   end
 

@@ -441,7 +441,7 @@ defmodule GlamScribe.ManifestRequests do
     urls = Enum.uniq(volumes ++ collections)
 
     cond do
-      depth(req) >= @max_depth ->
+      depth(%{req | label: label}) >= @max_depth ->
         failed(req, describe(:too_deep))
 
       length(urls) > max ->
@@ -461,8 +461,19 @@ defmodule GlamScribe.ManifestRequests do
     end
   end
 
+  # (a collection's next page, of its title, is no level deeper)
   defp depth(%ManifestRequest{parent_id: nil}), do: 0
-  defp depth(%ManifestRequest{parent_id: id}), do: 1 + depth(Repo.get!(ManifestRequest, id))
+
+  defp depth(%ManifestRequest{parent_id: id} = req) do
+    parent = Repo.get!(ManifestRequest, id)
+    if(page?(req, parent), do: 0, else: 1) + depth(parent)
+  end
+
+  defp page?(%ManifestRequest{label: label}, %ManifestRequest{label: label})
+       when is_binary(label),
+       do: true
+
+  defp page?(_req, _parent), do: false
 
   # the members that pass the request checks (a collection's own links are
   # often http: asked for over https), each in its domain's institution;
