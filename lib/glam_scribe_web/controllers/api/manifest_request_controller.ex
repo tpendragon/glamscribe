@@ -28,6 +28,7 @@ defmodule GlamScribeWeb.Api.ManifestRequestController do
          "label": nil | the collection's title,
          "members": nil | {"queued": n, "pending": n, ...}  (a collection's),
          "parent": nil | the status_url of the collection it's a member of,
+         "collection": nil | {"slug", "title", "url"}  (a collection's, in the library),
          "status_url", "page_url"}
 
   A link to a IIIF Collection becomes `"collection"`: each manifest (or
@@ -116,10 +117,17 @@ defmodule GlamScribeWeb.Api.ManifestRequestController do
       label: req.label,
       members: if(req.status == "collection", do: members(req)),
       parent: req.parent && url(~p"/api/v1/manifest_requests/#{req.parent.public_id}"),
+      # its collection in the library
+      collection: collection(req.collection),
       status_url: url(~p"/api/v1/manifest_requests/#{req.public_id}"),
       page_url: url(~p"/request/#{req.public_id}")
     }
   end
+
+  defp collection(%GlamScribe.Library.Collection{} = c),
+    do: %{slug: c.slug, title: c.title, url: url(~p"/?#{[collection: c.slug]}")}
+
+  defp collection(_), do: nil
 
   defp members(req), do: Map.get(ManifestRequests.child_counts([req.id]), req.id, %{})
 

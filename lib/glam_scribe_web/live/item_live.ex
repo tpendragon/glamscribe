@@ -333,7 +333,20 @@ defmodule GlamScribeWeb.ItemLive do
         >
           <.icon name="hero-building-library-mini" class="size-3.5" />
           <span class="sr-only">From</span> {@item.institution.name}
+          <span :if={@item.holding} id="item-holding" class="truncate">· {@item.holding}</span>
         </span>
+        <%!-- the holding library's own page for the item: readers belong there --%>
+        <a
+          :if={@item.homepage}
+          id="item-homepage"
+          href={@item.homepage}
+          target="_blank"
+          rel="noopener"
+          class="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900 ring-1 ring-amber-200 transition hover:bg-amber-100 hover:ring-amber-300"
+        >
+          View at {(@item.institution && @item.institution.name) || "the library"}
+          <.icon name="hero-arrow-top-right-on-square-mini" class="size-3.5" />
+        </a>
       </:crumbs>
       <div
         id="item-viewer"

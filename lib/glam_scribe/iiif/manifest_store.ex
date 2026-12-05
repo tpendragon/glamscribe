@@ -76,7 +76,20 @@ defmodule GlamScribe.IIIF.ManifestStore do
       )
 
     forget_failure(url)
+
+    # who holds it and where it lives, as this version of the manifest says
+    with {:ok, _} <- result,
+         %{} = json <- doc[:json] || decode_body(body),
+         do: GlamScribe.IIIF.Attribution.update_item(item_id, json)
+
     result
+  end
+
+  defp decode_body(body) do
+    case Jason.decode(body) do
+      {:ok, %{} = json} -> json
+      _ -> nil
+    end
   end
 
   @doc "An item's stored manifest row, or nil."

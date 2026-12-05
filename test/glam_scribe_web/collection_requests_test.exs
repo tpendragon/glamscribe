@@ -77,6 +77,32 @@ defmodule GlamScribeWeb.CollectionRequestsTest do
     assert has_element?(view, "#request-collection-counts", "1 turned down")
   end
 
+  test "a collection request leads to its collection in the library", %{conn: conn} = ctx do
+    refute has_element?(
+             elem(live(conn, ~p"/request/#{ctx.parent.public_id}"), 1),
+             "#request-collection-link"
+           )
+
+    {:ok, c} = GlamScribe.ManifestRequests.collect(ctx.parent)
+
+    {:ok, view, _} = live(conn, ~p"/request/#{ctx.parent.public_id}")
+
+    assert has_element?(
+             view,
+             "#request-collection-link[href='/?collection=#{c.slug}']",
+             "SLU Yearbooks"
+           )
+
+    body =
+      build_conn()
+      |> get(~p"/api/v1/manifest_requests/#{ctx.parent.public_id}")
+      |> json_response(200)
+
+    assert body["collection"]["slug"] == c.slug
+    assert body["collection"]["title"] == "SLU Yearbooks"
+    assert body["collection"]["url"] =~ "/?collection=#{c.slug}"
+  end
+
   test "the form says collections are welcome", %{conn: conn} do
     {:ok, view, _} = live(conn, ~p"/request")
     assert has_element?(view, "#request_url-hint", "IIIF collection")
@@ -122,6 +148,7 @@ defmodule GlamScribeWeb.CollectionRequestsTest do
       |> json_response(200)
 
     assert member["members"] == nil
+    assert member["collection"] == nil
     assert member["parent"] =~ "/api/v1/manifest_requests/#{ctx.parent.public_id}"
   end
 end

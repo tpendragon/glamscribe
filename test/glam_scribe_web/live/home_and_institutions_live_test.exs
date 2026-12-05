@@ -86,8 +86,33 @@ defmodule GlamScribeWeb.HomeAndInstitutionsLiveTest do
       {:ok, view, _} = live(conn, ~p"/items/inst-y")
       assert has_element?(view, "#item-institution", "Yale University")
 
+      refute has_element?(view, "#item-homepage")
+
       {:ok, view, _} = live(conn, ~p"/items/inst-none")
       refute has_element?(view, "#item-institution")
+    end
+
+    test "the item page sends readers to the holding library's own page", %{conn: conn} do
+      page = "https://collections.library.yale.edu/catalog/1"
+
+      GlamScribe.Repo.update_all(
+        from(i in GlamScribe.Library.Item, where: i.id in ["inst-y", "inst-none"]),
+        set: [homepage: page, holding: "Beinecke Library"]
+      )
+
+      {:ok, view, _} = live(conn, ~p"/items/inst-y")
+      assert has_element?(view, "#item-holding", "Beinecke Library")
+
+      assert has_element?(
+               view,
+               "#item-homepage[href='#{page}'][target='_blank']",
+               "View at Yale University"
+             )
+
+      # no institution of ours: still linked
+      {:ok, view, _} = live(conn, ~p"/items/inst-none")
+      assert has_element?(view, "#item-homepage", "View at the library")
+      refute has_element?(view, "#item-holding")
     end
   end
 

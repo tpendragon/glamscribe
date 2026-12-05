@@ -12,6 +12,10 @@ defmodule GlamScribe.Library.Item do
     field :status, :string, default: "pending"
     field :page_count, :integer, default: 0
     field :route, :map, default: %{}
+    # the holding library's page for the item, and the archive holding it,
+    # from its source manifest (GlamScribe.IIIF.Attribution)
+    field :homepage, :string
+    field :holding, :string
     # maintained by database triggers/generated columns (see the
     # LibraryBrowsing migration); never written from Elixir
     field :pages_done, :integer, default: 0, writable: :never

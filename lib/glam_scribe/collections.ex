@@ -233,6 +233,89 @@ defmodule GlamScribe.Collections do
 
   defp update!(c, attrs), do: c |> Collection.changeset(attrs) |> Repo.update!()
 
+  # ---- requested IIIF collections ----------------------------------------------
+
+  @doc """
+  The library collection for a requested IIIF Collection at `url`
+  (`GlamScribe.ManifestRequests`), created the first time (kind `"iiif"`,
+  a slug from its `title` and URL), its title brought up to date after.
+  """
+  def for_iiif(url, title) do
+    title = if title in [nil, ""], do: url, else: title
+
+    case Repo.get_by(Collection, kind: "iiif", source_url: url) do
+      nil ->
+        %Collection{kind: "iiif", status: "running"}
+        |> Collection.changeset(%{slug: iiif_slug(url, title), title: title, source_url: url})
+        |> Repo.insert!()
+
+      %Collection{title: ^title} = c ->
+        c
+
+      c ->
+        update!(c, %{title: title})
+    end
+  end
+
+  @doc """
+  A slug for a requested collection: its title's words, and a few hex
+  digits of its URL so two collections of one title differ.
+
+      iex> GlamScribe.Collections.iiif_slug("https://x.org/c", "Archives -- SLU Yearbooks")
+      "archives-slu-yearbooks-d22dc3"
+  """
+  def iiif_slug(url, title) do
+    words =
+      title
+      |> String.downcase()
+      |> String.replace(~r/[^\p{L}\p{N}]+/u, "-")
+      |> String.trim("-")
+      |> String.slice(0, 60)
+      |> String.trim("-")
+
+    hash = :crypto.hash(:sha, url) |> Base.encode16(case: :lower) |> binary_part(0, 6)
+    if words == "", do: "collection-" <> hash, else: words <> "-" <> hash
+  end
+
+  @doc "Put items in a collection (once each)."
+  def add_items(%Collection{} = c, item_ids), do: link(c, item_ids)
+
+  @doc """
+  Bring a requested collection's counters and status up to date from its
+  members' requests: `item_count` all of them, `ingested_count` those in
+  the library (or themselves collections), `failed_count` those that
+  failed or were turned down; `"running"` while any wait, else `"done"`.
+  """
+  def tally(%Collection{kind: "iiif", id: id} = c) do
+    counts =
+      from(r in GlamScribe.Library.ManifestRequest,
+        join: p in GlamScribe.Library.ManifestRequest,
+        on: p.id == r.parent_id,
+        where: p.collection_id == ^id,
+        group_by: r.status,
+        select: {r.status, count()}
+      )
+      |> Repo.all()
+      |> Map.new()
+
+    n = fn statuses -> statuses |> Enum.map(&Map.get(counts, &1, 0)) |> Enum.sum() end
+    waiting = n.(["pending"])
+
+    c
+    |> update!(%{
+      item_count: n.(Map.keys(counts)),
+      ingested_count: n.(["queued", "collection"]),
+      failed_count: n.(["failed", "rejected"]),
+      status: if(waiting > 0, do: "running", else: "done"),
+      completed_at:
+        if(waiting > 0,
+          do: nil,
+          else: c.completed_at || DateTime.utc_now() |> DateTime.truncate(:second)
+        )
+    })
+    |> broadcast()
+  end
+
   @doc "A short human-readable message for an error reason."
   def error_message(:not_found), do: "collection not found"
   def error_message(:empty), do: "collection has no items"

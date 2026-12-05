@@ -23,7 +23,12 @@ defmodule GlamScribe.ManifestRequests do
   (`parent_id`) that goes through the same checks and waits for its own
   domain's approval, 5 s apart. Its items are labelled with the
   collection's title in front (`GlamScribe.Library.volume_label/2`), as an
-  admin's multi-volume ingest does. Collections nest at most 3 deep,
+  admin's multi-volume ingest does. A collection that lists manifests is
+  also a collection in the library (`collect/2`, kind `"iiif"`, as
+  digital-collections.princeton.edu's are): its items join it as they're
+  read in, and its progress follows its members' (`Collections.tally/1`).
+  One that only lists other collections (a library's whole site) isn't:
+  each of those is. Collections nest at most 3 deep,
   and one may list at most `:max_collection_members` (default 10,000).
 
   Limits (`config :glam_scribe, GlamScribe.ManifestRequests`):
@@ -37,8 +42,8 @@ defmodule GlamScribe.ManifestRequests do
   import Ecto.Query
   require Logger
   alias Ecto.Changeset
-  alias GlamScribe.{IIIF, Institutions, Library, PublicAddress, RateLimiter, Repo}
-  alias GlamScribe.Library.{Institution, Item, ManifestRequest}
+  alias GlamScribe.{Collections, IIIF, Institutions, Library, PublicAddress, RateLimiter, Repo}
+  alias GlamScribe.Library.{Collection, Institution, Item, ManifestRequest}
 
   @hour_ms 3_600_000
 
@@ -181,14 +186,14 @@ defmodule GlamScribe.ManifestRequests do
   def get_by_public_id!(public_id) when is_binary(public_id) do
     ManifestRequest
     |> Repo.get_by!(public_id: public_id)
-    |> Repo.preload([:institution, :item, :parent])
+    |> Repo.preload([:institution, :item, :parent, :collection])
   end
 
   @doc "A request by its public id (as `get_by_public_id!/1`), or nil."
   def get_by_public_id(public_id) when is_binary(public_id) do
     case Repo.get_by(ManifestRequest, public_id: public_id) do
       nil -> nil
-      req -> Repo.preload(req, [:institution, :item, :parent])
+      req -> Repo.preload(req, [:institution, :item, :parent, :collection])
     end
   end
 
@@ -240,7 +245,11 @@ defmodule GlamScribe.ManifestRequests do
 
   @doc "Reject one pending request (an admin). Other statuses are left alone."
   def reject(%ManifestRequest{status: "pending"} = req, by) do
-    req |> Changeset.change(status: "rejected", decided_by: by) |> Repo.update()
+    with {:ok, req} <-
+           req |> Changeset.change(status: "rejected", decided_by: by) |> Repo.update() do
+      member_done(req)
+      {:ok, req}
+    end
   end
 
   def reject(%ManifestRequest{} = req, _by), do: {:error, {:not_pending, req.status}}
@@ -275,6 +284,7 @@ defmodule GlamScribe.ManifestRequests do
   def retry(%ManifestRequest{status: "failed"} = req) do
     req = req |> Changeset.change(status: "pending", error: nil) |> Repo.update!()
     enqueue(req)
+    member_done(req)
     {:ok, req}
   end
 
@@ -297,6 +307,7 @@ defmodule GlamScribe.ManifestRequests do
       enqueue(req, schedule_in: i * @child_spacing_s)
     end
 
+    with [req | _] <- failed, do: member_done(req)
     {:ok, length(failed)}
   end
 
@@ -440,11 +451,13 @@ defmodule GlamScribe.ManifestRequests do
         {:ok, n} = Repo.transaction(fn -> request_members(req, urls) end)
         Logger.info("manifest request #{req.id}: a collection of #{length(urls)}; #{n} requested")
 
-        req
-        |> Changeset.change(status: "collection", label: label, error: nil)
-        |> Repo.update!()
-        |> Repo.preload([:institution, :item, :parent], force: true)
-        |> then(&{:ok, &1})
+        req =
+          req
+          |> Changeset.change(status: "collection", label: label, error: nil)
+          |> Repo.update!()
+
+        collect(req, volumes != [])
+        {:ok, Repo.preload(Repo.reload!(req), [:institution, :item, :parent, :collection])}
     end
   end
 
@@ -509,18 +522,60 @@ defmodule GlamScribe.ManifestRequests do
   defp https(url), do: url
 
   defp queued(req, item) do
-    req
-    |> Changeset.change(status: "queued", item_id: item.id, error: nil)
-    |> Repo.update!()
-    |> Repo.preload([:institution, :item, :parent], force: true)
-    |> then(&{:ok, &1})
+    req =
+      req
+      |> Changeset.change(status: "queued", item_id: item.id, error: nil)
+      |> Repo.update!()
+
+    member_done(req)
+    {:ok, Repo.preload(req, [:institution, :item, :parent], force: true)}
   end
 
   defp failed(req, msg) do
-    req
-    |> Changeset.change(status: "failed", error: msg)
-    |> Repo.update!()
-    |> then(&{:ok, &1})
+    req = req |> Changeset.change(status: "failed", error: msg) |> Repo.update!()
+    member_done(req)
+    {:ok, req}
+  end
+
+  # a collection's member settled (or back to waiting): its item joins the
+  # collection, whose counts follow
+  defp member_done(%ManifestRequest{parent_id: nil}), do: :ok
+
+  defp member_done(%ManifestRequest{parent_id: parent_id} = req) do
+    case Repo.get(ManifestRequest, parent_id) |> Repo.preload(:collection) do
+      %ManifestRequest{collection: %Collection{} = c} ->
+        if req.item_id, do: Collections.add_items(c, [req.item_id])
+        Collections.tally(c)
+        :ok
+
+      _ ->
+        :ok
+    end
+  end
+
+  @doc """
+  Make a collection request's collection in the library (`Collections.for_iiif/2`)
+  and gather its members' items in it: `{:ok, collection}`, or `:none` for
+  one that lists only other collections (`manifests?` false; nil: any
+  member that isn't a collection itself counts, for requests from before
+  collections were made).
+  """
+  def collect(%ManifestRequest{status: "collection"} = req, manifests? \\ nil) do
+    members = Repo.all(from r in ManifestRequest, where: r.parent_id == ^req.id)
+
+    manifests? =
+      if is_nil(manifests?),
+        do: Enum.any?(members, &(&1.status != "collection")),
+        else: manifests?
+
+    if manifests? do
+      c = Collections.for_iiif(req.url, req.label)
+      req |> Changeset.change(collection_id: c.id) |> Repo.update!()
+      Collections.add_items(c, for(m <- members, m.item_id, do: m.item_id))
+      {:ok, Collections.tally(c)}
+    else
+      :none
+    end
   end
 
   @doc false

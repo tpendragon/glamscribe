@@ -66,7 +66,8 @@ defmodule GlamScribe.IIIF.Fork do
       "type" => "Manifest",
       "label" => lang_map(src["label"]) || lang_map(item.label || item.id),
       "summary" => lang_map(if(v2?, do: src["description"], else: src["summary"])),
-      "metadata" => metadata(src["metadata"], v2?) ++ license_md ++ institution_md(item),
+      "metadata" =>
+        metadata(src["metadata"], v2?) ++ license_md ++ institution_md(item) ++ holding_md(item),
       "requiredStatement" => required_statement(src, v2?),
       "rights" => rights,
       "viewingDirection" => src["viewingDirection"] || item.viewing_direction,
@@ -74,15 +75,21 @@ defmodule GlamScribe.IIIF.Fork do
       "navDate" => src["navDate"],
       "provider" => if(v2?, do: nil, else: src["provider"]),
       "thumbnail" => thumbnails(src["thumbnail"]),
+      # the holding library's own page for the item first: readers go there
       "homepage" =>
-        [
-          %{
-            "id" => urls.homepage,
-            "type" => "Text",
-            "label" => %{"en" => ["GlamScribe item page"]},
-            "format" => "text/html"
-          }
-        ] ++ if(v2?, do: [], else: List.wrap(src["homepage"])),
+        holding_page(item) ++
+          [
+            %{
+              "id" => urls.homepage,
+              "type" => "Text",
+              "label" => %{"en" => ["GlamScribe item page"]},
+              "format" => "text/html"
+            }
+          ] ++
+          Enum.reject(
+            if(v2?, do: [], else: List.wrap(src["homepage"])),
+            &(is_map(&1) and &1["id"] == item.homepage)
+          ),
       # the source manifest and ours, then the source's links (its catalog
       # record, its own OCR)
       "seeAlso" =>
@@ -131,6 +138,25 @@ defmodule GlamScribe.IIIF.Fork do
     ]
 
   defp institution_md(_item), do: []
+
+  defp holding_md(%{holding: holding}) when is_binary(holding),
+    do: [%{"label" => %{"en" => ["Held by"]}, "value" => %{"none" => [holding]}}]
+
+  defp holding_md(_item), do: []
+
+  # the holding library's page for the item (GlamScribe.IIIF.Attribution)
+  defp holding_page(%{homepage: url} = item) when is_binary(url) do
+    [
+      %{
+        "id" => url,
+        "type" => "Text",
+        "label" => %{"en" => ["View at #{item.holding || "the holding library"}"]},
+        "format" => "text/html"
+      }
+    ]
+  end
+
+  defp holding_page(_item), do: []
 
   # ---- canvases --------------------------------------------------------------
 

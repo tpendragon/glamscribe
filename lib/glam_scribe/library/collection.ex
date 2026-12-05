@@ -1,21 +1,31 @@
 defmodule GlamScribe.Library.Collection do
   @moduledoc """
-  A collection on digital-collections.princeton.edu queued for OCR.
+  A collection queued for OCR, of one of two kinds:
 
-  `filter` is the site's collection facet value, used to page through the
-  collection's search results. The counters track the latest run; the
-  virtual fields are filled by `GlamScribe.Library.list_collections/0`.
+    * `"digital_collections"`: one on digital-collections.princeton.edu;
+      `filter` is the site's collection facet value, used to page through
+      the collection's search results (`GlamScribe.Collections.run/2`).
+    * `"iiif"`: a IIIF Collection someone requested (`source_url`); its
+      members come in as requests of their own
+      (`GlamScribe.ManifestRequests`), and their items join it as they're
+      read in. No filter.
+
+  The counters track the latest run (for `"iiif"`, its members' requests:
+  `GlamScribe.Collections.tally/1`); the virtual fields are filled by
+  `GlamScribe.Library.list_collections/0`.
   """
   use Ecto.Schema
   import Ecto.Changeset
 
   @statuses ~w(queued running done error)
+  @kinds ~w(digital_collections iiif)
 
   schema "collections" do
     field :slug, :string
     field :title, :string
     field :source_url, :string
     field :filter, :string
+    field :kind, :string, default: "digital_collections"
     field :status, :string, default: "queued"
     field :item_count, :integer, default: 0
     field :ingested_count, :integer, default: 0
@@ -54,9 +64,12 @@ defmodule GlamScribe.Library.Collection do
       :failed_count,
       :next_page,
       :error,
-      :completed_at
+      :completed_at,
+      :kind
     ])
-    |> validate_required([:slug, :filter])
+    |> validate_required([:slug])
+    |> validate_inclusion(:kind, @kinds)
+    |> then(&if(get_field(&1, :kind) == "iiif", do: &1, else: validate_required(&1, [:filter])))
     |> validate_inclusion(:status, @statuses)
     |> unique_constraint(:slug)
   end

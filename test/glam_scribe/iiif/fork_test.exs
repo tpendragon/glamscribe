@@ -317,6 +317,30 @@ defmodule GlamScribe.IIIF.ForkTest do
     refute Fork.build(src, item, [], [], @urls)["metadata"]
   end
 
+  test "the holding library's page comes first, and its archive is credited", %{item: item} do
+    src = fixture_json("figgy_v3_manifest.json")
+    dpul = "https://dpul.princeton.edu/catalog/9c1d2e3f"
+    item = %{item | homepage: dpul, holding: "Mudd Manuscript Library"}
+
+    m = Fork.build(src, item, [], [], @urls)
+
+    # the source's own homepage isn't listed twice
+    assert [%{"id" => ^dpul, "label" => label}, %{"id" => ours}] = m["homepage"]
+    assert label == %{"en" => ["View at Mudd Manuscript Library"]}
+    assert ours == @urls.homepage
+
+    assert %{
+             "label" => %{"en" => ["Held by"]},
+             "value" => %{"none" => ["Mudd Manuscript Library"]}
+           } in m[
+             "metadata"
+           ]
+
+    # a page but no archive's name
+    m = Fork.build(src, %{item | holding: nil}, [], [], @urls)
+    assert [%{"label" => %{"en" => ["View at the holding library"]}}, _] = m["homepage"]
+  end
+
   test "license that isn't a rights URI goes to metadata", %{item: item} do
     src = %{
       "@id" => "x",

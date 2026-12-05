@@ -212,6 +212,15 @@ defmodule GlamScribeWeb.RequestLive do
             {collection_counts(@counts)}
           </p>
           <.link
+            :if={match?(%GlamScribe.Library.Collection{}, @request.collection)}
+            id="request-collection-link"
+            navigate={~p"/?#{[collection: @request.collection.slug]}"}
+            class="mt-3 inline-flex items-center gap-1 font-medium text-stone-900 underline underline-offset-4"
+          >
+            Browse “{@request.collection.title}” in the library
+            <.icon name="hero-arrow-right-mini" class="size-4" />
+          </.link>
+          <.link
             :if={@request.item}
             id="request-item-link"
             navigate={~p"/items/#{@request.item_id}"}

@@ -5,7 +5,8 @@ defmodule GlamScribe.Library.ManifestRequest do
   `status`: `"pending"` (waiting for its institution's approval, or for the
   ingest job), `"queued"` (the item exists; `item_id`), `"collection"` (the
   link was a IIIF Collection, titled `label`: each of its members is
-  requested on its own, a child request with this one as `parent`),
+  requested on its own, a child request with this one as `parent`, and
+  their items gathered in its `collection`),
   `"rejected"` (by an admin) or `"failed"` (the manifest couldn't be read;
   `error`).
 
@@ -30,6 +31,8 @@ defmodule GlamScribe.Library.ManifestRequest do
     belongs_to :institution, GlamScribe.Library.Institution
     belongs_to :item, GlamScribe.Library.Item, type: :string
     belongs_to :parent, __MODULE__
+    # a collection request's collection in the library (GlamScribe.Collections)
+    belongs_to :collection, GlamScribe.Library.Collection
     has_many :children, __MODULE__, foreign_key: :parent_id
     timestamps()
   end
