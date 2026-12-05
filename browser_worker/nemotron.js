@@ -182,5 +182,7 @@ export async function loadNemotron({ device = "webgpu", dtype = "q4", localOnly 
       tok_per_s: out.length > 1 ? (out.length - 1) / (decode_ms / 1000) : null, elapsed_ms: t3 - t0,
     };
   }
-  return { model: MODEL, runtime: RUNTIME, device, dtype, load_ms, recognize };
+  // (GPU buffers aren't garbage collected: see ocr.js's dispose)
+  const dispose = () => Promise.all([vision, embed, decoder].map((s) => s.release()));
+  return { model: MODEL, runtime: RUNTIME, device, dtype, load_ms, recognize, dispose };
 }

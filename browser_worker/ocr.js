@@ -360,5 +360,9 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
     return { text, regions: out, new_tokens: tokens, elapsed_ms: performance.now() - t0 };
   }
 
-  return { model, device, dtype, load_ms, recognize, recognizeRegions };
+  // let the model go: its sessions' GPU buffers aren't freed by garbage
+  // collection, so a worker that switches models must call this (each
+  // undisposed copy kept ~750 MB on a Mac, outside the browser's RSS)
+  const dispose = () => vlm.dispose();
+  return { model, device, dtype, load_ms, recognize, recognizeRegions, dispose };
 }

@@ -288,6 +288,20 @@ export function choose(models, demand) {
   return best;
 }
 
+// Let a loaded model go, returning null for the variable that held it. Its
+// sessions' WebGPU buffers aren't freed by garbage collection: a worker that
+// dropped the model whenever its queue emptied and loaded it again when pages
+// came back grew the browser's GPU process by ~750 MB a time, until the
+// machine ran out. A model that won't let go cleanly is no reason to stop.
+export async function letGo(ocr) {
+  try {
+    await ocr?.dispose?.();
+  } catch (e) {
+    say(`couldn't release the old model (${e?.message || e})`);
+  }
+  return null;
+}
+
 // ORT WebGPU buffer allocation/mapping failures and wasm heap overruns: the
 // runtime's memory, not the page, so a fresh worker can usually read it.
 export function gpuFailure(e) {
@@ -331,7 +345,8 @@ async function run(cfg, state = {}) {
     const want = resumed ? resumed.hosting : choose(models, demand);
     if (want !== hosting) {
       hosting = want;
-      ocr = null; // drop the old model; the next OCR task loads the new one
+      // let the old model go (its GPU memory too); the next OCR task loads the new one
+      ocr = await letGo(ocr);
       postMessage({ type: "hosting", model: hosting });
       say(hosting ? `pages are waiting for ${MODELS[hosting].label}; hosting it`
                   : "no pages need a model you run; sorting pages instead");

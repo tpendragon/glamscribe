@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 const posted = [];
 globalThis.postMessage = (m) => posted.push(m);
 globalThis.onmessage = null;
-const { unrotateBox, toPage, layoutRegions, regionsInPageCoords, uprightTurn, pageImage, supervise, backoffMs, Fatal, loadProgress, refusal, codeVersion, hostBackoff } = await import("../worker.js");
+const { unrotateBox, toPage, layoutRegions, regionsInPageCoords, uprightTurn, pageImage, supervise, backoffMs, Fatal, loadProgress, refusal, codeVersion, hostBackoff, letGo } = await import("../worker.js");
 
 test("a refused result says why, in one line", () => {
   assert.equal(
@@ -160,4 +160,23 @@ test("the worker notices the site's worker code changing (to restart and load it
   // the site was deployed with new worker code
   version.seen(res("bbb222"));
   assert.equal(version.changed(), true);
+});
+
+test("a model let go is disposed (its GPU memory isn't garbage collected); a failure there doesn't stop the worker", async () => {
+  let disposed = 0;
+  assert.equal(await letGo({ dispose: async () => { disposed += 1; } }), null);
+  assert.equal(disposed, 1);
+  // nothing loaded, or a runner without dispose
+  assert.equal(await letGo(null), null);
+  assert.equal(await letGo({}), null);
+  // a dispose that throws is said, not thrown
+  const said = [];
+  const post = globalThis.postMessage;
+  globalThis.postMessage = (m) => said.push(m);
+  try {
+    assert.equal(await letGo({ dispose: async () => { throw new Error("device lost"); } }), null);
+  } finally {
+    globalThis.postMessage = post;
+  }
+  assert.match(said.map((m) => m.msg).join(" "), /couldn't release the old model \(device lost\)/);
 });

@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-  MODELS, options, workerConfig, chromiumArgs, backoffMs, treeRssMb, describe, refused,
+  MODELS, options, workerConfig, chromiumArgs, backoffMs, treeRssMb, topAsPs, describe, refused,
   count, tallied, summary,
 } from "../cli.mjs";
 
@@ -71,6 +71,20 @@ test("the browser's memory is everything under this process", () => {
     abc`;
   assert.equal(treeRssMb(ps, 100), 3000);
   assert.equal(treeRssMb(ps, 999), 0);
+});
+
+test("on a Mac the browser's memory is top's footprint, the GPU process's WebGPU memory included", () => {
+  const top = `Processes: 712 total
+PID    PPID  MEM
+41756  13254 117G
+13272  13254 7859M+
+13300  13254 512K-
+13301  13254 0B
+13254  1     212M
+oops`;
+  assert.equal(topAsPs(top), "41756 13254 122683392\n13272 13254 8047616\n13300 13254 512\n13301 13254 0\n13254 1 217088");
+  // 117 GB + 7859 MB + 0.5 MB under the CLI's browser (13254)
+  assert.equal(treeRssMb(topAsPs(top), 13254), 127668);
 });
 
 test("terminal lines: pages read always, chatter only without --quiet", () => {

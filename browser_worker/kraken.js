@@ -221,5 +221,7 @@ export async function loadKraken({ device = "webgpu", localOnly = true, base, py
              prompt_tokens: 0, first_token_ms: 0, tok_per_s: null, elapsed_ms: performance.now() - t0 };
   }
 
-  return { model: MODEL, runtime: RUNTIME, device, dtype: "fp32", load_ms, recognize, recognizeRegions };
+  // (GPU buffers aren't garbage collected: see ocr.js's dispose; Pyodide stays)
+  const dispose = () => Promise.all([seg, rec].map((s) => s.release()));
+  return { model: MODEL, runtime: RUNTIME, device, dtype: "fp32", load_ms, recognize, recognizeRegions, dispose };
 }

@@ -49,7 +49,8 @@ pinned Playwright and its Chromium, the browser profile with the models, and
 `cli.mjs` prints a line per event, with download progress for the
 transformers.js models and a running tally of pages read and sorted (and a
 summary on Ctrl-C). A browser crash, or the browser growing past
-`--max-rss-mb` (default 20000), starts a fresh one after 15 s doubling to 5
+`--max-rss-mb` (default 20000; RSS, or on a Mac `top`'s footprint, which
+counts the GPU process's WebGPU memory that RSS misses), starts a fresh one after 15 s doubling to 5
 minutes; only a refused token stops it (exit 1). `--help` lists the options;
 the token can also come from `GLAMSCRIBE_TOKEN_FILE` or `GLAMSCRIBE_TOKEN`.
 

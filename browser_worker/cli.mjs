@@ -7,7 +7,8 @@
 // Chromium's new headless mode, which gets the real GPU (Metal on a Mac,
 // Vulkan on Linux) through WebGPU. The browser profile is kept, so models
 // download once. Anything unexpected (a browser crash, the browser growing
-// past --max-rss-mb) starts a fresh browser after a pause; only the
+// past --max-rss-mb: RSS, or on a Mac the footprint, which counts the GPU
+// process's WebGPU memory) starts a fresh browser after a pause; only the
 // coordinator refusing the token stops it.
 //
 // /contribute shows the whole command, with the volunteer's models and
@@ -46,7 +47,8 @@ const HELP = `usage: node glamscribe-volunteer.mjs [options]
   --server URL         default https://glamscribe.com
   --profile DIR        browser profile, where models are cached (default
                        GLAMSCRIBE_PROFILE, else ~/.cache/glamscribe-volunteer)
-  --max-rss-mb N       restart the browser above this much memory (default 20000)
+  --max-rss-mb N       restart the browser above this much memory, in MB (default
+                       20000; on a Mac its footprint, GPU memory included)
   --headed             show the browser window
   --quiet              only print pages read and problems`;
 
@@ -122,8 +124,30 @@ export function treeRssMb(psOut, pid) {
   return Math.round(total / 1024);
 }
 
-const browserRssMb = () =>
-  treeRssMb(execFileSync("ps", ["-A", "-o", "pid=,ppid=,rss="], { encoding: "utf8" }), process.pid);
+// macOS's `top` memory ("pid ppid mem" lines, mem like 117G, 7859M, 12K,
+// maybe with a trailing + or -) as `ps` lines for treeRssMb. Its MEM is each
+// process's footprint, which counts the GPU process's WebGPU buffers; RSS
+// doesn't (a Mac's GPU process grew past 100 GB while its RSS read 2 GB).
+export function topAsPs(topOut) {
+  const kb = { B: 1 / 1024, K: 1, M: 1024, G: 1024 ** 2, T: 1024 ** 3 };
+  return topOut.split("\n").flatMap((line) => {
+    const m = line.trim().match(/^(\d+)\s+(\d+)\s+([\d.]+)([BKMGT])[+-]?$/);
+    return m ? [`${m[1]} ${m[2]} ${Math.round(Number(m[3]) * kb[m[4]])}`] : [];
+  }).join("\n");
+}
+
+// The browser's memory: its footprint on a Mac, else RSS.
+const browserRssMb = (os = platform()) => {
+  if (os === "darwin") {
+    try {
+      const top = execFileSync("top", ["-l", "1", "-stats", "pid,ppid,mem"], { encoding: "utf8" });
+      return treeRssMb(topAsPs(top), process.pid);
+    } catch {
+      // (no top: RSS, as elsewhere)
+    }
+  }
+  return treeRssMb(execFileSync("ps", ["-A", "-o", "pid=,ppid=,rss="], { encoding: "utf8" }), process.pid);
+};
 
 // One line for the terminal from a worker message, or null for nothing.
 export function describe(m, quiet = false) {
