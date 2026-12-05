@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 const posted = [];
 globalThis.postMessage = (m) => posted.push(m);
 globalThis.onmessage = null;
-const { unrotateBox, toPage, layoutRegions, regionsInPageCoords, uprightTurn, pageImage, supervise, backoffMs, Fatal, loadProgress, refusal } = await import("../worker.js");
+const { unrotateBox, toPage, layoutRegions, regionsInPageCoords, uprightTurn, pageImage, supervise, backoffMs, Fatal, loadProgress, refusal, codeVersion } = await import("../worker.js");
 
 test("a refused result says why, in one line", () => {
   assert.equal(
@@ -117,4 +117,21 @@ test("after anything unexpected the worker starts over after a pause; only a Fat
   assert.deepEqual(posted, []);
 
   assert.deepEqual([1, 2, 3, 5, 6, 10].map(backoffMs), [15_000, 30_000, 60_000, 240_000, 300_000, 300_000]);
+});
+
+test("the worker notices the site's worker code changing (to restart and load it)", () => {
+  const res = (v) => ({ headers: { get: (h) => (h === "x-worker-version" ? v : null) } });
+  const version = codeVersion();
+  // nothing seen yet, or a site that doesn't say: no change
+  const r = res(null);
+  assert.equal(version.seen(r), r);
+  assert.equal(version.seen(undefined), undefined);
+  assert.equal(version.changed(), false);
+  // the first version seen is this worker's own
+  version.seen(res("aaa111"));
+  version.seen(res("aaa111"));
+  assert.equal(version.changed(), false);
+  // the site was deployed with new worker code
+  version.seen(res("bbb222"));
+  assert.equal(version.changed(), true);
 });

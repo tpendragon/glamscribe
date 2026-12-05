@@ -100,6 +100,23 @@ export class Fatal extends Error {}
 // doubling while nothing succeeds, at most 5 minutes.
 export const backoffMs = (failures) => Math.min(300_000, 15_000 * 2 ** Math.max(0, failures - 1));
 
+// The site's version of this code (x-worker-version on its API answers,
+// GlamScribeWeb.WorkerVersion): the first one a worker sees is the one it
+// was loaded with. When the site reports another (it was deployed with new
+// worker code), the worker finishes the page in hand and restarts, which
+// loads the new code; a tab left open for days keeps up with the site.
+export function codeVersion() {
+  let first = null, latest = null;
+  return {
+    seen(res) {
+      const v = res?.headers?.get?.("x-worker-version");
+      if (v) { first ??= v; latest = v; }
+      return res;
+    },
+    changed: () => first !== null && latest !== first,
+  };
+}
+
 // A volunteer's tab should keep working unattended: anything unexpected
 // (the coordinator restarting for a deploy, a dropped connection, a model
 // download failing) ends this worker, and after a pause the page starts a
@@ -262,8 +279,10 @@ async function run(cfg, state = {}) {
   const demandQuery = prefer.length ? "?institutions=" + encodeURIComponent(prefer.join(",")) : "";
   const preferBody = prefer.length ? { institutions: prefer } : {};
   const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
+  const version = codeVersion();
   const post = (path, body = {}) =>
-    polite(() => fetch(coordinator + path, { method: "POST", headers, body: JSON.stringify(body) }));
+    polite(() => fetch(coordinator + path, { method: "POST", headers, body: JSON.stringify(body) }))
+      .then(version.seen);
 
   let hosting = null; // model id we're hosting, if any
   let ocr = null;     // its loaded pipeline (lazy)
@@ -273,9 +292,15 @@ async function run(cfg, state = {}) {
     // read it again with the lease it already holds, before anything else
     const resumed = resume;
     resume = null;
+    // the site has newer worker code: restart to load it (between pages)
+    if (!resumed && version.changed()) {
+      say("the site's volunteer code was updated; restarting to load it");
+      postMessage({ type: "restart", cfg: { ...cfg, resume: null, failures: 0 } });
+      return;
+    }
     // 1. what's needed? host the allowed model with the most waiting pages
     const demand = resumed ? null
-      : await (await polite(() => fetch(coordinator + "/api/v1/demand" + demandQuery, { headers }))).json();
+      : await version.seen(await polite(() => fetch(coordinator + "/api/v1/demand" + demandQuery, { headers }))).json();
     const want = resumed ? resumed.hosting : choose(models, demand);
     if (want !== hosting) {
       hosting = want;

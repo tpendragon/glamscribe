@@ -87,6 +87,8 @@ defmodule GlamScribeWeb.Router do
 
   # per-IP limit first (no database work for floods), then per account
   pipeline :worker_auth do
+    # (first, so every answer says it, refusals included)
+    plug GlamScribeWeb.Plugs.WorkerVersion
     plug GlamScribeWeb.Plugs.RateLimit, :ip
     plug GlamScribeWeb.Plugs.WorkerAuth
     plug GlamScribeWeb.Plugs.RateLimit, :token
