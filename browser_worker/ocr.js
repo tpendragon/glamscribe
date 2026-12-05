@@ -4,7 +4,7 @@
 //   const ocr = await loadOcr({ model: "tpendragon/LightOnOCR-3-1B-ONNX", device: "webgpu", dtype: "q4" })
 //   const { text, ...timings } = await ocr.recognize(imageBlob, { maxSide: 1024 })
 import {
-  AutoProcessor, AutoModelForImageTextToText, RawImage, TextStreamer, env,
+  AutoProcessor, AutoModelForImageTextToText, RawImage, TextStreamer, StoppingCriteria, env,
 } from "./node_modules/@huggingface/transformers/dist/transformers.js"; // self-contained bundle (includes onnxruntime-web)
 import { transformersWasmPaths, quietOrt } from "./ort_cdn.js";
 
@@ -94,6 +94,10 @@ export const MODELS = {
   "tpendragon/LightOnOCR-3-1B-ONNX": {
     prompt: "", imageFirst: true,
     pipeline: "browser-lighton3-1b", dtype: { webgpu: "q4", wasm: "q4" },
+    // a dense page (a newspaper, a table) takes up to ~6000 tokens, more with
+    // the grounding prompt's box per block: 2048 cut them off mid-page. A
+    // read stuck in a loop is stopped early (repeatsAtEnd), not run to this.
+    maxNewTokens: 8192,
     // the Hub commit with the last-token-logits decoder (a new URL, so a cached
     // earlier decoder isn't reused)
     revision: "04312e4143550a31f7cc920e37facb94ea3eba9d",
@@ -114,6 +118,49 @@ export function readableRegions(regions, tol = 6) {
     r.bbox[2] - r.bbox[0] >= 8 && r.bbox[3] - r.bbox[1] >= 8);
   const inside = (a, b) => a[0] >= b[0] - tol && a[1] >= b[1] - tol && a[2] <= b[2] + tol && a[3] <= b[3] + tol;
   return new Set(text.filter((r) => text.filter((o) => o !== r && inside(o.bbox, r.bbox)).length < 2));
+}
+
+// Whether the last `span` generated tokens (`ids` from `start`) are one block
+// of at most `maxPeriod` tokens over and over: greedy decoding stuck in a
+// loop, which would otherwise run to the token limit (8192 tokens, minutes
+// of a volunteer's GPU). Text that repeats legitimately varies within that
+// span (a table's rows differ in their numbers), but for a run of identical
+// rows, which stops a read early only once it is this long.
+export function repeatsAtEnd(ids, start = 0, span = 1024, maxPeriod = 128) {
+  return loopPeriod(ids, start, span, maxPeriod) > 0;
+}
+
+// the repeating block's length (repeatsAtEnd), or 0
+function loopPeriod(ids, start, span, maxPeriod) {
+  const n = ids.length;
+  if (n - start < span) return 0;
+  for (let p = 1; p <= maxPeriod; p++) {
+    let k = 0;
+    while (k < span - p && ids[n - 1 - k] === ids[n - 1 - k - p]) k++;
+    if (k >= span - p) return p;
+  }
+  return 0;
+}
+
+// Where to cut a read that ended in a loop (repeatsAtEnd): after the loop's
+// first block, so the text keeps what was read and one copy of what it
+// repeated. `ids.length` when it didn't loop.
+export function loopCut(ids, start = 0, span = 1024, maxPeriod = 128) {
+  const p = loopPeriod(ids, start, span, maxPeriod);
+  if (!p) return ids.length;
+  let i = ids.length - 1 - p;
+  while (i - 1 >= start && ids[i - 1] === ids[i - 1 + p]) i--;
+  return i + p;
+}
+
+// generate()'s stopping criterion: stop a looping read (checked every 64 tokens)
+function loopStop(promptLen) {
+  const Stop = class extends StoppingCriteria {
+    _call(input_ids) {
+      return input_ids.map((ids) => (ids.length - promptLen) % 64 === 0 && repeatsAtEnd(ids, promptLen));
+    }
+  };
+  return new Stop();
 }
 
 // DRY ("don't repeat yourself"), llama.cpp's repetition sampler, for greedy
@@ -257,16 +304,22 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
     // DRY: the model's `dry` settings, or the caller's (false: off)
     const logits_processor = dry ? [dryProcessor(promptLen, (breakers ??= dryBreakers(processor.tokenizer)), dry)] : null;
     const out = await vlm.generate({ ...inputs, max_new_tokens: maxNewTokens, do_sample: false, streamer,
+                                     stopping_criteria: [loopStop(promptLen)],
                                      ...(logits_processor ? { logits_processor } : {}) });
     const t2 = performance.now();
 
-    const [text] = processor.batch_decode(out.slice(null, [promptLen, null]), { skip_special_tokens: true });
+    // a read stopped in a loop keeps one copy of what it repeated
+    const ids = out.tolist()[0], cut = loopCut(ids, promptLen);
+    const [text] = cut < ids.length
+      ? [processor.tokenizer.decode(ids.slice(promptLen, cut), { skip_special_tokens: true })]
+      : processor.batch_decode(out.slice(null, [promptLen, null]), { skip_special_tokens: true });
     const decode_ms = t2 - (firstTokenAt ?? t2);
     return {
       text,
       image_size: [image.width, image.height],
       prompt_tokens: promptLen,
       new_tokens: nTokens,
+      ...(cut < ids.length ? { looped: true } : {}),
       preprocess_ms: t1 - t0,
       first_token_ms: (firstTokenAt ?? t2) - t1,
       decode_ms,

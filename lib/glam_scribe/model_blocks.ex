@@ -134,6 +134,7 @@ defmodule GlamScribe.ModelBlocks do
       []
   """
   def lighton(text) when is_binary(text) do
+    text = drop_partial_box(text)
     starts = Regex.scan(@grounding, text, return: :index)
 
     starts
@@ -158,6 +159,11 @@ defmodule GlamScribe.ModelBlocks do
     end)
   end
 
+  # a reading cut off by the token limit can end inside a block's box line
+  # (`![title](396,612,603,6`): not text
+  @partial_box ~r/\s*!\[[A-Za-z_]*\+?(\]\([\d.,\s]*)?\]?\z/u
+  defp drop_partial_box(text), do: Regex.replace(@partial_box, text, "")
+
   defp lighton_block_text(label, body) do
     if Map.get(@lighton_labels, String.trim_trailing(label, "+")) == "image" or body == "",
       do: nil,
@@ -173,8 +179,15 @@ defmodule GlamScribe.ModelBlocks do
       "Intro.\n\nRevenue rose.\n\n12"
       iex> GlamScribe.ModelBlocks.lighton_text("No boxes here.")
       "No boxes here."
+      iex> # cut off by the token limit inside a box line
+      iex> GlamScribe.ModelBlocks.lighton_text("![text](80,175,920,225) Revenue rose.\n\n![title](396,612,603,6")
+      "Revenue rose."
+      iex> GlamScribe.ModelBlocks.lighton_text("Revenue rose.\n\n![tit")
+      "Revenue rose."
   """
   def lighton_text(text) when is_binary(text) do
+    text = drop_partial_box(text)
+
     case Regex.run(@grounding, text, return: :index) do
       nil ->
         text

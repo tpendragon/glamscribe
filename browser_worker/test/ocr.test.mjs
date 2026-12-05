@@ -1,7 +1,7 @@
 // node --test browser_worker/test/*.test.mjs   (ocr.js's pure helpers; no browser)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-const { dryPenalties, DRY_DEFAULTS } = await import("../ocr.js");
+const { dryPenalties, DRY_DEFAULTS, repeatsAtEnd, loopCut, MODELS } = await import("../ocr.js");
 
 const { multiplier: m, base: b } = DRY_DEFAULTS;
 
@@ -33,4 +33,43 @@ test("a match doesn't span a sequence breaker, and breakers aren't penalized", (
   // the run since the last breaker caps the match: 3 1 2 9 0 1 2 -> "1 2" (2)
   const p = dryPenalties([3, 1, 2, 9, 0, 1, 2], br);
   assert.ok(Math.abs(p.get(9) - m) < 1e-9);
+});
+
+test("a read stuck repeating one block is told apart from one that varies", () => {
+  const prompt = [7, 7, 7];
+  const block = Array.from({ length: 40 }, (_, i) => 100 + i);
+  const loop = [...prompt, 1, 2, 3, ...Array(30).fill(block).flat()]; // 1200 repeated tokens
+  assert.ok(repeatsAtEnd(loop, prompt.length));
+  // one token apart: no longer one block over and over
+  const varied = [...loop];
+  varied[varied.length - 500] = 999;
+  assert.ok(!repeatsAtEnd(varied, prompt.length));
+  // a run shorter than the span, or a block longer than maxPeriod, isn't a loop
+  assert.ok(!repeatsAtEnd([...prompt, ...Array(20).fill(block).flat()], prompt.length));
+  assert.ok(!repeatsAtEnd(loop, prompt.length, 1024, 30));
+  // works on BigInt ids, as generate() passes them
+  assert.ok(repeatsAtEnd(loop.map(BigInt), prompt.length));
+  // the prompt doesn't count toward the span
+  assert.ok(!repeatsAtEnd(loop, loop.length - 1000));
+});
+
+test("LightOn 1B reads up to 8192 tokens: dense pages take ~6000", () => {
+  assert.equal(MODELS["tpendragon/LightOnOCR-3-1B-ONNX"].maxNewTokens, 8192);
+});
+
+test("a looped read is cut after the first copy of its block", () => {
+  const prompt = [7, 7, 7];
+  const block = Array.from({ length: 40 }, (_, i) => 100 + i);
+  // (the loop starts within what came before: 138, 139 begin its first copy)
+  const read = [...prompt, 1, 2, 3, 138, 139];
+  const loop = [...read, ...Array(30).fill(block).flat()];
+  const cut = loopCut(loop, prompt.length);
+  // what was read, then one copy of the repeated block, from where it began
+  assert.deepEqual(loop.slice(prompt.length, cut), [1, 2, 3, 138, 139, ...block.slice(0, 38)]);
+  // no loop: nothing cut
+  const fine = [...prompt, ...Array.from({ length: 1500 }, (_, i) => i)];
+  assert.equal(loopCut(fine, prompt.length), fine.length);
+  // a read that is nothing but the loop keeps one block
+  const all = [...prompt, ...Array(30).fill(block).flat()];
+  assert.deepEqual(all.slice(prompt.length, loopCut(all, prompt.length)), block);
 });
