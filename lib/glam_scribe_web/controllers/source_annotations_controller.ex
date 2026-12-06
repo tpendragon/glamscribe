@@ -20,9 +20,9 @@ defmodule GlamScribeWeb.SourceAnnotationsController do
   `?canvas=` also takes `&manifest=<source manifest URL>`, the manifest the
   canvas belongs to (ignored if it isn't a URL): then a viewer asking for a
   canvas we haven't read asks for its manifest to be read
-  (`GlamScribe.ViewerDemand`; for Figgy the canvas id names its manifest,
-  so it isn't needed). So does a viewer asking `?manifest=` for a manifest
-  we don't have. A viewer is a browser fetching from another website: an
+  (`GlamScribe.ViewerDemand`). A canvas id doesn't reliably name its
+  manifest, so without it nothing is asked. So does a viewer asking
+  `?manifest=` for a manifest we don't have. A viewer is a browser fetching from another website: an
   `Origin` other than ours, with `Sec-Fetch-Mode: cors`, which a page can't
   forge. Crawlers and harvesters that follow a manifest's references don't
   send them, so they don't request a library's whole catalogue.
@@ -55,7 +55,7 @@ defmodule GlamScribeWeb.SourceAnnotationsController do
 
       nil ->
         conn
-        |> note_demand(canvas_manifest(canvas, params["manifest"]))
+        |> note_demand(canvas_manifest(params["manifest"]))
         |> Freshness.send_etagged(page_id |> Transcription.empty_page() |> Jason.encode!())
     end
   end
@@ -87,12 +87,11 @@ defmodule GlamScribeWeb.SourceAnnotationsController do
     end
   end
 
-  # the manifest a canvas belongs to: as the reference says, else as a
-  # Figgy canvas id says, else unknown
-  defp canvas_manifest(canvas, manifest) do
+  # the manifest a canvas belongs to, as the reference says, or unknown
+  defp canvas_manifest(manifest) do
     case ManifestLookup.parse(manifest) do
       {:ok, url} -> url
-      {:error, :invalid} -> ViewerDemand.manifest_for_canvas(canvas)
+      {:error, :invalid} -> nil
     end
   end
 

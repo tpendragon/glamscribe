@@ -88,14 +88,10 @@ defmodule GlamScribeWeb.Api.LookupControllerTest do
     test "other spellings of the same manifest match", %{conn: conn, item: item} do
       http = String.replace(v2_url(), "https://", "http://")
 
-      ephemera =
-        String.replace(v2_url(), "scanned_resources", "ephemera_folders")
-
       for spelling <- [
             v2_url() <> ".json",
             v2_url() <> "/",
             http,
-            ephemera,
             "  " <> v2_url() <> "#canvas-3  "
           ] do
         assert json_response(lookup(conn, spelling), 200)["item"]["id"] == item.id,

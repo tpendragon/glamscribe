@@ -5,9 +5,8 @@ defmodule GlamScribe.ManifestLookup do
 
   The URL a viewer holds is often not byte-for-byte the one we ingested, so
   a lookup also tries the small set of spellings that name the same
-  manifest (`candidates/1`): `http`/`https`, a trailing slash, a `.json`
-  suffix on `/manifest`, and, for Figgy, each of its resource types (the
-  same UUID is served under `scanned_resources` and `ephemera_folders`).
+  manifest (`candidates/1`): `http`/`https`, a trailing slash, and a
+  `.json` suffix on `/manifest`.
   Our own forked manifest (`/iiif/items/:id/manifest.json`) resolves to its
   item too. Gold (eval) items are never found, as for the other public
   endpoints (`GlamScribe.Dataset.item_freshness/1`).
@@ -17,8 +16,6 @@ defmodule GlamScribe.ManifestLookup do
   alias GlamScribe.Repo
   alias GlamScribe.Library.{Item, ManifestRequest, Page}
 
-  @figgy_host "figgy.princeton.edu"
-  @figgy_types ~w(scanned_resources ephemera_folders)
   @max_length 2048
 
   @doc """
@@ -61,15 +58,8 @@ defmodule GlamScribe.ManifestLookup do
     uri = URI.parse(url)
     base_path = (uri.path || "") |> String.trim_trailing("/")
 
-    stems =
-      case figgy_uuid(uri) do
-        nil -> [base_path]
-        uuid -> [base_path | Enum.map(@figgy_types, &"/concern/#{&1}/#{uuid}/manifest")]
-      end
-
     paths =
-      for stem <- Enum.uniq(stems),
-          stem <- json_variants(stem),
+      for stem <- json_variants(base_path),
           path <- [stem, stem <> "/"],
           do: path
 
@@ -99,15 +89,6 @@ defmodule GlamScribe.ManifestLookup do
         [path]
     end
   end
-
-  defp figgy_uuid(%URI{host: @figgy_host, path: path}) when is_binary(path) do
-    case Regex.run(~r"^/concern/[a-z_]+/([0-9a-f-]{36})/manifest", path) do
-      [_, uuid] -> uuid
-      _ -> nil
-    end
-  end
-
-  defp figgy_uuid(_), do: nil
 
   @doc """
   The item for a manifest URL (already `parse/1`d), or nil. `own_base` is

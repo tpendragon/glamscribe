@@ -22,27 +22,6 @@ defmodule GlamScribe.ManifestLookupTest do
 
       refute Enum.any?(ManifestLookup.candidates("https://example.org/m"), &(&1 =~ ":443"))
     end
-
-    test "a Figgy manifest is tried under each resource type" do
-      uuid = "0b6a2f0e-1111-4c2a-9a3e-5d6f7a8b9c0d"
-      url = "https://figgy.princeton.edu/concern/ephemera_folders/#{uuid}/manifest"
-      cands = ManifestLookup.candidates(url)
-
-      assert "https://figgy.princeton.edu/concern/scanned_resources/#{uuid}/manifest" in cands
-
-      assert "https://figgy.princeton.edu/concern/scanned_resources/#{uuid}/manifest.json" in cands
-    end
-
-    test "other Figgy paths are only respelled, not retyped" do
-      url = "https://figgy.princeton.edu/catalog/abc/manifest"
-      refute Enum.any?(ManifestLookup.candidates(url), &(&1 =~ "/concern/"))
-    end
-
-    test "other hosts' type-like paths aren't rewritten" do
-      uuid = "0b6a2f0e-1111-4c2a-9a3e-5d6f7a8b9c0d"
-      url = "https://example.org/concern/ephemera_folders/#{uuid}/manifest"
-      refute Enum.any?(ManifestLookup.candidates(url), &(&1 =~ "scanned_resources"))
-    end
   end
 
   describe "find_item/2" do

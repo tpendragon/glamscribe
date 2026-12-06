@@ -148,8 +148,26 @@ defmodule GlamScribeWeb.SourceAnnotationsControllerTest do
       assert length(queries) == 1
     end
 
-    test "the query uses the partial canvas_id index", %{p0: p0} do
-      Repo.query!("SET LOCAL enable_seqscan = off")
+    test "the query uses the partial canvas_id index", %{item: item, p0: p0} do
+      # a book's worth of read pages, so canvas_id is the selective column
+      now = NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)
+
+      Repo.insert_all(
+        GlamScribe.Library.Page,
+        for n <- 2..400 do
+          %{
+            item_id: item.id,
+            canvas_index: n,
+            canvas_id: "#{item.manifest_url}/canvas/n#{n}",
+            status: "done",
+            inserted_at: now,
+            updated_at: now
+          }
+        end
+      )
+
+      Repo.query!("ANALYZE pages")
+      Repo.query!("ANALYZE items")
 
       {sql, params} = Repo.to_sql(:all, ManifestLookup.done_page_query(p0.canvas_id))
 

@@ -10,15 +10,16 @@ defmodule GlamScribeWeb.ViewerDemandControllerTest do
   alias GlamScribe.Library.ManifestRequest
   alias GlamScribe.Workers.IngestRequest
 
-  @figgy "https://figgy.princeton.edu/concern/scanned_resources/1a2b3c4d-1111-4c2a-9a3e-5d6f7a8b9c0d/manifest"
-  @figgy_canvas @figgy <> "/canvas/f1fc75cd-0194-4b98-a332-63442300da2c"
+  # an approved library's book
+  @book "https://iiif.library.example.edu/books/1a2b3c4d/manifest"
+  @book_canvas "https://iiif.library.example.edu/books/1a2b3c4d/canvas/p1"
   @yale "https://collections.library.yale.edu/manifests/2002826"
   @yale_canvas "https://collections.library.yale.edu/manifests/oid/2002826/canvas/1"
 
   setup do
     ViewerDemand.clear()
     ResponseCache.clear()
-    Institutions.ensure_approved("princeton.edu", "test")
+    Institutions.ensure_approved("example.edu", "test")
     # a website of its own per test: the per-site limit is global
     %{origin: "https://viewer#{System.unique_integer([:positive])}.example.edu"}
   end
@@ -32,20 +33,25 @@ defmodule GlamScribeWeb.ViewerDemandControllerTest do
   defp canvas(conn, params), do: get(conn, ~p"/iiif/annotations?#{params}")
   defp requests, do: Repo.all(from r in ManifestRequest, order_by: r.id, preload: :institution)
 
-  test "a viewer asking for an unread Figgy canvas queues its manifest (approved)", %{
+  test "a viewer asking for an unread canvas queues its manifest (approved library)", %{
     origin: origin
   } do
-    page = origin |> from_viewer() |> canvas(canvas: @figgy_canvas) |> json_response(200)
+    page =
+      origin
+      |> from_viewer()
+      |> canvas(canvas: @book_canvas, manifest: @book)
+      |> json_response(200)
+
     assert page["items"] == []
 
     assert [req] = requests()
-    assert req.url == @figgy
+    assert req.url == @book
     assert req.institution.status == "approved"
     assert req.note =~ origin
     assert_enqueued(worker: IngestRequest, args: %{request_id: req.id})
   end
 
-  test "another library's canvas needs &manifest=; unapproved, it waits for an admin", %{
+  test "without &manifest= nothing is asked; an unapproved library's request waits", %{
     origin: origin
   } do
     _ = origin |> from_viewer() |> canvas(canvas: @yale_canvas)
@@ -70,33 +76,44 @@ defmodule GlamScribeWeb.ViewerDemandControllerTest do
     refute_enqueued(worker: IngestRequest)
   end
 
-  test "an invalid &manifest= is ignored: a Figgy canvas still names its manifest", %{
-    origin: origin
-  } do
+  test "an invalid &manifest= is ignored, and nothing is asked", %{origin: origin} do
     page =
       origin
       |> from_viewer()
-      |> canvas(canvas: @figgy_canvas, manifest: "nope")
+      |> canvas(canvas: @book_canvas, manifest: "nope")
       |> json_response(200)
 
     assert page["items"] == []
-    assert [%{url: @figgy}] = requests()
+    assert requests() == []
   end
 
   test "requests without a browser's cross-origin headers don't ask", %{origin: origin} do
-    _ = build_conn() |> canvas(canvas: @figgy_canvas)
-    _ = build_conn() |> put_req_header("origin", origin) |> canvas(canvas: @figgy_canvas)
-    _ = build_conn() |> put_req_header("sec-fetch-mode", "cors") |> canvas(canvas: @figgy_canvas)
-    _ = from_viewer("null") |> canvas(canvas: @figgy_canvas)
-    _ = from_viewer(GlamScribeWeb.Endpoint.url()) |> canvas(canvas: @figgy_canvas)
+    _ = build_conn() |> canvas(canvas: @book_canvas, manifest: @book)
+
+    _ =
+      build_conn()
+      |> put_req_header("origin", origin)
+      |> canvas(canvas: @book_canvas, manifest: @book)
+
+    _ =
+      build_conn()
+      |> put_req_header("sec-fetch-mode", "cors")
+      |> canvas(canvas: @book_canvas, manifest: @book)
+
+    _ = from_viewer("null") |> canvas(canvas: @book_canvas, manifest: @book)
+    _ = from_viewer(GlamScribeWeb.Endpoint.url()) |> canvas(canvas: @book_canvas, manifest: @book)
 
     assert requests() == []
   end
 
   test "many page turns make one request, also once this machine forgets", %{origin: origin} do
-    for _ <- 1..5, do: origin |> from_viewer() |> canvas(canvas: @figgy_canvas)
+    for _ <- 1..5, do: origin |> from_viewer() |> canvas(canvas: @book_canvas, manifest: @book)
     ViewerDemand.clear()
-    _ = "https://other.example.edu" |> from_viewer() |> canvas(canvas: @figgy_canvas)
+
+    _ =
+      "https://other.example.edu"
+      |> from_viewer()
+      |> canvas(canvas: @book_canvas, manifest: @book)
 
     assert [_] = requests()
   end
@@ -105,7 +122,10 @@ defmodule GlamScribeWeb.ViewerDemandControllerTest do
     origin: origin
   } do
     item = insert_item()
-    _ = origin |> from_viewer() |> canvas(canvas: v2_url() <> "/canvas/unread")
+
+    _ =
+      origin |> from_viewer() |> canvas(canvas: v2_url() <> "/canvas/unread", manifest: v2_url())
+
     assert requests() == []
     assert item.manifest_url == v2_url()
   end
@@ -122,11 +142,11 @@ defmodule GlamScribeWeb.ViewerDemandControllerTest do
     body =
       origin
       |> from_viewer()
-      |> get(~p"/iiif/transcription?#{[manifest: @figgy]}")
+      |> get(~p"/iiif/transcription?#{[manifest: @book]}")
       |> json_response(200)
 
     assert body["total"] == 0
-    assert [%{url: @figgy}] = requests()
+    assert [%{url: @book}] = requests()
   end
 
   test "each website has its own hourly limit", %{origin: origin} do
@@ -140,14 +160,15 @@ defmodule GlamScribeWeb.ViewerDemandControllerTest do
 
     on_exit(fn -> Application.put_env(:glam_scribe, GlamScribe.ManifestRequests, config) end)
 
-    other = String.replace(@figgy, "1a2b3c4d", "9f8e7d6c")
+    other = String.replace(@book, "1a2b3c4d", "9f8e7d6c")
+    other_canvas = String.replace(@book_canvas, "1a2b3c4d", "9f8e7d6c")
 
-    _ = origin |> from_viewer() |> canvas(canvas: @figgy_canvas)
-    _ = origin |> from_viewer() |> canvas(canvas: other <> "/canvas/x")
-    assert [%{url: @figgy}] = requests()
+    _ = origin |> from_viewer() |> canvas(canvas: @book_canvas, manifest: @book)
+    _ = origin |> from_viewer() |> canvas(canvas: other_canvas, manifest: other)
+    assert [%{url: @book}] = requests()
 
     # the limit is the site's, not the reader's
-    _ = (origin <> "x") |> from_viewer() |> canvas(canvas: other <> "/canvas/x")
+    _ = (origin <> "x") |> from_viewer() |> canvas(canvas: other_canvas, manifest: other)
     assert [_, %{url: ^other}] = requests()
   end
 

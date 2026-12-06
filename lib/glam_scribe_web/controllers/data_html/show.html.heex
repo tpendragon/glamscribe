@@ -183,7 +183,7 @@ target: &lt;canvas&gt;#xywh=x,y,w,h</pre>
 #      "canvases": [{"index", "id", "label", "done", "transcription", "target", "annotations", "text"}]}
 # 404 {"error": "not_found", "request": {"url", "body"}, "requested": null | {"status", "status_url"}}
 curl -s -G <%= url(~p"/api/v1/lookup") %> \
-  --data-urlencode 'manifest=https://figgy.princeton.edu/concern/scanned_resources/UUID/manifest'</pre>
+  --data-urlencode 'manifest=https://library.example.edu/iiif/book/manifest'</pre>
     </section>
 
     <section id="source-annotations" class="space-y-3">
@@ -200,8 +200,7 @@ curl -s -G <%= url(~p"/api/v1/lookup") %> \
       <p id="source-annotations-requests">
         Add <code>&amp;manifest=…</code>
         (the canvas's manifest) to each reference, and when a reader opens a canvas we haven't
-        read, in a viewer on your website, we ask for that manifest to be read. Figgy's canvas ids
-        already name their manifest, so Figgy doesn't need it. A library we work with goes
+        read, in a viewer on your website, we ask for that manifest to be read. A library we work with goes
         straight into the queue; anyone else's waits until we've approved the library. Only
         browsers' requests from another website count (their <code>Origin</code>
         and <code>Sec-Fetch-Mode</code>

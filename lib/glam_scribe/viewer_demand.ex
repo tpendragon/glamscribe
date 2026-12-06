@@ -39,7 +39,7 @@ defmodule GlamScribe.ViewerDemand do
   defp max_entries, do: Keyword.get(config(), :max_entries, 50_000)
 
   @doc """
-  A viewer on `origin` (`"https://dpul.princeton.edu"`) wants the OCR of
+  A viewer on `origin` (`"https://library.example.edu"`) wants the OCR of
   the manifest at `url` (already `ManifestLookup.parse/1`d). Always `:ok`.
   """
   def note(url, origin) when is_binary(url) and is_binary(origin) do
@@ -51,30 +51,6 @@ defmodule GlamScribe.ViewerDemand do
     end
 
     :ok
-  end
-
-  @doc """
-  The manifest a source canvas id belongs to, where its form says: Figgy's
-  canvases are `<manifest>/canvas/<id>`. nil for anyone else's, whose
-  canvas ids don't name their manifest (a reference should then say it,
-  `&manifest=`).
-
-      iex> GlamScribe.ViewerDemand.manifest_for_canvas(
-      ...>   "https://figgy.princeton.edu/concern/scanned_resources/0b6a2f0e-1111-4c2a-9a3e-5d6f7a8b9c0d/manifest/canvas/f1fc75cd"
-      ...> )
-      "https://figgy.princeton.edu/concern/scanned_resources/0b6a2f0e-1111-4c2a-9a3e-5d6f7a8b9c0d/manifest"
-
-      iex> GlamScribe.ViewerDemand.manifest_for_canvas("https://collections.library.yale.edu/manifests/oid/1/canvas/2")
-      nil
-  """
-  def manifest_for_canvas(canvas_id) do
-    case Regex.run(
-           ~r"^(https://figgy\.princeton\.edu/concern/[a-z_]+/[0-9a-f-]{36}/manifest)/canvas/[^/]+$",
-           canvas_id
-         ) do
-      [_, manifest] -> manifest
-      _ -> nil
-    end
   end
 
   @doc "Forget what was noted (tests)."
