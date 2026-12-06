@@ -126,26 +126,26 @@
       "wer": 0.1348
     },
     {
-      "bow_f1": 0.8514,
+      "bow_f1": 0.8463,
       "category": "en_handwriting",
-      "cer": 0.2114,
+      "cer": 0.2096,
       "elapsed_ms": 6367,
       "output": "No. 318 UNITED STATES INTERNAL REVENUE. [ Granted Aug 2, 1865. Expires May 1st, 1866. LICENSE. TO ALL WHOM IT MAY CONCERN: This License is granted to J. O. Simmons, of the — of Skowhees Landing in the county of Assaguna and State of Mississippi to carry on the business or occupation of a Supply Store at No Street, in the aforementioned Landing, county, and State having paid the tax of Twenty Nine dollars therefor, conformably to the provisions of an act entitled “An act to provide internal revenue to support the government and to pay interest on the public debt,” approved July 1, 1862, and the amendments thereto., Licensed to sell General Merchandise, including Spirituous Liquors, to an amount not exceeding $25.00 for the year said. This License to be in force until the first day of May, 1866, provided the said J. Simmons shall conform to the requirements of said act, and of such other act or acts as are now or may hereafter be in this behalf enacted. Given under my hand and seal aticksburg Miss, this Second day of August A. D. 1865. Geo. L. Little, asst. Sp. Agt acting Collector of the States Collection District, in the — oficksburg by The. Borden Deputy",
       "page": "en_handwriting__4acf44fc_000",
       "stats": {
-        "cer_ro": 0.2114,
+        "cer_ro": 0.2096,
         "confidence": null,
         "flagged": 0,
         "hyp_chars": 1173,
         "layout_ms": 499.4,
         "order_tau": 1.0,
-        "ref_chars": 1424,
+        "ref_chars": 1417,
         "route": null,
         "tiers_used": {
           "1": 9
         }
       },
-      "wer": 0.246
+      "wer": 0.252
     },
     {
       "bow_f1": 0.2,
@@ -410,26 +410,26 @@
       "wer": 0.1013
     },
     {
-      "bow_f1": 0.9561,
+      "bow_f1": 0.9595,
       "category": "en_typescript",
-      "cer": 0.0733,
+      "cer": 0.0655,
       "elapsed_ms": 5687,
       "output": "Carl Van Doren\n41 Central Park West\nNew York\n\n*A Recently Disclosed Letter of the American Revolution.*\nINTRODUCTION BY CARL VAN DOREN\n\nWashington's crossing the Delaware and defeating the Hessians at Trenton on the day after Christmas seems to us so memorable an event that we now assume everybody in the neighborhood then must have seen how important it was. But Mrs. Fields of Whitehill near in Bordentown, a letter that has just come to light, barely referred to the battle and instead wrote to her sister about the domestic happenings at Whitehill from December 8 to January 12, particularly about the British and Hessian officers who called on her, and about the Hessian captain who took quarters at her house. \"He gave me no trouble as he found his own Privision and Brought a Cook with him. I had no Soldiers Quarter'd in the house but his Attendance which consisted of a Cook, a Footman, a Waiting Man, a Butler, & a Hosseler. He kept eight horses, and is the sweetest little Dutchman you ever see, the Politest Obliging Creature in the World.\"\n\nWriting on the day General Hugh Mercer died at Princeton, Mrs. Fields had heard he was wounded but recovering. She furnishes some interesting information about Joseph & Galloway and Jonathan Odell, who came with others to tea at her house almost every day till through on the night of the 26-27th left to follow Christmas, and then the day after the train of the British Army in \"a percipitate Flight at about one O'Clock.\" She seems to have been on the side of the Americans in sentiment, but to have taken it for granted that as a noncombatant she was not to be molested. There was no total war in Bordentown. This is a valuable and fascinating document on the daily life of a household while the Revolution passed by its very door.\n\nCarl Van Doren\nC.V.D.\n\n*Stobson paper follows",
       "page": "en_typescript__e7b4db01_001",
       "stats": {
-        "cer_ro": 0.0805,
+        "cer_ro": 0.0655,
         "confidence": null,
         "flagged": 0,
         "hyp_chars": 1831,
         "layout_ms": 594.4,
-        "order_tau": 0.6,
-        "ref_chars": 1801,
+        "order_tau": 1.0,
+        "ref_chars": 1818,
         "route": null,
         "tiers_used": {
           "1": 7
         }
       },
-      "wer": 0.1009
+      "wer": 0.0935
     },
     {
       "bow_f1": 0.982,
@@ -1180,17 +1180,17 @@
         "wer": 0.1933
       },
       "en_handwriting": {
-        "bow_f1": 0.7752,
-        "cer": 0.138,
+        "bow_f1": 0.7745,
+        "cer": 0.1377,
         "cer_dipl": null,
-        "cer_ro": 0.138,
-        "cer_w": 0.1146,
+        "cer_ro": 0.1377,
+        "cer_w": 0.1142,
         "order_tau": 1.0,
         "pages": 8,
         "sec_per_page": 4.7,
         "table_row_f1": null,
         "toc_page_acc": null,
-        "wer": 0.2641
+        "wer": 0.2648
       },
       "en_pamphlet": {
         "bow_f1": 0.9994,
@@ -1219,17 +1219,17 @@
         "wer": 0.0507
       },
       "en_typescript": {
-        "bow_f1": 0.969,
-        "cer": 0.058,
+        "bow_f1": 0.9708,
+        "cer": 0.0541,
         "cer_dipl": null,
-        "cer_ro": 0.044,
-        "cer_w": 0.0572,
-        "order_tau": 0.6,
+        "cer_ro": 0.0365,
+        "cer_w": 0.0535,
+        "order_tau": 0.8,
         "pages": 2,
         "sec_per_page": 5.2,
         "table_row_f1": null,
         "toc_page_acc": null,
-        "wer": 0.0808
+        "wer": 0.0771
       },
       "es_ephemera": {
         "bow_f1": 0.8709,
@@ -1455,11 +1455,11 @@
     },
     "overall": {
       "bow_f1": 0.7285,
-      "cer": 0.1995,
+      "cer": 0.1993,
       "cer_dipl": 0.6421,
-      "cer_ro": 0.185,
-      "cer_w": 0.1213,
-      "order_tau": 0.9596,
+      "cer_ro": 0.1847,
+      "cer_w": 0.1211,
+      "order_tau": 0.9676,
       "pages": 50,
       "sec_per_page": 10.2,
       "table_row_f1": 0.6335,
