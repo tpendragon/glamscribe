@@ -18,6 +18,8 @@ defmodule GlamScribe.Application do
       GlamScribeWeb.DownloadLimiter,
       GlamScribe.RateLimiter,
       GlamScribe.Volunteer.SummaryCache,
+      {Task.Supervisor, name: GlamScribe.TaskSupervisor},
+      GlamScribe.ViewerDemand,
       {Oban, oban_config()},
       # Start a worker by calling: GlamScribe.Worker.start_link(arg)
       # {GlamScribe.Worker, arg},

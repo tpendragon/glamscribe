@@ -104,3 +104,6 @@ config :glam_scribe, serve_browser_worker: true
 # tests don't wait a second between stubbed manifest fetches; the throttle
 # itself is tested with explicit intervals
 config :glam_scribe, GlamScribe.HostThrottle, interval_ms: 0
+
+# viewer-driven requests run in the request, so tests see them at once
+config :glam_scribe, GlamScribe.ViewerDemand, async: false

@@ -197,6 +197,17 @@ curl -s -G <%= url(~p"/api/v1/lookup") %> \
         (empty, <code>total: 0</code>, when we don't have it), for viewers that take
         annotations alongside a manifest.
       </p>
+      <p id="source-annotations-requests">
+        Add <code>&amp;manifest=…</code>
+        (the canvas's manifest) to each reference, and when a reader opens a canvas we haven't
+        read, in a viewer on your website, we ask for that manifest to be read. Figgy's canvas ids
+        already name their manifest, so Figgy doesn't need it. A library we work with goes
+        straight into the queue; anyone else's waits until we've approved the library. Only
+        browsers' requests from another website count (their <code>Origin</code>
+        and <code>Sec-Fetch-Mode</code>
+        headers), so a crawler following your manifests' references
+        doesn't request your whole catalogue.
+      </p>
       <pre
         id="source-annotations-example"
         phx-no-curly-interpolation
@@ -206,7 +217,7 @@ curl -s -G <%= url(~p"/api/v1/lookup") %> \
   "id": "https://example.org/iiif/book/canvas/1",
   "type": "Canvas",
   "annotations": [{
-    "id": "<%= url(~p"/iiif/annotations") %>?canvas=https%3A%2F%2Fexample.org%2Fiiif%2Fbook%2Fcanvas%2F1",
+    "id": "<%= url(~p"/iiif/annotations") %>?canvas=https%3A%2F%2Fexample.org%2Fiiif%2Fbook%2Fcanvas%2F1&manifest=https%3A%2F%2Fexample.org%2Fiiif%2Fbook%2Fmanifest",
     "type": "AnnotationPage",
     "partOf": [{
       "id": "<%= url(~p"/iiif/transcription") %>?manifest=https%3A%2F%2Fexample.org%2Fiiif%2Fbook%2Fmanifest",

@@ -34,7 +34,9 @@ defmodule GlamScribe.ManifestRequests do
   Limits (`config :glam_scribe, GlamScribe.ManifestRequests`):
   `:per_ip_per_hour` (default 10) new requests per client address (or
   `:trusted_per_hour`, default 500, per admin-issued token: the API's
-  `:trusted` option), and `:pending_per_domain` (default 50) requests
+  `:trusted` option; or `:viewer_per_origin_per_hour`, default 100, per
+  website whose viewer asked for annotations we don't have:
+  `GlamScribe.ViewerDemand`, the `:viewer` option), and `:pending_per_domain` (default 50) requests
   waiting on a domain nobody has approved yet. Asking again for a URL that is already waiting returns the
   existing request.
   """
@@ -51,6 +53,7 @@ defmodule GlamScribe.ManifestRequests do
   def per_ip_per_hour, do: Keyword.get(config(), :per_ip_per_hour, 10)
   def pending_per_domain, do: Keyword.get(config(), :pending_per_domain, 50)
   def trusted_per_hour, do: Keyword.get(config(), :trusted_per_hour, 500)
+  def viewer_per_origin_per_hour, do: Keyword.get(config(), :viewer_per_origin_per_hour, 100)
   def max_collection_members, do: Keyword.get(config(), :max_collection_members, 10_000)
 
   # between the ingest jobs of a collection's members (each fetch also waits
@@ -66,7 +69,9 @@ defmodule GlamScribe.ManifestRequests do
   Record a request (`%{"url", "note", "email"}`). Options: `:ip` (the
   client's address, for the per-IP limit; stored only as an HMAC),
   `:trusted` (the name on an admin-issued token: its own, larger limit
-  instead of the address's), `:now` (ms, tests).
+  instead of the address's), `:viewer` (the origin of the website whose
+  viewer asked: that site's limit instead of the address's), `:now` (ms,
+  tests).
 
   Returns `{:ok, request}` (a new request, or the one already waiting for
   the same URL), `{:error, changeset}` (the URL's problems are errors on
@@ -75,7 +80,7 @@ defmodule GlamScribe.ManifestRequests do
   def create(attrs, opts \\ []) do
     ip = Keyword.get(opts, :ip) || "unknown"
     now_ms = Keyword.get_lazy(opts, :now, &RateLimiter.now_ms/0)
-    limit = rate_limit(ip, opts[:trusted])
+    limit = rate_limit(ip, opts[:trusted], opts[:viewer])
     cs = change(attrs)
 
     with {:ok, _} <- Changeset.apply_action(cs, :insert),
@@ -115,11 +120,14 @@ defmodule GlamScribe.ManifestRequests do
     end
   end
 
-  # {key, per hour}: per address, or per trusted token
-  defp rate_limit(ip, nil), do: {{:manifest_request, ip}, per_ip_per_hour()}
-
-  defp rate_limit(_ip, name) when is_binary(name),
+  # {key, per hour}: per trusted token, per viewer's website, or per address
+  defp rate_limit(_ip, name, _viewer) when is_binary(name),
     do: {{:manifest_request_token, name}, trusted_per_hour()}
+
+  defp rate_limit(_ip, nil, origin) when is_binary(origin),
+    do: {{:manifest_request_viewer, origin}, viewer_per_origin_per_hour()}
+
+  defp rate_limit(ip, nil, nil), do: {{:manifest_request, ip}, per_ip_per_hour()}
 
   defp check_rate({key, per_hour}, now_ms) do
     case RateLimiter.check(key, per_hour, @hour_ms, now_ms) do
