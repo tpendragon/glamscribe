@@ -206,9 +206,10 @@ stored in the DB and as `evals/runs/<ts>_<id>_<pipeline>.json`.
 Ground-truth markup: `[?]` = uncertain/illegible (ignored by the metric);
 `⟦…⟧` = optional text (e.g. legible but struck/cancelled) — each span counts
 or not, whichever scores better, so outputs are never penalised for keeping
-or leaving it out. Readings keep struck-through text (`GlamScribe.HtmlText`:
-Chandra's `<del>`, Markdown `~~…~~`), so mark legible struck words `⟦…⟧`
-rather than omitting them.
+or leaving it out. Readings keep struck-through text, stored as `~~…~~` (`GlamScribe.HtmlText`:
+Chandra's `<del>`, Nemotron's Markdown) and drawn struck through on the item
+page; the metric ignores the marks. Mark legible struck words `⟦…⟧` in ground
+truth rather than omitting them.
 Metrics (`GlamScribe.Metrics`): CER/WER (order-sensitive), bag-of-words F1
 (order-insensitive — high F1 + high CER ⇒ reading-order problem), and
 `cer_w` (character-weighted CER across pages, the headline number).

@@ -266,7 +266,9 @@ defmodule GlamScribe.PageProcessorProcessTest do
   test ":html postprocess keeps struck text and drops image blocks" do
     html = ~s(<p>Hello <del>struck</del> world</p><div data-label="Image">a cat</div><p>Bye</p>)
     stub_servers(%{"t-html" => html}, regions: [region(0, [0, 0, 100, 100])])
-    assert {:ok, %{text: "Hello struck world\n\nBye"}} = PageProcessor.process(@page, "t-html")
+
+    assert {:ok, %{text: "Hello ~~struck~~ world\n\nBye"}} =
+             PageProcessor.process(@page, "t-html")
   end
 
   test ":nemotron postprocess strips coordinate/class tags, picture blocks and escapes" do

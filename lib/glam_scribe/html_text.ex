@@ -4,11 +4,12 @@ defmodule GlamScribe.HtmlText do
   plain reading-order text we store. Image descriptions are dropped; block
   tags become paragraph breaks.
 
-  Struck-through text is kept (`struck/1`): crossed-out entries on cards,
-  ledgers and drafts are often what a reader is looking for, and the
-  evals' ground truth marks legible struck text optional (`⟦…⟧`,
-  `GlamScribe.Metrics.score/2`), so a reading with or without it scores
-  the same.
+  Struck-through text is kept, marked `~~…~~` as in Markdown (`struck/1`):
+  crossed-out entries on cards, ledgers and drafts are often what a reader
+  is looking for, and the item page draws them struck through. The evals'
+  ground truth marks legible struck text optional (`⟦…⟧`) and the metric
+  ignores the marks (`GlamScribe.Metrics.normalize/1`), so a reading with
+  or without it scores the same.
   """
 
   def to_text(html) do
@@ -31,26 +32,34 @@ defmodule GlamScribe.HtmlText do
   end
 
   @doc ~S"""
-  Struck-through text (`<del>…</del>`, Markdown `~~…~~`) as plain text: the
-  words kept, the marks gone, and typewriter strike-overs (`xxx`, `///`)
-  dropped, since they cover the text rather than being it.
+  Struck-through text (`<del>…</del>`, Markdown `~~…~~`) as `~~…~~`: the
+  words kept and marked, and typewriter strike-overs (`xxx`, `///`)
+  dropped, since they cover the text rather than being it (a strike that
+  covers nothing else is dropped whole).
 
       iex> GlamScribe.HtmlText.struck("Hotel <del>Malherbe</del> 30")
-      "Hotel Malherbe 30"
+      "Hotel ~~Malherbe~~ 30"
       iex> GlamScribe.HtmlText.struck("at No ~~Direct, in~~ the Landing")
-      "at No Direct, in the Landing"
+      "at No ~~Direct, in~~ the Landing"
       iex> GlamScribe.HtmlText.struck("a <del>xxx sentiment xxx</del> b <del>xxxx</del> c")
-      "a sentiment b  c"
+      "a ~~sentiment~~ b  c"
   """
   def struck(text) do
     text
     |> String.replace(~r/<del\b[^>]*>(.*?)<\/del>/isu, fn m ->
       [_, inner] = Regex.run(~r/<del\b[^>]*>(.*?)<\/del>/isu, m)
-      strike_overs(inner)
+      mark(inner)
     end)
     |> String.replace(~r/(?<!~)~~(?=[^~\s])(.+?)(?<=[^~\s])~~(?!~)/su, fn m ->
-      m |> binary_part(2, byte_size(m) - 4) |> strike_overs()
+      m |> binary_part(2, byte_size(m) - 4) |> mark()
     end)
+  end
+
+  defp mark(inner) do
+    case strike_overs(inner) do
+      "" -> ""
+      kept -> "~~" <> kept <> "~~"
+    end
   end
 
   # runs of x, / or = typed over a word: the strike-over, not text

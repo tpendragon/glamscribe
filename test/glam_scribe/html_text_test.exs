@@ -10,22 +10,23 @@ defmodule GlamScribe.HtmlTextTest do
     assert to_text("") == ""
   end
 
-  test "struck-through text is kept, the marks dropped (multi-line, attributes)" do
-    assert to_text("keep <del>struck</del> this") == "keep struck this"
-    assert to_text("a <DEL class=\"x\">one\ntwo</DEL> b") == "a one\ntwo b"
-    assert to_text("<del>x</del> mid <del>y</del>") == "x mid y"
-    assert to_text("<p>Hotel <del>Malherbe</del></p>") == "Hotel Malherbe"
+  test "struck-through text is kept, marked ~~ (multi-line, attributes)" do
+    assert to_text("keep <del>struck</del> this") == "keep ~~struck~~ this"
+    assert to_text("a <DEL class=\"x\">one\ntwo</DEL> b") == "a ~~one\ntwo~~ b"
+    assert to_text("<del>x</del> mid <del>y</del>") == "~~x~~ mid ~~y~~"
+    assert to_text("<p>Hotel <del> Malherbe </del></p>") == "Hotel ~~Malherbe~~"
   end
 
   test "typewriter strike-overs are dropped, the words under them kept" do
-    assert to_text("a <del>xxx valuable xxx</del> b") == "a valuable b"
+    assert to_text("a <del>xxx valuable xxx</del> b") == "a ~~valuable~~ b"
     assert to_text("a <del>XXXX</del> b <del>///</del> c <del>===</del> d") == "a  b  c  d"
     # an x that is part of a word stays
-    assert to_text("<del>xx-ray box</del>") == "xx-ray box"
+    assert to_text("<del>xx-ray box</del>") == "~~xx-ray box~~"
   end
 
-  test "Markdown strikethrough loses its marks, not its words" do
-    assert to_text("at No ~~Direct, in~~ the Landing") == "at No Direct, in the Landing"
+  test "Markdown strikethrough keeps its marks; empty strikes go" do
+    assert to_text("at No ~~Direct, in~~ the Landing") == "at No ~~Direct, in~~ the Landing"
+    assert to_text("a ~~xxx~~ b") == "a  b"
     # stray tildes aren't strikethrough
     assert to_text("~~~ ~ ~p~ ~~ ~ 2~~~~") == "~~~ ~ ~p~ ~~ ~ 2~~~~"
     assert to_text("approx ~~ 5") == "approx ~~ 5"

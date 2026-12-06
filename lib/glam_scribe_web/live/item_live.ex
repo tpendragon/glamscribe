@@ -905,7 +905,7 @@ defmodule GlamScribeWeb.ItemLive do
                       phx-no-format
                       dir="auto"
                       class="ocr-text whitespace-pre-wrap break-words text-[15px] text-stone-800"
-                    >{p.text}</pre>
+                    ><.marked text={p.text} /></pre>
                   </section>
                 </div>
                 <.window_edge
@@ -1169,20 +1169,41 @@ defmodule GlamScribeWeb.ItemLive do
   attr :text, :string, default: nil
   attr :words, :list, default: []
 
-  # `text` with the search's terms (`words`, GlamScribe.Search.Query.parse/1)
-  # marked where the search would match them, in the original spelling
+  # `text` with struck-through text (`~~…~~`, GlamScribe.HtmlText.struck/1)
+  # drawn struck through, and the search's terms (`words`,
+  # GlamScribe.Search.Query.parse/1) marked where the search would match
+  # them, in the original spelling
   defp marked(assigns) do
-    assigns = assign(assigns, :parts, mark_parts(assigns.text || "", assigns.words))
+    assigns = assign(assigns, :parts, text_parts(assigns.text || "", assigns.words))
 
     ~H"""
-    <%= for {kind, s} <- @parts do %>
-      <%= if kind == :mark do %>
-        <mark class="rounded-sm bg-amber-200/80 text-inherit">{s}</mark>
-      <% else %>
-        {s}
+    <%= for {struck?, kind, s} <- @parts do %>
+      <%= cond do %>
+        <% struck? and kind == :mark -> %>
+          <del class="text-stone-500 decoration-stone-500/70" title="struck through"><mark class="rounded-sm bg-amber-200/80 text-inherit">{s}</mark></del>
+        <% struck? -> %>
+          <del class="text-stone-500 decoration-stone-500/70" title="struck through">{s}</del>
+        <% kind == :mark -> %>
+          <mark class="rounded-sm bg-amber-200/80 text-inherit">{s}</mark>
+        <% true -> %>
+          {s}
       <% end %>
     <% end %>
     """
+  end
+
+  @struck ~r/(?<!~)~~(?=[^~\s])(.+?)(?<=[^~\s])~~(?!~)/su
+
+  # [{struck?, :mark | :text, string}], the ~~ marks themselves dropped
+  defp text_parts(text, words) do
+    @struck
+    |> Regex.split(text, include_captures: true)
+    |> Enum.flat_map(fn piece ->
+      case Regex.run(@struck, piece) do
+        [^piece, inner] -> for {k, s} <- mark_parts(inner, words), do: {true, k, s}
+        _ -> for {k, s} <- mark_parts(piece, words), do: {false, k, s}
+      end
+    end)
   end
 
   defp route_title(pipeline, scope) do

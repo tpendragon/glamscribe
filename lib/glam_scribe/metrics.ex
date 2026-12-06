@@ -19,7 +19,7 @@ defmodule GlamScribe.Metrics do
     # thousands separators: "88 247.2" (thin/normal space) == "88247.2"
     |> String.replace(~r/(?<=\d)[ \x{2009}\x{202F}\x{00A0}](?=\d{3}(?!\d))/u, "")
     |> String.replace(~r/^\s{0,3}#+\s*/mu, "")
-    |> String.replace(~r/\*\*|__|`/u, "")
+    |> String.replace(~r/\*\*|__|`|~~/u, "")
     |> String.replace(~r/^\s*[-*]\s+/mu, "")
     |> String.replace(~r/\[\?\]/u, "")
     |> String.replace(~r/[⟦⟧]/u, "")

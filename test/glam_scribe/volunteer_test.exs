@@ -357,8 +357,8 @@ defmodule GlamScribe.VolunteerTest do
         "regions" => [%{"label" => "text", "bbox" => [0, 0, 5, 5], "text" => html}]
       })
 
-    assert cleaned["text"] == "שלום\n\nעולם\nטוב\n\nמחוק"
-    assert [%{"text" => "שלום\n\nעולם\nטוב\n\nמחוק"}] = cleaned["regions"]
+    assert cleaned["text"] == "שלום\n\nעולם\nטוב\n\n~~מחוק~~"
+    assert [%{"text" => "שלום\n\nעולם\nטוב\n\n~~מחוק~~"}] = cleaned["regions"]
   end
 
   test "clean turns browser Nemotron's raw blocks into text, as the native pipeline does" do
