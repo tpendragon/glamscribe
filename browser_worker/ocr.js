@@ -195,6 +195,18 @@ export function nanWatch() {
 // quote, asterisk), so structure that legitimately repeats (Chandra's HTML
 // tags) isn't penalized. Chandra loops greedily on some pages (a verb
 // paradigm in an Arabic-script grammar), as it does natively without DRY.
+// How much a whole page grows at most when the library's image is smaller
+// than the read wants: a 750 px newspaper read as is leaves 6 px letters,
+// under the vision encoder's patch size, and the model invents the text.
+// Region crops keep their size (that's what the region benches measured).
+export const MAX_UPSCALE = 2;
+
+// The factor that fits a `w` x `h` image in `maxSide` and `maxPixels`,
+// enlarging a smaller one by at most `upscale`.
+export function imageScale(w, h, maxSide, maxPixels = Infinity, upscale = 1) {
+  return Math.min(upscale, maxSide / Math.max(w, h), Math.sqrt(maxPixels / (w * h)));
+}
+
 export const DRY_DEFAULTS = { multiplier: 0.8, base: 1.75, allowedLength: 2, maxExponent: 40 };
 
 // {token: penalty} for the next token after `ids` (generated tokens only).
@@ -277,7 +289,8 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
   const load_ms = performance.now() - t0;
   let breakers; // DRY's sequence breakers, found on first use
 
-  // Downscale so the longest side is `maxSide` px. The vision encoder's cost
+  // Scale so the longest side is `maxSide` px (a small whole page grows, up
+  // to MAX_UPSCALE; see imageScale). The vision encoder's cost
   // grows with the square of the patch count, so this is the main speed knob.
   // `rotate` is how far the page is off upright (the router's answer: 0, 90,
   // 180 or 270); we turn it back clockwise by 360 - rotate, like the Elixir
@@ -291,7 +304,7 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
     const bmp = src instanceof Blob ? await createImageBitmap(src) : src;
     const [x1, y1, x2, y2] = crop || [0, 0, bmp.width, bmp.height];
     const sw = x2 - x1, sh = y2 - y1;
-    const s = Math.min(1, maxSide / Math.max(sw, sh), Math.sqrt(maxPixels / (sw * sh)));
+    const s = imageScale(sw, sh, maxSide, maxPixels, crop ? 1 : MAX_UPSCALE);
     const w = Math.max(1, Math.round(sw * s)), h = Math.max(1, Math.round(sh * s));
     const fix = (360 - rotate) % 360;
     const quarter = fix === 90 || fix === 270;

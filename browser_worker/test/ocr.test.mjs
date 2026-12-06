@@ -99,3 +99,17 @@ test("nanWatch stops a read at its first NaN logits, and leaves good ones alone"
   assert.equal(w.seen.nan, true);
   assert.deepEqual(w.stop._call([[1n, 2n, 0n]]), [true]);
 });
+
+test("a large page shrinks to the read's size; a small whole page grows, at most twofold", async () => {
+  const { imageScale, MAX_UPSCALE } = await import("../ocr.js");
+  // 4000 x 6000 at max side 2000: a third
+  assert.equal(imageScale(4000, 6000, 2000), 2000 / 6000);
+  // the area cap wins when it's tighter
+  assert.equal(imageScale(2000, 2000, 2000, 1_000_000), 0.5);
+  // a 749 x 1178 newspaper, read at 2000 px / 2.6 MP: grows to 2000 px
+  assert.ok(Math.abs(imageScale(749, 1178, 2000, 2_600_000, MAX_UPSCALE) * 1178 - 2000) < 1e-9);
+  // a tiny image grows only twofold
+  assert.equal(imageScale(300, 400, 2000, Infinity, MAX_UPSCALE), 2);
+  // without upscaling (region crops) a small image keeps its size
+  assert.equal(imageScale(300, 400, 2000), 1);
+});
