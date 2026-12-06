@@ -268,6 +268,11 @@ defmodule GlamScribe.PageRouterTest do
             {%{}, nil, "French", "browser-chandra2"},
             {%{}, nil, nil, "browser-chandra2"},
             {%{"layout" => "table_or_toc"}, nil, "English", "browser-lighton3-4b"},
+            # a handwritten table (a lending-library card) reads as handwriting
+            {%{"layout" => "table_or_toc", "material" => "handwritten_modern"}, nil, "English",
+             "browser-chandra2"},
+            {%{"layout" => "table_or_toc", "material" => "mixed_form"}, nil, "English",
+             "browser-chandra2"},
             {%{"material" => "manuscript_premodern"}, nil, "English", "browser-chandra2"},
             {%{"layout" => "table_or_toc"}, [:cyrillic], "Russian", "browser-lighton3-4b"},
             {%{}, [:cyrillic, :greek], nil, "browser-chandra2"}

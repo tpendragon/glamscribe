@@ -348,7 +348,15 @@ defmodule GlamScribe.RoutingPolicy do
         "browser-lighton3-1b",
         p1540
       ),
-      cell("table", "Table or table of contents", ~w(table_en), &table?/1, "lighton4b"),
+      # a handwritten table (a lending-library card, a ledger) reads as
+      # handwriting: the table route's models read print
+      cell(
+        "table",
+        "Table or table of contents",
+        ~w(table_en),
+        fn a -> table?(a) and not hw?(a) end,
+        "lighton4b"
+      ),
       cell(
         "typescript",
         "Typescript",
@@ -659,6 +667,9 @@ defmodule GlamScribe.RoutingPolicy do
     invalidate()
     # every machine's cache, not just this one's
     GlamScribe.Cluster.on_others(__MODULE__, :invalidate, [])
+    # pages already sorted, not yet read, follow the new choices
+    if picked != [], do: GlamScribe.Reroute.after_approval()
+
     Enum.map(picked, & &1.cell.id)
   end
 

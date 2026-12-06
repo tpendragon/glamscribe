@@ -17,9 +17,8 @@ defmodule GlamScribe.ItemLanguage do
   import Ecto.Query
   require Logger
 
-  alias GlamScribe.{LanguageDetection, PageRouter, Repo}
+  alias GlamScribe.{LanguageDetection, Repo}
   alias GlamScribe.Library.{Item, Page}
-  alias GlamScribe.Volunteer.Contribution
 
   # how many read pages to take the text from (the most recently finished)
   @sample_pages 5
@@ -38,7 +37,7 @@ defmodule GlamScribe.ItemLanguage do
             Map.merge(item.route || %{}, %{"language" => language, "language_source" => "text"})
 
           item |> Ecto.Changeset.change(route: route) |> Repo.update!()
-          reroute(%{item | route: route}, now)
+          GlamScribe.Reroute.item(%{item | route: route}, now)
         end)
 
       Logger.info("item #{item.id}: language #{language} from its text; #{n} pages rerouted")
@@ -65,31 +64,5 @@ defmodule GlamScribe.ItemLanguage do
     )
     |> Repo.all()
     |> Enum.join("\n\n")
-  end
-
-  # pages sorted by a volunteer's router and waiting for a reader: not one
-  # being read (a live lease), with a reading already (its next reading
-  # must be by the same model), chosen by hand for the item, or with no
-  # text to read
-  defp reroute(item, now) do
-    catalog = %{language: item.route["language"], metadata: item.metadata}
-    read = from(c in Contribution, where: c.status != "superseded", select: c.page_id)
-
-    from(p in Page,
-      where:
-        p.item_id == ^item.id and p.status == "offered" and is_nil(p.gold_text) and
-          not is_nil(p.route) and (is_nil(p.leased_by) or p.lease_expires_at < ^now) and
-          p.id not in subquery(read),
-      lock: "FOR UPDATE SKIP LOCKED"
-    )
-    |> Repo.all()
-    |> Enum.reject(&(&1.route["routed_by"] == "operator" or &1.route["pipeline"] == "none"))
-    |> Enum.count(fn page ->
-      route = PageRouter.redecide(page.route, :volunteer, catalog)
-
-      if route != page.route do
-        page |> Ecto.Changeset.change(route: route) |> Repo.update!()
-      end
-    end)
   end
 end

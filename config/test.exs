@@ -107,3 +107,7 @@ config :glam_scribe, GlamScribe.HostThrottle, interval_ms: 0
 
 # viewer-driven requests run in the request, so tests see them at once
 config :glam_scribe, GlamScribe.ViewerDemand, async: false
+
+# an approval routes waiting pages again in the test's own process
+# (GlamScribe.Reroute), not a background task outliving the test
+config :glam_scribe, reroute_after_approval: :sync

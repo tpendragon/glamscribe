@@ -351,6 +351,35 @@ defmodule GlamScribe.RoutingPolicyTest do
     refute cell(RoutingPolicy.propose(e), "english-print").changed?
   end
 
+  test "pages sorted before an approval, not yet read, follow it" do
+    item = GlamScribe.LibraryFixtures.item!(pages: 0)
+
+    sorted =
+      @english_page
+      |> PageRouter.decide(nil, :volunteer, "English")
+      |> Evals.json_safe()
+      |> Map.put("routed_by", "tab")
+
+    page =
+      GlamScribe.Repo.insert!(%GlamScribe.Library.Page{
+        item_id: item.id,
+        canvas_index: 0,
+        status: "offered",
+        route: sorted
+      })
+
+    refute sorted["pipeline"] == "browser-chandra2"
+
+    p2600 = %{"mode" => "page", "max_side" => 2000, "max_pixels" => 2_600_000}
+    e = ev(@english, [{{"chandra-page", nil}, 0.02}, {{"browser-chandra2", p2600}, 0.021}])
+    RoutingPolicy.approve(["english-print"], "test", RoutingPolicy.propose(e))
+
+    route = GlamScribe.Repo.reload!(page).route
+    assert route["pipeline"] == "browser-chandra2"
+    assert route["read"]["max_pixels"] == 2_600_000
+    assert route["routed_by"] == "tab"
+  end
+
   test "an approved native model reaches volunteers as its browser copy" do
     # no browser read measured: the table keeps native Chandra
     e = ev(@english, [{{"chandra-page", nil}, 0.02}])
