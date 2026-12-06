@@ -13,10 +13,15 @@ Usage (from router/):
       FILE: one manifest URL per line (# comments ok)
   .venv/bin/python sample_extra.py archive --n 120 [--per 3]
       random pre-1900 Internet Archive texts scanned by libraries (not Google)
+      [--query "collection:sifieldbooks" --source ia_sifieldbooks]: any other search instead
   .venv/bin/python sample_extra.py princeton-ms --per 3
       more interior pages from the Princeton manuscripts already sampled
   .venv/bin/python sample_extra.py princeton [--languages Urdu,Persian,Arabic,Sindhi]
       modern printed pages (pamphlets, booklets, ...) in those languages
+  .venv/bin/python sample_extra.py wellcome [--queries letters,diary,...] [--n 8] [--per 3]
+      Wellcome Collection archives (letters, notebooks, ledgers): modern handwriting
+  .venv/bin/python sample_extra.py europeana --providers "University of Graz|..." [--queries Brief,letter]
+      Europeana text records with IIIF images, by data provider (EUROPEANA_KEY, default api2demo)
 
 Pages land in data/images/<id>.jpg at !512,512 (a level 0 server's listed
 size or tiles, downscaled here) and are appended to data/pages.jsonl with
@@ -65,6 +70,8 @@ def get(url, timeout=60, tries=4):
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read()
         except urllib.error.URLError as e:
+            if getattr(e, "code", None) in (401, 404, 410):  # restricted or gone: retrying won't help
+                raise
             if "CERTIFICATE_VERIFY_FAILED" in str(e):
                 return curl(url, timeout)
             if i == tries - 1:
@@ -150,7 +157,7 @@ def item_id_of(url):
     return hashlib.sha1(url.encode()).hexdigest()[:16]
 
 
-def sample_manifest(url, source, per, have, meta=None):
+def sample_manifest(url, source, per, have, meta=None, min_canvases=4):
     iid = (meta or {}).get("item_id") or item_id_of(url)
     if iid in HELD_OUT:
         return 0
@@ -161,11 +168,11 @@ def sample_manifest(url, source, per, have, meta=None):
         return 0
     cs = canvases(m)
     n = len(cs)
-    if n < 4:
+    if n < min_canvases:
         return 0
     rng = random.Random(f"extra:{url}")
-    # interior pages: skip covers and endpapers
-    lo, hi = max(1, int(n * 0.08)), max(2, int(n * 0.95))
+    # interior pages: skip covers and endpapers (a short letter or card has none)
+    lo, hi = (max(1, int(n * 0.08)), max(2, int(n * 0.95))) if n >= 4 else (0, n)
     picks = sorted(rng.sample(range(lo, hi), min(per, hi - lo)))
     added = 0
     for i in picks:
@@ -177,6 +184,8 @@ def sample_manifest(url, source, per, have, meta=None):
             jpg = thumb(svc)
         except Exception as e:  # noqa: BLE001
             print(f"  image failed {pid}: {e}", flush=True)
+            if getattr(e, "code", None) == 401:  # the item's images need a login
+                break
             continue
         with open(os.path.join(IMAGES, pid + ".jpg"), "wb") as f:
             f.write(jpg)
@@ -210,10 +219,13 @@ IA_LANG = {"English": "English", "eng": "English", "fre": "French", "French": "F
            "por": "Portuguese"}
 
 
-def cmd_archive(a):
-    q = ("mediatype:texts AND date:[1600-01-01 TO 1900-12-31] AND NOT collection:googlebooks "
+IA_DEFAULT_Q = ("mediatype:texts AND date:[1600-01-01 TO 1900-12-31] AND NOT collection:googlebooks "
          "AND NOT identifier:bub_gb_* AND (collection:americana OR collection:europeanlibraries "
          "OR collection:university_of_toronto OR collection:library_of_congress)")
+
+
+def cmd_archive(a):
+    q = a.query or IA_DEFAULT_Q
     url = ("https://archive.org/advancedsearch.php?" + urllib.parse.urlencode(
         {"q": q, "fl[]": ["identifier", "language"], "rows": a.n * 3, "output": "json",
          "sort[]": "random"}, doseq=True))
@@ -225,7 +237,7 @@ def cmd_archive(a):
         lang = d.get("language")
         lang = lang[0] if isinstance(lang, list) and lang else lang
         meta = {"item_id": "ia_" + d["identifier"], "languages": [IA_LANG[lang]] if lang in IA_LANG else []}
-        jobs.append((f"https://iiif.archive.org/iiif/3/{d['identifier']}/manifest.json", "internet_archive",
+        jobs.append((f"https://iiif.archive.org/iiif/3/{d['identifier']}/manifest.json", a.source,
                      a.per, have, meta))
     run(jobs, a.workers)
 
@@ -313,6 +325,68 @@ def cmd_princeton(a):
     print(f"added {total} pages", flush=True)
 
 
+WELLCOME = "https://api.wellcomecollection.org/catalogue/v2/works"
+EUROPEANA = "https://api.europeana.eu/record/v2/search.json"
+
+
+def cmd_wellcome(a):
+    """Wellcome Collection archives and manuscripts (workType h) found by
+    each query: letters, notebooks, case books, ledgers... mostly modern
+    handwriting, which the first sample had little of (148 pages)."""
+    have = existing()
+    rng = random.Random(a.seed)
+    jobs, seen = [], set()
+    for q in a.queries.split(","):
+        url = WELLCOME + "?" + urllib.parse.urlencode(
+            {"query": q, "workType": "h", "items.locations.locationType": "iiif-presentation",
+             "include": "items", "pageSize": 100})
+        works = get_json(url)["results"]
+        rng.shuffle(works)
+        k = 0
+        for w in works:
+            m = next((l["url"] for it in w.get("items", []) for l in it.get("locations", [])
+                      if "/presentation/" in l.get("url", "")), None)
+            if not m or m in seen:
+                continue
+            seen.add(m)
+            jobs.append((m, f"wellcome", a.per, have, {"item_id": "wellcome_" + w["id"]}))
+            k += 1
+            if k >= a.n:
+                break
+        print(f"wellcome {q!r}: {k} items", flush=True)
+    run(jobs, a.workers)
+
+
+def cmd_europeana(a):
+    """Text records with IIIF images from Europeana's data providers (many
+    libraries and archives; `--providers` is a |-separated list of
+    DATA_PROVIDER names), one search per query."""
+    have = existing()
+    rng = random.Random(a.seed)
+    jobs, seen = [], set()
+    for prov in a.providers.split("|"):
+        for q in a.queries.split(","):
+            qs = [("wskey", a.wskey), ("query", q), ("qf", "TYPE:TEXT"), ("qf", "sv_dcterms_conformsTo:*iiif*"),
+                  ("qf", f'DATA_PROVIDER:"{prov}"'), ("rows", "100"), ("profile", "minimal")]
+            try:
+                items = get_json(EUROPEANA + "?" + urllib.parse.urlencode(qs)).get("items", [])
+            except Exception as e:  # noqa: BLE001
+                print(f"europeana {prov} {q!r}: {e}", flush=True)
+                continue
+            rng.shuffle(items)
+            k = 0
+            for r in items[: a.n]:
+                if r["id"] in seen:
+                    continue
+                seen.add(r["id"])
+                jobs.append((f"https://iiif.europeana.eu/presentation{r['id']}/manifest",
+                             "europeana_" + re.sub(r"\W+", "_", prov.lower()).strip("_"), a.per, have,
+                             {"item_id": "eu_" + re.sub(r"\W+", "_", r["id"]).strip("_")}, a.min_canvases))
+                k += 1
+            print(f"europeana {prov} {q!r}: {k} items", flush=True)
+    run(jobs, a.workers)
+
+
 def main():
     ap = argparse.ArgumentParser()
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -322,6 +396,8 @@ def main():
     s.add_argument("--per", type=int, default=6)
     s.add_argument("--workers", type=int, default=2)
     s = sp.add_parser("archive")
+    s.add_argument("--query", default=None, help="advancedsearch query (default: pre-1900 library scans)")
+    s.add_argument("--source", default="internet_archive")
     s.add_argument("--n", type=int, default=120)
     s.add_argument("--per", type=int, default=3)
     s.add_argument("--seed", type=int, default=7)
@@ -339,10 +415,27 @@ def main():
     s.add_argument("--result-pages", type=int, default=2)
     s.add_argument("--seed", type=int, default=7)
     s.add_argument("--workers", type=int, default=4)
+    s = sp.add_parser("wellcome")
+    s.add_argument("--queries", default="letters,correspondence,diary,notebook,laboratory notebook,"
+                                         "account book,ledger,recipe book,casebook,index cards,register,"
+                                         "lecture notes,minutes,field notebook")
+    s.add_argument("--n", type=int, default=8, help="items per query")
+    s.add_argument("--per", type=int, default=3)
+    s.add_argument("--seed", type=int, default=7)
+    s.add_argument("--workers", type=int, default=3)
+    s = sp.add_parser("europeana")
+    s.add_argument("--providers", required=True)
+    s.add_argument("--queries", default="*")
+    s.add_argument("--n", type=int, default=10, help="items per provider and query")
+    s.add_argument("--per", type=int, default=3)
+    s.add_argument("--seed", type=int, default=7)
+    s.add_argument("--workers", type=int, default=3)
+    s.add_argument("--wskey", default=os.environ.get("EUROPEANA_KEY", "api2demo"))
+    s.add_argument("--min-canvases", type=int, default=1, help="1 keeps single letters and cards")
     a = ap.parse_args()
     os.makedirs(IMAGES, exist_ok=True)
     {"manifests": cmd_manifests, "archive": cmd_archive, "princeton-ms": cmd_princeton_ms,
-     "princeton": cmd_princeton}[a.cmd](a)
+     "princeton": cmd_princeton, "wellcome": cmd_wellcome, "europeana": cmd_europeana}[a.cmd](a)
 
 
 if __name__ == "__main__":

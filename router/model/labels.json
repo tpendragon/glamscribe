@@ -132,23 +132,23 @@
  ],
  "metrics": {
   "heldout": {
-   "scripts_exact": 0.7803,
-   "scripts_macro_f1": 0.3922,
+   "scripts_exact": 0.8477,
+   "scripts_macro_f1": 0.3709,
    "scripts_per_class": {
     "latin": {
-     "f1": 0.884,
-     "support": 305
+     "f1": 0.927,
+     "support": 445
     },
     "cyrillic": {
-     "f1": 0.511,
-     "support": 32
+     "f1": 0.581,
+     "support": 33
     },
     "arabic": {
-     "f1": 0.941,
+     "f1": 0.944,
      "support": 110
     },
     "han": {
-     "f1": 0.333,
+     "f1": 0.4,
      "support": 3
     },
     "kana": {
@@ -159,8 +159,12 @@
      "f1": 0.0,
      "support": 2
     },
+    "hebrew": {
+     "f1": 0.0,
+     "support": 1
+    },
     "devanagari": {
-     "f1": 0.452,
+     "f1": 0.48,
      "support": 9
     },
     "bengali": {
@@ -176,128 +180,121 @@
      "support": 2
     },
     "other": {
-     "f1": 0.286,
+     "f1": 0.25,
      "support": 5
     },
     "none": {
-     "f1": 0.8,
-     "support": 28
+     "f1": 0.74,
+     "support": 36
     }
    },
-   "material_acc": 0.8871,
-   "material_macro_f1": 0.5887,
+   "material_acc": 0.8744,
+   "material_macro_f1": 0.689,
    "material_confusions": {
-    "mixed_form->printed": 10,
-    "printed->handwritten_modern": 7,
-    "manuscript_premodern->printed": 6,
-    "none->printed": 4,
-    "manuscript_premodern->handwritten_modern": 3,
-    "typewritten->printed": 3,
-    "printed->manuscript_premodern": 3,
-    "handwritten_modern->none": 2
+    "manuscript_premodern->handwritten_modern": 9,
+    "printed->typewritten": 8,
+    "handwritten_modern->manuscript_premodern": 7,
+    "mixed_form->printed": 7,
+    "handwritten_modern->none": 6,
+    "handwritten_modern->printed": 6,
+    "typewritten->printed": 5,
+    "manuscript_premodern->printed": 4
    },
-   "layout_acc": 0.8727,
-   "layout_macro_f1": 0.8068,
+   "layout_acc": 0.8728,
+   "layout_macro_f1": 0.8464,
    "layout_confusions": {
-    "multi_column->simple": 10,
+    "complex->simple": 16,
+    "multi_column->simple": 14,
+    "simple->image_only": 9,
     "simple->complex": 9,
     "complex->multi_column": 8,
-    "complex->simple": 8,
-    "simple->image_only": 5,
-    "simple->multi_column": 5,
-    "image_only->simple": 4,
-    "multi_column->complex": 4
+    "image_only->simple": 7,
+    "simple->multi_column": 6,
+    "simple->table_or_toc": 3
    },
-   "has_text_acc": 0.9774,
-   "has_text_f1": 0.988,
-   "has_text_support": 459,
-   "rotated_text_acc": 0.9733,
-   "rotated_text_f1": 0.0,
-   "rotated_text_support": 6,
-   "orientation_acc_synthetic": 0.884,
+   "has_text_acc": 0.9702,
+   "has_text_f1": 0.9842,
+   "has_text_support": 601,
+   "rotated_text_acc": 0.9749,
+   "rotated_text_f1": 0.1111,
+   "rotated_text_support": 9,
+   "orientation_acc_synthetic": 0.9101,
    "orientation_confusions": {
-    "180->0": 56,
-    "90->270": 52,
-    "0->180": 38,
-    "270->90": 35,
-    "90->0": 16,
-    "270->0": 11
+    "180->0": 54,
+    "90->270": 48,
+    "270->90": 43,
+    "0->180": 24,
+    "180->90": 12,
+    "0->90": 10
    }
   },
   "eval_pages": {
-   "script": 0.625,
-   "material": 0.85,
+   "script": 0.6,
+   "material": 0.875,
    "layout": 0.925,
    "has_text": 0.9743589743589743,
    "rotated_text": 1.0,
-   "orientation_acc": 0.7935,
+   "orientation_acc": 0.8161,
    "orientation_wrong": {
-    "ja_woodblock__c4a336ce_030": 180,
-    "zh_toc__7c6686ae_002": 180,
+    "ja_woodblock__c4a336ce_030": 90,
+    "zh_toc__deda090d_001": 180,
     "table_es__8ccffee5_007": 180,
     "he_print__a27f1dd8_000": 180,
-    "el_print__1a721bb0_000": 180,
-    "en_handwriting__733a7f43_000": 180,
-    "es_pamphlet__63271f44_001": 180,
+    "he_print__4a88cd39_000": 180,
+    "el_print__7bd2594e_000": 180,
+    "el_print__9ebebb61_000": 180,
     "es_poster__ee57d217_000": 180,
-    "en_handwriting__b38aebc6_010": 180,
-    "table_en__82144997_000": 180,
     "table_en__915a3e65_002": 180,
-    "en_print__5ea0f1f5_120": 180,
-    "eu_print__c9fcbb4f_000": 180,
-    "table_zh__c610fb60_050": 180,
-    "table_zh__ce3530fc_027": 180,
-    "table_zh__4163455f_018": 180,
-    "table_zh__b8632bcc_017": 180,
-    "zh_toc__1731217d_110": 180,
-    "zh_toc__8570746e_005": 90,
-    "zh_toc__7f8af4bf_002": 180,
+    "table_en__5afcedf9_060": 180,
+    "ru_print__9c05a890_010": 180,
+    "table_es__671d5344_007": 180,
+    "zh_toc__3a571e0e_000": 90,
     "zh_toc__1dd0f305_003": 180,
-    "ja_woodblock__f0b3861b_360": 270,
-    "zh_print__702cc28d_003": 180,
-    "zh_print__440670e5_080": 90,
+    "ja_woodblock__f0b3861b_360": 90,
+    "zh_print__440670e5_080": 270,
     "zh_print__df0fd368_001": 90,
     "ja_print__59affe45_070": 90,
     "ja_print__5dae77b6_006": 270,
-    "ja_print__3638023f_013": 270,
+    "ja_print__3638023f_013": 90,
     "ja_print__921b6903_000": 90,
     "ja_print__21ae55e8_000": 90,
     "ja_print__be6be140_000": 90,
     "ja_print__e1fd0d7a_034": 90,
     "ja_print__38bf864a_010": 90,
-    "ja_print__205eb36c_004": 90,
     "he_print__c3f03125_000": 180,
-    "he_print__c730a1ff_013": 180,
     "he_print__9c9578cc_034": 180,
+    "he_print__003abfae_006": 180,
+    "he_print__5ac5e80f_000": 180,
     "he_print__57311b4c_000": 180,
-    "he_print__e516a1e5_000": 180,
     "he_print__eba620cd_000": 180,
     "he_print__c335f609_000": 180,
     "he_other__4ed5d1a7_010": 180,
     "he_other__87b5f7d5_004": 180,
     "he_other__ca33eed2_069": 180,
+    "he_other__17e1b3f8_059": 180,
     "he_other__d8fd28f6_102": 180,
+    "he_other__727a8afb_096": 180,
     "he_other__f3513d0d_056": 180,
-    "med_hebrew__4364d327_003": 180,
+    "he_other__f3513d0d_099": 180,
+    "he_other__80f05707_003": 180,
+    "he_other__bba07218_003": 180,
     "med_hebrew__175a2029_008": 180,
-    "geniza__f7c13102_000": 180,
+    "med_hebrew__91a44b0d_018": 180,
+    "med_hebrew__91a44b0d_006": 180,
     "med_hebrew__6ef804fc_081": 180,
     "med_hebrew__4364d327_002": 180,
     "ja_woodblock__5f15d633_103": 180,
     "ja_woodblock__5f15d633_173": 180,
     "ja_woodblock__9f07114f_019": 180,
+    "zh_toc__461d09c0_001": 180,
     "ja_print__88f1d8fb_006": 90,
     "geniza__4828355f_000": 180,
-    "geniza__b72e881c_002": 180,
     "geniza__99b5065d_000": 180,
+    "geniza__99b5065d_001": 0,
     "med_hebrew__e472e46e_154": 180,
-    "zh_toc__e762a83c_002": 180,
-    "table_es__c6513aac_000": 180,
-    "table_zh__e762a83c_013": 180,
-    "visual__c3e5b123_000": 180,
-    "visual__76dcfd66_027": 180
+    "visual__76dcfd66_027": 270
    },
-   "geniza__99b5065d_001_orientation": 180
+   "geniza__99b5065d_001_orientation": 0
   },
   "params": 2534016
  }

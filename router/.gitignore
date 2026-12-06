@@ -8,3 +8,5 @@ data/label_run.log
 .DS_Store
 # model/: router.onnx (<25 MB) and labels.json are committed
 data/script/images/
+# hold-out thumbnails (pages.jsonl keeps each image service to refetch them)
+data/holdout_*/*.jpg

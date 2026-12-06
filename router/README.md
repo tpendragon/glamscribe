@@ -73,7 +73,8 @@ The split is by item (hash of item_id): 1,568 train / 257 held-out pages (196 it
 | mnv4-small @512, balanced, 60 ep (shipped until 2026-12-03) | **2.5M** | **0.685 / 0.429** | **0.860 / 0.572** | **0.844 / 0.769** | **0.981** | **0.842** | **0.725 / 0.90 / 0.90** |
 | efficientnet_b0 @512, balanced, 60 ep | 4.0M | 0.697 / 0.398 | 0.864 / 0.637 | 0.821 / 0.737 | 0.953 | 0.858 | 0.725 / 0.90 / 0.95 |
 | mnv4-small @512, + photographed books, edges aug, cw^0.25 (v2, 2026-12-03) | 2.5M | 0.795 / 0.488 | 0.901 / 0.612 | 0.870 / 0.824 | 0.978 | 0.915 | 0.65 / 0.85 / 0.975 |
-| **v3: + modern Arabic-script print (shipped 2026-12-03)** | **2.5M** | **0.780 / 0.392** | **0.887 / 0.589** | **0.873 / 0.807** | **0.977** | **0.884** | **0.625 / 0.85 / 0.925** |
+| v3: + modern Arabic-script print (shipped 2026-12-03) | 2.5M | 0.780 / 0.392 | 0.887 / 0.589 | 0.873 / 0.807 | 0.977 | 0.884 | 0.625 / 0.85 / 0.925 |
+| **v4: + modern handwriting (2026-12-06; held-out split now 637 pages, v3 scores 0.757 / – , 0.810 / 0.590, 0.851 on it)** | **2.5M** | **0.848 / 0.371** | **0.874 / 0.689** | **0.873 / 0.846** | **0.970** | **0.910** | **0.60 / 0.875 / 0.925** |
 
 "Balanced" means rare-script and rare-material oversampling plus a `pos_weight` on the scripts BCE. This trades a little Latin-dominated exact-match accuracy for better rare-script recall. rotated_text has only 6 held-out positives, and the model essentially never fires it (F1 0–0.29), so treat it as unusable for now.
 
@@ -105,6 +106,34 @@ Run: `train.py --arch mobilenetv4_conv_small --size 512 --epochs 60 --cw-power 0
 - Trade-offs: 3/43 Princeton manuscript pages called printed, and two Japanese woodblock eval pages missed. Neither costs reading quality: browser-chandra2 reads those woodblock pages at least as well as lighton4b, and Arabic manuscripts on the print route go to browsers (19.5% vs 17.5% CER).
 
 Run name `mnv4_512_v3`; Hub commit `de80f376`.
+
+### 2026-12-06: modern handwriting
+v3 called handwritten library cards on squared paper `printed` at low confidence (Jolas card: printed 0.40, typewritten 0.20, handwritten_modern 0.18). The material head takes its top class with no threshold. A threshold flipped more truly printed pages than handwritten ones, so the fix is data: the labels had 148 handwritten_modern and 44 mixed_form pages against 2,074 printed, and no squared-paper cards.
+- **More data:** 1,014 teacher-labelled pages (408 items) from `sample_extra.py wellcome` (623: letters, diaries, case books, ledgers, recipe books, card indexes, graph paper), `europeana` (Europeana 1914-1918 family letters, diaries, postcards and pay books, 145; Austrian National Library 27, Czech National Library 13, Dublin City Library and Archive 9, Heidelberg 7, YIVO 5) and `archive --query collection:sifieldbooks` (Smithsonian field books, 185). The teacher called 523 of them handwritten_modern, 207 mixed_form, 91 printed, 77 none, 61 manuscript_premodern and 55 typewritten. Totals are now handwritten_modern 671, mixed_form 251, printed 2,165.
+- **Held out of training:** the Sylvia Beach Papers lending-library cards (`data/holdout_beach/`, 78 pages, material checked by eye: 51 handwritten cards, 15 blank card backs, 11 photographs, 1 typed letter), and one whole institution, the University of Graz letters from Europeana (`data/holdout_graz/`, 42 pages: 22 handwritten and 16 typed letters, teacher labels checked by eye).
+- Same recipe as v3: `train.py --arch mobilenetv4_conv_small --size 512 --epochs 60 --cw-power 0.25 --no-baseline --name mnv4_512_v4_hw` (best epoch 56), `export.py`, `export_uint8.py`. Same graph and size.
+
+| set | v3 | v4 |
+|---|---|---|
+| held-out split, material (637 pages) | 0.810 | 0.874 |
+| held-out, handwritten_modern recall (100) | 0.67 | 0.78 |
+| held-out, mixed_form recall (50) | 0.26 | 0.80 |
+| held-out, printed recall (329) | 0.951 | 0.948 |
+| held-out, printed pages called handwritten_modern or mixed_form (routed as handwriting) | 9 | 3 |
+| held-out, printed pages called typewritten | 2 | 8 |
+| original 487 held-out pages, material | 0.887 | 0.887 |
+| Beach hold-out, material (78) | 0.654 | 0.885 |
+| Beach handwritten cards called printed (51) | 9 | 1 |
+| Beach handwritten cards on the handwriting route (handwritten_modern or mixed_form) | 39 | 50 |
+| Beach blank card backs called none (15) | 4 | 14 |
+| Graz handwritten letters, handwritten_modern (22) | 13 | 17 |
+| Graz typed letters, typewritten (16) | 6 | 6 |
+| eval pages, material (40) | 0.85 | 0.875 |
+| photographed printed book pp. 330-352 called printed (20 text pages, 3 blank) | 20 | 20 |
+
+On the original held-out pages, handwritten_modern recall falls from 16/22 to 10/22. Most of those flips are teacher-label noise, and the new call is the better one: blank versos and mounts now come out none, and a cartoon, a landscape print and typeset Urdu booklets come out printed. The real regression is printed → typewritten (2 → 8 held-out pages, and one English print eval page, `en_print__df64d289_008`). Some of those pages are typed captions or typewriter-like newsletters. Typed letters from Graz are still called printed by both models (10/16).
+
+Run name `mnv4_512_v4_hw`; Hub commit `55d61e5e`.
 
 ## Known confusions
 - **Scripts:** small or rare scripts collapse to `latin`. On the eval pages, the shipped model predicts medieval Greek, both Hebrew prints, medieval Hebrew and the Chinese TOCs as latin, the Greek poster as cyrillic, the Chinese table as arabic, and the woodblock kanji as kana or other. The Russian magazine pages are correct. Cyrillic vs Latin is the weakest common pair (F1 0.56). The teacher reads these correctly at 512 px, so the student is short of data, not resolution.
