@@ -69,9 +69,24 @@ defmodule GlamScribeWeb.DataLinks do
       homepage: url(~p"/items/#{item_id}"),
       jsonl: url(~p"/items/#{item_id}/pages.jsonl"),
       text: url(~p"/items/#{item_id}/text.txt"),
-      schema: GlamScribeWeb.Endpoint.url() <> "/schema/glam_scribe.page.v2.json"
+      schema: GlamScribeWeb.Endpoint.url() <> "/schema/glam_scribe.page.v2.json",
+      search: search(item_id)
     }
   end
+
+  @doc "The item's IIIF Content Search services, versions 1 and 2."
+  def search(item_id),
+    do: %{
+      v1: url(~p"/iiif/items/#{item_id}/search/1"),
+      v2: url(~p"/iiif/items/#{item_id}/search/2")
+    }
+
+  @doc "Content Search over a source manifest's own canvases, versions 1 and 2."
+  def source_search(manifest_url),
+    do: %{
+      v1: url(~p"/iiif/search/1/#{manifest_url}"),
+      v2: url(~p"/iiif/search/2/#{manifest_url}")
+    }
 
   @doc """
   Clover's viewer (its homepage; the old samvera-labs.github.io demo page

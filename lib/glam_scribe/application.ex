@@ -17,6 +17,7 @@ defmodule GlamScribe.Application do
       GlamScribe.ResponseCache,
       GlamScribeWeb.DownloadLimiter,
       GlamScribe.RateLimiter,
+      GlamScribe.Search.Slots,
       GlamScribe.Volunteer.SummaryCache,
       {Task.Supervisor, name: GlamScribe.TaskSupervisor},
       GlamScribe.ViewerDemand,

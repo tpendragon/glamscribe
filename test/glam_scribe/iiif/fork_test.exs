@@ -460,6 +460,40 @@ defmodule GlamScribe.IIIF.ForkTest do
     assert Fork.lang_map([]) == nil
   end
 
+  describe "search service" do
+    @search %{v1: @base <> "/search/1", v2: @base <> "/search/2"}
+
+    test "advertised once a page is read: version 2, and version 1 by its profile", %{
+      item: item,
+      pages: pages,
+      records: records
+    } do
+      m = Fork.build(nil, item, pages, records, Map.put(@urls, :search, @search))
+
+      assert m["service"] == [
+               %{"id" => @search.v2, "type" => "SearchService2"},
+               %{
+                 "id" => @search.v1,
+                 "type" => "SearchService1",
+                 "profile" => "http://iiif.io/api/search/1/search"
+               }
+             ]
+    end
+
+    test "not before anything is read, nor without search links", %{
+      item: item,
+      pages: pages,
+      records: records
+    } do
+      refute Map.has_key?(
+               Fork.build(nil, item, pages, [], Map.put(@urls, :search, @search)),
+               "service"
+             )
+
+      refute Map.has_key?(Fork.build(nil, item, pages, records, @urls), "service")
+    end
+  end
+
   describe "Annotations" do
     test "standalone page has a context; unfinished canvas is empty", %{records: [r0 | _]} do
       page = Annotations.annotation_page(@base, 0, r0, context: true)

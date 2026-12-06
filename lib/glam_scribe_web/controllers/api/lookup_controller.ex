@@ -16,7 +16,9 @@ defmodule GlamScribeWeb.Api.LookupController do
                                      annotations target the *source* manifest's
                                      canvases: add it to the viewer as it is,
                     "manifest": our Presentation 3 manifest (a fork), OCR included,
-                    "annotations": an AnnotationCollection on the fork's canvases},
+                    "annotations": an AnnotationCollection on the fork's canvases,
+                    "search": {"v1", "v2"}: IIIF Content Search, hits on the fork's canvases,
+                    "source_search": {"v1", "v2"}: the same, hits on the source's canvases},
            "text": the item's plain text, "jsonl": its page records,
            "canvases": [{"index": n,
                          "id": the source manifest's canvas id,
@@ -102,7 +104,9 @@ defmodule GlamScribeWeb.Api.LookupController do
       iiif: %{
         transcription: DataLinks.transcription(item.id),
         manifest: DataLinks.manifest(item.id),
-        annotations: DataLinks.annotations(item.id)
+        annotations: DataLinks.annotations(item.id),
+        search: DataLinks.search(item.id),
+        source_search: DataLinks.source_search(item.manifest_url)
       },
       text: url(~p"/items/#{item.id}/text.txt"),
       jsonl: url(~p"/items/#{item.id}/pages.jsonl"),

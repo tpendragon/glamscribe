@@ -116,6 +116,25 @@ defmodule GlamScribeWeb.Router do
     options "/lookup", LookupController, :preflight
   end
 
+  # IIIF Content Search: readable from any origin, its own per-address limit
+  pipeline :public_search do
+    plug GlamScribeWeb.Plugs.CORS
+    plug :put_nosniff
+    plug GlamScribeWeb.Plugs.RateLimit, :search
+  end
+
+  def put_nosniff(conn, _opts),
+    do: Plug.Conn.put_resp_header(conn, "x-content-type-options", "nosniff")
+
+  scope "/iiif", GlamScribeWeb do
+    pipe_through :public_search
+
+    get "/items/:id/search/1", IIIFSearchController, :item_v1
+    get "/items/:id/search/2", IIIFSearchController, :item_v2
+    get "/search/1/:manifest", IIIFSearchController, :source_v1
+    get "/search/2/:manifest", IIIFSearchController, :source_v2
+  end
+
   # Distributed OCR: authorized volunteer workers lease pages and post results
   scope "/api/v1", GlamScribeWeb.Api do
     pipe_through [:api, :worker_auth]

@@ -121,10 +121,23 @@ defmodule GlamScribe.IIIF.Fork do
           "format" => "text/plain"
         }
       ],
-      "items" => canvases
+      "items" => canvases,
+      # once a page is read
+      "service" => if(records != [], do: search_services(urls[:search]))
     }
     |> Enum.reject(fn {_k, v} -> v in [nil, [], %{}] end)
     |> Map.new()
+  end
+
+  # IIIF Content Search: version 2 for Clover, version 1 (with its profile,
+  # how Mirador and the Universal Viewer find it) for the others
+  defp search_services(nil), do: nil
+
+  defp search_services(%{v1: v1, v2: v2}) do
+    [
+      %{"id" => v2, "type" => "SearchService2"},
+      %{"id" => v1, "type" => "SearchService1", "profile" => "http://iiif.io/api/search/1/search"}
+    ]
   end
 
   # attribution: the institution the source manifest comes from (when the

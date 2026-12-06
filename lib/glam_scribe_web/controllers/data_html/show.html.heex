@@ -227,6 +227,45 @@ curl -s -G <%= url(~p"/api/v1/lookup") %> \
 }]</pre>
     </section>
 
+    <section id="search-api" class="space-y-3">
+      <h2 class="text-xl font-semibold text-stone-900">Searching inside an item</h2>
+      <p>
+        Every item we have read can be searched with IIIF Content Search, version 1 (Mirador, the
+        Universal Viewer) and version 2 (Clover). Our manifests list both services once a page is
+        read, so these viewers show a search box. Hits land on the text block they're in, or the
+        whole page for pages read as one block, with the words around them.
+      </p>
+      <p id="search-api-matching">
+        A word matches at the start of a word (<code>church</code>
+        finds “churches”); a <code>"quoted phrase"</code>
+        matches whole, across punctuation and line breaks. Every word must appear somewhere in the
+        item. Case and accents don't matter, nor old spellings: pre-reform Russian (<code>хлѣбъ</code>
+        finds “хлеб”), early-modern <code>u</code>/<code>v</code>
+        and <code>i</code>/<code>j</code>, traditional and simplified Chinese, and old and new forms
+        of Japanese characters. Chinese, Japanese and Thai match anywhere in a run of text.
+      </p>
+      <p id="search-api-source">
+        To search our OCR from your own manifest, add a service whose address is your manifest's
+        URL, percent-encoded as one path segment (<code>encodeURIComponent</code>). Hits target your canvases. A manifest
+        we haven't read answers no hits.
+      </p>
+      <pre
+        id="search-api-example"
+        phx-no-curly-interpolation
+        class="overflow-x-auto rounded-lg bg-stone-900 p-4 text-xs leading-relaxed text-stone-100"
+      >
+# our manifests: <%= url(~p"/iiif/items/ID/search/1") %>?q=…  and  …/search/2?q=…
+# Presentation 3, in your manifest's "service":
+[{"id": "<%= url(~p"/iiif/search/2") %>/https%3A%2F%2Flibrary.example.edu%2Fiiif%2Fbook%2Fmanifest",
+  "type": "SearchService2"},
+ {"id": "<%= url(~p"/iiif/search/1") %>/https%3A%2F%2Flibrary.example.edu%2Fiiif%2Fbook%2Fmanifest",
+  "type": "SearchService1", "profile": "http://iiif.io/api/search/1/search"}]
+# Presentation 2:
+{"@context": "http://iiif.io/api/search/1/context.json",
+ "@id": "<%= url(~p"/iiif/search/1") %>/https%3A%2F%2Flibrary.example.edu%2Fiiif%2Fbook%2Fmanifest",
+ "profile": "http://iiif.io/api/search/1/search"}</pre>
+    </section>
+
     <section id="request-api" class="space-y-3">
       <h2 class="text-xl font-semibold text-stone-900">Requesting manifests</h2>
       <p>

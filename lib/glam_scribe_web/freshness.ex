@@ -33,7 +33,7 @@ defmodule GlamScribeWeb.Freshness do
       |> put_resp_header("etag", etag)
       |> put_resp_header("cache-control", cache_control)
 
-    if if_none_match?(conn, etag),
+    if etag_matches?(conn, etag),
       do: send_resp(conn, 304, ""),
       else: send_resp(conn, 200, body)
   end
@@ -43,7 +43,8 @@ defmodule GlamScribeWeb.Freshness do
     ~s("#{binary_part(digest, 0, 27)}")
   end
 
-  defp if_none_match?(conn, etag) do
+  @doc "Whether the client's `If-None-Match` names `etag` (also weakly, or `*`)."
+  def etag_matches?(conn, etag) do
     conn
     |> get_req_header("if-none-match")
     |> Enum.flat_map(&String.split(&1, ","))
@@ -69,7 +70,7 @@ defmodule GlamScribeWeb.Freshness do
 
     case get_req_header(conn, "if-none-match") do
       [_ | _] ->
-        if_none_match?(conn, etag)
+        etag_matches?(conn, etag)
 
       [] ->
         with [since | _] <- get_req_header(conn, "if-modified-since"),

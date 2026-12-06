@@ -9,7 +9,7 @@ defmodule GlamScribeWeb.DataControllerTest do
     doc = LazyHTML.from_document(html)
 
     for id <-
-          ~w(data-docs downloads record record-fields region-fields provenance-fields coordinates iiif lookup-api lookup-api-example source-annotations source-annotations-example source-annotations-requests request-api request-api-example license) do
+          ~w(data-docs downloads record record-fields region-fields provenance-fields coordinates iiif lookup-api lookup-api-example source-annotations source-annotations-example source-annotations-requests search-api search-api-matching search-api-source search-api-example request-api request-api-example license) do
       assert LazyHTML.query(doc, "##{id}") |> Enum.count() == 1, "missing ##{id}"
     end
 

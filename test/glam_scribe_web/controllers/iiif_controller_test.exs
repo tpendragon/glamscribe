@@ -54,6 +54,20 @@ defmodule GlamScribeWeb.IIIFControllerTest do
     assert fetches(fetches) == 0
   end
 
+  test "the manifest advertises search, and the service answers", %{id: id} do
+    store_fixture_manifest(id)
+    m = build_conn() |> get(~p"/iiif/items/#{id}/manifest.json") |> json_response(200)
+
+    assert [%{"type" => "SearchService2", "id" => v2}, %{"type" => "SearchService1", "id" => v1}] =
+             m["service"]
+
+    for service <- [v1, v2] do
+      # as Mirador and the Universal Viewer ask: `<id>?q=`
+      path = URI.parse(service).path
+      assert build_conn() |> get(path <> "?q=παραγραφος") |> json_response(200)
+    end
+  end
+
   test "the fork credits the item's institution", %{id: id} do
     store_fixture_manifest(id)
     inst = GlamScribe.Institutions.get_by_domain("princeton.edu")

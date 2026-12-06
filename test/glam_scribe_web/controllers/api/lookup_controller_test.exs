@@ -40,6 +40,9 @@ defmodule GlamScribeWeb.Api.LookupControllerTest do
       done = Enum.count(pages, &(&1.status == "done"))
       assert body["item"]["pages"] == %{"total" => length(pages), "done" => done}
 
+      assert body["iiif"]["search"]["v1"] =~ "/iiif/items/#{item.id}/search/1"
+      assert body["iiif"]["search"]["v2"] =~ "/iiif/items/#{item.id}/search/2"
+      assert body["iiif"]["source_search"]["v2"] =~ "/iiif/search/2/https%3A%2F%2F"
       assert body["iiif"]["transcription"] =~ "/iiif/items/#{item.id}/transcription.json"
       assert body["iiif"]["manifest"] =~ "/iiif/items/#{item.id}/manifest.json"
       assert body["iiif"]["annotations"] =~ "/items/#{item.id}/annotations.json"

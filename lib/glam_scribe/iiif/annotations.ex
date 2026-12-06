@@ -63,22 +63,35 @@ defmodule GlamScribe.IIIF.Annotations do
 
     language = List.first(record["languages"] || [])
 
-    region_annos =
+    for seg <- segments(record) do
+      target =
+        case seg.box do
+          {x, y, w, h} -> "#{canvas}#xywh=#{x},#{y},#{w},#{h}"
+          nil -> canvas
+        end
+
+      annotation("#{id_base}/annotation/#{seg.key}", seg.text, language, target)
+    end
+  end
+
+  @doc """
+  A record's annotation texts, in reading order: each region with text and
+  an area (`key` its id, `box` its `{x, y, w, h}`), or, where none has, the
+  page's text on the whole canvas (`key` `"page"`, `box` nil). Search
+  indexes the same pieces (`GlamScribe.Search`), so a hit's id and box are
+  its annotation's.
+  """
+  def segments(record) do
+    regions =
       for %{"text" => t, "bbox" => [x, y, w, h]} = r <- record["regions"] || [],
           is_binary(t),
-          w > 0 and h > 0 do
-        annotation(
-          "#{id_base}/annotation/#{r["id"]}",
-          t,
-          language,
-          "#{canvas}#xywh=#{x},#{y},#{w},#{h}"
-        )
-      end
+          w > 0 and h > 0,
+          do: %{key: r["id"], text: t, box: {x, y, w, h}, label: r["label"]}
 
     cond do
-      region_annos != [] -> region_annos
+      regions != [] -> regions
       record["text"] in [nil, ""] -> []
-      true -> [annotation("#{id_base}/annotation/page", record["text"], language, canvas)]
+      true -> [%{key: "page", text: record["text"], box: nil, label: nil}]
     end
   end
 
