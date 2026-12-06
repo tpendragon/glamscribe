@@ -124,7 +124,11 @@ defmodule GlamScribe.Adjudicate do
     model = Keyword.get(opts, :model, "gemini-4-neon")
 
     conventions =
-      Keyword.get(opts, :conventions, "diplomatic; original spelling; struck text omitted")
+      Keyword.get(
+        opts,
+        :conventions,
+        "diplomatic; original spelling; legible struck-through text included as ⟦optional⟧"
+      )
 
     with {:ok, img} <-
            IIIF.fetch_image(

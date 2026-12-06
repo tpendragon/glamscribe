@@ -3,15 +3,32 @@ defmodule GlamScribe.HtmlTextTest do
 
   import GlamScribe.HtmlText, only: [to_text: 1]
 
+  doctest GlamScribe.HtmlText
+
   test "plain text passes through" do
     assert to_text("just text") == "just text"
     assert to_text("") == ""
   end
 
-  test "<del> content is removed, including multi-line and attributes" do
-    assert to_text("keep <del>gone</del>this") == "keep this"
-    assert to_text("a<DEL class=\"x\">one\ntwo</DEL>b") == "ab"
-    assert to_text("<del>x</del> mid <del>y</del>") == "mid"
+  test "struck-through text is kept, the marks dropped (multi-line, attributes)" do
+    assert to_text("keep <del>struck</del> this") == "keep struck this"
+    assert to_text("a <DEL class=\"x\">one\ntwo</DEL> b") == "a one\ntwo b"
+    assert to_text("<del>x</del> mid <del>y</del>") == "x mid y"
+    assert to_text("<p>Hotel <del>Malherbe</del></p>") == "Hotel Malherbe"
+  end
+
+  test "typewriter strike-overs are dropped, the words under them kept" do
+    assert to_text("a <del>xxx valuable xxx</del> b") == "a valuable b"
+    assert to_text("a <del>XXXX</del> b <del>///</del> c <del>===</del> d") == "a  b  c  d"
+    # an x that is part of a word stays
+    assert to_text("<del>xx-ray box</del>") == "xx-ray box"
+  end
+
+  test "Markdown strikethrough loses its marks, not its words" do
+    assert to_text("at No ~~Direct, in~~ the Landing") == "at No Direct, in the Landing"
+    # stray tildes aren't strikethrough
+    assert to_text("~~~ ~ ~p~ ~~ ~ 2~~~~") == "~~~ ~ ~p~ ~~ ~ 2~~~~"
+    assert to_text("approx ~~ 5") == "approx ~~ 5"
   end
 
   test "images and Image/Figure/Picture/Diagram-labeled divs are removed" do

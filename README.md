@@ -204,8 +204,11 @@ browser models): `docs/EVALS.md`.
 transcriptions (diplomatic, reading order; see `*.notes.txt`). Each run is
 stored in the DB and as `evals/runs/<ts>_<id>_<pipeline>.json`.
 Ground-truth markup: `[?]` = uncertain/illegible (ignored by the metric);
-`⟦…⟧` = optional text (e.g. legible but struck/cancelled) — outputs are scored
-with and without it and the better variant counts.
+`⟦…⟧` = optional text (e.g. legible but struck/cancelled) — each span counts
+or not, whichever scores better, so outputs are never penalised for keeping
+or leaving it out. Readings keep struck-through text (`GlamScribe.HtmlText`:
+Chandra's `<del>`, Markdown `~~…~~`), so mark legible struck words `⟦…⟧`
+rather than omitting them.
 Metrics (`GlamScribe.Metrics`): CER/WER (order-sensitive), bag-of-words F1
 (order-insensitive — high F1 + high CER ⇒ reading-order problem), and
 `cer_w` (character-weighted CER across pages, the headline number).

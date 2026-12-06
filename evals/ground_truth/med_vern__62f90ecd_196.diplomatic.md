@@ -35,4 +35,4 @@ shuld become in his tyme as reed as eny blode in toke
 nyng of gret mortalite of peuple And that was well
 knowen when the scottis were slayne ¶ And sith saide
 Merlyn that the dragon shuld norysshe a ffox that shuld
-meve wer ayenst hym And it shuld not this tyme
+meve ⟦were⟧ wer ayenst hym And it shuld not this tyme

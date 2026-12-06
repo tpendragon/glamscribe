@@ -1,13 +1,19 @@
 defmodule GlamScribe.HtmlText do
   @moduledoc """
   Converts the HTML some OCR models emit (Chandra, olmOCR-style) to the
-  plain reading-order text we store. Struck-through text (`<del>`) and image
-  descriptions are dropped; block tags become paragraph breaks.
+  plain reading-order text we store. Image descriptions are dropped; block
+  tags become paragraph breaks.
+
+  Struck-through text is kept (`struck/1`): crossed-out entries on cards,
+  ledgers and drafts are often what a reader is looking for, and the
+  evals' ground truth marks legible struck text optional (`⟦…⟧`,
+  `GlamScribe.Metrics.score/2`), so a reading with or without it scores
+  the same.
   """
 
   def to_text(html) do
     html
-    |> String.replace(~r/<del\b[^>]*>.*?<\/del>/isu, "")
+    |> struck()
     |> String.replace(~r/<img\b[^>]*>/iu, "")
     |> String.replace(
       ~r/<div[^>]*data-label="(Image|Figure|Picture|Diagram)"[^>]*>.*?<\/div>/isu,
@@ -23,6 +29,33 @@ defmodule GlamScribe.HtmlText do
     |> String.replace(~r/\n{3,}/u, "\n\n")
     |> String.trim()
   end
+
+  @doc ~S"""
+  Struck-through text (`<del>…</del>`, Markdown `~~…~~`) as plain text: the
+  words kept, the marks gone, and typewriter strike-overs (`xxx`, `///`)
+  dropped, since they cover the text rather than being it.
+
+      iex> GlamScribe.HtmlText.struck("Hotel <del>Malherbe</del> 30")
+      "Hotel Malherbe 30"
+      iex> GlamScribe.HtmlText.struck("at No ~~Direct, in~~ the Landing")
+      "at No Direct, in the Landing"
+      iex> GlamScribe.HtmlText.struck("a <del>xxx sentiment xxx</del> b <del>xxxx</del> c")
+      "a sentiment b  c"
+  """
+  def struck(text) do
+    text
+    |> String.replace(~r/<del\b[^>]*>(.*?)<\/del>/isu, fn m ->
+      [_, inner] = Regex.run(~r/<del\b[^>]*>(.*?)<\/del>/isu, m)
+      strike_overs(inner)
+    end)
+    |> String.replace(~r/(?<!~)~~(?=[^~\s])(.+?)(?<=[^~\s])~~(?!~)/su, fn m ->
+      m |> binary_part(2, byte_size(m) - 4) |> strike_overs()
+    end)
+  end
+
+  # runs of x, / or = typed over a word: the strike-over, not text
+  defp strike_overs(s),
+    do: s |> String.replace(~r/(?<!\S)(?:[xX]{2,}|\/{2,}|={2,})(?!\S)/u, "") |> String.trim()
 
   defp unescape(s) do
     s

@@ -49,9 +49,8 @@ defmodule GlamScribe.Metrics do
 
     if String.contains?(ref, "⟦") do
       ref
-      |> optional_variants()
-      |> Enum.map(&do_score_reordered(hyp, &1))
-      |> Enum.min_by(& &1.cer_ro)
+      |> best_reading(&do_score_reordered(hyp, &1).cer_ro)
+      |> then(&do_score_reordered(hyp, &1))
     else
       do_score_reordered(hyp, ref)
     end
@@ -121,15 +120,15 @@ defmodule GlamScribe.Metrics do
 
   @doc """
   Score `hyp` against `ref`. Ground truth may mark OPTIONAL text with ⟦…⟧
-  (e.g. legible text that was cancelled/struck through): the output is scored
-  against the reference both with and without the optional spans, and the
-  better result is returned — so including or omitting it is never penalized.
+  (e.g. legible text that was cancelled/struck through): each optional span
+  counts or not, whichever scores better (`best_reading/2`) — so including
+  or omitting it is never penalized, span by span.
   """
   def score(hyp, ref) do
     ref = ref || ""
 
     if String.contains?(ref, "⟦") do
-      ref |> optional_variants() |> Enum.map(&do_score(hyp, &1)) |> Enum.min_by(& &1.cer)
+      ref |> best_reading(&do_score(hyp, &1).cer) |> then(&do_score(hyp, &1))
     else
       do_score(hyp, ref)
     end
@@ -180,7 +179,7 @@ defmodule GlamScribe.Metrics do
   """
   def closest_reading(hyp, ref) when is_binary(ref) do
     if String.contains?(ref, "⟦") do
-      ref |> optional_variants() |> Enum.min_by(&do_score(hyp, &1).cer)
+      best_reading(ref, &do_score(hyp, &1).cer)
     else
       ref
     end
@@ -188,12 +187,64 @@ defmodule GlamScribe.Metrics do
 
   def closest_reading(_hyp, ref), do: ref
 
-  @doc "The two readings of a reference with ⟦optional⟧ spans: kept and removed."
-  def optional_variants(ref) do
-    [
-      String.replace(ref, ~r/[⟦⟧]/u, ""),
-      ref |> String.replace(~r/⟦.*?⟧/su, "") |> String.replace(~r/[ \t]{2,}/u, " ")
-    ]
+  @doc """
+  The two readings of a reference with ⟦optional⟧ spans: kept and removed.
+
+      iex> GlamScribe.Metrics.optional_variants("a ⟦b⟧ c")
+      ["a b c", "a c"]
+  """
+  def optional_variants(ref), do: [reading(ref, :all), reading(ref, MapSet.new())]
+
+  @doc """
+  The reading of `ref` (⟦optional⟧ spans each kept or dropped) with the
+  lowest `cost`: all spans kept, then each dropped in turn when that lowers
+  the cost (one pass, so a page with n spans costs n + 2 scorings, not
+  2ⁿ), or all dropped if that's lower still. A reading that keeps some
+  struck words and not others isn't held to all-or-nothing. (Greedy, so
+  two spans whose words resemble each other can be mis-chosen; struck
+  words rarely do.)
+
+      iex> cost = &GlamScribe.Metrics.score("took quarters was billeted at C.V.D.", &1).cer
+      iex> GlamScribe.Metrics.best_reading("took quarters ⟦was billeted⟧ at ⟦Carl Van Doren⟧ C.V.D.", cost)
+      "took quarters was billeted at C.V.D."
+  """
+  def best_reading(ref, cost) do
+    spans = ref |> spans() |> Enum.filter(&match?({:opt, _, _}, &1)) |> Enum.map(&elem(&1, 1))
+    all = MapSet.new(spans)
+
+    {kept, kept_cost} =
+      Enum.reduce(spans, {all, cost.(reading(ref, all))}, fn i, {keep, c} ->
+        without = MapSet.delete(keep, i)
+        c2 = cost.(reading(ref, without))
+        if c2 < c, do: {without, c2}, else: {keep, c}
+      end)
+
+    none = reading(ref, MapSet.new())
+    if cost.(none) < kept_cost, do: none, else: reading(ref, kept)
+  end
+
+  # the reference as text and numbered optional spans
+  defp spans(ref) do
+    ~r/⟦(.*?)⟧/su
+    |> Regex.split(ref, include_captures: true)
+    |> Enum.map_reduce(0, fn
+      "⟦" <> _ = span, i ->
+        {{:opt, i, span |> String.trim_leading("⟦") |> String.trim_trailing("⟧")}, i + 1}
+
+      text, i ->
+        {{:text, text}, i}
+    end)
+    |> elem(0)
+  end
+
+  defp reading(ref, keep) do
+    ref
+    |> spans()
+    |> Enum.map_join(fn
+      {:text, t} -> t
+      {:opt, i, t} -> if keep == :all or MapSet.member?(keep, i), do: t, else: ""
+    end)
+    |> then(&if(keep == :all, do: &1, else: String.replace(&1, ~r/[ \t]{2,}/u, " ")))
   end
 
   defp do_score(hyp, ref) do

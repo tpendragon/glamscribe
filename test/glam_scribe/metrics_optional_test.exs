@@ -2,6 +2,8 @@ defmodule GlamScribe.MetricsOptionalTest do
   use ExUnit.Case, async: true
   alias GlamScribe.Metrics
 
+  doctest Metrics, only: [optional_variants: 1, best_reading: 2]
+
   @ref "⟦Carl Van Doren\n41 Central Park West⟧\n\nWashington crossed the Delaware."
 
   test "including optional (cancelled) text is not penalized" do
@@ -22,6 +24,16 @@ defmodule GlamScribe.MetricsOptionalTest do
     ref = "Collector of ⟦the⟧ Customs Collection District"
     assert Metrics.score("Collector of Customs Collection District", ref).cer == 0.0
     assert Metrics.score("Collector of the Customs Collection District", ref).cer == 0.0
+  end
+
+  test "each optional span counts on its own: some kept, some not" do
+    ref = "who took quarters ⟦was billeted⟧ at her house. ⟦Carl Van Doren⟧ C.V.D."
+    assert Metrics.score("who took quarters was billeted at her house. C.V.D.", ref).cer == 0.0
+    assert Metrics.score("who took quarters at her house. Carl Van Doren C.V.D.", ref).cer == 0.0
+    assert Metrics.score_reordered("who took quarters at her house. C.V.D.", ref).cer_ro == 0.0
+
+    assert Metrics.closest_reading("who took quarters at her house. Carl Van Doren C.V.D.", ref) ==
+             "who took quarters at her house. Carl Van Doren C.V.D."
   end
 
   test "reordered scoring honors optional spans" do
