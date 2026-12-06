@@ -1,7 +1,7 @@
 // node --test browser_worker/test/*.test.mjs   (ocr.js's pure helpers; no browser)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-const { dryPenalties, DRY_DEFAULTS, repeatsAtEnd, loopCut, MODELS } = await import("../ocr.js");
+const { dryPenalties, DRY_DEFAULTS, repeatsAtEnd, loopCut, MODELS, hasNaN, nanWatch } = await import("../ocr.js");
 
 const { multiplier: m, base: b } = DRY_DEFAULTS;
 
@@ -72,4 +72,30 @@ test("a looped read is cut after the first copy of its block", () => {
   // a read that is nothing but the loop keeps one block
   const all = [...prompt, ...Array(30).fill(block).flat()];
   assert.deepEqual(all.slice(prompt.length, loopCut(all, prompt.length)), block);
+});
+
+test("a GPU computing NaN reads 1024 copies of token 0 (\"!\"), cut to one: the loop check's \"!\" pages", () => {
+  // greedy argmax over NaN logits is token 0 every step
+  const prompt = [7, 7, 7];
+  const bang = [...prompt, ...Array(1024).fill(0)];
+  assert.ok(repeatsAtEnd(bang, prompt.length));
+  assert.deepEqual(bang.slice(prompt.length, loopCut(bang, prompt.length)), [0]);
+});
+
+test("hasNaN finds a NaN anywhere in the logits; infinities aren't NaN", () => {
+  assert.ok(hasNaN(new Float32Array([0, 1, NaN])));
+  assert.ok(hasNaN(new Float32Array(4).fill(NaN)));
+  assert.ok(!hasNaN(new Float32Array([0, -Infinity, Infinity, 3])));
+  assert.ok(!hasNaN(new Float32Array(0)));
+});
+
+test("nanWatch stops a read at its first NaN logits, and leaves good ones alone", () => {
+  const w = nanWatch();
+  const good = [{ data: new Float32Array([1, 2, 3]) }];
+  assert.equal(w.processor([[1n, 2n]], good), good);
+  assert.deepEqual(w.stop._call([[1n, 2n]]), [false]);
+  assert.equal(w.seen.nan, false);
+  w.processor([[1n, 2n]], [{ data: new Float32Array([NaN, NaN, NaN]) }]);
+  assert.equal(w.seen.nan, true);
+  assert.deepEqual(w.stop._call([[1n, 2n, 0n]]), [true]);
 });

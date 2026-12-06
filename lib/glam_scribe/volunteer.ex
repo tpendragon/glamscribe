@@ -85,6 +85,17 @@ defmodule GlamScribe.Volunteer do
   def untrusted_replication, do: Keyword.get(config(), :untrusted_replication, 1)
 
   @doc """
+  How many degenerate readings (`GlamScribe.Quality.degenerate?/1`: no
+  letter or digit, like the "!" a GPU computing NaN produces) a page turns
+  away before it takes one (`degenerate_retries`, default 2). A rejected
+  reading sends the page straight back to the queue, for other volunteers
+  (never its reader again); the cap keeps a page whose only marks really
+  are punctuation, or an empty sheet a model reads as "...", from going
+  round every volunteer.
+  """
+  def degenerate_retries, do: Keyword.get(config(), :degenerate_retries, 2)
+
+  @doc """
   Live leases one worker may hold at once (`max_leases: [browser: 2,
   trusted: 8]`): self-registered (browser-only) tokens and trusted ones
   (admin-issued, operator-configured). A lease beyond the cap releases the
@@ -1045,6 +1056,11 @@ defmodule GlamScribe.Volunteer do
   `untrusted_replication/0`, so it is only accepted once another reading
   agrees. Returns `{:ok, contribution}` or `{:error, reason}`.
 
+  A degenerate reading (no letter or digit, `GlamScribe.Quality.degenerate?/1`)
+  of open work is stored with status `rejected` and the page offered again
+  (up to `degenerate_retries/0` times a page), so `{:ok, contribution}`
+  can carry a rejected contribution.
+
   The CER comparisons a submission needs (against a gold page's known
   text, or against the page's other readings) are bounded
   (`GlamScribe.Metrics.bounded_cer/2`) and computed before the transaction,
@@ -1084,9 +1100,11 @@ defmodule GlamScribe.Volunteer do
               {:error, cs} -> Repo.rollback(cs)
             end
 
-          if gold?,
-            do: score_gold(page, worker, attrs, scores),
-            else: record_reading(page, worker, attrs, untrusted?, scores)
+          cond do
+            gold? -> score_gold(page, worker, attrs, scores)
+            turn_away?(page, attrs) -> reject_reading(page, worker, attrs)
+            true -> record_reading(page, worker, attrs, untrusted?, scores)
+          end
       end
     end)
     |> tap(fn
@@ -1099,7 +1117,8 @@ defmodule GlamScribe.Volunteer do
         # a finished page's text can tell an item's language when its
         # catalog record doesn't
         if c.status == "accepted", do: GlamScribe.ItemLanguage.update(item_id)
-        broadcast(c)
+        # (the activity feed leaves rejected readings out)
+        if c.status != "rejected", do: broadcast(c)
 
       _ ->
         :ok
@@ -1202,6 +1221,34 @@ defmodule GlamScribe.Volunteer do
 
     settle(Repo.reload!(page), scores)
     Repo.reload!(c)
+  end
+
+  # a degenerate reading (Quality.degenerate?/1), while the page has turned
+  # away fewer than `degenerate_retries/0` readings
+  defp turn_away?(page, attrs) do
+    GlamScribe.Quality.degenerate?(attrs["text"]) and
+      Repo.aggregate(
+        from(c in Contribution, where: c.page_id == ^page.id and c.status == "rejected"),
+        :count
+      ) < degenerate_retries()
+  end
+
+  # Kept as a rejected reading (the evidence: worker, device, raw output),
+  # which doesn't count toward the page's replication and keeps its reader
+  # from leasing the page again; the page goes straight back to the queue.
+  defp reject_reading(page, worker, attrs) do
+    Logger.warning(
+      "volunteer #{worker}: degenerate reading of page #{page.id} " <>
+        "(#{inspect(String.slice(attrs["text"], 0, 20))}) rejected"
+    )
+
+    c = insert_contribution(page, worker, Map.put(attrs, "status", "rejected"))
+
+    from(p in Page, where: p.id == ^page.id)
+    |> Repo.update_all(set: [leased_by: nil, lease_expires_at: nil])
+
+    settle(Repo.reload!(page))
+    c
   end
 
   # A validated submission as it's stored: cleaned (`clean/1`), with the

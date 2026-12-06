@@ -33,6 +33,8 @@ defmodule GlamScribeWeb.Api.WorkController do
           409 {"error": "not_leased" | "lease_expired" | "already_settled" | "unrouted"}
           403 {"error": "pipeline_not_allowed"}   browser-only token, non-browser route
           422 {"error": "pipeline_mismatch"} | {"error": "invalid_submission", "details": {...}}
+          422 {"error": "degenerate_reading", "id"}  no letter or digit (a GPU computing NaN
+              reads every page as "!"): kept as rejected, the page offered to others
         route result: {"task": "route", "raw": {...}} or
                       {"task": "route", "classification": {"scripts", "material", "layout",
                                                            "has_text", "rotate", ...}}
@@ -155,12 +157,21 @@ defmodule GlamScribeWeb.Api.WorkController do
 
     with {:ok, id} <- parse_id(page_id),
          {:ok, c} <- Volunteer.submit(conn.assigns.worker, id, attrs, opts) do
-      # a gold (hidden test) page reports like any fresh submission
-      status = if c.status == "gold", do: "submitted", else: c.status
-      conn |> put_status(201) |> json(%{id: c.id, status: status})
+      respond_submitted(conn, c)
     else
       error -> error_response(conn, error)
     end
+  end
+
+  # a degenerate reading ("!" from a GPU computing NaN) was kept as
+  # rejected and the page offered to others
+  defp respond_submitted(conn, %{status: "rejected", id: id}),
+    do: conn |> put_status(422) |> json(%{error: "degenerate_reading", id: id})
+
+  defp respond_submitted(conn, c) do
+    # a gold (hidden test) page reports like any fresh submission
+    status = if c.status == "gold", do: "submitted", else: c.status
+    conn |> put_status(201) |> json(%{id: c.id, status: status})
   end
 
   defp parse_id(s) do

@@ -163,6 +163,31 @@ function loopStop(promptLen) {
   return new Stop();
 }
 
+// Whether a logits array holds a NaN. Some GPUs (a WebGPU driver or adapter
+// bug, or an fp16 overflow) compute NaN logits for every step; greedy
+// decoding then picks token 0 each time (transformers.js's argmax never
+// finds a value greater than NaN), which is "!" in the Qwen tokenizers, and
+// the loop check (repeatsAtEnd) only stops it after 1024 tokens, cut to a
+// reading of "!" (GlamScribe.Quality.degenerate?/1 on the coordinator).
+export function hasNaN(data) {
+  for (let i = 0; i < data.length; i++) if (data[i] !== data[i]) return true;
+  return false;
+}
+
+// A logits processor and a stopping criterion that end a read at its first
+// NaN logits, instead of minutes of "!" (`seen.nan` says it happened).
+export function nanWatch() {
+  const seen = { nan: false };
+  const processor = (inputIds, logits) => {
+    for (let b = 0; b < inputIds.length && !seen.nan; b++) if (hasNaN(logits[b].data)) seen.nan = true;
+    return logits;
+  };
+  const Stop = class extends StoppingCriteria {
+    _call(input_ids) { return input_ids.map(() => seen.nan); }
+  };
+  return { seen, processor, stop: new Stop() };
+}
+
 // DRY ("don't repeat yourself"), llama.cpp's repetition sampler, for greedy
 // decoding: a token that would extend a repeat of the text so far by its
 // L-th token (L >= allowedLength) loses multiplier * base^(L - allowedLength)
@@ -302,10 +327,12 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
     });
     const promptLen = inputs.input_ids.dims.at(-1);
     // DRY: the model's `dry` settings, or the caller's (false: off)
-    const logits_processor = dry ? [dryProcessor(promptLen, (breakers ??= dryBreakers(processor.tokenizer)), dry)] : null;
+    // (the NaN check first, on the model's own logits)
+    const nan = nanWatch();
+    const logits_processor = [nan.processor,
+      ...(dry ? [dryProcessor(promptLen, (breakers ??= dryBreakers(processor.tokenizer)), dry)] : [])];
     const out = await vlm.generate({ ...inputs, max_new_tokens: maxNewTokens, do_sample: false, streamer,
-                                     stopping_criteria: [loopStop(promptLen)],
-                                     ...(logits_processor ? { logits_processor } : {}) });
+                                     stopping_criteria: [loopStop(promptLen), nan.stop], logits_processor });
     const t2 = performance.now();
 
     // a read stopped in a loop keeps one copy of what it repeated
@@ -320,6 +347,8 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
       prompt_tokens: promptLen,
       new_tokens: nTokens,
       ...(cut < ids.length ? { looped: true } : {}),
+      // the GPU computed NaN: the text is garbage (the coordinator refuses it)
+      ...(nan.seen.nan ? { nan_logits: true } : {}),
       preprocess_ms: t1 - t0,
       first_token_ms: (firstTokenAt ?? t2) - t1,
       decode_ms,
@@ -343,10 +372,10 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
     if (!toRead.size) {
       const r = await recognize(bitmap, { maxSide: pageMax, maxNewTokens: 2048 });
       return { text: r.text, regions: regions.map((x) => ({ ...x, text: null })), new_tokens: r.new_tokens,
-               elapsed_ms: performance.now() - t0, whole_page: true };
+               elapsed_ms: performance.now() - t0, whole_page: true, ...(r.nan_logits ? { nan_logits: true } : {}) };
     }
     const out = [];
-    let tokens = 0;
+    let tokens = 0, nanLogits = false;
     for (const r of [...regions].sort((a, b) => a.order - b.order)) {
       if (!toRead.has(r)) { out.push({ ...r, text: null }); continue; }
       const [x1, y1, x2, y2] = r.bbox;
@@ -354,10 +383,12 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
                     Math.min(bitmap.width, x2 + pad), Math.min(bitmap.height, y2 + pad)].map(Math.round);
       const res = await recognize(bitmap, { maxSide: cropMax, maxPixels: cropPixels, maxNewTokens, crop });
       tokens += res.new_tokens;
+      nanLogits ||= !!res.nan_logits;
       out.push({ ...r, text: res.text.trim(), ms: Math.round(res.elapsed_ms), new_tokens: res.new_tokens });
     }
     const text = out.map((r) => r.text).filter(Boolean).join("\n\n");
-    return { text, regions: out, new_tokens: tokens, elapsed_ms: performance.now() - t0 };
+    return { text, regions: out, new_tokens: tokens, elapsed_ms: performance.now() - t0,
+             ...(nanLogits ? { nan_logits: true } : {}) };
   }
 
   // let the model go: its sessions' GPU buffers aren't freed by garbage

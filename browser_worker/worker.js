@@ -497,6 +497,11 @@ async function run(cfg, state = {}) {
       }
     }
 
+    // a GPU computing NaN reads every page as "!": say so (the coordinator
+    // refuses the reading and offers the page to someone else)
+    if (r.nan_logits) say(`page ${unit.page_id}: the GPU returned invalid numbers (NaN), so this reading is ` +
+      `garbage; this browser's GPU may not run ${MODELS[hosting].label.split(" (")[0]} correctly`);
+
     // 4. submit the result
     const res = await post(`/api/v1/leases/${unit.page_id}`, {
       text: r.text,

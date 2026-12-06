@@ -18,6 +18,28 @@ defmodule GlamScribe.QualityTest do
     end
   end
 
+  describe "degenerate?/1" do
+    test "a reading with characters but no letter or digit is degenerate" do
+      for t <- ["!", "!!!!", " !\n", "...\n...", "* * *", "\u2014"],
+          do: assert(Quality.degenerate?(t), inspect(t))
+    end
+
+    test "empty readings, real text in any script, and numbers alone are not" do
+      for t <- [
+            "",
+            "  \n",
+            nil,
+            "14",
+            "A",
+            "No! No!! No!!!",
+            "\u4e09\u5341\u4e8c",
+            "\u05e9\u05dc\u05d5\u05dd",
+            "Ⅳ"
+          ],
+          do: refute(Quality.degenerate?(t), inspect(t))
+    end
+  end
+
   describe ":truncated" do
     test "flags truncated or aborted results" do
       assert :truncated in Quality.assess(%{text: @prose, truncated: true}).flags

@@ -76,6 +76,20 @@ defmodule GlamScribe.Quality do
               header footer caption figure_title footnote reference aside_text)
 
   @doc """
+  A reading with characters but not one letter or digit, in any script:
+  only punctuation, symbols or marks ("!", "...", "* * *"). No page reads
+  like that; it's what a broken run produces. A GPU whose logits come back
+  NaN makes greedy decoding pick token 0 every step, and token 0 of the
+  Qwen tokenizers (LightOnOCR, Chandra) is "!": the loop is cut to one
+  copy, so the whole reading is "!". An empty reading isn't degenerate (a
+  blank page has no text).
+  """
+  def degenerate?(text) when is_binary(text),
+    do: String.trim(text) != "" and not Regex.match?(~r/[\p{L}\p{N}]/u, text)
+
+  def degenerate?(_), do: false
+
+  @doc """
   Detects runaway decoding: a short unit repeated many times in a row, or
   output that compresses suspiciously well.
   """

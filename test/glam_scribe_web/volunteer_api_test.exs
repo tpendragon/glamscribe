@@ -92,6 +92,19 @@ defmodule GlamScribeWeb.VolunteerApiTest do
     assert [%{"bbox" => [0, 0, 10, 10]}] = record["regions"]
   end
 
+  @tag :capture_log
+  test "a degenerate reading (\"!\") is a 422 and the page goes back to the queue",
+       %{conn: conn} do
+    unit = conn |> authed() |> post(~p"/api/v1/leases", @hosts) |> json_response(200)
+    body = %{"text" => "!", "pipeline" => "glm-gguf"}
+    resp = build_conn() |> authed() |> post(~p"/api/v1/leases/#{unit["page_id"]}", body)
+    assert %{"error" => "degenerate_reading", "id" => id} = json_response(resp, 422)
+    assert Repo.get!(Volunteer.Contribution, id).status == "rejected"
+
+    page = Repo.get!(Page, unit["page_id"])
+    assert page.status == "offered" and is_nil(page.leased_by)
+  end
+
   test "invalid result is 422, unknown page 404", %{conn: conn} do
     unit = conn |> authed() |> post(~p"/api/v1/leases", @hosts) |> json_response(200)
     bad = build_conn() |> authed() |> post(~p"/api/v1/leases/#{unit["page_id"]}", %{"text" => ""})
