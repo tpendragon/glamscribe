@@ -1,0 +1,236 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "prompt": null,
+  "load_ms": 8839.019999980927,
+  "results": [
+    {
+      "spec": "en_handwriting__10306b62_000",
+      "text": "<div data-bbox=\"585 51 937 207\" data-label=\"Text\"><p>115 Forest Avenue 30-<br/>Ottawa, Canada,<br/>6<sup>th</sup> May 1901.</p></div><div data-bbox=\"532 221 656 265\" data-label=\"Text\"><p>Dear Sir,</p></div><div data-bbox=\"514 252 962 759\" data-label=\"Text\"><p>Yours of 29<sup>th</sup> ult. arrived<br/>to hand and in reply permit-<br/>me to say that the subscription<br/>price per annum of the \"Ottawa<br/>News\" is $5.04. The publica-<br/>tion of which is at present<br/>suspended and on its con-<br/>tinuance I will mail<br/>you a copy. I am sending<br/>you a copy of the 2<sup>nd</sup> issue.<br/>I am sorry to say that the<br/>earlier numbers are all gone.</p></div><div data-bbox=\"519 766 954 948\" data-label=\"Text\"><p>Regarding Grammar<br/>and Dictionary in the Mohawk<br/>language, I might say that<br/>after considerable inquiry</p></div><div data-bbox=\"288 921 412 952\" data-label=\"Page-Footer\"><p>AM 2013-98</p></div>",
+      "image_size": [
+        1752,
+        1484
+      ],
+      "prompt_tokens": 2975,
+      "new_tokens": 365,
+      "preprocess_ms": 802.3999999761581,
+      "first_token_ms": 47405.660000026226,
+      "decode_ms": 64300.76999998093,
+      "tok_per_s": 5.660896440277589,
+      "elapsed_ms": 112508.82999998331,
+      "stage_ms": {
+        "vision_encoder": 34526,
+        "embed_tokens": 7340,
+        "prefill": 12483,
+        "decode": 56216,
+        "decode_calls": 364
+      }
+    },
+    {
+      "spec": "en_handwriting__2784a5f4_020",
+      "text": "<div data-bbox=\"875 42 908 62\" data-label=\"Page-Header\">13</div><div data-bbox=\"47 56 956 972\" data-label=\"Text\"><p>Marched 24 Miles -<br/>The clouds all day<br/>were very heavy, but yet<br/>beautiful - one Mule<br/>gave out - Received<br/>a note from A' Bannon<br/>stating that he only<br/>invoiced 57 Miles, this<br/>releases Reynolds to<br/>drives from the charge<br/>of losing a mule which<br/>passed a part of the<br/>afternoon in admiring<br/>two Bulls on different<br/>sides of the stream, making<br/>the least fly, and uttering<br/>deep mouthed defiance<br/>neither would drop his</p></div>",
+      "image_size": [
+        1301,
+        1998
+      ],
+      "prompt_tokens": 2987,
+      "new_tokens": 197,
+      "preprocess_ms": 1073.2649999856949,
+      "first_token_ms": 43538.485000014305,
+      "decode_ms": 21149.62000000477,
+      "tok_per_s": 9.267305984691724,
+      "elapsed_ms": 65761.37000000477,
+      "stage_ms": {
+        "vision_encoder": 32332,
+        "embed_tokens": 682,
+        "prefill": 11168,
+        "decode": 20034,
+        "decode_calls": 196
+      }
+    },
+    {
+      "spec": "en_typescript__01bb465c_002",
+      "text": "<div data-bbox=\"260 196 771 243\" data-label=\"Section-Header\"><p>Sixtieth Meeting of the Economic and Financial Group<br/>Council on Foreign Relations<br/>November 18, 1944</p></div><div data-bbox=\"173 272 848 335\" data-label=\"Text\"><p>The Economic and Financial Group of the War and Peace Studies Project held its sixtieth meeting at 4:30 P.M., on November 18, 1944 at 45 East 65th Street, New York. The agenda is attached hereto (Appendix II).</p></div><div data-bbox=\"172 350 907 426\" data-label=\"Text\"><p>Present were: Jacob Viner, joint rapporteur, presiding; Arthur D. Gayer, research secretary; Percy W. Bidwell; Edwin F. Chiniund; Lauchlin Currie; William Diebold, Jr.; Calvin B. Hoover; Winfield W. Riefler; Eugene Staley; Leroy D. Stinebower; Richard C. Snyder. Discussion continued after dinner until 10:30 P.M.</p></div><div data-bbox=\"605 457 780 473\" data-label=\"Text\"><p>Richard C. Snyder</p></div><div data-bbox=\"576 487 817 504\" data-label=\"Text\"><p>Administrative Secretary</p></div>",
+      "image_size": [
+        1429,
+        1819
+      ],
+      "prompt_tokens": 3010,
+      "new_tokens": 356,
+      "preprocess_ms": 863.3800000548363,
+      "first_token_ms": 43027.45999997854,
+      "decode_ms": 58031.685000002384,
+      "tok_per_s": 6.117347790262947,
+      "elapsed_ms": 101922.52500003576,
+      "stage_ms": {
+        "vision_encoder": 32394,
+        "embed_tokens": 4485,
+        "prefill": 10599,
+        "decode": 52432,
+        "decode_calls": 355
+      }
+    },
+    {
+      "spec": "en_typescript__0bd74fd1_004",
+      "text": "<div data-bbox=\"52 49 886 101\" data-label=\"Text\"><p>An ordinance to regulate the delivery and distribution of posters, pamphlets, circulars, hand bills, advertisements and papers.</p></div><div data-bbox=\"52 145 926 196\" data-label=\"Text\"><p>Be It Ordained, by the Township Committee of the Township of Florence, in the County of Burlington.</p></div><div data-bbox=\"52 240 946 709\" data-label=\"Text\"><p>1. It shall be unlawful to scatter or throw upon the streets, sidewalks, alleys, or public places, or tack or nail upon any telegraph, telephone or trolley poles or trees, in the Township of Florence, any posters, pamphlets, circulars, hand-bills, advertisements or paper, or to scatter or throw the same in or upon any porch, step, stoop, or vestibule of any building, or upon the yard or lot fronting or bordering on the streets, alleys, or public places aforesaid, under the penalty by fine not exceeding $100, to be determined by the justice before whom the proceedings shall be instituted, and such justice may commit the defendant to the County Jail until the fine be paid, with costs or until he be otherwise discharged according to law; provided, nothing herein shall be construed to prevent the delivery or distribution of posters, pamphlets, circulars, hand-bills, or advertisements enclosed in envelopes, or to apply to the delivery of same individuals personally, or to the issue, circulation and sale of newspapers.</p></div><div data-bbox=\"60 721 886 772\" data-label=\"Text\"><p>Ordained and enacted into an ordinance this 28th day of June, 1909.</p></div><div data-bbox=\"467 783 847 819\" data-label=\"Text\"><p>(3) Chester Fumons<br/>Chairman of Township Committee</p></div><div data-bbox=\"60 815 368 850\" data-label=\"Text\"><p>Attest: Charles B. Green<br/>Township Clerk</p></div><div data-bbox=\"60 863 342 882\" data-label=\"Text\"><p>Adopted June 28th 1909</p></div>",
+      "image_size": [
+        1434,
+        1814
+      ],
+      "prompt_tokens": 3010,
+      "new_tokens": 548,
+      "preprocess_ms": 1551.5799999833107,
+      "first_token_ms": 48152.02500003576,
+      "decode_ms": 108961.844999969,
+      "tok_per_s": 5.0201058911966445,
+      "elapsed_ms": 158665.44999998808,
+      "stage_ms": {
+        "vision_encoder": 35645,
+        "embed_tokens": 15648,
+        "prefill": 12444,
+        "decode": 91505,
+        "decode_calls": 547
+      }
+    },
+    {
+      "spec": "eu_print__05fd651f_001",
+      "text": "<div data-bbox=\"37 40 282 72\" data-label=\"Section-Header\"><h2>FRIEDHOFSKINDER</h2></div><div data-bbox=\"35 86 308 223\" data-label=\"Text\"><p>„Limpieza de nicho, por favor!“ (Einmal die Grabnische putzen, bitte!). Mit diesen Worten beginnt der Arbeitstag des kleinen Juan. Mit schwerer Leiter bepackt geht er der Kundschaft hinterher. Im hintersten Bereich des historischen Friedhofs ist die Grabnische - nur durch die Leiter zu erreichen.</p></div><div data-bbox=\"35 224 310 324\" data-label=\"Text\"><p>Juan muss frische Blumen in die Grabnische stellen, einen Krug frisches Wasser für den Toten holen – so ist es Brauch in Bolivien - noch schnell die Scheiben putzen, die Leiter zum Ausgang bringen und auf neue „Kundschaft“ warten.</p></div><div data-bbox=\"8 338 244 568\" data-label=\"Image\"><img alt=\"A young boy, Juan, is shown cleaning a grave niche in a cemetery. He is using a long pole to reach into the niche, which is high up. The background shows other graves and greenery.\"/></div><div data-bbox=\"32 579 308 739\" data-label=\"Text\"><p>Ca. 100 Kinder (Mädchen und Jungen) arbeiten auf dem Friedhof, da kann es sein, dass Juan lange warten muss, bis er wieder dran kommt. Seit seinem 7. Lebensjahr ist Juan ein „Friedhofskind“. Viel verdient er nicht und dennoch ist seine Familie froh, dass er wenigstens ein wenig dazu beitragen kann, seine Familie über Wasser zu halten.</p></div><div data-bbox=\"32 759 307 938\" data-label=\"Text\"><p>Ein wichtiger Punkt in seinem Tagesablauf ist, wenn er Mittags ins CIMET gehen kann, in das Haus der Freunde. Dort bekommt er eine warme Mahlzeit und Hilfe bei seinen Hausaufgaben. Er darf spielen, tanzen, singen und vor allen Dingen Fußball spielen. Wenn er fleißig lernt, dann hat er eine Zukunft, anders als seine Eltern, die immer noch Analphabeten sind.</p></div><div data-bbox=\"355 40 632 104\" data-label=\"Section-Header\"><h2>VOM FRIEDHOFSKIND ZUM STUDENTEN</h2></div><div data-bbox=\"353 129 634 228\" data-label=\"Text\"><p>Viele Kinder arbeiten auch nach dem Schulaustritt als junge Erwachsene auf dem Friedhof, weil ihre Eltern sie nicht unterstützen können. Diese befinden sich oft auf Arbeitssuche im Ausland, sind verstorben oder die Familie ist zerrüttert und arm.</p></div><div data-bbox=\"346 252 634 560\" data-label=\"Image\"><img alt=\"Two young men are sitting on a green bench in a cemetery. One is looking at a book or notebook, and the other is looking at a piece of paper. In the background, there are rows of graves and a large stone structure.\"/></div><div data-bbox=\"350 583 630 664\" data-label=\"Text\"><p>Für eine Ausbildung oder ein Studium benötigen die jungen Menschen jedoch familiäre und finanzielle Unterstützung, Motivation, Durchhaltevermögen und eine gefestigte Persönlichkeit.</p></div><div data-bbox=\"350 683 643 820\" data-label=\"Text\"><p>Das Stipendienprogramm des CIMET hilft ihnen daher nicht nur mit einer kleinen monatlichen Studienbeihilfe. Sozialarbeiter begleiten sie auf ihrem Weg durch das Studium, sprechen regelmäßig mit ihnen über ihre Fortschritte und suchen Lösungen für ihre Probleme beim Lernen, in der Universität oder Ausbildung aber auch in ihrer Familie.</p></div><div data-bbox=\"350 840 662 921\" data-label=\"Text\"><p>Gleichzeitig engagieren sich die Stipendiaten ehrenamtlich im CIMET, können auf diese Weise persönliche und soziale Erfahrungen erwerben und erweitern dabei ihr soziales Netzwerk.</p></div><div data-bbox=\"684 40 947 102\" data-label=\"Section-Header\"><h2>BERICHTE DER STUDIERENDEN</h2></div><div data-bbox=\"682 129 840 169\" data-label=\"Text\"><p>„Hola!“ Mein Name ist Sandro und ich bin 23 Jahre alt.</p></div><div data-bbox=\"682 169 833 248\" data-label=\"Text\"><p>Ich studiere Lehramt. Das Stipendien-Programm des CIMET ist mir dabei eine wichtige Hilfe.</p></div><div data-bbox=\"682 249 842 308\" data-label=\"Text\"><p>Als vor 6 Jahren meine Mutter sehr plötzlich starb, hat mich das zutiefst getroffen.</p></div><div data-bbox=\"682 309 842 406\" data-label=\"Text\"><p>Ein halbes Jahr sprach ich mit niemandem, ging zum Arbeiten auf den Friedhof und war in der Schule oder zu Hause bei meinem Vater.</p></div><div data-bbox=\"844 135 990 404\" data-label=\"Image\"><img alt=\"A portrait of a young man, Sandro, smiling. He is wearing a red and blue sports jersey with a yellow collar.\"/></div><div data-bbox=\"682 421 974 501\" data-label=\"Text\"><p>Doch seit ich an dem Stipendien-Programm teilnehme, gehe ich regelmäßig zum CIMET, esse dort, treffe Freunde und spiele sehr gerne Fußball. Mein Leben hat sich zum Guten gewandelt.</p></div><div data-bbox=\"668 526 824 812\" data-label=\"Image\"><img alt=\"A portrait of a young woman, Jimena, looking directly at the camera. She has dark hair and is wearing a light-colored top.\"/></div><div data-bbox=\"832 615 983 813\" data-label=\"Text\"><p>Mein Name ist Jimena und ich bin 19 Jahre alt. Ich mache eine Ausbildung in der Gastronomie und liebe es besonders, dort Kuchen zu backen. Mit meiner 14-jährigen Schwester lebe ich in einem Zimmer, das wir selbst finanzieren müssen.</p></div><div data-bbox=\"680 840 971 901\" data-label=\"Text\"><p>Das Stipendien-Programm vom CIMET ist eine große Hilfe und ermöglicht es mir, dass ich überhaupt eine Ausbildung machen kann.</p></div>",
+      "image_size": [
+        1918,
+        1356
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 1567,
+      "preprocess_ms": 1064.4300000071526,
+      "first_token_ms": 69764.60500001907,
+      "decode_ms": 223661.75999999046,
+      "tok_per_s": 7.001643910877151,
+      "elapsed_ms": 294490.7950000167,
+      "stage_ms": {
+        "vision_encoder": 42948,
+        "embed_tokens": 25821,
+        "prefill": 26767,
+        "decode": 192224,
+        "decode_calls": 1566
+      }
+    },
+    {
+      "spec": "eu_print__0a102079_000",
+      "text": "<div data-bbox=\"79 56 227 155\" data-label=\"Image\"><img alt=\"Logo of the 'acampada BCN' movement, featuring a stylized star inside a circular emblem.\"/></div><div data-bbox=\"200 49 799 162\" data-label=\"Image\"><img alt=\"A black and white photograph showing a large crowd of people gathered in a public square, likely Plaça Catalunya, during a protest or demonstration.\"/></div><div data-bbox=\"776 100 916 152\" data-label=\"Text\"><p>acampada<br/><b>BCN</b></p></div><div data-bbox=\"103 196 889 272\" data-label=\"Section-Header\"><h2>DESALLOTJAMENT DE L'ACAMPADA<br/>DE PLAÇA CATALUNYA</h2></div><div data-bbox=\"71 298 918 370\" data-label=\"Text\"><p>Veins i veines, des de primera hora d'aquest matí els operatius dels Mossos d'Esquadra i de la Guàrdia Urbana estan desallotjant l'acampada de Plaça Catalunya.</p></div><div data-bbox=\"71 371 917 539\" data-label=\"Text\"><p>Sense cap mena de comunicació prèvia i amb un dispositiu desproporcionat, han rodejat la plaça tot impedint l'accés a les diferents persones que s'hi volen acostar. En tot moment, la gent ha tingut una actitud tranquil·la i coherent amb la línia de la protesta. En canvi, els mossos d'esquadra estan actuant de forma violenta i desproporcionada i, alhora es troben desorganitzats i fragmentats fet que crea molta tensió i inseguretat.</p></div><div data-bbox=\"71 541 917 710\" data-label=\"Text\"><p>Animem a tots els indignats que han passat per la plaça durant aquests dies, treballant per a una democràcia real i sense corrupció, intentant transformar la societat des de la pròpia societat, així com aquelles que també se senten indignades, a acostar-se a Plaça Catalunya i a mostrar el descontentament davant d'aquesta actuació policial que posa en evidència les mancances de la democràcia actual. El suport és necessari durant tota la jornada.</p></div><div data-bbox=\"71 746 878 870\" data-label=\"Text\"><p>Hi ha convocada una concentració a la mateixa Plaça Catalunya a les 19h, així com la ja habitual cassolada a la plaça i a tots els barris a les 21h.</p></div>",
+      "image_size": [
+        1362,
+        1910
+      ],
+      "prompt_tokens": 3025,
+      "new_tokens": 665,
+      "preprocess_ms": 932.4200000166893,
+      "first_token_ms": 83368.54000002146,
+      "decode_ms": 69377.27499997616,
+      "tok_per_s": 9.570857316033647,
+      "elapsed_ms": 153678.2350000143,
+      "stage_ms": {
+        "vision_encoder": 69342,
+        "embed_tokens": 8233,
+        "prefill": 13987,
+        "decode": 58938,
+        "decode_calls": 664
+      }
+    },
+    {
+      "spec": "he_print__003abfae_006",
+      "text": "<div data-bbox=\"687 152 870 832\" data-label=\"Text\">\n<p>\n    אין א שטעטעלע אין ליטע.<br/>\n    אין א שטוב אן אויסגעווייסטער<br/>\n    האט געלעבט א איד א פרומער,<br/>\n    מלך-לייב דער זייגערמייסטער<br/>\n    מלך-לייב דער בעל-מלאכה<br/>\n    האט געהאט א סך הצלחה—<br/>\n    א בריליאנטעלע א טאכטער,<br/>\n    גאט'ס א קינד, א מוזל ברכה.<br/>\n    זיצט ער, ארבעט ער און ארבעט.<br/>\n    און ער ברויט זיך שטיל א נגון.<br/>\n    און זיין פלונית פרובט פאמעלאך<br/>\n    ס'עופ'עלע אין שלאף פארוויגן.\n  </p>\n</div>\n<div data-bbox=\"366 172 637 816\" data-label=\"Image\">\n<img alt=\"A black and white woodcut-style illustration of a domestic interior. In the center, a man sits at a desk, writing. To his left, a woman sits in a wicker chair, holding a baby. In the background, there is a bed with a pillow and a blanket. On the wall, there are two framed pictures and a small square object. To the left of the bed is a brick fireplace. On the far left, there is a shelf with a mirror and other items. The floor is covered with a patterned rug.\"/>\n</div>\n<div data-bbox=\"118 156 324 849\" data-label=\"Text\">\n<p>\n    ליגן ליגט דאס קינד און שמיכלט<br/>\n    מיט די קערשעלאך—די ליפן;<br/>\n    אירע בעקלאך האט א מלאך<br/>\n    אינם דרעמלען אנגעקניפן.<br/>\n    קוקט די מאמע האט הנאה,<br/>\n    ווי דאס טעכטערל טוט זויגן;<br/>\n    ס'קינד באלעקט זיך אינם חלום.<br/>\n    צוגעמאכט די מלאך-אויגן.<br/>\n    און די מאמע שמיכלט, שמיכלט<br/>\n    מיט דער קליינינטשקער צוואמען—<br/>\n    —לאמיר גאט אין הימל בענטשן,<br/>\n    וואס די שמיכלען שענקט דער מאמען!\n  </p>\n</div>",
+      "image_size": [
+        2000,
+        831
+      ],
+      "prompt_tokens": 2083,
+      "new_tokens": 706,
+      "preprocess_ms": 582.4300000071526,
+      "first_token_ms": 37167.919999957085,
+      "decode_ms": 71843.6400000453,
+      "tok_per_s": 9.812977182107637,
+      "elapsed_ms": 109593.99000000954,
+      "stage_ms": {
+        "vision_encoder": 25990,
+        "embed_tokens": 8733,
+        "prefill": 11045,
+        "decode": 60986,
+        "decode_calls": 705
+      }
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      122,
+      1,
+      9330,
+      {
+        "browser": 197,
+        "gpu-process": 1857,
+        "utility": 99,
+        "renderer": 7177
+      }
+    ],
+    [
+      188,
+      2,
+      9323,
+      {
+        "browser": 198,
+        "gpu-process": 1870,
+        "utility": 99,
+        "renderer": 7156
+      }
+    ],
+    [
+      291,
+      3,
+      9418,
+      {
+        "browser": 198,
+        "gpu-process": 1870,
+        "utility": 99,
+        "renderer": 7251
+      }
+    ],
+    [
+      449,
+      4,
+      9453,
+      {
+        "browser": 199,
+        "gpu-process": 1867,
+        "utility": 99,
+        "renderer": 7289
+      }
+    ],
+    [
+      743,
+      5,
+      9513,
+      {
+        "browser": 199,
+        "gpu-process": 1869,
+        "utility": 99,
+        "renderer": 7347
+      }
+    ],
+    [
+      897,
+      6,
+      9309,
+      {
+        "browser": 199,
+        "gpu-process": 1845,
+        "utility": 99,
+        "renderer": 7167
+      }
+    ]
+  ],
+  "peak_rss_mb": 11666
+}

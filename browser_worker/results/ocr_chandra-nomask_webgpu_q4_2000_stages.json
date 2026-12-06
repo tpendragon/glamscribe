@@ -1,0 +1,82 @@
+{
+  "model": "tpendragon/chandra-nomask",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "prompt": null,
+  "load_ms": 9089.055000007153,
+  "results": [
+    {
+      "spec": "en_print__2c278ab1_097",
+      "text": "<div data-bbox=\"368 75 699 93\" data-label=\"Page-Header\"><p>McLOUGHLIN BROS.' CATALOGUE</p></div><div data-bbox=\"362 125 711",
+      "image_size": [
+        1379,
+        1886
+      ],
+      "prompt_tokens": 2982,
+      "new_tokens": 60,
+      "preprocess_ms": 791.9750000238419,
+      "first_token_ms": 24252.07999998331,
+      "decode_ms": 8152.224999964237,
+      "tok_per_s": 7.237287979693742,
+      "elapsed_ms": 33196.27999997139,
+      "stage_ms": {
+        "vision_encoder": 8165,
+        "embed_tokens": 3264,
+        "prefill": 15689,
+        "decode": 4804,
+        "decode_calls": 59
+      }
+    },
+    {
+      "spec": "en_print__47192e23_011",
+      "text": "<div data-bbox=\"565 108 650 129\" data-label=\"Page-Header\">( 12 )</div>\n<div data-bbox=\"317 141 898 329\" data-label=\"",
+      "image_size": [
+        1274,
+        2000
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 60,
+      "preprocess_ms": 1033.5950000286102,
+      "first_token_ms": 29724.92000001669,
+      "decode_ms": 5903.509999990463,
+      "tok_per_s": 9.994054384611072,
+      "elapsed_ms": 36662.02500003576,
+      "stage_ms": {
+        "vision_encoder": 12665,
+        "embed_tokens": 1030,
+        "prefill": 16964,
+        "decode": 4861,
+        "decode_calls": 59
+      }
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      43,
+      1,
+      7365,
+      {
+        "browser": 196,
+        "gpu-process": 1690,
+        "utility": 99,
+        "renderer": 5381
+      }
+    ],
+    [
+      79,
+      2,
+      7060,
+      {
+        "browser": 196,
+        "gpu-process": 1665,
+        "utility": 100,
+        "renderer": 5100
+      }
+    ]
+  ],
+  "peak_rss_mb": 11120
+}

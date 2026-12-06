@@ -1,0 +1,30 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "prompt": null,
+  "load_ms": 11265.564999997616,
+  "results": [
+    {
+      "spec": "en_print__2c278ab1_097",
+      "text": "<div data-bbox=\"368 75 699 93\" data-label=\"Page-Header\"><p>McLOUGHLIN BROS.' CATALOGUE</p></div><div data-bbox=\"362 125 711 160\" data-label=\"Section-Header\"><h2>Special Notice</h2></div><div data-bbox=\"182 197 889 261\" data-label=\"Section-Header\"><h3>PICTURES FOR FRAMING AND<br/>ADVERTISING PURPOSES</h3></div><div data-bbox=\"156 280 908 355\" data-label=\"Text\"><p>We beg to give notice that for several years past we have been publishing, as a branch of our business, a substantial line of handsome pictures, suitable for Framing and Advertising Purposes.</p></div><div data-bbox=\"155 356 907 431\" data-label=\"Text\"><p>The line has been very successful, and has grown so large as to necessitate a separate and special catalogue, which will be sent to any customer on demand, it being impossible to do the line justice in these pages.</p></div><div data-bbox=\"154 430 905 481\"",
+      "image_size": [
+        1379,
+        1886
+      ],
+      "prompt_tokens": 2982,
+      "new_tokens": 300,
+      "preprocess_ms": 779.0149999856949,
+      "first_token_ms": 51913.44499999285,
+      "decode_ms": 33505.32499998808,
+      "tok_per_s": 8.923954625126198,
+      "elapsed_ms": 86197.78499996662
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10717
+}

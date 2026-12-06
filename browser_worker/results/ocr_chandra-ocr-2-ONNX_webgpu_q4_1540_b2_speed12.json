@@ -1,0 +1,49 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1540,
+  "regionMode": false,
+  "cropMax": 1540,
+  "prompt": null,
+  "load_ms": 10954.245000004768,
+  "results": [
+    {
+      "spec": "en_print__2c278ab1_097",
+      "text": "<div data-bbox=\"368 73 698 92\" data-label=\"Page-Header\"><p>McLOUGHLIN BROS.' CATALOGUE</p></div><div data-bbox=\"362 124 710 160\" data-label=\"Section-Header\"><h2>Special Notice</h2></div><div data-bbox=\"182 195 887 261\" data-label=\"Section-Header\"><h3>PICTURES FOR FRAMING AND<br/>ADVERTISING PURPOSES</h3></div><div data-bbox=\"155 279 907 355\" data-label=\"Text\"><p>We beg to give notice that for several years past we have been publishing, as a branch of our business, a substantial line of handsome pictures, suitable for Framing and Advertising Purposes.</",
+      "image_size": [
+        937,
+        1281
+      ],
+      "prompt_tokens": 1605,
+      "new_tokens": 200,
+      "batch": 2,
+      "steps": 200,
+      "preprocess_ms": 1079.7750000357628,
+      "first_token_ms": 37010.07999998331,
+      "decode_ms": 39759.94999998808,
+      "step_ms": 199.79874371853307,
+      "elapsed_ms": 77849.80500000715,
+      "texts": [
+        "<div data-bbox=\"368 73 698 92\" data-label=\"Page-Header\"><p>McLOUGHLIN BROS.' CATALOGUE</p></div><div data-bbox=\"362 124 710 160\" data-label=\"Section-Header\"><h2>Special Notice</h2></div><div data-bbox=\"182 195 887 261\" data-label=\"Section-Header\"><h3>PICTURES FOR FRAMING AND<br/>ADVERTISING PURPOSES</h3></div><div data-bbox=\"155 279 907 355\" data-label=\"Text\"><p>We beg to give notice that for several years past we have been publishing, as a branch of our business, a substantial line of handsome pictures, suitable for Framing and Advertising Purposes.</",
+        "<div data-bbox=\"368 73 698 92\" data-label=\"Page-Header\"><p>McLOUGHLIN BROS.' CATALOGUE</p></div><div data-bbox=\"362 124 710 160\" data-label=\"Section-Header\"><h2>Special Notice</h2></div><div data-bbox=\"182 195 887 261\" data-label=\"Section-Header\"><h3>PICTURES FOR FRAMING AND<br/>ADVERTISING PURPOSES</h3></div><div data-bbox=\"155 279 907 355\" data-label=\"Text\"><p>We beg to give notice that for several years past we have been publishing, as a branch of our business, a substantial line of handsome pictures, suitable for Framing and Advertising Purposes.</"
+      ],
+      "tok_per_s": 10.060374824418037
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      89,
+      1,
+      8374,
+      {
+        "browser": 196,
+        "gpu-process": 1569,
+        "utility": 99,
+        "renderer": 6509
+      }
+    ]
+  ],
+  "peak_rss_mb": 12152
+}

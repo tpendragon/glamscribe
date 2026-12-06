@@ -1,0 +1,30 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1540,
+  "regionMode": false,
+  "cropMax": 1540,
+  "prompt": null,
+  "load_ms": 10567.189999997616,
+  "results": [
+    {
+      "spec": "en_print__2c278ab1_097",
+      "text": "<div data-bbox=\"368 73 698 92\" data-label=\"Page-Header\"><p>McLOUGHLIN BROS.' CATALOGUE</p></div><div data-bbox=\"362 124 710 160\" data-label=\"Section-Header\"><h2>Special Notice</h2></div><div data-bbox=\"182 195 887 261\" data-label=\"Section-Header\"><h3>PICTURES FOR FRAMING AND<br/>ADVERTISING PURPOSES</h3></div><div data-bbox=\"155 279 907 355\" data-label=\"Text\"><p>We beg to give notice that for several years past we have been publishing, as a branch of our business, a substantial line of handsome pictures, suitable for Framing and Advertising Purposes.</",
+      "image_size": [
+        937,
+        1281
+      ],
+      "prompt_tokens": 1605,
+      "new_tokens": 200,
+      "preprocess_ms": 862.2949999570847,
+      "first_token_ms": 21137.855000019073,
+      "decode_ms": 22868.480000019073,
+      "tok_per_s": 8.701933840807698,
+      "elapsed_ms": 44868.62999999523
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [],
+  "peak_rss_mb": 10898
+}

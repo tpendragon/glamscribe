@@ -188,13 +188,6 @@ export function nanWatch() {
   return { seen, processor, stop: new Stop() };
 }
 
-// DRY ("don't repeat yourself"), llama.cpp's repetition sampler, for greedy
-// decoding: a token that would extend a repeat of the text so far by its
-// L-th token (L >= allowedLength) loses multiplier * base^(L - allowedLength)
-// from its logit. A match can't span a sequence breaker (newline, colon,
-// quote, asterisk), so structure that legitimately repeats (Chandra's HTML
-// tags) isn't penalized. Chandra loops greedily on some pages (a verb
-// paradigm in an Arabic-script grammar), as it does natively without DRY.
 // How much a whole page grows at most when the library's image is smaller
 // than the read wants: a 750 px newspaper read as is leaves 6 px letters,
 // under the vision encoder's patch size, and the model invents the text.
@@ -207,6 +200,13 @@ export function imageScale(w, h, maxSide, maxPixels = Infinity, upscale = 1) {
   return Math.min(upscale, maxSide / Math.max(w, h), Math.sqrt(maxPixels / (w * h)));
 }
 
+// DRY ("don't repeat yourself"), llama.cpp's repetition sampler, for greedy
+// decoding: a token that would extend a repeat of the text so far by its
+// L-th token (L >= allowedLength) loses multiplier * base^(L - allowedLength)
+// from its logit. A match can't span a sequence breaker (newline, colon,
+// quote, asterisk), so structure that legitimately repeats (Chandra's HTML
+// tags) isn't penalized. Chandra loops greedily on some pages (a verb
+// paradigm in an Arabic-script grammar), as it does natively without DRY.
 export const DRY_DEFAULTS = { multiplier: 0.8, base: 1.75, allowedLength: 2, maxExponent: 40 };
 
 // {token: penalty} for the next token after `ids` (generated tokens only).
@@ -289,6 +289,26 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
   const load_ms = performance.now() - t0;
   let breakers; // DRY's sequence breakers, found on first use
 
+  // how long each of the model's graphs runs per read (stage_ms in a
+  // result): the image encoder, the embeddings, and the decoder's first
+  // call (the prompt, "prefill") apart from the rest (one call a token)
+  let calls = {};
+  for (const [name, session] of Object.entries(vlm.sessions || {})) {
+    const run = session.run.bind(session);
+    session.run = async (...args) => {
+      const t = performance.now();
+      try { return await run(...args); } finally { (calls[name] ??= []).push(performance.now() - t); }
+    };
+  }
+  const stages = () => {
+    const sum = (xs = []) => Math.round(xs.reduce((a, b) => a + b, 0));
+    const dec = calls.decoder_model_merged || [];
+    const out = { vision_encoder: sum(calls.vision_encoder), embed_tokens: sum(calls.embed_tokens),
+                  prefill: Math.round(dec[0] || 0), decode: sum(dec.slice(1)), decode_calls: Math.max(0, dec.length - 1) };
+    calls = {};
+    return out;
+  };
+
   // Scale so the longest side is `maxSide` px (a small whole page grows, up
   // to MAX_UPSCALE; see imageScale). The vision encoder's cost
   // grows with the square of the patch count, so this is the main speed knob.
@@ -324,6 +344,7 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
                                    // another prompt than the model's own (benches: LightOnOCR-3's "grounding")
                                    prompt: promptOverride = null } = {}) {
     const t0 = performance.now();
+    calls = {};
     const image = await toRawImage(blob, maxSide, rotate, crop, maxPixels);
     const { imageFirst } = MODELS[model], promptText = promptOverride ?? MODELS[model].prompt;
     const content = promptText ? [{ type: "image" }, { type: "text", text: promptText }] : [{ type: "image" }];
@@ -367,6 +388,7 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
       decode_ms,
       tok_per_s: nTokens > 1 ? (nTokens - 1) / (decode_ms / 1000) : null,
       elapsed_ms: t2 - t0,
+      stage_ms: stages(),
     };
   }
 

@@ -1,0 +1,71 @@
+{
+  "model": "tpendragon/chandra-ocr-2-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 2000,
+  "regionMode": false,
+  "cropMax": 1540,
+  "prompt": null,
+  "load_ms": 9372.360000014305,
+  "results": [
+    {
+      "spec": "en_print__2c278ab1_097",
+      "text": "<div data-bbox=\"368 75 699 93\" data-label=\"Page-Header\"><p>McLOUGHLIN BROS.' CATALOGUE</p></div><div data-bbox=\"362 125 711",
+      "image_size": [
+        1379,
+        1886
+      ],
+      "prompt_tokens": 2982,
+      "new_tokens": 60,
+      "preprocess_ms": 794.9800000190735,
+      "first_token_ms": 35530.92000001669,
+      "decode_ms": 5940.810000002384,
+      "tok_per_s": 9.931305663701806,
+      "elapsed_ms": 42266.71000003815,
+      "stage_ms": {
+        "vision_encoder": 27045,
+        "embed_tokens": 144,
+        "prefill": 8092,
+        "decode": 5712,
+        "decode_calls": 59
+      }
+    },
+    {
+      "spec": "en_print__47192e23_011",
+      "text": "<div data-bbox=\"565 108 650 129\" data-label=\"Page-Header\">( 12 )</div>\n<div data-bbox=\"317 141 898 329\" data-label=\"",
+      "image_size": [
+        1274,
+        2000
+      ],
+      "prompt_tokens": 2965,
+      "new_tokens": 60,
+      "preprocess_ms": 1061.1899999976158,
+      "first_token_ms": 33748.12999999523,
+      "decode_ms": 5864,
+      "tok_per_s": 10.061391541609822,
+      "elapsed_ms": 40673.31999999285,
+      "stage_ms": {
+        "vision_encoder": 26030,
+        "embed_tokens": 154,
+        "prefill": 7665,
+        "decode": 5660,
+        "decode_calls": 59
+      }
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      53,
+      1,
+      9072,
+      {
+        "browser": 196,
+        "gpu-process": 1689,
+        "utility": 99,
+        "renderer": 7087
+      }
+    ]
+  ],
+  "peak_rss_mb": 10533
+}

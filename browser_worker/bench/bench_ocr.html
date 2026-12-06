@@ -9,6 +9,8 @@
   import { BENCH_MODELS } from "./models.js";
   // bench-only models next to the routable ones (loadOcr reads MODELS)
   Object.assign(MODELS, BENCH_MODELS);
+  // the encoder variant reads with Chandra's own prompt
+  MODELS["tpendragon/chandra-nomask"].prompt = MODELS["tpendragon/chandra-ocr-2-ONNX"].prompt;
   const q = new URLSearchParams(location.search);
   const log = (s) => (document.getElementById("log").textContent += s + "\n", console.log(s));
   const opts = { model: q.get("model") || "onnx-community/GLM-OCR-ONNX", device: q.get("device") || "webgpu",

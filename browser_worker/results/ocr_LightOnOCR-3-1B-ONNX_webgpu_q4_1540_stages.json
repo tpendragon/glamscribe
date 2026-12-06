@@ -1,0 +1,71 @@
+{
+  "model": "tpendragon/LightOnOCR-3-1B-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1540,
+  "regionMode": false,
+  "cropMax": 1540,
+  "prompt": null,
+  "load_ms": 2495.2050000429153,
+  "results": [
+    {
+      "spec": "en_print__2c278ab1_097",
+      "text": "McLOUGHLIN BROS.' CATALOGUE\n\n# Special Notice\n\n## PICTURES FOR FRAMING AND ADVERTISING PURPOSES\n\nWe beg to give notice that for several years past we have been publishing, as a branch of our business, a substantial line of handsome pictures,",
+      "image_size": [
+        1126,
+        1540
+      ],
+      "prompt_tokens": 2322,
+      "new_tokens": 60,
+      "preprocess_ms": 182.69999998807907,
+      "first_token_ms": 32077.155000030994,
+      "decode_ms": 6788.474999964237,
+      "tok_per_s": 8.691200895681403,
+      "elapsed_ms": 39048.32999998331,
+      "stage_ms": {
+        "vision_encoder": 28078,
+        "embed_tokens": 796,
+        "prefill": 3904,
+        "decode": 6023,
+        "decode_calls": 59
+      }
+    },
+    {
+      "spec": "en_print__47192e23_011",
+      "text": "( 12 )\n\nwarrantable weapons. The Jews were of a litigious temper, and it grew upon them as they drew near their end. Invested with a roman army they would turn their swords against one another, and nothing short of slavery or death could cure them of malignant practices.",
+      "image_size": [
+        981,
+        1540
+      ],
+      "prompt_tokens": 2047,
+      "new_tokens": 60,
+      "preprocess_ms": 113.22999995946884,
+      "first_token_ms": 5988.025000035763,
+      "decode_ms": 1675.2400000095367,
+      "tok_per_s": 35.21883431607658,
+      "elapsed_ms": 7776.495000004768,
+      "stage_ms": {
+        "vision_encoder": 4557,
+        "embed_tokens": 193,
+        "prefill": 1418,
+        "decode": 1451,
+        "decode_calls": 59
+      }
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      42,
+      1,
+      2737,
+      {
+        "browser": 195,
+        "gpu-process": 499,
+        "utility": 98,
+        "renderer": 1945
+      }
+    ]
+  ],
+  "peak_rss_mb": 3409
+}

@@ -2,6 +2,14 @@
 // there. None of these is routed (GlamScribe.Models.browser_pipelines/0), so
 // the volunteer worker doesn't offer them; same fields as ocr.js's MODELS.
 export const BENCH_MODELS = {
+  // Chandra 2 with its image encoder's cross-image attention mask removed
+  // (one image a read): local only, models/tpendragon/chandra-nomask
+  "tpendragon/chandra-nomask": {
+    prompt: null, imageFirst: false, pipeline: "bench-chandra-nomask", dtype: { webgpu: "q4", wasm: "q4" },
+    maxNewTokens: 4096, dry: { multiplier: 0.8, allowedLength: 8 },
+    externalData: { decoder_model_merged: 2, embed_tokens: 1, vision_encoder: 1 },
+    label: "Chandra 2, encoder without the image mask (bench only)",
+  },
   "onnx-community/GLM-OCR-ONNX": {
     prompt: "Text Recognition:", imageFirst: false,
     pipeline: "browser-glm", dtype: { webgpu: "q4f16", wasm: "q4" },
