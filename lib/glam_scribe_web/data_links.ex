@@ -59,6 +59,7 @@ defmodule GlamScribeWeb.DataLinks do
   def iiif_base(item_id), do: url(~p"/iiif/items/#{item_id}")
   def manifest(item_id), do: url(~p"/iiif/items/#{item_id}/manifest.json")
   def annotations(item_id), do: url(~p"/items/#{item_id}/annotations.json")
+  def transcription(item_id), do: url(~p"/iiif/items/#{item_id}/transcription.json")
 
   @doc "The `urls` map `GlamScribe.IIIF.Fork.build/5` takes."
   def fork_urls(item_id) do

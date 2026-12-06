@@ -102,6 +102,20 @@ defmodule GlamScribeWeb.Router do
     get "/manifest_requests/:id", ManifestRequestController, :show
   end
 
+  # "is there OCR for this manifest?", for viewer plugins and extensions:
+  # readable from any origin, limited per address
+  pipeline :public_lookup do
+    plug GlamScribeWeb.Plugs.CORS
+    plug GlamScribeWeb.Plugs.RateLimit, :ip
+  end
+
+  scope "/api/v1", GlamScribeWeb.Api do
+    pipe_through [:api, :public_lookup]
+
+    get "/lookup", LookupController, :show
+    options "/lookup", LookupController, :preflight
+  end
+
   # Distributed OCR: authorized volunteer workers lease pages and post results
   scope "/api/v1", GlamScribeWeb.Api do
     pipe_through [:api, :worker_auth]
@@ -128,6 +142,14 @@ defmodule GlamScribeWeb.Router do
     get "/iiif/items/:id/manifest.json", IIIFController, :manifest
     get "/iiif/items/:id/canvas/:n/annotations.json", IIIFController, :canvas_annotations
     get "/iiif/items/:id/canvas/:n/text.txt", IIIFController, :canvas_text
+    get "/iiif/items/:id/transcription.json", IIIFController, :transcription
+    # the same OCR addressed by the source manifest's ids (always 200)
+    get "/iiif/annotations", SourceAnnotationsController, :canvas
+    get "/iiif/transcription", SourceAnnotationsController, :manifest
+
+    get "/iiif/items/:id/transcription/canvas/:n/annotations.json",
+        IIIFController,
+        :transcription_page
 
     options "/items/:id/*rest", DownloadController, :preflight
     options "/collections/:slug/*rest", DownloadController, :preflight

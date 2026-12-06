@@ -14,14 +14,26 @@ defmodule GlamScribe.IIIF.Annotations do
   `https://<host>/iiif/items/<item_id>`; canvas `n` is `\#{base}/canvas/n`,
   its annotation page `\#{base}/canvas/n/annotations.json` and its text,
   as plain text, `\#{base}/canvas/n/text.txt` (`text_id/2`).
+
+  The *transcription* (`transcription/4`, `transcription_page/5`) is the
+  same OCR as an `AnnotationCollection` whose annotations target the
+  **source** manifest's canvases in place, for viewers showing the
+  original manifest rather than our fork: `\#{base}/transcription.json`,
+  one `AnnotationPage` per finished canvas at
+  `\#{base}/transcription/canvas/n/annotations.json`, linked by
+  `next`/`prev`. Our forked canvases keep the source canvas's width and
+  height, so the boxes need no scaling.
   """
 
   @iiif_context "http://iiif.io/api/presentation/3/context.json"
   @w3c_context "http://www.w3.org/ns/anno.jsonld"
 
+  def iiif_context, do: @iiif_context
   def canvas_id(base, n), do: "#{base}/canvas/#{n}"
   def page_id(base, n), do: "#{base}/canvas/#{n}/annotations.json"
   def text_id(base, n), do: "#{base}/canvas/#{n}/text.txt"
+  def transcription_id(base), do: "#{base}/transcription.json"
+  def transcription_page_id(base, n), do: "#{base}/transcription/canvas/#{n}/annotations.json"
 
   @doc """
   The AnnotationPage for canvas `n`. `record` may be nil (page not finished:
@@ -37,9 +49,18 @@ defmodule GlamScribe.IIIF.Annotations do
     if opts[:context], do: Map.put(page, "@context", @iiif_context), else: page
   end
 
-  @doc "Annotations for one record, in reading order."
-  def annotations(base, %{"canvas_index" => n} = record) do
-    canvas = canvas_id(base, n)
+  @doc """
+  Annotations for one record, in reading order, on our forked canvas; or,
+  with `target: canvas_id`, on that canvas (the source manifest's), their
+  ids then under `\#{base}/transcription/canvas/n`.
+  """
+  def annotations(base, %{"canvas_index" => n} = record, opts \\ []) do
+    {id_base, canvas} =
+      case opts[:target] do
+        nil -> {canvas_id(base, n), canvas_id(base, n)}
+        target -> {"#{base}/transcription/canvas/#{n}", target}
+      end
+
     language = List.first(record["languages"] || [])
 
     region_annos =
@@ -47,7 +68,7 @@ defmodule GlamScribe.IIIF.Annotations do
           is_binary(t),
           w > 0 and h > 0 do
         annotation(
-          "#{canvas}/annotation/#{r["id"]}",
+          "#{id_base}/annotation/#{r["id"]}",
           t,
           language,
           "#{canvas}#xywh=#{x},#{y},#{w},#{h}"
@@ -57,7 +78,7 @@ defmodule GlamScribe.IIIF.Annotations do
     cond do
       region_annos != [] -> region_annos
       record["text"] in [nil, ""] -> []
-      true -> [annotation("#{canvas}/annotation/page", record["text"], language, canvas)]
+      true -> [annotation("#{id_base}/annotation/page", record["text"], language, canvas)]
     end
   end
 
@@ -97,4 +118,54 @@ defmodule GlamScribe.IIIF.Annotations do
       }
     }
   end
+
+  @doc """
+  The transcription: a Presentation 3 `AnnotationCollection` of every
+  annotation of an item (`total`), on the source manifest's canvases,
+  pointing at its first and last pages. `records` are the item's finished
+  pages (`GlamScribe.Dataset.item_records/1`), in canvas order.
+  """
+  def transcription(base, label, records) do
+    total = records |> Enum.map(&length(annotations(base, &1))) |> Enum.sum()
+
+    collection = %{
+      "@context" => @iiif_context,
+      "id" => transcription_id(base),
+      "type" => "AnnotationCollection",
+      "label" => %{"none" => [label]},
+      "total" => total
+    }
+
+    case {List.first(records), List.last(records)} do
+      {nil, nil} ->
+        collection
+
+      {first, last} ->
+        Map.merge(collection, %{
+          "first" => page_ref(base, first["canvas_index"]),
+          "last" => page_ref(base, last["canvas_index"])
+        })
+    end
+  end
+
+  @doc """
+  Canvas `n`'s page of the transcription, its annotations on
+  `source_canvas` (the source manifest's canvas id). `record` may be nil
+  (not read yet: no annotations). `prev` / `next` are the neighbouring
+  finished canvases' indexes, or nil.
+  """
+  def transcription_page(base, n, source_canvas, record, {prev, next}) do
+    %{
+      "@context" => @iiif_context,
+      "id" => transcription_page_id(base, n),
+      "type" => "AnnotationPage",
+      "partOf" => [%{"id" => transcription_id(base), "type" => "AnnotationCollection"}],
+      "items" => if(record, do: annotations(base, record, target: source_canvas), else: [])
+    }
+    |> then(&if(prev, do: Map.put(&1, "prev", page_ref(base, prev)), else: &1))
+    |> then(&if(next, do: Map.put(&1, "next", page_ref(base, next)), else: &1))
+  end
+
+  defp page_ref(base, n),
+    do: %{"id" => transcription_page_id(base, n), "type" => "AnnotationPage"}
 end

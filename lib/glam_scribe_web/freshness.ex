@@ -10,8 +10,7 @@ defmodule GlamScribeWeb.Freshness do
 
   @doc "Send `body` with caching headers, or a 304 if the client has it."
   def send_fresh(conn, body, %NaiveDateTime{} = last_modified) do
-    digest = :crypto.hash(:sha256, body) |> Base.url_encode64(padding: false)
-    etag = ~s("#{binary_part(digest, 0, 27)}")
+    etag = etag(body)
     last_modified = NaiveDateTime.truncate(last_modified, :second)
 
     conn = put_validators(conn, etag, last_modified, "public, max-age=60")
@@ -19,6 +18,37 @@ defmodule GlamScribeWeb.Freshness do
     if not_modified?(conn, etag, last_modified),
       do: send_resp(conn, 304, ""),
       else: send_resp(conn, 200, body)
+  end
+
+  @doc """
+  Send `body` with only a strong `ETag` and `Cache-Control`, or a 304 if
+  the client's `If-None-Match` matches: for answers that have no
+  modification time, such as "nothing here yet".
+  """
+  def send_etagged(conn, body, cache_control \\ "public, max-age=60") do
+    etag = etag(body)
+
+    conn =
+      conn
+      |> put_resp_header("etag", etag)
+      |> put_resp_header("cache-control", cache_control)
+
+    if if_none_match?(conn, etag),
+      do: send_resp(conn, 304, ""),
+      else: send_resp(conn, 200, body)
+  end
+
+  defp etag(body) do
+    digest = :crypto.hash(:sha256, body) |> Base.url_encode64(padding: false)
+    ~s("#{binary_part(digest, 0, 27)}")
+  end
+
+  defp if_none_match?(conn, etag) do
+    conn
+    |> get_req_header("if-none-match")
+    |> Enum.flat_map(&String.split(&1, ","))
+    |> Enum.map(&String.trim/1)
+    |> Enum.any?(&(&1 in ["*", etag, "W/" <> etag]))
   end
 
   @doc "Set `ETag`, `Last-Modified` (truncated to seconds) and `Cache-Control`."
@@ -38,9 +68,8 @@ defmodule GlamScribeWeb.Freshness do
     last_modified = NaiveDateTime.truncate(last_modified, :second)
 
     case get_req_header(conn, "if-none-match") do
-      [_ | _] = values ->
-        tags = values |> Enum.flat_map(&String.split(&1, ",")) |> Enum.map(&String.trim/1)
-        "*" in tags or etag in tags or ("W/" <> etag) in tags
+      [_ | _] ->
+        if_none_match?(conn, etag)
 
       [] ->
         with [since | _] <- get_req_header(conn, "if-modified-since"),

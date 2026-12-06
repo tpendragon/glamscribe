@@ -87,6 +87,34 @@ defmodule GlamScribe.Dataset do
   end
 
   @doc """
+  Like `canvas_record/2`, but also the source manifest's canvas id:
+  `{:ok, source_canvas_id, record | nil}`, or `:error` for no such canvas.
+  """
+  def canvas_source_record(%Item{} = item, index) do
+    case Repo.get_by(Page, item_id: item.id, canvas_index: index) do
+      nil -> :error
+      %Page{status: "done"} = page -> {:ok, page.canvas_id, record(item, page)}
+      page -> {:ok, page.canvas_id, nil}
+    end
+  end
+
+  @doc """
+  The indexes of the finished canvases just before and after canvas
+  `index` of an item: `{prev | nil, next | nil}` (two index lookups).
+  """
+  def done_neighbours(item_id, index) do
+    done =
+      from p in Page, where: p.item_id == ^item_id and p.status == "done", select: p.canvas_index
+
+    {Repo.one(
+       from p in done, where: p.canvas_index < ^index, order_by: [desc: p.canvas_index], limit: 1
+     ),
+     Repo.one(
+       from p in done, where: p.canvas_index > ^index, order_by: [asc: p.canvas_index], limit: 1
+     )}
+  end
+
+  @doc """
   Freshness of an item's published outputs, without loading page bodies:
   `%{item: item, pages: done_count, last_modified: NaiveDateTime}`, or nil
   for an unknown item, or one that only holds hidden gold pages (status

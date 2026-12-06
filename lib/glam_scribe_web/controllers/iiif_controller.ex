@@ -5,6 +5,11 @@ defmodule GlamScribeWeb.IIIFController do
       GET /iiif/items/:id/manifest.json                     forked manifest (GlamScribe.IIIF.Fork)
       GET /iiif/items/:id/canvas/:n/annotations.json        canvas n's supplementing AnnotationPage
       GET /iiif/items/:id/canvas/:n/text.txt                canvas n's text (empty until it's read)
+      GET /iiif/items/:id/transcription.json                the OCR as an AnnotationCollection on
+                                                            the *source* manifest's canvases
+      GET /iiif/items/:id/transcription/canvas/:n/annotations.json
+                                                            canvas n's page of it (next/prev link
+                                                            the finished canvases)
 
   The source manifest is the one stored at ingest
   (`GlamScribe.IIIF.ManifestStore`; fetched once for older items); if there
@@ -15,7 +20,7 @@ defmodule GlamScribeWeb.IIIFController do
   use GlamScribeWeb, :controller
 
   alias GlamScribe.{Dataset, Library, ResponseCache}
-  alias GlamScribe.IIIF.{Annotations, Fork, ManifestStore}
+  alias GlamScribe.IIIF.{Annotations, Fork, ManifestStore, Transcription}
   alias GlamScribeWeb.{DataLinks, DownloadController, Freshness}
 
   @iiif ~s(application/ld+json; profile="http://iiif.io/api/presentation/3/context.json")
@@ -93,6 +98,42 @@ defmodule GlamScribeWeb.IIIFController do
         |> put_resp_content_type("text/plain", "utf-8")
         |> DownloadController.disposition("inline", "#{id}.canvas-#{index}.txt")
         |> Freshness.send_fresh((record && record["text"]) || "", fresh.last_modified)
+      else
+        _ -> DownloadController.not_found(conn)
+      end
+    end)
+  end
+
+  # The OCR on the source manifest's canvases, in place: for viewers that
+  # show the original manifest and add our annotations to it.
+  def transcription(conn, %{"id" => id}) do
+    DownloadController.with_item(conn, id, fn %{item: item} = fresh ->
+      conn
+      |> put_resp_content_type(@iiif, nil)
+      |> DownloadController.disposition("inline", "#{id}.transcription.json")
+      |> Freshness.send_fresh(Transcription.collection_json(item, fresh), fresh.last_modified)
+    end)
+  end
+
+  def transcription_page(conn, %{"id" => id, "n" => n}) do
+    DownloadController.with_item(conn, id, fn %{item: item} = fresh ->
+      with {index, ""} when index >= 0 <- Integer.parse(n),
+           {:ok, source_canvas, record} <- Dataset.canvas_source_record(item, index) do
+        body =
+          id
+          |> DataLinks.iiif_base()
+          |> Annotations.transcription_page(
+            index,
+            source_canvas,
+            record,
+            Dataset.done_neighbours(id, index)
+          )
+          |> Jason.encode!()
+
+        conn
+        |> put_resp_content_type(@iiif, nil)
+        |> DownloadController.disposition("inline", "#{id}.transcription-#{index}.json")
+        |> Freshness.send_fresh(body, fresh.last_modified)
       else
         _ -> DownloadController.not_found(conn)
       end

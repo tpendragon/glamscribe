@@ -157,6 +157,66 @@ target: &lt;canvas&gt;#xywh=x,y,w,h</pre>
       </p>
     </section>
 
+    <section id="lookup-api" class="space-y-3">
+      <h2 class="text-xl font-semibold text-stone-900">Finding the OCR for a manifest</h2>
+      <p>
+        A viewer plugin or browser extension showing someone else's manifest can ask whether we
+        have read it. The answer is JSON from any origin, with no token. <code>http</code>/<code>https</code>, a trailing
+        slash and <code>manifest</code>/<code>manifest.json</code>
+        variants of the same address match, and so does our own manifest's address. A
+        <code>200</code>
+        lists each canvas's id in the source manifest, the canvas id our annotations target and
+        the address of its <code>AnnotationPage</code>. To draw the OCR on the source manifest
+        itself, use <code>iiif.transcription</code>: an <code>AnnotationCollection</code>
+        whose annotations target the source manifest's canvases, one <code>AnnotationPage</code>
+        per page read (linked by <code>next</code>/<code>prev</code>), at <code>/iiif/items/ID/transcription.json</code>. A
+        <code>404</code>
+        says how to request the manifest, and whether a request is already waiting.
+      </p>
+      <pre
+        id="lookup-api-example"
+        phx-no-curly-interpolation
+        class="overflow-x-auto rounded-lg bg-stone-900 p-4 text-xs leading-relaxed text-stone-100"
+      >
+# 200 {"manifest", "item": {"id", "label", "url", "status", "pages": {"total", "done"}},
+#      "iiif": {"transcription", "manifest", "annotations"}, "text", "jsonl",
+#      "canvases": [{"index", "id", "label", "done", "transcription", "target", "annotations", "text"}]}
+# 404 {"error": "not_found", "request": {"url", "body"}, "requested": null | {"status", "status_url"}}
+curl -s -G <%= url(~p"/api/v1/lookup") %> \
+  --data-urlencode 'manifest=https://figgy.princeton.edu/concern/scanned_resources/UUID/manifest'</pre>
+    </section>
+
+    <section id="source-annotations" class="space-y-3">
+      <h2 class="text-xl font-semibold text-stone-900">Referencing our OCR from your manifest</h2>
+      <p>
+        A library can point its own manifest's canvases at our OCR before we have read anything,
+        using only its own canvas ids. A canvas we have read gets its annotations, targeting
+        that canvas; any other canvas gets an empty <code>AnnotationPage</code>. The answer is always a <code>200</code>, never an error, because some viewers drop all of a canvas's annotations
+        when one page fails to load. A whole manifest's OCR is at <code>/iiif/transcription?manifest=…</code>, an
+        <code>AnnotationCollection</code>
+        (empty, <code>total: 0</code>, when we don't have it), for viewers that take
+        annotations alongside a manifest.
+      </p>
+      <pre
+        id="source-annotations-example"
+        phx-no-curly-interpolation
+        class="overflow-x-auto rounded-lg bg-stone-900 p-4 text-xs leading-relaxed text-stone-100"
+      >
+"items": [{
+  "id": "https://example.org/iiif/book/canvas/1",
+  "type": "Canvas",
+  "annotations": [{
+    "id": "<%= url(~p"/iiif/annotations") %>?canvas=https%3A%2F%2Fexample.org%2Fiiif%2Fbook%2Fcanvas%2F1",
+    "type": "AnnotationPage",
+    "partOf": [{
+      "id": "<%= url(~p"/iiif/transcription") %>?manifest=https%3A%2F%2Fexample.org%2Fiiif%2Fbook%2Fmanifest",
+      "type": "AnnotationCollection",
+      "label": {"en": ["OCR (GlamScribe)"]}
+    }]
+  }]
+}]</pre>
+    </section>
+
     <section id="request-api" class="space-y-3">
       <h2 class="text-xl font-semibold text-stone-900">Requesting manifests</h2>
       <p>
