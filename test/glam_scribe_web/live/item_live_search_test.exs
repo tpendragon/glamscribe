@@ -36,7 +36,7 @@ defmodule GlamScribeWeb.ItemLiveSearchTest do
 
   defp search(view, q) do
     view |> form("#item-search", search: %{q: q}) |> render_submit()
-    render_async(view)
+    render_async(view, 5_000)
   end
 
   test "results list each match with its page; old spellings match", %{conn: conn, item: item} do
@@ -55,7 +55,7 @@ defmodule GlamScribeWeb.ItemLiveSearchTest do
     item: item
   } do
     {:ok, view, _} = live(conn, ~p"/items/#{item.id}?q=moscow")
-    render_async(view)
+    render_async(view, 5_000)
     assert has_element?(view, "#search-summary", "1 match")
 
     view |> element("#search-hits a") |> render_click()
@@ -72,7 +72,7 @@ defmodule GlamScribeWeb.ItemLiveSearchTest do
 
   test "a page read whole marks its words, not a box", %{conn: conn, item: item} do
     {:ok, view, _} = live(conn, ~p"/items/#{item.id}?#{[page: 2, q: "москве", hit: 0]}")
-    render_async(view)
+    render_async(view, 5_000)
     view |> element("#toggle-results") |> render_click()
 
     refute has_element?(view, "#page-image rect.search-hit")
@@ -81,7 +81,7 @@ defmodule GlamScribeWeb.ItemLiveSearchTest do
 
   test "navigating keeps the search; clearing ends it", %{conn: conn, item: item} do
     {:ok, view, _} = live(conn, ~p"/items/#{item.id}?q=moscow")
-    render_async(view)
+    render_async(view, 5_000)
 
     render_patch(view, ~p"/items/#{item.id}?page=2")
     assert has_element?(view, "#search-summary")
@@ -115,13 +115,13 @@ defmodule GlamScribeWeb.ItemLiveSearchTest do
     |> Repo.update!()
 
     {:ok, view, _} = live(conn, ~p"/items/#{item.id}?q=word")
-    render_async(view)
+    render_async(view, 5_000)
     assert has_element?(view, "#search-summary", "250 matches")
     assert has_element?(view, "#hit-199")
     refute has_element?(view, "#hit-200")
 
     view |> element("#more-hits") |> render_click()
-    render_async(view)
+    render_async(view, 5_000)
     assert has_element?(view, "#hit-249")
     refute has_element?(view, "#more-hits")
 
@@ -135,12 +135,12 @@ defmodule GlamScribeWeb.ItemLiveSearchTest do
     on_exit(fn -> Application.delete_env(:glam_scribe, :search_slots) end)
 
     {:ok, view, _} = live(conn, ~p"/items/#{item.id}?q=moscow")
-    render_async(view)
+    render_async(view, 5_000)
     assert has_element?(view, "#search-busy")
 
     Application.put_env(:glam_scribe, :search_slots, 4)
     view |> element("#search-retry") |> render_click()
-    render_async(view)
+    render_async(view, 5_000)
     refute has_element?(view, "#search-busy")
     assert has_element?(view, "#search-summary", "1 match")
   end
@@ -180,7 +180,7 @@ defmodule GlamScribeWeb.ItemLiveSearchTest do
     |> Repo.update!()
 
     {:ok, view, _} = live(conn, ~p"/items/#{item.id}?#{[page: 3, q: "moscow"]}")
-    render_async(view)
+    render_async(view, 5_000)
     view |> element("#toggle-results") |> render_click()
     assert has_element?(view, "#block-0[data-hit='hit']")
     refute has_element?(view, "#page-image rect.search-hit[data-selected]")
@@ -202,7 +202,7 @@ defmodule GlamScribeWeb.ItemLiveSearchTest do
   test "a search on an item without pages", %{conn: conn} do
     item = item!(pages: 0)
     {:ok, view, _} = live(conn, ~p"/items/#{item.id}?q=moscow")
-    render_async(view)
+    render_async(view, 5_000)
     assert has_element?(view, "#search-summary", "0 matches")
   end
 

@@ -1177,19 +1177,19 @@ defmodule GlamScribeWeb.ItemLive do
     assigns = assign(assigns, :parts, text_parts(assigns.text || "", assigns.words))
 
     ~H"""
-    <%= for {struck?, kind, s} <- @parts do %>
-      <%= cond do %>
-        <% struck? and kind == :mark -> %>
-          <del class="text-stone-500 decoration-stone-500/70" title="struck through"><mark class="rounded-sm bg-amber-200/80 text-inherit">{s}</mark></del>
-        <% struck? -> %>
-          <del class="text-stone-500 decoration-stone-500/70" title="struck through">{s}</del>
-        <% kind == :mark -> %>
-          <mark class="rounded-sm bg-amber-200/80 text-inherit">{s}</mark>
-        <% true -> %>
-          {s}
-      <% end %>
-    <% end %>
+    {Enum.map(@parts, &part/1)}
     """
+  end
+
+  # built as strings, not a template: the text sits in whitespace-pre-wrap
+  # blocks, where a template's line breaks and indentation would show
+  @del ~s(<del class="text-stone-500 decoration-stone-500/70" title="struck through">)
+  @mark ~s(<mark class="rounded-sm bg-amber-200/80 text-inherit">)
+
+  defp part({struck?, kind, s}) do
+    {:safe, escaped} = Phoenix.HTML.html_escape(s)
+    marked = if kind == :mark, do: [@mark, escaped, "</mark>"], else: escaped
+    {:safe, if(struck?, do: [@del, marked, "</del>"], else: marked)}
   end
 
   @struck ~r/(?<!~)~~(?=[^~\s])(.+?)(?<=[^~\s])~~(?!~)/su
