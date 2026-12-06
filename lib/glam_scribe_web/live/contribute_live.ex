@@ -696,7 +696,8 @@ defmodule GlamScribeWeb.ContributeLive do
           </h2>
           <p class="mt-1 text-sm text-stone-600">
             Every finished page is published with its text, region boxes and full provenance
-            (which model, which volunteer, how long it took) as JSON Lines.
+            (which model, which volunteer, how long it took) as JSON Lines. Being read now,
+            nearest finished first:
           </p>
           <ul id="open-items" class="mt-3 space-y-3">
             <li :for={i <- @summary.open_items} id={"open-#{i.id}"} class="text-sm">
@@ -724,6 +725,21 @@ defmodule GlamScribeWeb.ContributeLive do
               No items are open to volunteers right now.
             </li>
           </ul>
+          <p
+            :if={@summary.open_items_count > length(@summary.open_items)}
+            id="open-items-more"
+            class="mt-3 text-xs text-stone-500"
+          >
+            and {@summary.open_items_count - length(@summary.open_items)} more being read ·
+            <.link navigate={~p"/"} class="text-amber-700 hover:underline">browse the library</.link>
+          </p>
+          <.link
+            navigate={~p"/data"}
+            id="dataset-downloads"
+            class="mt-3 inline-flex items-center gap-1 text-xs font-medium text-amber-700 hover:underline"
+          >
+            All downloads and formats <.icon name="hero-arrow-right-mini" class="size-3.5" />
+          </.link>
         </section>
       </div>
 
@@ -1037,7 +1053,7 @@ defmodule GlamScribeWeb.ContributeLive do
   defp thumb(nil), do: nil
   defp thumb(service), do: service <> "/full/!96,96/0/default.jpg"
 
-  defp pct(_, 0), do: 0
+  # (an open item has pages to go, so total > 0)
   defp pct(n, total), do: round(n * 100 / total)
 
   defp orphaned(%{pipelines: rows}),

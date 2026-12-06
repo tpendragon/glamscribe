@@ -28,15 +28,7 @@ defmodule GlamScribeWeb.Plugs.RateLimit do
 
   def call(conn, :ip), do: respond(conn, check_ip(GlamScribeWeb.ClientIP.get(conn)))
 
-  def call(conn, :search),
-    do:
-      respond(
-        conn,
-        hit(
-          {:search_ip, bucket(GlamScribeWeb.ClientIP.get(conn))},
-          setting(:search_per_ip_per_minute, 120)
-        )
-      )
+  def call(conn, :search), do: respond(conn, check_search(GlamScribeWeb.ClientIP.get(conn)))
 
   def call(%{assigns: %{worker: worker}} = conn, :token),
     do: respond(conn, hit({:api_token, worker}, setting(:per_token_per_minute, 240)))
@@ -47,6 +39,10 @@ defmodule GlamScribeWeb.Plugs.RateLimit do
   `{:error, retry_after_seconds}`.
   """
   def check_ip(ip), do: hit({:api_ip, bucket(ip)}, setting(:per_ip_per_minute, 600))
+
+  @doc "Count a search from `ip` (the IIIF endpoints and the item page share it)."
+  def check_search(ip),
+    do: hit({:search_ip, bucket(ip)}, setting(:search_per_ip_per_minute, 120))
 
   @doc """
   The address a limit counts against: an IPv6 address's /64 (one

@@ -40,6 +40,7 @@ defmodule GlamScribe.Search do
 
   def rev, do: @rev
   def page_size, do: @page_size
+  def max_hits, do: @max_hits
 
   # ---- index -------------------------------------------------------------------
 
@@ -250,6 +251,24 @@ defmodule GlamScribe.Search do
       {c, o} ->
         where(query, [s], s.canvas_index > ^c or (s.canvas_index == ^c and s.ord > ^o))
     end
+  end
+
+  @doc """
+  Where `terms` match in `text`, as `search/3` would match them: `{start,
+  length}` byte ranges of `text`, in order, not overlapping (for marking
+  matches in a page's text).
+
+      iex> GlamScribe.Search.ranges("Въ Москвѣ", GlamScribe.Search.Query.parse("москве"))
+      [{5, 12}]
+  """
+  def ranges(text, terms) do
+    {folded, map} = Fold.fold_with_map(text)
+    seg = %{id: nil, canvas_index: nil, canvas_id: nil, ord: nil, anno_key: nil, folded: folded}
+
+    terms
+    |> Enum.flat_map(&matches(seg, &1))
+    |> drop_overlaps()
+    |> Enum.map(&Fold.original_range(map, &1.offset, &1.length))
   end
 
   # the matches of term `t` in a segment's folded text

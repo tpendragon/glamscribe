@@ -198,6 +198,10 @@ defmodule GlamScribeWeb.UI do
   attr :size, :integer, default: 1600
   attr :alt, :string, default: "page image"
 
+  attr :highlights, :list,
+    default: [],
+    doc: "search matches to mark: `%{x, y, w, h, selected}` in the same pixel space"
+
   def page_image(assigns) do
     assigns =
       assign(assigns,
@@ -258,6 +262,28 @@ defmodule GlamScribeWeb.UI do
             {i + 1}
           </text>
         </g>
+      </svg>
+      <svg
+        :if={@highlights != []}
+        viewBox={"0 0 #{@w} #{@h}"}
+        preserveAspectRatio="none"
+        class="pointer-events-none absolute inset-0 h-full w-full"
+        aria-hidden="true"
+      >
+        <rect
+          :for={b <- @highlights}
+          class={["search-hit", b.selected && "animate-pulse"]}
+          data-selected={b.selected}
+          x={b.x}
+          y={b.y}
+          width={max(b.w, 1)}
+          height={max(b.h, 1)}
+          fill="#f59e0b"
+          fill-opacity={if(b.selected, do: "0.28", else: "0.14")}
+          stroke="#d97706"
+          stroke-width={if(b.selected, do: "3", else: "1.5")}
+          vector-effect="non-scaling-stroke"
+        />
       </svg>
     </div>
     """

@@ -7,6 +7,8 @@ defmodule GlamScribe.SearchTest do
   alias GlamScribe.Library.Page
   alias GlamScribe.Search.{Query, Segment}
 
+  doctest Search
+
   setup do
     %{item: insert_item(%{id: "book-#{System.unique_integer([:positive])}", page_count: 0})}
   end

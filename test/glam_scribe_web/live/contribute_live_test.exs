@@ -45,6 +45,34 @@ defmodule GlamScribeWeb.ContributeLiveTest do
     refute has_element?(view, "#activity li[id^='activity-']")
   end
 
+  test "the dataset lists only a few open items, nearest finished first", %{conn: conn} do
+    for n <- 1..8 do
+      Repo.insert!(%Item{id: "more-#{n}", label: "More #{n}", manifest_url: "https://e/#{n}"})
+
+      for i <- 0..3 do
+        Repo.insert!(%Page{
+          item_id: "more-#{n}",
+          canvas_index: i,
+          status: if(i < rem(n, 4), do: "done", else: "offered")
+        })
+      end
+    end
+
+    {:ok, view, _} = live(conn, ~p"/contribute")
+
+    assert view
+           |> element("#open-items")
+           |> render()
+           |> LazyHTML.from_fragment()
+           |> LazyHTML.query("li")
+           |> Enum.count() == 6
+
+    # 3 of 4 done comes first
+    assert has_element?(view, "#open-items li:first-child#open-more-3")
+    assert has_element?(view, "#open-items-more", "3 more")
+    assert has_element?(view, "#dataset-downloads[href='/data']")
+  end
+
   test "the page is cross-origin isolated (multi-threaded WASM for the worker)", %{conn: conn} do
     conn = get(conn, ~p"/contribute")
     assert get_resp_header(conn, "cross-origin-opener-policy") == ["same-origin"]
@@ -501,7 +529,8 @@ defmodule GlamScribeWeb.ContributeLiveTest do
       assert has_element?(view, "#activity-#{unknown.id}", "unknown model")
 
       assert has_element?(view, "#lb-goldie", "90%")
-      assert has_element?(view, "#open-item-settled", "0 done · 0 to go")
+      # nothing left to read: not listed
+      refute has_element?(view, "#open-item-settled")
     end
   end
 

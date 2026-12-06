@@ -58,6 +58,7 @@ defmodule GlamScribe.Volunteer do
   # only pages explicitly offered to volunteers (`offer_item/2`); locally
   # queued pages belong to the Oban pipeline
   @workable ~w(offered leased)
+  @open_items_shown 6
   @hour_ms 3_600_000
 
   def config, do: Application.get_env(:glam_scribe, __MODULE__, [])
@@ -331,20 +332,25 @@ defmodule GlamScribe.Volunteer do
       |> Repo.all()
       |> Enum.map(&event/1)
 
+    # items volunteers can still work on, nearest finished first: a short
+    # list however many items have ever been read
     open_items =
       from(p in Page,
         join: i in assoc(p, :item),
-        where: p.status in @workable or like(p.pipeline, "volunteer:%"),
+        where:
+          p.item_id in subquery(
+            from w in Page, where: w.status in @workable, distinct: true, select: w.item_id
+          ),
         group_by: [i.id, i.label],
         select: %{
           id: i.id,
           label: i.label,
           open: sum(fragment("CASE WHEN ? IN ('offered','leased') THEN 1 ELSE 0 END", p.status)),
           done: sum(fragment("CASE WHEN ? = 'done' THEN 1 ELSE 0 END", p.status))
-        },
-        order_by: i.label
+        }
       )
       |> Repo.all()
+      |> Enum.sort_by(&{-&1.done / max(&1.done + &1.open, 1), &1.label || &1.id})
 
     %{
       pages_done:
@@ -356,7 +362,8 @@ defmodule GlamScribe.Volunteer do
       volunteers: length(leaderboard),
       leaderboard: leaderboard,
       recent: recent,
-      open_items: open_items
+      open_items: Enum.take(open_items, @open_items_shown),
+      open_items_count: length(open_items)
     }
   end
 

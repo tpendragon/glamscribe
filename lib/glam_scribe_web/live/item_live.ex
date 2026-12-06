@@ -1,9 +1,11 @@
 defmodule GlamScribeWeb.ItemLive do
   use GlamScribeWeb, :live_view
 
-  alias GlamScribe.{Library, Models}
-  alias GlamScribeWeb.{PipelineVisibility, UserAuth}
+  alias GlamScribe.{Library, Models, Search}
   alias GlamScribe.Library.Browse
+  alias GlamScribe.Search.{Query, Slots}
+  alias GlamScribeWeb.{ClientIP, PipelineVisibility, UserAuth}
+  alias GlamScribeWeb.Plugs.RateLimit
 
   # Items can have thousands of pages, so neither the thumbnail strip nor the
   # full-text reader holds them all: each is a stream over a window of canvas
@@ -17,7 +19,7 @@ defmodule GlamScribeWeb.ItemLive do
   }
 
   @impl true
-  def mount(%{"id" => id}, _session, socket) do
+  def mount(%{"id" => id}, session, socket) do
     item = Library.get_item_summary!(id)
     if connected?(socket), do: Library.subscribe(id)
 
@@ -38,7 +40,11 @@ defmodule GlamScribeWeb.ItemLive do
      |> stream_configure(:pages, dom_id: &"thumb-#{&1.id}")
      |> stream_configure(:ft_pages, dom_id: &"ft-page-#{&1.index}")
      |> stream(:pages, [])
-     |> stream(:ft_pages, [])}
+     |> stream(:ft_pages, [])
+     |> assign(:client_ip, if(connected?(socket), do: ClientIP.from_socket(socket, session)))
+     |> assign_search(nil)
+     |> stream_configure(:hits, dom_id: &"hit-#{&1.n}")
+     |> stream(:hits, [])}
   end
 
   @impl true
@@ -59,7 +65,112 @@ defmodule GlamScribeWeb.ItemLive do
         do: show_in_window(socket, :ft_pages, index, old),
         else: socket
 
-    {:noreply, socket}
+    {:noreply,
+     socket
+     |> search_for(params["q"])
+     |> assign(:hit_n, parse_int(params["hit"], nil))}
+  end
+
+  # ---- search ------------------------------------------------------------------
+
+  # Search inside the item (GlamScribe.Search, as the IIIF search endpoints
+  # do): `?q=` in the address, so a search can be reloaded or shared, and
+  # `&hit=n` the match being looked at. Navigating without `q` keeps the
+  # search; only clearing it ends it. Results are a stream, a page of
+  # Search.page_size/0 at a time; `hit_boxes` keeps every loaded hit's box by
+  # canvas, to mark the page shown.
+  defp assign_search(socket, search) do
+    socket
+    |> assign(:search, search)
+    |> assign(:search_form, to_form(%{"q" => (search && search.q) || ""}, as: :search))
+    |> assign(:results_open, search != nil)
+    |> assign(:hit_boxes, %{})
+    |> assign(:hit_n, nil)
+  end
+
+  defp search_for(socket, nil), do: socket
+
+  defp search_for(socket, q) do
+    q = q |> to_string() |> String.trim()
+
+    case socket.assigns.search do
+      _ when q == "" ->
+        socket |> assign_search(nil) |> stream(:hits, [], reset: true)
+
+      %{q: ^q} ->
+        socket
+
+      _ ->
+        socket |> assign_search(%{q: q, status: :loading, total: 0, loaded: 0}) |> run_search(0)
+    end
+  end
+
+  defp run_search(socket, page) do
+    %{item: item, search: search, client_ip: ip} = socket.assigns
+    terms = Query.parse(search.q)
+
+    cond do
+      terms == [] ->
+        socket |> finish_search(0, []) |> stream(:hits, [], reset: true)
+
+      # (handle_params runs again once connected)
+      not connected?(socket) ->
+        socket
+
+      true ->
+        case RateLimit.check_search(ip) do
+          :ok ->
+            q = search.q
+
+            socket
+            |> update(:search, &%{&1 | status: :loading})
+            |> start_async(:search, fn ->
+              result =
+                Slots.run(fn ->
+                  Search.ensure_indexed(item)
+                  Search.search(item, terms, page)
+                end)
+
+              {q, page, result}
+            end)
+
+          {:error, _} ->
+            update(socket, :search, &%{&1 | status: :limited})
+        end
+    end
+  end
+
+  defp finish_search(socket, total, hits) do
+    boxes =
+      Enum.reduce(hits, socket.assigns.hit_boxes, fn h, acc ->
+        Map.update(acc, h.canvas_index, [{h.n, h.box}], &(&1 ++ [{h.n, h.box}]))
+      end)
+
+    socket
+    |> update(:search, &%{&1 | status: :done, total: total, loaded: &1.loaded + length(hits)})
+    |> assign(:hit_boxes, boxes)
+  end
+
+  @impl true
+  def handle_async(:search, {:ok, {q, page, {:ok, %{total: total, hits: hits}}}}, socket) do
+    if match?(%{q: ^q}, socket.assigns.search) do
+      hits =
+        hits
+        |> Enum.with_index(page * Search.page_size())
+        |> Enum.map(fn {h, n} -> Map.put(h, :n, n) end)
+
+      {:noreply,
+       socket
+       |> finish_search(total, hits)
+       |> stream(:hits, hits, reset: page == 0)}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  # every search slot taken, the search too slow, or its process gone
+  def handle_async(:search, _busy, socket) do
+    {:noreply, update(socket, :search, &(&1 && %{&1 | status: :busy}))}
   end
 
   # ---- page windows ------------------------------------------------------------
@@ -225,6 +336,40 @@ defmodule GlamScribeWeb.ItemLive do
     end
   end
 
+  def handle_event("search", %{"search" => %{"q" => q}}, socket) do
+    q = String.trim(q)
+
+    if q == "" do
+      handle_event("clear_search", %{}, socket)
+    else
+      %{item: item, index: index} = socket.assigns
+      {:noreply, push_patch(socket, to: ~p"/items/#{item.id}?#{[page: index + 1, q: q]}")}
+    end
+  end
+
+  def handle_event("clear_search", _, socket) do
+    {:noreply,
+     socket
+     |> assign_search(nil)
+     |> stream(:hits, [], reset: true)
+     |> push_patch(to: page_path(socket.assigns.item, socket.assigns.index))}
+  end
+
+  def handle_event("toggle_results", _, socket),
+    do: {:noreply, update(socket, :results_open, &(not &1))}
+
+  def handle_event("more_hits", _, %{assigns: %{search: %{status: :done} = search}} = socket) do
+    if search.loaded < search.total,
+      do: {:noreply, run_search(socket, div(search.loaded, Search.page_size()))},
+      else: {:noreply, socket}
+  end
+
+  # a search still running, or none: retry the same one
+  def handle_event("more_hits", _, %{assigns: %{search: %{} = search}} = socket),
+    do: {:noreply, run_search(socket, div(search.loaded, Search.page_size()))}
+
+  def handle_event("more_hits", _, socket), do: {:noreply, socket}
+
   # admins only (the form is hidden from everyone else)
   def handle_event("reprocess", %{"reprocess" => %{"pipeline" => pipeline}}, socket) do
     cond do
@@ -322,6 +467,8 @@ defmodule GlamScribeWeb.ItemLive do
 
   @impl true
   def render(assigns) do
+    assigns = assign(assigns, :marks, page_marks(assigns))
+
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope} section={:library} full_bleed>
       <:crumbs>
@@ -353,6 +500,7 @@ defmodule GlamScribeWeb.ItemLive do
         phx-hook=".ItemViewer"
         data-rtl={to_string(rtl?(@item))}
         data-index={@index}
+        data-hit={@hit_n}
         class="grid grid-cols-[minmax(0,1fr)] lg:h-[calc(100vh-2.75rem)] lg:grid-cols-[7.5rem_minmax(0,1fr)_minmax(22rem,30rem)]"
       >
         <%!-- phones: the panels stack (image, then text) and the thumbnail
@@ -499,6 +647,7 @@ defmodule GlamScribeWeb.ItemLive do
                   width={@current.width}
                   height={@current.height}
                   regions={in_reading_order(shown_regions(@current.regions))}
+                  highlights={@marks.boxes}
                   alt={@current.label}
                 />
               </div>
@@ -537,6 +686,66 @@ defmodule GlamScribeWeb.ItemLive do
                 </a>
                 <GlamScribeWeb.DataLinks.item_links item_id={@item.id} />
               </div>
+            </div>
+            <.form
+              :if={@done > 0}
+              for={@search_form}
+              id="item-search"
+              phx-submit="search"
+              role="search"
+              class="flex items-center gap-1.5 [&_.fieldset]:mb-0 [&_.fieldset]:flex-1 [&_.fieldset]:p-0"
+            >
+              <div class="relative flex flex-1 items-center">
+                <.icon
+                  name="hero-magnifying-glass-mini"
+                  class="pointer-events-none absolute left-2 z-10 size-4 text-stone-400"
+                />
+                <.input
+                  field={@search_form[:q]}
+                  id="item-search-input"
+                  type="search"
+                  placeholder="Search this item’s text"
+                  aria-label="Search this item’s text"
+                  autocomplete="off"
+                  maxlength="200"
+                  class="h-8 w-full rounded-md border border-stone-300 bg-white pr-2 pl-8 text-sm text-stone-900 transition placeholder:text-stone-400 hover:border-stone-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                id="item-search-submit"
+                class="h-8 rounded-md bg-stone-900 px-3 text-xs font-medium text-white transition hover:bg-stone-700 active:scale-95 phx-submit-loading:opacity-60"
+              >
+                Search
+              </button>
+            </.form>
+            <div
+              :if={@search}
+              id="search-summary"
+              class="flex items-center gap-2 text-xs text-stone-600"
+            >
+              <button
+                type="button"
+                id="toggle-results"
+                phx-click="toggle_results"
+                aria-expanded={to_string(@results_open)}
+                class="inline-flex min-w-0 items-center gap-1 rounded px-1.5 py-0.5 transition hover:bg-amber-50 hover:text-stone-900"
+              >
+                <.icon
+                  name={if(@results_open, do: "hero-chevron-up-mini", else: "hero-list-bullet-mini")}
+                  class="size-3.5 shrink-0"
+                />
+                <span class="truncate">{search_summary(@search)}</span>
+              </button>
+              <button
+                type="button"
+                id="clear-search"
+                phx-click="clear_search"
+                title="Clear search"
+                class="ml-auto rounded p-0.5 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700"
+              >
+                <.icon name="hero-x-mark-mini" class="size-4" /><span class="sr-only">Clear search</span>
+              </button>
             </div>
             <.form
               :if={admin?(@current_scope)}
@@ -589,6 +798,71 @@ defmodule GlamScribeWeb.ItemLive do
 
           <div id="text-panel" class="flex-1 overflow-y-auto">
             <%= cond do %>
+              <% @search && @results_open -> %>
+                <div id="search-results" aria-live="polite">
+                  <div
+                    :if={@search.status in [:busy, :limited]}
+                    id="search-busy"
+                    class="m-3 flex items-center gap-2 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+                  >
+                    <.icon name="hero-clock-mini" class="size-4 shrink-0" />
+                    <span class="flex-1">
+                      {if @search.status == :limited,
+                        do: "That’s a lot of searches: wait a minute, then try again.",
+                        else: "Search is busy just now."}
+                    </span>
+                    <button
+                      type="button"
+                      id="search-retry"
+                      phx-click="more_hits"
+                      class="rounded bg-white px-2 py-0.5 font-medium ring-1 ring-amber-300 transition hover:bg-amber-100"
+                    >
+                      Try again
+                    </button>
+                  </div>
+                  <div
+                    :if={@search.status == :done and @search.total == 0}
+                    id="search-none"
+                    class="flex flex-col items-center gap-2 py-16 text-sm text-stone-400"
+                  >
+                    <.icon name="hero-magnifying-glass" class="size-6" />
+                    No matches in the pages read so far
+                  </div>
+                  <ol id="search-hits" phx-update="stream" class="divide-y divide-stone-100">
+                    <li :for={{dom_id, h} <- @streams.hits} id={dom_id}>
+                      <.link
+                        patch={
+                          ~p"/items/#{@item.id}?#{[page: h.canvas_index + 1, q: @search.q, hit: h.n]}"
+                        }
+                        class="group flex items-baseline gap-3 px-3 py-2 transition hover:bg-amber-50/70 focus-visible:bg-amber-50 focus-visible:outline-none"
+                      >
+                        <span class="w-10 shrink-0 text-right font-mono text-[11px] text-stone-400 tabular-nums group-hover:text-stone-600">
+                          p.&nbsp;{h.canvas_index + 1}
+                        </span>
+                        <p dir="auto" class="min-w-0 text-sm leading-snug break-words text-stone-500">
+                          {h.before}<mark class="rounded-sm bg-amber-200/80 px-0.5 font-medium text-stone-900">{h.match}</mark>{h.after}
+                        </p>
+                      </.link>
+                    </li>
+                  </ol>
+                  <div
+                    :if={@search.status == :loading}
+                    id="search-loading"
+                    class="flex items-center justify-center gap-2 py-6 text-xs text-stone-400"
+                  >
+                    <.icon name="hero-arrow-path" class="size-4 animate-spin" /> Searching…
+                  </div>
+                  <button
+                    :if={@search.status == :done and @search.loaded < @search.total}
+                    type="button"
+                    id="more-hits"
+                    phx-click="more_hits"
+                    class="my-2 flex w-full items-center justify-center gap-1 py-2 text-xs font-medium text-stone-500 transition hover:bg-stone-50 hover:text-stone-800 phx-click-loading:animate-pulse"
+                  >
+                    <.icon name="hero-chevron-down-mini" class="size-3.5" />
+                    More matches ({@search.total - @search.loaded})
+                  </button>
+                </div>
               <% @mode == :full -> %>
                 <.window_edge
                   :if={win_first(@win.ft_pages) > 0}
@@ -660,7 +934,7 @@ defmodule GlamScribeWeb.ItemLive do
                   /> No text yet ({@current.status})
                 </div>
               <% (@current.regions || []) == [] -> %>
-                <div dir="auto" class="ocr-text whitespace-pre-wrap p-4 text-[15px]" phx-no-format>{@current.text}</div>
+                <div dir="auto" class="ocr-text whitespace-pre-wrap p-4 text-[15px]" phx-no-format><.marked text={@current.text} words={@marks.words} /></div>
               <% whole_page_reading?(@current) -> %>
                 <%!-- a whole-page model read the page and reported no boxes: the
                      layout model's (stored) weren't used for it, so none are shown --%>
@@ -669,7 +943,7 @@ defmodule GlamScribeWeb.ItemLive do
                     <.icon name="hero-document-text" class="size-4" /> Read as a whole page by
                     <.chip>{PipelineVisibility.label(page_model(@current), @current_scope)}</.chip>
                   </div>
-                  <div dir="auto" class="ocr-text whitespace-pre-wrap p-4 text-[15px]" phx-no-format>{@current.text}</div>
+                  <div dir="auto" class="ocr-text whitespace-pre-wrap p-4 text-[15px]" phx-no-format><.marked text={@current.text} words={@marks.words} /></div>
                 </div>
               <% true -> %>
                 <ol id="region-blocks" class="divide-y divide-stone-100">
@@ -679,7 +953,13 @@ defmodule GlamScribeWeb.ItemLive do
                     }
                     id={"block-#{i}"}
                     data-region={i}
-                    class="region-block cursor-default px-3 py-2"
+                    data-hit={@marks.regions[i]}
+                    class={[
+                      "region-block cursor-default px-3 py-2 transition-colors",
+                      @marks.regions[i] == "selected" &&
+                        "bg-amber-50 shadow-[inset_3px_0_0_var(--color-amber-500)]",
+                      @marks.regions[i] == "hit" && "bg-amber-50/50"
+                    ]}
                   >
                     <div class="mb-1 flex flex-wrap items-center gap-1.5">
                       <span
@@ -710,7 +990,7 @@ defmodule GlamScribeWeb.ItemLive do
                           label_group(r["label"]) == :furniture && "text-sm text-stone-500"
                         ]}
                         phx-no-format
-                      >{r["text"]}</div>
+                      ><.marked text={r["text"]} words={@marks.words} /></div>
                     <% end %>
                   </li>
                 </ol>
@@ -757,7 +1037,18 @@ defmodule GlamScribeWeb.ItemLive do
             this.scrollThumb()
             this.syncFullText()
           },
-          updated() { this.hot = null; this.scrollThumb(); this.syncFullText() },
+          updated() { this.hot = null; this.scrollThumb(); this.syncFullText(); this.scrollHit() },
+          // a match picked from the results: bring its box and its text into view
+          scrollHit() {
+            const key = `${this.el.dataset.index}:${this.el.dataset.hit || ""}`
+            if (key === this.hitKey) return
+            this.hitKey = key
+            if (!this.el.dataset.hit) return
+            const box = this.el.querySelector('#page-image .search-hit[data-selected]')
+            if (box) box.scrollIntoView({block: "center", inline: "center", behavior: "smooth"})
+            const block = this.el.querySelector('.region-block[data-hit="selected"]')
+            if (block) block.scrollIntoView({block: "nearest", behavior: "smooth"})
+          },
           // Full-text mode: keep the text pane and the page image in sync.
           syncFullText() {
             const ft = this.el.querySelector("#full-text")
@@ -807,6 +1098,92 @@ defmodule GlamScribeWeb.ItemLive do
   end
 
   defp admin?(scope), do: GlamScribe.Accounts.Scope.admin?(scope)
+
+  defp mark_parts(text, []), do: [{:text, text}]
+
+  defp mark_parts(text, terms) do
+    {parts, at} =
+      Enum.reduce(Search.ranges(text, terms), {[], 0}, fn {start, len}, {acc, at} ->
+        {[
+           {:mark, binary_part(text, start, len)},
+           {:text, binary_part(text, at, start - at)} | acc
+         ], start + len}
+      end)
+
+    Enum.reverse([{:text, binary_part(text, at, byte_size(text) - at)} | parts])
+  end
+
+  defp search_summary(%{status: :loading, loaded: 0, q: q}), do: "Searching for “#{q}”…"
+  defp search_summary(%{status: s, loaded: 0, q: q}) when s in [:busy, :limited], do: "“#{q}”"
+  defp search_summary(%{total: 1, q: q}), do: "1 match for “#{q}”"
+
+  defp search_summary(%{total: total, q: q}) do
+    capped = if total >= Search.max_hits(), do: "the first ", else: ""
+    "#{capped}#{total} matches for “#{q}”"
+  end
+
+  # The current page's search marks: the boxes to draw on the image (not a
+  # match on a page read whole, whose box is the page), which region blocks
+  # hold a match ("selected" for the one picked), and the matched words to
+  # mark in the text.
+  defp page_marks(%{search: nil}), do: %{boxes: [], regions: %{}, words: []}
+  defp page_marks(%{current: nil}), do: %{boxes: [], regions: %{}, words: []}
+
+  defp page_marks(%{current: page, hit_boxes: hit_boxes, hit_n: hit_n} = assigns) do
+    hits = Map.get(hit_boxes, page.canvas_index, [])
+    regions = in_reading_order(shown_regions(page.regions))
+
+    boxes =
+      for {n, {x, y, w, h}} <- hits,
+          not whole_page?({x, y, w, h}, page),
+          do: %{x: x, y: y, w: w, h: h, selected: n == hit_n}
+
+    region_marks =
+      for {n, box} <- hits, box != nil, i = best_region(regions, box), i != nil, reduce: %{} do
+        acc -> if n == hit_n, do: Map.put(acc, i, "selected"), else: Map.put_new(acc, i, "hit")
+      end
+
+    %{boxes: boxes, regions: region_marks, words: Query.parse(assigns.search.q)}
+  end
+
+  defp whole_page?({0, 0, w, h}, %{width: w, height: h}), do: true
+  defp whole_page?(_, _), do: false
+
+  # the region a hit's box is (most of): its annotation's region
+  defp best_region(regions, {x, y, w, h}) do
+    regions
+    |> Enum.with_index()
+    |> Enum.map(fn {r, i} ->
+      [x1, y1, x2, y2] = bbox(r)
+      ix = max(min(x + w, x2) - max(x, x1), 0)
+      iy = max(min(y + h, y2) - max(y, y1), 0)
+      inter = ix * iy
+      union = w * h + max(x2 - x1, 0) * max(y2 - y1, 0) - inter
+      {if(union > 0, do: inter / union, else: 0), i}
+    end)
+    |> Enum.filter(fn {iou, _} -> iou > 0.5 end)
+    |> Enum.max_by(&elem(&1, 0), fn -> {0, nil} end)
+    |> elem(1)
+  end
+
+  attr :text, :string, default: nil
+  attr :words, :list, default: []
+
+  # `text` with the search's terms (`words`, GlamScribe.Search.Query.parse/1)
+  # marked where the search would match them, in the original spelling
+  defp marked(assigns) do
+    assigns = assign(assigns, :parts, mark_parts(assigns.text || "", assigns.words))
+
+    ~H"""
+    <%= for {kind, s} <- @parts do %>
+      <%= if kind == :mark do %>
+        <mark class="rounded-sm bg-amber-200/80 text-inherit">{s}</mark>
+      <% else %>
+        {s}
+      <% end %>
+    <% end %>
+    """
+  end
 
   defp route_title(pipeline, scope) do
     if PipelineVisibility.public?(pipeline) or admin?(scope),
