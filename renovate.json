@@ -36,15 +36,14 @@
       "allowedVersions": "<0.11.0"
     },
     {
-      "description": "A new Python minor breaks the ML wheels (torch, paddle, onnxruntime) the dev servers pin, and nothing tests them: its own PR, for a person to merge",
+      "description": "No Python minor bumps for the dev servers: their ML wheels (torch, onnxruntime, paddlepaddle) lag new Pythons, so the lock files can't resolve (checked for 3.15, 2026-12-07). Bump by hand when they catch up.",
       "matchPackageNames": [
         "python"
       ],
       "matchUpdateTypes": [
         "minor"
       ],
-      "groupName": "python",
-      "automerge": false
+      "enabled": false
     },
     {
       "description": "Erlang in .tool-versions is the regex manager's (see customManagers)",
