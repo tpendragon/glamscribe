@@ -113,3 +113,32 @@ test("a large page shrinks to the read's size; a small whole page grows, at most
   // without upscaling (region crops) a small image keeps its size
   assert.equal(imageScale(300, 400, 2000), 1);
 });
+
+test("a new pinned revision keeps the cached files that didn't change", async () => {
+  const { carryCache } = await import("../ocr.js");
+  const { env } = await import("../node_modules/@huggingface/transformers/dist/transformers.js");
+  const host = env.remoteHost.replace(/\/+$/, "");
+  const url = (rev, f) => `${host}/me/model/resolve/${rev}/${f}`;
+  // a Cache API stand-in
+  const store = new Map([
+    [url("old", "onnx/decoder.onnx_data"), "weights"],
+    [url("old", "onnx/vision.onnx"), "old graph"],
+    [url("old", "config.json"), "config"],
+    [url(  "other", "config.json"), "another revision"],
+    [`${host}/someone/else/resolve/old/config.json`, "another model"],
+  ]);
+  const cache = {
+    keys: async () => [...store.keys()].map((u) => ({ url: u })),
+    match: async (u) => store.get(u),
+    put: async (u, v) => void store.set(u, v),
+    delete: async (u) => store.delete(u),
+  };
+  assert.equal(await carryCache("me/model", "old", "new", ["onnx/vision.onnx"], cache), 2);
+  assert.equal(store.get(url("new", "onnx/decoder.onnx_data")), "weights");
+  assert.equal(store.get(url("new", "config.json")), "config");
+  // the changed file downloads again, and the old revision's entries are gone
+  assert.equal(store.get(url("new", "onnx/vision.onnx")), undefined);
+  assert.equal([...store.keys()].filter((u) => u.includes("/resolve/old/") && u.includes("me/model")).length, 0);
+  assert.equal(store.get(url("other", "config.json")), "another revision");
+  assert.equal(store.get(`${host}/someone/else/resolve/old/config.json`), "another model");
+});

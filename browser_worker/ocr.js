@@ -63,10 +63,13 @@ export const MODELS = {
     // a read above this that keeps failing on the GPU is retried at this size
     // (worker.js); 1.2 MP is the size its earlier eval run (165) measured
     fallbackPixels: 1_200_000,
-    // the Hub commit with the last-token-logits decoder: a pinned revision
-    // changes the file URLs, so browsers that cached the earlier decoder
-    // (which can't read past ~1.2 MP) fetch this one
-    revision: "d907bef4a05d51bef8aa4f85f6f894ace470ad3f",
+    // the Hub commit with the image encoder without its cross-image mask
+    // (model_server/scripts/drop_vision_mask.py; same readings, the encoder
+    // ~3x faster). A pinned revision changes every file's URL, so the files
+    // that didn't change move to the new URLs in a browser's cache
+    // (carryCache) instead of downloading again.
+    revision: "7e5ca64f9648c0ab382d1fccd80f815730551996",
+    carryFrom: { revision: "d907bef4a05d51bef8aa4f85f6f894ace470ad3f", changed: ["onnx/vision_encoder_q4.onnx"] },
     label: "Chandra OCR 2 (~12 GB memory)",
   },
   // Our q4 export of NVIDIA Nemotron 3.5 Parse (nemotron_export.py). Not a
@@ -265,6 +268,31 @@ export function dryProcessor(promptLen, breakers, opts) {
   };
 }
 
+// Move `model`'s files cached under an earlier pinned revision `from` to
+// revision `to`'s URLs, except the `changed` ones, so pinning a commit that
+// changes one small file doesn't download the rest again. `cache`: a Cache
+// (transformers.js's, by default). Returns how many files moved.
+export async function carryCache(model, from, to, changed = [], cache = null) {
+  if (!cache) {
+    if (typeof caches === "undefined" || !env.useBrowserCache) return 0;
+    cache = await caches.open(env.cacheKey);
+  }
+  const base = (rev) => `${env.remoteHost.replace(/\/+$/, "")}/${model}/resolve/${encodeURIComponent(rev)}/`;
+  const [old, now] = [base(from), base(to)];
+  let moved = 0;
+  for (const req of await cache.keys()) {
+    const url = typeof req === "string" ? req : req.url;
+    if (!url.startsWith(old)) continue;
+    const file = url.slice(old.length);
+    if (!changed.includes(file) && !(await cache.match(now + file))) {
+      const res = await cache.match(url);
+      if (res) { await cache.put(now + file, res); moved++; }
+    }
+    await cache.delete(url);
+  }
+  return moved;
+}
+
 // `bufferCache`: ORT WebGPU storage-buffer cache mode ("bucket" is ORT's
 // default; "lazyRelease" frees a run's buffers when it ends, so varying input
 // sizes, as in region mode, don't pile up cached buffers).
@@ -273,6 +301,11 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
   const t0 = performance.now();
   // `revision` pins a Hub commit (local files ignore it)
   const revision = MODELS[model]?.revision;
+  const carry = MODELS[model]?.carryFrom;
+  if (carry && !localOnly) {
+    // a failure here costs only a download
+    await carryCache(model, carry.revision, revision, carry.changed).catch(() => 0);
+  }
   const processor = await AutoProcessor.from_pretrained(model, revision ? { revision } : {});
   const vlm = await AutoModelForImageTextToText.from_pretrained(model, {
     device, dtype, progress_callback: progress, ...(revision ? { revision } : {}),
