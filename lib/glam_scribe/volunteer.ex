@@ -1103,6 +1103,7 @@ defmodule GlamScribe.Volunteer do
           cond do
             gold? -> score_gold(page, worker, attrs, scores)
             turn_away?(page, attrs) -> reject_reading(page, worker, attrs)
+            retile?(page, attrs) -> retile_reading(page, worker, attrs)
             true -> record_reading(page, worker, attrs, untrusted?, scores)
           end
       end
@@ -1231,6 +1232,92 @@ defmodule GlamScribe.Volunteer do
         from(c in Contribution, where: c.page_id == ^page.id and c.status == "rejected"),
         :count
       ) < degenerate_retries()
+  end
+
+  # The browser models that can read a page in tiles (browser_worker/ocr.js's
+  # recognizeRegions), with the token limit each reads a page with unless
+  # its route says (ocr.js MODELS' maxNewTokens; 2048 when unset). Kraken
+  # reads lines, with no token limit to run out of.
+  @tileable %{
+    "browser-lighton3-1b" => 8192,
+    "browser-lighton3-4b" => 2048,
+    "browser-chandra2" => 4096
+  }
+
+  # a reading cut off by its token limit (a page too dense for one reading),
+  # by a model that can read tiles, of a page not yet read in tiles
+  defp retile?(page, attrs) do
+    attrs["provenance"]["truncated"] == true and Map.has_key?(@tileable, attrs["pipeline"]) and
+      page.route["dense"] != true
+  end
+
+  # An accepted reading that was cut off: said so (`truncated`), or, from a
+  # worker before it said so, used every token its read allowed.
+  defp cut_off?(%Contribution{pipeline: pipeline, provenance: prov}) do
+    prov = prov || %{}
+    limit = get_in(prov, ["read", "max_new_tokens"]) || @tileable[pipeline]
+
+    prov["truncated"] == true or
+      (is_integer(prov["new_tokens"]) and is_integer(limit) and prov["new_tokens"] >= limit)
+  end
+
+  @doc """
+  Pages finished with a reading cut off by its token limit, before the
+  coordinator noticed such readings (`submit/4` now sends the page back to be
+  read in tiles): the reading is superseded and the page routed again in
+  tiles (`GlamScribe.PageRouter.dense/1`) and offered. Pages read in tiles
+  already, and other models' readings, are left. Returns how many pages.
+  """
+  def retile_cut_off do
+    pages =
+      from(c in Contribution,
+        join: p in Page,
+        on: p.id == c.page_id,
+        where: c.status == "accepted" and c.pipeline in ^Map.keys(@tileable),
+        where:
+          is_nil(p.gold_text) and
+            fragment("coalesce((?->>'dense')::boolean, false) = false", p.route),
+        select: {c, p}
+      )
+      |> Repo.all()
+      |> Enum.filter(fn {c, _} -> cut_off?(c) end)
+
+    Enum.each(pages, fn {c, p} ->
+      Repo.transaction(fn ->
+        c |> Ecto.Changeset.change(status: "superseded") |> Repo.update!()
+
+        p
+        |> Ecto.Changeset.change(route: GlamScribe.PageRouter.dense(p.route), status: "offered")
+        |> Repo.update!()
+      end)
+    end)
+
+    pages
+    |> Enum.map(fn {_, p} -> p.item_id end)
+    |> Enum.uniq()
+    |> Enum.each(&Library.refresh_item_status/1)
+
+    Logger.info("#{length(pages)} pages read cut off by the token limit offered again, in tiles")
+    length(pages)
+  end
+
+  # Kept as a superseded reading (the evidence; it doesn't count toward the
+  # page's replication, and unlike a rejected one doesn't keep its reader
+  # from the page: it may be the only volunteer hosting the model). The page
+  # is routed again to be read in tiles (`PageRouter.dense/1`) and goes
+  # straight back to the queue.
+  defp retile_reading(page, worker, attrs) do
+    Logger.info("volunteer #{worker}: page #{page.id} ran out of tokens; reading it in tiles")
+
+    c = insert_contribution(page, worker, Map.put(attrs, "status", "superseded"))
+
+    from(p in Page, where: p.id == ^page.id)
+    |> Repo.update_all(
+      set: [route: GlamScribe.PageRouter.dense(page.route), leased_by: nil, lease_expires_at: nil]
+    )
+
+    settle(Repo.reload!(page))
+    c
   end
 
   # Kept as a rejected reading (the evidence: worker, device, raw output),

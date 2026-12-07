@@ -414,6 +414,9 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
       prompt_tokens: promptLen,
       new_tokens: nTokens,
       ...(cut < ids.length ? { looped: true } : {}),
+      // stopped by the token limit, not by the model: the text is cut off
+      // (the coordinator has a page this dense read again in tiles)
+      ...(cut === ids.length && nTokens >= maxNewTokens ? { truncated: true } : {}),
       // the GPU computed NaN: the text is garbage (the coordinator refuses it)
       ...(nan.seen.nan ? { nan_logits: true } : {}),
       preprocess_ms: t1 - t0,
@@ -432,18 +435,20 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
   // other text regions) are skipped, or their text would be read twice. A
   // page with no text regions is read whole. Returns the regions with text.
   // `cropPixels` caps each crop's area (see toRawImage); `pageMax` is the
-  // long side for the whole-page fallback.
+  // long side for the whole-page fallback. `readAll`: read every region as
+  // given (a dense page's tiles, worker.js), not just the layout's text ones.
   async function recognizeRegions(bitmap, regions,
-      { cropMax = 1540, cropPixels = 1024 * 1024, pageMax = 1024, maxNewTokens = 1024, pad = 4 } = {}) {
+      { cropMax = 1540, cropPixels = 1024 * 1024, pageMax = 1024, maxNewTokens = 1024, pad = 4, readAll = false } = {}) {
     const t0 = performance.now();
-    const toRead = readableRegions(regions);
+    const toRead = readAll ? new Set(regions) : readableRegions(regions);
     if (!toRead.size) {
       const r = await recognize(bitmap, { maxSide: pageMax, maxNewTokens: 2048 });
       return { text: r.text, regions: regions.map((x) => ({ ...x, text: null })), new_tokens: r.new_tokens,
-               elapsed_ms: performance.now() - t0, whole_page: true, ...(r.nan_logits ? { nan_logits: true } : {}) };
+               elapsed_ms: performance.now() - t0, whole_page: true, ...(r.nan_logits ? { nan_logits: true } : {}),
+               ...(r.truncated ? { truncated: true } : {}) };
     }
     const out = [];
-    let tokens = 0, nanLogits = false;
+    let tokens = 0, nanLogits = false, truncated = false;
     for (const r of [...regions].sort((a, b) => a.order - b.order)) {
       if (!toRead.has(r)) { out.push({ ...r, text: null }); continue; }
       const [x1, y1, x2, y2] = r.bbox;
@@ -452,11 +457,12 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
       const res = await recognize(bitmap, { maxSide: cropMax, maxPixels: cropPixels, maxNewTokens, crop });
       tokens += res.new_tokens;
       nanLogits ||= !!res.nan_logits;
+      truncated ||= !!res.truncated;
       out.push({ ...r, text: res.text.trim(), ms: Math.round(res.elapsed_ms), new_tokens: res.new_tokens });
     }
     const text = out.map((r) => r.text).filter(Boolean).join("\n\n");
     return { text, regions: out, new_tokens: tokens, elapsed_ms: performance.now() - t0,
-             ...(nanLogits ? { nan_logits: true } : {}) };
+             ...(nanLogits ? { nan_logits: true } : {}), ...(truncated ? { truncated: true } : {}) };
   }
 
   // let the model go: its sessions' GPU buffers aren't freed by garbage

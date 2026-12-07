@@ -27,7 +27,7 @@ defmodule GlamScribeWeb.Endpoint do
   plug GlamScribeWeb.HealthPlug
 
   # The worker's own files (the Dockerfile copies these into the image).
-  @browser_worker_files ~w(index.html worker.js ocr.js nemotron.js kraken.js router.js layout.js layout_worker.js script.js ort_cdn.js iiif_image.js cli.mjs cli.sh)
+  @browser_worker_files ~w(index.html worker.js ocr.js nemotron.js kraken.js router.js layout.js layout_worker.js tiles.js script.js ort_cdn.js iiif_image.js cli.mjs cli.sh)
   def browser_worker_files, do: @browser_worker_files
 
   # The in-browser volunteer worker (browser_worker/), same origin as the

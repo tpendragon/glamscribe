@@ -1121,3 +1121,37 @@ Same text and same layout regions on all 12 pages; reading isn't slowed by
 layout beside it. Region-mode reading and sorting checked end to end. The
 gain is the ~3.5 s a page saved, so it's smaller in proportion for slower
 reads (Chandra's 1-4 minutes: a few percent).
+
+## Pages too dense for one reading (2026-12-07)
+
+A publisher's catalogue page (three columns of ~100 songs each, every row a
+title, keys, compass and singers; 4168×5694) was read whole at 1540 px by
+LightOnOCR-3 1B: 451 s, then it hit its 8192-token limit mid-row, with 103
+of the page's ~250 "X to Y" compass ranges read. The reading was accepted as
+the page's text.
+
+Now a reading that stops at its token limit says so (`truncated` in its
+provenance). The coordinator sets it aside, routes the page again with
+`read.mode: "tiles"` (`PageRouter.dense/1`), and offers it again. In tiles
+mode the worker reads the layout's outermost text regions in order, each
+whole, and cuts only a region over (1.25 × 1540)² px² (the catalogue's one
+table) into tiles of ~1540 px from a 4608 px image. Tiles are cut where they
+split the fewest words, preferring ruled lines (tiles.js). Only a model that
+can read regions tiles (LightOn 1B and 4B, Chandra). A cut-off reading in
+tiles is taken as it is. `Volunteer.retile_cut_off/0` does the same for
+pages finished before this, found by `new_tokens` at the read's limit.
+
+LightOnOCR-3 1B, WebGPU q4, 4096 tokens a tile (`bench_ocr.mjs`, `TILES=1`):
+
+| catalogue page | time | cut off | "X to Y" ranges | order |
+|---|---|---|---|---|
+| whole page, 8192 tokens | 451 s | yes | 103 | merged three columns into one table |
+| page in a 3×3 grid of tiles | 403 s | no | 218 | columns in order; header lines cut in thirds |
+| layout regions, the table in 9 tiles | 290 s | no | 241 | title, table column by column, footer |
+
+The eval pages read in tiles mode (none of them is cut off whole, so none
+would be routed here) are worse than read whole: English print CER 0.011 →
+0.031 (0.346 in a plain grid, which reads a two-column page across both
+columns), Spanish tables 0.010-0.285 → 0.028-0.364. Tiles lose a table's
+header row and a cell's context. That is the cost of a page too dense to read
+whole, and only such a page pays it.

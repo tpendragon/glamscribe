@@ -1,5 +1,5 @@
 // node browser_worker/bench/bench_ocr.mjs <port> <device> <dtype> <maxSide> <pages> [model]
-// env: MAX_RSS_MB=20000 (kill the browser above this), REGIONS=1 (layout, then each text region read separately; Kraken: KRAKEN_REGIONS=assign|crop) CROP_MAX=1540, BUFFER_CACHE=lazyRelease|disabled|simple|bucket, TAG, MAX_NEW, HEADED
+// env: MAX_RSS_MB=20000 (kill the browser above this), REGIONS=1 (layout, then each text region read separately; Kraken: KRAKEN_REGIONS=assign|crop) TILES=1 (a dense page in tiles, MAX_NEW tokens each) CROP_MAX=1540, BUFFER_CACHE=lazyRelease|disabled|simple|bucket, TAG, MAX_NEW, HEADED
 // Runs bench_ocr.html in Chromium (new headless, real GPU) and samples the browser's
 // total RSS with `ps` every 500 ms. Writes browser_worker/results/ocr_<tag>.json.
 import { chromium } from "playwright";
@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 // browser_worker/results/<f>, whatever the working directory
 const results = (f) => path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "results", f);
 const [port, device, dtype, maxSide, pages, model = "onnx-community/GLM-OCR-ONNX"] = process.argv.slice(2);
-const tag = `${model.split("/")[1]}_${device}_${dtype.startsWith("{") ? "mixed" : dtype}_${process.env.REGIONS ? "regions" + (process.env.CROP_MAX || 1540) : maxSide}${process.env.TAG ? "_" + process.env.TAG : ""}`;
+const tag = `${model.split("/")[1]}_${device}_${dtype.startsWith("{") ? "mixed" : dtype}_${process.env.TILES ? "tiles" + (process.env.CROP_MAX || 1540) : process.env.REGIONS ? "regions" + (process.env.CROP_MAX || 1540) : maxSide}${process.env.TAG ? "_" + process.env.TAG : ""}`;
 const dir = fs.mkdtempSync("/tmp/pw-ocr-");
 const ctx = await chromium.launchPersistentContext(dir, {
   channel: "chromium", headless: !process.env.HEADED,
@@ -48,7 +48,7 @@ const page = ctx.pages()[0] || (await ctx.newPage());
 page.on("console", (m) => console.log("  [page]", m.text().slice(0, 300)));
 page.on("pageerror", (e) => console.log("  [pageerror]", String(e).slice(0, 500)));
 const url = `http://127.0.0.1:${port}/browser_worker/bench/bench_ocr.html?` + new URLSearchParams({ model, device, dtype, maxSide, pages, maxNewTokens: process.env.MAX_NEW || 2048,
-  regions: process.env.REGIONS || "", cropMax: process.env.CROP_MAX || 1540, bufferCache: process.env.BUFFER_CACHE || "",
+  regions: process.env.REGIONS || "", tiles: process.env.TILES || "", cropMax: process.env.CROP_MAX || 1540, bufferCache: process.env.BUFFER_CACHE || "",
   cropPixels: process.env.CROP_PIXELS || "", krakenRegions: process.env.KRAKEN_REGIONS || "", dry: process.env.DRY || "", dryAllowed: process.env.DRY_ALLOWED || "", pageMax: process.env.PAGE_MAX || "", maxPixels: process.env.MAX_PIXELS || "", prompt: process.env.PROMPT || "" });
 await page.goto(url);
 let seen = 0;

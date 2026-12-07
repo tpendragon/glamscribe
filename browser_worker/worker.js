@@ -32,8 +32,9 @@
 // institutions' items; empty or absent means any, in queue order.
 // and we report back with
 //   {type: "log" | "hosting" | "result" | "routed" | "done" | "error", ...}.
-import { loadOcr, RUNTIME, MODELS } from "./ocr.js";
+import { loadOcr, TEXT_LABELS, RUNTIME, MODELS } from "./ocr.js";
 import { fetchImage, fitSide } from "./iiif_image.js";
+import { denseTiles } from "./tiles.js";
 
 const say = (msg) => postMessage({ type: "log", msg });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -339,6 +340,12 @@ export async function letGo(ocr) {
   return null;
 }
 
+// A dense page's tiles (tiles.js): cut from the page fetched at most this
+// long, about 3 tiles of ~1540 px a side, each read with up to this many
+// tokens (unless the route says).
+export const TILE_FETCH_SIDE = 4608;
+export const TILE_TOKENS = 4096;
+
 // ORT WebGPU buffer allocation/mapping failures and wasm heap overruns: the
 // runtime's memory, not the page, so a fresh worker can usually read it.
 export function gpuFailure(e) {
@@ -379,22 +386,35 @@ async function run(cfg, state = {}) {
     const read = { max_side: maxSide, mode: "page", ...(unit.route?.read || {}) };
     // (a runner without region reading, like Nemotron's, reads the whole page)
     const regionMode = read.mode === "regions" && withLayout && !!ocr.recognizeRegions;
+    // a page too dense for one reading (one ran out of tokens): read in tiles
+    const tileMode = read.mode === "tiles" && !!ocr.recognizeRegions;
     // a whole-page reading (no layout, or no text regions)
     // uses the route's page size, which can differ from the crop size
     const pageSide = read.page_max_side ?? read.max_side;
-    // region crops come from a larger image (each crop up to max_side)
+    // region crops come from a larger image (each crop up to max_side), tiles
+    // from one about 3 tiles a side, so each tile is read near its own size
     // (and a page read larger than 1600 px, e.g. Nemotron's 2048, needs a larger image)
-    const fetchSide = regionMode ? 2400 : Math.max(1600, pageSide);
+    const fetchSide = tileMode ? TILE_FETCH_SIDE : regionMode ? 2400 : Math.max(1600, pageSide);
     // (fetchImage also copes with level 0 servers' fixed sizes and tiles)
     const fetched = await pageImage(unit.image_service, fitSide(fetchSide, unit.width, unit.height), unit.page_id, hosts);
     if (!fetched) return null;
-    const prep = { read, regionMode, pageSide, fetched, fix: uprightTurn(unit), bitmap: null, up: null, layout: null };
-    if (withLayout) {
-      // layout runs on the page turned upright
+    const prep = { read, regionMode, tileMode, pageSide, fetched, fix: uprightTurn(unit),
+                   bitmap: null, up: null, layout: null, tiles: null };
+    if (withLayout || tileMode) {
+      // layout and tiles are on the page turned upright
       prep.bitmap = await createImageBitmap(fetched.blob);
       prep.up = turn(prep.bitmap, prep.fix);
+    }
+    if (withLayout) {
       prep.layout = getLayout().then((l) => l.detect(prep.up));
       prep.layout.catch(() => {}); // (its failure is dealt with when the page is read)
+    }
+    if (tileMode) {
+      // by its layout, in order, a region too big to read at once in tiles
+      // (or the page in tiles, with no layout)
+      prep.tiles = (prep.layout ? prep.layout.catch(() => null) : Promise.resolve(null))
+        .then((l) => denseTiles(prep.up, l?.regions, read.max_side, (r) => TEXT_LABELS.has(r.label)));
+      prep.tiles.catch(() => {});
     }
     return prep;
   };
@@ -517,12 +537,24 @@ async function run(cfg, state = {}) {
     }
     const prep = early?.unit === unit && early.prep !== undefined ? early.prep : await prepare(unit);
     if (!prep) continue;
-    const { read, regionMode, pageSide, fix, bitmap, up } = prep;
+    const { read, regionMode, tileMode, pageSide, fix, bitmap, up } = prep;
     const { blob: image, url: imageUrl } = prep.fetched;
-    say(`reading page ${unit.page_id} (${regionMode ? "region by region" : "whole page"}, ${regionMode ? read.max_side : pageSide} px)`);
+    const tiles = tileMode ? await prep.tiles : null;
+    say(`reading page ${unit.page_id} (${tileMode ? `dense: ${tiles.length} parts` : regionMode ? "region by region" : "whole page"}, ` +
+        `${regionMode || tileMode ? read.max_side : pageSide} px)`);
 
     let r, seg = null;
-    if (regionMode) {
+    if (tileMode) {
+      // each tile read at its own size, with the route's token budget
+      ahead = leaseAhead();
+      r = await ocr.recognizeRegions(up, tiles, { cropMax: read.max_side, cropPixels: Infinity, pageMax: pageSide,
+        maxNewTokens: read.max_new_tokens ?? TILE_TOKENS, readAll: true });
+      r.image_size = [up.width, up.height];
+      const l = prep.layout && await prep.layout.catch(() => null);
+      seg = { regions: regionsInPageCoords(r.regions, fix, bitmap.width, bitmap.height, unit, MODELS[hosting].pipeline),
+              layout: l };
+      say(`page ${unit.page_id}: ${tiles.length} parts, ${r.new_tokens} tokens in ${(r.elapsed_ms / 1000).toFixed(1)} s`);
+    } else if (regionMode) {
       // the crops come from its layout, on the page turned upright
       const l = await prep.layout;
       ahead = leaseAhead();
@@ -596,14 +628,17 @@ async function run(cfg, state = {}) {
         elapsed_ms: Math.round(r.elapsed_ms),
         image_size: r.image_size,
         new_tokens: r.new_tokens,
-        read: regionMode
+        ...(r.truncated ? { truncated: true } : {}),
+        read: tileMode
+          ? { max_side: read.max_side, mode: "tiles", max_new_tokens: read.max_new_tokens ?? TILE_TOKENS }
+          : regionMode
           ? { max_side: read.max_side, mode: "regions", whole_page: !!r.whole_page }
           : { max_side: pageSide, mode: "page", ...(read.max_pixels ? { max_pixels: read.max_pixels } : {}),
               ...(read.max_new_tokens ? { max_new_tokens: read.max_new_tokens } : {}),
               ...(read.dry === false ? { dry: false } : {}),
               ...(read.prompt ? { prompt: read.prompt } : {}) },
         route: unit.route,
-        ...(seg && { layout_model: seg.layout.model, layout_ms: seg.layout.elapsed_ms,
+        ...(seg?.layout && { layout_model: seg.layout.model, layout_ms: seg.layout.elapsed_ms,
                      layout_device: seg.layout.device }),
       },
     });

@@ -13,7 +13,8 @@ defmodule GlamScribe.Volunteer.Provenance do
       `client`, `models`, `layout_model`, `elapsed_ms`, `tiers_used`, `flagged`
     * browser worker (`browser_worker/worker.js`): `runtime`, `model`,
       `device`, `dtype`, `elapsed_ms`, `image_size`, `new_tokens`, `read`,
-      `layout_model`, `layout_ms`, `layout_device`
+      `layout_model`, `layout_ms`, `layout_device`, `truncated` (the
+      reading stopped at its token limit: cut off)
   """
   use Ecto.Schema
   import Ecto.Changeset
@@ -28,6 +29,7 @@ defmodule GlamScribe.Volunteer.Provenance do
     field :layout_ms, GlamScribe.Volunteer.Number
     field :new_tokens, :integer
     field :flagged, :integer
+    field :truncated, :boolean
     field :image_size, {:array, :integer}
     field :models, {:array, :map}
     field :tiers_used, {:map, :integer}

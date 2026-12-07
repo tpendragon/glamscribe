@@ -1,0 +1,2316 @@
+{
+  "model": "tpendragon/LightOnOCR-3-1B-ONNX",
+  "device": "webgpu",
+  "dtype": "q4",
+  "maxSide": 1540,
+  "regionMode": false,
+  "tileMode": true,
+  "cropMax": 1540,
+  "prompt": null,
+  "load_ms": 3727.574999988079,
+  "results": [
+    {
+      "spec": "zz_dense__p16",
+      "text": "Chappell & Co.'s Ballad Concert Successes\n\nThe Compass of the first Key only is given; from this the Compass of the other Keys can be easily found.\n\n<table>\n### Table - Musicals and Sings\n*Type: listing*\n\n| LIZA LEHMANN. | COMPASS OF 1ST KEY | SUNG BY |\n|---------------|---------------------|---------|\n| Country Courtship. C | C to D | Mr. Fraser Gange |\n| Daddy’s sweetheart. F, G, & B7 | C to C | Miss Ruth Vincent and Miss Blanche Tomlin |\n| Didn’t you know? C & E7 | D to F | Miss Mignon Nevada |\n| Echoes. B7, C, & E7 | A7 to E7 | Miss Mignon Nevada |\n| First Rose (The). A7, B7, & C | B7 to D | Miss Louise Dale |\n| I send you my heart. C, E7, & F | C to C | Mr. Hubert Eisdell |\n| Magdalen at Michael’s Gate. G mi., A mi., & B mi. | D to F | Mme. Melba, Miss Mignon Nevada, and Mme. Ada Crossley |\n| Morning. B7, D7, & E7 | E7 to E7 | Miss Louise Dale |\n| “Oh, bother!” sang the thrush. Bb, C, & D | D to E7 | Miss Louise Dale |\n| Poet and the nightingale (The). E7 & F | G to F | Miss Mignon Nevada |\n| Thoughts have wings. D7, E7, & F | C to E7 | Miss Carmen Hill |\n| ’Tis the hour of farewell. G, A7, & B7 | B to D | Miss Carmen Hill |\n| Tramping. C | B to D | Mr. Fraser Gange |\n| MAUDE VALERIE WHITE. | | |\n| Did one but know. D & F | D to D | Mr. Kennerley Rumford |\n| Marching along. G & A | D to D | Mr. Kennerley Rumford |\n| Old Gray Fox (The). F & G | C to D | Mr. Kennerley Rumford |\n| So we’ll go no more a-roving. C, D7, & E | C to E | Miss Agnes Nicholls and Mr. Gervase Elwes |\n| Spring has come (The). C, D, & E7 | C to E | Miss Agnes Nicholls |\n| Three Little Songs (Low, Medium, and High): 1. When the Swallows 2. A Memory 3. Let us Forget | A to E | Mr. Kennerley Rumford |\n| TERESA DEL RIEGO. | | |\n| Crooning Water. B7, C, & D | B7 to D | Miss Carmen Hill |\n| Happy Song. D, E7, & F | D to F | Miss Carmen Hill |\n| Harvest. D & E7 | B to E | Mme. Kirkby Lunn |\n| Hayfields and Butterflies E7 & F | C to F | Miss Carmen Hill |\n| How I shall miss you. E7 & F | B7 to F | Miss Carmen Hill |\n| La Vie est Vaine (A Song of Life). D7 E7, & F | B7 to D7 | Signor Lenghi-Cellini |\n| Life’s Recompense. C, D, & F | G to D | Mme. Kirkby Lunn |\n| Little Brown Bird. D7, E7, & F | D7 to E7 | Mme. Kirkby Lunn |\n| My Gentle Child. A7 & B7 | C to E7 | Mme Ada Crossley |\n| My Son. D & E7 | A to E | Mme. Clara Butt |\n| O dry those tears. E, F, G, & A | B to D7 | Mme. Alice Gomez |\n| Reason (The). F, G, & A7 | B to E7 | Miss Carmen Hill |\n| Rest thee, sad heart. E7, F, & G | B7 to E7 | Mr. Kennerley Rumford |\n\n</table>\n\n<table>\n### Table - Musicians and Their Arrangements\n*Type: listing*\n\n| Artist                  | Song                          | Key |\n|-------------------------|--------------------------------|-----|\n| Shadow March.          | D & F                          | A to D |\n| Sink, red sun.          | D & F                          | A to F |\n| Slave Song.            | D mi., E mi., F mi. & G mi.   | C# to D |\n| Song for Women (A).    | F                              | C to F |\n| FRANGO LEONI.          |                                |     |\n| Birth of Morn (The).   | E7, F, & G.                   | E7 to E7 |\n| Coolan Dhu.            | D mi., E mi., & F mi.         | C# to E |\n| In Sympathy.           | C, D, & E                     | C to E |\n| HUBERT BATH.           |                                |     |\n| Call of the Woods (The). | C, D, & E2                  | D to F |\n| Elaine.                 | G, A, & B2                    | D to E |\n| ERNEST NEWTON.         |                                |     |\n| April Song.            | F, G, & A                     | C to F |\n| Drum-Major (The).      | F & G                          | C to D |\n| Love's Echo.           | F, G, & A                     | C to F |\n| NOEL JOHNSON.          |                                |     |\n| God's Eternity.        | D, E, & G                     | A to C# |\n| Good-Night, Pretty Stars. | G & B7                      | D to E |\n| Gray Days.             | F, G, & A7                    | C to D |\n| 1 two Songs (First Set) |                                |     |\n| (Low, Medium, & High): |                                |     |\n| 1. The Rose..          |                                | D7 to D7 |\n| 2. The River and the Sea |                                | C to D7 |\n| MONTAGUE F. PHILLIPS.  |                                |     |\n| Beat of a passionate heart (The). | B7, C, & D7              | B7 to E7 |\n| Country Night Song.    | B7, C, & E7                   | B7 to D |\n| Enchanted Forest (The). | C & D                         | C to G |\n| Grey Eyes.             | B7, C, & D                    | B7 to E7 |\n| Little Bird Song (A).  | F                              | C to G |\n| Nought of tears.       | E mi. & A mi.                 | B to E |\n| Rosemary and Rue.      | C                              | E7 to G |\n| Song of June (A).      | E7 & F                         | E7 to G |\n| Spring's Secret.       | C & E7                         | B to E |\n| Starry Woods.          | D mi., E mi., & F mi.         | C to F |\n| Summertime in Athelnay. | B7 & C                        | B to E |\n| Sweet Eyes of Blue.    | B7, C, & E7                   | B7 to E7 |\n| Thy years be roses, sweet. | D7                          | D7 to A |\n| Wake up!               | D, E7, & F                    | D to E |\n| Were I a moth.         | D7 & E7                        | D7 to G |\n| BOTHWELL THOMSON.      |                                |     |\n\n</table>\n\n<table>\n  <thead>\n    <tr>\n      <th>Brown Bird and Rose. E♭ &amp; F ..</th>\n      <th>C to E♭</th>\n      <th>……… Mme. Donalda</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Gipsy Love. E♭ &amp; G.. .. ..</td>\n      <td>B to F</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>**FRANK BRIDGE.**</td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Easter Hymn. C &amp; E♭ .. ..</td>\n      <td>C to C</td>\n      <td>… Mme. Ada Crossley</td>\n    </tr>\n    <tr>\n      <td>**PAUL A. RUBENS.**</td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Admiral’s Yarn (The). C &amp; D ..</td>\n      <td>A to D</td>\n      <td>… Mr. Peter Dawson</td>\n    </tr>\n    <tr>\n      <td>I don’t seem to want you when you’re with me. F .. .. ..</td>\n      <td>C to F</td>\n      <td>…Miss Margaret Cooper</td>\n    </tr>\n    <tr>\n      <td>I love the moon. C, D♭, &amp; D ..</td>\n      <td>D to E</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>**FRANK E. TOURS.**</td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Mother o’ mine. B♭ &amp; D .. ..</td>\n      <td>C to D</td>\n      <td>………Mr. Ben Davies</td>\n    </tr>\n    <tr>\n      <td>**MONTAGUE RING.**</td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Blue days of June. C &amp; E♭ ..</td>\n      <td>E♭ to F</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Two Little Southern Songs (Low and High):</td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>1. Kentucky Love Song. E♭ }</td>\n      <td>B♭ to E♭ }</td>\n      <td>… Mr. Gervase Elwes</td>\n    </tr>\n    <tr>\n      <td>2. June in Kentucky. A♭ }</td>\n      <td>B♭ to F }</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>**GEORGE AITKEN.**</td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Jest her way. B♭, C, &amp; D ..</td>\n      <td>C♯ to D</td>\n      <td>…Miss Margaret Cooper</td>\n    </tr>\n    <tr>\n      <td>Maire, my Girl. C, D, &amp; E.. ..</td>\n      <td>C to E</td>\n      <td>… Mr. Denham Price</td>\n    </tr>\n    <tr>\n      <td>**VINCENT THOMAS.**</td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Love and June. D .. .. ..</td>\n      <td>D to F</td>\n      <td>… Miss Mignon Nevada</td>\n    </tr>\n    <tr>\n      <td>Two windows. D .. .. ..</td>\n      <td>C to D</td>\n      <td>… Miss Mignon Nevada</td>\n    </tr>\n    <tr>\n      <td>**F. S. BREVILLE-SMITH.**</td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>There’s only one England. C, D♭, &amp; E♭ .. .. .. .. ..</td>\n      <td>G to E</td>\n      <td>… Mme. Ada Crossley</td>\n    </tr>\n    <tr>\n      <td>**FRANK LAMBERT.**</td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Barque at Midnight (A). E♭, F, &amp; G</td>\n      <td>B♭ to E♭</td>\n      <td>… Mr. C. Hayden-Coffin</td>\n    </tr>\n    <tr>\n      <td>Come close, beloved. E♭, F, &amp; G..</td>\n      <td>B♭ to E♭</td>\n      <td>……Mr. Dalton Baker</td>\n    </tr>\n    <tr>\n      <td>Forethought. F &amp; G.. .. ..</td>\n      <td>C to E</td>\n      <td>……Miss Carmen Hill</td>\n    </tr>\n    <tr>\n      <td>God’s Garden. F, A♭, &amp; B♭.. ..</td>\n      <td>C to D</td>\n      <td>… Mme. Edna Thornton</td>\n    </tr>\n    <tr>\n      <td>Lament (A). D. &amp; F.. .. ..</td>\n      <td>E♭ to E♭</td>\n      <td>… Mr. Talleur Andrews</td>\n    </tr>\n    <tr>\n      <td>Night has a Thousand Eyes (The). F &amp; A♭ .. .. .. ..</td>\n      <td>C to C</td>\n      <td>… Mme. Edna Thornton</td>\n    </tr>\n    <tr>\n      <td>See, love, I bring thee flowers. D♭ &amp; F .. .. .. ..</td>\n      <td>C to D♭</td>\n      <td>…… Miss Mary Grey</td>\n    </tr>\n    <tr>\n      <td>She is far from the land. G, A’, &amp; C</td>\n      <td>C to E♭</td>\n      <td>… Mr. Dalton Baker</td>\n    </tr>\n    <tr>\n      <td>Speak but one word. E♭ &amp; F ..</td>\n      <td>C♭ to F</td>\n      <td>…Miss Marie Tempest</td>\n    </tr>\n    <tr>\n      <td>’Tis Night. D♭ &amp; F .. .. ..</td>\n      <td>C to E♭</td>\n      <td>Mr. Kennerley Rumford</td>\n    </tr>\n    <tr>\n      <td>* With Violin Accomp. ad lib.</td>\n      <td></td>\n      <td></td>\n    </tr>\n  </tbody>\n</table>\n\n\nCHAPPELL & CO., Ltd., 50, NEW B\n\n<table>\n### Table - Musical Arrangements\n*Type: listing*\n\n| GUY D'HARDELOT. | COMPASS OF 1ST KEY | SUNG BY |\n|-----------------|--------------------|---------|\n| Afterwards, Love. B7, D7, & E7 | D to D | Mme. Hortense Paulsen |\n| Because. A7, B7, & C | C to E7 | Mr. Dalton Baker |\n| Come. A7, B7, C, & D7 | C to C | Miss Maggie Teyte |\n| Dawn (The). D7, E7, F, & G | A7 to D7 | Mme. Melba |\n| Dewdrop loves the morning(The). C, D7, & E7 | C to E | Miss Julia Caroli |\n| From Paradise. E7, F, & G | B7 to F | Miss Ruth Vincent |\n| I hid my love. B7, D7, & E7 | A to D | Mr. Charles Tree |\n| I knew. B7, D7, & E7 | A to E7 | Mr. Walter Hyde |\n| I know a lovely Garden. E7, F, & G | D to E7 | Mme. Hortense Paulsen |\n| I think. B7, C, & D7 | C to E7 | Mr. Kennerley Rumford |\n| Little White Town (The). E7, F, & G | B7 to E7 | Mr. Hubert Eisdell |\n| My garden. B7, C, & E7 | B to E7 | Miss Carmen Hill |\n| My message. B7, D7, & E7 | B7 to D | Miss Carmen Hill |\n| Roses of Forgiveness. B7, C, & D | B7 to E7 | Miss Carmen Hill |\n| Summer Song (A). E7, F, & G | B7 to E7 | Mme. Ada Crossley |\n| Thy voice, beloved. B7, C, & E7 | B7 to E7 | Mme. Ada Crossley and Miss Carmen Hill |\n| Un Rien (A Word). E7, F, & G | B7 to C | Miss Maggie Teyte |\n| When you speak to me. E7, F, G, & A7 | C to E7 | Mme. Suzanne Adams |\n| You,—and love. D7, E7, & F | C to E7 | M. Victor Maurel |\n| You brought me love B7, C, & E7 | B7 to E7 | Mme. Conti |\n| Your heart. F, A7, & B7 | C to D | Mr. Hubert Eisdell |\n| FLORENCE AYLWARD. | | |\n| †Beloved, it is morn. C, D, & F | C to C | Mme. Alice Gomez |\n| Call of Life. A & C | A to C | Mr. Robert Radford |\n| ††Love's Coronation. E, F, G, & A | B to D | Mme. Alice Gomez |\n| Made a man. C | C to E | Miss Carmen Hill |\n| Morning—and you! F & G | D to G | Mr. Kennerley Rumford |\n| Song of the Bow. E, F, & G | B to C | Mme. Kirkby Lunn |\n| Two Songs: | | |\n| a. For your sake. E7 | E7 to E7 | Miss Alice Wilna |\n| b. The Country Faith. C | C to D | |\n| DOROTHY FORSTER. | | |\n| Bells of Twilight (The). A7, B7, & C | C to F | |\n</table>\n\n<table>\n### Table - Musicians and Their Arrangements\n*Type: listing*\n\n| Artist                  | Theme                          | Key |\n|-------------------------|---------------------------------|-----|\n| Dearest, I bring you daffodils. | D, E7, & F                     | D to E |\n| Dear Little Star.       | E7, F, & G                     | C to E7 |\n| I heard a sweet song.   | E7, F, & G                     | B7 to F |\n| I wonder if love is a dream. | F & A7                       | C to F |\n| Just a world of roses. | D & F                          | B to E |\n| Look down, beloved.    | F, A7, & B7                    | C to D |\n| Mifanwy.                | E7, F, & G                     | B7 to E7 |\n| Rosamond.               | F, G, & A7                     | C to F |\n| Rose in the Bud.        | B7, C, D7, & E7                | G to D |\n| Were I some star.       | B7, C, & E7                    | B7 to E7 |\n| Wonderful Garden of Dreams. | E7, F, & G                   | C to F |\n| LADY ARTHUR HILL.       | Rosemary, for remembrance.    | E7 F, & G |\n| A. L. (arranged by).    | How deep the slumber of the floods (Lowe). | D, E7, & F |\n| Lass with the Delicate Air (The) (Arne). | E & G                        | B to E |\n| ALMA GOETZ.             | Mélisande in the Wood.         | B7 mi., C mi., & D mi. |\n| DAISY McGEORG.          | Call of the wild.              | F |\n| LESLIE ELLIOTT.         | Anyone.                        | B7 |\n| Hayoma.                 | G mi. & A mi.                 | D to F |\n| Just a little while.   | A7                              | D to E7 |\n| On the road to Ballyshee. | A mi. & C mi.                | E7 to G |\n| Summertime Moon.        | G & A                          | B to E |\n| MAY H. BRAHE.           | Call of the Maytime (The).    | C & E7 |\n| ETHEL BARNES.           | For thee.                      | A & C |\n| I long to live.         | B7 & D                         | C to E |\n| Soul of mine.           | C & D                          | C to D |\n| Talisman (A).           | D7 & E7                        | A to C |\n| MARGARET COOPER.        | Agatha Green.                  | E7 |\n| Catch me!               | D                              | E7 to F |\n| You always have to pay a little more. | D | D to F |\n| A. HERBERT BREWER.      | Christmas Fairy (A).           | G |\n| Dolly.                  | D, F, & G                     | D to D |\n| H. WALFORD DAVIES.      | Hame.                          | B7, C, & D |\n| M. HENRY COOPER.        |                                 | B7 to D |\n\n</table>\n\n<table>\n### Table - Performers and Arrangements\n*Type: listing*\n\n| Performer                  | Arrangement | Arrangement | Performer |\n|----------------------------|-------------|-------------|-----------|\n| LORD HENRY SOMERSET.       |             |             |           |\n| Echo. F, G, & A            | C to D      |             |           |\n| Hush me, O Sorrow. E7, F, & G | C to F      |             | Mr. Joseph O’ Mara |\n| TITO MATTEI.               |             |             |           |\n| Dear Heart. C, D, & E7     | C to E7     |             |           |\n| LESLIE STUART.             |             |             |           |\n| Bandolero (The). A7 & B7   | A7 to D7    |             | Signor Foli |\n| MONK GOULD.                |             |             |           |\n| Curfew (The) E7 & F        | A to E7     |             | Mr. Watkin Mills |\n| ROBERT COVERLEY.           |             |             |           |\n| Love’s Ways. C, D, & E7    | C to E      |             |           |\n| Ring o’ Bells (The). B7 & C | D to E7     |             | Mr. Horace Witty |\n| LAXTON EYRE.               |             |             |           |\n| Till then. D7 & F          | B7 to D7    |             | Miss Phyllis Lett |\n| VERE SMITH.                |             |             |           |\n| Fairy Dreams. E7           | B7 to G     |             | The Grotesques |\n| Fairyland. B7              | C to F      |             | Miss Margaret Cooper |\n| Hello! Martha. C           | E to E      |             | Miss Margaret Cooper |\n| Ma Dusky Maid. C          | D to F      |             | Miss Margaret Cooper |\n| Oh! Geraldine. G          | C♯ to F♯    |             | The Grotesques |\n| T. C. STERNDAL BENNETT.   |             |             |           |\n| Come to town, Miss Brown. D | D to E      |             | Miss Margaret Cooper |\n| Country’s the place for me (The). D | C♯ to D    |             | T. C. Sterndale Bennett |\n| Down Zimmerzet way. E7    | C to E7     |             | T. C. Sterndale Bennett |\n| Single Cingalee (A). C     | C♯ to E     |             | T. C. Sterndale Bennett |\n| SIVORI LEVEY.              |             |             |           |\n| Daddy and Babsy. G         | G to E      |             | Miss Margaret Cooper |\n| He met her on the stairs. D & F | D to E      |             | Miss Margaret Cooper |\n| His little Teddy Bear. G   | G to D7     |             | Miss Margaret Cooper |\n| H. M. TENNENT.             |             |             |           |\n| Beautiful Planet of Mars (The). F | C to E      |             | Miss Margaret Cooper |\n| Breezy, Briny Sea (The). C | C to D      |             | Miss Margaret Cooper |\n| Sunshade Sue. D           | C♯ to E     |             | Miss Margaret Cooper |\n| CHARLES SCOTT-GATTY.       |             |             |           |\n| Bobby Dear. G              | C♯ to E     |             | Miss Margaret Cooper |\n| Hon’ble Percy (The). G     | D to E      |             | Miss Margaret Cooper |\n| Hullo! Tu-Tu. G           | D to E      |             | Miss Margaret Cooper |\n| Janie. C                   | D to D      |             | Miss Margaret Cooper |\n\n† With Violin or Violoncello Accomp. ad .ib.  \n‡ With Organ\n\n</table>\n\n<table>\n### Table - Musical Schedule\n*Type: listing*\n\n| COMPASS OF | 1ST KEY | SUNG BY                  |\n|------------|---------|--------------------------|\n| F. PAOLO TOSTI. |         |                          |\n| *Beauty's Eyes. C, E7, E, & G | A to C | ……Mr. Dalton Baker |\n| My Dreams. B7, C, D7, & E7 | D to E7 | ……Mr. Ben Davies |\n| Venetian Song. B7, D7, E7, & F | B7 to C | |\n| EDWARD GERMAN. |         |                          |\n| Four Jolly Sailormen. C & D | G to E | Mr. Kennerley Rumford |\n| Love is meant to make us glad. D | A7 to E7 | …Miss Margaret Cooper |\n| O Peaceful England. F | C to E | …Mme. Kirkby Lunn |\n| Yeomen of England (The). C & D | C to D | Mr. Kennerley Rumford |\n| HERMANN LÖHR. |         |                          |\n| Chorus, Gentlemen. F & A7 | C to C7 | ……Mr. Dalton Baker |\n| Eyes that used to gaze in mine. F, A, & C | C to C | Mr. Kennerley Rumford |\n| I dream of a garden of sunshine. D7, E7, & F | A7 to D2 | ……Miss Carmen Hill |\n| It is not because your heart is mine. B7, D7, & E7 | B7 to D | …Mme. Kirkby Lunn |\n| I wish I were a tiny bird. D & F | D to F | ……Miss Louise Dale |\n| Life has sent me many roses. E7, F, & A7 | B7 to E7 | …Mme. Kirkby Lunn |\n| Little girl next door (The). B7, C, & E7 | B7 to D | …Mr. Hubert Eisdell |\n| Little grey home in the West. B7, C, D7, & E7 | A to D | ……Mr. Thorpe Bates |\n| Little Irish Girl (The). B7, C, & D | B7 to D | …Mr. Denham Price |\n| Old Faggots. G & A7 | B7 to D | …Mr. Harry Dearth |\n| Port of Au Revoir (The). B7, C, D7, & E7 | B7 to D | Miss Alice Hollander & Miss Blanche Tomlin |\n| Ringers (The). F, G, & A7 | C to C | Mr. Kennerley Rumford |\n| Rose of my heart. B7, C, D7, & E7 | B7 to D | …Miss Carmen Hill |\n| Sailor's Song (A). C & D7 | C to E | …Mr. Robert Radford |\n| There's a hill by the sea. B7, C, D7, & F | A to E7 | …Mr. Thorpe Bates |\n| Two Little Irish Songs (Low, Medium, and High): |         |                          |\n| 1. To my first love | C to D | …Mr. Denham Price |\n| 2. You'd better ask me | D to D | …Mme. Kirkby Lunn |\n| Unmindful of the roses. F, A7, & C | C to C | …Mme. Hortense Paulsen |\n| When Jack and I were children. D, E, & F | D to D | …Mme. Florence Daly |\n| Where my caravan has rested. E7, F, & A7 | C to E7 | Mr. Kennerley Rumford |\n| S. LIDDLE. |         |                          |\n| Child's Song (A). C & E7 | C to E | …Miss Carmen Hill |\n| Lead, kindly Light. C, D, & E | D to E | …Mr. Gervase Elwes |\n| W. H. SQUIRE. |         |                          |\n| Irish Fusilier (The). D mi. & E m. | A to D | …Mr. Charles Tree |\n| Jolly Sailor (The). D & E7 | A to E | …Mr. Denham Price |\n| Three for Jack. F & G | B7 to D | Mr. Kennerley Rumford |\n| KENNEDY RUSSELL. |         |                          |\n\n</table>\n\n<table>\n### Table - Musicians and Their Arrangements\n*Type: listing*\n\n| Artist                  | Arrangements                                      | Direction | Notes                                                                 |\n|-------------------------|--------------------------------------------------|-----------|---------------------------------------------------------------------|\n| At Santa Barbara.       | G, A, & B7                                        | D to D    | Mr. Peter Dawson                                                   |\n| Barber of Turin.        | A & C                                              | A to D    | Mr. Peter Dawson                                                   |\n| Blue Dragoons (The).    | B2, C, & D..                                      | B2 to D   | Mr. Thorpe Bates                                                  |\n| Little world of love (A). | C & D                                            | E to F    | Miss Carmen Hill                                                  |\n| Lochleven.              | A2, B2, & C                                        | B to E2   | Miss Carmen Hill                                                  |\n| Old Farmer John.        | C & E2                                            | C to E    | Mr. Peter Dawson                                                   |\n| Stars that light my garden (The). | C & E2                                        | C to D    | Miss Ruth Vincent                                                 |\n| There's an orchard green in Avalon. | A2 & B2                                        | C to E2   | Mr. Marcus Thomson                                                |\n| Three Bachelors (The).  | F                                               | B to D    | Mr. Peter Dawson                                                   |\n| Who's for this Flag?   | D                                               | B to E    | Miss Marie Tempest and Miss Ruth Vincent                        |\n| Young Tom o' Devon.     | A2, B2, & C                                        | A2 to E2  | Mr. Charles Tree                                                  |\n| CHARLES WILLEBY.        |                                                  |           | Miss Ethel Hook                                                   |\n| Heap of Rose-leaves(A). | A2, B2, & C                                        | A2 to E2  | Miss Ethel Hook                                                   |\n| GRAHAM PEEL.            |                                                  |           | Miss Agnes Nicholls                                               |\n| Early morning (The).    | E2, F, G, & A                                    | A2 to E2  | Miss Agnes Nicholls                                               |\n| In Summertime on Bredon. | E2 & F                                          | B2 to E2  | Mr. Campbell McInnes                                              |\n| ERIC COATES.            |                                                  |           | Mr. Harry Dearth                                                   |\n| All mine own.           | C, E, & G                                        | B to D    | Mr. Harry Dearth                                                   |\n| Betty and Johnny.       | F & G                                            | C to D    | Mr. Harry Dearth                                                   |\n| By Mendip side.         | C & E2                                           | B to E    | Mr. Harry Dearth                                                   |\n| Grenadier (The).        | F, G, & A2                                        | C to D    | Mr. Thorpe Bates                                                  |\n| Japanese Farewell (A).  | D & F                                            | A to D    | Miss Carmen Hill                                                  |\n| Marry me, Nancy, do.   | E2                                              | C to E2   | Mr. Charles Tree                                                  |\n| Melanie.                | A, C, & D2                                       | B to E    | Mr. Hubert Eisdell                                                |\n| Rose of the world.      | C & D                                            | C to E    | Mr. Hubert Eisdell                                                |\n| HAYDN WOOD.             |                                                  |           | Mme. Ada Crossley                                                 |\n| Dewdrop and the Sun (The). | B2, C, & D                                      | C to D    | Mme. Ada Crossley                                                 |\n| Fairy Waters.           | B2, C, & D..                                      | B2 to D   | Mr. Charles Tree                                                  |\n| Gunner (The).           | C & D                                            | C to D    | Mr. Charles Tree                                                  |\n| Khaki and gold.         | B2 & C                                           | B2 to D   | Mr. Charles Tree                                                  |\n| Love's garden of roses. | F, G, & B2                                       | C to D    | Mr. Ben Davies                                                    |\n| O Flower Divine.        | E2, F, & A2                                       | B to E2   | Mr. Hubert Eisdell                                                |\n|                        |                                                  |           | Miss Carmen Hill                                                  |\n\n</table>\n\n<table>\n### Table - Performers and Songs\n*Type: listing*\n\n| Performer                  | Song                                      | Notes       | Performer/Performer |\n|----------------------------|-------------------------------------------|-------------|---------------------|\n| H. LYALL PHILLIPS.         | Song of Hope (A). F & B2 ..              | C to D      | Miss Carmen Hill    |\n|                            | Summer Dreams. A7, B9, & C ..            | D7 to E9    | Signor Lenzi-Celiini|\n|                            | Friends again. E2 & G ..                 | B7 to E2    |                     |\n|                            | To comfort you. F ..                    | C to F      |                     |\n|                            | When young men go courting. B9 & C     | B2 to D     | Mr. Horace Witty    |\n| S. JACKSON-LEE.           | Rose (A). D & F ..                       | C to E      |                     |\n| SHERIDAN GORDON.          | A fat li'l feller wid his mammy's eyes. C, E9, & G .. | C to D      | Miss Ruth Vincent  |\n| ANDRÉ MESSAGER.           | Long ago in Alcala. F & A9 ..           | A2 to E9    | Mr. Kennerley Rumford|\n| HERBERT H. NELSON.        | Windmill (The). B mi. & C mi.          | A to D7     | Mr. Watkin Mills    |\n| FREDERICK BEVAN.          | Old Soldier (The). A9, B9, & C ..       | B9 to C     | Signor Foli         |\n| L. DENZA.                 | May Morning (A). D, E9, F, & G         | C to D      | Mr. C. Hayden-Coffin|\n| J. M. CAPEL.              | Lorraine, Lorraine, Lorrée. C ..       | C to E9     | Mr. Dalton Baker    |\n|                            | Love, could I only tell thee. C, D, & F | C to D      | Mr. C. Hayden-Coffin|\n| JACQUES BLUMENTHAL.       | Evening Song (An). E9, F, G, & A9       | B7 to E     | Mr. Ben Davies      |\n| FREDERICK CLAY.           | I'll sing thee songs of Araby. E9, F, G & A9 .. | B9 to E2    | Mr. Ben Davies      |\n| ROBERT CONINGSBY CLARKE.  | Blackbird and Rose. B9, C, & D ..       | D to E2     | Miss Carmen Hill    |\n|                            | Blind Ploughman. C, D, & F ..          | C to D      | Mr. Charles Tree and Mr. Robert Radford|\n|                            | Bowl of Roses (A). B9, C, D, & E ..    | B9 to D     | Miss Carmen Hill    |\n|                            | I be hopin' you remember. C, D, & F   | C to C      | Miss Carmen Hill    |\n|                            | I love my love D & F ..                 | B to E      |                     |\n|                            | Little Girl from Hanley Way (The). C, D, & F .. | C to D      | Mr. Hubert Eisdell  |\n|                            | My girl and I. B2 & D ..               | C to E2     | Mr. Hubert Eisdell  |\n|                            | O my garden, full of roses. B9, D, & E | C to D      | Miss Carmen Hill    |\n|                            | Poppies for forgetting. C, D, E9, & F | B to C      | Miss Carmen Hill    |\n|                            | Red Devon by the Sea. C, E2, & F       | C to C      | Mr. Hubert Eisdell  |\n|                            | or Harmonium Accomp. ad ub.           |             |                     |\n\n</table>\n\nCHAPPELL & CO., Ltd., 50, NEW BOND STREET, LONDON, W., NEW YORK, TORONTO, and MELBOURNE,\n\n19.2.15.\n\nMusic Publishers and Pianoforte Manufacturers.\n\nAND MAY BE HAD OF ALL MUSIC SELLERS.",
+      "regions": [
+        {
+          "bbox": [
+            152,
+            102,
+            3179,
+            278
+          ],
+          "label": "title",
+          "score": 0.8952,
+          "order": 0,
+          "text": "Chappell & Co.'s Ballad Concert Successes",
+          "ms": 784,
+          "new_tokens": 14
+        },
+        {
+          "bbox": [
+            613,
+            313,
+            2711,
+            360
+          ],
+          "label": "text",
+          "score": 0.621,
+          "order": 1,
+          "text": "The Compass of the first Key only is given; from this the Compass of the other Keys can be easily found.",
+          "ms": 587,
+          "new_tokens": 24
+        },
+        {
+          "bbox": [
+            90,
+            354,
+            1155,
+            1669
+          ],
+          "label": "table",
+          "score": 0.5725,
+          "order": 2,
+          "tile": true,
+          "text": "<table>\n### Table - Musicals and Sings\n*Type: listing*\n\n| LIZA LEHMANN. | COMPASS OF 1ST KEY | SUNG BY |\n|---------------|---------------------|---------|\n| Country Courtship. C | C to D | Mr. Fraser Gange |\n| Daddy’s sweetheart. F, G, & B7 | C to C | Miss Ruth Vincent and Miss Blanche Tomlin |\n| Didn’t you know? C & E7 | D to F | Miss Mignon Nevada |\n| Echoes. B7, C, & E7 | A7 to E7 | Miss Mignon Nevada |\n| First Rose (The). A7, B7, & C | B7 to D | Miss Louise Dale |\n| I send you my heart. C, E7, & F | C to C | Mr. Hubert Eisdell |\n| Magdalen at Michael’s Gate. G mi., A mi., & B mi. | D to F | Mme. Melba, Miss Mignon Nevada, and Mme. Ada Crossley |\n| Morning. B7, D7, & E7 | E7 to E7 | Miss Louise Dale |\n| “Oh, bother!” sang the thrush. Bb, C, & D | D to E7 | Miss Louise Dale |\n| Poet and the nightingale (The). E7 & F | G to F | Miss Mignon Nevada |\n| Thoughts have wings. D7, E7, & F | C to E7 | Miss Carmen Hill |\n| ’Tis the hour of farewell. G, A7, & B7 | B to D | Miss Carmen Hill |\n| Tramping. C | B to D | Mr. Fraser Gange |\n| MAUDE VALERIE WHITE. | | |\n| Did one but know. D & F | D to D | Mr. Kennerley Rumford |\n| Marching along. G & A | D to D | Mr. Kennerley Rumford |\n| Old Gray Fox (The). F & G | C to D | Mr. Kennerley Rumford |\n| So we’ll go no more a-roving. C, D7, & E | C to E | Miss Agnes Nicholls and Mr. Gervase Elwes |\n| Spring has come (The). C, D, & E7 | C to E | Miss Agnes Nicholls |\n| Three Little Songs (Low, Medium, and High): 1. When the Swallows 2. A Memory 3. Let us Forget | A to E | Mr. Kennerley Rumford |\n| TERESA DEL RIEGO. | | |\n| Crooning Water. B7, C, & D | B7 to D | Miss Carmen Hill |\n| Happy Song. D, E7, & F | D to F | Miss Carmen Hill |\n| Harvest. D & E7 | B to E | Mme. Kirkby Lunn |\n| Hayfields and Butterflies E7 & F | C to F | Miss Carmen Hill |\n| How I shall miss you. E7 & F | B7 to F | Miss Carmen Hill |\n| La Vie est Vaine (A Song of Life). D7 E7, & F | B7 to D7 | Signor Lenghi-Cellini |\n| Life’s Recompense. C, D, & F | G to D | Mme. Kirkby Lunn |\n| Little Brown Bird. D7, E7, & F | D7 to E7 | Mme. Kirkby Lunn |\n| My Gentle Child. A7 & B7 | C to E7 | Mme Ada Crossley |\n| My Son. D & E7 | A to E | Mme. Clara Butt |\n| O dry those tears. E, F, G, & A | B to D7 | Mme. Alice Gomez |\n| Reason (The). F, G, & A7 | B to E7 | Miss Carmen Hill |\n| Rest thee, sad heart. E7, F, & G | B7 to E7 | Mr. Kennerley Rumford |\n\n</table>",
+          "ms": 28935,
+          "new_tokens": 876
+        },
+        {
+          "bbox": [
+            90,
+            1669,
+            1155,
+            2961
+          ],
+          "label": "table",
+          "score": 0.5725,
+          "order": 3,
+          "tile": true,
+          "text": "<table>\n### Table - Musicians and Their Arrangements\n*Type: listing*\n\n| Artist                  | Song                          | Key |\n|-------------------------|--------------------------------|-----|\n| Shadow March.          | D & F                          | A to D |\n| Sink, red sun.          | D & F                          | A to F |\n| Slave Song.            | D mi., E mi., F mi. & G mi.   | C# to D |\n| Song for Women (A).    | F                              | C to F |\n| FRANGO LEONI.          |                                |     |\n| Birth of Morn (The).   | E7, F, & G.                   | E7 to E7 |\n| Coolan Dhu.            | D mi., E mi., & F mi.         | C# to E |\n| In Sympathy.           | C, D, & E                     | C to E |\n| HUBERT BATH.           |                                |     |\n| Call of the Woods (The). | C, D, & E2                  | D to F |\n| Elaine.                 | G, A, & B2                    | D to E |\n| ERNEST NEWTON.         |                                |     |\n| April Song.            | F, G, & A                     | C to F |\n| Drum-Major (The).      | F & G                          | C to D |\n| Love's Echo.           | F, G, & A                     | C to F |\n| NOEL JOHNSON.          |                                |     |\n| God's Eternity.        | D, E, & G                     | A to C# |\n| Good-Night, Pretty Stars. | G & B7                      | D to E |\n| Gray Days.             | F, G, & A7                    | C to D |\n| 1 two Songs (First Set) |                                |     |\n| (Low, Medium, & High): |                                |     |\n| 1. The Rose..          |                                | D7 to D7 |\n| 2. The River and the Sea |                                | C to D7 |\n| MONTAGUE F. PHILLIPS.  |                                |     |\n| Beat of a passionate heart (The). | B7, C, & D7              | B7 to E7 |\n| Country Night Song.    | B7, C, & E7                   | B7 to D |\n| Enchanted Forest (The). | C & D                         | C to G |\n| Grey Eyes.             | B7, C, & D                    | B7 to E7 |\n| Little Bird Song (A).  | F                              | C to G |\n| Nought of tears.       | E mi. & A mi.                 | B to E |\n| Rosemary and Rue.      | C                              | E7 to G |\n| Song of June (A).      | E7 & F                         | E7 to G |\n| Spring's Secret.       | C & E7                         | B to E |\n| Starry Woods.          | D mi., E mi., & F mi.         | C to F |\n| Summertime in Athelnay. | B7 & C                        | B to E |\n| Sweet Eyes of Blue.    | B7, C, & E7                   | B7 to E7 |\n| Thy years be roses, sweet. | D7                          | D7 to A |\n| Wake up!               | D, E7, & F                    | D to E |\n| Were I a moth.         | D7 & E7                        | D7 to G |\n| BOTHWELL THOMSON.      |                                |     |\n\n</table>",
+          "ms": 26900,
+          "new_tokens": 786
+        },
+        {
+          "bbox": [
+            90,
+            2961,
+            1155,
+            4334
+          ],
+          "label": "table",
+          "score": 0.5725,
+          "order": 4,
+          "tile": true,
+          "text": "<table>\n  <thead>\n    <tr>\n      <th>Brown Bird and Rose. E♭ &amp; F ..</th>\n      <th>C to E♭</th>\n      <th>……… Mme. Donalda</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Gipsy Love. E♭ &amp; G.. .. ..</td>\n      <td>B to F</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>**FRANK BRIDGE.**</td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Easter Hymn. C &amp; E♭ .. ..</td>\n      <td>C to C</td>\n      <td>… Mme. Ada Crossley</td>\n    </tr>\n    <tr>\n      <td>**PAUL A. RUBENS.**</td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Admiral’s Yarn (The). C &amp; D ..</td>\n      <td>A to D</td>\n      <td>… Mr. Peter Dawson</td>\n    </tr>\n    <tr>\n      <td>I don’t seem to want you when you’re with me. F .. .. ..</td>\n      <td>C to F</td>\n      <td>…Miss Margaret Cooper</td>\n    </tr>\n    <tr>\n      <td>I love the moon. C, D♭, &amp; D ..</td>\n      <td>D to E</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>**FRANK E. TOURS.**</td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Mother o’ mine. B♭ &amp; D .. ..</td>\n      <td>C to D</td>\n      <td>………Mr. Ben Davies</td>\n    </tr>\n    <tr>\n      <td>**MONTAGUE RING.**</td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Blue days of June. C &amp; E♭ ..</td>\n      <td>E♭ to F</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Two Little Southern Songs (Low and High):</td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>1. Kentucky Love Song. E♭ }</td>\n      <td>B♭ to E♭ }</td>\n      <td>… Mr. Gervase Elwes</td>\n    </tr>\n    <tr>\n      <td>2. June in Kentucky. A♭ }</td>\n      <td>B♭ to F }</td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>**GEORGE AITKEN.**</td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Jest her way. B♭, C, &amp; D ..</td>\n      <td>C♯ to D</td>\n      <td>…Miss Margaret Cooper</td>\n    </tr>\n    <tr>\n      <td>Maire, my Girl. C, D, &amp; E.. ..</td>\n      <td>C to E</td>\n      <td>… Mr. Denham Price</td>\n    </tr>\n    <tr>\n      <td>**VINCENT THOMAS.**</td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Love and June. D .. .. ..</td>\n      <td>D to F</td>\n      <td>… Miss Mignon Nevada</td>\n    </tr>\n    <tr>\n      <td>Two windows. D .. .. ..</td>\n      <td>C to D</td>\n      <td>… Miss Mignon Nevada</td>\n    </tr>\n    <tr>\n      <td>**F. S. BREVILLE-SMITH.**</td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>There’s only one England. C, D♭, &amp; E♭ .. .. .. .. ..</td>\n      <td>G to E</td>\n      <td>… Mme. Ada Crossley</td>\n    </tr>\n    <tr>\n      <td>**FRANK LAMBERT.**</td>\n      <td></td>\n      <td></td>\n    </tr>\n    <tr>\n      <td>Barque at Midnight (A). E♭, F, &amp; G</td>\n      <td>B♭ to E♭</td>\n      <td>… Mr. C. Hayden-Coffin</td>\n    </tr>\n    <tr>\n      <td>Come close, beloved. E♭, F, &amp; G..</td>\n      <td>B♭ to E♭</td>\n      <td>……Mr. Dalton Baker</td>\n    </tr>\n    <tr>\n      <td>Forethought. F &amp; G.. .. ..</td>\n      <td>C to E</td>\n      <td>……Miss Carmen Hill</td>\n    </tr>\n    <tr>\n      <td>God’s Garden. F, A♭, &amp; B♭.. ..</td>\n      <td>C to D</td>\n      <td>… Mme. Edna Thornton</td>\n    </tr>\n    <tr>\n      <td>Lament (A). D. &amp; F.. .. ..</td>\n      <td>E♭ to E♭</td>\n      <td>… Mr. Talleur Andrews</td>\n    </tr>\n    <tr>\n      <td>Night has a Thousand Eyes (The). F &amp; A♭ .. .. .. ..</td>\n      <td>C to C</td>\n      <td>… Mme. Edna Thornton</td>\n    </tr>\n    <tr>\n      <td>See, love, I bring thee flowers. D♭ &amp; F .. .. .. ..</td>\n      <td>C to D♭</td>\n      <td>…… Miss Mary Grey</td>\n    </tr>\n    <tr>\n      <td>She is far from the land. G, A’, &amp; C</td>\n      <td>C to E♭</td>\n      <td>… Mr. Dalton Baker</td>\n    </tr>\n    <tr>\n      <td>Speak but one word. E♭ &amp; F ..</td>\n      <td>C♭ to F</td>\n      <td>…Miss Marie Tempest</td>\n    </tr>\n    <tr>\n      <td>’Tis Night. D♭ &amp; F .. .. ..</td>\n      <td>C to E♭</td>\n      <td>Mr. Kennerley Rumford</td>\n    </tr>\n    <tr>\n      <td>* With Violin Accomp. ad lib.</td>\n      <td></td>\n      <td></td>\n    </tr>\n  </tbody>\n</table>\n\n\nCHAPPELL & CO., Ltd., 50, NEW B",
+          "ms": 57055,
+          "new_tokens": 1648
+        },
+        {
+          "bbox": [
+            1155,
+            354,
+            2180,
+            1443
+          ],
+          "label": "table",
+          "score": 0.5725,
+          "order": 5,
+          "tile": true,
+          "text": "<table>\n### Table - Musical Arrangements\n*Type: listing*\n\n| GUY D'HARDELOT. | COMPASS OF 1ST KEY | SUNG BY |\n|-----------------|--------------------|---------|\n| Afterwards, Love. B7, D7, & E7 | D to D | Mme. Hortense Paulsen |\n| Because. A7, B7, & C | C to E7 | Mr. Dalton Baker |\n| Come. A7, B7, C, & D7 | C to C | Miss Maggie Teyte |\n| Dawn (The). D7, E7, F, & G | A7 to D7 | Mme. Melba |\n| Dewdrop loves the morning(The). C, D7, & E7 | C to E | Miss Julia Caroli |\n| From Paradise. E7, F, & G | B7 to F | Miss Ruth Vincent |\n| I hid my love. B7, D7, & E7 | A to D | Mr. Charles Tree |\n| I knew. B7, D7, & E7 | A to E7 | Mr. Walter Hyde |\n| I know a lovely Garden. E7, F, & G | D to E7 | Mme. Hortense Paulsen |\n| I think. B7, C, & D7 | C to E7 | Mr. Kennerley Rumford |\n| Little White Town (The). E7, F, & G | B7 to E7 | Mr. Hubert Eisdell |\n| My garden. B7, C, & E7 | B to E7 | Miss Carmen Hill |\n| My message. B7, D7, & E7 | B7 to D | Miss Carmen Hill |\n| Roses of Forgiveness. B7, C, & D | B7 to E7 | Miss Carmen Hill |\n| Summer Song (A). E7, F, & G | B7 to E7 | Mme. Ada Crossley |\n| Thy voice, beloved. B7, C, & E7 | B7 to E7 | Mme. Ada Crossley and Miss Carmen Hill |\n| Un Rien (A Word). E7, F, & G | B7 to C | Miss Maggie Teyte |\n| When you speak to me. E7, F, G, & A7 | C to E7 | Mme. Suzanne Adams |\n| You,—and love. D7, E7, & F | C to E7 | M. Victor Maurel |\n| You brought me love B7, C, & E7 | B7 to E7 | Mme. Conti |\n| Your heart. F, A7, & B7 | C to D | Mr. Hubert Eisdell |\n| FLORENCE AYLWARD. | | |\n| †Beloved, it is morn. C, D, & F | C to C | Mme. Alice Gomez |\n| Call of Life. A & C | A to C | Mr. Robert Radford |\n| ††Love's Coronation. E, F, G, & A | B to D | Mme. Alice Gomez |\n| Made a man. C | C to E | Miss Carmen Hill |\n| Morning—and you! F & G | D to G | Mr. Kennerley Rumford |\n| Song of the Bow. E, F, & G | B to C | Mme. Kirkby Lunn |\n| Two Songs: | | |\n| a. For your sake. E7 | E7 to E7 | Miss Alice Wilna |\n| b. The Country Faith. C | C to D | |\n| DOROTHY FORSTER. | | |\n| Bells of Twilight (The). A7, B7, & C | C to F | |\n</table>",
+          "ms": 24965,
+          "new_tokens": 815
+        },
+        {
+          "bbox": [
+            1155,
+            1443,
+            2180,
+            2974
+          ],
+          "label": "table",
+          "score": 0.5725,
+          "order": 6,
+          "tile": true,
+          "text": "<table>\n### Table - Musicians and Their Arrangements\n*Type: listing*\n\n| Artist                  | Theme                          | Key |\n|-------------------------|---------------------------------|-----|\n| Dearest, I bring you daffodils. | D, E7, & F                     | D to E |\n| Dear Little Star.       | E7, F, & G                     | C to E7 |\n| I heard a sweet song.   | E7, F, & G                     | B7 to F |\n| I wonder if love is a dream. | F & A7                       | C to F |\n| Just a world of roses. | D & F                          | B to E |\n| Look down, beloved.    | F, A7, & B7                    | C to D |\n| Mifanwy.                | E7, F, & G                     | B7 to E7 |\n| Rosamond.               | F, G, & A7                     | C to F |\n| Rose in the Bud.        | B7, C, D7, & E7                | G to D |\n| Were I some star.       | B7, C, & E7                    | B7 to E7 |\n| Wonderful Garden of Dreams. | E7, F, & G                   | C to F |\n| LADY ARTHUR HILL.       | Rosemary, for remembrance.    | E7 F, & G |\n| A. L. (arranged by).    | How deep the slumber of the floods (Lowe). | D, E7, & F |\n| Lass with the Delicate Air (The) (Arne). | E & G                        | B to E |\n| ALMA GOETZ.             | Mélisande in the Wood.         | B7 mi., C mi., & D mi. |\n| DAISY McGEORG.          | Call of the wild.              | F |\n| LESLIE ELLIOTT.         | Anyone.                        | B7 |\n| Hayoma.                 | G mi. & A mi.                 | D to F |\n| Just a little while.   | A7                              | D to E7 |\n| On the road to Ballyshee. | A mi. & C mi.                | E7 to G |\n| Summertime Moon.        | G & A                          | B to E |\n| MAY H. BRAHE.           | Call of the Maytime (The).    | C & E7 |\n| ETHEL BARNES.           | For thee.                      | A & C |\n| I long to live.         | B7 & D                         | C to E |\n| Soul of mine.           | C & D                          | C to D |\n| Talisman (A).           | D7 & E7                        | A to C |\n| MARGARET COOPER.        | Agatha Green.                  | E7 |\n| Catch me!               | D                              | E7 to F |\n| You always have to pay a little more. | D | D to F |\n| A. HERBERT BREWER.      | Christmas Fairy (A).           | G |\n| Dolly.                  | D, F, & G                     | D to D |\n| H. WALFORD DAVIES.      | Hame.                          | B7, C, & D |\n| M. HENRY COOPER.        |                                 | B7 to D |\n\n</table>",
+          "ms": 27274,
+          "new_tokens": 739
+        },
+        {
+          "bbox": [
+            1155,
+            2974,
+            2180,
+            4334
+          ],
+          "label": "table",
+          "score": 0.5725,
+          "order": 7,
+          "tile": true,
+          "text": "<table>\n### Table - Performers and Arrangements\n*Type: listing*\n\n| Performer                  | Arrangement | Arrangement | Performer |\n|----------------------------|-------------|-------------|-----------|\n| LORD HENRY SOMERSET.       |             |             |           |\n| Echo. F, G, & A            | C to D      |             |           |\n| Hush me, O Sorrow. E7, F, & G | C to F      |             | Mr. Joseph O’ Mara |\n| TITO MATTEI.               |             |             |           |\n| Dear Heart. C, D, & E7     | C to E7     |             |           |\n| LESLIE STUART.             |             |             |           |\n| Bandolero (The). A7 & B7   | A7 to D7    |             | Signor Foli |\n| MONK GOULD.                |             |             |           |\n| Curfew (The) E7 & F        | A to E7     |             | Mr. Watkin Mills |\n| ROBERT COVERLEY.           |             |             |           |\n| Love’s Ways. C, D, & E7    | C to E      |             |           |\n| Ring o’ Bells (The). B7 & C | D to E7     |             | Mr. Horace Witty |\n| LAXTON EYRE.               |             |             |           |\n| Till then. D7 & F          | B7 to D7    |             | Miss Phyllis Lett |\n| VERE SMITH.                |             |             |           |\n| Fairy Dreams. E7           | B7 to G     |             | The Grotesques |\n| Fairyland. B7              | C to F      |             | Miss Margaret Cooper |\n| Hello! Martha. C           | E to E      |             | Miss Margaret Cooper |\n| Ma Dusky Maid. C          | D to F      |             | Miss Margaret Cooper |\n| Oh! Geraldine. G          | C♯ to F♯    |             | The Grotesques |\n| T. C. STERNDAL BENNETT.   |             |             |           |\n| Come to town, Miss Brown. D | D to E      |             | Miss Margaret Cooper |\n| Country’s the place for me (The). D | C♯ to D    |             | T. C. Sterndale Bennett |\n| Down Zimmerzet way. E7    | C to E7     |             | T. C. Sterndale Bennett |\n| Single Cingalee (A). C     | C♯ to E     |             | T. C. Sterndale Bennett |\n| SIVORI LEVEY.              |             |             |           |\n| Daddy and Babsy. G         | G to E      |             | Miss Margaret Cooper |\n| He met her on the stairs. D & F | D to E      |             | Miss Margaret Cooper |\n| His little Teddy Bear. G   | G to D7     |             | Miss Margaret Cooper |\n| H. M. TENNENT.             |             |             |           |\n| Beautiful Planet of Mars (The). F | C to E      |             | Miss Margaret Cooper |\n| Breezy, Briny Sea (The). C | C to D      |             | Miss Margaret Cooper |\n| Sunshade Sue. D           | C♯ to E     |             | Miss Margaret Cooper |\n| CHARLES SCOTT-GATTY.       |             |             |           |\n| Bobby Dear. G              | C♯ to E     |             | Miss Margaret Cooper |\n| Hon’ble Percy (The). G     | D to E      |             | Miss Margaret Cooper |\n| Hullo! Tu-Tu. G           | D to E      |             | Miss Margaret Cooper |\n| Janie. C                   | D to D      |             | Miss Margaret Cooper |\n\n† With Violin or Violoncello Accomp. ad .ib.  \n‡ With Organ\n\n</table>",
+          "ms": 29101,
+          "new_tokens": 868
+        },
+        {
+          "bbox": [
+            2180,
+            354,
+            3212,
+            1834
+          ],
+          "label": "table",
+          "score": 0.5725,
+          "order": 8,
+          "tile": true,
+          "text": "<table>\n### Table - Musical Schedule\n*Type: listing*\n\n| COMPASS OF | 1ST KEY | SUNG BY                  |\n|------------|---------|--------------------------|\n| F. PAOLO TOSTI. |         |                          |\n| *Beauty's Eyes. C, E7, E, & G | A to C | ……Mr. Dalton Baker |\n| My Dreams. B7, C, D7, & E7 | D to E7 | ……Mr. Ben Davies |\n| Venetian Song. B7, D7, E7, & F | B7 to C | |\n| EDWARD GERMAN. |         |                          |\n| Four Jolly Sailormen. C & D | G to E | Mr. Kennerley Rumford |\n| Love is meant to make us glad. D | A7 to E7 | …Miss Margaret Cooper |\n| O Peaceful England. F | C to E | …Mme. Kirkby Lunn |\n| Yeomen of England (The). C & D | C to D | Mr. Kennerley Rumford |\n| HERMANN LÖHR. |         |                          |\n| Chorus, Gentlemen. F & A7 | C to C7 | ……Mr. Dalton Baker |\n| Eyes that used to gaze in mine. F, A, & C | C to C | Mr. Kennerley Rumford |\n| I dream of a garden of sunshine. D7, E7, & F | A7 to D2 | ……Miss Carmen Hill |\n| It is not because your heart is mine. B7, D7, & E7 | B7 to D | …Mme. Kirkby Lunn |\n| I wish I were a tiny bird. D & F | D to F | ……Miss Louise Dale |\n| Life has sent me many roses. E7, F, & A7 | B7 to E7 | …Mme. Kirkby Lunn |\n| Little girl next door (The). B7, C, & E7 | B7 to D | …Mr. Hubert Eisdell |\n| Little grey home in the West. B7, C, D7, & E7 | A to D | ……Mr. Thorpe Bates |\n| Little Irish Girl (The). B7, C, & D | B7 to D | …Mr. Denham Price |\n| Old Faggots. G & A7 | B7 to D | …Mr. Harry Dearth |\n| Port of Au Revoir (The). B7, C, D7, & E7 | B7 to D | Miss Alice Hollander & Miss Blanche Tomlin |\n| Ringers (The). F, G, & A7 | C to C | Mr. Kennerley Rumford |\n| Rose of my heart. B7, C, D7, & E7 | B7 to D | …Miss Carmen Hill |\n| Sailor's Song (A). C & D7 | C to E | …Mr. Robert Radford |\n| There's a hill by the sea. B7, C, D7, & F | A to E7 | …Mr. Thorpe Bates |\n| Two Little Irish Songs (Low, Medium, and High): |         |                          |\n| 1. To my first love | C to D | …Mr. Denham Price |\n| 2. You'd better ask me | D to D | …Mme. Kirkby Lunn |\n| Unmindful of the roses. F, A7, & C | C to C | …Mme. Hortense Paulsen |\n| When Jack and I were children. D, E, & F | D to D | …Mme. Florence Daly |\n| Where my caravan has rested. E7, F, & A7 | C to E7 | Mr. Kennerley Rumford |\n| S. LIDDLE. |         |                          |\n| Child's Song (A). C & E7 | C to E | …Miss Carmen Hill |\n| Lead, kindly Light. C, D, & E | D to E | …Mr. Gervase Elwes |\n| W. H. SQUIRE. |         |                          |\n| Irish Fusilier (The). D mi. & E m. | A to D | …Mr. Charles Tree |\n| Jolly Sailor (The). D & E7 | A to E | …Mr. Denham Price |\n| Three for Jack. F & G | B7 to D | Mr. Kennerley Rumford |\n| KENNEDY RUSSELL. |         |                          |\n\n</table>",
+          "ms": 33924,
+          "new_tokens": 981
+        },
+        {
+          "bbox": [
+            2180,
+            1834,
+            3212,
+            2900
+          ],
+          "label": "table",
+          "score": 0.5725,
+          "order": 9,
+          "tile": true,
+          "text": "<table>\n### Table - Musicians and Their Arrangements\n*Type: listing*\n\n| Artist                  | Arrangements                                      | Direction | Notes                                                                 |\n|-------------------------|--------------------------------------------------|-----------|---------------------------------------------------------------------|\n| At Santa Barbara.       | G, A, & B7                                        | D to D    | Mr. Peter Dawson                                                   |\n| Barber of Turin.        | A & C                                              | A to D    | Mr. Peter Dawson                                                   |\n| Blue Dragoons (The).    | B2, C, & D..                                      | B2 to D   | Mr. Thorpe Bates                                                  |\n| Little world of love (A). | C & D                                            | E to F    | Miss Carmen Hill                                                  |\n| Lochleven.              | A2, B2, & C                                        | B to E2   | Miss Carmen Hill                                                  |\n| Old Farmer John.        | C & E2                                            | C to E    | Mr. Peter Dawson                                                   |\n| Stars that light my garden (The). | C & E2                                        | C to D    | Miss Ruth Vincent                                                 |\n| There's an orchard green in Avalon. | A2 & B2                                        | C to E2   | Mr. Marcus Thomson                                                |\n| Three Bachelors (The).  | F                                               | B to D    | Mr. Peter Dawson                                                   |\n| Who's for this Flag?   | D                                               | B to E    | Miss Marie Tempest and Miss Ruth Vincent                        |\n| Young Tom o' Devon.     | A2, B2, & C                                        | A2 to E2  | Mr. Charles Tree                                                  |\n| CHARLES WILLEBY.        |                                                  |           | Miss Ethel Hook                                                   |\n| Heap of Rose-leaves(A). | A2, B2, & C                                        | A2 to E2  | Miss Ethel Hook                                                   |\n| GRAHAM PEEL.            |                                                  |           | Miss Agnes Nicholls                                               |\n| Early morning (The).    | E2, F, G, & A                                    | A2 to E2  | Miss Agnes Nicholls                                               |\n| In Summertime on Bredon. | E2 & F                                          | B2 to E2  | Mr. Campbell McInnes                                              |\n| ERIC COATES.            |                                                  |           | Mr. Harry Dearth                                                   |\n| All mine own.           | C, E, & G                                        | B to D    | Mr. Harry Dearth                                                   |\n| Betty and Johnny.       | F & G                                            | C to D    | Mr. Harry Dearth                                                   |\n| By Mendip side.         | C & E2                                           | B to E    | Mr. Harry Dearth                                                   |\n| Grenadier (The).        | F, G, & A2                                        | C to D    | Mr. Thorpe Bates                                                  |\n| Japanese Farewell (A).  | D & F                                            | A to D    | Miss Carmen Hill                                                  |\n| Marry me, Nancy, do.   | E2                                              | C to E2   | Mr. Charles Tree                                                  |\n| Melanie.                | A, C, & D2                                       | B to E    | Mr. Hubert Eisdell                                                |\n| Rose of the world.      | C & D                                            | C to E    | Mr. Hubert Eisdell                                                |\n| HAYDN WOOD.             |                                                  |           | Mme. Ada Crossley                                                 |\n| Dewdrop and the Sun (The). | B2, C, & D                                      | C to D    | Mme. Ada Crossley                                                 |\n| Fairy Waters.           | B2, C, & D..                                      | B2 to D   | Mr. Charles Tree                                                  |\n| Gunner (The).           | C & D                                            | C to D    | Mr. Charles Tree                                                  |\n| Khaki and gold.         | B2 & C                                           | B2 to D   | Mr. Charles Tree                                                  |\n| Love's garden of roses. | F, G, & B2                                       | C to D    | Mr. Ben Davies                                                    |\n| O Flower Divine.        | E2, F, & A2                                       | B to E2   | Mr. Hubert Eisdell                                                |\n|                        |                                                  |           | Miss Carmen Hill                                                  |\n\n</table>",
+          "ms": 27808,
+          "new_tokens": 917
+        },
+        {
+          "bbox": [
+            2180,
+            2900,
+            3212,
+            4334
+          ],
+          "label": "table",
+          "score": 0.5725,
+          "order": 10,
+          "tile": true,
+          "text": "<table>\n### Table - Performers and Songs\n*Type: listing*\n\n| Performer                  | Song                                      | Notes       | Performer/Performer |\n|----------------------------|-------------------------------------------|-------------|---------------------|\n| H. LYALL PHILLIPS.         | Song of Hope (A). F & B2 ..              | C to D      | Miss Carmen Hill    |\n|                            | Summer Dreams. A7, B9, & C ..            | D7 to E9    | Signor Lenzi-Celiini|\n|                            | Friends again. E2 & G ..                 | B7 to E2    |                     |\n|                            | To comfort you. F ..                    | C to F      |                     |\n|                            | When young men go courting. B9 & C     | B2 to D     | Mr. Horace Witty    |\n| S. JACKSON-LEE.           | Rose (A). D & F ..                       | C to E      |                     |\n| SHERIDAN GORDON.          | A fat li'l feller wid his mammy's eyes. C, E9, & G .. | C to D      | Miss Ruth Vincent  |\n| ANDRÉ MESSAGER.           | Long ago in Alcala. F & A9 ..           | A2 to E9    | Mr. Kennerley Rumford|\n| HERBERT H. NELSON.        | Windmill (The). B mi. & C mi.          | A to D7     | Mr. Watkin Mills    |\n| FREDERICK BEVAN.          | Old Soldier (The). A9, B9, & C ..       | B9 to C     | Signor Foli         |\n| L. DENZA.                 | May Morning (A). D, E9, F, & G         | C to D      | Mr. C. Hayden-Coffin|\n| J. M. CAPEL.              | Lorraine, Lorraine, Lorrée. C ..       | C to E9     | Mr. Dalton Baker    |\n|                            | Love, could I only tell thee. C, D, & F | C to D      | Mr. C. Hayden-Coffin|\n| JACQUES BLUMENTHAL.       | Evening Song (An). E9, F, G, & A9       | B7 to E     | Mr. Ben Davies      |\n| FREDERICK CLAY.           | I'll sing thee songs of Araby. E9, F, G & A9 .. | B9 to E2    | Mr. Ben Davies      |\n| ROBERT CONINGSBY CLARKE.  | Blackbird and Rose. B9, C, & D ..       | D to E2     | Miss Carmen Hill    |\n|                            | Blind Ploughman. C, D, & F ..          | C to D      | Mr. Charles Tree and Mr. Robert Radford|\n|                            | Bowl of Roses (A). B9, C, D, & E ..    | B9 to D     | Miss Carmen Hill    |\n|                            | I be hopin' you remember. C, D, & F   | C to C      | Miss Carmen Hill    |\n|                            | I love my love D & F ..                 | B to E      |                     |\n|                            | Little Girl from Hanley Way (The). C, D, & F .. | C to D      | Mr. Hubert Eisdell  |\n|                            | My girl and I. B2 & D ..               | C to E2     | Mr. Hubert Eisdell  |\n|                            | O my garden, full of roses. B9, D, & E | C to D      | Miss Carmen Hill    |\n|                            | Poppies for forgetting. C, D, E9, & F | B to C      | Miss Carmen Hill    |\n|                            | Red Devon by the Sea. C, E2, & F       | C to C      | Mr. Hubert Eisdell  |\n|                            | or Harmonium Accomp. ad ub.           |             |                     |\n\n</table>",
+          "ms": 30932,
+          "new_tokens": 882
+        },
+        {
+          "bbox": [
+            187,
+            4273,
+            3100,
+            4358
+          ],
+          "label": "text",
+          "score": 0.4945,
+          "order": 11,
+          "text": "CHAPPELL & CO., Ltd., 50, NEW BOND STREET, LONDON, W., NEW YORK, TORONTO, and MELBOURNE,",
+          "ms": 868,
+          "new_tokens": 37
+        },
+        {
+          "bbox": [
+            235,
+            4347,
+            344,
+            4378
+          ],
+          "label": "text",
+          "score": 0.3692,
+          "order": 12,
+          "text": "19.2.15.",
+          "ms": 255,
+          "new_tokens": 9
+        },
+        {
+          "bbox": [
+            1024,
+            4347,
+            2271,
+            4401
+          ],
+          "label": "text",
+          "score": 0.3578,
+          "order": 13,
+          "text": "Music Publishers and Pianoforte Manufacturers.",
+          "ms": 442,
+          "new_tokens": 10
+        },
+        {
+          "bbox": [
+            840,
+            4401,
+            2449,
+            4460
+          ],
+          "label": "text",
+          "score": 0.4173,
+          "order": 14,
+          "text": "AND MAY BE HAD OF ALL MUSIC SELLERS.",
+          "ms": 530,
+          "new_tokens": 13
+        }
+      ],
+      "new_tokens": 8619,
+      "elapsed_ms": 290366.3249999881,
+      "tiles": 15,
+      "tile_ms": 728.6800000071526,
+      "image_size": [
+        3373,
+        4608
+      ],
+      "tok_per_s": null,
+      "first_token_ms": 0
+    },
+    {
+      "spec": "table_es__6350888a_006",
+      "text": "BALANCE DE EJECUCIÓN PRESUPUESTARIA DE GASTOS MUNICIPALES AL 31/12/2014\n\n# BALANCE DE EJECUCIÓN PRESUPUESTARIA DE GASTOS MUNICIPALES AL 31/12/2014\n\n<table border=\"1\" class=\"dataframe\">\n  <thead>\n    <tr style=\"text-align: right;\">\n      <th>CUENTA</th>\n      <th>DENOMINACION</th>\n      <th>Presup. Inicial (M$)</th>\n      <th>Presup. Vigente (M$)</th>\n      <th>Gasto Real (M$)</th>\n      <th>Grado Cumplim. (%)</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>21</td>\n      <td>C x P Gastos en Personal</td>\n      <td>2.807.035</td>\n      <td>3.408.296</td>\n      <td>3.215.758</td>\n      <td>94</td>\n    </tr>\n    <tr>\n      <td>01</td>\n      <td>Personal de Planta</td>\n      <td>1.691.477</td>\n      <td>1.833.792</td>\n      <td>1.705.023</td>\n      <td>93</td>\n    </tr>\n    <tr>\n      <td>02</td>\n      <td>Personal a Contrata</td>\n      <td>698.558</td>\n      <td>816.746</td>\n      <td>809.921</td>\n      <td>99</td>\n    </tr>\n    <tr>\n      <td>03</td>\n      <td>Otras Remuneraciones</td>\n      <td>122.000</td>\n      <td>200.642</td>\n      <td>199.958</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>04</td>\n      <td>Otras Gastos en Personal</td>\n      <td>295.000</td>\n      <td>557.116</td>\n      <td>500.856</td>\n      <td>90</td>\n    </tr>\n    <tr>\n      <td>22</td>\n      <td>C x P Bienes y Servicios de Consumo</td>\n      <td>4.811.820</td>\n      <td>6.012.113</td>\n      <td>5.587.127</td>\n      <td>93</td>\n    </tr>\n    <tr>\n      <td>01</td>\n      <td>Alimentos y Bebidas</td>\n      <td>25.000</td>\n      <td>45.000</td>\n      <td>37.750</td>\n      <td>84</td>\n    </tr>\n    <tr>\n      <td>02</td>\n      <td>Textiles, Vestuario y Calzado</td>\n      <td>4.500</td>\n      <td>14.500</td>\n      <td>7.930</td>\n      <td>55</td>\n    </tr>\n    <tr>\n      <td>03</td>\n      <td>Combustibles y Lubricantes</td>\n      <td>67.500</td>\n      <td>122.500</td>\n      <td>114.657</td>\n      <td>94</td>\n    </tr>\n    <tr>\n      <td>04</td>\n      <td>Materiales de Uso o Consumo</td>\n      <td>83.300</td>\n      <td>197.394</td>\n      <td>175.758</td>\n      <td>89</td>\n    </tr>\n    <tr>\n      <td>05</td>\n      <td>Servicios Básicos</td>\n      <td>515.00</td>\n      <td>903.200</td>\n      <td>826.247</td>\n      <td>91</td>\n    </tr>\n    <tr>\n      <td>06</td>\n      <td>Mantenimiento y Reparaciones</td>\n      <td>8.300</td>\n      <td>65.300</td>\n      <td>46.254</td>\n      <td>71</td>\n    </tr>\n    <tr>\n      <td>07</td>\n      <td>Publicidad y Difusión</td>\n      <td>28.000</td>\n      <td>148.000</td>\n      <td>132.013</td>\n      <td>89</td>\n    </tr>\n    <tr>\n      <td>08</td>\n      <td>Servicios Generales</td>\n      <td>3.739.020</td>\n      <td>4.114.020</td>\n      <td>3.892.325</td>\n      <td>95</td>\n    </tr>\n    <tr>\n      <td>09</td>\n      <td>Arriendos</td>\n      <td>233.00</td>\n      <td>254.000</td>\n      <td>220.982</td>\n      <td>87</td>\n    </tr>\n    <tr>\n      <td>10</td>\n      <td>Servicios Financieros y de Seguros</td>\n      <td>34.500</td>\n      <td>59.500</td>\n      <td>51.967</td>\n      <td>87</td>\n    </tr>\n    <tr>\n      <td>11</td>\n      <td>Servicios Tecnicos y Profesionales</td>\n      <td>65.500</td>\n      <td>76.500</td>\n      <td>72.580</td>\n      <td>95</td>\n    </tr>\n    <tr>\n      <td>12</td>\n      <td>Otros Gastos en Bienes y Servicios de Consumo</td>\n      <td>8.200</td>\n      <td>12.199</td>\n      <td>8.664</td>\n      <td>71</td>\n    </tr>\n    <tr>\n      <td>23</td>\n      <td>C x P Prestaciones de Seguridad Social</td>\n      <td>66.500</td>\n      <td>94.799</td>\n      <td>65.041</td>\n      <td>69</td>\n    </tr>\n    <tr>\n      <td>01</td>\n      <td>Prestaciones Previsionales</td>\n      <td>66.500</td>\n      <td>66.500</td>\n      <td>36.742</td>\n      <td>55</td>\n    </tr>\n    <tr>\n      <td>03</td>\n      <td>Prestaciones Sociales del Empleador</td>\n      <td>0</td>\n      <td>28.299</td>\n      <td>28.299</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>24</td>\n      <td>C x P Transferencias Corrientes</td>\n      <td>1.807.900</td>\n      <td>2.243.207</td>\n      <td>2.208.285</td>\n      <td>98</td>\n    </tr>\n    <tr>\n      <td>01</td>\n      <td>Al Sector Privado</td>\n      <td>111.500</td>\n      <td>317.540</td>\n      <td>307.820</td>\n      <td>97</td>\n    </tr>\n    <tr>\n      <td>001</td>\n      <td>Fondos de Emergencia ¹</td>\n      <td>50</td>\n      <td>500</td>\n      <td>0</td>\n      <td>0</td>\n    </tr>\n    <tr>\n      <td>004</td>\n      <td>Organizaciones Comunitarias ¹</td>\n      <td>6.00</td>\n      <td>8.000</td>\n      <td>5.684</td>\n      <td>71</td>\n    </tr>\n    <tr>\n      <td>007</td>\n      <td>Asistencia Social a Personas Naturales ¹</td>\n      <td>20.000</td>\n      <td>39.000</td>\n      <td>38.623</td>\n      <td>99</td>\n    </tr>\n    <tr>\n      <td>008</td>\n      <td>Premios y Otros</td>\n      <td>30.000</td>\n      <td>45.000</td>\n      <td>44.878</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>999</td>\n      <td>Otras Transferencias al Sector Privado ¹</td>\n      <td>55.000</td>\n      <td>225.040</td>\n      <td>218.635</td>\n      <td>97</td>\n    </tr>\n    <tr>\n      <td>03</td>\n      <td>A Otras Entidades Publicas</td>\n      <td>1.696.400</td>\n      <td>1.925.667</td>\n      <td>1.900.465</td>\n      <td>99</td>\n    </tr>\n    <tr>\n      <td>002</td>\n      <td>A los Servicios de Salud ¹</td>\n      <td>8.000</td>\n      <td>8.000</td>\n      <td>2.576</td>\n      <td>32</td>\n    </tr>\n    <tr>\n      <td>001</td>\n      <td>Multa Ley de Alcoholes ¹</td>\n      <td>8.000</td>\n      <td>8.000</td>\n      <td>2.576</td>\n      <td>32</td>\n    </tr>\n    <tr>\n      <td>080</td>\n      <td>A las Asociaciones ¹</td>\n      <td>14.400</td>\n      <td>14.400</td>\n      <td>10.485</td>\n      <td>73</td>\n    </tr>\n    <tr>\n      <td>001</td>\n      <td>A la Asociación Chilena de Municipalidades ¹</td>\n      <td>7.200</td>\n      <td>10.700</td>\n      <td>10.485</td>\n      <td>98</td>\n    </tr>\n    <tr>\n      <td>002</td>\n      <td>A Otras Asociaciones ¹</td>\n      <td>7.200</td>\n      <td>3.700</td>\n      <td>0</td>\n      <td>0</td>\n    </tr>\n    <tr>\n      <td>090</td>\n      <td>Al Fondo Comun Municipal – Permisos de Circulacion ¹</td>\n      <td>1.587.500</td>\n      <td>1.787.500</td>\n      <td>1.793.100</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>001</td>\n      <td>Aporte Año Vigente ¹</td>\n      <td>1.587.500</td>\n      <td>1.787.500</td>\n      <td>1.793.100</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>092</td>\n      <td>Al Fondo Comun Municipal – Multas ¹</td>\n      <td>40.000</td>\n      <td>40.000</td>\n      <td>29.025</td>\n      <td>73</td>\n    </tr>\n    <tr>\n      <td>001</td>\n      <td>Art. 14, N° 6 Ley N° 18.695</td>\n      <td>40.000</td>\n      <td>40.000</td>\n      <td>29.025</td>\n      <td>73</td>\n    </tr>\n    <tr>\n      <td>099</td>\n      <td>A Otras Entidades Publicas ¹</td>\n      <td>500</td>\n      <td>6.500</td>\n      <td>6.000</td>\n      <td>92</td>\n    </tr>\n    <tr>\n      <td>100</td>\n      <td>A Otras Municipalidades</td>\n      <td>46.000</td>\n      <td>46.000</td>\n      <td>36.012</td>\n      <td>78</td>\n    </tr>\n    <tr>\n      <td>101</td>\n      <td>A Servicios Incorporados a su Gestión ¹</td>\n      <td>0</td>\n      <td>23.267</td>\n      <td>23.267</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>26</td>\n      <td>C x P Otros Gastos Corrientes</td>\n      <td>17.000</td>\n      <td>139.732</td>\n      <td>132.318</td>\n      <td>95</td>\n    </tr>\n    <tr>\n      <td>01</td>\n      <td>Devoluciones</td>\n      <td>6.000</td>\n      <td>11.999</td>\n      <td>11.027</td>\n      <td>92</td>\n    </tr>\n    <tr>\n      <td>02</td>\n      <td>Compensaciones por daños a terceros y/o a la propiedad</td>\n      <td>0</td>\n      <td>116.733</td>\n      <td>116.261</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>04</td>\n      <td>Aplicacion Fondos de Terceros</td>\n      <td>11.000</td>\n      <td>11.000</td>\n      <td>5.030</td>\n      <td>46</td>\n    </tr>\n    <tr>\n      <td>001</td>\n      <td>Arancel al Registro de Multas de Tránsito no Pagadas ¹</td>\n      <td>10.000</td>\n      <td>10.000</td>\n      <td>5.030</td>\n      <td>50</td>\n    </tr>\n    <tr>\n      <td>999</td>\n      <td>Aplicacion Otros Fondos de Terceros ¹</td>\n      <td>1.000</td>\n      <td>1.000</td>\n      <td>0</td>\n      <td>0</td>\n    </tr>\n    <tr>\n      <td>29</td>\n      <td>C x P Adquisicion de Activos no Financieros</td>\n      <td>109.500</td>\n      <td>157.136</td>\n      <td>101.065</td>\n      <td>64</td>\n    </tr>\n    <tr>\n      <td>02</td>\n      <td>Edificios</td>\n      <td>100.000</td>\n      <td>75.000</td>\n      <td>24.000</td>\n      <td>32</td>\n    </tr>\n    <tr>\n      <td>04</td>\n      <td>Mobiliario y Otros</td>\n      <td>1.000</td>\n      <td>11.000</td>\n      <td>8.871</td>\n      <td>81</td>\n    </tr>\n    <tr>\n      <td>05</td>\n      <td>Maquinas y Equipos</td>\n      <td>2.500</td>\n      <td>17.500</td>\n      <td>17.011</td>\n      <td>97</td>\n    </tr>\n    <tr>\n      <td>06</td>\n      <td>Equipos Informaticos</td>\n      <td>500</td>\n      <td>10.136</td>\n      <td>8.683</td>\n      <td>86</td>\n    </tr>\n    <tr>\n      <td>07</td>\n      <td>Programas Informaticos</td>\n      <td>5.000</td>\n      <td>5.000</td>\n      <td>4.994</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>99</td>\n      <td>Otros Activos no Financieros</td>\n      <td>500</td>\n      <td>38.500</td>\n      <td>37.506</td>\n      <td>97</td>\n    </tr>\n    <tr>\n      <td>31</td>\n      <td>C x P Iniciativas de Inversión</td>\n      <td>57.000</td>\n      <td>473.777</td>\n      <td>117.886</td>\n      <td>25</td>\n    </tr>\n    <tr>\n      <td>02</td>\n      <td>Proyectos</td>\n      <td>57.000</td>\n      <td>473.777</td>\n      <td>117.886</td>\n      <td>25</td>\n    </tr>\n    <tr>\n      <td>002</td>\n      <td>Consultorias</td>\n      <td>0</td>\n      <td>63.289</td>\n      <td>43.453</td>\n      <td>69</td>\n    </tr>\n    <tr>\n      <td>004</td>\n      <td>Obras Civiles</td>\n      <td>57.000</td>\n      <td>410.488</td>\n      <td>74.433</td>\n      <td>18</td>\n    </tr>\n    <tr>\n      <td>33</td>\n      <td>C x P Transferencias de Capital</td>\n      <td>0</td>\n      <td>12.539</td>\n      <td>12.539</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>03</td>\n      <td>A Otras Entidades Publicas</td>\n      <td>0</td>\n      <td>12.539</td>\n      <td>12.539</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>001</td>\n      <td>A los Servicios Regionales de Vivienda y Urbanizacion</td>\n      <td>0</td>\n      <td>12.539</td>\n      <td>12.539</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>34</td>\n      <td>C x P Servicio de la Deuda</td>\n      <td>350.000</td>\n      <td>673.396</td>\n      <td>673.277</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>07</td>\n      <td>Deuda Flotante</td>\n      <td>350.000</td>\n      <td>673.396</td>\n      <td>673.277</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>TOTALES</td>\n      <td></td>\n      <td>10.026.755</td>\n      <td>13.214.995</td>\n      <td>12.113.296</td>\n      <td>92</td>\n    </tr>\n  </tbody>\n</table>\n\nTalleres Municipales",
+      "regions": [
+        {
+          "bbox": [
+            271,
+            107,
+            986,
+            139
+          ],
+          "label": "caption",
+          "score": 0.7987,
+          "order": 0,
+          "text": "BALANCE DE EJECUCIÓN PRESUPUESTARIA DE GASTOS MUNICIPALES AL 31/12/2014",
+          "ms": 825,
+          "new_tokens": 36
+        },
+        {
+          "bbox": [
+            137,
+            115,
+            1168,
+            1623
+          ],
+          "label": "table",
+          "score": 0.9737,
+          "order": 1,
+          "text": "# BALANCE DE EJECUCIÓN PRESUPUESTARIA DE GASTOS MUNICIPALES AL 31/12/2014\n\n<table border=\"1\" class=\"dataframe\">\n  <thead>\n    <tr style=\"text-align: right;\">\n      <th>CUENTA</th>\n      <th>DENOMINACION</th>\n      <th>Presup. Inicial (M$)</th>\n      <th>Presup. Vigente (M$)</th>\n      <th>Gasto Real (M$)</th>\n      <th>Grado Cumplim. (%)</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>21</td>\n      <td>C x P Gastos en Personal</td>\n      <td>2.807.035</td>\n      <td>3.408.296</td>\n      <td>3.215.758</td>\n      <td>94</td>\n    </tr>\n    <tr>\n      <td>01</td>\n      <td>Personal de Planta</td>\n      <td>1.691.477</td>\n      <td>1.833.792</td>\n      <td>1.705.023</td>\n      <td>93</td>\n    </tr>\n    <tr>\n      <td>02</td>\n      <td>Personal a Contrata</td>\n      <td>698.558</td>\n      <td>816.746</td>\n      <td>809.921</td>\n      <td>99</td>\n    </tr>\n    <tr>\n      <td>03</td>\n      <td>Otras Remuneraciones</td>\n      <td>122.000</td>\n      <td>200.642</td>\n      <td>199.958</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>04</td>\n      <td>Otras Gastos en Personal</td>\n      <td>295.000</td>\n      <td>557.116</td>\n      <td>500.856</td>\n      <td>90</td>\n    </tr>\n    <tr>\n      <td>22</td>\n      <td>C x P Bienes y Servicios de Consumo</td>\n      <td>4.811.820</td>\n      <td>6.012.113</td>\n      <td>5.587.127</td>\n      <td>93</td>\n    </tr>\n    <tr>\n      <td>01</td>\n      <td>Alimentos y Bebidas</td>\n      <td>25.000</td>\n      <td>45.000</td>\n      <td>37.750</td>\n      <td>84</td>\n    </tr>\n    <tr>\n      <td>02</td>\n      <td>Textiles, Vestuario y Calzado</td>\n      <td>4.500</td>\n      <td>14.500</td>\n      <td>7.930</td>\n      <td>55</td>\n    </tr>\n    <tr>\n      <td>03</td>\n      <td>Combustibles y Lubricantes</td>\n      <td>67.500</td>\n      <td>122.500</td>\n      <td>114.657</td>\n      <td>94</td>\n    </tr>\n    <tr>\n      <td>04</td>\n      <td>Materiales de Uso o Consumo</td>\n      <td>83.300</td>\n      <td>197.394</td>\n      <td>175.758</td>\n      <td>89</td>\n    </tr>\n    <tr>\n      <td>05</td>\n      <td>Servicios Básicos</td>\n      <td>515.00</td>\n      <td>903.200</td>\n      <td>826.247</td>\n      <td>91</td>\n    </tr>\n    <tr>\n      <td>06</td>\n      <td>Mantenimiento y Reparaciones</td>\n      <td>8.300</td>\n      <td>65.300</td>\n      <td>46.254</td>\n      <td>71</td>\n    </tr>\n    <tr>\n      <td>07</td>\n      <td>Publicidad y Difusión</td>\n      <td>28.000</td>\n      <td>148.000</td>\n      <td>132.013</td>\n      <td>89</td>\n    </tr>\n    <tr>\n      <td>08</td>\n      <td>Servicios Generales</td>\n      <td>3.739.020</td>\n      <td>4.114.020</td>\n      <td>3.892.325</td>\n      <td>95</td>\n    </tr>\n    <tr>\n      <td>09</td>\n      <td>Arriendos</td>\n      <td>233.00</td>\n      <td>254.000</td>\n      <td>220.982</td>\n      <td>87</td>\n    </tr>\n    <tr>\n      <td>10</td>\n      <td>Servicios Financieros y de Seguros</td>\n      <td>34.500</td>\n      <td>59.500</td>\n      <td>51.967</td>\n      <td>87</td>\n    </tr>\n    <tr>\n      <td>11</td>\n      <td>Servicios Tecnicos y Profesionales</td>\n      <td>65.500</td>\n      <td>76.500</td>\n      <td>72.580</td>\n      <td>95</td>\n    </tr>\n    <tr>\n      <td>12</td>\n      <td>Otros Gastos en Bienes y Servicios de Consumo</td>\n      <td>8.200</td>\n      <td>12.199</td>\n      <td>8.664</td>\n      <td>71</td>\n    </tr>\n    <tr>\n      <td>23</td>\n      <td>C x P Prestaciones de Seguridad Social</td>\n      <td>66.500</td>\n      <td>94.799</td>\n      <td>65.041</td>\n      <td>69</td>\n    </tr>\n    <tr>\n      <td>01</td>\n      <td>Prestaciones Previsionales</td>\n      <td>66.500</td>\n      <td>66.500</td>\n      <td>36.742</td>\n      <td>55</td>\n    </tr>\n    <tr>\n      <td>03</td>\n      <td>Prestaciones Sociales del Empleador</td>\n      <td>0</td>\n      <td>28.299</td>\n      <td>28.299</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>24</td>\n      <td>C x P Transferencias Corrientes</td>\n      <td>1.807.900</td>\n      <td>2.243.207</td>\n      <td>2.208.285</td>\n      <td>98</td>\n    </tr>\n    <tr>\n      <td>01</td>\n      <td>Al Sector Privado</td>\n      <td>111.500</td>\n      <td>317.540</td>\n      <td>307.820</td>\n      <td>97</td>\n    </tr>\n    <tr>\n      <td>001</td>\n      <td>Fondos de Emergencia ¹</td>\n      <td>50</td>\n      <td>500</td>\n      <td>0</td>\n      <td>0</td>\n    </tr>\n    <tr>\n      <td>004</td>\n      <td>Organizaciones Comunitarias ¹</td>\n      <td>6.00</td>\n      <td>8.000</td>\n      <td>5.684</td>\n      <td>71</td>\n    </tr>\n    <tr>\n      <td>007</td>\n      <td>Asistencia Social a Personas Naturales ¹</td>\n      <td>20.000</td>\n      <td>39.000</td>\n      <td>38.623</td>\n      <td>99</td>\n    </tr>\n    <tr>\n      <td>008</td>\n      <td>Premios y Otros</td>\n      <td>30.000</td>\n      <td>45.000</td>\n      <td>44.878</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>999</td>\n      <td>Otras Transferencias al Sector Privado ¹</td>\n      <td>55.000</td>\n      <td>225.040</td>\n      <td>218.635</td>\n      <td>97</td>\n    </tr>\n    <tr>\n      <td>03</td>\n      <td>A Otras Entidades Publicas</td>\n      <td>1.696.400</td>\n      <td>1.925.667</td>\n      <td>1.900.465</td>\n      <td>99</td>\n    </tr>\n    <tr>\n      <td>002</td>\n      <td>A los Servicios de Salud ¹</td>\n      <td>8.000</td>\n      <td>8.000</td>\n      <td>2.576</td>\n      <td>32</td>\n    </tr>\n    <tr>\n      <td>001</td>\n      <td>Multa Ley de Alcoholes ¹</td>\n      <td>8.000</td>\n      <td>8.000</td>\n      <td>2.576</td>\n      <td>32</td>\n    </tr>\n    <tr>\n      <td>080</td>\n      <td>A las Asociaciones ¹</td>\n      <td>14.400</td>\n      <td>14.400</td>\n      <td>10.485</td>\n      <td>73</td>\n    </tr>\n    <tr>\n      <td>001</td>\n      <td>A la Asociación Chilena de Municipalidades ¹</td>\n      <td>7.200</td>\n      <td>10.700</td>\n      <td>10.485</td>\n      <td>98</td>\n    </tr>\n    <tr>\n      <td>002</td>\n      <td>A Otras Asociaciones ¹</td>\n      <td>7.200</td>\n      <td>3.700</td>\n      <td>0</td>\n      <td>0</td>\n    </tr>\n    <tr>\n      <td>090</td>\n      <td>Al Fondo Comun Municipal – Permisos de Circulacion ¹</td>\n      <td>1.587.500</td>\n      <td>1.787.500</td>\n      <td>1.793.100</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>001</td>\n      <td>Aporte Año Vigente ¹</td>\n      <td>1.587.500</td>\n      <td>1.787.500</td>\n      <td>1.793.100</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>092</td>\n      <td>Al Fondo Comun Municipal – Multas ¹</td>\n      <td>40.000</td>\n      <td>40.000</td>\n      <td>29.025</td>\n      <td>73</td>\n    </tr>\n    <tr>\n      <td>001</td>\n      <td>Art. 14, N° 6 Ley N° 18.695</td>\n      <td>40.000</td>\n      <td>40.000</td>\n      <td>29.025</td>\n      <td>73</td>\n    </tr>\n    <tr>\n      <td>099</td>\n      <td>A Otras Entidades Publicas ¹</td>\n      <td>500</td>\n      <td>6.500</td>\n      <td>6.000</td>\n      <td>92</td>\n    </tr>\n    <tr>\n      <td>100</td>\n      <td>A Otras Municipalidades</td>\n      <td>46.000</td>\n      <td>46.000</td>\n      <td>36.012</td>\n      <td>78</td>\n    </tr>\n    <tr>\n      <td>101</td>\n      <td>A Servicios Incorporados a su Gestión ¹</td>\n      <td>0</td>\n      <td>23.267</td>\n      <td>23.267</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>26</td>\n      <td>C x P Otros Gastos Corrientes</td>\n      <td>17.000</td>\n      <td>139.732</td>\n      <td>132.318</td>\n      <td>95</td>\n    </tr>\n    <tr>\n      <td>01</td>\n      <td>Devoluciones</td>\n      <td>6.000</td>\n      <td>11.999</td>\n      <td>11.027</td>\n      <td>92</td>\n    </tr>\n    <tr>\n      <td>02</td>\n      <td>Compensaciones por daños a terceros y/o a la propiedad</td>\n      <td>0</td>\n      <td>116.733</td>\n      <td>116.261</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>04</td>\n      <td>Aplicacion Fondos de Terceros</td>\n      <td>11.000</td>\n      <td>11.000</td>\n      <td>5.030</td>\n      <td>46</td>\n    </tr>\n    <tr>\n      <td>001</td>\n      <td>Arancel al Registro de Multas de Tránsito no Pagadas ¹</td>\n      <td>10.000</td>\n      <td>10.000</td>\n      <td>5.030</td>\n      <td>50</td>\n    </tr>\n    <tr>\n      <td>999</td>\n      <td>Aplicacion Otros Fondos de Terceros ¹</td>\n      <td>1.000</td>\n      <td>1.000</td>\n      <td>0</td>\n      <td>0</td>\n    </tr>\n    <tr>\n      <td>29</td>\n      <td>C x P Adquisicion de Activos no Financieros</td>\n      <td>109.500</td>\n      <td>157.136</td>\n      <td>101.065</td>\n      <td>64</td>\n    </tr>\n    <tr>\n      <td>02</td>\n      <td>Edificios</td>\n      <td>100.000</td>\n      <td>75.000</td>\n      <td>24.000</td>\n      <td>32</td>\n    </tr>\n    <tr>\n      <td>04</td>\n      <td>Mobiliario y Otros</td>\n      <td>1.000</td>\n      <td>11.000</td>\n      <td>8.871</td>\n      <td>81</td>\n    </tr>\n    <tr>\n      <td>05</td>\n      <td>Maquinas y Equipos</td>\n      <td>2.500</td>\n      <td>17.500</td>\n      <td>17.011</td>\n      <td>97</td>\n    </tr>\n    <tr>\n      <td>06</td>\n      <td>Equipos Informaticos</td>\n      <td>500</td>\n      <td>10.136</td>\n      <td>8.683</td>\n      <td>86</td>\n    </tr>\n    <tr>\n      <td>07</td>\n      <td>Programas Informaticos</td>\n      <td>5.000</td>\n      <td>5.000</td>\n      <td>4.994</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>99</td>\n      <td>Otros Activos no Financieros</td>\n      <td>500</td>\n      <td>38.500</td>\n      <td>37.506</td>\n      <td>97</td>\n    </tr>\n    <tr>\n      <td>31</td>\n      <td>C x P Iniciativas de Inversión</td>\n      <td>57.000</td>\n      <td>473.777</td>\n      <td>117.886</td>\n      <td>25</td>\n    </tr>\n    <tr>\n      <td>02</td>\n      <td>Proyectos</td>\n      <td>57.000</td>\n      <td>473.777</td>\n      <td>117.886</td>\n      <td>25</td>\n    </tr>\n    <tr>\n      <td>002</td>\n      <td>Consultorias</td>\n      <td>0</td>\n      <td>63.289</td>\n      <td>43.453</td>\n      <td>69</td>\n    </tr>\n    <tr>\n      <td>004</td>\n      <td>Obras Civiles</td>\n      <td>57.000</td>\n      <td>410.488</td>\n      <td>74.433</td>\n      <td>18</td>\n    </tr>\n    <tr>\n      <td>33</td>\n      <td>C x P Transferencias de Capital</td>\n      <td>0</td>\n      <td>12.539</td>\n      <td>12.539</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>03</td>\n      <td>A Otras Entidades Publicas</td>\n      <td>0</td>\n      <td>12.539</td>\n      <td>12.539</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>001</td>\n      <td>A los Servicios Regionales de Vivienda y Urbanizacion</td>\n      <td>0</td>\n      <td>12.539</td>\n      <td>12.539</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>34</td>\n      <td>C x P Servicio de la Deuda</td>\n      <td>350.000</td>\n      <td>673.396</td>\n      <td>673.277</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>07</td>\n      <td>Deuda Flotante</td>\n      <td>350.000</td>\n      <td>673.396</td>\n      <td>673.277</td>\n      <td>100</td>\n    </tr>\n    <tr>\n      <td>TOTALES</td>\n      <td></td>\n      <td>10.026.755</td>\n      <td>13.214.995</td>\n      <td>12.113.296</td>\n      <td>92</td>\n    </tr>\n  </tbody>\n</table>",
+          "ms": 226495,
+          "new_tokens": 5302
+        },
+        {
+          "bbox": [
+            872,
+            1647,
+            1050,
+            1677
+          ],
+          "label": "footnote",
+          "score": 0.7737,
+          "order": 2,
+          "text": "Talleres Municipales",
+          "ms": 241,
+          "new_tokens": 7
+        }
+      ],
+      "new_tokens": 5345,
+      "elapsed_ms": 227562.53500002623,
+      "tiles": 3,
+      "tile_ms": 0.05500000715255737,
+      "image_size": [
+        1344,
+        2000
+      ],
+      "tok_per_s": null,
+      "first_token_ms": 0
+    },
+    {
+      "spec": "table_es__e607a16e_007",
+      "text": "Cartelera\n\nMARZO\n\nJUEVES 10  \nT/ 19.30 h / Radiotanda-GAM\n\nVIERNES 11\n\nT/ 19.30 h / Radiotanda-GAM  \nT/ 20.30 h / Algernón, la  \nangustía del conocimiento\n\nSÁBADO 12\n\nT/ 19.30 h / Radiotanda-GAM  \nT/ 20.30 h / Algernón, la  \nangustia del conocimiento\n\nDOMINGO 13\n\nT/ 20.30 h / Algernón, la  \nangustia del conocimiento\n\nJUEVES 17\n\nT/ 19.30 h / Radiotanda-GAM  \nT/ 20.30 h / Algernón, la  \nangustia del conocimiento\n\nVIERNES 18\n\nT/ 19.30 h / Radiotanda-GAM  \nT/ 20 h / Happy End  \nT/ 20.30 h / Algernón, la  \nangustia del conocimiento\n\nSÁBADO 19\n\nT/ 19.30 h / Radiotanda-GAM  \nT/ 20 h / Happy End  \nT/ 20.30 h / Algernón, la  \nangustia del conocimiento\n\nQUÉ HACER HOY?\n\nAUSPICADOR  \nINSTITUCIONAL\n\nDOMINGO 20\n\nT/ 19.30 h / Happy End  \nT/ 20.30 h / Algernón, la  \nangustia del conocimiento\n\nMIÉRCOLES 23  \nM/ 20 h / Javiera Mena\n\nJUEVES 24\n\nMEDIA PARTNERS\n\nT/ 20 h / Happy End  \nT/ 20.30 h / Algernón, la  \nangustia del conocimiento\n\nVIERNES 25\n\nT/ 20 h / Happy End  \nT/ 20.30 h / Algernón, la  \nangustia del conocimiento\n\nSÁBADO 26\n\nABRIL\n\nT/ 20 h / Happy End  \nT/ 20.30 h / Algernón, la  \nangustia del conocimiento\n\nDOMINGO 27\n\nT/ 19.30 h / Happy End  \nT/ 20.30 h / Algernón, la  \nangustia del conocimiento\n\nJUEVES 31\n\nT/ 19.30 h / Algernón, la  \nangustia del conocimiento  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III\n\nVIERNES 1\n\nT/ 19.30 h / Algernón, la  \nangustia del conocimiento  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III\n\nSÁBADO 2\n\nT/ 19.30 h / Algernón, la  \nangustia del conocimiento  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III\n\nDOMINGO 3\n\nC/ 19 h / Shakespeare en el cine  \nT/ 19.30 h / Algernón, la angustia del conocimiento  \nT/ 19.30 h / Happy End\n\nMARTES 5\n\nC / 19.30 h / Shakespeare en  \nel cine\n\nMERCEROLS &  \nC/ 19.30 h / Shakespeare en  \nel cine  \nT/ 20.30 h / Ricardo III\n\nMIÉRCOLES 6\n\nA/ 19.30 h / Gabriela Mistral  \nen cuento y música*  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III\n\nJUEVES 7\n\nC/ 19.30 h / Shakespeare  \nen el cine  \nT/ 20 h / Happy End  \nD/ 20 h / Danza contra el  \ntiempo  \nT/ 20.30 h / Ricardo III\n\nVIERNES 8\n\nSÁBADO 9\n\nA/ 11 h / Feria Vinilo Libre  \nC/ 18 h / Shakespeare en  \nel cine  \nT/ 20 h / Happy End  \nD/ 20 h / Danza contra el  \ntiempo  \nT/ 20.30 h / Ricardo III\n\nDOMINGO 10\n\nC/ 19 h / Shakespeare en  \nel cine  \nT/ 19.30 h / Happy End\n\nMIÉRCOLES 13\n\nJUEVES 14\n\nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III\n\nT/ 20.30 h / Ricardo III\n\nVIERNES 15\n\nT/ 20 h / Perfoconferencia:  \nShakespeare, nuestro  \ncontemporáneo  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III\n\nSÁBADO 16\n\nT/ 20 h / Perfoconferencia:  \nShakespeare, nuestro  \ncontemporáneo  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III\n\nDOMINGO 17\n\nGlobalNews  \nIntelligent Media Search & Analysis\n\nMARTES 19\n\nMIÉRCOLES 20\n\nA 2/ 19.30 h / Lectura de  \nTeatros Ejemplares*\n\nJUEVES 21\n\nDOMINGO 24\n\nA/ 12 h / Foro: Lectura de  \nTeatros Ejemplares  \nA/ 19.30 h / Lectura de  \nTeatros Ejemplares*  \nT/ 20.30 h / Ricardo III\n\nMIÉRCOLES 27\n\nT/ 20 h / Perfoconferencia:  \nShakespeare, nuestro  \ncontemporáneo  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III\n\nT/ 18 h / Las horas negras  \nT/ 19.30 h / Happy End\n\nT/ 19.30 h / Happy End\n\nVIERNES 22\n\nT/ 19 h / Las horas negras  \nT/ 20 h / Perfoconferencia:  \nShakespeare, nuestro  \ncontemporáneo  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III\n\nSÁBADO 23\n\nT/ 19 h / Las horas negras  \nT/ 20 h / Perfoconferencia:  \nShakespeare, nuestro  \ncontemporáneo  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III\n\nA/ 19.30 h / Lanzamiento  \nlibro Panorama: el valor de  \nlos animales\n\nJUEVES 28\n\nSÁBADO 30\n\n*Previo retiro de entradas  \ndesde una semana antes de  \nla primera función\n\nD/ 19 h / Día de la Danza  \nT/ 19 h / Las horas negras  \nT/ 20 h / Happy End\n\nT/ 19 h / Las horas negras  \nT/ 20 h / Happy End\n\nVIERNES 29\n\nT/ 19 h / Las horas negras  \nT/ 20 h / Happy End\n\nEXPOSICIONES E  \nINSTALACIONES:\n\nMotivos de barro\n\nMotivos de barro  \nHasta el 30 Abr  \nSala MAPA- Arte Popular\n\nPanorama: El valor de los animales  \n10. Nov. 2021\n\nManos Libres, arte en\n\n10 Mar al 29 Mayo  \nSala Artes Visuales\n\nCalendarios japoneses  \n8 al 31 Mar  \nBiblioGAM\n\nManos Libres, arte en prisión  \n6 al 30 Abr  \nBiblioGAM\n\nProgramación sujeta a cambios. Revisa gam.cl\n\nSIMBOLOGÍA  \nT/ Teatro  \nD/ Danza  \nM/ Música  \nC/ Cine  \nA/ Actividad\n\n14",
+      "regions": [
+        {
+          "bbox": [
+            113,
+            152,
+            344,
+            202
+          ],
+          "label": "heading",
+          "score": 0.383,
+          "order": 0,
+          "text": "Cartelera",
+          "ms": 255,
+          "new_tokens": 5
+        },
+        {
+          "bbox": [
+            134,
+            264,
+            247,
+            300
+          ],
+          "label": "heading",
+          "score": 0.3242,
+          "order": 1,
+          "text": "MARZO",
+          "ms": 164,
+          "new_tokens": 4
+        },
+        {
+          "bbox": [
+            104,
+            398,
+            367,
+            449
+          ],
+          "label": "text",
+          "score": 0.78,
+          "order": 2,
+          "text": "JUEVES 10  \nT/ 19.30 h / Radiotanda-GAM",
+          "ms": 483,
+          "new_tokens": 24
+        },
+        {
+          "bbox": [
+            105,
+            468,
+            214,
+            493
+          ],
+          "label": "heading",
+          "score": 0.7538,
+          "order": 3,
+          "text": "VIERNES 11",
+          "ms": 223,
+          "new_tokens": 8
+        },
+        {
+          "bbox": [
+            105,
+            494,
+            366,
+            569
+          ],
+          "label": "text",
+          "score": 0.8828,
+          "order": 4,
+          "text": "T/ 19.30 h / Radiotanda-GAM  \nT/ 20.30 h / Algernón, la  \nangustía del conocimiento",
+          "ms": 762,
+          "new_tokens": 40
+        },
+        {
+          "bbox": [
+            106,
+            588,
+            218,
+            613
+          ],
+          "label": "heading",
+          "score": 0.7732,
+          "order": 5,
+          "text": "SÁBADO 12",
+          "ms": 252,
+          "new_tokens": 9
+        },
+        {
+          "bbox": [
+            105,
+            614,
+            366,
+            690
+          ],
+          "label": "text",
+          "score": 0.8948,
+          "order": 6,
+          "text": "T/ 19.30 h / Radiotanda-GAM  \nT/ 20.30 h / Algernón, la  \nangustia del conocimiento",
+          "ms": 766,
+          "new_tokens": 40
+        },
+        {
+          "bbox": [
+            107,
+            707,
+            236,
+            733
+          ],
+          "label": "heading",
+          "score": 0.7313,
+          "order": 7,
+          "text": "DOMINGO 13",
+          "ms": 243,
+          "new_tokens": 8
+        },
+        {
+          "bbox": [
+            107,
+            734,
+            340,
+            786
+          ],
+          "label": "text",
+          "score": 0.7917,
+          "order": 8,
+          "text": "T/ 20.30 h / Algernón, la  \nangustia del conocimiento",
+          "ms": 496,
+          "new_tokens": 24
+        },
+        {
+          "bbox": [
+            108,
+            803,
+            211,
+            829
+          ],
+          "label": "heading",
+          "score": 0.7666,
+          "order": 9,
+          "text": "JUEVES 17",
+          "ms": 259,
+          "new_tokens": 8
+        },
+        {
+          "bbox": [
+            107,
+            830,
+            369,
+            905
+          ],
+          "label": "text",
+          "score": 0.8826,
+          "order": 10,
+          "text": "T/ 19.30 h / Radiotanda-GAM  \nT/ 20.30 h / Algernón, la  \nangustia del conocimiento",
+          "ms": 745,
+          "new_tokens": 40
+        },
+        {
+          "bbox": [
+            109,
+            924,
+            221,
+            949
+          ],
+          "label": "heading",
+          "score": 0.781,
+          "order": 11,
+          "text": "VIERNES 18",
+          "ms": 241,
+          "new_tokens": 8
+        },
+        {
+          "bbox": [
+            108,
+            950,
+            367,
+            1049
+          ],
+          "label": "text",
+          "score": 0.9097,
+          "order": 12,
+          "text": "T/ 19.30 h / Radiotanda-GAM  \nT/ 20 h / Happy End  \nT/ 20.30 h / Algernón, la  \nangustia del conocimiento",
+          "ms": 933,
+          "new_tokens": 50
+        },
+        {
+          "bbox": [
+            108,
+            1066,
+            222,
+            1093
+          ],
+          "label": "heading",
+          "score": 0.7428,
+          "order": 13,
+          "text": "SÁBADO 19",
+          "ms": 251,
+          "new_tokens": 9
+        },
+        {
+          "bbox": [
+            108,
+            1093,
+            371,
+            1193
+          ],
+          "label": "text",
+          "score": 0.9097,
+          "order": 14,
+          "text": "T/ 19.30 h / Radiotanda-GAM  \nT/ 20 h / Happy End  \nT/ 20.30 h / Algernón, la  \nangustia del conocimiento",
+          "ms": 983,
+          "new_tokens": 50
+        },
+        {
+          "bbox": [
+            441,
+            152,
+            626,
+            359
+          ],
+          "label": "text",
+          "score": 0.4144,
+          "order": 15,
+          "text": "QUÉ HACER HOY?",
+          "ms": 335,
+          "new_tokens": 9
+        },
+        {
+          "bbox": [
+            110,
+            1222,
+            208,
+            1258
+          ],
+          "label": "heading",
+          "score": 0.404,
+          "order": 16,
+          "text": "AUSPICADOR  \nINSTITUCIONAL",
+          "ms": 274,
+          "new_tokens": 12
+        },
+        {
+          "bbox": [
+            403,
+            395,
+            538,
+            420
+          ],
+          "label": "heading",
+          "score": 0.7385,
+          "order": 17,
+          "text": "DOMINGO 20",
+          "ms": 222,
+          "new_tokens": 8
+        },
+        {
+          "bbox": [
+            401,
+            422,
+            640,
+            498
+          ],
+          "label": "text",
+          "score": 0.8537,
+          "order": 18,
+          "text": "T/ 19.30 h / Happy End  \nT/ 20.30 h / Algernón, la  \nangustia del conocimiento",
+          "ms": 702,
+          "new_tokens": 37
+        },
+        {
+          "bbox": [
+            403,
+            515,
+            616,
+            568
+          ],
+          "label": "text",
+          "score": 0.5098,
+          "order": 19,
+          "text": "MIÉRCOLES 23  \nM/ 20 h / Javiera Mena",
+          "ms": 482,
+          "new_tokens": 23
+        },
+        {
+          "bbox": [
+            405,
+            587,
+            513,
+            612
+          ],
+          "label": "heading",
+          "score": 0.726,
+          "order": 20,
+          "text": "JUEVES 24",
+          "ms": 220,
+          "new_tokens": 8
+        },
+        {
+          "bbox": [
+            257,
+            1221,
+            365,
+            1242
+          ],
+          "label": "text",
+          "score": 0.4048,
+          "order": 21,
+          "text": "MEDIA PARTNERS",
+          "ms": 192,
+          "new_tokens": 6
+        },
+        {
+          "bbox": [
+            403,
+            614,
+            639,
+            689
+          ],
+          "label": "text",
+          "score": 0.8457,
+          "order": 22,
+          "text": "T/ 20 h / Happy End  \nT/ 20.30 h / Algernón, la  \nangustia del conocimiento",
+          "ms": 627,
+          "new_tokens": 34
+        },
+        {
+          "bbox": [
+            404,
+            706,
+            521,
+            732
+          ],
+          "label": "heading",
+          "score": 0.7573,
+          "order": 23,
+          "text": "VIERNES 25",
+          "ms": 221,
+          "new_tokens": 8
+        },
+        {
+          "bbox": [
+            404,
+            734,
+            640,
+            808
+          ],
+          "label": "text",
+          "score": 0.8756,
+          "order": 24,
+          "text": "T/ 20 h / Happy End  \nT/ 20.30 h / Algernón, la  \nangustia del conocimiento",
+          "ms": 696,
+          "new_tokens": 34
+        },
+        {
+          "bbox": [
+            406,
+            825,
+            522,
+            852
+          ],
+          "label": "heading",
+          "score": 0.7413,
+          "order": 25,
+          "text": "SÁBADO 26",
+          "ms": 256,
+          "new_tokens": 9
+        },
+        {
+          "bbox": [
+            733,
+            262,
+            826,
+            296
+          ],
+          "label": "heading",
+          "score": 0.3828,
+          "order": 26,
+          "text": "ABRIL",
+          "ms": 178,
+          "new_tokens": 5
+        },
+        {
+          "bbox": [
+            405,
+            855,
+            640,
+            928
+          ],
+          "label": "text",
+          "score": 0.8658,
+          "order": 27,
+          "text": "T/ 20 h / Happy End  \nT/ 20.30 h / Algernón, la  \nangustia del conocimiento",
+          "ms": 634,
+          "new_tokens": 34
+        },
+        {
+          "bbox": [
+            407,
+            946,
+            540,
+            971
+          ],
+          "label": "heading",
+          "score": 0.7232,
+          "order": 28,
+          "text": "DOMINGO 27",
+          "ms": 233,
+          "new_tokens": 8
+        },
+        {
+          "bbox": [
+            406,
+            973,
+            642,
+            1049
+          ],
+          "label": "text",
+          "score": 0.8617,
+          "order": 29,
+          "text": "T/ 19.30 h / Happy End  \nT/ 20.30 h / Algernón, la  \nangustia del conocimiento",
+          "ms": 702,
+          "new_tokens": 37
+        },
+        {
+          "bbox": [
+            408,
+            1066,
+            513,
+            1091
+          ],
+          "label": "heading",
+          "score": 0.7091,
+          "order": 30,
+          "text": "JUEVES 31",
+          "ms": 231,
+          "new_tokens": 8
+        },
+        {
+          "bbox": [
+            407,
+            1093,
+            644,
+            1192
+          ],
+          "label": "text",
+          "score": 0.8864,
+          "order": 31,
+          "text": "T/ 19.30 h / Algernón, la  \nangustia del conocimiento  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III",
+          "ms": 908,
+          "new_tokens": 47
+        },
+        {
+          "bbox": [
+            691,
+            393,
+            794,
+            418
+          ],
+          "label": "heading",
+          "score": 0.7366,
+          "order": 32,
+          "text": "VIERNES 1",
+          "ms": 237,
+          "new_tokens": 7
+        },
+        {
+          "bbox": [
+            690,
+            420,
+            927,
+            518
+          ],
+          "label": "text",
+          "score": 0.8858,
+          "order": 33,
+          "text": "T/ 19.30 h / Algernón, la  \nangustia del conocimiento  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III",
+          "ms": 899,
+          "new_tokens": 47
+        },
+        {
+          "bbox": [
+            692,
+            535,
+            799,
+            562
+          ],
+          "label": "heading",
+          "score": 0.7419,
+          "order": 34,
+          "text": "SÁBADO 2",
+          "ms": 242,
+          "new_tokens": 8
+        },
+        {
+          "bbox": [
+            692,
+            564,
+            929,
+            662
+          ],
+          "label": "text",
+          "score": 0.8935,
+          "order": 35,
+          "text": "T/ 19.30 h / Algernón, la  \nangustia del conocimiento  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III",
+          "ms": 908,
+          "new_tokens": 47
+        },
+        {
+          "bbox": [
+            693,
+            680,
+            816,
+            706
+          ],
+          "label": "heading",
+          "score": 0.7536,
+          "order": 36,
+          "text": "DOMINGO 3",
+          "ms": 225,
+          "new_tokens": 7
+        },
+        {
+          "bbox": [
+            693,
+            707,
+            937,
+            830
+          ],
+          "label": "text",
+          "score": 0.9004,
+          "order": 37,
+          "text": "C/ 19 h / Shakespeare en el cine  \nT/ 19.30 h / Algernón, la angustia del conocimiento  \nT/ 19.30 h / Happy End",
+          "ms": 941,
+          "new_tokens": 48
+        },
+        {
+          "bbox": [
+            695,
+            848,
+            797,
+            874
+          ],
+          "label": "heading",
+          "score": 0.679,
+          "order": 38,
+          "text": "MARTES 5",
+          "ms": 228,
+          "new_tokens": 7
+        },
+        {
+          "bbox": [
+            695,
+            871,
+            949,
+            926
+          ],
+          "label": "text",
+          "score": 0.6789,
+          "order": 39,
+          "text": "C / 19.30 h / Shakespeare en  \nel cine",
+          "ms": 420,
+          "new_tokens": 17
+        },
+        {
+          "bbox": [
+            695,
+            956,
+            951,
+            1045
+          ],
+          "label": "text",
+          "score": 0.7173,
+          "order": 40,
+          "text": "MERCEROLS &  \nC/ 19.30 h / Shakespeare en  \nel cine  \nT/ 20.30 h / Ricardo III",
+          "ms": 715,
+          "new_tokens": 36
+        },
+        {
+          "bbox": [
+            696,
+            942,
+            833,
+            970
+          ],
+          "label": "heading",
+          "score": 0.591,
+          "order": 41,
+          "text": "MIÉRCOLES 6",
+          "ms": 251,
+          "new_tokens": 9
+        },
+        {
+          "bbox": [
+            695,
+            1090,
+            945,
+            1189
+          ],
+          "label": "text",
+          "score": 0.84,
+          "order": 42,
+          "text": "A/ 19.30 h / Gabriela Mistral  \nen cuento y música*  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III",
+          "ms": 883,
+          "new_tokens": 46
+        },
+        {
+          "bbox": [
+            697,
+            1064,
+            793,
+            1089
+          ],
+          "label": "heading",
+          "score": 0.689,
+          "order": 43,
+          "text": "JUEVES 7",
+          "ms": 218,
+          "new_tokens": 7
+        },
+        {
+          "bbox": [
+            1076,
+            184,
+            1309,
+            329
+          ],
+          "label": "text",
+          "score": 0.9105,
+          "order": 44,
+          "text": "C/ 19.30 h / Shakespeare  \nen el cine  \nT/ 20 h / Happy End  \nD/ 20 h / Danza contra el  \ntiempo  \nT/ 20.30 h / Ricardo III",
+          "ms": 1132,
+          "new_tokens": 55
+        },
+        {
+          "bbox": [
+            1077,
+            157,
+            1183,
+            182
+          ],
+          "label": "heading",
+          "score": 0.7656,
+          "order": 45,
+          "text": "VIERNES 8",
+          "ms": 220,
+          "new_tokens": 7
+        },
+        {
+          "bbox": [
+            1078,
+            346,
+            1184,
+            373
+          ],
+          "label": "heading",
+          "score": 0.7527,
+          "order": 46,
+          "text": "SÁBADO 9",
+          "ms": 224,
+          "new_tokens": 8
+        },
+        {
+          "bbox": [
+            1077,
+            375,
+            1308,
+            545
+          ],
+          "label": "text",
+          "score": 0.9101,
+          "order": 47,
+          "text": "A/ 11 h / Feria Vinilo Libre  \nC/ 18 h / Shakespeare en  \nel cine  \nT/ 20 h / Happy End  \nD/ 20 h / Danza contra el  \ntiempo  \nT/ 20.30 h / Ricardo III",
+          "ms": 1269,
+          "new_tokens": 65
+        },
+        {
+          "bbox": [
+            1079,
+            564,
+            1212,
+            590
+          ],
+          "label": "heading",
+          "score": 0.7684,
+          "order": 48,
+          "text": "DOMINGO 10",
+          "ms": 244,
+          "new_tokens": 8
+        },
+        {
+          "bbox": [
+            1079,
+            592,
+            1306,
+            666
+          ],
+          "label": "text",
+          "score": 0.8891,
+          "order": 49,
+          "text": "C/ 19 h / Shakespeare en  \nel cine  \nT/ 19.30 h / Happy End",
+          "ms": 516,
+          "new_tokens": 27
+        },
+        {
+          "bbox": [
+            1080,
+            681,
+            1223,
+            709
+          ],
+          "label": "heading",
+          "score": 0.727,
+          "order": 50,
+          "text": "MIÉRCOLES 13",
+          "ms": 250,
+          "new_tokens": 10
+        },
+        {
+          "bbox": [
+            1081,
+            754,
+            1185,
+            780
+          ],
+          "label": "heading",
+          "score": 0.7289,
+          "order": 51,
+          "text": "JUEVES 14",
+          "ms": 219,
+          "new_tokens": 8
+        },
+        {
+          "bbox": [
+            1079,
+            782,
+            1288,
+            832
+          ],
+          "label": "text",
+          "score": 0.8405,
+          "order": 52,
+          "text": "T/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III",
+          "ms": 483,
+          "new_tokens": 24
+        },
+        {
+          "bbox": [
+            1080,
+            710,
+            1285,
+            736
+          ],
+          "label": "text",
+          "score": 0.4567,
+          "order": 53,
+          "text": "T/ 20.30 h / Ricardo III",
+          "ms": 340,
+          "new_tokens": 14
+        },
+        {
+          "bbox": [
+            1080,
+            850,
+            1193,
+            875
+          ],
+          "label": "heading",
+          "score": 0.7626,
+          "order": 54,
+          "text": "VIERNES 15",
+          "ms": 220,
+          "new_tokens": 8
+        },
+        {
+          "bbox": [
+            1080,
+            878,
+            1326,
+            999
+          ],
+          "label": "text",
+          "score": 0.9076,
+          "order": 55,
+          "text": "T/ 20 h / Perfoconferencia:  \nShakespeare, nuestro  \ncontemporáneo  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III",
+          "ms": 917,
+          "new_tokens": 48
+        },
+        {
+          "bbox": [
+            1083,
+            1015,
+            1194,
+            1042
+          ],
+          "label": "heading",
+          "score": 0.7316,
+          "order": 56,
+          "text": "SÁBADO 16",
+          "ms": 249,
+          "new_tokens": 9
+        },
+        {
+          "bbox": [
+            1081,
+            1044,
+            1327,
+            1167
+          ],
+          "label": "text",
+          "score": 0.9062,
+          "order": 57,
+          "text": "T/ 20 h / Perfoconferencia:  \nShakespeare, nuestro  \ncontemporáneo  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III",
+          "ms": 912,
+          "new_tokens": 48
+        },
+        {
+          "bbox": [
+            1083,
+            1184,
+            1212,
+            1210
+          ],
+          "label": "heading",
+          "score": 0.7012,
+          "order": 58,
+          "text": "DOMINGO 17",
+          "ms": 236,
+          "new_tokens": 8
+        },
+        {
+          "bbox": [
+            812,
+            1285,
+            984,
+            1331
+          ],
+          "label": "footer",
+          "score": 0.332,
+          "order": 59,
+          "text": "GlobalNews  \nIntelligent Media Search & Analysis",
+          "ms": 266,
+          "new_tokens": 11
+        },
+        {
+          "bbox": [
+            1357,
+            156,
+            1467,
+            182
+          ],
+          "label": "heading",
+          "score": 0.7458,
+          "order": 60,
+          "text": "MARTES 19",
+          "ms": 215,
+          "new_tokens": 8
+        },
+        {
+          "bbox": [
+            1356,
+            250,
+            1505,
+            278
+          ],
+          "label": "heading",
+          "score": 0.763,
+          "order": 61,
+          "text": "MIÉRCOLES 20",
+          "ms": 273,
+          "new_tokens": 10
+        },
+        {
+          "bbox": [
+            1355,
+            183,
+            1570,
+            234
+          ],
+          "label": "text",
+          "score": 0.7856,
+          "order": 62,
+          "text": "A 2/ 19.30 h / Lectura de  \nTeatros Ejemplares*",
+          "ms": 478,
+          "new_tokens": 24
+        },
+        {
+          "bbox": [
+            1359,
+            419,
+            1461,
+            445
+          ],
+          "label": "heading",
+          "score": 0.7422,
+          "order": 63,
+          "text": "JUEVES 21",
+          "ms": 212,
+          "new_tokens": 8
+        },
+        {
+          "bbox": [
+            1361,
+            971,
+            1494,
+            997
+          ],
+          "label": "heading",
+          "score": 0.761,
+          "order": 64,
+          "text": "DOMINGO 24",
+          "ms": 218,
+          "new_tokens": 8
+        },
+        {
+          "bbox": [
+            1354,
+            280,
+            1593,
+            402
+          ],
+          "label": "text",
+          "score": 0.8944,
+          "order": 65,
+          "text": "A/ 12 h / Foro: Lectura de  \nTeatros Ejemplares  \nA/ 19.30 h / Lectura de  \nTeatros Ejemplares*  \nT/ 20.30 h / Ricardo III",
+          "ms": 1037,
+          "new_tokens": 57
+        },
+        {
+          "bbox": [
+            1360,
+            1065,
+            1507,
+            1093
+          ],
+          "label": "heading",
+          "score": 0.745,
+          "order": 66,
+          "text": "MIÉRCOLES 27",
+          "ms": 262,
+          "new_tokens": 10
+        },
+        {
+          "bbox": [
+            1356,
+            447,
+            1603,
+            569
+          ],
+          "label": "text",
+          "score": 0.8944,
+          "order": 67,
+          "text": "T/ 20 h / Perfoconferencia:  \nShakespeare, nuestro  \ncontemporáneo  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III",
+          "ms": 903,
+          "new_tokens": 48
+        },
+        {
+          "bbox": [
+            1360,
+            1000,
+            1589,
+            1049
+          ],
+          "label": "text",
+          "score": 0.8267,
+          "order": 68,
+          "text": "T/ 18 h / Las horas negras  \nT/ 19.30 h / Happy End",
+          "ms": 586,
+          "new_tokens": 26
+        },
+        {
+          "bbox": [
+            1083,
+            1211,
+            1290,
+            1237
+          ],
+          "label": "text",
+          "score": 0.4916,
+          "order": 69,
+          "text": "T/ 19.30 h / Happy End",
+          "ms": 333,
+          "new_tokens": 14
+        },
+        {
+          "bbox": [
+            1357,
+            588,
+            1475,
+            613
+          ],
+          "label": "heading",
+          "score": 0.7717,
+          "order": 70,
+          "text": "VIERNES 22",
+          "ms": 221,
+          "new_tokens": 8
+        },
+        {
+          "bbox": [
+            1356,
+            615,
+            1606,
+            761
+          ],
+          "label": "text",
+          "score": 0.9023,
+          "order": 71,
+          "text": "T/ 19 h / Las horas negras  \nT/ 20 h / Perfoconferencia:  \nShakespeare, nuestro  \ncontemporáneo  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III",
+          "ms": 1176,
+          "new_tokens": 60
+        },
+        {
+          "bbox": [
+            1359,
+            777,
+            1475,
+            804
+          ],
+          "label": "heading",
+          "score": 0.782,
+          "order": 72,
+          "text": "SÁBADO 23",
+          "ms": 254,
+          "new_tokens": 9
+        },
+        {
+          "bbox": [
+            1357,
+            807,
+            1607,
+            953
+          ],
+          "label": "text",
+          "score": 0.9021,
+          "order": 73,
+          "text": "T/ 19 h / Las horas negras  \nT/ 20 h / Perfoconferencia:  \nShakespeare, nuestro  \ncontemporáneo  \nT/ 20 h / Happy End  \nT/ 20.30 h / Ricardo III",
+          "ms": 1171,
+          "new_tokens": 60
+        },
+        {
+          "bbox": [
+            1359,
+            1096,
+            1598,
+            1168
+          ],
+          "label": "text",
+          "score": 0.8505,
+          "order": 74,
+          "text": "A/ 19.30 h / Lanzamiento  \nlibro Panorama: el valor de  \nlos animales",
+          "ms": 548,
+          "new_tokens": 28
+        },
+        {
+          "bbox": [
+            1361,
+            1185,
+            1469,
+            1212
+          ],
+          "label": "heading",
+          "score": 0.7696,
+          "order": 75,
+          "text": "JUEVES 28",
+          "ms": 221,
+          "new_tokens": 8
+        },
+        {
+          "bbox": [
+            1643,
+            278,
+            1760,
+            306
+          ],
+          "label": "heading",
+          "score": 0.7968,
+          "order": 76,
+          "text": "SÁBADO 30",
+          "ms": 230,
+          "new_tokens": 9
+        },
+        {
+          "bbox": [
+            1644,
+            378,
+            1892,
+            454
+          ],
+          "label": "text",
+          "score": 0.9067,
+          "order": 77,
+          "text": "*Previo retiro de entradas  \ndesde una semana antes de  \nla primera función",
+          "ms": 430,
+          "new_tokens": 21
+        },
+        {
+          "bbox": [
+            1641,
+            187,
+            1871,
+            262
+          ],
+          "label": "text",
+          "score": 0.8783,
+          "order": 78,
+          "text": "D/ 19 h / Día de la Danza  \nT/ 19 h / Las horas negras  \nT/ 20 h / Happy End",
+          "ms": 695,
+          "new_tokens": 37
+        },
+        {
+          "bbox": [
+            1644,
+            308,
+            1872,
+            358
+          ],
+          "label": "text",
+          "score": 0.8726,
+          "order": 79,
+          "text": "T/ 19 h / Las horas negras  \nT/ 20 h / Happy End",
+          "ms": 474,
+          "new_tokens": 23
+        },
+        {
+          "bbox": [
+            1642,
+            159,
+            1759,
+            185
+          ],
+          "label": "heading",
+          "score": 0.7929,
+          "order": 80,
+          "text": "VIERNES 29",
+          "ms": 218,
+          "new_tokens": 8
+        },
+        {
+          "bbox": [
+            1358,
+            1213,
+            1591,
+            1264
+          ],
+          "label": "text",
+          "score": 0.8193,
+          "order": 81,
+          "text": "T/ 19 h / Las horas negras  \nT/ 20 h / Happy End",
+          "ms": 458,
+          "new_tokens": 23
+        },
+        {
+          "bbox": [
+            1645,
+            497,
+            1846,
+            556
+          ],
+          "label": "heading",
+          "score": 0.8445,
+          "order": 82,
+          "text": "EXPOSICIONES E  \nINSTALACIONES:",
+          "ms": 357,
+          "new_tokens": 13
+        },
+        {
+          "bbox": [
+            1646,
+            578,
+            1812,
+            604
+          ],
+          "label": "heading",
+          "score": 0.4574,
+          "order": 83,
+          "text": "Motivos de barro",
+          "ms": 211,
+          "new_tokens": 7
+        },
+        {
+          "bbox": [
+            1645,
+            588,
+            1863,
+            655
+          ],
+          "label": "text",
+          "score": 0.6376,
+          "order": 84,
+          "text": "Motivos de barro  \nHasta el 30 Abr  \nSala MAPA- Arte Popular",
+          "ms": 464,
+          "new_tokens": 23
+        },
+        {
+          "bbox": [
+            1645,
+            674,
+            1889,
+            726
+          ],
+          "label": "heading",
+          "score": 0.5488,
+          "order": 85,
+          "text": "Panorama: El valor de los animales  \n10. Nov. 2021",
+          "ms": 456,
+          "new_tokens": 22
+        },
+        {
+          "bbox": [
+            1646,
+            889,
+            1855,
+            915
+          ],
+          "label": "heading",
+          "score": 0.4329,
+          "order": 86,
+          "text": "Manos Libres, arte en",
+          "ms": 240,
+          "new_tokens": 9
+        },
+        {
+          "bbox": [
+            1646,
+            724,
+            1812,
+            774
+          ],
+          "label": "text",
+          "score": 0.4053,
+          "order": 87,
+          "text": "10 Mar al 29 Mayo  \nSala Artes Visuales",
+          "ms": 370,
+          "new_tokens": 17
+        },
+        {
+          "bbox": [
+            1646,
+            798,
+            1864,
+            870
+          ],
+          "label": "text",
+          "score": 0.6916,
+          "order": 88,
+          "text": "Calendarios japoneses  \n8 al 31 Mar  \nBiblioGAM",
+          "ms": 438,
+          "new_tokens": 21
+        },
+        {
+          "bbox": [
+            1647,
+            896,
+            1858,
+            988
+          ],
+          "label": "text",
+          "score": 0.705,
+          "order": 89,
+          "text": "Manos Libres, arte en prisión  \n6 al 30 Abr  \nBiblioGAM",
+          "ms": 484,
+          "new_tokens": 24
+        },
+        {
+          "bbox": [
+            1082,
+            1292,
+            1498,
+            1322
+          ],
+          "label": "text",
+          "score": 0.4182,
+          "order": 90,
+          "text": "Programación sujeta a cambios. Revisa gam.cl",
+          "ms": 319,
+          "new_tokens": 13
+        },
+        {
+          "bbox": [
+            1707,
+            1077,
+            1816,
+            1199
+          ],
+          "label": "text",
+          "score": 0.691,
+          "order": 91,
+          "text": "SIMBOLOGÍA  \nT/ Teatro  \nD/ Danza  \nM/ Música  \nC/ Cine  \nA/ Actividad",
+          "ms": 611,
+          "new_tokens": 33
+        },
+        {
+          "bbox": [
+            512,
+            1402,
+            535,
+            1419
+          ],
+          "label": "page_number",
+          "score": 0.6251,
+          "order": 92,
+          "text": "14",
+          "ms": 21278,
+          "new_tokens": 1024
+        },
+        {
+          "bbox": [
+            1491,
+            1393,
+            1513,
+            1411
+          ],
+          "label": "page_number",
+          "score": 0.5952,
+          "order": 93,
+          "text": "",
+          "ms": 132,
+          "new_tokens": 1
+        }
+      ],
+      "new_tokens": 3012,
+      "elapsed_ms": 64012.49500000477,
+      "tiles": 94,
+      "tile_ms": 0.30000001192092896,
+      "image_size": [
+        2000,
+        1456
+      ],
+      "tok_per_s": null,
+      "first_token_ms": 0
+    },
+    {
+      "spec": "table_es__97014d02_002",
+      "text": "176-28\n\nVenezuela. Productos mas adquiridos por los hogares  \nPrimer semestre 2011 al segundo semestre 2011\n\n<table>\n### Table - Producciones semestrales\n*Type: comparison*\n\n| 1er semestre 2011 | 2do semestre 2011 |\n|-------------------|-------------------|\n| Productos         | Productos         |\n| %                 | %                 |\n| Arroz             | Harina de maíz   | 96,27 | Harina de maíz   | 94,15 |\n| Harina de maíz   | Arroz             | 95,24 | Arroz             | 94,12 |\n| Carne de pollo    | Azúcar            | 95,02 | Azúcar            | 93,13 |\n| Queso blanco      | Cebolla           | 94,30 | Cebolla           | 92,13 |\n| Azúcar            | Carne de pollo    | 94,11 | Carne de pollo    | 91,97 |\n| Cebolla           | Queso blanco      | 93,83 | Queso blanco      | 91,30 |\n| Pasta alimenticia | Pasta alimenticia | 93,62 | Pasta alimenticia | 91,29 |\n| Aceite            | Huevo de gallina  | 89,19 | Huevo de gallina  | 88,24 |\n| Huevo de gallina  | Aceite            | 89,16 | Aceite            | 86,30 |\n| Café molido       | Margarina         | 89,14 | Margarina         | 86,28 |\n\n</table>\n\nFuente: Instituto Nacional de Estadística, INE\n\n- Los tres productos que más adquieren los hogares desde el primer\n  semestre de 2011 son: arroz, harina maíz y carne de pollo. En cambio\n  en el segundo semestre de 2011 son: harina maíz, arroz y azúcar.\n\n- El porcentaje de hogares que adquiere arroz varió de 96,27% a 94,12% del primer semestre de 2011 al segundo semestre de 2011. Y para estos mismos periodos el porcentaje de hogares que adquiere harina de maíz varió de 95,24% a 94,15%.\n\nProductos más comprados por los hogares en la Red Mercal  \nPrimer semestre 2011 al segundo semestre 2011\n\n<table>\n### Table - Productos y Hogares Semestre 1 y 2\n*Type: comparison*\n\n| 1er semestre 2011 | 2do semestre 2011 |\n|-------------------|-------------------|\n| Productos         | Productos         |\n| Hogares           | Hogares           |\n| Azúcar            | Arroz             |\n| 2.140.011         | 2.188.233         |\n| Arroz             | Azúcar            |\n| 2.137.234         | 2.145.493         |\n| Leche en polvo completa | 2.132.333 | Leche en polvo completa | 2.101.267 |\n| Aceite            | Aceite            |\n| 2.015.482         | 1.987.772         |\n| Atún enlatado    | Pasta alimenticia |\n| 1.820.290         | 1.926.073         |\n| Carne de pollo    | Carne de pollo    |\n| 1.699.119         | 1.799.364         |\n| Pasta alimenticia | Margarita         |\n| 1.678.008         | 1.729.101         |\n| Caraotas 2/       | Atún enlatado    |\n| 1.673.533         | 1.712.630         |\n| Sardina enlatada  | Harina de maiz   |\n| 1.498.883         | 1.656.484         |\n| Margarita         | Lenteja           |\n| 1.467.661         | 1.642.000         |\n\n</table>\n\nFuente: Instituto Nacional de Estadística, INE\n\n- Los cuatro productos más comprados por los hogares en la red Mercal para el primer y segundo semestre de 2011 son: Azúcar, Arroz y leche en polvo completa y Aceite.\n\nVenezuela. Hogares que compran al menos un producto en la red Mercal, según estrato social,  \nPrimer semestre 2011 al segundo semestre 2011\n\n<table>\n### Table - Estratos 2011\n*Type: data*\n\n| Estratos | 2011 |  |  |\n|----------|------|------|------|\n|          | 1<sup>er</sup> semestre |  | 2<sup>do</sup> semestre |      |\n|          | Total | %    | Total | %    |\n| Total    | 6.963.602 | 100,00 | 7.040.837 | 100,00 |\n| Total que adquiere en red Mercal | 4.036.922 | 57,97 | 3.884.670 | 55,17 |\n| Estrato I, II y III | 989.426 | 14,21 | 992.047 | 14,09 |\n| Estrato IV | 2.274.394 | 32,66 | 2.205.790 | 31,33 |\n| Estrato V | 773.102 | 11,10 | 686.833 | 9,75 |\n| Total que no adquiere en Red Mercal | 2.926.680 | 42,03 | 3.156.167 | 44,83 |\n\n</table>\n\nFuente: Instituto Nacional de Estadística, INE\n\nHogares que compran al menos un producto en la red Mercal  \nPrimer semestre 2011 al segundo semestre 2011\n\n• El número de hogares que compran al menos un alimento  en la red  \n  Mercal varió de 4.036.922 hogares (57,97%) a 3.884.670 hogares  \n  (55,17%) entre el primer semestre del 2011 y segundo semestre del  \n  2011.\n\nHogares que compran al menos un producto en la red Mercal,\n\n• El porcentaje de hogares del estrato V que compran al menos un  \n  alimento en la red mercal varió de 11,10% a 9,75% entre el primer  \n  semestre de 2011 y segundo semestre de 2011.\n\n• El porcentaje de hogares del estrato IV que compran al menos un  \n  alimento en la red mercal varió de 32,66% a 31,33% entre el primer  \n  semestre de 2011 y segundo semestre de 2011. Observando que es el  \n  estrato con mayor porcentaje que compran al menos un alimento en la  \n  red mercal en ambos semestres.\n\nPara mayor información del INE le invitamos a consultar nuestro **Portal Web**: http://www.ine.gob.ve **Teléfonos**: (0212) 201.02.16/02.74\n\nRIF: G-20000024-4",
+      "regions": [
+        {
+          "bbox": [
+            1307,
+            46,
+            1442,
+            81
+          ],
+          "label": "header",
+          "score": 0.4575,
+          "order": 0,
+          "text": "176-28",
+          "ms": 282,
+          "new_tokens": 8
+        },
+        {
+          "bbox": [
+            151,
+            111,
+            682,
+            173
+          ],
+          "label": "caption",
+          "score": 0.7177,
+          "order": 1,
+          "text": "Venezuela. Productos mas adquiridos por los hogares  \nPrimer semestre 2011 al segundo semestre 2011",
+          "ms": 696,
+          "new_tokens": 35
+        },
+        {
+          "bbox": [
+            86,
+            183,
+            745,
+            492
+          ],
+          "label": "table",
+          "score": 0.9542,
+          "order": 2,
+          "text": "<table>\n### Table - Producciones semestrales\n*Type: comparison*\n\n| 1er semestre 2011 | 2do semestre 2011 |\n|-------------------|-------------------|\n| Productos         | Productos         |\n| %                 | %                 |\n| Arroz             | Harina de maíz   | 96,27 | Harina de maíz   | 94,15 |\n| Harina de maíz   | Arroz             | 95,24 | Arroz             | 94,12 |\n| Carne de pollo    | Azúcar            | 95,02 | Azúcar            | 93,13 |\n| Queso blanco      | Cebolla           | 94,30 | Cebolla           | 92,13 |\n| Azúcar            | Carne de pollo    | 94,11 | Carne de pollo    | 91,97 |\n| Cebolla           | Queso blanco      | 93,83 | Queso blanco      | 91,30 |\n| Pasta alimenticia | Pasta alimenticia | 93,62 | Pasta alimenticia | 91,29 |\n| Aceite            | Huevo de gallina  | 89,19 | Huevo de gallina  | 88,24 |\n| Huevo de gallina  | Aceite            | 89,16 | Aceite            | 86,30 |\n| Café molido       | Margarina         | 89,14 | Margarina         | 86,28 |\n\n</table>",
+          "ms": 8202,
+          "new_tokens": 383
+        },
+        {
+          "bbox": [
+            88,
+            501,
+            321,
+            526
+          ],
+          "label": "footnote",
+          "score": 0.8243,
+          "order": 3,
+          "text": "Fuente: Instituto Nacional de Estadística, INE",
+          "ms": 338,
+          "new_tokens": 14
+        },
+        {
+          "bbox": [
+            82,
+            544,
+            754,
+            635
+          ],
+          "label": "text",
+          "score": 0.9212,
+          "order": 4,
+          "text": "- Los tres productos que más adquieren los hogares desde el primer\n  semestre de 2011 son: arroz, harina maíz y carne de pollo. En cambio\n  en el segundo semestre de 2011 son: harina maíz, arroz y azúcar.",
+          "ms": 1472,
+          "new_tokens": 72
+        },
+        {
+          "bbox": [
+            85,
+            662,
+            755,
+            783
+          ],
+          "label": "text",
+          "score": 0.9385,
+          "order": 5,
+          "text": "- El porcentaje de hogares que adquiere arroz varió de 96,27% a 94,12% del primer semestre de 2011 al segundo semestre de 2011. Y para estos mismos periodos el porcentaje de hogares que adquiere harina de maíz varió de 95,24% a 94,15%.",
+          "ms": 1899,
+          "new_tokens": 95
+        },
+        {
+          "bbox": [
+            837,
+            112,
+            1433,
+            173
+          ],
+          "label": "caption",
+          "score": 0.7783,
+          "order": 6,
+          "text": "Productos más comprados por los hogares en la Red Mercal  \nPrimer semestre 2011 al segundo semestre 2011",
+          "ms": 708,
+          "new_tokens": 34
+        },
+        {
+          "bbox": [
+            803,
+            183,
+            1464,
+            492
+          ],
+          "label": "table",
+          "score": 0.9495,
+          "order": 7,
+          "text": "<table>\n### Table - Productos y Hogares Semestre 1 y 2\n*Type: comparison*\n\n| 1er semestre 2011 | 2do semestre 2011 |\n|-------------------|-------------------|\n| Productos         | Productos         |\n| Hogares           | Hogares           |\n| Azúcar            | Arroz             |\n| 2.140.011         | 2.188.233         |\n| Arroz             | Azúcar            |\n| 2.137.234         | 2.145.493         |\n| Leche en polvo completa | 2.132.333 | Leche en polvo completa | 2.101.267 |\n| Aceite            | Aceite            |\n| 2.015.482         | 1.987.772         |\n| Atún enlatado    | Pasta alimenticia |\n| 1.820.290         | 1.926.073         |\n| Carne de pollo    | Carne de pollo    |\n| 1.699.119         | 1.799.364         |\n| Pasta alimenticia | Margarita         |\n| 1.678.008         | 1.729.101         |\n| Caraotas 2/       | Atún enlatado    |\n| 1.673.533         | 1.712.630         |\n| Sardina enlatada  | Harina de maiz   |\n| 1.498.883         | 1.656.484         |\n| Margarita         | Lenteja           |\n| 1.467.661         | 1.642.000         |\n\n</table>",
+          "ms": 9604,
+          "new_tokens": 445
+        },
+        {
+          "bbox": [
+            801,
+            501,
+            1035,
+            525
+          ],
+          "label": "footnote",
+          "score": 0.8335,
+          "order": 8,
+          "text": "Fuente: Instituto Nacional de Estadística, INE",
+          "ms": 336,
+          "new_tokens": 14
+        },
+        {
+          "bbox": [
+            801,
+            544,
+            1474,
+            638
+          ],
+          "label": "text",
+          "score": 0.9075,
+          "order": 9,
+          "text": "- Los cuatro productos más comprados por los hogares en la red Mercal para el primer y segundo semestre de 2011 son: Azúcar, Arroz y leche en polvo completa y Aceite.",
+          "ms": 1014,
+          "new_tokens": 49
+        },
+        {
+          "bbox": [
+            337,
+            810,
+            1273,
+            874
+          ],
+          "label": "caption",
+          "score": 0.8998,
+          "order": 10,
+          "text": "Venezuela. Hogares que compran al menos un producto en la red Mercal, según estrato social,  \nPrimer semestre 2011 al segundo semestre 2011",
+          "ms": 1042,
+          "new_tokens": 45
+        },
+        {
+          "bbox": [
+            85,
+            878,
+            1470,
+            1106
+          ],
+          "label": "table",
+          "score": 0.9581,
+          "order": 11,
+          "text": "<table>\n### Table - Estratos 2011\n*Type: data*\n\n| Estratos | 2011 |  |  |\n|----------|------|------|------|\n|          | 1<sup>er</sup> semestre |  | 2<sup>do</sup> semestre |      |\n|          | Total | %    | Total | %    |\n| Total    | 6.963.602 | 100,00 | 7.040.837 | 100,00 |\n| Total que adquiere en red Mercal | 4.036.922 | 57,97 | 3.884.670 | 55,17 |\n| Estrato I, II y III | 989.426 | 14,21 | 992.047 | 14,09 |\n| Estrato IV | 2.274.394 | 32,66 | 2.205.790 | 31,33 |\n| Estrato V | 773.102 | 11,10 | 686.833 | 9,75 |\n| Total que no adquiere en Red Mercal | 2.926.680 | 42,03 | 3.156.167 | 44,83 |\n\n</table>",
+          "ms": 7969,
+          "new_tokens": 344
+        },
+        {
+          "bbox": [
+            86,
+            1123,
+            319,
+            1146
+          ],
+          "label": "footnote",
+          "score": 0.8024,
+          "order": 12,
+          "text": "Fuente: Instituto Nacional de Estadística, INE",
+          "ms": 336,
+          "new_tokens": 14
+        },
+        {
+          "bbox": [
+            119,
+            1185,
+            702,
+            1243
+          ],
+          "label": "caption",
+          "score": 0.86,
+          "order": 13,
+          "text": "Hogares que compran al menos un producto en la red Mercal  \nPrimer semestre 2011 al segundo semestre 2011",
+          "ms": 739,
+          "new_tokens": 36
+        },
+        {
+          "bbox": [
+            86,
+            1625,
+            755,
+            1736
+          ],
+          "label": "text",
+          "score": 0.8864,
+          "order": 14,
+          "text": "• El número de hogares que compran al menos un alimento  en la red  \n  Mercal varió de 4.036.922 hogares (57,97%) a 3.884.670 hogares  \n  (55,17%) entre el primer semestre del 2011 y segundo semestre del  \n  2011.",
+          "ms": 1875,
+          "new_tokens": 91
+        },
+        {
+          "bbox": [
+            855,
+            1160,
+            1443,
+            1242
+          ],
+          "label": "caption",
+          "score": 0.8404,
+          "order": 15,
+          "text": "Hogares que compran al menos un producto en la red Mercal,",
+          "ms": 23404,
+          "new_tokens": 1088
+        },
+        {
+          "bbox": [
+            804,
+            1626,
+            1474,
+            1712
+          ],
+          "label": "text",
+          "score": 0.9096,
+          "order": 16,
+          "text": "• El porcentaje de hogares del estrato V que compran al menos un  \n  alimento en la red mercal varió de 11,10% a 9,75% entre el primer  \n  semestre de 2011 y segundo semestre de 2011.",
+          "ms": 1335,
+          "new_tokens": 68
+        },
+        {
+          "bbox": [
+            802,
+            1730,
+            1477,
+            1871
+          ],
+          "label": "text",
+          "score": 0.9326,
+          "order": 17,
+          "text": "• El porcentaje de hogares del estrato IV que compran al menos un  \n  alimento en la red mercal varió de 32,66% a 31,33% entre el primer  \n  semestre de 2011 y segundo semestre de 2011. Observando que es el  \n  estrato con mayor porcentaje que compran al menos un alimento en la  \n  red mercal en ambos semestres.",
+          "ms": 2170,
+          "new_tokens": 103
+        },
+        {
+          "bbox": [
+            45,
+            1904,
+            1233,
+            1932
+          ],
+          "label": "footer",
+          "score": 0.7876,
+          "order": 18,
+          "text": "Para mayor información del INE le invitamos a consultar nuestro **Portal Web**: http://www.ine.gob.ve **Teléfonos**: (0212) 201.02.16/02.74",
+          "ms": 1085,
+          "new_tokens": 55
+        },
+        {
+          "bbox": [
+            1301,
+            1907,
+            1435,
+            1931
+          ],
+          "label": "footer",
+          "score": 0.7276,
+          "order": 19,
+          "text": "RIF: G-20000024-4",
+          "ms": 362,
+          "new_tokens": 17
+        }
+      ],
+      "new_tokens": 3010,
+      "elapsed_ms": 64872.97500002384,
+      "tiles": 20,
+      "tile_ms": 0.06000000238418579,
+      "image_size": [
+        1557,
+        2000
+      ],
+      "tok_per_s": null,
+      "first_token_ms": 0
+    },
+    {
+      "spec": "table_es__d72675bd_001",
+      "text": "<figure>\n### Figure – Logo de l'industrie\n*Type: logo*\n\nLe logo représente une icône stylisée d'industrie, souvent associée à des produits ou services liés à l'industrie.\n\nLes éléments visibles incluent des formes géométriques et des couleurs variées, avec un fond bleu et des formes en haut à gauche.\n</figure>\n\nHorario de Tutorías\n\nCollege of Natural Sciences\n\nSegundo Semestre 2014-15\n\nBiología (BIOL)\n\n<table>\n### Table - Horarios de Cursos\n*Type: schedule*\n\n| Curso     | Día     | Hora                          | Salón  |\n|-----------|---------|-------------------------------|--------|\n| BIOL 3101 | Lunes   | 9:00am-10:30am                | A-316  |\n|           |         | 10:30am-12:00m                | A-316  |\n|           |         | 1:00pm-2:00pm                  | A-316  |\n|           |         | 2:30pm-4:00pm                  | A-316  |\n|           | Martes  | 8:30am-10:00am                | A-316  |\n|           |         | 10:00am-11:30am               | A-316  |\n|           |         | 10:30am-12:00m                | A-316  |\n|           |         | 11:30am-12:50pm               | A-316  |\n|           |         | 1:00pm-2:30pm                  | A-316  |\n|           |         | 2:30pm-4:00pm                  | A-316  |\n|           | Miércoles| 8:30am-10:00am                | A-316  |\n|           |         | 12:00m-1:20pm                  | A-316  |\n|           | Jueves  | 8:30am-10:00am                | A-316  |\n|           |         | 10:00am-12:00m                | A-316  |\n|           |         | 1:00pm-2:30pm                  | A-316  |\n|           |         | 2:00pm-4:00pm                  | A-316  |\n|           |         | 2:30pm-4:00pm                  | A-316  |\n|           | Viernes | 8:30am-10:00am                | A-316  |\n|           |         | 10:00am-12:00m                | A-316  |\n| BIOL 3102 | Martes  | 2:30pm-4:00pm                  | A-316  |\n|           | Miércoles| 2:30pm-4:00pm                  | A-316  |\n|           | Viernes | 9:00am-11:00am                | A-316  |\n| BIOL 4545 | Lunes   | 9:00am-1:00pm                  | A-316  |\n|           | Miércoles| 8:00am-11:00am                | A-316  |\n\n</table>\n\nCiencia de Cómputos (CCOM)\n\n<table>\n### Table - Schedule des Cours\n*Type: schedule*\n\n| Curso     | Día     | Hora                  | Salón  |\n|-----------|---------|-----------------------|--------|\n| CCOM 3030 | Martes  | 4:00pm-6:00pm         | A-141  |\n|           |         | 2:30pm-4:00pm         | A-316  |\n|           | Jueves  | 2:30pm-4:00pm         | A-316  |\n| CCOM 3033 | Martes  | 11:30am-1:00pm        | A-316  |\n|           | Miércoles | 11:30am-2:30am       | A-316  |\n|           | Jueves  | 11:30am-1:00pm        | A-316  |\n\n</table>\n\nMatemáticas (MATE)\n\n<table>\n### Table - Itinéraire des horaires\n*Type: schedule*\n\n| Curso | Dia     | Hora                  | Salón  |\n|-------|---------|-----------------------|--------|\n| MATE 3001 | Lunes  | 9:00am-10:00am        | A-207A |\n|       | Jueves  | 8:00am-9:00am         | A-207A |\n| MATE 3023 | Lunes  | 4:00pm-5:30pm         | A-207A |\n|       | Martes  | 9:00am-10:30am        | A-207A |\n| MATE 3024 | Lunes  | 2:30pm-4:00pm         | A-207A |\n| MATE 3151 | Lunes  | 11:30am-1:00pm        | A-316  |\n|       | Martes  | 12:00m-2:00pm         | A-207A |\n|       |         | 3:30pm-4:30pm         | A-207A |\n|       | Miércoles | 2:30pm-4:00pm       | A-316  |\n|       | Jueves  | 3:30pm-4:30pm         | A-207A |\n\n</table>\n\nFísica (FISI)\n\n<table>\n### Table - Fisica (FISI)\n*Type: schedule*\n\n| Curso | Día     | Hora         | Salón |\n|-------|---------|--------------|-------|\n| FISI 3011 3012 | Lunes | 1:00pm-4:00pm | A-316 |\n|         | Martes | 1:30pm-3:30pm | A-207A |\n|         | Miércoles | 2:30pm-4:00pm | A-207A |\n|         | Jueves | 1:00pm-2:30pm | A-207A |\n\n</table>\n\nQuímica (QUIM)\n\n<table>\n### Table - Schedule of Events\n*Type: schedule*\n\n| Curso  | Día     | Hora                          | Salón  |\n|--------|---------|-------------------------------|--------|\n| QUIM 3001 | Lunes  | 1:00pm-4:00pm                 | A-316  |\n|        | Martes  | 8:00am-10:30am                | A-316  |\n|        | Miércoles | 9:00am-10:30am               | A-207A |\n|        |         | 1:00pm-4:00pm                 | A-316  |\n|        | Viernes | 1:30pm-4:00pm                 | A-316  |\n|        |         | 11:00am-1:00pm                | A-316  |\n|        | Lunes   | 11:00am-1:00pm                | A-207A |\n|        |         | 11:30am-2:00pm                | A-316  |\n|        |         | 11:30am-2:00pm                | A-316  |\n|        |         | 12:50pm-2:20pm                | A-316  |\n| QUIM 3002 | Martes  | 8:15am-11:15am                | A-316  |\n|        |         | 9:00am-11:00am                | A-316  |\n|        |         | 1:30pm-4:00pm                 | A-316  |\n|        |         | 5:00pm-6:30pm                 | SUM*   |\n|        | Miércoles | 9:00am-10:30am               | A-316  |\n|        |         | 9:30am-12:00m                | A-316  |\n|        |         | 10:30am-12:00m               | A-207A |\n|        |         | 11:00am-12:00m               | A-316  |\n|        |         | 11:30am-2:00pm                | A-316  |\n|        |         | 11:30am-2:00pm                | A-316  |\n|        |         | 1:00pm-4:00pm                 | A-316  |\n|        | Jueves  | 8:15am-10:15am                | A-316  |\n|        |         | 9:00am-12:00m                | A-316  |\n|        |         | 1:30pm-4:00pm                 | A-316  |\n| QUIM 3032 | Lunes  | 12:00m-1:30pm                | A-316  |\n|        |         | 2:30pm-3:30pm                | A-316  |\n|        | Martes  | 2:30pm-4:00pm                | A-316  |\n|        | Miércoles | 8:00am-10:00am               | A-316  |\n|        |         | 12:00m-1:30pm                | A-316  |\n|        |         | 2:30pm-3:30pm                | A-316  |\n|        | Jueves  | 2:30pm-4:00pm                | A-316  |\n\n</table>\n\nSUM = Salón de Usos Múltiples de la BCN",
+      "regions": [
+        {
+          "bbox": [
+            148,
+            68,
+            216,
+            207
+          ],
+          "label": "header",
+          "score": 0.5999,
+          "order": 0,
+          "text": "<figure>\n### Figure – Logo de l'industrie\n*Type: logo*\n\nLe logo représente une icône stylisée d'industrie, souvent associée à des produits ou services liés à l'industrie.\n\nLes éléments visibles incluent des formes géométriques et des couleurs variées, avec un fond bleu et des formes en haut à gauche.\n</figure>",
+          "ms": 1630,
+          "new_tokens": 89
+        },
+        {
+          "bbox": [
+            1293,
+            55,
+            1844,
+            132
+          ],
+          "label": "header",
+          "score": 0.4399,
+          "order": 1,
+          "text": "Horario de Tutorías",
+          "ms": 310,
+          "new_tokens": 7
+        },
+        {
+          "bbox": [
+            327,
+            189,
+            800,
+            237
+          ],
+          "label": "text",
+          "score": 0.3732,
+          "order": 2,
+          "text": "College of Natural Sciences",
+          "ms": 229,
+          "new_tokens": 6
+        },
+        {
+          "bbox": [
+            1180,
+            161,
+            1959,
+            238
+          ],
+          "label": "heading",
+          "score": 0.482,
+          "order": 3,
+          "text": "Segundo Semestre 2014-15",
+          "ms": 462,
+          "new_tokens": 14
+        },
+        {
+          "bbox": [
+            60,
+            256,
+            285,
+            292
+          ],
+          "label": "caption",
+          "score": 0.4185,
+          "order": 4,
+          "text": "Biología (BIOL)",
+          "ms": 212,
+          "new_tokens": 7
+        },
+        {
+          "bbox": [
+            51,
+            294,
+            647,
+            1087
+          ],
+          "label": "table",
+          "score": 0.9574,
+          "order": 5,
+          "text": "<table>\n### Table - Horarios de Cursos\n*Type: schedule*\n\n| Curso     | Día     | Hora                          | Salón  |\n|-----------|---------|-------------------------------|--------|\n| BIOL 3101 | Lunes   | 9:00am-10:30am                | A-316  |\n|           |         | 10:30am-12:00m                | A-316  |\n|           |         | 1:00pm-2:00pm                  | A-316  |\n|           |         | 2:30pm-4:00pm                  | A-316  |\n|           | Martes  | 8:30am-10:00am                | A-316  |\n|           |         | 10:00am-11:30am               | A-316  |\n|           |         | 10:30am-12:00m                | A-316  |\n|           |         | 11:30am-12:50pm               | A-316  |\n|           |         | 1:00pm-2:30pm                  | A-316  |\n|           |         | 2:30pm-4:00pm                  | A-316  |\n|           | Miércoles| 8:30am-10:00am                | A-316  |\n|           |         | 12:00m-1:20pm                  | A-316  |\n|           | Jueves  | 8:30am-10:00am                | A-316  |\n|           |         | 10:00am-12:00m                | A-316  |\n|           |         | 1:00pm-2:30pm                  | A-316  |\n|           |         | 2:00pm-4:00pm                  | A-316  |\n|           |         | 2:30pm-4:00pm                  | A-316  |\n|           | Viernes | 8:30am-10:00am                | A-316  |\n|           |         | 10:00am-12:00m                | A-316  |\n| BIOL 3102 | Martes  | 2:30pm-4:00pm                  | A-316  |\n|           | Miércoles| 2:30pm-4:00pm                  | A-316  |\n|           | Viernes | 9:00am-11:00am                | A-316  |\n| BIOL 4545 | Lunes   | 9:00am-1:00pm                  | A-316  |\n|           | Miércoles| 8:00am-11:00am                | A-316  |\n\n</table>",
+          "ms": 17178,
+          "new_tokens": 727
+        },
+        {
+          "bbox": [
+            54,
+            1117,
+            488,
+            1155
+          ],
+          "label": "caption",
+          "score": 0.4881,
+          "order": 6,
+          "text": "Ciencia de Cómputos (CCOM)",
+          "ms": 327,
+          "new_tokens": 12
+        },
+        {
+          "bbox": [
+            47,
+            1153,
+            674,
+            1391
+          ],
+          "label": "table",
+          "score": 0.8766,
+          "order": 7,
+          "text": "<table>\n### Table - Schedule des Cours\n*Type: schedule*\n\n| Curso     | Día     | Hora                  | Salón  |\n|-----------|---------|-----------------------|--------|\n| CCOM 3030 | Martes  | 4:00pm-6:00pm         | A-141  |\n|           |         | 2:30pm-4:00pm         | A-316  |\n|           | Jueves  | 2:30pm-4:00pm         | A-316  |\n| CCOM 3033 | Martes  | 11:30am-1:00pm        | A-316  |\n|           | Miércoles | 11:30am-2:30am       | A-316  |\n|           | Jueves  | 11:30am-1:00pm        | A-316  |\n\n</table>",
+          "ms": 4491,
+          "new_tokens": 228
+        },
+        {
+          "bbox": [
+            691,
+            262,
+            994,
+            299
+          ],
+          "label": "caption",
+          "score": 0.6179,
+          "order": 8,
+          "text": "Matemáticas (MATE)",
+          "ms": 250,
+          "new_tokens": 8
+        },
+        {
+          "bbox": [
+            682,
+            298,
+            1278,
+            689
+          ],
+          "label": "table",
+          "score": 0.935,
+          "order": 9,
+          "text": "<table>\n### Table - Itinéraire des horaires\n*Type: schedule*\n\n| Curso | Dia     | Hora                  | Salón  |\n|-------|---------|-----------------------|--------|\n| MATE 3001 | Lunes  | 9:00am-10:00am        | A-207A |\n|       | Jueves  | 8:00am-9:00am         | A-207A |\n| MATE 3023 | Lunes  | 4:00pm-5:30pm         | A-207A |\n|       | Martes  | 9:00am-10:30am        | A-207A |\n| MATE 3024 | Lunes  | 2:30pm-4:00pm         | A-207A |\n| MATE 3151 | Lunes  | 11:30am-1:00pm        | A-316  |\n|       | Martes  | 12:00m-2:00pm         | A-207A |\n|       |         | 3:30pm-4:30pm         | A-207A |\n|       | Miércoles | 2:30pm-4:00pm       | A-316  |\n|       | Jueves  | 3:30pm-4:30pm         | A-207A |\n\n</table>",
+          "ms": 7429,
+          "new_tokens": 354
+        },
+        {
+          "bbox": [
+            682,
+            713,
+            871,
+            752
+          ],
+          "label": "caption",
+          "score": 0.5537,
+          "order": 10,
+          "text": "Física (FISI)",
+          "ms": 246,
+          "new_tokens": 9
+        },
+        {
+          "bbox": [
+            682,
+            729,
+            1271,
+            918
+          ],
+          "label": "table",
+          "score": 0.7874,
+          "order": 11,
+          "text": "<table>\n### Table - Fisica (FISI)\n*Type: schedule*\n\n| Curso | Día     | Hora         | Salón |\n|-------|---------|--------------|-------|\n| FISI 3011 3012 | Lunes | 1:00pm-4:00pm | A-316 |\n|         | Martes | 1:30pm-3:30pm | A-207A |\n|         | Miércoles | 2:30pm-4:00pm | A-207A |\n|         | Jueves | 1:00pm-2:30pm | A-207A |\n\n</table>",
+          "ms": 3227,
+          "new_tokens": 162
+        },
+        {
+          "bbox": [
+            1312,
+            264,
+            1549,
+            299
+          ],
+          "label": "caption",
+          "score": 0.5852,
+          "order": 12,
+          "text": "Química (QUIM)",
+          "ms": 242,
+          "new_tokens": 8
+        },
+        {
+          "bbox": [
+            1295,
+            295,
+            1961,
+            1390
+          ],
+          "label": "table",
+          "score": 0.9459,
+          "order": 13,
+          "text": "<table>\n### Table - Schedule of Events\n*Type: schedule*\n\n| Curso  | Día     | Hora                          | Salón  |\n|--------|---------|-------------------------------|--------|\n| QUIM 3001 | Lunes  | 1:00pm-4:00pm                 | A-316  |\n|        | Martes  | 8:00am-10:30am                | A-316  |\n|        | Miércoles | 9:00am-10:30am               | A-207A |\n|        |         | 1:00pm-4:00pm                 | A-316  |\n|        | Viernes | 1:30pm-4:00pm                 | A-316  |\n|        |         | 11:00am-1:00pm                | A-316  |\n|        | Lunes   | 11:00am-1:00pm                | A-207A |\n|        |         | 11:30am-2:00pm                | A-316  |\n|        |         | 11:30am-2:00pm                | A-316  |\n|        |         | 12:50pm-2:20pm                | A-316  |\n| QUIM 3002 | Martes  | 8:15am-11:15am                | A-316  |\n|        |         | 9:00am-11:00am                | A-316  |\n|        |         | 1:30pm-4:00pm                 | A-316  |\n|        |         | 5:00pm-6:30pm                 | SUM*   |\n|        | Miércoles | 9:00am-10:30am               | A-316  |\n|        |         | 9:30am-12:00m                | A-316  |\n|        |         | 10:30am-12:00m               | A-207A |\n|        |         | 11:00am-12:00m               | A-316  |\n|        |         | 11:30am-2:00pm                | A-316  |\n|        |         | 11:30am-2:00pm                | A-316  |\n|        |         | 1:00pm-4:00pm                 | A-316  |\n|        | Jueves  | 8:15am-10:15am                | A-316  |\n|        |         | 9:00am-12:00m                | A-316  |\n|        |         | 1:30pm-4:00pm                 | A-316  |\n| QUIM 3032 | Lunes  | 12:00m-1:30pm                | A-316  |\n|        |         | 2:30pm-3:30pm                | A-316  |\n|        | Martes  | 2:30pm-4:00pm                | A-316  |\n|        | Miércoles | 8:00am-10:00am               | A-316  |\n|        |         | 12:00m-1:30pm                | A-316  |\n|        |         | 2:30pm-3:30pm                | A-316  |\n|        | Jueves  | 2:30pm-4:00pm                | A-316  |\n\n</table>",
+          "ms": 23193,
+          "new_tokens": 912
+        },
+        {
+          "bbox": [
+            1304,
+            1400,
+            1735,
+            1433
+          ],
+          "label": "footnote",
+          "score": 0.6366,
+          "order": 14,
+          "text": "SUM = Salón de Usos Múltiples de la BCN",
+          "ms": 393,
+          "new_tokens": 17
+        }
+      ],
+      "new_tokens": 2560,
+      "elapsed_ms": 59821.035000026226,
+      "tiles": 15,
+      "tile_ms": 0.034999966621398926,
+      "image_size": [
+        2000,
+        1537
+      ],
+      "tok_per_s": null,
+      "first_token_ms": 0
+    },
+    {
+      "spec": "en_print__6a421185_000",
+      "text": "The merry dance, the gay and festive throng,  \nBeneath the boughs of missetto's bright green,  \nTo jolly Christmas only can belong;  \nFor now's the time superior pleasures seen.  \n\nWhile the glad master and his merry dance  \nTrip forth delighted to the dulcet measure,  \nThe smiling youth attached by ardent flame,  \nSteals a sy kiss—and sweet's the stolen pleasure.  \n\nThen jolly Christmas blythe again appear  \nO! meet us with your softest, blandest smile;  \nBring forth your comforts and our bosoms cheer;  \nAnd with thy cheer reward our year of toil.  \n\nBut for that bliss faint is our toils reward;  \nFrom day to day it scarce supplies the need.  \nBut 'tis your smiles, which grateful we record,  \nWhich at this time do to our comforts lead.  \n\nNow smile, kind Friends, and with your smile receive  \nThat joy that to a kind heart is given;  \nAnd may no sorrows e'er your bosoms grieve,  \nBut may you feel, an antepast of heaven.\n\nWhen War with devastating power stalked forth,  \nIt stopt the source of works of sterling worth.  \nFor while the mind is with destruction fraught,  \nNo art that's pleasing can, alas, be taught.  \nWould steam have been as now fraught with such power,  \nTo hurl mankind full fifty miles an hour?—  \nHad war continued would the electric stream  \nHave yielded more by far than man could dream?—  \nOh no! its power's beyond conception grand,  \nTransmits in moments news to distant land.  \nThen while these wonders stand in bold array,  \nAnother wonder we will now display;—  \nSay, can a greater wonder e'er be found  \nThan light conveyed by syphons under ground?—  \nThe power of steam and the electric stream,  \nAre grand, 'tis true, and like a fairy dream.  \nBut though they do indeed create delight,  \nShort would be their use through the gloomy night,  \nBut for our Gas, a light almost divine,  \nGlittering like suns ennobling every line.  \nThe sun, 'tis true, illuminates the day;  \nBut then at night our Gas its powers display;  \nThen comes our toil, which is to give the light,\n\nWhich by our labour turns to day the night.  \nWhen we to dangers are by labour doomed,  \nBy anxious toils our energies consumed;  \nWhen forced by duty to those toils to go;  \nWhat cheers our spirits? what averts our wo!  \nAround we know our Friends most kind appear;  \nAnd their bland smiles disperseth every fear;  \nAnd should mishap, alas! with us prevail,  \nRead the results then in the foll'wing tale:  \n'One day a Gasman, known to honest fame  \nAs kind, and faithful, and devoid of blame,  \nSped to his task to 'luminate each lamp,  \nAnd by his duty prove of upright stamp.  \nWhile thus he did his daily work pursue,  \nA furious storm arose of dreadful hue;  \nHurling its hailstones down with pelting force,  \nWhile he, poor fellow, still pursued his course.  \nThe tempest raged with a mighty power,  \nAnd drenched this Gasman with its furious shower;  \nThe lofty lamps to reach, his ladder high  \nHe placed, and up with speed did fly,  \nWhen, lo! a sudden, and most vivid flash  \nOf forked lightning, caused a horse to dash  \nAgainst his ladder, which upset the same,  \nAnd down the poor and hapless Gasman came.  \nThe frightened horse was by his rider prest,  \nBut rushing forth he struck the Gasman's breast.  \nSame friends who near, and who beheld his fate,  \nInstantly joined to aid his helpless state.  \nLong lingered he, long suffered racking pain  \nBefore he could his pristine health regain;  \nBut when he did renew his daily toils,  \nHis gladdened heart received his Patrons' smiles.'  \nProtected thus by Friends what need we fear?  \nThough mishaps meet us, we Friends have near!  \nThen gratefully we 'll fly and do our duty,  \nAnd strive to make our light excel in beauty.  \nNow let us, gentle Patrons, bid adieu;  \nMay sweetest pleasures ever wait on you;  \nMay all around you dwell in peace and love;  \nAnd after meet in endless bliss above.\n\nஸ்ரீ ராமானுஜாய நம: ஸ\n\nVIEW OF THE GAS WORKS.",
+      "regions": [
+        {
+          "bbox": [
+            434,
+            666,
+            757,
+            957
+          ],
+          "label": "text",
+          "score": 0.6954,
+          "order": 0,
+          "text": "The merry dance, the gay and festive throng,  \nBeneath the boughs of missetto's bright green,  \nTo jolly Christmas only can belong;  \nFor now's the time superior pleasures seen.  \n\nWhile the glad master and his merry dance  \nTrip forth delighted to the dulcet measure,  \nThe smiling youth attached by ardent flame,  \nSteals a sy kiss—and sweet's the stolen pleasure.  \n\nThen jolly Christmas blythe again appear  \nO! meet us with your softest, blandest smile;  \nBring forth your comforts and our bosoms cheer;  \nAnd with thy cheer reward our year of toil.  \n\nBut for that bliss faint is our toils reward;  \nFrom day to day it scarce supplies the need.  \nBut 'tis your smiles, which grateful we record,  \nWhich at this time do to our comforts lead.  \n\nNow smile, kind Friends, and with your smile receive  \nThat joy that to a kind heart is given;  \nAnd may no sorrows e'er your bosoms grieve,  \nBut may you feel, an antepast of heaven.",
+          "ms": 4646,
+          "new_tokens": 234
+        },
+        {
+          "bbox": [
+            437,
+            972,
+            776,
+            1380
+          ],
+          "label": "text",
+          "score": 0.8767,
+          "order": 1,
+          "text": "When War with devastating power stalked forth,  \nIt stopt the source of works of sterling worth.  \nFor while the mind is with destruction fraught,  \nNo art that's pleasing can, alas, be taught.  \nWould steam have been as now fraught with such power,  \nTo hurl mankind full fifty miles an hour?—  \nHad war continued would the electric stream  \nHave yielded more by far than man could dream?—  \nOh no! its power's beyond conception grand,  \nTransmits in moments news to distant land.  \nThen while these wonders stand in bold array,  \nAnother wonder we will now display;—  \nSay, can a greater wonder e'er be found  \nThan light conveyed by syphons under ground?—  \nThe power of steam and the electric stream,  \nAre grand, 'tis true, and like a fairy dream.  \nBut though they do indeed create delight,  \nShort would be their use through the gloomy night,  \nBut for our Gas, a light almost divine,  \nGlittering like suns ennobling every line.  \nThe sun, 'tis true, illuminates the day;  \nBut then at night our Gas its powers display;  \nThen comes our toil, which is to give the light,",
+          "ms": 5442,
+          "new_tokens": 260
+        },
+        {
+          "bbox": [
+            783,
+            654,
+            1095,
+            1377
+          ],
+          "label": "text",
+          "score": 0.8968,
+          "order": 2,
+          "text": "Which by our labour turns to day the night.  \nWhen we to dangers are by labour doomed,  \nBy anxious toils our energies consumed;  \nWhen forced by duty to those toils to go;  \nWhat cheers our spirits? what averts our wo!  \nAround we know our Friends most kind appear;  \nAnd their bland smiles disperseth every fear;  \nAnd should mishap, alas! with us prevail,  \nRead the results then in the foll'wing tale:  \n'One day a Gasman, known to honest fame  \nAs kind, and faithful, and devoid of blame,  \nSped to his task to 'luminate each lamp,  \nAnd by his duty prove of upright stamp.  \nWhile thus he did his daily work pursue,  \nA furious storm arose of dreadful hue;  \nHurling its hailstones down with pelting force,  \nWhile he, poor fellow, still pursued his course.  \nThe tempest raged with a mighty power,  \nAnd drenched this Gasman with its furious shower;  \nThe lofty lamps to reach, his ladder high  \nHe placed, and up with speed did fly,  \nWhen, lo! a sudden, and most vivid flash  \nOf forked lightning, caused a horse to dash  \nAgainst his ladder, which upset the same,  \nAnd down the poor and hapless Gasman came.  \nThe frightened horse was by his rider prest,  \nBut rushing forth he struck the Gasman's breast.  \nSame friends who near, and who beheld his fate,  \nInstantly joined to aid his helpless state.  \nLong lingered he, long suffered racking pain  \nBefore he could his pristine health regain;  \nBut when he did renew his daily toils,  \nHis gladdened heart received his Patrons' smiles.'  \nProtected thus by Friends what need we fear?  \nThough mishaps meet us, we Friends have near!  \nThen gratefully we 'll fly and do our duty,  \nAnd strive to make our light excel in beauty.  \nNow let us, gentle Patrons, bid adieu;  \nMay sweetest pleasures ever wait on you;  \nMay all around you dwell in peace and love;  \nAnd after meet in endless bliss above.",
+          "ms": 9746,
+          "new_tokens": 457
+        },
+        {
+          "bbox": [
+            119,
+            1381,
+            1479,
+            1424
+          ],
+          "label": "text",
+          "score": 0.3237,
+          "order": 3,
+          "text": "ஸ்ரீ ராமானுஜாய நம: ஸ",
+          "ms": 22507,
+          "new_tokens": 1088
+        },
+        {
+          "bbox": [
+            672,
+            1866,
+            940,
+            1888
+          ],
+          "label": "footnote",
+          "score": 0.7201,
+          "order": 4,
+          "text": "VIEW OF THE GAS WORKS.",
+          "ms": 256,
+          "new_tokens": 8
+        }
+      ],
+      "new_tokens": 2047,
+      "elapsed_ms": 42598.29000002146,
+      "tiles": 5,
+      "tile_ms": 0.014999985694885254,
+      "image_size": [
+        1500,
+        2000
+      ],
+      "tok_per_s": null,
+      "first_token_ms": 0
+    }
+  ],
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "rss_trace": [
+    [
+      300,
+      1,
+      4120,
+      {
+        "browser": 190,
+        "gpu-process": 551,
+        "utility": 112,
+        "renderer": 3268
+      }
+    ],
+    [
+      529,
+      2,
+      4027,
+      {
+        "browser": 191,
+        "gpu-process": 560,
+        "utility": 112,
+        "renderer": 3164
+      }
+    ],
+    [
+      595,
+      3,
+      4020,
+      {
+        "browser": 192,
+        "gpu-process": 558,
+        "utility": 112,
+        "renderer": 3157
+      }
+    ],
+    [
+      661,
+      4,
+      4032,
+      {
+        "browser": 192,
+        "gpu-process": 573,
+        "utility": 112,
+        "renderer": 3154
+      }
+    ],
+    [
+      722,
+      5,
+      4050,
+      {
+        "browser": 192,
+        "gpu-process": 563,
+        "utility": 112,
+        "renderer": 3182
+      }
+    ],
+    [
+      765,
+      6,
+      3996,
+      {
+        "browser": 193,
+        "gpu-process": 563,
+        "utility": 112,
+        "renderer": 3128
+      }
+    ]
+  ],
+  "peak_rss_mb": 4469
+}

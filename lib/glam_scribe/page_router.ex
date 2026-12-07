@@ -15,6 +15,8 @@ defmodule GlamScribe.PageRouter do
 
   alias GlamScribe.{IIIFImage, Layout}
 
+  @dense_note ", in tiles (too dense for one reading)"
+
   # read options as routes carry them (atom keys)
   @read_keys %{
     "mode" => :mode,
@@ -187,6 +189,31 @@ defmodule GlamScribe.PageRouter do
     |> Map.merge(%{"language" => language, "pipeline" => pipeline, "reason" => reason})
     |> put_or_drop("orthography", orthography)
     |> put_or_drop("read", read && Map.take(read, Map.keys(@read_keys)))
+    # (a page found too dense for one reading stays so)
+    |> then(&if(route["dense"], do: dense(&1), else: &1))
+  end
+
+  @doc """
+  A route for a page too dense to read in one go (a volunteer's reading ran
+  out of tokens): marked `"dense"`, read in tiles of about the route's
+  `max_side` cut from the page at near its own size (`browser_worker/tiles.js`),
+  each with the route's token budget. Whole-page settings (the page size, a
+  pixel cap, another prompt, whose boxes would be the tile's) don't apply.
+
+      iex> GlamScribe.PageRouter.dense(%{"pipeline" => "browser-lighton3-1b", "reason" => "Table",
+      ...>   "read" => %{"mode" => "page", "max_side" => 1540, "max_new_tokens" => 8192, "prompt" => "grounding"}})
+      %{"pipeline" => "browser-lighton3-1b", "reason" => "Table, in tiles (too dense for one reading)", "dense" => true,
+        "read" => %{"mode" => "tiles", "max_side" => 1540, "max_new_tokens" => 8192}}
+  """
+  def dense(%{} = route) do
+    read =
+      (route["read"] || %{})
+      |> Map.drop(~w(page_max_side max_pixels prompt))
+      |> Map.put("mode", "tiles")
+      |> Map.put_new("max_side", 1540)
+
+    reason = String.replace_suffix(route["reason"] || "", @dense_note, "") <> @dense_note
+    Map.merge(route, %{"dense" => true, "read" => read, "reason" => reason})
   end
 
   @doc """

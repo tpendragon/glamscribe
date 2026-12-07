@@ -22,6 +22,9 @@
   // regions=1: layout (layout.js, WASM) then read each text region separately,
   // cropped from the original at up to cropMax px.
   const regionMode = q.get("regions") === "1", cropMax = Number(q.get("cropMax") || 1540);
+  // tiles=1: a dense page read in tiles (worker.js's tiles mode: the page at
+  // most TILE_FETCH_SIDE, tiles.js's tiles of ~cropMax, maxNewTokens each)
+  const tileMode = q.get("tiles") === "1";
   let layout;
   if (regionMode) {
     layout = await import("../layout.js");
@@ -54,7 +57,25 @@
     // split on "," except the commas inside a crop's numbers
     for (const spec of q.get("pages").split(/,(?![0-9.])/)) {
       let r;
-      if (regionMode) {
+      if (tileMode) {
+        const { denseTiles } = await import("../tiles.js");
+        const { TILE_FETCH_SIDE } = await import("../worker.js");
+        const { TEXT_LABELS } = await import("../ocr.js");
+        layout ??= await import("../layout.js").then(async (m) => {
+          await m.loadLayout("wasm", "/model_server/models/pp_doclayout_v3_fp16.onnx");
+          return m;
+        });
+        const blob = await loadBlob(spec), full = await createImageBitmap(blob);
+        const k = Math.min(1, TILE_FETCH_SIDE / Math.max(full.width, full.height));
+        const bmp = k < 1 ? await createImageBitmap(blob, { resizeWidth: Math.round(full.width * k),
+          resizeHeight: Math.round(full.height * k), resizeQuality: "high" }) : full;
+        const l = q.get("tilesNoLayout") ? null : await layout.detect(bmp);
+        const t0 = performance.now(), tiles = await denseTiles(bmp, l?.regions, cropMax, (r) => TEXT_LABELS.has(r.label));
+        const tile_ms = performance.now() - t0;
+        r = await ocr.recognizeRegions(bmp, tiles, { cropMax, cropPixels: Infinity, maxNewTokens, readAll: true });
+        r.tiles = tiles.length; r.tile_ms = tile_ms; r.image_size = [bmp.width, bmp.height];
+        r.tok_per_s = null; r.first_token_ms = 0;
+      } else if (regionMode) {
         const bmp = await createImageBitmap(await loadBlob(spec));
         const l = await layout.detect(bmp);
         r = await ocr.recognizeRegions(bmp, l.regions, { cropMax, rtl: RTL_CATS.test(spec),
@@ -76,7 +97,7 @@
       log(`${spec}: ${(r.elapsed_ms / 1000).toFixed(1)} s, ${r.new_tokens} tok, ${r.tok_per_s?.toFixed(1)} tok/s, first ${r.first_token_ms.toFixed(0)} ms`);
       window.__progress = results;
     }
-    window.__done = { ...opts, maxSide, regionMode, cropMax, prompt: q.get("prompt") || null, load_ms: ocr.load_ms, results, ua: navigator.userAgent };
+    window.__done = { ...opts, maxSide, regionMode, tileMode, cropMax, prompt: q.get("prompt") || null, load_ms: ocr.load_ms, results, ua: navigator.userAgent };
   } catch (e) {
     log("ERROR " + (e?.stack || e));
     window.__done = { ...opts, maxSide, error: String(e?.stack || e), results: window.__progress || [] };
