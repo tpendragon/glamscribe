@@ -72,6 +72,7 @@ defmodule GlamScribeWeb.Router do
       live "/", IngestLive, :index
       live "/collections", CollectionsLive, :index
       live "/requests", RequestsLive, :index
+      live "/volunteers/:id", VolunteerLive, :show
     end
   end
 

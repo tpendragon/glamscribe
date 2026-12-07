@@ -243,6 +243,64 @@ defmodule GlamScribe.Volunteer do
 
   defp escape_like(text), do: String.replace(text, ~r/[\\%_]/, "\\\\\\0")
 
+  @doc "A volunteer account by id, or nil."
+  def get_account(id), do: Repo.get(Account, id)
+
+  @doc """
+  What a worker has submitted, for an admin looking into them: how many
+  readings of each status, and their gold pages' count and mean CER
+  (`auto_flag/1` suspends above `flag_cer/0`).
+  """
+  def worker_summary(worker) do
+    by_status =
+      from(c in Contribution,
+        where: c.worker == ^worker,
+        group_by: c.status,
+        select: {c.status, count(c.id)}
+      )
+      |> Repo.all()
+      |> Map.new()
+
+    %{by_status: by_status, gold: gold_stats(worker)}
+  end
+
+  @doc """
+  A worker's readings, newest first (at most `limit`; `status` for one
+  status only): each with its page (item, canvas) and the first 600
+  characters of its text, and of the known answer for a gold page. Not the
+  whole texts: a page's text can run to 40,000 characters.
+  """
+  def worker_readings(worker, opts \\ []) do
+    from(c in Contribution,
+      join: p in Page,
+      on: p.id == c.page_id,
+      where: c.worker == ^worker,
+      order_by: [desc: c.inserted_at, desc: c.id],
+      limit: ^Keyword.get(opts, :limit, 200),
+      select: %{
+        id: c.id,
+        status: c.status,
+        pipeline: c.pipeline,
+        agreement_cer: c.agreement_cer,
+        provenance: c.provenance,
+        inserted_at: c.inserted_at,
+        text: fragment("left(?, 600)", c.text),
+        text_length: fragment("coalesce(length(?), 0)", c.text),
+        gold: fragment("left(?, 600)", p.gold_text),
+        page_id: p.id,
+        item_id: p.item_id,
+        canvas_index: p.canvas_index
+      }
+    )
+    |> then(fn q ->
+      case Keyword.get(opts, :status) do
+        nil -> q
+        status -> where(q, [c], c.status == ^status)
+      end
+    end)
+    |> Repo.all()
+  end
+
   @doc "Suspend an account: its token stops authenticating. `by` is the admin's email."
   def suspend_account(id, by) when is_binary(by) do
     with %Account{} = a <- Repo.get(Account, id) || {:error, :not_found} do

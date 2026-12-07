@@ -452,7 +452,13 @@ defmodule GlamScribeWeb.Admin.IngestLive do
                     class={["transition-colors", a.suspended_at && "bg-red-50/60"]}
                   >
                     <td class="py-1.5 font-medium">
-                      {a.name}
+                      <.link
+                        navigate={~p"/admin/volunteers/#{a.id}"}
+                        id={"volunteer-link-#{a.id}"}
+                        class="underline-offset-2 transition hover:underline"
+                      >
+                        {a.name}
+                      </.link>
                       <span
                         :if={a.suspended_at}
                         id={"suspended-#{a.id}"}
