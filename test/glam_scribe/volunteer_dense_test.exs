@@ -140,6 +140,7 @@ defmodule GlamScribe.VolunteerDenseTest do
         )
 
       no_prov = finished(another(page, 7), "browser-lighton3-1b", nil)
+      odd = finished(another(page, 8), "browser-lighton3-1b", %{"new_tokens" => "lots"})
 
       assert Volunteer.retile_cut_off() == 4
 
@@ -149,7 +150,7 @@ defmodule GlamScribe.VolunteerDenseTest do
         assert p.status == "offered" and p.route["dense"] and p.route["read"]["mode"] == "tiles"
       end
 
-      for c <- [short, nemotron, tiled, no_prov] do
+      for c <- [short, nemotron, tiled, no_prov, odd] do
         assert Repo.reload!(c).status == "accepted"
         assert Repo.get!(Page, c.page_id).status == "done"
       end

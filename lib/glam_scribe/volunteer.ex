@@ -1269,26 +1269,45 @@ defmodule GlamScribe.Volunteer do
   already, and other models' readings, are left. Returns how many pages.
   """
   def retile_cut_off do
+    # Only readings that may be cut off (said so, or as many tokens as the
+    # smallest limit), and no text: the whole table's readings with their
+    # pages are more than the coordinator's memory.
+    least = @tileable |> Map.values() |> Enum.min()
+
     pages =
       from(c in Contribution,
         join: p in Page,
         on: p.id == c.page_id,
         where: c.status == "accepted" and c.pipeline in ^Map.keys(@tileable),
         where:
+          fragment("(?->>'truncated') = 'true'", c.provenance) or
+            fragment(
+              "CASE WHEN (?->>'new_tokens') ~ '^[0-9]{1,9}$' THEN (?->>'new_tokens')::int ELSE 0 END >= ?",
+              c.provenance,
+              c.provenance,
+              ^least
+            ),
+        where:
           is_nil(p.gold_text) and
             fragment("coalesce((?->>'dense')::boolean, false) = false", p.route),
-        select: {c, p}
+        select:
+          {%Contribution{id: c.id, pipeline: c.pipeline, provenance: c.provenance},
+           %{id: p.id, route: p.route, item_id: p.item_id}}
       )
       |> Repo.all()
       |> Enum.filter(fn {c, _} -> cut_off?(c) end)
 
     Enum.each(pages, fn {c, p} ->
-      Repo.transaction(fn ->
-        c |> Ecto.Changeset.change(status: "superseded") |> Repo.update!()
+      now = NaiveDateTime.utc_now()
 
-        p
-        |> Ecto.Changeset.change(route: GlamScribe.PageRouter.dense(p.route), status: "offered")
-        |> Repo.update!()
+      Repo.transaction(fn ->
+        Repo.update_all(where(Contribution, id: ^c.id),
+          set: [status: "superseded", updated_at: now]
+        )
+
+        Repo.update_all(where(Page, id: ^p.id),
+          set: [route: GlamScribe.PageRouter.dense(p.route), status: "offered", updated_at: now]
+        )
       end)
     end)
 
