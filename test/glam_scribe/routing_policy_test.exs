@@ -3,6 +3,8 @@ defmodule GlamScribe.RoutingPolicyTest do
   use GlamScribe.DataCase, async: false
   alias GlamScribe.{Evals, PageRouter, RoutingPolicy}
 
+  doctest RoutingPolicy
+
   setup do
     path = Path.join(System.tmp_dir!(), "approved_#{System.unique_integer([:positive])}.json")
     GlamScribe.TestEnv.put_env(:routing_approved, path)

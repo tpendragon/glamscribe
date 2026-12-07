@@ -541,8 +541,9 @@ defmodule GlamScribe.RoutingPolicy do
 
   @doc """
   The choices in force, `%{cell id => %{"accurate", "volunteer", "read",
-  "approved_by", "approved_at", ...}}`: the baseline file, overridden per cell
-  by the latest approval in the database. Cached per node for
+  "approved_by", "approved_at", ...}}`: per cell, the later of the baseline
+  file's entry and the latest approval in the database (a choice edited into
+  the file after an approval, as the grounding prompt was, wins over it). Cached per node for
   `:routing_cache_ms` (default 30 s); approving clears the cache.
   """
   def approved do
@@ -554,7 +555,7 @@ defmodule GlamScribe.RoutingPolicy do
         table
 
       _ ->
-        table = Map.merge(baseline(), db_approvals())
+        table = latest(baseline(), db_approvals())
         if ttl > 0, do: :persistent_term.put(__MODULE__, {now, table})
         table
     end
@@ -599,6 +600,38 @@ defmodule GlamScribe.RoutingPolicy do
     case File.read(approved_path()) do
       {:ok, json} -> json |> Jason.decode!() |> Map.get("cells", %{})
       _ -> %{}
+    end
+  end
+
+  @doc """
+  Per cell, the later of a `baseline` entry and a `db` approval, by
+  `"approved_at"` (a baseline entry without one gives way).
+
+      iex> base = %{"a" => %{"read" => "file", "approved_at" => "2026-12-04T23:00:00Z"},
+      ...>          "b" => %{"read" => "file", "approved_at" => "2026-12-01T00:00:00Z"},
+      ...>          "c" => %{"read" => "file"},
+      ...>          "d" => %{"read" => "file", "approved_at" => "yesterday"}}
+      iex> db = %{"a" => %{"read" => "db", "approved_at" => "2026-12-02T06:18:26Z"},
+      ...>        "b" => %{"read" => "db", "approved_at" => "2026-12-02T06:18:26Z"},
+      ...>        "c" => %{"read" => "db", "approved_at" => "2026-12-02T06:18:26Z"},
+      ...>        "d" => %{"read" => "db", "approved_at" => "2026-12-02T06:18:26Z"}}
+      iex> GlamScribe.RoutingPolicy.latest(base, db) |> Map.new(fn {k, v} -> {k, v["read"]} end)
+      %{"a" => "file", "b" => "db", "c" => "db", "d" => "db"}
+  """
+  def latest(baseline, db) do
+    Map.merge(baseline, db, fn _cell, file, row ->
+      if later?(file["approved_at"], row["approved_at"]), do: file, else: row
+    end)
+  end
+
+  defp later?(nil, _), do: false
+
+  defp later?(a, b) do
+    with {:ok, a, _} <- DateTime.from_iso8601(a),
+         {:ok, b, _} <- DateTime.from_iso8601(b) do
+      DateTime.compare(a, b) == :gt
+    else
+      _ -> false
     end
   end
 
