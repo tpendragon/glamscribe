@@ -110,7 +110,7 @@ jobs:
           existing=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
           if [ "$OUTCOME" != "success" ]; then
             { echo "Grype found fixable high/critical vulnerabilities on main: $RUN_URL"; echo; echo '```'; cat vulnerabilities.table 2>/dev/null; echo '```'; } > issue.md
-            if [ -n "$existing" ]; then gh issue comment "$existing" --body-file issue.md
+            if [ -n "$existing" ]; then gh issue edit "$existing" --body-file issue.md
             else gh issue create --title "$title" --body-file issue.md; fi
           elif [ -n "$existing" ]; then
             gh issue close "$existing" --comment "Container scan passing on main: $RUN_URL"

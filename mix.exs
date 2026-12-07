@@ -12,7 +12,9 @@ defmodule GlamScribe.MixProject do
       deps: deps(),
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
       listeners: [Phoenix.CodeReloader],
-      test_coverage: [tool: ExCoveralls]
+      test_coverage: [tool: ExCoveralls],
+      # Hex waits 4 days before resolving a new release (matches renovate.json)
+      hex: [cooldown: "4d"]
     ]
   end
 

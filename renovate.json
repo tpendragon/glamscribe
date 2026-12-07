@@ -1,0 +1,131 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "group:allNonMajor",
+    "customManagers:dockerfileVersions",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "minimumReleaseAge": "4 days",
+  "internalChecksFilter": "strict",
+  "automerge": true,
+  "platformAutomerge": false,
+  "lockFileMaintenance": {
+    "enabled": true,
+    "automerge": true,
+    "schedule": [
+      "* 0-5 * * 1"
+    ]
+  },
+  "packageRules": [
+    {
+      "description": "Majors open their own PR, one per package, for a person to merge",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "A new Python minor breaks the ML wheels (torch, paddle, onnxruntime) the dev servers pin, and nothing tests them: its own PR, for a person to merge",
+      "matchPackageNames": [
+        "python"
+      ],
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "groupName": "python",
+      "automerge": false
+    },
+    {
+      "description": "Erlang in .tool-versions is the regex manager's (see customManagers)",
+      "matchManagers": [
+        "asdf"
+      ],
+      "matchDepNames": [
+        "erlang"
+      ],
+      "enabled": false
+    },
+    {
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "matchPackageNames": [
+        "erlang/otp",
+        "erlang"
+      ],
+      "versioning": "regex:^(?<major>\\d+?)\\.(?<minor>\\d+?)(\\.(?<patch>\\d+))?(\\.(?<build>\\d+))?$",
+      "extractVersion": "^OTP-(?<version>\\S+)"
+    },
+    {
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "debian"
+      ],
+      "versioning": "regex:^(?<compatibility>.*)-(?<minor>\\d+)-slim$"
+    },
+    {
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "debian"
+      ],
+      "matchUpdateTypes": [
+        "pinDigest"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Runtime patches (OS image, Erlang, Elixir, Node) may be CVE fixes: take them after 4 hours, not 4 days",
+      "matchPackageNames": [
+        "debian",
+        "erlang",
+        "erlang/otp",
+        "elixir",
+        "node"
+      ],
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "minimumReleaseAge": "4 hours"
+    },
+    {
+      "description": "A new dated Debian slim image is its patch release",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "debian"
+      ],
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "minimumReleaseAge": "4 hours"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Erlang in .tool-versions (asdf's manager rejects OTP's four-part versions)",
+      "managerFilePatterns": [
+        "/^\\.tool-versions$/"
+      ],
+      "matchStrings": [
+        "(?<depName>erlang) (?<currentValue>\\S+)\\s*#\\s*renovate: datasource=(?<datasource>\\S+)\\s+depName=\\S+\\s+packageName=(?<packageName>\\S+)"
+      ]
+    },
+    {
+      "customType": "regex",
+      "description": "Workflow env versions with a renovate comment on the line before",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/[^/]+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "#\\s*renovate: datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(\\s+packageName=(?<packageName>\\S+))?\\s*\\n\\s*\\w+:\\s*\"?(?<currentValue>[^\\s\"]+)\"?"
+      ]
+    }
+  ]
+}
