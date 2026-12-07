@@ -265,4 +265,25 @@ defmodule GlamScribe.EvalsTest do
       end
     end
   end
+
+  doctest GlamScribe.Evals, only: [order_free?: 1]
+
+  describe "order-free categories" do
+    test "a poster page's CER is the order-free one; the ordered one is kept" do
+      m = %{cer: 0.77, wer: 0.8}
+
+      assert {%{cer: 0.045, wer: 0.8}, %{cer_ro: 0.045, cer_ordered: 0.77}} =
+               GlamScribe.Evals.order_free(m, %{cer_ro: 0.045}, "es_poster")
+
+      # string keys, as stored results have them
+      assert {%{cer: 0.045}, %{"cer_ro" => 0.045, "cer_ordered" => 0.77}} =
+               GlamScribe.Evals.order_free(m, %{"cer_ro" => 0.045}, "es_poster")
+    end
+
+    test "other categories, and pages without an order-free score, keep their CER" do
+      m = %{cer: 0.77}
+      assert {^m, %{cer_ro: 0.04}} = GlamScribe.Evals.order_free(m, %{cer_ro: 0.04}, "es_print")
+      assert {^m, %{}} = GlamScribe.Evals.order_free(m, %{}, "es_poster")
+    end
+  end
 end

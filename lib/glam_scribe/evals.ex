@@ -195,6 +195,8 @@ defmodule GlamScribe.Evals do
             do: Map.put(stats, :table, GlamScribe.Tables.score(text, p.table_truth)),
             else: stats
 
+        {m, stats} = order_free(m, stats, p.category)
+
         Repo.insert!(%Result{
           eval_run_id: run.id,
           page_key: id,
@@ -398,6 +400,8 @@ defmodule GlamScribe.Evals do
             do: Map.put(stats, :table, GlamScribe.Tables.score(output, p.table_truth)),
             else: stats
 
+        {m, stats} = order_free(m, stats, p.category)
+
         res =
           Repo.insert!(%Result{
             eval_run_id: run.id,
@@ -467,6 +471,8 @@ defmodule GlamScribe.Evals do
                     else: st
                 end)
 
+              {m, stats} = order_free(m, stats, p.category)
+
               res
               |> Ecto.Changeset.change(cer: m.cer, wer: m.wer, bow_f1: m.bow_f1, stats: stats)
               |> Repo.update!()
@@ -479,6 +485,39 @@ defmodule GlamScribe.Evals do
       run |> Ecto.Changeset.change(summary: summarize(results)) |> Repo.update!()
     end
     |> length()
+  end
+
+  # eval categories with no one reading order (a poster's blocks): a page's
+  # CER there is the order-free one (`Metrics.score_reordered/2`'s cer_ro),
+  # and the order-sensitive one is kept in its stats as cer_ordered
+  @order_free ~w(es_poster)
+
+  @doc """
+  Whether an eval category is scored without regard to reading order.
+
+      iex> GlamScribe.Evals.order_free?("es_poster")
+      true
+      iex> GlamScribe.Evals.order_free?("es_print")
+      false
+  """
+  def order_free?(category), do: category in @order_free
+
+  @doc false
+  def order_free(m, stats, category) do
+    {key, ordered} =
+      if Map.has_key?(stats, "cer_ro"),
+        do: {"cer_ro", "cer_ordered"},
+        else: {:cer_ro, :cer_ordered}
+
+    case stats[key] do
+      ro when is_number(ro) ->
+        if order_free?(category),
+          do: {%{m | cer: ro}, Map.put(stats, ordered, m.cer)},
+          else: {m, stats}
+
+      _ ->
+        {m, stats}
+    end
   end
 
   def summarize(results) do
