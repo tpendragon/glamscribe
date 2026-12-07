@@ -41,6 +41,43 @@ defmodule GlamScribe.RoutingPolicyTest do
   @p1024 %{"mode" => "page", "max_side" => 1024}
   @english ~w(en_print en_pamphlet)
 
+  test "a read that boxes its blocks wins when it's nearly as accurate" do
+    plain = %{"mode" => "page", "max_side" => 1540}
+    grounding = Map.put(plain, "prompt", "grounding")
+
+    close =
+      ev(@english, [
+        {{"browser-lighton3-1b", plain}, 0.0105},
+        {{"browser-lighton3-1b", grounding}, 0.0136}
+      ])
+
+    p = cell(RoutingPolicy.propose(close), "english-print")
+    assert p.proposed["read"] == grounding
+    assert Enum.any?(p.flags, &(&1 =~ "grounding read (a box per block) preferred"))
+
+    # too far behind: the plain read
+    far =
+      ev(@english, [
+        {{"browser-lighton3-1b", plain}, 0.0105},
+        {{"browser-lighton3-1b", grounding}, 0.0251}
+      ])
+
+    p = cell(RoutingPolicy.propose(far), "english-print")
+    assert p.proposed["read"] == plain
+    refute Enum.any?(p.flags, &(&1 =~ "grounding"))
+
+    # the more accurate anyway: no note
+    better =
+      ev(@english, [
+        {{"browser-lighton3-1b", plain}, 0.02},
+        {{"browser-lighton3-1b", grounding}, 0.01}
+      ])
+
+    p = cell(RoutingPolicy.propose(better), "english-print")
+    assert p.proposed["read"] == grounding
+    refute Enum.any?(p.flags, &(&1 =~ "grounding"))
+  end
+
   test "with no approved table the defaults route as the hand-made table did" do
     a = %{
       scripts: [:latin],

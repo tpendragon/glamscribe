@@ -23,7 +23,9 @@ defmodule GlamScribe.RoutingPolicy do
     - *volunteers*: the browser reads within the bar of the most accurate
       (twice the bar for that browser copy); of those within #{0.005} of the
       best of them, the one most volunteers can run (`browser_cost/1`:
-      download and memory). Native only when no browser read comes close.
+      download and memory), and of those a read that boxes its blocks
+      (LightOnOCR-3's grounding prompt). Native only when no browser read
+      comes close.
     Cells with fewer than #{3} pages, a margin under 0.01 or a call near
     the bar are flagged.
   - **Approved table** (`approved/0`): what the router actually uses. The
@@ -145,6 +147,15 @@ defmodule GlamScribe.RoutingPolicy do
             r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_tok8k.json"),
             r.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_tok8k_b.json")
           ] ++ waves.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_x*_1b1540tok8k_*.json")
+      },
+      # LightOnOCR-3's "grounding" prompt (a box per block), every eval page
+      # (2026-12-04, one per fresh browser): without it the proposal can't
+      # see the read approved for English and Spanish print, and approving
+      # a proposal dropped it
+      %{
+        pipeline: "browser-lighton3-1b",
+        read: %{"mode" => "page", "max_side" => 1540, "prompt" => "grounding"},
+        files: waves.("ocr_LightOnOCR-3-1B-ONNX_webgpu_q4_1540_grounding_[0-9]*.json")
       },
       %{
         pipeline: "browser-lighton3-4b",
@@ -823,6 +834,7 @@ defmodule GlamScribe.RoutingPolicy do
           close?(ranked) && "the two most accurate are within 0.01 of each other",
           proposed && twin_note(proposed, ranked, native, c.bar),
           proposed && cheaper_note(browser, proposed),
+          proposed && boxes_note(browser, proposed),
           proposed && native_note(proposed, browser),
           proposed && close_bar?(browser, ranked, c.bar) && "browser call within 0.005 of the bar",
           ids == [] && "no eval pages for this kind of page"
@@ -904,14 +916,30 @@ defmodule GlamScribe.RoutingPolicy do
   defp twin(_), do: nil
 
   # `eligible` is sorted by cer_w: of those within @near of the best, the
-  # one most volunteers can run (then the more accurate read of it)
+  # one most volunteers can run, then a read that boxes its blocks
+  # (`boxes?/1`), then the more accurate
   defp cheapest_near([]), do: nil
 
   defp cheapest_near([top | _] = eligible) do
     eligible
     |> Enum.filter(&(&1.cer_w <= cutoff(top, @near)))
-    |> Enum.min_by(fn %{candidate: {p, _}, cer_w: cer} -> {browser_cost(p), cer} end)
+    |> Enum.min_by(fn %{candidate: {p, read}, cer_w: cer} ->
+      {browser_cost(p), if(boxes?(read), do: 0, else: 1), cer}
+    end)
   end
+
+  # a read that reports a box per block (LightOnOCR-3's "grounding" prompt):
+  # the page's sections, placed on it, which a plain reading lacks
+  defp boxes?(%{"prompt" => "grounding"}), do: true
+  defp boxes?(_), do: false
+
+  # say when a read that boxes its blocks was preferred to a more accurate one
+  defp boxes_note([top | _], %{"read" => read, "volunteer_cer_w" => cer}) do
+    boxes?(read) and cer > top.cer_w and
+      "the grounding read (a box per block) preferred to the slightly more accurate plain one (#{cer} vs #{top.cer_w})"
+  end
+
+  defp boxes_note(_, _), do: false
 
   # say when a cheaper browser model was preferred to a more accurate one
   defp cheaper_note([top | _], %{"volunteer" => vol, "volunteer_cer_w" => cer}) do
