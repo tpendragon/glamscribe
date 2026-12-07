@@ -32,6 +32,11 @@ const reads = specs.map((s) => {
 });
 const PIPELINE = process.env.STUB_PIPELINE || "browser-lighton3-1b";
 const ROUTE = process.env.STUB_TASK === "route";
+// STUB_IMAGE_DELAY_MS / STUB_API_DELAY_MS: answer images / API calls that
+// much later, as a real IIIF server (0.6-1.5 s for a reading-size image)
+// and the coordinator (~0.2 s) do, for pipelining benchmarks (pipeline.mjs)
+const IMAGE_DELAY = Number(process.env.STUB_IMAGE_DELAY_MS || 0);
+const API_DELAY = Number(process.env.STUB_API_DELAY_MS || 0);
 const leased = new Set();
 const done = new Set();
 
@@ -41,6 +46,12 @@ const json = (res, code, body) => {
 };
 
 export function handleStub(req, res, url, port) {
+  const delay = url.pathname.startsWith("/stub/iiif/") ? IMAGE_DELAY : API_DELAY;
+  if (delay) return void setTimeout(() => answer(req, res, url, port), delay);
+  answer(req, res, url, port);
+}
+
+function answer(req, res, url, port) {
   const p = url.pathname.replace(/^\/stub/, "");
 
   const iiif = p.match(/^\/iiif\/([^/]+)\//);

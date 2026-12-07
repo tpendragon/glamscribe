@@ -33,7 +33,8 @@ defmodule GlamScribe.DockerfileTest do
       Path.join(@root, ".tool-versions")
       |> File.read!()
       |> String.split("\n", trim: true)
-      |> Map.new(&List.to_tuple(String.split(&1)))
+      # (a line can end in a comment: Renovate's, on erlang)
+      |> Map.new(&(&1 |> String.split("#") |> hd() |> String.split() |> List.to_tuple()))
 
     assert @dockerfile =~
              "\nARG ELIXIR_VERSION=#{String.replace(tools["elixir"], ~r/-otp-\d+$/, "")}\n"
