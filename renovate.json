@@ -26,6 +26,16 @@
       "automerge": false
     },
     {
+      "description": "ueberauth_google (every release from 0.10.2) requires ueberauth ~> 0.10.0: a newer ueberauth can't resolve and holds up the whole group. Lift this when ueberauth_google allows it.",
+      "matchManagers": [
+        "mix"
+      ],
+      "matchPackageNames": [
+        "ueberauth"
+      ],
+      "allowedVersions": "<0.11.0"
+    },
+    {
       "description": "A new Python minor breaks the ML wheels (torch, paddle, onnxruntime) the dev servers pin, and nothing tests them: its own PR, for a person to merge",
       "matchPackageNames": [
         "python"
