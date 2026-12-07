@@ -64,8 +64,10 @@ defmodule GlamScribeWeb.BrowserWorkerFilesTest do
     # first failure: a fresh worker retries the same lease (at the fallback size)
     assert worker =~ ~S|resume: { unit, hosting, attempt: attempt + 1 }|
     assert worker =~ ~S|read.max_pixels = fallback|
-    # a resumed worker skips leasing
-    assert worker =~ ~S|let unit = resumed?.unit;|
+    # a resumed worker skips leasing (as does one holding the page it
+    # leased during the last read)
+    assert worker =~ ~S|let unit = resumed?.unit \|\| early?.unit;|
+    assert worker =~ ~S|const early = !resumed && ahead ? await ahead : null;|
 
     # the volunteer page (ContributeLive's hook) and the dev page both respawn
     hook = File.read!(Path.expand("../../lib/glam_scribe_web/live/contribute_live.ex", __DIR__))
@@ -99,7 +101,8 @@ defmodule GlamScribeWeb.BrowserWorkerFilesTest do
 
     assert worker =~ ~S|router.loadRouter("wasm", PAGE_MODELS)|
     assert worker =~ ~S|script.loadScript("wasm", PAGE_MODELS)|
-    assert worker =~ ~S|mod.loadLayout("wasm", PAGE_MODELS + "pp_doclayout_v3_fp16.onnx")|
+    assert worker =~ ~S|const url = PAGE_MODELS + "pp_doclayout_v3_fp16.onnx";|
+    assert worker =~ ~S|await client.load(url);|
     refute worker =~ "/models/"
   end
 

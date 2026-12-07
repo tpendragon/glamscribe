@@ -1097,3 +1097,27 @@ now weighs both reads per cell: Chandra without DRY is the accurate pick for
 tables and tables of contents, though LightOn (within 0.003) stays the
 volunteer pick there. Native Chandra keeps DRY everywhere (no native route
 reads tables).
+
+## Reading the next page's prerequisites during this page's read (2026-12-06)
+
+Between two reads a worker used to lease the next page, fetch its image,
+run layout (WASM, ~1.4 s) and submit, one after the other, with the GPU
+idle. Now the next page is leased, fetched and laid out while this one is
+read (worker.js `leaseAhead`; a browser may hold 2 leases). Layout runs in
+its own thread (layout_worker.js): in the reading worker's thread, WASM
+would hold up the reading model's token loop.
+
+`bench/pipeline.mjs`: LightOnOCR-3 1B, WebGPU q4, 12 English print pages at
+1540 px, stub coordinator answering images after 1 s and API calls after
+0.2 s (measured: IIIF servers 0.6-1.5 s for a reading-size image, the
+coordinator ~0.2 s).
+
+| | pages/hour | time between reads | reading (11 pages) |
+|---|---|---|---|
+| one after the other | 166 | 3.8 s | 196.6 s |
+| next page prepared during the read | 197 (+19%) | 0.3 s | 197.7 s |
+
+Same text and same layout regions on all 12 pages; reading isn't slowed by
+layout beside it. Region-mode reading and sorting checked end to end. The
+gain is the ~3.5 s a page saved, so it's smaller in proportion for slower
+reads (Chandra's 1-4 minutes: a few percent).

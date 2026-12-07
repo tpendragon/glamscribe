@@ -202,14 +202,52 @@ async function getScript() {
 
 // The layout model (fp16, 68 MB; as accurate as the 134 MB fp32 file) is
 // loaded the first time we read a page.
+// It runs in its own thread (layout_worker.js), so that the next page's
+// layout can run while this page is read.
 let layout;
 async function getLayout() {
   if (!layout) {
-    const mod = await import("./layout.js");
-    await mod.loadLayout("wasm", PAGE_MODELS + "pp_doclayout_v3_fp16.onnx");
-    layout = mod;
+    const url = PAGE_MODELS + "pp_doclayout_v3_fp16.onnx";
+    if (typeof Worker === "undefined") {
+      layout = await import("./layout.js");
+      await layout.loadLayout("wasm", url);
+    } else {
+      const client = layoutClient(new Worker(new URL("./layout_worker.js", import.meta.url), { type: "module" }));
+      await client.load(url);
+      layout = client;
+    }
   }
   return layout;
+}
+
+// layout_worker.js's side of the conversation: `detect(bitmap)` sends a copy
+// of the bitmap (the caller keeps its own) and resolves with the regions.
+export function layoutClient(worker, copy = (b) => createImageBitmap(b)) {
+  let next = 0;
+  const waiting = new Map();
+  worker.onmessage = ({ data: { id, result, error } }) => {
+    const w = waiting.get(id);
+    waiting.delete(id);
+    if (error) w.reject(new Error(error));
+    else w.resolve(result);
+  };
+  // the thread itself failing (its script didn't load): every request fails
+  worker.onerror = (e) => {
+    for (const w of waiting.values()) w.reject(new Error(`layout worker: ${e?.message || "failed"}`));
+    waiting.clear();
+  };
+  const ask = (msg, transfer = []) => new Promise((resolve, reject) => {
+    const id = ++next;
+    waiting.set(id, { resolve, reject });
+    worker.postMessage({ id, ...msg }, transfer);
+  });
+  return {
+    load: (url) => ask({ url }),
+    detect: async (img) => {
+      const bitmap = await copy(img);
+      return ask({ bitmap }, [bitmap]);
+    },
+  };
 }
 
 // How far to turn a page clockwise to make it upright: the route's `rotate`
@@ -252,9 +290,8 @@ function turn(bitmap, fix) {
 // the text's model, then the layout regions (no text of their own). Layout
 // runs on the page turned upright; the boxes come back in the page's own
 // pixels (the IIIF canvas). Returns {regions, layout} or null.
-export async function pageRegions(bitmap, unit, pipeline) {
-  const fix = uprightTurn(unit);
-  const l = await (await getLayout()).detect(turn(bitmap, fix));
+// `l`: layout's result on the page turned upright (prepare's `layout`).
+export function pageRegions(l, { fix, bitmap }, unit, pipeline) {
   if (!l.regions.length) return null;
   const regions = layoutRegions(l.regions, fix, bitmap.width, bitmap.height, unit, pipeline);
   return { regions, layout: l };
@@ -328,21 +365,80 @@ async function run(cfg, state = {}) {
   let hosting = null; // model id we're hosting, if any
   let ocr = null;     // its loaded pipeline (lazy)
 
+  const leaseBody = () => ({
+    pipelines: hosting ? [MODELS[hosting].pipeline] : [], tasks: ["route", "ocr"], ...preferBody,
+    ...(hosts.avoid().length ? { avoid_hosts: hosts.avoid() } : {}),
+  });
+
+  // What reading `unit` takes before the model: how to read it, its image,
+  // and its layout (started in layout_worker.js, awaited when it's read).
+  // null: no image to be had (pageImage skipped it).
+  const prepare = async (unit) => {
+    // how to read it: the route's `read` (PageRouter.read_options/2) wins
+    // over the page's defaults
+    const read = { max_side: maxSide, mode: "page", ...(unit.route?.read || {}) };
+    // (a runner without region reading, like Nemotron's, reads the whole page)
+    const regionMode = read.mode === "regions" && withLayout && !!ocr.recognizeRegions;
+    // a whole-page reading (no layout, or no text regions)
+    // uses the route's page size, which can differ from the crop size
+    const pageSide = read.page_max_side ?? read.max_side;
+    // region crops come from a larger image (each crop up to max_side)
+    // (and a page read larger than 1600 px, e.g. Nemotron's 2048, needs a larger image)
+    const fetchSide = regionMode ? 2400 : Math.max(1600, pageSide);
+    // (fetchImage also copes with level 0 servers' fixed sizes and tiles)
+    const fetched = await pageImage(unit.image_service, fitSide(fetchSide, unit.width, unit.height), unit.page_id, hosts);
+    if (!fetched) return null;
+    const prep = { read, regionMode, pageSide, fetched, fix: uprightTurn(unit), bitmap: null, up: null, layout: null };
+    if (withLayout) {
+      // layout runs on the page turned upright
+      prep.bitmap = await createImageBitmap(fetched.blob);
+      prep.up = turn(prep.bitmap, prep.fix);
+      prep.layout = getLayout().then((l) => l.detect(prep.up));
+      prep.layout.catch(() => {}); // (its failure is dealt with when the page is read)
+    }
+    return prep;
+  };
+
+  const askDemand = async () =>
+    (await version.seen(await polite(() => fetch(coordinator + "/api/v1/demand" + demandQuery, { headers })))).json();
+
+  // The next page, leased and prepared while this one is read (a browser may
+  // hold 2 leases), so the model goes from one page to the next without
+  // waiting on the lease, the image server or layout: a promise of
+  // {unit, prep} (prep undefined: prepare it then), or null. Not when the
+  // loop's own checks would change course: newer worker code to load, or
+  // another model now wanted more than ours.
+  let ahead = null;
+  const leaseAhead = async () => {
+    let unit;
+    try {
+      if (version.changed() || choose(models, await askDemand()) !== hosting || version.changed()) return null;
+      const res = await post("/api/v1/leases", leaseBody());
+      if (res.status !== 200) return null;
+      unit = await res.json();
+      return { unit, prep: unit.task === "ocr" ? await prepare(unit) : undefined };
+    } catch {
+      return unit ? { unit, prep: undefined } : null;
+    }
+  };
+
   while (true) {
     // a page this worker's predecessor failed to read on the GPU (see below):
     // read it again with the lease it already holds, before anything else
     const resumed = resume;
     resume = null;
+    // the page leased during the last read: read it with the model we host
+    const early = !resumed && ahead ? await ahead : null;
+    ahead = null;
     // the site has newer worker code: restart to load it (between pages)
-    if (!resumed && version.changed()) {
+    if (!resumed && !early && version.changed()) {
       say("the site's volunteer code was updated; restarting to load it");
       postMessage({ type: "restart", cfg: { ...cfg, resume: null, failures: 0 } });
       return;
     }
     // 1. what's needed? host the allowed model with the most waiting pages
-    const demand = resumed ? null
-      : await version.seen(await polite(() => fetch(coordinator + "/api/v1/demand" + demandQuery, { headers }))).json();
-    const want = resumed ? resumed.hosting : choose(models, demand);
+    const demand = resumed || early ? null : await askDemand();
+    const want = resumed ? resumed.hosting : early ? hosting : choose(models, demand);
     if (want !== hosting) {
       hosting = want;
       // let the old model go (its GPU memory too); the next OCR task loads the new one
@@ -353,12 +449,9 @@ async function run(cfg, state = {}) {
     }
 
     // 2. lease: reading work for what we host, else a page to sort
-    let unit = resumed?.unit;
+    let unit = resumed?.unit || early?.unit;
     if (!unit) {
-      const lease = await post("/api/v1/leases", {
-        pipelines: hosting ? [MODELS[hosting].pipeline] : [], tasks: ["route", "ocr"], ...preferBody,
-        ...(hosts.avoid().length ? { avoid_hosts: hosts.avoid() } : {}),
-      });
+      const lease = await post("/api/v1/leases", leaseBody());
       if (lease.status === 204) {
         if (once) break;
         say("nothing to do right now; checking again in 30 s");
@@ -422,29 +515,17 @@ async function run(cfg, state = {}) {
             progress: loadProgress(MODELS[hosting].label.split(" (")[0]) });
       say(`model ready in ${(ocr.load_ms / 1000).toFixed(1)} s`);
     }
-    // how to read it: the route's `read` (PageRouter.read_options/2) wins
-    // over the page's defaults
-    const read = { max_side: maxSide, mode: "page", ...(unit.route?.read || {}) };
-    // (a runner without region reading, like Nemotron's, reads the whole page)
-    const regionMode = read.mode === "regions" && withLayout && !!ocr.recognizeRegions;
-    // a whole-page reading (no layout, or no text regions)
-    // uses the route's page size, which can differ from the crop size
-    const pageSide = read.page_max_side ?? read.max_side;
+    const prep = early?.unit === unit && early.prep !== undefined ? early.prep : await prepare(unit);
+    if (!prep) continue;
+    const { read, regionMode, pageSide, fix, bitmap, up } = prep;
+    const { blob: image, url: imageUrl } = prep.fetched;
     say(`reading page ${unit.page_id} (${regionMode ? "region by region" : "whole page"}, ${regionMode ? read.max_side : pageSide} px)`);
-    // region crops come from a larger image (each crop up to max_side)
-    // (and a page read larger than 1600 px, e.g. Nemotron's 2048, needs a larger image)
-    const fetchSide = regionMode ? 2400 : Math.max(1600, pageSide);
-    // (fetchImage also copes with level 0 servers' fixed sizes and tiles)
-    const fetched = await pageImage(unit.image_service, fitSide(fetchSide, unit.width, unit.height), unit.page_id, hosts);
-    if (!fetched) continue;
-    const { blob: image, url: imageUrl } = fetched;
 
     let r, seg = null;
     if (regionMode) {
-      // layout and the crops on the page turned upright
-      const bitmap = await createImageBitmap(image), fix = uprightTurn(unit);
-      const up = turn(bitmap, fix);
-      const l = await (await getLayout()).detect(up);
+      // the crops come from its layout, on the page turned upright
+      const l = await prep.layout;
+      ahead = leaseAhead();
       r = await ocr.recognizeRegions(up, l.regions, { cropMax: read.max_side, pageMax: pageSide });
       r.image_size = [up.width, up.height];
       seg = { regions: regionsInPageCoords(r.regions, fix, bitmap.width, bitmap.height, unit, MODELS[hosting].pipeline),
@@ -454,6 +535,7 @@ async function run(cfg, state = {}) {
       const attempt = resumed?.attempt || 0;
       const fallback = MODELS[hosting].fallbackPixels;
       if (attempt > 0 && fallback && read.max_pixels > fallback) read.max_pixels = fallback;
+      ahead = leaseAhead();
       try {
         r = await ocr.recognize(image, { maxSide: pageSide, maxPixels: read.max_pixels, rotate: unit.route?.rotate || 0,
           // Kraken reads lines right to left on Hebrew and Arabic pages
@@ -487,9 +569,9 @@ async function run(cfg, state = {}) {
 
       // layout: regions for segmentation (text stays whole-page). Optional: a
       // failure here never costs the reading.
-      if (withLayout) {
+      if (prep.layout) {
         try {
-          seg = await pageRegions(await createImageBitmap(image), unit, MODELS[hosting].pipeline);
+          seg = pageRegions(await prep.layout, prep, unit, MODELS[hosting].pipeline);
           if (seg) say(`page ${unit.page_id}: ${seg.layout.regions.length} regions in ${(seg.layout.elapsed_ms / 1000).toFixed(1)} s`);
         } catch (e) {
           say(`layout failed (${e?.message || e}); sending the text without regions`);

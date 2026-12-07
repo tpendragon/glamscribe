@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 const posted = [];
 globalThis.postMessage = (m) => posted.push(m);
 globalThis.onmessage = null;
-const { unrotateBox, toPage, layoutRegions, regionsInPageCoords, uprightTurn, pageImage, supervise, backoffMs, Fatal, loadProgress, refusal, codeVersion, hostBackoff, letGo } = await import("../worker.js");
+const { unrotateBox, toPage, layoutRegions, regionsInPageCoords, uprightTurn, pageImage, supervise, backoffMs, Fatal, loadProgress, refusal, codeVersion, hostBackoff, letGo, layoutClient, pageRegions } = await import("../worker.js");
 
 test("a refused result says why, in one line", () => {
   assert.equal(
@@ -179,4 +179,46 @@ test("a model let go is disposed (its GPU memory isn't garbage collected); a fai
     globalThis.postMessage = post;
   }
   assert.match(said.map((m) => m.msg).join(" "), /couldn't release the old model \(device lost\)/);
+});
+
+// a stand-in for layout_worker.js: answers each request as `answer` says
+function fakeLayoutWorker(answer) {
+  const w = { sent: [], transfers: [] };
+  w.postMessage = (msg, transfer) => {
+    w.sent.push(msg);
+    w.transfers.push(transfer);
+    const reply = answer(msg);
+    if (reply) queueMicrotask(() => w.onmessage({ data: { id: msg.id, ...reply } }));
+  };
+  return w;
+}
+
+test("layout runs in its own thread: a copy of the bitmap goes there, the regions come back", async () => {
+  const w = fakeLayoutWorker((m) => (m.url ? { result: { device: "wasm" } } : { result: { regions: [m.bitmap.n] } }));
+  const client = layoutClient(w, async (b) => ({ n: b.n + 100 }));
+  assert.deepEqual(await client.load("https://hub/layout.onnx"), { device: "wasm" });
+  // concurrent requests each get their own answer
+  const [a, b] = await Promise.all([client.detect({ n: 1 }), client.detect({ n: 2 })]);
+  assert.deepEqual([a.regions, b.regions], [[101], [102]]);
+  // the copy is transferred, so the caller's bitmap stays usable
+  assert.deepEqual(w.transfers.slice(1), [[{ n: 101 }], [{ n: 102 }]]);
+  assert.equal(w.sent[0].url, "https://hub/layout.onnx");
+});
+
+test("a layout failure fails that request, and a dead layout thread fails the waiting ones", async () => {
+  const w = fakeLayoutWorker((m) => (m.bitmap.n === 1 ? { error: "bad image" } : null));
+  const client = layoutClient(w, async (b) => b);
+  await assert.rejects(client.detect({ n: 1 }), /bad image/);
+  const pending = client.detect({ n: 2 });
+  await new Promise((r) => setTimeout(r));
+  w.onerror({ message: "script failed to load" });
+  await assert.rejects(pending, /layout worker: script failed to load/);
+});
+
+test("a page's layout regions come back in page pixels, after a page region; none: null", () => {
+  const prep = { fix: 0, bitmap: { width: 1000, height: 2000 } };
+  const unit = { width: 2000, height: 4000 };
+  const seg = pageRegions({ regions: [{ bbox: [10, 20, 30, 40], label: "text", order: 0 }] }, prep, unit, "browser-x");
+  assert.deepEqual(seg.regions.map((r) => [r.label, r.bbox]), [["page", [0, 0, 2000, 4000]], ["text", [20, 40, 60, 80]]]);
+  assert.equal(pageRegions({ regions: [] }, prep, unit, "browser-x"), null);
 });
