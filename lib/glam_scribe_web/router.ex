@@ -176,6 +176,12 @@ defmodule GlamScribeWeb.Router do
         IIIFController,
         :transcription_page
 
+    # IIIF Change Discovery: whose OCR changed since (GlamScribeWeb.DiscoveryController)
+    get "/iiif/discovery/collection.json", DiscoveryController, :collection
+    get "/iiif/discovery/page/:page", DiscoveryController, :page
+    get "/iiif/discovery/institutions/:domain/collection.json", DiscoveryController, :collection
+    get "/iiif/discovery/institutions/:domain/page/:page", DiscoveryController, :page
+
     options "/items/:id/*rest", DownloadController, :preflight
     options "/collections/:slug/*rest", DownloadController, :preflight
     options "/institutions/:domain/*rest", DownloadController, :preflight

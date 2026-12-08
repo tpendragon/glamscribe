@@ -283,6 +283,52 @@ curl -s -G <%= url(~p"/api/v1/lookup") %> \
  "profile": "http://iiif.io/api/search/1/search"}</pre>
     </section>
 
+    <section id="change-discovery" class="space-y-3">
+      <h2 class="text-xl font-semibold text-stone-900">Harvesting what changed</h2>
+      <p>
+        To keep a copy of our OCR up to date, harvest only what changed since your last run,
+        with IIIF Change Discovery 1.0.
+        <code class="font-mono text-sm">/iiif/discovery/collection.json</code>
+        is an <code>OrderedCollection</code>
+        of every item we have text for; your own institution's items alone are at
+        <code class="font-mono text-sm">/iiif/discovery/institutions/&lt;domain&gt;/collection.json</code>
+        (your web domain, e.g. <code>example.org</code>).
+        Its pages, linked by <code>prev</code>/<code>next</code>, list each item once, at the last time
+        its text changed, oldest first, up to 1,000 a page.
+      </p>
+      <p id="change-discovery-activities">
+        Each activity is a <code>Create</code>
+        (the item's text appeared and hasn't changed since) or an <code>Update</code>, with its
+        <code>endTime</code>
+        (UTC). Its <code>object</code>
+        is our manifest; its <code>canonical</code>
+        and first <code>seeAlso</code>
+        are your source manifest's address, to match your own records, and the second
+        <code>seeAlso</code>
+        is the item's JSON Lines records. An item whose text was all withdrawn (for example,
+        a vandal's readings undone) stays listed, as an <code>Update</code>, with no finished
+        pages; an item we delete is no longer listed. Start a little before your last run's
+        latest <code>endTime</code>: an item may appear twice in one walk when it changes while
+        you read, which is harmless.
+      </p>
+      <pre
+        id="change-discovery-example"
+        phx-no-curly-interpolation
+        class="overflow-x-auto rounded-lg bg-stone-900 p-4 text-xs leading-relaxed text-stone-100"
+      >
+# nightly: everything whose text changed since SINCE (ISO 8601, UTC), newest first
+page=$(curl -s <%= url(~p"/iiif/discovery/institutions/example.org/collection.json") %> | jq -r .last.id)
+while [ -n "$page" ] &amp;&amp; [ "$page" != null ]; do
+  json=$(curl -s "$page")
+  echo "$json" | jq -r --arg since "$SINCE" \
+    '.orderedItems | reverse[] | select(.endTime > $since) | .object.seeAlso[1].id' |
+    xargs -n1 curl -s &gt;&gt; changed.jsonl
+  # stop once this page reaches back past the last run
+  [ "$(echo "$json" | jq -r '.orderedItems[0].endTime // ""')" \&lt; "$SINCE" ] &amp;&amp; break
+  page=$(echo "$json" | jq -r '.prev.id // empty')
+done</pre>
+    </section>
+
     <section id="request-api" class="space-y-3">
       <h2 class="text-xl font-semibold text-stone-900">Requesting manifests</h2>
       <p>
