@@ -7,11 +7,11 @@ dependencies = [
     "fastapi>=0.115",
     "uvicorn>=0.30",
     # Runtime deps of vendor/ndlkotenocr-lite/src (subset of its requirements.txt; GUI/PDF deps omitted)
-    "onnxruntime==1.23.2",
-    "numpy==2.2.2",
+    "onnxruntime==1.32.0",
+    "numpy==2.5.5",
     "pillow>=11",
     "lxml>=5",
-    "networkx==3.3",
+    "networkx==3.7",
     "PyYAML>=6.0.1",
     "tqdm>=4.66",
 ]

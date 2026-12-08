@@ -14,7 +14,7 @@
 # Elixir/OTP match .tool-versions.
 #
 # renovate: datasource=hexpm-bob depName=elixir
-ARG ELIXIR_VERSION=1.19.7
+ARG ELIXIR_VERSION=1.20.5
 # renovate: datasource=github-tags depName=erlang packageName=erlang/otp
 ARG OTP_VERSION=27.3.4.20
 # renovate: datasource=docker depName=debian packageName=debian
@@ -23,7 +23,7 @@ ARG DEBIAN_VERSION=trixie-20261123-slim
 # compiles a Rust NIF, and its `ort` crate downloads ONNX Runtime.
 # Matches devbox.json.
 # renovate: datasource=github-tags depName=rust packageName=rust-lang/rust
-ARG RUST_VERSION=1.98.1
+ARG RUST_VERSION=1.100.1
 # Only used to install the browser worker's npm packages.
 # renovate: datasource=node-version depName=node
 ARG NODE_VERSION=26.14.0
