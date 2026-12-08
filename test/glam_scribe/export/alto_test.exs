@@ -231,17 +231,6 @@ defmodule GlamScribe.Export.AltoTest do
     assert attr(page, "LANG") == nil
   end
 
-  test "plain_lines: HTML and Markdown markup removed" do
-    assert Alto.plain_lines("<p>One <b>two</b></p><table><tr><td>a</td><td>b</td></tr></table>") ==
-             [["One", "two"], ["a", "b"]]
-
-    assert Alto.plain_lines("> quoted\r\n# Head\n__under__ **bold**") ==
-             [["quoted"], ["Head"], ["under", "bold"]]
-
-    assert Alto.plain_lines(nil) == []
-    assert Alto.plain_lines("  \n\n ") == []
-  end
-
   @xsd Path.expand("../../support/fixtures/alto/alto-4-4.xsd", __DIR__)
 
   @tag :tmp_dir

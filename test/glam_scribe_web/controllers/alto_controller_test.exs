@@ -6,11 +6,11 @@ defmodule GlamScribeWeb.AltoControllerTest do
   import GlamScribe.DatasetFixtures
 
   alias GlamScribe.{Repo, ResponseCache}
-  alias GlamScribe.Export.AltoZip
+  alias GlamScribe.Export.PageZip
   alias GlamScribe.Library.{Item, Page}
   alias GlamScribeWeb.DownloadLimiter
 
-  doctest GlamScribe.Export.AltoZip
+  doctest GlamScribe.Export.PageZip
 
   setup do
     ResponseCache.clear()
@@ -109,7 +109,7 @@ defmodule GlamScribeWeb.AltoControllerTest do
                "label" => %{"en" => ["ALTO XML"]},
                "format" => "application/xml",
                "profile" => "http://www.loc.gov/standards/alto/ns-v4#"
-             } = m["items"] |> hd() |> Map.fetch!("seeAlso") |> List.last()
+             } = m["items"] |> hd() |> Map.fetch!("seeAlso") |> Enum.at(-2)
 
       assert alto == url(~p"/iiif/items/#{id}/canvas/0/alto.xml")
       assert build_conn() |> get(URI.parse(alto).path) |> response(200) =~ "<alto "
@@ -229,8 +229,9 @@ defmodule GlamScribeWeb.AltoControllerTest do
   end
 
   test "zip entry names" do
-    assert AltoZip.entry_name(0) == "0001.xml"
-    assert AltoZip.entry_name(41) == "0042.xml"
-    assert AltoZip.entry_name(12_344) == "12345.xml"
+    assert PageZip.entry_name(0, :alto) == "0001.xml"
+    assert PageZip.entry_name(41, :alto) == "0042.xml"
+    assert PageZip.entry_name(12_344, :alto) == "12345.xml"
+    assert PageZip.entry_name(12_344, :hocr) == "12345.html"
   end
 end

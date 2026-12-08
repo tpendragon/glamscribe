@@ -6,7 +6,8 @@ defmodule GlamScribeWeb.DownloadController do
       GET /items/:id/text.txt                 reading text, page by page
       GET /items/:id/annotations.json         W3C AnnotationCollection of the OCR
       GET /items/:id/alto.zip                 ALTO 4 XML, one file per page with text
-                                              (GlamScribe.Export.AltoZip)
+      GET /items/:id/hocr.zip                 hOCR 1.2, one file per page with text
+                                              (both GlamScribe.Export.PageZip)
       GET /collections/:slug/pages.jsonl      every finished page of a collection
       GET /collections/:slug/pages.jsonl.gz   the same, gzipped
 
@@ -14,7 +15,7 @@ defmodule GlamScribeWeb.DownloadController do
   (`GlamScribeWeb.Freshness`); they are built in memory from queries that
   finish (and return their connection) before the response is sent.
 
-  The ALTO zip is written to a scratch file (page by page, in batches) and
+  The ALTO and hOCR zips are written to a scratch file (page by page, in batches) and
   sent from disk like the collection downloads, holding a
   `GlamScribeWeb.DownloadLimiter` slot; its ETag comes from the records'
   fingerprint (`GlamScribe.Dataset.records_fingerprint/1`), so a 304 needs
@@ -29,7 +30,7 @@ defmodule GlamScribeWeb.DownloadController do
   use GlamScribeWeb, :controller
 
   alias GlamScribe.{CollectionExports, Collections, Dataset, Library, ResponseCache}
-  alias GlamScribe.Export.AltoZip
+  alias GlamScribe.Export.PageZip
   alias GlamScribe.IIIF.Annotations
   alias GlamScribeWeb.{ClientIP, DataLinks, DownloadLimiter, FileResponse, Freshness}
 
@@ -77,24 +78,30 @@ defmodule GlamScribeWeb.DownloadController do
     end)
   end
 
-  # bumped when GlamScribe.Export.Alto's output changes
-  @alto_rev 1
+  # bumped when the format's output (GlamScribe.Export.Alto / .Hocr, or the
+  # shared GlamScribe.Export.Layout) changes
+  @zip_revs %{alto: 1, hocr: 1}
 
-  def alto_zip(conn, %{"id" => id}) do
+  def alto_zip(conn, %{"id" => id}), do: page_zip(conn, id, :alto)
+  def hocr_zip(conn, %{"id" => id}), do: page_zip(conn, id, :hocr)
+
+  defp page_zip(conn, id, format) do
     with_item(conn, id, fn fresh ->
       fingerprint = Dataset.records_fingerprint([id])
-      etag = ~s("alto#{@alto_rev}-#{binary_part(fingerprint, 0, 32)}")
+      etag = ~s("#{format}#{@zip_revs[format]}-#{binary_part(fingerprint, 0, 32)}")
 
       conn =
         conn
         |> put_resp_content_type("application/zip", nil)
-        |> disposition("attachment", "#{id}.alto.zip")
+        |> disposition("attachment", "#{id}.#{format}.zip")
         |> Freshness.put_validators(etag, fresh.last_modified, "public, max-age=60")
 
       if Freshness.not_modified?(conn, etag, fresh.last_modified) do
         send_resp(conn, 304, "")
       else
-        case DownloadLimiter.with_slot(ClientIP.get(conn), fn -> send_alto_zip(conn, id, etag) end) do
+        case DownloadLimiter.with_slot(ClientIP.get(conn), fn ->
+               send_page_zip(conn, id, format, etag)
+             end) do
           {:ok, conn} -> conn
           {:error, _full} -> too_many(conn)
         end
@@ -102,14 +109,14 @@ defmodule GlamScribeWeb.DownloadController do
     end)
   end
 
-  defp send_alto_zip(conn, id, etag) do
-    dir = Path.join(System.tmp_dir!(), "glam_scribe_alto")
+  defp send_page_zip(conn, id, format, etag) do
+    dir = Path.join(System.tmp_dir!(), "glam_scribe_#{format}")
     File.mkdir_p!(dir)
     safe = String.replace(id, ~r/[^A-Za-z0-9._-]/, "_")
     path = Path.join(dir, "#{safe}-#{System.unique_integer([:positive])}.zip")
 
     try do
-      {:ok, _pages} = AltoZip.write(id, path)
+      {:ok, _pages} = PageZip.write(id, path, format)
       FileResponse.send(conn, path, File.stat!(path).size, etag)
     after
       File.rm(path)

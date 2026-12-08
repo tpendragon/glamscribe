@@ -20,7 +20,8 @@ defmodule GlamScribe.IIIF.Fork do
   viewers that treat OCR on regions as text to select and search rather
   than to read (Clover, following Cookbook 0068) show it as the page's
   transcript. Each read canvas's `seeAlso` also links its OCR as ALTO XML
-  (`GlamScribe.Export.Alto`), after the source canvas's own links. The
+  (`GlamScribe.Export.Alto`) and hOCR (`GlamScribe.Export.Hocr`), after
+  the source canvas's own links. The
   item's institution (`GlamScribe.Institutions`), when
   loaded, is added as a "Contributing institution" metadata entry.
 
@@ -257,7 +258,7 @@ defmodule GlamScribe.IIIF.Fork do
       "height" => c.height,
       "thumbnail" => c.thumbnail,
       "seeAlso" =>
-        case c.see_also ++ canvas_alto(base, n, record) do
+        case c.see_also ++ canvas_ocr(base, n, record) do
           [] -> nil
           links -> links
         end,
@@ -298,8 +299,9 @@ defmodule GlamScribe.IIIF.Fork do
 
   defp canvas_text(_base, _n, _record), do: nil
 
-  # the page's OCR as ALTO XML (GlamScribe.Export.Alto), once there is text
-  defp canvas_alto(base, n, %{"text" => text}) when is_binary(text) and text != "" do
+  # the page's OCR as ALTO XML (GlamScribe.Export.Alto) and hOCR
+  # (GlamScribe.Export.Hocr), once there is text
+  defp canvas_ocr(base, n, %{"text" => text}) when is_binary(text) and text != "" do
     [
       %{
         "id" => GlamScribe.Export.Alto.canvas_url(base, n),
@@ -307,11 +309,18 @@ defmodule GlamScribe.IIIF.Fork do
         "label" => %{"en" => ["ALTO XML"]},
         "format" => "application/xml",
         "profile" => GlamScribe.Export.Alto.namespace()
+      },
+      %{
+        "id" => GlamScribe.Export.Hocr.canvas_url(base, n),
+        "type" => "Dataset",
+        "label" => %{"en" => ["hOCR"]},
+        "format" => "text/vnd.hocr+html",
+        "profile" => GlamScribe.Export.Hocr.profile()
       }
     ]
   end
 
-  defp canvas_alto(_base, _n, _record), do: []
+  defp canvas_ocr(_base, _n, _record), do: []
 
   @doc """
   A Presentation 2 image service reference as Presentation 3 expects it:

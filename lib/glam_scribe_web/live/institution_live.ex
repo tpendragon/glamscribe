@@ -374,6 +374,13 @@ defmodule GlamScribeWeb.InstitutionLive do
                   ALTO
                 </a>
                 <a
+                  href={~p"/items/#{item.id}/hocr.zip"}
+                  title="hOCR, one file per page"
+                  class="rounded px-2 py-1 text-stone-600 ring-1 ring-stone-200 transition hover:bg-white hover:text-stone-900"
+                >
+                  hOCR
+                </a>
+                <a
                   href={~p"/iiif/items/#{item.id}/manifest.json"}
                   target="_blank"
                   rel="noopener"

@@ -8,6 +8,8 @@ defmodule GlamScribeWeb.IIIFController do
       GET /iiif/items/:id/canvas/:n/alto.xml                canvas n's OCR as ALTO 4 XML
                                                             (GlamScribe.Export.Alto; an empty
                                                             page until it's read)
+      GET /iiif/items/:id/canvas/:n/hocr.html               canvas n's OCR as hOCR 1.2
+                                                            (GlamScribe.Export.Hocr; likewise)
       GET /iiif/items/:id/transcription.json                the OCR as an AnnotationCollection on
                                                             the *source* manifest's canvases
       GET /iiif/items/:id/transcription/canvas/:n/annotations.json
@@ -23,7 +25,7 @@ defmodule GlamScribeWeb.IIIFController do
   use GlamScribeWeb, :controller
 
   alias GlamScribe.{Dataset, Library, ResponseCache}
-  alias GlamScribe.Export.Alto
+  alias GlamScribe.Export.{Alto, Hocr}
   alias GlamScribe.IIIF.{Annotations, Fork, ManifestStore, Transcription}
   alias GlamScribeWeb.{DataLinks, DownloadController, Freshness}
 
@@ -109,14 +111,24 @@ defmodule GlamScribeWeb.IIIFController do
   end
 
   # a canvas's `seeAlso`: the OCR as ALTO XML for repository software
-  def canvas_alto(conn, %{"id" => id, "n" => n}) do
+  def canvas_alto(conn, params),
+    do: canvas_export(conn, params, "application/xml", "alto.xml", &Alto.document/2)
+
+  # ... and as hOCR. Served as text/html, not hOCR's own text/vnd.hocr+html
+  # (the `format` of the seeAlso link): hOCR is HTML, browsers show it
+  # rather than download or show it as source, and ingest tools read the
+  # bytes whatever the type.
+  def canvas_hocr(conn, params),
+    do: canvas_export(conn, params, "text/html", "hocr.html", &Hocr.document/2)
+
+  defp canvas_export(conn, %{"id" => id, "n" => n}, type, suffix, document) do
     DownloadController.with_item(conn, id, fn %{item: item} = fresh ->
       with {index, ""} when index >= 0 <- Integer.parse(n),
            {:ok, record} <- Dataset.canvas_record(item, index) do
         conn
-        |> put_resp_content_type("application/xml", "utf-8")
-        |> DownloadController.disposition("inline", "#{id}.canvas-#{index}.alto.xml")
-        |> Freshness.send_fresh(Alto.document(record, canvas_index: index), fresh.last_modified)
+        |> put_resp_content_type(type, "utf-8")
+        |> DownloadController.disposition("inline", "#{id}.canvas-#{index}.#{suffix}")
+        |> Freshness.send_fresh(document.(record, canvas_index: index), fresh.last_modified)
       else
         _ -> DownloadController.not_found(conn)
       end

@@ -96,6 +96,7 @@ defmodule GlamScribeWeb.InstitutionLiveTest do
     assert has_element?(view, "#item-book a[href='/items/book/pages.jsonl']")
     assert has_element?(view, "#item-book a[href='/iiif/items/book/manifest.json']")
     assert has_element?(view, "#item-book a[href='/items/book/alto.zip']")
+    assert has_element?(view, "#item-book a[href='/items/book/hocr.zip']")
     # nothing read yet: no downloads
     refute has_element?(view, "#item-letters a[href='/items/letters/text.txt']")
     refute has_element?(view, "#items-pages")

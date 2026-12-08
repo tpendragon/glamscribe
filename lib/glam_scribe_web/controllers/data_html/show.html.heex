@@ -60,6 +60,15 @@
               </td>
             </tr>
             <tr>
+              <td class="px-3 py-2 font-mono text-xs">/items/&lt;id&gt;/hocr.zip</td>
+              <td class="px-3 py-2">
+                <a href="#hocr" class="text-amber-700 hover:underline">hOCR 1.2</a>
+                (region boxes only), one file
+                per page with text (<code>0001.html</code>
+                is canvas 0); likewise
+              </td>
+            </tr>
+            <tr>
               <td class="px-3 py-2 font-mono text-xs">/collections/&lt;slug&gt;/pages.jsonl</td>
               <td class="px-3 py-2">
                 Every finished page of a collection (same records), regenerated
@@ -109,6 +118,15 @@
                 One canvas's OCR as
                 <a href="#alto" class="text-amber-700 hover:underline">ALTO 4 XML</a>
                 (in the canvas's <code>seeAlso</code>; an empty page until it is read)
+              </td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-xs">
+                /iiif/items/&lt;id&gt;/canvas/&lt;n&gt;/hocr.html
+              </td>
+              <td class="px-3 py-2">
+                One canvas's OCR as <a href="#hocr" class="text-amber-700 hover:underline">hOCR 1.2</a>, region boxes only
+                (likewise in its <code>seeAlso</code>; an empty page until it is read)
               </td>
             </tr>
             <tr>
@@ -247,6 +265,69 @@ target: &lt;canvas&gt;#xywh=x,y,w,h</pre>
 curl -O <%= url(~p"/iiif/items/ITEM_ID/canvas/0/alto.xml") %>
 # every page of an item
 curl -O <%= url(~p"/items/ITEM_ID/alto.zip") %> &amp;&amp; unzip ITEM_ID.alto.zip</pre>
+    </section>
+
+    <section id="hocr" class="space-y-3">
+      <h2 class="text-xl font-semibold text-stone-900">hOCR for search and ingest tools</h2>
+      <p>
+        The same OCR is also served as
+        <a href="https://kba.github.io/hocr-spec/1.2/" class="text-amber-700 hover:underline">
+          hOCR 1.2
+        </a>
+        for software that reads it (Islandora, the Solr OCR Highlighting plugin, Internet
+        Archive-style tooling): an XHTML page, served as
+        <code class="font-mono text-sm">text/html</code>
+        so a browser shows it, and linked from the canvas's <code>seeAlso</code>
+        with format <code class="font-mono text-sm">text/vnd.hocr+html</code>.
+      </p>
+      <ul class="list-disc space-y-1 pl-5 text-sm">
+        <li>
+          One <code>ocr_page</code>, titled with the full-size page image as <code>image</code>
+          (<code class="font-mono">&lt;IIIF image service&gt;/full/W,H/0/default.jpg</code>, or
+          <code class="font-mono">full/max</code>
+          when the size is unknown; left out for a page without an image service), its size as <code>bbox 0 0 W H</code>, and
+          <code>ppageno</code>
+          the canvas number (from 0). Inside, an <code>ocr_carea</code>
+          per region with text, in reading order, holding an <code>ocr_par</code>
+          (with <code>lang</code>, and <code>dir="rtl"</code>
+          for right-to-left scripts) with the region's lines separated by <code>&lt;br/&gt;</code>.
+        </li>
+        <li>
+          <strong>Region boxes only.</strong>
+          The models give a box per region, not per line or word, and hOCR carries only what was
+          measured: there are no <code>ocr_line</code>
+          or <code>ocrx_word</code>
+          elements. For word-level boxes use the <a
+            href="#alto"
+            class="text-amber-700 hover:underline"
+          >ALTO</a>, whose line and word positions are estimated.
+        </li>
+        <li>
+          Every <code>bbox</code>
+          is <code>x0 y0 x1 y1</code>
+          in the page's full-resolution pixels, the canvas's own space.
+        </li>
+        <li>
+          The zip holds one file per finished page with text (<code>0001.html</code>
+          is canvas 0), like the ALTO zip.
+        </li>
+      </ul>
+      <pre
+        id="hocr-example"
+        phx-no-curly-interpolation
+        class="overflow-x-auto rounded-lg bg-stone-900 p-4 text-xs leading-relaxed text-stone-100"
+      >
+# one page (canvas 0)
+curl -O <%= url(~p"/iiif/items/ITEM_ID/canvas/0/hocr.html") %>
+# every page of an item
+curl -O <%= url(~p"/items/ITEM_ID/hocr.zip") %> &amp;&amp; unzip ITEM_ID.hocr.zip
+# a page looks like
+&lt;div class="ocr_page" id="page_1" title="image &amp;quot;https://images.example.org/iiif/p1/full/4000,6000/0/default.jpg&amp;quot;; bbox 0 0 4000 6000; ppageno 0"&gt;
+&lt;div class="ocr_carea" id="block_1_1" title="bbox 100 100 3900 800"&gt;
+&lt;p class="ocr_par" id="par_1_1" lang="en" title="bbox 100 100 3900 800"&gt;Chapter One&lt;br/&gt;
+In the beginning&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;</pre>
     </section>
 
     <section id="lookup-api" class="space-y-3">
