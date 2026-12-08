@@ -560,25 +560,39 @@ defmodule GlamScribeWeb.DownloadControllerTest do
       assert [%{method: "PUT"}] = GlamScribe.S3Stub.requests(bucket)
     end
 
-    test ".jsonl to a client that takes gzip redirects with the JSON Lines headers", %{
-      collection: c
+    test ".jsonl to a client that takes gzip: the object passed through, gzip-encoded", %{
+      collection: c,
+      bucket: bucket,
+      id: id
     } do
-      stored(c)
+      # not a redirect: the bucket may not apply response-content-encoding
+      export = stored(c)
 
       conn =
         build_conn()
         |> put_req_header("accept-encoding", "gzip, br")
         |> get(~p"/collections/letters/pages.jsonl")
 
-      assert conn.status == 302
-      {_url, query} = location(conn)
-      assert signed?(query)
-      assert query["response-content-type"] == "application/x-ndjson; charset=utf-8"
-      assert query["response-content-encoding"] == "gzip"
-      assert query["response-content-disposition"] == ~s(attachment; filename="letters.jsonl")
+      assert conn.status == 200
+      assert conn.state == :chunked
+      assert header(conn, "content-type") == "application/x-ndjson; charset=utf-8"
+      assert header(conn, "content-encoding") == "gzip"
+      assert header(conn, "content-disposition") == ~s(attachment; filename="letters.jsonl")
       assert header(conn, "vary") =~ "accept-encoding"
-      assert header(conn, "content-encoding") == nil
-      assert header(conn, "cache-control") == "no-store"
+      assert header(conn, "etag") == ~s("#{binary_part(export.gz.sha256, 0, 32)}")
+      assert header(conn, "accept-ranges") == "none"
+      assert cors?(conn)
+      assert byte_size(conn.resp_body) == export.gz.bytes
+
+      records =
+        conn.resp_body
+        |> :zlib.gunzip()
+        |> String.split("\n", trim: true)
+        |> Enum.map(&Jason.decode!/1)
+
+      assert Enum.map(records, & &1["record_id"]) == ["#{id}/0", "#{id}/1"]
+      assert [%{method: "PUT"}, %{method: "GET"}] = GlamScribe.S3Stub.requests(bucket)
+      assert DownloadLimiter.usage() == %{total: 0, by_ip: %{}}
     end
 
     test "redirects take no download slot", %{collection: c} do

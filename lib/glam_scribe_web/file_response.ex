@@ -54,25 +54,39 @@ defmodule GlamScribeWeb.FileResponse do
   the send deadline for its `bytes` uncompressed. Memory stays at a chunk.
   """
   def send_gunzipped(conn, chunks, bytes) do
+    z = :zlib.open()
+    # windowBits 31: a gzip container
+    :ok = :zlib.inflateInit(z, 31)
+
+    try do
+      send_chunks(conn, chunks, bytes, &:zlib.inflate(z, &1))
+    after
+      :zlib.close(z)
+    end
+  end
+
+  @doc """
+  Send `chunks` (an enumerable of binaries, e.g. an object read from
+  storage) as they are, chunked, under the same send deadline as
+  `send_gunzipped/3`; `bytes` is the size sent, for the deadline. No byte
+  ranges. The caller sets the headers (`Content-Encoding: gzip` for
+  gzipped bytes sent as `.jsonl`).
+  """
+  def send_stream(conn, chunks, bytes), do: send_chunks(conn, chunks, bytes, & &1)
+
+  defp send_chunks(conn, chunks, bytes, transform) do
     conn = put_resp_header(conn, "accept-ranges", "none")
 
     with_deadline(bytes, fn ->
       conn = send_chunked(conn, 200)
-      z = :zlib.open()
-      # windowBits 31: a gzip container
-      :ok = :zlib.inflateInit(z, 31)
 
-      try do
-        Enum.reduce_while(chunks, conn, fn data, conn ->
-          case chunk(conn, :zlib.inflate(z, data)) do
-            {:ok, conn} -> {:cont, conn}
-            # the client went away
-            {:error, _} -> {:halt, conn}
-          end
-        end)
-      after
-        :zlib.close(z)
-      end
+      Enum.reduce_while(chunks, conn, fn data, conn ->
+        case chunk(conn, transform.(data)) do
+          {:ok, conn} -> {:cont, conn}
+          # the client went away
+          {:error, _} -> {:halt, conn}
+        end
+      end)
     end)
   end
 

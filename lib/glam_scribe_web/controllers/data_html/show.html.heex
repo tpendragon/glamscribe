@@ -76,9 +76,9 @@
                 <code>Content-Encoding: gzip</code>
                 (browsers, most HTTP libraries, <code>curl --compressed</code>) gets
                 <code>.jsonl</code>
-                gzip-encoded; others get it decompressed as it's sent. A download may redirect
-                to a short-lived storage URL, so follow redirects
-                (<code>curl -L</code>). The gzipped forms support byte ranges for resuming. Answers
+                gzip-encoded; others get it decompressed as it's sent. The <code>.jsonl.gz</code>
+                may redirect to a short-lived storage URL, so follow redirects
+                (<code>curl -L</code>); it supports byte ranges for resuming. Answers
                 <code>202</code>
                 with <code>Retry-After</code>
                 while a first export is prepared, and <code>429</code>

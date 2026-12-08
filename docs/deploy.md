@@ -22,7 +22,7 @@ CI builds the image on every pull request and pushes it to
 | `POOL_SIZE` | no | database connections |
 | `ECTO_IPV6` | no | `true` to reach Postgres over IPv6 (fly) |
 | `IMAGE_CACHE_DIR` | no | IIIF image cache, default `/tmp/glam_scribe/images` |
-| `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION` | no | S3-compatible bucket (Tigris on fly, set by `fly storage create`) for the bulk downloads, which then redirect to short-lived presigned URLs; all or none (some but not all stops the app at boot) |
+| `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION` | no | S3-compatible bucket (Tigris on fly, set by `fly storage create`) for the bulk downloads (`.jsonl.gz` then redirects to short-lived presigned URLs); all or none (some but not all stops the app at boot) |
 | `COLLECTION_EXPORTS_DIR` | no | where bulk downloads are written before upload, or kept without a bucket; default `/tmp/glam_scribe/exports` |
 | `CLIENT_IP_HEADER` | no | header with the real client IP behind the proxy (per-client download limits), default `fly-client-ip`; set it empty when not behind a proxy that always sets it |
 | `OCR_VOLUNTEER_REGISTRATION` | no | anyone may register at `/contribute`; `closed` turns that off |
@@ -80,9 +80,11 @@ Bulk downloads (`/collections/<slug>/pages.jsonl`,
 `/institutions/<domain>/pages.jsonl`) are gzipped files written by the
 `:exports` Oban queue and uploaded to a Tigris bucket (`fly storage create`
 sets `BUCKET_NAME` and the `AWS_*` secrets); what the current file is lives
-on the collection's or institution's row. Downloads redirect to presigned
-bucket URLs valid for ten minutes, except `.jsonl` for a client that doesn't
-accept gzip, which the app fetches and decompresses as it sends. They
+on the collection's or institution's row. `.jsonl.gz` downloads redirect to
+presigned bucket URLs valid for ten minutes. `.jsonl` downloads are fetched
+from the bucket by the app and sent gzip-encoded, or decompressed for a
+client that doesn't accept gzip (the bucket can't be relied on to apply
+`response-content-encoding`). They
 survive deploys; until a first one exists clients get a `202` with
 `Retry-After`. Without the bucket variables they are files in
 `COLLECTION_EXPORTS_DIR` on one machine's disk, sent from there.

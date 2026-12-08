@@ -7,7 +7,7 @@ defmodule GlamScribe.ExportStore do
       (`:collection_exports_dir`), sent from disk. Dev, test, and any
       deployment without object storage.
     * `GlamScribe.ExportStore.S3`: an S3-compatible bucket (Tigris on Fly).
-      Downloads redirect to short-lived presigned URLs; every machine sees
+      `.jsonl.gz` downloads redirect to short-lived presigned URLs; every machine sees
       the same objects.
 
   Chosen at boot (`setup!/0`, from `GlamScribe.Application`): S3 when

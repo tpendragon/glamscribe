@@ -27,12 +27,11 @@ defmodule GlamScribeWeb.DownloadController do
   are answered from the row, before anything else. Where the file is
   (`GlamScribe.ExportStore`) decides how it is sent:
 
-    * object storage: a gzipped response (`.jsonl.gz`, or `.jsonl` to a
-      client that accepts gzip) is a `302` to a short-lived presigned URL
-      whose `response-*` overrides give the headers this app would have
-      sent; the bucket serves it, byte ranges included. A client that
-      doesn't accept gzip gets the object fetched and decompressed through
-      the app.
+    * object storage: `.jsonl.gz` is a `302` to a short-lived presigned
+      URL (its filename a `response-content-disposition` override); the
+      bucket serves it, byte ranges included. `.jsonl` is the object
+      fetched through the app, sent as it is with `Content-Encoding: gzip`
+      to a client that accepts gzip, else decompressed.
     * local disk: `send_file` with byte ranges, or decompressed as it's sent.
 
   Whatever the app sends itself takes a `GlamScribeWeb.DownloadLimiter`
@@ -209,15 +208,20 @@ defmodule GlamScribeWeb.DownloadController do
         send_resp(conn, 304, "")
 
       not gzip? ->
-        limited(conn, fn -> send_decompressed(conn, key, export.jsonl.bytes) end)
+        limited(conn, fn -> send_stored(conn, key, export.jsonl.bytes, :gunzip) end)
 
       true ->
-        case ExportStore.location(key) do
-          {:file, path} ->
+        case {ExportStore.location(key), format} do
+          {{:file, path}, _} ->
             limited(conn, fn -> FileResponse.send(conn, path, export.gz.bytes, etag) end)
 
-          :remote ->
-            redirect_to_store(conn, key, format, filename)
+          # The bucket can't be relied on to apply Content-Encoding and
+          # Content-Type overrides, so a gzipped .jsonl passes through us.
+          {:remote, :jsonl} ->
+            limited(conn, fn -> send_stored(conn, key, export.gz.bytes, :as_is) end)
+
+          {:remote, :gz} ->
+            redirect_to_store(conn, key, filename)
         end
     end
   end
@@ -229,10 +233,13 @@ defmodule GlamScribeWeb.DownloadController do
     end
   end
 
-  defp send_decompressed(conn, key, bytes) do
+  defp send_stored(conn, key, bytes, how) do
     case ExportStore.stream(key) do
-      {:ok, chunks} ->
+      {:ok, chunks} when how == :gunzip ->
         FileResponse.send_gunzipped(conn, chunks, bytes)
+
+      {:ok, chunks} ->
+        FileResponse.send_stream(conn, chunks, bytes)
 
       {:error, e} ->
         Logger.warning("reading export #{key} failed: #{inspect(e)}")
@@ -240,22 +247,12 @@ defmodule GlamScribeWeb.DownloadController do
     end
   end
 
-  # The bucket serves the gzipped bytes, with the headers we'd have sent
-  # (S3 GetObject response-* overrides, part of the signature). The URL
+  # The bucket serves the .jsonl.gz, a plain gzip file as stored
+  # (Content-Type application/gzip from the upload), the filename asked
+  # for with a response-content-disposition override (signed). The URL
   # expires, so the redirect itself is never cached.
-  defp redirect_to_store(conn, key, format, filename) do
-    overrides =
-      [{"response-content-disposition", disposition_value("attachment", filename)}] ++
-        case format do
-          :gz ->
-            []
-
-          :jsonl ->
-            [
-              {"response-content-type", "#{@jsonl}; charset=utf-8"},
-              {"response-content-encoding", "gzip"}
-            ]
-        end
+  defp redirect_to_store(conn, key, filename) do
+    overrides = [{"response-content-disposition", disposition_value("attachment", filename)}]
 
     conn
     |> clear_representation()
