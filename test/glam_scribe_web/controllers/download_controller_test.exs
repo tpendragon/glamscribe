@@ -287,15 +287,18 @@ defmodule GlamScribeWeb.DownloadControllerTest do
       assert get(build_conn(), ~p"/collections/greek-papers/pages.jsonl").status == 200
     end
 
-    test "serves the export file: every finished page, schema-valid", %{id: id, collection: c} do
+    test "a client that doesn't take gzip gets it decompressed as it's sent: every finished page, schema-valid",
+         %{id: id, collection: c} do
       export = exported(c)
 
       conn = get(build_conn(), ~p"/collections/greek-papers/pages.jsonl")
       assert conn.status == 200
-      assert conn.state == :file
+      assert conn.state == :chunked
       assert header(conn, "content-type") == "application/x-ndjson; charset=utf-8"
       assert header(conn, "content-disposition") == ~s(attachment; filename="greek-papers.jsonl")
-      assert header(conn, "accept-ranges") == "bytes"
+      assert header(conn, "content-encoding") == nil
+      assert header(conn, "vary") =~ "accept-encoding"
+      assert header(conn, "accept-ranges") == "none"
       assert header(conn, "x-records") == "3"
       assert header(conn, "cache-control") == "public, max-age=300"
       assert header(conn, "etag") == ~s("#{binary_part(export.jsonl.sha256, 0, 32)}")
@@ -305,11 +308,43 @@ defmodule GlamScribeWeb.DownloadControllerTest do
 
       assert cors?(conn)
       assert header(conn, "access-control-expose-headers") =~ "content-range"
+      assert byte_size(conn.resp_body) == export.jsonl.bytes
 
       records = conn.resp_body |> String.split("\n", trim: true) |> Enum.map(&Jason.decode!/1)
       assert Enum.map(records, & &1["record_id"]) == ["#{id}/0", "#{id}/1", "other-item/0"]
       for r <- records, do: assert(JSONSchema.validate(@schema, r) == :ok)
       refute conn.resp_body =~ "alice"
+    end
+
+    test "a client that takes gzip gets the stored file, gzip-encoded, with ranges", %{
+      collection: c
+    } do
+      export = exported(c)
+
+      conn =
+        build_conn()
+        |> put_req_header("accept-encoding", "gzip, deflate, br")
+        |> get(~p"/collections/greek-papers/pages.jsonl")
+
+      assert conn.status == 200
+      assert conn.state == :file
+      assert header(conn, "content-type") == "application/x-ndjson; charset=utf-8"
+      assert header(conn, "content-encoding") == "gzip"
+      assert header(conn, "vary") =~ "accept-encoding"
+      assert header(conn, "accept-ranges") == "bytes"
+      # its own ETag: a different representation from the decompressed one
+      assert header(conn, "etag") == ~s("#{binary_part(export.gz.sha256, 0, 32)}")
+      assert conn.resp_body == File.read!(export.gz.path)
+      assert byte_size(:zlib.gunzip(conn.resp_body)) == export.jsonl.bytes
+
+      # q=0 refuses it
+      refused =
+        build_conn()
+        |> put_req_header("accept-encoding", "gzip;q=0")
+        |> get(~p"/collections/greek-papers/pages.jsonl")
+
+      assert header(refused, "content-encoding") == nil
+      assert refused.state == :chunked
     end
 
     test "gzipped variant", %{collection: c} do
@@ -322,7 +357,8 @@ defmodule GlamScribeWeb.DownloadControllerTest do
                ~s(attachment; filename="greek-papers.jsonl.gz")
 
       assert header(conn, "etag") == ~s("#{binary_part(export.gz.sha256, 0, 32)}")
-      assert :zlib.gunzip(conn.resp_body) == File.read!(export.jsonl.path)
+      assert conn.resp_body == File.read!(export.gz.path)
+      assert header(conn, "vary") == nil
     end
 
     test "conditional GET: ETag and Last-Modified give 304s", %{collection: c} do
@@ -368,9 +404,9 @@ defmodule GlamScribeWeb.DownloadControllerTest do
 
     test "byte ranges", %{collection: c} do
       export = exported(c)
-      full = File.read!(export.jsonl.path)
+      full = File.read!(export.gz.path)
       size = byte_size(full)
-      path = ~p"/collections/greek-papers/pages.jsonl"
+      path = ~p"/collections/greek-papers/pages.jsonl.gz"
       etag = build_conn() |> get(path) |> header("etag")
 
       conn = build_conn() |> put_req_header("range", "bytes=0-9") |> get(path)
@@ -478,8 +514,9 @@ defmodule GlamScribeWeb.DownloadControllerTest do
 
     test "no database connection is held while a download is sent", %{collection: c} do
       exported(c)
+      # decompressed as it's sent
       SendProbe.get(@endpoint, ~p"/collections/greek-papers/pages.jsonl")
-      assert_received {:send_probe, :send_file, %{checked_out: false, in_transaction: false}}
+      assert_received {:send_probe, :chunk, %{checked_out: false, in_transaction: false}}
 
       SendProbe.get(@endpoint, ~p"/collections/greek-papers/pages.jsonl.gz")
       assert_received {:send_probe, :send_file, %{checked_out: false, in_transaction: false}}

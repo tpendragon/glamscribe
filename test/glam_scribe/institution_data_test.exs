@@ -123,10 +123,10 @@ defmodule GlamScribe.InstitutionDataTest do
       assert {:ok, export} = CollectionExports.generate(inst)
       assert export.records == 2 and export.items == 2
 
-      lines = export.jsonl.path |> File.read!() |> String.split("\n", trim: true)
+      lines = export.gz.path |> File.read!() |> :zlib.gunzip() |> String.split("\n", trim: true)
       assert length(lines) == 2
       assert Enum.all?(lines, &(Jason.decode!(&1)["text"] =~ "A Book"))
-      assert Path.basename(export.jsonl.path) =~ ~r/^institution-#{inst.id}-/
+      assert Path.basename(export.gz.path) =~ ~r/^institution-#{inst.id}-/
 
       meta = Path.join(CollectionExports.dir(), "institution-#{inst.id}.json")
 

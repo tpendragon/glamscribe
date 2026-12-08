@@ -54,11 +54,16 @@ defmodule GlamScribe.CollectionExportsTest do
   end
 
   describe "generate/2" do
-    test "writes the records as JSON Lines and gzip, with metadata", %{collection: c, item: item} do
+    test "writes the records as gzipped JSON Lines only, with metadata", %{
+      collection: c,
+      item: item,
+      dir: dir
+    } do
       assert CollectionExports.current(c) == :none
       assert {:ok, export} = CollectionExports.generate(c)
 
-      body = File.read!(export.jsonl.path)
+      gz = File.read!(export.gz.path)
+      body = :zlib.gunzip(gz)
       records = body |> String.split("\n", trim: true) |> Enum.map(&Jason.decode!/1)
 
       assert Enum.map(records, & &1["record_id"]) == [
@@ -74,8 +79,10 @@ defmodule GlamScribe.CollectionExportsTest do
       assert export.jsonl.bytes == byte_size(body)
       assert export.jsonl.sha256 == sha(body)
 
-      gz = File.read!(export.gz.path)
-      assert :zlib.gunzip(gz) == body
+      # no uncompressed copy on disk
+      assert dir |> File.ls!() |> Enum.sort() ==
+               Enum.sort(["collection-#{c.id}.json", Path.basename(export.gz.path)])
+
       assert export.gz.bytes == byte_size(gz)
       assert export.gz.sha256 == sha(gz)
 
@@ -87,7 +94,7 @@ defmodule GlamScribe.CollectionExportsTest do
       put_env(CollectionExports, batch_size: 1)
       {:ok, small} = CollectionExports.generate(c, force: true)
       assert small.jsonl.sha256 == big.jsonl.sha256
-      assert small.jsonl.path != big.jsonl.path
+      assert small.gz.path != big.gz.path
     end
 
     test "unchanged records write nothing; changes write a new generation", %{
@@ -102,16 +109,15 @@ defmodule GlamScribe.CollectionExportsTest do
       {:ok, second} = CollectionExports.generate(c)
       assert second.jsonl.sha256 != first.jsonl.sha256
       # the previous generation is kept for requests already under way
-      assert File.exists?(first.jsonl.path)
+      assert File.exists?(first.gz.path)
 
       touch_page(item, "third")
       {:ok, third} = CollectionExports.generate(c)
-      refute File.exists?(first.jsonl.path)
       refute File.exists?(first.gz.path)
-      assert File.exists?(second.jsonl.path)
+      assert File.exists?(second.gz.path)
 
       files = dir |> File.ls!() |> Enum.sort()
-      assert length(files) == 5
+      assert length(files) == 3
       assert "collection-#{c.id}.json" in files
       assert Path.basename(third.gz.path) in files
     end

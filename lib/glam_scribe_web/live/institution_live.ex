@@ -202,9 +202,11 @@ defmodule GlamScribeWeb.InstitutionLive do
             Keep a copy up to date
           </h2>
           <p class="max-w-2xl text-sm leading-relaxed text-stone-600">
-            A list of {@institution.name}'s items whose text is new or has changed, oldest first,
-            in the IIIF Change Discovery format: a nightly job reads it back from the end until
-            it reaches its last run, and fetches only those items.
+            If you keep your own copy of the text, you don't need to download everything again
+            to stay current. This address lists {@institution.name}'s items whose text is new or
+            has changed, with the time of each change, in the IIIF Change Discovery format. A
+            scheduled job on your side (nightly, say) can read it, pick out the items that changed
+            since it last ran, and fetch only those.
             <.link
               navigate={~p"/data#change-discovery"}
               class="text-amber-800 underline-offset-2 hover:underline"

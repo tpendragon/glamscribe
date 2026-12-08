@@ -168,9 +168,14 @@ defmodule GlamScribeWeb.DownloadController do
   # a request Fly already replayed isn't sent on again (no loops)
   defp replayed?(conn), do: get_req_header(conn, "fly-replay-src") != []
 
+  # The export is stored gzipped only (GlamScribe.CollectionExports). A
+  # `.jsonl` download is that file with `Content-Encoding: gzip` when the
+  # client accepts it (ranges over the gzipped bytes), else decompressed as
+  # it's sent; each representation has its own ETag.
   defp send_export(conn, slug, export, format) do
-    file = Map.fetch!(export, format)
-    etag = ~s("#{binary_part(file.sha256, 0, 32)}")
+    gzip? = format == :gz or FileResponse.gzip_ok?(conn)
+    sha = if gzip?, do: export.gz.sha256, else: export.jsonl.sha256
+    etag = ~s("#{binary_part(sha, 0, 32)}")
 
     {type, charset, filename} =
       case format do
@@ -184,12 +189,22 @@ defmodule GlamScribeWeb.DownloadController do
       |> disposition("attachment", filename)
       |> put_resp_header("x-records", to_string(export.records))
       |> Freshness.put_validators(etag, export.generated_at, "public, max-age=300")
+      |> then(fn conn ->
+        if format == :jsonl, do: put_resp_header(conn, "vary", "accept-encoding"), else: conn
+      end)
+      |> then(fn conn ->
+        if format == :jsonl and gzip?,
+          do: put_resp_header(conn, "content-encoding", "gzip"),
+          else: conn
+      end)
 
     if Freshness.not_modified?(conn, etag, export.generated_at) do
       send_resp(conn, 304, "")
     else
       case DownloadLimiter.with_slot(ClientIP.get(conn), fn ->
-             FileResponse.send(conn, file.path, file.bytes, etag)
+             if gzip?,
+               do: FileResponse.send(conn, export.gz.path, export.gz.bytes, etag),
+               else: FileResponse.send_gunzipped(conn, export.gz.path, export.jsonl.bytes)
            end) do
         {:ok, conn} -> conn
         {:error, _full} -> too_many(conn)

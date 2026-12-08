@@ -45,6 +45,71 @@ defmodule GlamScribeWeb.FileResponse do
     end
   end
 
+  @doc """
+  Send gzip file `path` decompressed, as it is read (for a client that
+  doesn't accept `Content-Encoding: gzip`): chunked, no byte ranges, under
+  the send deadline for its `bytes` uncompressed. Memory stays at a chunk.
+  """
+  def send_gunzipped(conn, path, bytes) do
+    conn = put_resp_header(conn, "accept-ranges", "none")
+
+    with_deadline(bytes, fn ->
+      conn = send_chunked(conn, 200)
+      z = :zlib.open()
+      # windowBits 31: a gzip container
+      :ok = :zlib.inflateInit(z, 31)
+
+      try do
+        File.open!(path, [:read, :raw, :binary], &gunzip(conn, &1, z))
+      after
+        :zlib.close(z)
+      end
+    end)
+  end
+
+  @chunk 64 * 1024
+
+  defp gunzip(conn, file, z) do
+    case :file.read(file, @chunk) do
+      {:ok, data} ->
+        case chunk(conn, :zlib.inflate(z, data)) do
+          {:ok, conn} -> gunzip(conn, file, z)
+          # the client went away
+          {:error, _} -> conn
+        end
+
+      :eof ->
+        conn
+    end
+  end
+
+  @doc """
+  Whether the request accepts `Content-Encoding: gzip` (`gzip` or `*`
+  listed without `q=0`).
+
+      iex> conn = Plug.Test.conn(:get, "/")
+      iex> GlamScribeWeb.FileResponse.gzip_ok?(conn)
+      false
+      iex> GlamScribeWeb.FileResponse.gzip_ok?(Plug.Conn.put_req_header(conn, "accept-encoding", "br, gzip;q=0.8"))
+      true
+      iex> GlamScribeWeb.FileResponse.gzip_ok?(Plug.Conn.put_req_header(conn, "accept-encoding", "*, gzip;q=0"))
+      false
+      iex> GlamScribeWeb.FileResponse.gzip_ok?(Plug.Conn.put_req_header(conn, "accept-encoding", "*"))
+      true
+  """
+  def gzip_ok?(conn) do
+    codings =
+      for header <- get_req_header(conn, "accept-encoding"),
+          part <- String.split(header, ","),
+          [name | params] = part |> String.split(";") |> Enum.map(&String.trim/1),
+          into: %{} do
+        q = Enum.find_value(params, "1", fn p -> with "q=" <> v <- p, do: v, else: (_ -> nil) end)
+        {String.downcase(name), not String.match?(q, ~r/^0(\.0*)?$/)}
+      end
+
+    Map.get(codings, "gzip", Map.get(codings, "*", false))
+  end
+
   defp range(conn, size, etag) do
     with [spec] <- get_req_header(conn, "range"),
          true <- if_range_ok?(conn, etag) do

@@ -22,10 +22,15 @@ defmodule GlamScribe.CollectionExports do
   at a volume to keep exports across deploys — they are regenerated on
   demand otherwise):
 
-      collection-<id>-<generation>.jsonl      the records
-      collection-<id>-<generation>.jsonl.gz   the same, gzipped
+      collection-<id>-<generation>.jsonl.gz   the records, gzipped
       collection-<id>.json                    metadata of the current generation
       institution-<id>-...                    the same, for an institution
+
+  Only the gzipped file is kept (about a fifth of the size): a `.jsonl`
+  download is the same file sent with `Content-Encoding: gzip` to a client
+  that accepts it, and decompressed as it is sent to one that doesn't
+  (`GlamScribeWeb.DownloadController`). The metadata keeps the uncompressed
+  size and SHA-256 too, for that response's validators.
 
   The metadata (sizes, SHA-256s, record count, generation time and a
   fingerprint of the records' inputs) is written last, by atomic rename,
@@ -92,13 +97,14 @@ defmodule GlamScribe.CollectionExports do
   generated, or its files are gone, e.g. a fresh tmp dir after a deploy).
 
   `export`: `%{records:, items:, generated_at: NaiveDateTime, fingerprint:,
-  jsonl: %{path:, bytes:, sha256:}, gz: %{path:, bytes:, sha256:}}`.
+  jsonl: %{bytes:, sha256:}, gz: %{path:, bytes:, sha256:}}` (`jsonl`: the
+  records uncompressed, which are not on disk).
   """
   def current(target) do
     with {:ok, raw} <- File.read(meta_path(target(target))),
          {:ok, meta} <- Jason.decode(raw),
          {:ok, export} <- from_meta(meta),
-         true <- File.regular?(export.jsonl.path) and File.regular?(export.gz.path) do
+         true <- File.regular?(export.gz.path) do
       {:ok, export}
     else
       _ -> :none
@@ -113,7 +119,7 @@ defmodule GlamScribe.CollectionExports do
          items: m["items"],
          fingerprint: m["fingerprint"],
          generated_at: at,
-         jsonl: file_meta(j),
+         jsonl: %{bytes: j["bytes"], sha256: j["sha256"]},
          gz: file_meta(g)
        }}
     end
@@ -228,15 +234,13 @@ defmodule GlamScribe.CollectionExports do
 
     generation = "#{System.os_time(:millisecond)}-#{System.unique_integer([:positive])}"
     base = "#{key(target(c))}-#{generation}"
-    jsonl = Path.join(dir, base <> ".jsonl")
     gz = Path.join(dir, base <> ".jsonl.gz")
     tmp = &(&1 <> ".tmp")
 
     generated_at = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
 
     try do
-      stats = write_files(item_ids, tmp.(jsonl), tmp.(gz))
-      File.rename!(tmp.(jsonl), jsonl)
+      stats = write_file(item_ids, tmp.(gz))
       File.rename!(tmp.(gz), gz)
 
       meta =
@@ -247,7 +251,6 @@ defmodule GlamScribe.CollectionExports do
           "fingerprint" => fingerprint,
           "generated_at" => NaiveDateTime.to_iso8601(generated_at),
           "jsonl" => %{
-            "file" => Path.basename(jsonl),
             "bytes" => stats.bytes,
             "sha256" => stats.sha
           },
@@ -261,16 +264,15 @@ defmodule GlamScribe.CollectionExports do
       meta_path = meta_path(target(c))
       File.write!(tmp.(meta_path), Jason.encode!(meta))
       File.rename!(tmp.(meta_path), meta_path)
-      prune(target(c), [jsonl, gz] ++ files_of(previous))
+      prune(target(c), [gz | files_of(previous)])
       current(c)
     after
-      File.rm(tmp.(jsonl))
       File.rm(tmp.(gz))
     end
   end
 
-  defp write_files(item_ids, jsonl_path, gz_path) do
-    {:ok, out} = :file.open(jsonl_path, [:write, :raw, :binary])
+  # the records, gzipped, to `gz_path`; their uncompressed size and hash counted on the way
+  defp write_file(item_ids, gz_path) do
     {:ok, gz_out} = :file.open(gz_path, [:write, :raw, :binary])
     z = :zlib.open()
     # windowBits 31: a gzip container
@@ -290,7 +292,6 @@ defmodule GlamScribe.CollectionExports do
         |> Dataset.record_batches(config(:batch_size, 500))
         |> Enum.reduce(acc, fn batch, acc ->
           data = batch |> Enum.map(&[Jason.encode_to_iodata!(&1), ?\n]) |> IO.iodata_to_binary()
-          :ok = :file.write(out, data)
 
           acc
           |> Map.update!(:records, &(&1 + length(batch)))
@@ -308,7 +309,6 @@ defmodule GlamScribe.CollectionExports do
       }
     after
       :zlib.close(z)
-      :file.close(out)
       :file.close(gz_out)
     end
   end
@@ -327,7 +327,7 @@ defmodule GlamScribe.CollectionExports do
   defp about(%Collection{} = c), do: %{"collection_id" => c.id, "slug" => c.slug}
   defp about(%Institution{} = i), do: %{"institution_id" => i.id, "domain" => i.domain}
 
-  defp files_of({:ok, export}), do: [export.jsonl.path, export.gz.path]
+  defp files_of({:ok, export}), do: [export.gz.path]
   defp files_of(:none), do: []
 
   # drop this target's generations other than the current and previous one
