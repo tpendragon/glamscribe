@@ -5,7 +5,7 @@
 //     node bench/serve.mjs 8790 &
 //   MODEL=tpendragon/LightOnOCR-3-1B-ONNX node bench/pipeline.mjs 8790 <label>
 //
-// Times each page from the worker's log: the read ("N tokens in X s") and
+// Times each page from the worker's log: the read ("Read a page in X seconds") and
 // the wall time between consecutive submitted pages, after the first (which
 // carries the model load). Writes results/pipeline_<label>.json.
 import fs from "node:fs";
@@ -32,7 +32,7 @@ if (done.error) throw new Error(done.error);
 
 // one "submitted" moment per page: the worker's result message
 const results = done.results.map((r) => ({ page_id: r.page_id, read_ms: Math.round(r.timings.elapsed_ms), tokens: r.timings.new_tokens }));
-const reads = log.filter((l) => /: \d+ tokens in [\d.]+ s/.test(l.text)).map((l) => l.at);
+const reads = log.filter((l) => /^Read a page in [\d.]+ seconds/.test(l.text)).map((l) => l.at);
 // wall time from one page's read ending to the next page's read ending
 const gaps = reads.slice(1).map((t, i) => t - reads[i]);
 const steady = results.slice(1);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OCR volunteer worker</title>
+<title>GlamScribe worker test page (developers)</title>
 <style>
   body { font: 15px/1.5 system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; color: #222; }
   label { display: block; margin: .4rem 0; }
@@ -13,26 +13,28 @@
 </style>
 </head>
 <body>
-<h1>OCR volunteer worker (spike)</h1>
-<p>Leases pages from the coordinator, OCRs them in this browser, and posts the text back.
-  The model (~650 MB) downloads once and is cached by the browser.</p>
+<h1>GlamScribe worker test page (developers)</h1>
+<p>A test page for the in-browser worker: it takes pages from a server, reads them in this
+  browser and sends the text back. The fields start out pointing at the benchmark's stub
+  server. The model downloads once and the browser keeps it.</p>
+<p><strong>To volunteer, use the <a href="/contribute">Contribute page</a> instead.</strong></p>
 
 <form id="cfg">
-  <label>Coordinator <input name="coordinator" value="/stub"></label>
+  <label>Server <input name="coordinator" value="/stub"></label>
   <label>Token <input name="token" value="spike-token"></label>
   <label>Model
     <select name="model">
-      <option value="tpendragon/LightOnOCR-3-1B-ONNX">LightOnOCR-3 1B (730 MB, ~7 GB memory)</option>
-      <option value="tpendragon/LightOnOCR-3-4B-ONNX">LightOnOCR-3 4B (3.3 GB, ~18 GB memory)</option>
-      <option value="tpendragon/Nemotron-3.5-Parse-ONNX">Nemotron Parse 0.6B, modern Greek (470 MB, ~3 GB memory)</option>
-      <option value="tpendragon/kraken-ppocrv6-medium-ONNX">Kraken PP-OCRv6, manuscripts (110 MB, ~3 GB memory)</option>
-      <option value="tpendragon/chandra-ocr-2-ONNX">Chandra OCR 2, Hebrew print (3.3 GB, ~15 GB memory)</option>
+      <option value="tpendragon/LightOnOCR-3-1B-ONNX">LightOnOCR-3 1B (730 MB download, ~4 GB memory)</option>
+      <option value="tpendragon/LightOnOCR-3-4B-ONNX">LightOnOCR-3 4B (3.3 GB download, ~12 GB memory)</option>
+      <option value="tpendragon/Nemotron-3.5-Parse-ONNX">Nemotron Parse 0.6B, modern Greek (470 MB download, ~3 GB memory)</option>
+      <option value="tpendragon/kraken-ppocrv6-medium-ONNX">Kraken PP-OCRv6, manuscripts (110 MB download, ~3 GB memory)</option>
+      <option value="tpendragon/chandra-ocr-2-ONNX">Chandra OCR 2 (3.3 GB download, ~12 GB memory)</option>
     </select>
   </label>
   <label>Device
     <select name="device"><option>webgpu</option><option>wasm</option></select>
   </label>
-  <label><input type="checkbox" name="once" checked style="width:auto"> stop when there is no more work</label>
+  <label><input type="checkbox" name="once" checked style="width:auto"> Stop when there is no more work</label>
   <button id="start">Start</button>
 </form>
 
@@ -65,10 +67,10 @@
       if (data.type === "log") log(data.msg);
       if (data.type === "result") {
         window.__results.push(data);
-        log(`submitted page ${data.page_id}: HTTP ${data.status} ${JSON.stringify(data.body)}`);
+        log(`Sent page ${data.page_id}: HTTP ${data.status} ${JSON.stringify(data.body)}`);
       }
-      if (data.type === "error") { log("ERROR " + data.msg); window.__done = { error: data.msg }; }
-      if (data.type === "done") { log("done"); window.__done = { results: window.__results }; }
+      if (data.type === "error") { log("Stopped: " + data.msg); window.__done = { error: data.msg }; }
+      if (data.type === "done") { log("Done"); window.__done = { results: window.__results }; }
     };
 
     spawn({

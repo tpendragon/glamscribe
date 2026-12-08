@@ -72,8 +72,8 @@ export async function pageImage(service, side, pageId, hosts = null, get = fetch
     return got;
   } catch (e) {
     const minutes = hosts?.failed(service);
-    say(`skipped page ${pageId}: ${e?.message || e}` +
-        (minutes ? `; trying other libraries' pages for ${minutes} min` : ""));
+    say(`Skipped a page whose picture couldn't be loaded: ${e?.message || e}` +
+        (minutes ? `; reading other institutions' pages for ${minutes} ${minutes === 1 ? "minute" : "minutes"}` : ""));
     await pause(5_000);
     return null;
   }
@@ -86,7 +86,7 @@ async function polite(request, tries = 5) {
     const res = await request();
     if (res.status !== 429 || i >= tries) return res;
     const secs = parseInt(res.headers.get("retry-after"), 10) || 60;
-    say(`the coordinator asked us to slow down; waiting ${secs} s`);
+    say(`The server asked us to slow down; waiting ${secs} seconds`);
     await sleep(secs * 1000);
   }
 }
@@ -103,7 +103,7 @@ export function loadProgress(label, report = say, now = Date.now, every = 3000) 
     if (now() - last < every) return;
     last = now();
     const mb = (b) => Math.round(b / 1e6);
-    report(`loading ${label}: ${Math.floor(e.progress)}% (${mb(e.loaded)} of ${mb(e.total)} MB)`);
+    report(`Loading ${label}: ${Math.floor(e.progress)}% (${mb(e.loaded)} of ${mb(e.total)} MB)`);
   };
 }
 
@@ -160,7 +160,7 @@ export async function supervise(cfg, go = run, pause = sleep) {
     }
     const failures = state.progressed ? 1 : (cfg.failures || 0) + 1;
     const wait = backoffMs(failures);
-    say(`something went wrong (${e?.message || e}); starting again in ${Math.round(wait / 1000)} s`);
+    say(`Something went wrong (${e?.message || e}); starting again in ${Math.round(wait / 1000)} seconds`);
     await pause(wait);
     postMessage({ type: "restart", cfg: { ...cfg, resume: null, failures } });
   }
@@ -194,7 +194,7 @@ async function getScript() {
       script = await import("./script.js");
       await script.loadScript("wasm", PAGE_MODELS);
     } catch (e) {
-      say(`script model unavailable (${e.message || e}); using the page classifier alone`);
+      say(`Couldn't load the script model (${e.message || e}); sorting with the page classifier alone`);
       script = null;
     }
   }
@@ -335,7 +335,7 @@ export async function letGo(ocr) {
   try {
     await ocr?.dispose?.();
   } catch (e) {
-    say(`couldn't release the old model (${e?.message || e})`);
+    say(`Couldn't release the old model (${e?.message || e})`);
   }
   return null;
 }
@@ -452,7 +452,7 @@ async function run(cfg, state = {}) {
     ahead = null;
     // the site has newer worker code: restart to load it (between pages)
     if (!resumed && !early && version.changed()) {
-      say("the site's volunteer code was updated; restarting to load it");
+      say("The site's volunteer code was updated; restarting to load it");
       postMessage({ type: "restart", cfg: { ...cfg, resume: null, failures: 0 } });
       return;
     }
@@ -464,8 +464,8 @@ async function run(cfg, state = {}) {
       // let the old model go (its GPU memory too); the next OCR task loads the new one
       ocr = await letGo(ocr);
       postMessage({ type: "hosting", model: hosting });
-      say(hosting ? `pages are waiting for ${MODELS[hosting].label}; hosting it`
-                  : "no pages need a model you run; sorting pages instead");
+      say(hosting ? `Pages are waiting for ${MODELS[hosting].label}; loading it`
+                  : "No pages need the models you chose; sorting pages instead");
     }
 
     // 2. lease: reading work for what we host, else a page to sort
@@ -474,21 +474,21 @@ async function run(cfg, state = {}) {
       const lease = await post("/api/v1/leases", leaseBody());
       if (lease.status === 204) {
         if (once) break;
-        say("nothing to do right now; checking again in 30 s");
+        say("Nothing to do right now; checking again in 30 seconds");
         await sleep(30_000);
         continue;
       }
       if (lease.status === 429) continue; // still limited after waiting: start over
       if (lease.status === 401 || lease.status === 403) {
-        throw new Fatal(`the coordinator refused this browser's token (HTTP ${lease.status}); reload the page to get a new one`);
+        throw new Fatal(`GlamScribe no longer accepts this browser's token. Reload the page to join again with a new name (HTTP ${lease.status})`);
       }
-      if (!lease.ok) throw new Error(`lease failed: HTTP ${lease.status}`);
+      if (!lease.ok) throw new Error(`couldn't get a page from the server (error ${lease.status})`);
       unit = await lease.json();
     }
 
     if (unit.task === "route") {
       // 3a. pick the model for the page: the router wants a 512 px image
-      say(`sorting page ${unit.page_id}`);
+      say("Sorting a page…");
       const small = await pageImage(unit.image_service, fitSide(512, unit.width, unit.height), unit.page_id, hosts);
       if (!small) continue;
       const img = await createImageBitmap(small.blob);
@@ -511,7 +511,7 @@ async function run(cfg, state = {}) {
           raw.layout = { width: l.width, height: l.height,
                          regions: l.regions.map(({ bbox, label, score }) => ({ bbox, label, score })) };
         } catch (e) {
-          say(`layout failed (${e?.message || e}); sorting without the table/TOC check`);
+          say(`Couldn't find the page's blocks (${e?.message || e}); sorting without the table check`);
         }
       }
       const res = await post(`/api/v1/leases/${unit.page_id}`, { task: "route", raw });
@@ -524,7 +524,7 @@ async function run(cfg, state = {}) {
     // 3b. read it with the model we're hosting
     if (!ocr) {
       const dtype = MODELS[hosting].dtype[device];
-      say(`loading ${MODELS[hosting].label} (first time downloads it)…`);
+      say(`Loading ${MODELS[hosting].label} (the first time, this downloads it)…`);
       const runner = MODELS[hosting].runner;
       ocr = runner === "nemotron"
         ? await (await import("./nemotron.js")).loadNemotron({ device, dtype, localOnly: false })
@@ -533,15 +533,14 @@ async function run(cfg, state = {}) {
         // the coordinator's copy if it serves one, else the Hugging Face CDN
         : await loadOcr({ model: hosting, device, dtype, localOnly: false,
             progress: loadProgress(MODELS[hosting].label.split(" (")[0]) });
-      say(`model ready in ${(ocr.load_ms / 1000).toFixed(1)} s`);
+      say(`Model ready in ${(ocr.load_ms / 1000).toFixed(1)} seconds`);
     }
     const prep = early?.unit === unit && early.prep !== undefined ? early.prep : await prepare(unit);
     if (!prep) continue;
     const { read, regionMode, tileMode, pageSide, fix, bitmap, up } = prep;
     const { blob: image, url: imageUrl } = prep.fetched;
     const tiles = tileMode ? await prep.tiles : null;
-    say(`reading page ${unit.page_id} (${tileMode ? `dense: ${tiles.length} parts` : regionMode ? "region by region" : "whole page"}, ` +
-        `${regionMode || tileMode ? read.max_side : pageSide} px)`);
+    say(`Reading a page (${tileMode ? `a dense page, in ${tiles.length} parts` : regionMode ? "block by block" : "the whole page"})…`);
 
     let r, seg = null;
     if (tileMode) {
@@ -553,7 +552,7 @@ async function run(cfg, state = {}) {
       const l = prep.layout && await prep.layout.catch(() => null);
       seg = { regions: regionsInPageCoords(r.regions, fix, bitmap.width, bitmap.height, unit, MODELS[hosting].pipeline),
               layout: l };
-      say(`page ${unit.page_id}: ${tiles.length} parts, ${r.new_tokens} tokens in ${(r.elapsed_ms / 1000).toFixed(1)} s`);
+      say(`Read a page in ${(r.elapsed_ms / 1000).toFixed(1)} seconds (${tiles.length} parts)`);
     } else if (regionMode) {
       // the crops come from its layout, on the page turned upright
       const l = await prep.layout;
@@ -562,7 +561,7 @@ async function run(cfg, state = {}) {
       r.image_size = [up.width, up.height];
       seg = { regions: regionsInPageCoords(r.regions, fix, bitmap.width, bitmap.height, unit, MODELS[hosting].pipeline),
               layout: l };
-      say(`page ${unit.page_id}: ${l.regions.length} regions, ${r.new_tokens} tokens in ${(r.elapsed_ms / 1000).toFixed(1)} s`);
+      say(`Read a page in ${(r.elapsed_ms / 1000).toFixed(1)} seconds (${l.regions.length} blocks)`);
     } else {
       const attempt = resumed?.attempt || 0;
       const fallback = MODELS[hosting].fallbackPixels;
@@ -589,32 +588,32 @@ async function run(cfg, state = {}) {
         // size; after that, leave the page to its lease expiry.
         const msg = String(e?.message || e).slice(0, 100);
         if (attempt >= 1) {
-          say(`page ${unit.page_id} failed on the GPU again (${msg}); leaving it for another volunteer`);
+          say(`This page failed on the graphics card again (${msg}); leaving it for another volunteer`);
           postMessage({ type: "restart", cfg: { ...cfg, resume: null } });
         } else {
-          say(`page ${unit.page_id} failed on the GPU (${msg}); restarting the worker to try again`);
+          say(`This page failed on the graphics card (${msg}); restarting to try again`);
           postMessage({ type: "restart", cfg: { ...cfg, resume: { unit, hosting, attempt: attempt + 1 } } });
         }
         return;
       }
-      say(`page ${unit.page_id}: ${r.new_tokens} tokens in ${(r.elapsed_ms / 1000).toFixed(1)} s`);
+      say(`Read a page in ${(r.elapsed_ms / 1000).toFixed(1)} seconds`);
 
       // layout: regions for segmentation (text stays whole-page). Optional: a
       // failure here never costs the reading.
       if (prep.layout) {
         try {
           seg = pageRegions(await prep.layout, prep, unit, MODELS[hosting].pipeline);
-          if (seg) say(`page ${unit.page_id}: ${seg.layout.regions.length} regions in ${(seg.layout.elapsed_ms / 1000).toFixed(1)} s`);
+          if (seg) say(`Found ${seg.layout.regions.length} blocks in ${(seg.layout.elapsed_ms / 1000).toFixed(1)} seconds`);
         } catch (e) {
-          say(`layout failed (${e?.message || e}); sending the text without regions`);
+          say(`Couldn't find the page's blocks (${e?.message || e}); sending the text without them`);
         }
       }
     }
 
     // a GPU computing NaN reads every page as "!": say so (the coordinator
     // refuses the reading and offers the page to someone else)
-    if (r.nan_logits) say(`page ${unit.page_id}: the GPU returned invalid numbers (NaN), so this reading is ` +
-      `garbage; this browser's GPU may not run ${MODELS[hosting].label.split(" (")[0]} correctly`);
+    if (r.nan_logits) say("This browser's graphics card gave an unusable result for this page, so it will go to " +
+      `another volunteer. Your graphics card may not run ${MODELS[hosting].label.split(" (")[0]} correctly.`);
 
     // 4. submit the result
     const res = await post(`/api/v1/leases/${unit.page_id}`, {
@@ -644,7 +643,7 @@ async function run(cfg, state = {}) {
     });
     const body = await res.json().catch(() => ({}));
     // (409: the lease lapsed or someone else settled it; nothing to explain)
-    if (!res.ok && res.status !== 409) say(`the server refused page ${unit.page_id}: ${refusal(body)}`);
+    if (!res.ok && res.status !== 409) say(`The server didn't accept this page: ${refusal(body)}`);
     state.progressed = true;
     postMessage({ type: "result", page_id: unit.page_id, status: res.status, body, text: r.text, timings: r,
                   image_url: imageUrl });

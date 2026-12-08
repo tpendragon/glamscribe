@@ -192,7 +192,7 @@ function startInPage(cfg) {
     window.__glamWorker?.terminate();
     const w = (window.__glamWorker = new Worker("/volunteer/worker.js", { type: "module" }));
     w.onerror = (e) => {
-      window.__glam({ type: "log", msg: `the worker didn't start (${e.message || "it failed to load"}); trying again in 30 s` });
+      window.__glam({ type: "log", msg: `Reading didn't start (${e.message || "the script failed to load"}); trying again in 30 seconds` });
       w.terminate();
       setTimeout(() => spawn(c), 30_000);
     };

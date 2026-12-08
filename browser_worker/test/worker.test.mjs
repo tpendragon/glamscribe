@@ -31,7 +31,7 @@ test("model loading progress: the total across files, every few seconds", () => 
   p({ status: "progress", file: "a.onnx", loaded: 1, total: 2 }); // one file's: ignored
   t = 7000; p(total(730e6));            // done: "model ready" follows
   t = 9000; p({ status: "progress_total", loaded: 0, total: 0, progress: 0 });
-  assert.deepEqual(said, ["loading LightOnOCR-3 1B: 45% (330 of 730 MB)"]);
+  assert.deepEqual(said, ["Loading LightOnOCR-3 1B: 45% (330 of 730 MB)"]);
 });
 
 test("unrotateBox matches GlamScribe.Regions.unrotate/4 (its doctests)", () => {
@@ -79,7 +79,7 @@ test("a page whose image can't be fetched is skipped (and said), not the end of 
     async (ms) => paused.push(ms));
   assert.equal(r, null);
   assert.deepEqual(paused, [5000]);
-  assert.match(posted.at(-1).msg, /^skipped page p1: couldn't reach iiif\.example\.edu/);
+  assert.match(posted.at(-1).msg, /^Skipped a page whose picture couldn't be loaded: couldn't reach iiif\.example\.edu/);
 
   const ok = await pageImage("s", 512, "p2", null, async (s, side) => ({ blob: `${s}@${side}` }));
   assert.deepEqual(ok, { blob: "s@512" });
@@ -94,7 +94,7 @@ test("a host that fails is avoided for longer each time, until a page from it re
   posted.length = 0;
 
   assert.equal(await pageImage(brown, 1600, "p1", hosts, fail, pause), null);
-  assert.match(posted.at(-1).msg, /trying other libraries' pages for 5 min$/);
+  assert.match(posted.at(-1).msg, /reading other institutions' pages for 5 minutes$/);
   assert.deepEqual(hosts.avoid(), ["repository.library.brown.edu"]);
 
   // the backoff doubles, up to an hour
@@ -119,7 +119,7 @@ test("after anything unexpected the worker starts over after a pause; only a Fat
   posted.length = 0;
   await supervise({ token: "t", failures: 0, resume: { x: 1 } },
     async () => { throw new TypeError("Failed to fetch"); }, pause);
-  assert.match(posted[0].msg, /something went wrong \(Failed to fetch\); starting again in 15 s/);
+  assert.match(posted[0].msg, /Something went wrong \(Failed to fetch\); starting again in 15 seconds/);
   assert.deepEqual(posted[1], { type: "restart", cfg: { token: "t", failures: 1, resume: null } });
 
   posted.length = 0;
@@ -178,7 +178,7 @@ test("a model let go is disposed (its GPU memory isn't garbage collected); a fai
   } finally {
     globalThis.postMessage = post;
   }
-  assert.match(said.map((m) => m.msg).join(" "), /couldn't release the old model \(device lost\)/);
+  assert.match(said.map((m) => m.msg).join(" "), /Couldn't release the old model \(device lost\)/);
 });
 
 // a stand-in for layout_worker.js: answers each request as `answer` says
