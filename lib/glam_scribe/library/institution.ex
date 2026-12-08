@@ -19,9 +19,8 @@ defmodule GlamScribe.Library.Institution do
     field :status, :string, default: "pending"
     field :approved_by, :string
     field :approved_at, :utc_datetime
-    # the machine holding its current bulk download (GlamScribe.CollectionExports)
-    field :export_machine, :string
-    field :export_node, :string
+    # its current bulk download, set by GlamScribe.CollectionExports
+    field :export, :map
 
     has_many :items, GlamScribe.Library.Item
     has_many :requests, GlamScribe.Library.ManifestRequest

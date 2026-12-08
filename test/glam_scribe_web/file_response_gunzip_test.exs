@@ -1,5 +1,5 @@
 defmodule GlamScribeWeb.FileResponseGunzipTest do
-  @moduledoc "Sending a gzip file decompressed (`FileResponse.send_gunzipped/3`)."
+  @moduledoc "Sending gzipped bytes decompressed (`FileResponse.send_gunzipped/3`), from a file stream."
   use ExUnit.Case, async: true
 
   alias GlamScribeWeb.FileResponse
@@ -28,8 +28,10 @@ defmodule GlamScribeWeb.FileResponseGunzipTest do
     %{path: path, data: data}
   end
 
+  defp chunks(path), do: File.stream!(path, 64 * 1024)
+
   test "decompressed in chunks, all of it", %{path: path, data: data} do
-    conn = FileResponse.send_gunzipped(Plug.Test.conn(:get, "/"), path, byte_size(data))
+    conn = FileResponse.send_gunzipped(Plug.Test.conn(:get, "/"), chunks(path), byte_size(data))
     assert conn.state == :chunked
     assert conn.resp_body == data
     assert Plug.Conn.get_resp_header(conn, "accept-ranges") == ["none"]
@@ -37,7 +39,7 @@ defmodule GlamScribeWeb.FileResponseGunzipTest do
 
   test "stops when the client goes away", %{path: path, data: data} do
     conn = %{Plug.Test.conn(:get, "/") | adapter: {ClosingAdapter, %{test: self(), ok: 1}}}
-    FileResponse.send_gunzipped(conn, path, byte_size(data))
+    FileResponse.send_gunzipped(conn, chunks(path), byte_size(data))
     assert_received {:chunk, _}
     assert_received :closed
     refute_received {:chunk, _}

@@ -43,8 +43,19 @@ if config_env() == :prod do
   # point it at a mounted volume to keep the cache across restarts
   if dir = System.get_env("IMAGE_CACHE_DIR"), do: config(:glam_scribe, image_cache: dir)
 
-  # collection download files (GlamScribe.CollectionExports); on fly, a
-  # volume (e.g. /data/exports) keeps them across deploys
+  # Bulk downloads (GlamScribe.CollectionExports) go to an S3-compatible
+  # bucket (Tigris on Fly) when BUCKET_NAME, AWS_ACCESS_KEY_ID,
+  # AWS_SECRET_ACCESS_KEY, AWS_ENDPOINT_URL_S3 and AWS_REGION are all set;
+  # with none of them they stay on local disk, and with only some the app
+  # refuses to start (GlamScribe.ExportStore.setup!/0). The local directory
+  # (COLLECTION_EXPORTS_DIR) is also where they are written before upload.
+  config :glam_scribe,
+         :export_s3_env,
+         Map.new(
+           ~w(BUCKET_NAME AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_ENDPOINT_URL_S3 AWS_REGION),
+           &{&1, System.get_env(&1)}
+         )
+
   if dir = System.get_env("COLLECTION_EXPORTS_DIR"),
     do: config(:glam_scribe, collection_exports_dir: dir)
 

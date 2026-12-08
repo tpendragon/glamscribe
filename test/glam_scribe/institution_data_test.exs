@@ -123,21 +123,22 @@ defmodule GlamScribe.InstitutionDataTest do
       assert {:ok, export} = CollectionExports.generate(inst)
       assert export.records == 2 and export.items == 2
 
-      lines = export.gz.path |> File.read!() |> :zlib.gunzip() |> String.split("\n", trim: true)
+      lines =
+        CollectionExports.dir()
+        |> Path.join(export.gz.key)
+        |> File.read!()
+        |> :zlib.gunzip()
+        |> String.split("\n", trim: true)
+
       assert length(lines) == 2
       assert Enum.all?(lines, &(Jason.decode!(&1)["text"] =~ "A Book"))
-      assert Path.basename(export.gz.path) =~ ~r/^institution-#{inst.id}-/
+      assert export.gz.key =~ ~r/^institution-#{inst.id}-/
 
-      meta = Path.join(CollectionExports.dir(), "institution-#{inst.id}.json")
-
-      assert %{"domain" => "example.edu", "institution_id" => _} =
-               meta |> File.read!() |> Jason.decode!()
+      # described on the institution's row
+      assert Repo.reload!(inst).export["gz"]["key"] == export.gz.key
 
       assert {:unchanged, _} = CollectionExports.generate(inst)
-      assert CollectionExports.current({:institution, inst.id}) == CollectionExports.current(inst)
-
-      # it says which machine has it
-      assert Repo.reload!(inst).export_node == Atom.to_string(node())
+      assert CollectionExports.current({:institution, inst.id}) == {:ok, export}
     end
 
     test "a changed item schedules its institution's download, debounced", %{inst: inst} do
@@ -154,7 +155,7 @@ defmodule GlamScribe.InstitutionDataTest do
 
     test "the job generates it; an unknown institution is cancelled", %{inst: inst} do
       assert :ok = perform_job(ExportCollection, %{institution_id: inst.id})
-      assert {:ok, %{records: 2}} = CollectionExports.current(inst)
+      assert {:ok, %{records: 2}} = CollectionExports.current(Repo.reload!(inst))
 
       assert {:cancel, :institution_not_found} =
                perform_job(ExportCollection, %{institution_id: -1})

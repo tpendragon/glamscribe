@@ -2,41 +2,39 @@ defmodule GlamScribe.CollectionExports do
   @moduledoc """
   Pre-generated bulk downloads of a collection, or of everything from one
   institution: every finished page of its items as `glam_scribe.page/2`
-  JSON Lines, written to files that `GET /collections/:slug/pages.jsonl`
-  and `GET /institutions/:domain/pages.jsonl` (and `.jsonl.gz`) serve with
-  `Plug.Conn.send_file/5`. An export's target is `{:collection, id}` or
-  `{:institution, id}`; functions given a bare id mean a collection.
+  JSON Lines, gzipped, served by `GET /collections/:slug/pages.jsonl` and
+  `GET /institutions/:domain/pages.jsonl` (and `.jsonl.gz`). An export's
+  target is `{:collection, id}` or `{:institution, id}`; functions given a
+  bare id mean a collection.
 
-  Why files: building a collection's records takes many queries, and a
-  download can be read as slowly as a client likes. Streaming from the
-  database while the client reads would keep a pool connection checked out
-  for as long as the slowest reader wanted (a handful of stalled downloads
-  would exhaust the pool and take the site down). Generation reads the
-  database in short keyset-paginated batches (`GlamScribe.Dataset.record_batches/2`),
-  never inside a long transaction, and serving touches only the disk.
+  Why pre-generated: building a collection's records takes many queries,
+  and a download can be read as slowly as a client likes. Streaming from
+  the database while the client reads would keep a pool connection checked
+  out for as long as the slowest reader wanted (a handful of stalled
+  downloads would exhaust the pool and take the site down). Generation
+  reads the database in short keyset-paginated batches
+  (`GlamScribe.Dataset.record_batches/2`), never inside a long transaction,
+  and serving touches only the store.
 
-  ## Files
+  ## Storage
 
-  In `dir/0` (`config :glam_scribe, :collection_exports_dir`; in prod
-  `COLLECTION_EXPORTS_DIR`, default `/tmp/glam_scribe/exports`, so point it
-  at a volume to keep exports across deploys — they are regenerated on
-  demand otherwise):
+  Each generation is one gzipped file, kept in `GlamScribe.ExportStore`
+  under `collection-<id>-<generation>.jsonl.gz` (or `institution-...`): an
+  S3-compatible bucket in production, `dir/0` otherwise. Only the gzipped
+  form is kept (about a fifth of the size): a `.jsonl` download is the same
+  bytes with `Content-Encoding: gzip` for a client that accepts it, and
+  decompressed as it is sent for one that doesn't
+  (`GlamScribeWeb.DownloadController`).
 
-      collection-<id>-<generation>.jsonl.gz   the records, gzipped
-      collection-<id>.json                    metadata of the current generation
-      institution-<id>-...                    the same, for an institution
-
-  Only the gzipped file is kept (about a fifth of the size): a `.jsonl`
-  download is the same file sent with `Content-Encoding: gzip` to a client
-  that accepts it, and decompressed as it is sent to one that doesn't
-  (`GlamScribeWeb.DownloadController`). The metadata keeps the uncompressed
-  size and SHA-256 too, for that response's validators.
-
-  The metadata (sizes, SHA-256s, record count, generation time and a
-  fingerprint of the records' inputs) is written last, by atomic rename,
-  so a reader always sees a complete generation. The previous generation's
-  files are kept until the next one, so a request that read the old
-  metadata a moment ago can still open its file.
+  What the current generation is lives on the collection's (or
+  institution's) row, in `export` (jsonb): the key, record and item
+  counts, a fingerprint of the records' inputs, the generation time, and
+  the bytes and SHA-256 of both the gzipped and the uncompressed records
+  (the latter for the decompressed response's validators). The row is
+  written only once the file is completely stored, so a reader always sees
+  a complete generation; the previous generation is kept until the next
+  one (a request that read the row a moment ago, or is following a
+  redirect, can still fetch it), and the one before is deleted.
 
   ## When exports are (re)generated
 
@@ -60,7 +58,7 @@ defmodule GlamScribe.CollectionExports do
 
   import Ecto.Query
 
-  alias GlamScribe.{Cluster, Dataset, Institutions, Library, Repo}
+  alias GlamScribe.{Dataset, ExportStore, Institutions, Library, Repo}
   alias GlamScribe.Library.{Collection, CollectionItem, Institution, Item}
   alias GlamScribe.Workers.ExportCollection
 
@@ -69,7 +67,10 @@ defmodule GlamScribe.CollectionExports do
   defp config(key, default),
     do: Application.get_env(:glam_scribe, __MODULE__, []) |> Keyword.get(key, default)
 
-  @doc "Where export files live."
+  @doc """
+  The local directory: where generations are written before they are
+  stored, and where `GlamScribe.ExportStore.Local` keeps them.
+  """
   def dir do
     Application.get_env(:glam_scribe, :collection_exports_dir) ||
       Path.join(System.tmp_dir!(), "glam_scribe_exports")
@@ -77,14 +78,13 @@ defmodule GlamScribe.CollectionExports do
 
   def debounce_s, do: config(:debounce_s, 600)
 
-  defp meta_path(target), do: Path.join(dir(), "#{key(target)}.json")
-
-  defp key({kind, id}) when kind in [:collection, :institution], do: "#{kind}-#{id}"
-
   defp target(%Collection{id: id}), do: {:collection, id}
   defp target(%Institution{id: id}), do: {:institution, id}
   defp target({kind, _} = t) when kind in [:collection, :institution], do: t
   defp target(id) when is_integer(id), do: {:collection, id}
+
+  defp schema({:collection, _}), do: Collection
+  defp schema({:institution, _}), do: Institution
 
   defp args({:collection, id}), do: %{collection_id: id}
   defp args({:institution, id}), do: %{institution_id: id}
@@ -93,26 +93,27 @@ defmodule GlamScribe.CollectionExports do
 
   @doc """
   The current export of a collection or institution (or target, or a
-  collection's id): `{:ok, export}` or `:none` (never
-  generated, or its files are gone, e.g. a fresh tmp dir after a deploy).
+  collection's id): `{:ok, export}` or `:none` (never generated, or its
+  file is gone, e.g. a fresh local directory).
+
+  A loaded collection or institution is read as loaded (no query); a target
+  or id reads its row.
 
   `export`: `%{records:, items:, generated_at: NaiveDateTime, fingerprint:,
-  jsonl: %{bytes:, sha256:}, gz: %{path:, bytes:, sha256:}}` (`jsonl`: the
-  records uncompressed, which are not on disk).
+  jsonl: %{bytes:, sha256:}, gz: %{key:, bytes:, sha256:}}` (`jsonl`: the
+  records uncompressed, which are not stored).
   """
-  def current(target) do
-    with {:ok, raw} <- File.read(meta_path(target(target))),
-         {:ok, meta} <- Jason.decode(raw),
-         {:ok, export} <- from_meta(meta),
-         true <- File.regular?(export.gz.path) do
-      {:ok, export}
-    else
-      _ -> :none
-    end
-  end
+  def current(%Collection{export: e}), do: from_row(e)
+  def current(%Institution{export: e}), do: from_row(e)
+  def current(target), do: target |> target() |> row_export() |> from_row()
 
-  defp from_meta(%{"jsonl" => j, "gz" => g, "generated_at" => at} = m) do
-    with {:ok, at} <- NaiveDateTime.from_iso8601(at) do
+  defp row_export({_, id} = t),
+    do: Repo.one(from x in schema(t), where: x.id == ^id, select: x.export)
+
+  defp from_row(%{"jsonl" => j, "gz" => %{"key" => key} = g, "generated_at" => at} = m)
+       when is_binary(key) do
+    with {:ok, at} <- NaiveDateTime.from_iso8601(at),
+         true <- ExportStore.available?(key) do
       {:ok,
        %{
          records: m["records"],
@@ -120,15 +121,14 @@ defmodule GlamScribe.CollectionExports do
          fingerprint: m["fingerprint"],
          generated_at: at,
          jsonl: %{bytes: j["bytes"], sha256: j["sha256"]},
-         gz: file_meta(g)
+         gz: %{key: key, bytes: g["bytes"], sha256: g["sha256"]}
        }}
+    else
+      _ -> :none
     end
   end
 
-  defp from_meta(_), do: :error
-
-  defp file_meta(%{"file" => f, "bytes" => b, "sha256" => s}),
-    do: %{path: Path.join(dir(), Path.basename(f)), bytes: b, sha256: s}
+  defp from_row(_), do: :none
 
   # ---- scheduling ---------------------------------------------------------------
 
@@ -176,7 +176,9 @@ defmodule GlamScribe.CollectionExports do
   @doc """
   Write a collection's or institution's export, unless its records are
   unchanged since the current one (`force: true` writes anyway). Returns
-  `{:ok, export}` or `{:unchanged, export}`.
+  `{:ok, export}`, `{:unchanged, export}`, or `:superseded` when another
+  generation was recorded while this one was written (this one's file is
+  then deleted).
   """
   def generate(c, opts \\ [])
 
@@ -186,89 +188,93 @@ defmodule GlamScribe.CollectionExports do
 
   defp generate(c, item_ids, opts) do
     fingerprint = Dataset.records_fingerprint(item_ids)
+    target = target(c)
+    # the row as it is now, not as `c` was loaded
+    previous = row_export(target)
 
-    result =
-      case current(c) do
-        {:ok, %{fingerprint: ^fingerprint} = export} ->
-          if Keyword.get(opts, :force, false),
-            do: write(c, item_ids, fingerprint),
-            else: {:unchanged, export}
+    case from_row(previous) do
+      {:ok, %{fingerprint: ^fingerprint} = export} ->
+        if Keyword.get(opts, :force, false),
+          do: write(target, item_ids, fingerprint, previous),
+          else: {:unchanged, export}
 
-        _ ->
-          write(c, item_ids, fingerprint)
-      end
-
-    with {status, _} when status in [:ok, :unchanged] <- result, do: claim(c)
-    result
+      _ ->
+        write(target, item_ids, fingerprint, previous)
+    end
   end
 
-  # ---- which machine has it ---------------------------------------------------------
-
-  # Exports are files on the disk of the machine that generated them. With
-  # several machines, the collection (or institution) records which one holds the current
-  # export, and a download landing on another machine is replayed there
-  # (`fly-replay`, GlamScribeWeb.DownloadController).
-  defp claim(%schema{} = c) do
-    Repo.update_all(from(x in schema, where: x.id == ^c.id),
-      set: [export_machine: Cluster.machine_id(), export_node: Atom.to_string(node())]
-    )
-  end
-
-  @doc """
-  Where a download of a collection or institution should be served: `:here`, or
-  `{:elsewhere, machine_id}` when another machine that's still in the
-  cluster holds the current export.
-  """
-  def holder(%{export_machine: m, export_node: n}) do
-    me = Cluster.machine_id()
-
-    if is_binary(m) and is_binary(me) and m != me and Cluster.alive?(n),
-      do: {:elsewhere, m},
-      else: :here
-  end
-
-  defp write(c, item_ids, fingerprint) do
+  defp write({kind, id} = target, item_ids, fingerprint, previous) do
     dir = dir()
     File.mkdir_p!(dir)
-    previous = current(c)
 
     generation = "#{System.os_time(:millisecond)}-#{System.unique_integer([:positive])}"
-    base = "#{key(target(c))}-#{generation}"
-    gz = Path.join(dir, base <> ".jsonl.gz")
-    tmp = &(&1 <> ".tmp")
+    key = "#{kind}-#{id}-#{generation}.jsonl.gz"
+    tmp = Path.join(dir, key <> ".tmp")
 
     generated_at = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
 
     try do
-      stats = write_file(item_ids, tmp.(gz))
-      File.rename!(tmp.(gz), gz)
+      stats = write_file(item_ids, tmp)
 
-      meta =
-        Map.merge(about(c), %{
-          "schema" => Dataset.schema(),
-          "records" => stats.records,
-          "items" => length(item_ids),
-          "fingerprint" => fingerprint,
-          "generated_at" => NaiveDateTime.to_iso8601(generated_at),
-          "jsonl" => %{
-            "bytes" => stats.bytes,
-            "sha256" => stats.sha
-          },
-          "gz" => %{
-            "file" => Path.basename(gz),
-            "bytes" => stats.gz_bytes,
-            "sha256" => stats.gz_sha
-          }
-        })
+      case ExportStore.put(key, tmp) do
+        :ok -> :ok
+        {:error, e} -> raise "storing export #{key} failed: #{inspect(e)}"
+      end
 
-      meta_path = meta_path(target(c))
-      File.write!(tmp.(meta_path), Jason.encode!(meta))
-      File.rename!(tmp.(meta_path), meta_path)
-      prune(target(c), [gz | files_of(previous)])
-      current(c)
+      export = %{
+        "schema" => Dataset.schema(),
+        "records" => stats.records,
+        "items" => length(item_ids),
+        "fingerprint" => fingerprint,
+        "generated_at" => NaiveDateTime.to_iso8601(generated_at),
+        "jsonl" => %{"bytes" => stats.bytes, "sha256" => stats.sha},
+        "gz" => %{"key" => key, "bytes" => stats.gz_bytes, "sha256" => stats.gz_sha},
+        "previous" => key_of(previous)
+      }
+
+      record(target, export, previous)
     after
-      File.rm(tmp.(gz))
+      File.rm(tmp)
     end
+  end
+
+  # The new generation becomes current only if the row still names the
+  # generation this one started from (two machines may run a target's job
+  # at once): then the generation before that is deleted, else this one.
+  defp record({_, id} = target, export, previous) do
+    started_from = key_of(previous)
+
+    {n, _} =
+      Repo.update_all(
+        from(x in schema(target),
+          where:
+            x.id == ^id and
+              fragment(
+                "(?->'gz'->>'key') IS NOT DISTINCT FROM ?",
+                x.export,
+                type(^started_from, :string)
+              )
+        ),
+        set: [export: export]
+      )
+
+    if n == 1 do
+      discard(previous["previous"])
+      from_row(export)
+    else
+      discard(export["gz"]["key"])
+      :superseded
+    end
+  end
+
+  defp key_of(%{"gz" => %{"key" => key}}), do: key
+  defp key_of(_), do: nil
+
+  defp discard(nil), do: :ok
+
+  defp discard(key) do
+    with {:error, e} <- ExportStore.delete(key),
+         do: Logger.warning("deleting export #{key} failed: #{inspect(e)}")
   end
 
   # the records, gzipped, to `gz_path`; their uncompressed size and hash counted on the way
@@ -322,22 +328,5 @@ defmodule GlamScribe.CollectionExports do
       | gz_bytes: acc.gz_bytes + byte_size(data),
         gz_sha: :crypto.hash_update(acc.gz_sha, data)
     }
-  end
-
-  defp about(%Collection{} = c), do: %{"collection_id" => c.id, "slug" => c.slug}
-  defp about(%Institution{} = i), do: %{"institution_id" => i.id, "domain" => i.domain}
-
-  defp files_of({:ok, export}), do: [export.gz.path]
-  defp files_of(:none), do: []
-
-  # drop this target's generations other than the current and previous one
-  defp prune(target, keep) do
-    keep = MapSet.new(keep, &Path.basename/1)
-
-    dir()
-    |> File.ls!()
-    |> Enum.filter(&String.starts_with?(&1, key(target) <> "-"))
-    |> Enum.reject(&MapSet.member?(keep, &1))
-    |> Enum.each(&File.rm(Path.join(dir(), &1)))
   end
 end

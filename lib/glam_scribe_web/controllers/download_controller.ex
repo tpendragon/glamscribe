@@ -21,18 +21,32 @@ defmodule GlamScribeWeb.DownloadController do
   fingerprint (`GlamScribe.Dataset.records_fingerprint/1`), so a 304 needs
   no building.
 
-  Collection downloads are pre-generated files (`GlamScribe.CollectionExports`)
-  sent with `send_file` — ETag from the file's SHA-256, Last-Modified from
-  its generation time, byte ranges — at most a few at a time per client
-  (`GlamScribeWeb.DownloadLimiter`, `429` beyond that). Until a collection's
-  first export exists the answer is `202` with `Retry-After`.
+  Collection and institution downloads are pre-generated, gzipped
+  (`GlamScribe.CollectionExports`), with an ETag from the SHA-256 of the
+  representation sent and Last-Modified from the generation time; 304s
+  are answered from the row, before anything else. Where the file is
+  (`GlamScribe.ExportStore`) decides how it is sent:
+
+    * object storage: a gzipped response (`.jsonl.gz`, or `.jsonl` to a
+      client that accepts gzip) is a `302` to a short-lived presigned URL
+      whose `response-*` overrides give the headers this app would have
+      sent; the bucket serves it, byte ranges included. A client that
+      doesn't accept gzip gets the object fetched and decompressed through
+      the app.
+    * local disk: `send_file` with byte ranges, or decompressed as it's sent.
+
+  Whatever the app sends itself takes a `GlamScribeWeb.DownloadLimiter`
+  slot (`429` beyond a few at a time per client); redirects don't. Until
+  the first export exists the answer is `202` with `Retry-After`.
   """
   use GlamScribeWeb, :controller
 
-  alias GlamScribe.{CollectionExports, Collections, Dataset, Library, ResponseCache}
+  alias GlamScribe.{CollectionExports, Collections, Dataset, ExportStore, Library, ResponseCache}
   alias GlamScribe.Export.PageZip
   alias GlamScribe.IIIF.Annotations
   alias GlamScribeWeb.{ClientIP, DataLinks, DownloadLimiter, FileResponse, Freshness}
+
+  require Logger
 
   @jsonl "application/x-ndjson"
   @anno ~s(application/ld+json; profile="http://www.w3.org/ns/anno.jsonld")
@@ -138,7 +152,7 @@ defmodule GlamScribeWeb.DownloadController do
   end
 
   # Served from a pre-generated file (GlamScribe.CollectionExports): one
-  # short query for the collection, then only the disk, so however slowly
+  # short query for the collection, then only the store, so however slowly
   # the client reads, no database connection is held.
   defp collection_export(conn, slug, format) do
     case Collections.get_by_slug(slug) do
@@ -152,35 +166,25 @@ defmodule GlamScribeWeb.DownloadController do
 
   # a collection's or institution's export, named `name` for the download
   defp serve_export(conn, owner, name, format) do
-    case {CollectionExports.holder(owner), replayed?(conn)} do
-      # another machine has the file: Fly's proxy re-sends the request there
-      {{:elsewhere, machine}, false} ->
-        conn |> put_resp_header("fly-replay", "instance=#{machine}") |> send_resp(307, "")
-
-      _ ->
-        case CollectionExports.current(owner) do
-          {:ok, export} -> send_export(conn, name, export, format)
-          :none -> export_pending(conn, owner)
-        end
+    case CollectionExports.current(owner) do
+      {:ok, export} -> send_export(conn, name, export, format)
+      :none -> export_pending(conn, owner)
     end
   end
 
-  # a request Fly already replayed isn't sent on again (no loops)
-  defp replayed?(conn), do: get_req_header(conn, "fly-replay-src") != []
-
   # The export is stored gzipped only (GlamScribe.CollectionExports). A
-  # `.jsonl` download is that file with `Content-Encoding: gzip` when the
+  # `.jsonl` download is those bytes with `Content-Encoding: gzip` when the
   # client accepts it (ranges over the gzipped bytes), else decompressed as
-  # it's sent; each representation has its own ETag.
-  defp send_export(conn, slug, export, format) do
+  # they're sent; each representation has its own ETag.
+  defp send_export(conn, name, export, format) do
     gzip? = format == :gz or FileResponse.gzip_ok?(conn)
     sha = if gzip?, do: export.gz.sha256, else: export.jsonl.sha256
     etag = ~s("#{binary_part(sha, 0, 32)}")
 
     {type, charset, filename} =
       case format do
-        :jsonl -> {@jsonl, "utf-8", "#{slug}.jsonl"}
-        :gz -> {"application/gzip", nil, "#{slug}.jsonl.gz"}
+        :jsonl -> {@jsonl, "utf-8", "#{name}.jsonl"}
+        :gz -> {"application/gzip", nil, "#{name}.jsonl.gz"}
       end
 
     conn =
@@ -198,18 +202,73 @@ defmodule GlamScribeWeb.DownloadController do
           else: conn
       end)
 
-    if Freshness.not_modified?(conn, etag, export.generated_at) do
-      send_resp(conn, 304, "")
-    else
-      case DownloadLimiter.with_slot(ClientIP.get(conn), fn ->
-             if gzip?,
-               do: FileResponse.send(conn, export.gz.path, export.gz.bytes, etag),
-               else: FileResponse.send_gunzipped(conn, export.gz.path, export.jsonl.bytes)
-           end) do
-        {:ok, conn} -> conn
-        {:error, _full} -> too_many(conn)
-      end
+    key = export.gz.key
+
+    cond do
+      Freshness.not_modified?(conn, etag, export.generated_at) ->
+        send_resp(conn, 304, "")
+
+      not gzip? ->
+        limited(conn, fn -> send_decompressed(conn, key, export.jsonl.bytes) end)
+
+      true ->
+        case ExportStore.location(key) do
+          {:file, path} ->
+            limited(conn, fn -> FileResponse.send(conn, path, export.gz.bytes, etag) end)
+
+          :remote ->
+            redirect_to_store(conn, key, format, filename)
+        end
     end
+  end
+
+  defp limited(conn, send) do
+    case DownloadLimiter.with_slot(ClientIP.get(conn), send) do
+      {:ok, conn} -> conn
+      {:error, _full} -> too_many(conn)
+    end
+  end
+
+  defp send_decompressed(conn, key, bytes) do
+    case ExportStore.stream(key) do
+      {:ok, chunks} ->
+        FileResponse.send_gunzipped(conn, chunks, bytes)
+
+      {:error, e} ->
+        Logger.warning("reading export #{key} failed: #{inspect(e)}")
+        unavailable(conn)
+    end
+  end
+
+  # The bucket serves the gzipped bytes, with the headers we'd have sent
+  # (S3 GetObject response-* overrides, part of the signature). The URL
+  # expires, so the redirect itself is never cached.
+  defp redirect_to_store(conn, key, format, filename) do
+    overrides =
+      [{"response-content-disposition", disposition_value("attachment", filename)}] ++
+        case format do
+          :gz ->
+            []
+
+          :jsonl ->
+            [
+              {"response-content-type", "#{@jsonl}; charset=utf-8"},
+              {"response-content-encoding", "gzip"}
+            ]
+        end
+
+    conn
+    |> clear_representation()
+    |> put_resp_header("cache-control", "no-store")
+    |> redirect(external: ExportStore.url(key, overrides))
+  end
+
+  defp clear_representation(conn) do
+    conn
+    |> delete_resp_header("content-disposition")
+    |> delete_resp_header("content-encoding")
+    |> delete_resp_header("etag")
+    |> delete_resp_header("last-modified")
   end
 
   @retry_after 30
@@ -230,14 +289,23 @@ defmodule GlamScribeWeb.DownloadController do
 
   defp too_many(conn) do
     conn
-    |> delete_resp_header("content-disposition")
-    |> delete_resp_header("etag")
-    |> delete_resp_header("last-modified")
+    |> clear_representation()
     |> put_resp_header("cache-control", "no-store")
     |> put_resp_content_type("application/json")
     |> put_resp_header("retry-after", "10")
     |> put_status(429)
     |> json(%{error: "too_many_downloads"})
+  end
+
+  defp unavailable(conn) do
+    conn
+    |> clear_representation()
+    |> delete_resp_header("vary")
+    |> put_resp_header("cache-control", "no-store")
+    |> put_resp_content_type("application/json")
+    |> put_resp_header("retry-after", "30")
+    |> put_status(503)
+    |> json(%{error: "download_unavailable"})
   end
 
   def preflight(conn, _params), do: GlamScribeWeb.Plugs.CORS.preflight(conn)
@@ -258,8 +326,11 @@ defmodule GlamScribeWeb.DownloadController do
   end
 
   @doc false
-  def disposition(conn, kind, filename) do
+  def disposition(conn, kind, filename),
+    do: put_resp_header(conn, "content-disposition", disposition_value(kind, filename))
+
+  defp disposition_value(kind, filename) do
     safe = String.replace(filename, ~r/[^A-Za-z0-9._-]/, "_")
-    put_resp_header(conn, "content-disposition", ~s(#{kind}; filename="#{safe}"))
+    ~s(#{kind}; filename="#{safe}")
   end
 end

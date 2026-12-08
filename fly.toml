@@ -68,8 +68,8 @@ kill_timeout = "30s"
 # Optional: keep the IIIF image cache across deploys on a volume
 # (`fly volumes create ocr_cache --size 5`), and point the app at it with
 # IMAGE_CACHE_DIR=/data/images. Without it the cache lives in /tmp.
-# The same volume can keep collection downloads across deploys:
-# COLLECTION_EXPORTS_DIR=/data/exports (otherwise regenerated on demand).
+# Bulk downloads live in a Tigris bucket (BUCKET_NAME and the AWS_* secrets
+# from `fly storage create`), so they survive deploys without a volume.
 # [[mounts]]
 #   source = "ocr_cache"
 #   destination = "/data"

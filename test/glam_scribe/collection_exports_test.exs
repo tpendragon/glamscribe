@@ -2,10 +2,11 @@ defmodule GlamScribe.CollectionExportsTest do
   # app env (the exports dir): not async
   use GlamScribe.DataCase, async: false
   use Oban.Testing, repo: GlamScribe.Repo
+  use GlamScribe.HTTPStub
 
   import GlamScribe.DatasetFixtures
 
-  alias GlamScribe.{CollectionExports, JSONSchema, Library}
+  alias GlamScribe.{CollectionExports, JSONSchema, Library, S3Stub}
   alias GlamScribe.Library.{Collection, CollectionItem, Page}
   alias GlamScribe.Workers.ExportCollection
 
@@ -53,8 +54,10 @@ defmodule GlamScribe.CollectionExportsTest do
     |> Repo.update!()
   end
 
-  describe "generate/2" do
-    test "writes the records as gzipped JSON Lines only, with metadata", %{
+  defp gz_path(dir, export), do: Path.join(dir, export.gz.key)
+
+  describe "generate/2 (local disk)" do
+    test "writes the records as gzipped JSON Lines only, described on the row", %{
       collection: c,
       item: item,
       dir: dir
@@ -62,7 +65,7 @@ defmodule GlamScribe.CollectionExportsTest do
       assert CollectionExports.current(c) == :none
       assert {:ok, export} = CollectionExports.generate(c)
 
-      gz = File.read!(export.gz.path)
+      gz = File.read!(gz_path(dir, export))
       body = :zlib.gunzip(gz)
       records = body |> String.split("\n", trim: true) |> Enum.map(&Jason.decode!/1)
 
@@ -78,15 +81,21 @@ defmodule GlamScribe.CollectionExportsTest do
       assert export.items == 2
       assert export.jsonl.bytes == byte_size(body)
       assert export.jsonl.sha256 == sha(body)
+      assert export.gz.key =~ ~r/^collection-#{c.id}-\d+-\d+\.jsonl\.gz$/
 
-      # no uncompressed copy on disk
-      assert dir |> File.ls!() |> Enum.sort() ==
-               Enum.sort(["collection-#{c.id}.json", Path.basename(export.gz.path)])
+      # only the gzipped file on disk: no uncompressed copy, no metadata file
+      assert File.ls!(dir) == [export.gz.key]
 
       assert export.gz.bytes == byte_size(gz)
       assert export.gz.sha256 == sha(gz)
 
+      # the row says what the current export is
+      row = Repo.reload!(c)
+      assert row.export["gz"]["key"] == export.gz.key
+      assert row.export["previous"] == nil
+      assert CollectionExports.current(row) == {:ok, export}
       assert CollectionExports.current(c.id) == {:ok, export}
+      assert CollectionExports.current({:collection, c.id}) == {:ok, export}
     end
 
     test "small batches give the same file", %{collection: c} do
@@ -94,7 +103,7 @@ defmodule GlamScribe.CollectionExportsTest do
       put_env(CollectionExports, batch_size: 1)
       {:ok, small} = CollectionExports.generate(c, force: true)
       assert small.jsonl.sha256 == big.jsonl.sha256
-      assert small.gz.path != big.gz.path
+      assert small.gz.key != big.gz.key
     end
 
     test "unchanged records write nothing; changes write a new generation", %{
@@ -109,48 +118,144 @@ defmodule GlamScribe.CollectionExportsTest do
       {:ok, second} = CollectionExports.generate(c)
       assert second.jsonl.sha256 != first.jsonl.sha256
       # the previous generation is kept for requests already under way
-      assert File.exists?(first.gz.path)
+      assert File.exists?(gz_path(dir, first))
+      assert Repo.reload!(c).export["previous"] == first.gz.key
 
       touch_page(item, "third")
       {:ok, third} = CollectionExports.generate(c)
-      refute File.exists?(first.gz.path)
-      assert File.exists?(second.gz.path)
+      refute File.exists?(gz_path(dir, first))
 
-      files = dir |> File.ls!() |> Enum.sort()
-      assert length(files) == 3
-      assert "collection-#{c.id}.json" in files
-      assert Path.basename(third.gz.path) in files
+      assert dir |> File.ls!() |> Enum.sort() == Enum.sort([second.gz.key, third.gz.key])
     end
 
-    test "missing files or broken metadata count as no export", %{collection: c, dir: dir} do
+    test "a missing file or broken row counts as no export", %{collection: c, dir: dir} do
       {:ok, export} = CollectionExports.generate(c)
-      File.rm!(export.gz.path)
-      assert CollectionExports.current(c) == :none
+      File.rm!(gz_path(dir, export))
+      assert CollectionExports.current(c.id) == :none
 
-      {:ok, _} = CollectionExports.generate(c)
-      File.write!(Path.join(dir, "collection-#{c.id}.json"), ~s({"jsonl": 1}))
-      assert CollectionExports.current(c) == :none
+      # regenerated even though the records are the same
+      assert {:ok, again} = CollectionExports.generate(Repo.reload!(c))
+      assert again.gz.key != export.gz.key
 
-      File.write!(
-        Path.join(dir, "collection-#{c.id}.json"),
-        ~s({"jsonl": {}, "gz": {}, "generated_at": "yesterday"})
-      )
-
-      assert CollectionExports.current(c) == :none
+      for broken <- [
+            %{"jsonl" => 1},
+            %{"jsonl" => %{}, "gz" => %{"key" => "k"}, "generated_at" => "yesterday"},
+            %{"jsonl" => %{}, "gz" => %{"key" => nil}, "generated_at" => "2030-01-01T00:00:00"}
+          ] do
+        Repo.update_all(Collection, set: [export: broken])
+        assert CollectionExports.current(c.id) == :none
+      end
     end
 
     test "the default directory is under tmp" do
       Application.delete_env(:glam_scribe, :collection_exports_dir)
       assert CollectionExports.dir() == Path.join(System.tmp_dir!(), "glam_scribe_exports")
     end
+  end
 
-    test "a failed generation leaves no temporary files", %{collection: c, dir: dir} do
-      File.mkdir_p!(dir)
-      # the metadata path is a directory: the final rename fails
-      File.mkdir_p!(Path.join(dir, "collection-#{c.id}.json"))
-      File.write!(Path.join([dir, "collection-#{c.id}.json", "x"]), "")
-      assert_raise File.RenameError, fn -> CollectionExports.generate(c) end
-      refute dir |> File.ls!() |> Enum.any?(&String.ends_with?(&1, ".jsonl.tmp"))
+  describe "generate/2 (object storage)" do
+    setup do
+      %{bucket: S3Stub.start()}
+    end
+
+    test "uploads the file, then records it on the row; no local file stays", %{
+      collection: c,
+      bucket: bucket,
+      dir: dir
+    } do
+      assert {:ok, export} = CollectionExports.generate(c)
+      object = "exports/" <> export.gz.key
+      assert %{^object => gz} = S3Stub.objects(bucket)
+      assert sha(gz) == export.gz.sha256 and byte_size(gz) == export.gz.bytes
+      assert export.records == 3
+      assert File.ls!(dir) == []
+
+      assert [%{method: "PUT"}] = S3Stub.requests(bucket)
+      assert Repo.reload!(c).export["gz"]["key"] == export.gz.key
+      assert CollectionExports.current(c.id) == {:ok, export}
+    end
+
+    test "keeps the previous generation, deletes the one before", %{
+      collection: c,
+      item: item,
+      bucket: bucket
+    } do
+      {:ok, first} = CollectionExports.generate(c)
+      touch_page(item, "second")
+      {:ok, second} = CollectionExports.generate(c)
+      assert Map.keys(S3Stub.objects(bucket)) |> length() == 2
+
+      touch_page(item, "third")
+      {:ok, third} = CollectionExports.generate(c)
+
+      assert S3Stub.objects(bucket) |> Map.keys() |> Enum.sort() ==
+               Enum.sort(["exports/" <> second.gz.key, "exports/" <> third.gz.key])
+
+      assert [%{method: "PUT"}, %{method: "PUT"}, %{method: "PUT"}, delete] =
+               S3Stub.requests(bucket)
+
+      assert delete.method == "DELETE"
+      assert delete.path == "/downloads/exports/" <> first.gz.key
+    end
+
+    test "unchanged records upload nothing", %{collection: c, bucket: bucket} do
+      {:ok, export} = CollectionExports.generate(c)
+      assert {:unchanged, ^export} = CollectionExports.generate(c)
+      assert length(S3Stub.requests(bucket)) == 1
+    end
+
+    test "a failed upload raises (the job retries) and records nothing", %{
+      collection: c,
+      dir: dir
+    } do
+      S3Stub.start(fail: %{"PUT" => 503})
+
+      assert_raise RuntimeError, ~r/storing export collection-.* failed: {:status, 503}/, fn ->
+        CollectionExports.generate(c)
+      end
+
+      assert Repo.reload!(c).export == nil
+      assert File.ls!(dir) == []
+    end
+
+    test "a failed delete of an old generation is logged, not fatal", %{
+      collection: c,
+      item: item
+    } do
+      S3Stub.start(fail: %{"DELETE" => 500})
+      {:ok, _} = CollectionExports.generate(c)
+      touch_page(item, "second")
+      {:ok, _} = CollectionExports.generate(c)
+      touch_page(item, "third")
+
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert {:ok, _} = CollectionExports.generate(c)
+        end)
+
+      assert log =~ "deleting export collection-#{c.id}-"
+    end
+
+    test "a generation recorded meanwhile (another machine) wins; this one is deleted", %{
+      collection: c
+    } do
+      theirs = %{
+        "jsonl" => %{"bytes" => 1, "sha256" => "a"},
+        "gz" => %{"key" => "collection-#{c.id}-theirs.jsonl.gz", "bytes" => 1, "sha256" => "b"},
+        "generated_at" => "2030-01-01T00:00:00"
+      }
+
+      bucket =
+        S3Stub.start(on_put: fn -> Repo.update_all(Collection, set: [export: theirs]) end)
+
+      assert CollectionExports.generate(c) == :superseded
+      assert Repo.reload!(c).export["gz"]["key"] == "collection-#{c.id}-theirs.jsonl.gz"
+
+      assert [%{method: "PUT", path: put}, %{method: "DELETE", path: delete}] =
+               S3Stub.requests(bucket)
+
+      assert put == delete
+      assert S3Stub.objects(bucket) == %{}
     end
   end
 
@@ -198,9 +303,15 @@ defmodule GlamScribe.CollectionExportsTest do
   end
 
   describe "the job" do
+    test "a superseded generation is still done", %{collection: c} do
+      theirs = %{"gz" => %{"key" => "elsewhere"}}
+      S3Stub.start(on_put: fn -> Repo.update_all(Collection, set: [export: theirs]) end)
+      assert :ok = perform_job(ExportCollection, %{collection_id: c.id})
+    end
+
     test "generates; unknown collections are cancelled", %{collection: c} do
       assert :ok = perform_job(ExportCollection, %{collection_id: c.id})
-      assert {:ok, _} = CollectionExports.current(c)
+      assert {:ok, _} = CollectionExports.current(c.id)
       assert :ok = perform_job(ExportCollection, %{collection_id: c.id})
 
       assert {:cancel, :collection_not_found} =

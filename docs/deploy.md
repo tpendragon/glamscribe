@@ -22,7 +22,8 @@ CI builds the image on every pull request and pushes it to
 | `POOL_SIZE` | no | database connections |
 | `ECTO_IPV6` | no | `true` to reach Postgres over IPv6 (fly) |
 | `IMAGE_CACHE_DIR` | no | IIIF image cache, default `/tmp/glam_scribe/images` |
-| `COLLECTION_EXPORTS_DIR` | no | pre-generated collection downloads, default `/tmp/glam_scribe/exports` |
+| `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION` | no | S3-compatible bucket (Tigris on fly, set by `fly storage create`) for the bulk downloads, which then redirect to short-lived presigned URLs; all or none (some but not all stops the app at boot) |
+| `COLLECTION_EXPORTS_DIR` | no | where bulk downloads are written before upload, or kept without a bucket; default `/tmp/glam_scribe/exports` |
 | `CLIENT_IP_HEADER` | no | header with the real client IP behind the proxy (per-client download limits), default `fly-client-ip`; set it empty when not behind a proxy that always sets it |
 | `OCR_VOLUNTEER_REGISTRATION` | no | anyone may register at `/contribute`; `closed` turns that off |
 | `OCR_VOLUNTEER_GOLD_RATE` | no | share of leases that are hidden gold pages (default `0.1`); they catch bad readers |
@@ -64,8 +65,7 @@ pick another app name or domain, change `app` and `PHX_HOST` in `fly.toml`.
 
 Several machines (`fly scale count 2`) work together: `rel/env.sh.eex`
 names each one an Erlang node and DNSCluster joins them, so live updates
-reach every visitor; collection downloads, which are files on the disk of
-the machine that generated them, are replayed to that machine (`fly-replay`);
+reach every visitor; bulk downloads live in a bucket every machine reads;
 manifest fetches stay at one a second per host across all of them
 (`GlamScribe.HostThrottle`, in Postgres). Per-machine limits (API rate
 limits, concurrent downloads) apply per machine, so their totals scale with
@@ -76,12 +76,16 @@ keep it across deploys, create a volume (`fly volumes create ocr_cache
 --size 5`), uncomment the `[[mounts]]` block in `fly.toml` and
 `fly secrets set IMAGE_CACHE_DIR=/data/images`.
 
-Collection downloads (`/collections/<slug>/pages.jsonl`) are files written
-by the `:exports` Oban queue on the web node and served from its disk. In
-`/tmp` they are regenerated after each deploy (clients get a `202` with
-`Retry-After` meanwhile); on the same volume
-(`fly secrets set COLLECTION_EXPORTS_DIR=/data/exports`) they survive
-deploys.
+Bulk downloads (`/collections/<slug>/pages.jsonl`,
+`/institutions/<domain>/pages.jsonl`) are gzipped files written by the
+`:exports` Oban queue and uploaded to a Tigris bucket (`fly storage create`
+sets `BUCKET_NAME` and the `AWS_*` secrets); what the current file is lives
+on the collection's or institution's row. Downloads redirect to presigned
+bucket URLs valid for ten minutes, except `.jsonl` for a client that doesn't
+accept gzip, which the app fetches and decompresses as it sends. They
+survive deploys; until a first one exists clients get a `202` with
+`Retry-After`. Without the bucket variables they are files in
+`COLLECTION_EXPORTS_DIR` on one machine's disk, sent from there.
 
 ## Any container host
 

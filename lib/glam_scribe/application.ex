@@ -7,6 +7,9 @@ defmodule GlamScribe.Application do
 
   @impl true
   def start(_type, _args) do
+    # where bulk downloads are kept; refuses to start on a partial bucket config
+    GlamScribe.ExportStore.setup!()
+
     children = [
       GlamScribeWeb.Telemetry,
       GlamScribe.Repo,
@@ -35,8 +38,8 @@ defmodule GlamScribe.Application do
   end
 
   # what a node that serves the site runs (OCR_ROLE unset): admin collection
-  # ingests, approved public manifest requests and collection download files
-  # (served from its disk). All light: HTTP fetches and file writes.
+  # ingests, approved public manifest requests and bulk download files
+  # (GlamScribe.CollectionExports). All light: HTTP fetches and file writes.
   @web_queues [collections: 1, requests: 1, exports: 1]
   def web_queues, do: @web_queues
 

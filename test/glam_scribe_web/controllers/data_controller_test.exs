@@ -22,6 +22,11 @@ defmodule GlamScribeWeb.DataControllerTest do
     assert LazyHTML.query(doc, ~s(a[href="/schema/glam_scribe.page.v2.json"])) |> Enum.count() ==
              1
 
+    # bulk downloads may redirect to storage: the example follows redirects
+    downloads = doc |> LazyHTML.query("#download-example") |> LazyHTML.text()
+    assert downloads =~ "curl -L -C - -O " <> url(~p"/collections/SLUG/pages.jsonl.gz")
+    assert doc |> LazyHTML.query("#downloads") |> LazyHTML.text() =~ "follow redirects"
+
     # the manifest request API, with a working example
     example = doc |> LazyHTML.query("#request-api-example") |> LazyHTML.text()
     assert example =~ "/api/v1/manifest_requests"

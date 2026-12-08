@@ -1,7 +1,8 @@
 defmodule GlamScribeWeb.FileResponse do
   @moduledoc """
   Sending a file from disk (`Plug.Conn.send_file/5`): single byte ranges
-  (`Range: bytes=...`, honouring `If-Range`), and a send deadline.
+  (`Range: bytes=...`, honouring `If-Range`), and a send deadline; and
+  sending gzipped bytes decompressed (`send_gunzipped/3`).
 
   Multi-range requests get the whole file (`200`), which RFC 9110 allows.
 
@@ -46,11 +47,13 @@ defmodule GlamScribeWeb.FileResponse do
   end
 
   @doc """
-  Send gzip file `path` decompressed, as it is read (for a client that
-  doesn't accept `Content-Encoding: gzip`): chunked, no byte ranges, under
+  Send gzipped bytes decompressed, as they are read (for a client that
+  doesn't accept `Content-Encoding: gzip`): `chunks` is an enumerable of
+  the gzipped bytes (a file stream, or an object being fetched from
+  storage), consumed as the client reads. Chunked, no byte ranges, under
   the send deadline for its `bytes` uncompressed. Memory stays at a chunk.
   """
-  def send_gunzipped(conn, path, bytes) do
+  def send_gunzipped(conn, chunks, bytes) do
     conn = put_resp_header(conn, "accept-ranges", "none")
 
     with_deadline(bytes, fn ->
@@ -60,27 +63,17 @@ defmodule GlamScribeWeb.FileResponse do
       :ok = :zlib.inflateInit(z, 31)
 
       try do
-        File.open!(path, [:read, :raw, :binary], &gunzip(conn, &1, z))
+        Enum.reduce_while(chunks, conn, fn data, conn ->
+          case chunk(conn, :zlib.inflate(z, data)) do
+            {:ok, conn} -> {:cont, conn}
+            # the client went away
+            {:error, _} -> {:halt, conn}
+          end
+        end)
       after
         :zlib.close(z)
       end
     end)
-  end
-
-  @chunk 64 * 1024
-
-  defp gunzip(conn, file, z) do
-    case :file.read(file, @chunk) do
-      {:ok, data} ->
-        case chunk(conn, :zlib.inflate(z, data)) do
-          {:ok, conn} -> gunzip(conn, file, z)
-          # the client went away
-          {:error, _} -> conn
-        end
-
-      :eof ->
-        conn
-    end
   end
 
   @doc """

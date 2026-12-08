@@ -34,9 +34,8 @@ defmodule GlamScribe.Library.Collection do
     field :next_page, :integer, default: 1
     field :error, :string
     field :completed_at, :utc_datetime
-    # where the current download export lives (GlamScribe.CollectionExports)
-    field :export_machine, :string
-    field :export_node, :string
+    # its current bulk download, set by GlamScribe.CollectionExports
+    field :export, :map
 
     # filled by Library.list_collections/0
     field :items, :integer, virtual: true, default: 0

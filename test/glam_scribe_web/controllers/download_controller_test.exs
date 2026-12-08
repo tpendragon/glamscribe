@@ -4,6 +4,7 @@ defmodule GlamScribeWeb.DownloadControllerTest do
   use GlamScribe.HTTPStub
   use Oban.Testing, repo: GlamScribe.Repo
 
+  import Ecto.Query, only: [from: 2]
   import GlamScribe.DatasetFixtures
 
   alias GlamScribe.{CollectionExports, JSONSchema, Repo, ResponseCache}
@@ -197,6 +198,9 @@ defmodule GlamScribeWeb.DownloadControllerTest do
       %{collection: c}
     end
 
+    defp gz_bytes(export),
+      do: CollectionExports.dir() |> Path.join(export.gz.key) |> File.read!()
+
     defp exported(c) do
       {:ok, export} = CollectionExports.generate(c)
       export
@@ -228,36 +232,6 @@ defmodule GlamScribeWeb.DownloadControllerTest do
       assert_receive {:DOWN, ^ref, :process, ^pid, _}
       # the limiter has handled the holder's DOWN before our call
       _ = :sys.get_state(DownloadLimiter)
-    end
-
-    test "with several machines, a download is replayed to the one holding the file",
-         %{collection: c} do
-      GlamScribe.TestEnv.put_env(:machine_id, "machine-a")
-      exported(c)
-      holder = Repo.get!(GlamScribe.Library.Collection, c.id)
-      assert holder.export_machine == "machine-a" and holder.export_node == to_string(node())
-
-      # the same request on machine b: Fly's proxy is asked to replay it on a
-      GlamScribe.TestEnv.put_env(:machine_id, "machine-b")
-      conn = get(build_conn(), ~p"/collections/greek-papers/pages.jsonl")
-      assert conn.status == 307
-      assert header(conn, "fly-replay") == "instance=machine-a"
-
-      # a replayed request is served where it lands, never sent on again
-      conn =
-        build_conn()
-        |> put_req_header("fly-replay-src", "instance=machine-b")
-        |> get(~p"/collections/greek-papers/pages.jsonl")
-
-      assert conn.status == 200
-
-      # the holder left the cluster: this machine answers (and regenerates when it has nothing)
-      Repo.update_all(GlamScribe.Library.Collection, set: [export_node: "gone@nowhere"])
-      assert get(build_conn(), ~p"/collections/greek-papers/pages.jsonl").status == 200
-
-      # off Fly there's one machine
-      GlamScribe.TestEnv.put_env(:machine_id, nil)
-      assert CollectionExports.holder(Repo.get!(GlamScribe.Library.Collection, c.id)) == :here
     end
 
     test "unknown collection is 404" do
@@ -334,7 +308,7 @@ defmodule GlamScribeWeb.DownloadControllerTest do
       assert header(conn, "accept-ranges") == "bytes"
       # its own ETag: a different representation from the decompressed one
       assert header(conn, "etag") == ~s("#{binary_part(export.gz.sha256, 0, 32)}")
-      assert conn.resp_body == File.read!(export.gz.path)
+      assert conn.resp_body == gz_bytes(export)
       assert byte_size(:zlib.gunzip(conn.resp_body)) == export.jsonl.bytes
 
       # q=0 refuses it
@@ -357,7 +331,7 @@ defmodule GlamScribeWeb.DownloadControllerTest do
                ~s(attachment; filename="greek-papers.jsonl.gz")
 
       assert header(conn, "etag") == ~s("#{binary_part(export.gz.sha256, 0, 32)}")
-      assert conn.resp_body == File.read!(export.gz.path)
+      assert conn.resp_body == gz_bytes(export)
       assert header(conn, "vary") == nil
     end
 
@@ -404,7 +378,7 @@ defmodule GlamScribeWeb.DownloadControllerTest do
 
     test "byte ranges", %{collection: c} do
       export = exported(c)
-      full = File.read!(export.gz.path)
+      full = gz_bytes(export)
       size = byte_size(full)
       path = ~p"/collections/greek-papers/pages.jsonl.gz"
       etag = build_conn() |> get(path) |> header("etag")
@@ -474,7 +448,7 @@ defmodule GlamScribeWeb.DownloadControllerTest do
 
       # 304s don't need a slot
       etag =
-        ~s("#{binary_part(CollectionExports.current(c) |> elem(1) |> then(& &1.jsonl.sha256), 0, 32)}")
+        ~s("#{binary_part(CollectionExports.current(c.id) |> elem(1) |> then(& &1.jsonl.sha256), 0, 32)}")
 
       assert build_conn()
              |> put_req_header("if-none-match", etag)
@@ -520,6 +494,205 @@ defmodule GlamScribeWeb.DownloadControllerTest do
 
       SendProbe.get(@endpoint, ~p"/collections/greek-papers/pages.jsonl.gz")
       assert_received {:send_probe, :send_file, %{checked_out: false, in_transaction: false}}
+    end
+  end
+
+  describe "bulk downloads from object storage" do
+    setup %{id: id} do
+      dir = Path.join(System.tmp_dir!(), "glam_scribe_s3dl_#{System.unique_integer([:positive])}")
+      GlamScribe.TestEnv.put_env(:collection_exports_dir, dir)
+      on_exit(fn -> File.rm_rf(dir) end)
+
+      c = Repo.insert!(%Collection{slug: "letters", title: "Letters", filter: "Letters"})
+      Repo.insert!(%CollectionItem{collection_id: c.id, item_id: id})
+
+      %{collection: c, bucket: GlamScribe.S3Stub.start()}
+    end
+
+    defp stored(c) do
+      {:ok, export} = CollectionExports.generate(c)
+      export
+    end
+
+    defp location(conn) do
+      uri = conn |> header("location") |> URI.parse()
+      {"#{uri.scheme}://#{uri.host}#{uri.path}", URI.decode_query(uri.query)}
+    end
+
+    defp signed?(query),
+      do:
+        query["X-Amz-Algorithm"] == "AWS4-HMAC-SHA256" and query["X-Amz-Expires"] == "600" and
+          query["X-Amz-Signature"] =~ ~r/^[0-9a-f]{64}$/
+
+    test "before the first export: 202, and nothing asked of the bucket", %{
+      collection: c,
+      bucket: bucket
+    } do
+      conn = get(build_conn(), ~p"/collections/letters/pages.jsonl.gz")
+      assert json_response(conn, 202)["status"] == "generating"
+      assert header(conn, "retry-after") == "30"
+      assert_enqueued(worker: ExportCollection, args: %{collection_id: c.id})
+      assert GlamScribe.S3Stub.requests(bucket) == []
+    end
+
+    test ".jsonl.gz redirects to a presigned URL that names the download", %{
+      collection: c,
+      bucket: bucket
+    } do
+      export = stored(c)
+      conn = get(build_conn(), ~p"/collections/letters/pages.jsonl.gz")
+
+      assert conn.status == 302
+      {url, query} = location(conn)
+      assert url == "https://storage.example/downloads/exports/" <> export.gz.key
+      assert signed?(query)
+      assert query["response-content-disposition"] == ~s(attachment; filename="letters.jsonl.gz")
+      refute Map.has_key?(query, "response-content-encoding")
+
+      # the URL expires: never cached; the validators belong to the file, not the redirect
+      assert header(conn, "cache-control") == "no-store"
+      assert header(conn, "etag") == nil
+      assert header(conn, "content-disposition") == nil
+      assert header(conn, "x-records") == "2"
+      assert cors?(conn)
+
+      # only the upload went to the bucket: presigning is local
+      assert [%{method: "PUT"}] = GlamScribe.S3Stub.requests(bucket)
+    end
+
+    test ".jsonl to a client that takes gzip redirects with the JSON Lines headers", %{
+      collection: c
+    } do
+      stored(c)
+
+      conn =
+        build_conn()
+        |> put_req_header("accept-encoding", "gzip, br")
+        |> get(~p"/collections/letters/pages.jsonl")
+
+      assert conn.status == 302
+      {_url, query} = location(conn)
+      assert signed?(query)
+      assert query["response-content-type"] == "application/x-ndjson; charset=utf-8"
+      assert query["response-content-encoding"] == "gzip"
+      assert query["response-content-disposition"] == ~s(attachment; filename="letters.jsonl")
+      assert header(conn, "vary") =~ "accept-encoding"
+      assert header(conn, "content-encoding") == nil
+      assert header(conn, "cache-control") == "no-store"
+    end
+
+    test "redirects take no download slot", %{collection: c} do
+      stored(c)
+      with_limits(per_ip: 1, total: 10)
+      holder = hold_slot("127.0.0.1")
+      assert get(build_conn(), ~p"/collections/letters/pages.jsonl.gz").status == 302
+
+      # what the app streams itself still does
+      assert get(build_conn(), ~p"/collections/letters/pages.jsonl").status == 429
+      stop_holder(holder)
+    end
+
+    test ".jsonl to a client that doesn't take gzip: fetched and decompressed as it arrives", %{
+      collection: c,
+      bucket: bucket,
+      id: id
+    } do
+      export = stored(c)
+      conn = get(build_conn(), ~p"/collections/letters/pages.jsonl")
+
+      assert conn.status == 200
+      assert conn.state == :chunked
+      assert header(conn, "content-type") == "application/x-ndjson; charset=utf-8"
+      assert header(conn, "content-disposition") == ~s(attachment; filename="letters.jsonl")
+      assert header(conn, "content-encoding") == nil
+      assert header(conn, "etag") == ~s("#{binary_part(export.jsonl.sha256, 0, 32)}")
+      assert header(conn, "cache-control") == "public, max-age=300"
+      assert cors?(conn)
+      assert byte_size(conn.resp_body) == export.jsonl.bytes
+
+      records = conn.resp_body |> String.split("\n", trim: true) |> Enum.map(&Jason.decode!/1)
+      assert Enum.map(records, & &1["record_id"]) == ["#{id}/0", "#{id}/1"]
+
+      assert [%{method: "PUT"}, get] = GlamScribe.S3Stub.requests(bucket)
+      assert get.method == "GET"
+      assert get.path == "/downloads/exports/" <> export.gz.key
+      assert get.headers["authorization"] =~ "AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/"
+
+      # and gives its slot back
+      assert DownloadLimiter.usage() == %{total: 0, by_ip: %{}}
+    end
+
+    test "conditional requests are answered here, before any redirect or fetch", %{
+      collection: c,
+      bucket: bucket
+    } do
+      export = stored(c)
+      gz_etag = ~s("#{binary_part(export.gz.sha256, 0, 32)}")
+      jsonl_etag = ~s("#{binary_part(export.jsonl.sha256, 0, 32)}")
+
+      for {path, etag, encoding} <- [
+            {~p"/collections/letters/pages.jsonl.gz", gz_etag, nil},
+            {~p"/collections/letters/pages.jsonl", gz_etag, "gzip"},
+            {~p"/collections/letters/pages.jsonl", jsonl_etag, nil}
+          ] do
+        conn =
+          build_conn()
+          |> put_req_header("if-none-match", etag)
+          |> then(&if(encoding, do: put_req_header(&1, "accept-encoding", encoding), else: &1))
+          |> get(path)
+
+        assert conn.status == 304, path
+        assert header(conn, "etag") == etag
+        assert cors?(conn)
+      end
+
+      last_modified = GlamScribeWeb.Freshness.http_date(export.generated_at)
+
+      assert build_conn()
+             |> put_req_header("if-modified-since", last_modified)
+             |> get(~p"/collections/letters/pages.jsonl.gz")
+             |> Map.get(:status) == 304
+
+      assert [%{method: "PUT"}] = GlamScribe.S3Stub.requests(bucket)
+    end
+
+    test "an object the bucket can't give is a 503, logged", %{collection: c} do
+      stored(c)
+      GlamScribe.HTTPStub.stub(&Plug.Conn.send_resp(&1, 500, "<Error/>"))
+
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          conn = get(build_conn(), ~p"/collections/letters/pages.jsonl")
+          assert json_response(conn, 503) == %{"error" => "download_unavailable"}
+          assert header(conn, "retry-after") == "30"
+          assert header(conn, "cache-control") == "no-store"
+          assert header(conn, "etag") == nil
+          assert cors?(conn)
+        end)
+
+      assert log =~ "reading export collection-"
+    end
+
+    test "an institution's download redirects the same way", %{id: id} do
+      inst =
+        Repo.insert!(%GlamScribe.Library.Institution{
+          domain: "example.edu",
+          name: "Example Library",
+          status: "approved"
+        })
+
+      Repo.update_all(from(i in GlamScribe.Library.Item, where: i.id == ^id),
+        set: [institution_id: inst.id]
+      )
+
+      {:ok, export} = CollectionExports.generate(inst)
+      conn = get(build_conn(), ~p"/institutions/example.edu/pages.jsonl.gz")
+      assert conn.status == 302
+      {url, query} = location(conn)
+      assert url =~ export.gz.key
+
+      assert query["response-content-disposition"] ==
+               ~s(attachment; filename="example.edu.jsonl.gz")
     end
   end
 

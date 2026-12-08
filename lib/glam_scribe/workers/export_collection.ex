@@ -3,8 +3,8 @@ defmodule GlamScribe.Workers.ExportCollection do
   (Re)generates a collection's or an institution's bulk download files
   (`GlamScribe.CollectionExports.generate/1`).
 
-  Runs in the light `:exports` queue, which the node serving HTTP runs (the
-  files are served from its disk). Unique per collection among waiting
+  Runs in the light `:exports` queue, which every node serving HTTP runs.
+  Unique per collection among waiting
   jobs (collection or institution): changes while a job waits join it (the debounce), a change while
   one is executing schedules the next.
   """
@@ -27,8 +27,7 @@ defmodule GlamScribe.Workers.ExportCollection do
         {:cancel, :collection_not_found}
 
       collection ->
-        {_written_or_unchanged, _export} = CollectionExports.generate(collection)
-        :ok
+        generated(CollectionExports.generate(collection))
     end
   end
 
@@ -38,10 +37,13 @@ defmodule GlamScribe.Workers.ExportCollection do
         {:cancel, :institution_not_found}
 
       institution ->
-        {_written_or_unchanged, _export} = CollectionExports.generate(institution)
-        :ok
+        generated(CollectionExports.generate(institution))
     end
   end
+
+  # written, unchanged, or superseded by a generation that ran alongside
+  defp generated({status, _export}) when status in [:ok, :unchanged], do: :ok
+  defp generated(:superseded), do: :ok
 
   @impl Oban.Worker
   def timeout(_job), do: :timer.minutes(30)

@@ -34,8 +34,9 @@ config :glam_scribe, serve_browser_worker: true
 # points it at a volume (IMAGE_CACHE_DIR, see docs/deploy.md).
 config :glam_scribe, image_cache: "/tmp/glam_scribe/images"
 
-# Collection download files are regenerated on demand: tmp unless runtime
-# config points them at a volume (COLLECTION_EXPORTS_DIR).
+# Bulk downloads are written here before they are stored in the bucket
+# (runtime config), or kept here when there is no bucket: regenerated on
+# demand after a deploy then (COLLECTION_EXPORTS_DIR moves them).
 config :glam_scribe, collection_exports_dir: "/tmp/glam_scribe/exports"
 
 # Do not print debug messages in production
