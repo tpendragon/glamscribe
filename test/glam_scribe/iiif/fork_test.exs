@@ -275,10 +275,12 @@ defmodule GlamScribe.IIIF.ForkTest do
                "label" => %{"none" => ["OCR text"]},
                "format" => "application/xml",
                "profile" => "http://www.loc.gov/standards/alto/ns-v2#"
-             }
+             },
+             our_alto(0)
            ]
 
-    refute Map.has_key?(c1, "seeAlso")
+    # a read canvas without links of its own: only ours
+    assert c1["seeAlso"] == [our_alto(1)]
 
     # Presentation 3 links keep their type; a bare URL becomes a Dataset link
     v3 =
@@ -298,8 +300,29 @@ defmodule GlamScribe.IIIF.ForkTest do
                "type" => "Text",
                "format" => "text/vnd.hocr+html"
              },
-             %{"id" => "https://x.org/p.xml", "type" => "Dataset"}
+             %{"id" => "https://x.org/p.xml", "type" => "Dataset"},
+             our_alto(0)
            ]
+  end
+
+  defp our_alto(n) do
+    %{
+      "id" => "#{@base}/canvas/#{n}/alto.xml",
+      "type" => "Dataset",
+      "label" => %{"en" => ["ALTO XML"]},
+      "format" => "application/xml",
+      "profile" => "http://www.loc.gov/standards/alto/ns-v4#"
+    }
+  end
+
+  test "an unread canvas links no ALTO", %{item: item, pages: pages} do
+    m = Fork.build(fixture_json("figgy_v2_manifest.json"), item, pages, [], @urls)
+    assert Enum.all?(m["items"], &(not Map.has_key?(&1, "seeAlso")))
+
+    # read, but nothing on it: no ALTO either
+    [record | _] = Dataset.item_records(item.id)
+    m = Fork.build(nil, item, pages, [%{record | "text" => ""}], @urls)
+    refute Map.has_key?(hd(m["items"]), "seeAlso")
   end
 
   test "the item's institution is credited in metadata", %{item: item} do

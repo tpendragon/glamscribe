@@ -160,6 +160,7 @@ defmodule GlamScribeWeb.Router do
     get "/items/:id/pages.jsonl", DownloadController, :pages
     get "/items/:id/text.txt", DownloadController, :text
     get "/items/:id/annotations.json", DownloadController, :annotations
+    get "/items/:id/alto.zip", DownloadController, :alto_zip
     get "/collections/:slug/pages.jsonl", DownloadController, :collection_pages
     get "/collections/:slug/pages.jsonl.gz", DownloadController, :collection_pages_gz
     get "/institutions/:domain/pages.jsonl", DownloadController, :institution_pages
@@ -167,6 +168,7 @@ defmodule GlamScribeWeb.Router do
     get "/iiif/items/:id/manifest.json", IIIFController, :manifest
     get "/iiif/items/:id/canvas/:n/annotations.json", IIIFController, :canvas_annotations
     get "/iiif/items/:id/canvas/:n/text.txt", IIIFController, :canvas_text
+    get "/iiif/items/:id/canvas/:n/alto.xml", IIIFController, :canvas_alto
     get "/iiif/items/:id/transcription.json", IIIFController, :transcription
     # the same OCR addressed by the source manifest's ids (always 200)
     get "/iiif/annotations", SourceAnnotationsController, :canvas

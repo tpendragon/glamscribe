@@ -19,7 +19,9 @@ defmodule GlamScribe.IIIF.Fork do
   `rendering`, and so is each canvas's own (Cookbook 0017), once it is read:
   viewers that treat OCR on regions as text to select and search rather
   than to read (Clover, following Cookbook 0068) show it as the page's
-  transcript. The item's institution (`GlamScribe.Institutions`), when
+  transcript. Each read canvas's `seeAlso` also links its OCR as ALTO XML
+  (`GlamScribe.Export.Alto`), after the source canvas's own links. The
+  item's institution (`GlamScribe.Institutions`), when
   loaded, is added as a "Contributing institution" metadata entry.
 
   Canvas `n` is the source canvas at position `n` (the same numbering as
@@ -254,7 +256,11 @@ defmodule GlamScribe.IIIF.Fork do
       "width" => c.width,
       "height" => c.height,
       "thumbnail" => c.thumbnail,
-      "seeAlso" => if(c.see_also == [], do: nil, else: c.see_also),
+      "seeAlso" =>
+        case c.see_also ++ canvas_alto(base, n, record) do
+          [] -> nil
+          links -> links
+        end,
       "items" => [
         %{
           "id" => "#{id}/page/painting",
@@ -291,6 +297,21 @@ defmodule GlamScribe.IIIF.Fork do
   end
 
   defp canvas_text(_base, _n, _record), do: nil
+
+  # the page's OCR as ALTO XML (GlamScribe.Export.Alto), once there is text
+  defp canvas_alto(base, n, %{"text" => text}) when is_binary(text) and text != "" do
+    [
+      %{
+        "id" => GlamScribe.Export.Alto.canvas_url(base, n),
+        "type" => "Dataset",
+        "label" => %{"en" => ["ALTO XML"]},
+        "format" => "application/xml",
+        "profile" => GlamScribe.Export.Alto.namespace()
+      }
+    ]
+  end
+
+  defp canvas_alto(_base, _n, _record), do: []
 
   @doc """
   A Presentation 2 image service reference as Presentation 3 expects it:

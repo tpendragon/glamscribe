@@ -5,6 +5,9 @@ defmodule GlamScribeWeb.IIIFController do
       GET /iiif/items/:id/manifest.json                     forked manifest (GlamScribe.IIIF.Fork)
       GET /iiif/items/:id/canvas/:n/annotations.json        canvas n's supplementing AnnotationPage
       GET /iiif/items/:id/canvas/:n/text.txt                canvas n's text (empty until it's read)
+      GET /iiif/items/:id/canvas/:n/alto.xml                canvas n's OCR as ALTO 4 XML
+                                                            (GlamScribe.Export.Alto; an empty
+                                                            page until it's read)
       GET /iiif/items/:id/transcription.json                the OCR as an AnnotationCollection on
                                                             the *source* manifest's canvases
       GET /iiif/items/:id/transcription/canvas/:n/annotations.json
@@ -20,6 +23,7 @@ defmodule GlamScribeWeb.IIIFController do
   use GlamScribeWeb, :controller
 
   alias GlamScribe.{Dataset, Library, ResponseCache}
+  alias GlamScribe.Export.Alto
   alias GlamScribe.IIIF.{Annotations, Fork, ManifestStore, Transcription}
   alias GlamScribeWeb.{DataLinks, DownloadController, Freshness}
 
@@ -98,6 +102,21 @@ defmodule GlamScribeWeb.IIIFController do
         |> put_resp_content_type("text/plain", "utf-8")
         |> DownloadController.disposition("inline", "#{id}.canvas-#{index}.txt")
         |> Freshness.send_fresh((record && record["text"]) || "", fresh.last_modified)
+      else
+        _ -> DownloadController.not_found(conn)
+      end
+    end)
+  end
+
+  # a canvas's `seeAlso`: the OCR as ALTO XML for repository software
+  def canvas_alto(conn, %{"id" => id, "n" => n}) do
+    DownloadController.with_item(conn, id, fn %{item: item} = fresh ->
+      with {index, ""} when index >= 0 <- Integer.parse(n),
+           {:ok, record} <- Dataset.canvas_record(item, index) do
+        conn
+        |> put_resp_content_type("application/xml", "utf-8")
+        |> DownloadController.disposition("inline", "#{id}.canvas-#{index}.alto.xml")
+        |> Freshness.send_fresh(Alto.document(record, canvas_index: index), fresh.last_modified)
       else
         _ -> DownloadController.not_found(conn)
       end

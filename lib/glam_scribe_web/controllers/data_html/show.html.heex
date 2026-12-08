@@ -51,6 +51,15 @@
               </td>
             </tr>
             <tr>
+              <td class="px-3 py-2 font-mono text-xs">/items/&lt;id&gt;/alto.zip</td>
+              <td class="px-3 py-2">
+                <a href="#alto" class="text-amber-700 hover:underline">ALTO 4 XML</a>, one file
+                per page with text (<code>0001.xml</code>
+                is canvas 0); byte ranges, and <code>429</code>
+                past two downloads at a time per client
+              </td>
+            </tr>
+            <tr>
               <td class="px-3 py-2 font-mono text-xs">/collections/&lt;slug&gt;/pages.jsonl</td>
               <td class="px-3 py-2">
                 Every finished page of a collection (same records), regenerated
@@ -90,6 +99,16 @@
               </td>
               <td class="px-3 py-2">
                 One canvas's text (the canvas's <code>rendering</code>; empty until it is read)
+              </td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono text-xs">
+                /iiif/items/&lt;id&gt;/canvas/&lt;n&gt;/alto.xml
+              </td>
+              <td class="px-3 py-2">
+                One canvas's OCR as
+                <a href="#alto" class="text-amber-700 hover:underline">ALTO 4 XML</a>
+                (in the canvas's <code>seeAlso</code>; an empty page until it is read)
               </td>
             </tr>
             <tr>
@@ -172,6 +191,62 @@ target: &lt;canvas&gt;#xywh=x,y,w,h</pre>
         is this manifest and <code>canvas_id</code>
         its canvas.
       </p>
+    </section>
+
+    <section id="alto" class="space-y-3">
+      <h2 class="text-xl font-semibold text-stone-900">ALTO XML for repository software</h2>
+      <p>
+        For importing the OCR into a repository or newspaper system (Islandora, Hyrax/Samvera,
+        CONTENTdm, Fedora and others that index ALTO), every page is also served as
+        <a href="https://www.loc.gov/standards/alto/" class="text-amber-700 hover:underline">ALTO</a>
+        version 4 (namespace <code class="font-mono text-sm">http://www.loc.gov/standards/alto/ns-v4#</code>, <code class="font-mono text-sm">application/xml</code>), valid against the ALTO 4.4 schema.
+        Canvases are numbered from 0, as in the manifest; <code>PHYSICAL_IMG_NR</code>
+        counts from 1.
+      </p>
+      <ul class="list-disc space-y-1 pl-5 text-sm">
+        <li>
+          <code>MeasurementUnit</code>
+          is <code>pixel</code>: the page's full-resolution pixels, the canvas's own space (see <a
+            href="#coordinates"
+            class="text-amber-700 hover:underline"
+          >Coordinates</a>); the <code>Page</code>'s <code>WIDTH</code>
+          and <code>HEIGHT</code>
+          are the image's.
+        </li>
+        <li>
+          One <code>TextBlock</code>
+          per region with text, in reading order, at the region's box; a page read whole is one
+          block covering the page. Each line of text is a <code>TextLine</code>, each word a
+          <code>String</code>
+          with its <code>CONTENT</code>, and <code>SP</code>
+          between words.
+        </li>
+        <li>
+          <strong>Line and word positions are estimated.</strong>
+          The models give a box per region, not per line or word, so a block's height is split
+          evenly between its lines and a line's width between its words by their length (from the
+          right for right-to-left scripts). Good enough to land a search hit near the right place,
+          not to outline a word.
+        </li>
+        <li>
+          Markdown and HTML markup some models write (tables, headings, emphasis) is removed.
+        </li>
+        <li>
+          The zip holds one file per finished page with text, named by canvas number from 1
+          (<code>0001.xml</code>
+          is canvas 0); pages not read yet, or blank, are left out, so a gap in the numbering is a
+          page without OCR.
+        </li>
+      </ul>
+      <pre
+        id="alto-example"
+        phx-no-curly-interpolation
+        class="overflow-x-auto rounded-lg bg-stone-900 p-4 text-xs leading-relaxed text-stone-100"
+      >
+# one page (canvas 0)
+curl -O <%= url(~p"/iiif/items/ITEM_ID/canvas/0/alto.xml") %>
+# every page of an item
+curl -O <%= url(~p"/items/ITEM_ID/alto.zip") %> &amp;&amp; unzip ITEM_ID.alto.zip</pre>
     </section>
 
     <section id="lookup-api" class="space-y-3">

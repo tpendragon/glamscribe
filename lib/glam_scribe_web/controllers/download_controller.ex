@@ -5,12 +5,20 @@ defmodule GlamScribeWeb.DownloadController do
       GET /items/:id/pages.jsonl              glam_scribe.page/2 records, one per finished page
       GET /items/:id/text.txt                 reading text, page by page
       GET /items/:id/annotations.json         W3C AnnotationCollection of the OCR
+      GET /items/:id/alto.zip                 ALTO 4 XML, one file per page with text
+                                              (GlamScribe.Export.AltoZip)
       GET /collections/:slug/pages.jsonl      every finished page of a collection
       GET /collections/:slug/pages.jsonl.gz   the same, gzipped
 
   Per-item responses carry ETag / Last-Modified and answer 304s
   (`GlamScribeWeb.Freshness`); they are built in memory from queries that
   finish (and return their connection) before the response is sent.
+
+  The ALTO zip is written to a scratch file (page by page, in batches) and
+  sent from disk like the collection downloads, holding a
+  `GlamScribeWeb.DownloadLimiter` slot; its ETag comes from the records'
+  fingerprint (`GlamScribe.Dataset.records_fingerprint/1`), so a 304 needs
+  no building.
 
   Collection downloads are pre-generated files (`GlamScribe.CollectionExports`)
   sent with `send_file` — ETag from the file's SHA-256, Last-Modified from
@@ -21,6 +29,7 @@ defmodule GlamScribeWeb.DownloadController do
   use GlamScribeWeb, :controller
 
   alias GlamScribe.{CollectionExports, Collections, Dataset, Library, ResponseCache}
+  alias GlamScribe.Export.AltoZip
   alias GlamScribe.IIIF.Annotations
   alias GlamScribeWeb.{ClientIP, DataLinks, DownloadLimiter, FileResponse, Freshness}
 
@@ -66,6 +75,45 @@ defmodule GlamScribeWeb.DownloadController do
       |> disposition("attachment", "#{id}.annotations.json")
       |> Freshness.send_fresh(body, fresh.last_modified)
     end)
+  end
+
+  # bumped when GlamScribe.Export.Alto's output changes
+  @alto_rev 1
+
+  def alto_zip(conn, %{"id" => id}) do
+    with_item(conn, id, fn fresh ->
+      fingerprint = Dataset.records_fingerprint([id])
+      etag = ~s("alto#{@alto_rev}-#{binary_part(fingerprint, 0, 32)}")
+
+      conn =
+        conn
+        |> put_resp_content_type("application/zip", nil)
+        |> disposition("attachment", "#{id}.alto.zip")
+        |> Freshness.put_validators(etag, fresh.last_modified, "public, max-age=60")
+
+      if Freshness.not_modified?(conn, etag, fresh.last_modified) do
+        send_resp(conn, 304, "")
+      else
+        case DownloadLimiter.with_slot(ClientIP.get(conn), fn -> send_alto_zip(conn, id, etag) end) do
+          {:ok, conn} -> conn
+          {:error, _full} -> too_many(conn)
+        end
+      end
+    end)
+  end
+
+  defp send_alto_zip(conn, id, etag) do
+    dir = Path.join(System.tmp_dir!(), "glam_scribe_alto")
+    File.mkdir_p!(dir)
+    safe = String.replace(id, ~r/[^A-Za-z0-9._-]/, "_")
+    path = Path.join(dir, "#{safe}-#{System.unique_integer([:positive])}.zip")
+
+    try do
+      {:ok, _pages} = AltoZip.write(id, path)
+      FileResponse.send(conn, path, File.stat!(path).size, etag)
+    after
+      File.rm(path)
+    end
   end
 
   def collection_pages(conn, %{"slug" => slug}), do: collection_export(conn, slug, :jsonl)
