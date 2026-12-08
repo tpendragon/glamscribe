@@ -367,6 +367,13 @@ defmodule GlamScribeWeb.InstitutionLive do
                   .txt
                 </a>
                 <a
+                  href={~p"/items/#{item.id}/alto.zip"}
+                  title="ALTO XML, one file per page"
+                  class="rounded px-2 py-1 text-stone-600 ring-1 ring-stone-200 transition hover:bg-white hover:text-stone-900"
+                >
+                  ALTO
+                </a>
+                <a
                   href={~p"/iiif/items/#{item.id}/manifest.json"}
                   target="_blank"
                   rel="noopener"
