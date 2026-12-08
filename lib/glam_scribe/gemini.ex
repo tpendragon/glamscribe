@@ -11,8 +11,6 @@ defmodule GlamScribe.Gemini do
   (cached ~45 min), so the user's normal gcloud login is all that's needed.
   """
 
-  require Logger
-
   # USD per 1M tokens, conservative (Pro-tier list prices; thinking billed as output)
   @default_prices %{input: 2.5, output: 15.0}
 

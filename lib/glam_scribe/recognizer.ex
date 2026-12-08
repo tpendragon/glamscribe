@@ -12,8 +12,6 @@ defmodule GlamScribe.Recognizer do
   A model spec is a map, see `GlamScribe.Models`.
   """
 
-  require Logger
-
   @type result :: %{
           text: String.t(),
           tokens: non_neg_integer() | nil,

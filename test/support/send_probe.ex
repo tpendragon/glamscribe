@@ -72,10 +72,8 @@ defmodule GlamScribeWeb.SendProbe do
 
   @impl true
   def read_req_body({state, _} = p, opts) do
-    case TestConn.read_req_body(state, opts) do
-      {tag, data, state} -> {tag, data, {state, elem(p, 1)}}
-      other -> other
-    end
+    {tag, data, state} = TestConn.read_req_body(state, opts)
+    {tag, data, {state, elem(p, 1)}}
   end
 
   @impl true

@@ -14,7 +14,7 @@
 # Elixir/OTP match .tool-versions.
 #
 # renovate: datasource=hexpm-bob depName=elixir
-ARG ELIXIR_VERSION=1.20.5
+ARG ELIXIR_VERSION=1.19.7
 # renovate: datasource=github-tags depName=erlang packageName=erlang/otp
 ARG OTP_VERSION=27.3.4.20
 # renovate: datasource=docker depName=debian packageName=debian

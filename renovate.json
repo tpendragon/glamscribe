@@ -37,6 +37,13 @@
       "allowedVersions": "<0.11.0"
     },
     {
+      "description": "Elixir 1.20 on OTP 27: the cover tool rejects code 1.20 compiles for `x in [...]` (erl_lint unsafe_var), so mix test --cover crashes. Elixir 1.20 needs OTP 28+ for coverage; lift this together with an OTP major upgrade.",
+      "matchPackageNames": [
+        "elixir"
+      ],
+      "allowedVersions": "<1.20.0"
+    },
+    {
       "description": "No Python minor bumps for the dev servers: their ML wheels (torch, onnxruntime, paddlepaddle) lag new Pythons, so the lock files can't resolve (checked for 3.15, 2026-12-07). Bump by hand when they catch up.",
       "matchPackageNames": [
         "python"

@@ -81,7 +81,7 @@ defmodule GlamScribe.RouterModel do
 
   def to_rgb(%StbImage{shape: {h, w, c}, data: data}) do
     rgb =
-      for <<pixel::binary-size(c) <- data>>, into: <<>> do
+      for <<pixel::binary-size(^c) <- data>>, into: <<>> do
         case {c, pixel} do
           {1, <<g>>} -> <<g, g, g>>
           {2, <<g, _a>>} -> <<g, g, g>>

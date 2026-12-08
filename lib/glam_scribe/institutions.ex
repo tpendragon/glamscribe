@@ -87,7 +87,7 @@ defmodule GlamScribe.Institutions do
          :ok <- if(uri.scheme == "https", do: :ok, else: {:error, :not_https}),
          :ok <- if(is_nil(uri.userinfo), do: :ok, else: {:error, :credentials}),
          :ok <- if(uri.port in [nil, 443], do: :ok, else: {:error, :port}),
-         host = String.downcase(uri.host || ""),
+         host = String.downcase(uri.host),
          :ok <- if(PublicAddress.public_name?(host), do: :ok, else: {:error, :not_public}) do
       normalised = %URI{uri | host: host, fragment: nil, port: nil} |> URI.to_string()
       {:ok, %{url: normalised, host: host, domain: domain_for_host(host)}}
