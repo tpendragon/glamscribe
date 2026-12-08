@@ -55,6 +55,9 @@ defmodule GlamScribeWeb.Router do
       # anyone may ask for a manifest to be queued (GlamScribe.ManifestRequests)
       live "/request", RequestLive, :new
       live "/request/:public_id", RequestLive, :show
+      # an institution's data: downloads, feeds, and how to show it on its own site
+      live "/institutions", InstitutionsLive, :index
+      live "/institutions/:domain", InstitutionLive, :show
       live "/evals", EvalsLive, :index
       live "/models", ModelsLive, :index
       live "/evals/queue", EvalQueueLive, :index
@@ -159,6 +162,8 @@ defmodule GlamScribeWeb.Router do
     get "/items/:id/annotations.json", DownloadController, :annotations
     get "/collections/:slug/pages.jsonl", DownloadController, :collection_pages
     get "/collections/:slug/pages.jsonl.gz", DownloadController, :collection_pages_gz
+    get "/institutions/:domain/pages.jsonl", DownloadController, :institution_pages
+    get "/institutions/:domain/pages.jsonl.gz", DownloadController, :institution_pages_gz
     get "/iiif/items/:id/manifest.json", IIIFController, :manifest
     get "/iiif/items/:id/canvas/:n/annotations.json", IIIFController, :canvas_annotations
     get "/iiif/items/:id/canvas/:n/text.txt", IIIFController, :canvas_text
@@ -173,6 +178,7 @@ defmodule GlamScribeWeb.Router do
 
     options "/items/:id/*rest", DownloadController, :preflight
     options "/collections/:slug/*rest", DownloadController, :preflight
+    options "/institutions/:domain/*rest", DownloadController, :preflight
     options "/iiif/*rest", DownloadController, :preflight
   end
 

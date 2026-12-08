@@ -71,6 +71,17 @@ defmodule GlamScribeWeb.DownloadController do
   def collection_pages(conn, %{"slug" => slug}), do: collection_export(conn, slug, :jsonl)
   def collection_pages_gz(conn, %{"slug" => slug}), do: collection_export(conn, slug, :gz)
 
+  @doc "Every finished page of an approved institution's items (`GlamScribe.CollectionExports`)."
+  def institution_pages(conn, %{"domain" => d}), do: institution_export(conn, d, :jsonl)
+  def institution_pages_gz(conn, %{"domain" => d}), do: institution_export(conn, d, :gz)
+
+  defp institution_export(conn, domain, format) do
+    case GlamScribe.Institutions.get_public(domain) do
+      nil -> not_found(conn)
+      institution -> serve_export(conn, institution, institution.domain, format)
+    end
+  end
+
   # Served from a pre-generated file (GlamScribe.CollectionExports): one
   # short query for the collection, then only the disk, so however slowly
   # the client reads, no database connection is held.
@@ -80,16 +91,21 @@ defmodule GlamScribeWeb.DownloadController do
         not_found(conn)
 
       collection ->
-        case {CollectionExports.holder(collection), replayed?(conn)} do
-          # another machine has the file: Fly's proxy re-sends the request there
-          {{:elsewhere, machine}, false} ->
-            conn |> put_resp_header("fly-replay", "instance=#{machine}") |> send_resp(307, "")
+        serve_export(conn, collection, slug, format)
+    end
+  end
 
-          _ ->
-            case CollectionExports.current(collection) do
-              {:ok, export} -> send_export(conn, slug, export, format)
-              :none -> export_pending(conn, collection)
-            end
+  # a collection's or institution's export, named `name` for the download
+  defp serve_export(conn, owner, name, format) do
+    case {CollectionExports.holder(owner), replayed?(conn)} do
+      # another machine has the file: Fly's proxy re-sends the request there
+      {{:elsewhere, machine}, false} ->
+        conn |> put_resp_header("fly-replay", "instance=#{machine}") |> send_resp(307, "")
+
+      _ ->
+        case CollectionExports.current(owner) do
+          {:ok, export} -> send_export(conn, name, export, format)
+          :none -> export_pending(conn, owner)
         end
     end
   end
@@ -128,8 +144,8 @@ defmodule GlamScribeWeb.DownloadController do
 
   @retry_after 30
 
-  defp export_pending(conn, collection) do
-    CollectionExports.request_now(collection.id)
+  defp export_pending(conn, owner) do
+    CollectionExports.request_now(owner)
 
     conn
     |> put_resp_header("retry-after", to_string(@retry_after))
@@ -137,7 +153,7 @@ defmodule GlamScribeWeb.DownloadController do
     |> put_status(202)
     |> json(%{
       status: "generating",
-      message: "This collection's download is being prepared; try again shortly.",
+      message: "This download is being prepared; try again shortly.",
       retry_after: @retry_after
     })
   end

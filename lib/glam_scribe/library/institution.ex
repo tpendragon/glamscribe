@@ -1,7 +1,7 @@
 defmodule GlamScribe.Library.Institution do
   @moduledoc """
   An institution whose IIIF manifests the library accepts, keyed by its
-  registrable `domain` (`princeton.edu`; see
+  registrable `domain` (`example.edu`; see
   `GlamScribe.Institutions.domain_for_host/1`).
 
   `status`: `"pending"` (someone asked for one of its manifests; nothing is
@@ -19,6 +19,9 @@ defmodule GlamScribe.Library.Institution do
     field :status, :string, default: "pending"
     field :approved_by, :string
     field :approved_at, :utc_datetime
+    # the machine holding its current bulk download (GlamScribe.CollectionExports)
+    field :export_machine, :string
+    field :export_node, :string
 
     has_many :items, GlamScribe.Library.Item
     has_many :requests, GlamScribe.Library.ManifestRequest

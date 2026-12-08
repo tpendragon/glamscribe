@@ -1,9 +1,11 @@
 defmodule GlamScribe.CollectionExports do
   @moduledoc """
-  Pre-generated bulk downloads of a collection: every finished page of its
-  items as `glam_scribe.page/2` JSON Lines, written to files that
-  `GET /collections/:slug/pages.jsonl` (and `.jsonl.gz`) serve with
-  `Plug.Conn.send_file/5`.
+  Pre-generated bulk downloads of a collection, or of everything from one
+  institution: every finished page of its items as `glam_scribe.page/2`
+  JSON Lines, written to files that `GET /collections/:slug/pages.jsonl`
+  and `GET /institutions/:domain/pages.jsonl` (and `.jsonl.gz`) serve with
+  `Plug.Conn.send_file/5`. An export's target is `{:collection, id}` or
+  `{:institution, id}`; functions given a bare id mean a collection.
 
   Why files: building a collection's records takes many queries, and a
   download can be read as slowly as a client likes. Streaming from the
@@ -23,6 +25,7 @@ defmodule GlamScribe.CollectionExports do
       collection-<id>-<generation>.jsonl      the records
       collection-<id>-<generation>.jsonl.gz   the same, gzipped
       collection-<id>.json                    metadata of the current generation
+      institution-<id>-...                    the same, for an institution
 
   The metadata (sizes, SHA-256s, record count, generation time and a
   fingerprint of the records' inputs) is written last, by atomic rename,
@@ -36,7 +39,7 @@ defmodule GlamScribe.CollectionExports do
 
     * `item_changed/1`: from `GlamScribe.Library.refresh_item_status/1`, which
       runs whenever an item's pages change (a page finished, re-offered,
-      superseded...). Debounced: a job is scheduled `debounce_s` seconds out
+      superseded...): its collections' and its institution's exports. Debounced: a job is scheduled `debounce_s` seconds out
       (default 600) and further changes while it waits join it, so each
       collection is regenerated at most once per window.
     * `request_now/1`: when a collection finishes ingesting, and when an
@@ -52,8 +55,8 @@ defmodule GlamScribe.CollectionExports do
 
   import Ecto.Query
 
-  alias GlamScribe.{Cluster, Dataset, Library, Repo}
-  alias GlamScribe.Library.{Collection, CollectionItem}
+  alias GlamScribe.{Cluster, Dataset, Institutions, Library, Repo}
+  alias GlamScribe.Library.{Collection, CollectionItem, Institution, Item}
   alias GlamScribe.Workers.ExportCollection
 
   require Logger
@@ -69,21 +72,30 @@ defmodule GlamScribe.CollectionExports do
 
   def debounce_s, do: config(:debounce_s, 600)
 
-  defp meta_path(id), do: Path.join(dir(), "collection-#{id}.json")
+  defp meta_path(target), do: Path.join(dir(), "#{key(target)}.json")
+
+  defp key({kind, id}) when kind in [:collection, :institution], do: "#{kind}-#{id}"
+
+  defp target(%Collection{id: id}), do: {:collection, id}
+  defp target(%Institution{id: id}), do: {:institution, id}
+  defp target({kind, _} = t) when kind in [:collection, :institution], do: t
+  defp target(id) when is_integer(id), do: {:collection, id}
+
+  defp args({:collection, id}), do: %{collection_id: id}
+  defp args({:institution, id}), do: %{institution_id: id}
 
   # ---- reading ------------------------------------------------------------------
 
   @doc """
-  The current export of a collection: `{:ok, export}` or `:none` (never
+  The current export of a collection or institution (or target, or a
+  collection's id): `{:ok, export}` or `:none` (never
   generated, or its files are gone, e.g. a fresh tmp dir after a deploy).
 
   `export`: `%{records:, items:, generated_at: NaiveDateTime, fingerprint:,
   jsonl: %{path:, bytes:, sha256:}, gz: %{path:, bytes:, sha256:}}`.
   """
-  def current(%Collection{id: id}), do: current(id)
-
-  def current(id) when is_integer(id) do
-    with {:ok, raw} <- File.read(meta_path(id)),
+  def current(target) do
+    with {:ok, raw} <- File.read(meta_path(target(target))),
          {:ok, meta} <- Jason.decode(raw),
          {:ok, export} <- from_meta(meta),
          true <- File.regular?(export.jsonl.path) and File.regular?(export.gz.path) do
@@ -115,13 +127,18 @@ defmodule GlamScribe.CollectionExports do
   # ---- scheduling ---------------------------------------------------------------
 
   @doc """
-  An item's pages changed: schedule its collections' exports, debounced
-  (see the moduledoc). Cheap when the item is in no collection (one indexed
-  query). Never raises: it runs on the page-submission path.
+  An item's pages changed: schedule its collections' and its institution's
+  exports, debounced (see the moduledoc). Two indexed queries. Never
+  raises: it runs on the page-submission path.
   """
   def item_changed(item_id) do
     Repo.all(from ci in CollectionItem, where: ci.item_id == ^item_id, select: ci.collection_id)
     |> Enum.each(&schedule(&1, debounce_s()))
+
+    case Repo.one(from i in Item, where: i.id == ^item_id, select: i.institution_id) do
+      nil -> :ok
+      id -> schedule({:institution, id}, debounce_s())
+    end
   rescue
     e ->
       Logger.warning("collection export scheduling for #{item_id} failed: #{inspect(e)}")
@@ -132,13 +149,15 @@ defmodule GlamScribe.CollectionExports do
   Schedule an export in `delay_s` seconds, unless one is already waiting
   (then that one stands: debouncing never postpones a waiting job).
   """
-  def schedule(collection_id, delay_s) do
-    %{collection_id: collection_id} |> ExportCollection.new(schedule_in: delay_s) |> Oban.insert()
+  def schedule(target, delay_s) do
+    target |> target() |> args() |> ExportCollection.new(schedule_in: delay_s) |> Oban.insert()
   end
 
-  @doc "Export a collection as soon as possible, pulling a waiting job forward."
-  def request_now(collection_id) do
-    %{collection_id: collection_id}
+  @doc "Export as soon as possible, pulling a waiting job forward."
+  def request_now(target) do
+    target
+    |> target()
+    |> args()
     |> ExportCollection.new(
       scheduled_at: DateTime.utc_now(),
       replace: [scheduled: [:scheduled_at]]
@@ -149,12 +168,17 @@ defmodule GlamScribe.CollectionExports do
   # ---- generating -----------------------------------------------------------------
 
   @doc """
-  Write a collection's export, unless its records are unchanged since the
-  current one (`force: true` writes anyway). Returns `{:ok, export}` or
-  `{:unchanged, export}`.
+  Write a collection's or institution's export, unless its records are
+  unchanged since the current one (`force: true` writes anyway). Returns
+  `{:ok, export}` or `{:unchanged, export}`.
   """
-  def generate(%Collection{} = c, opts \\ []) do
-    item_ids = Library.collection_item_ids(c.id)
+  def generate(c, opts \\ [])
+
+  def generate(%Collection{} = c, opts), do: generate(c, Library.collection_item_ids(c.id), opts)
+
+  def generate(%Institution{} = i, opts), do: generate(i, Institutions.item_ids(i.id), opts)
+
+  defp generate(c, item_ids, opts) do
     fingerprint = Dataset.records_fingerprint(item_ids)
 
     result =
@@ -175,21 +199,21 @@ defmodule GlamScribe.CollectionExports do
   # ---- which machine has it ---------------------------------------------------------
 
   # Exports are files on the disk of the machine that generated them. With
-  # several machines, the collection records which one holds the current
+  # several machines, the collection (or institution) records which one holds the current
   # export, and a download landing on another machine is replayed there
   # (`fly-replay`, GlamScribeWeb.DownloadController).
-  defp claim(c) do
-    Repo.update_all(from(x in Collection, where: x.id == ^c.id),
+  defp claim(%schema{} = c) do
+    Repo.update_all(from(x in schema, where: x.id == ^c.id),
       set: [export_machine: Cluster.machine_id(), export_node: Atom.to_string(node())]
     )
   end
 
   @doc """
-  Where a download of `collection` should be served: `:here`, or
+  Where a download of a collection or institution should be served: `:here`, or
   `{:elsewhere, machine_id}` when another machine that's still in the
   cluster holds the current export.
   """
-  def holder(%Collection{export_machine: m, export_node: n}) do
+  def holder(%{export_machine: m, export_node: n}) do
     me = Cluster.machine_id()
 
     if is_binary(m) and is_binary(me) and m != me and Cluster.alive?(n),
@@ -203,7 +227,7 @@ defmodule GlamScribe.CollectionExports do
     previous = current(c)
 
     generation = "#{System.os_time(:millisecond)}-#{System.unique_integer([:positive])}"
-    base = "collection-#{c.id}-#{generation}"
+    base = "#{key(target(c))}-#{generation}"
     jsonl = Path.join(dir, base <> ".jsonl")
     gz = Path.join(dir, base <> ".jsonl.gz")
     tmp = &(&1 <> ".tmp")
@@ -215,29 +239,29 @@ defmodule GlamScribe.CollectionExports do
       File.rename!(tmp.(jsonl), jsonl)
       File.rename!(tmp.(gz), gz)
 
-      meta = %{
-        "collection_id" => c.id,
-        "slug" => c.slug,
-        "schema" => Dataset.schema(),
-        "records" => stats.records,
-        "items" => length(item_ids),
-        "fingerprint" => fingerprint,
-        "generated_at" => NaiveDateTime.to_iso8601(generated_at),
-        "jsonl" => %{
-          "file" => Path.basename(jsonl),
-          "bytes" => stats.bytes,
-          "sha256" => stats.sha
-        },
-        "gz" => %{
-          "file" => Path.basename(gz),
-          "bytes" => stats.gz_bytes,
-          "sha256" => stats.gz_sha
-        }
-      }
+      meta =
+        Map.merge(about(c), %{
+          "schema" => Dataset.schema(),
+          "records" => stats.records,
+          "items" => length(item_ids),
+          "fingerprint" => fingerprint,
+          "generated_at" => NaiveDateTime.to_iso8601(generated_at),
+          "jsonl" => %{
+            "file" => Path.basename(jsonl),
+            "bytes" => stats.bytes,
+            "sha256" => stats.sha
+          },
+          "gz" => %{
+            "file" => Path.basename(gz),
+            "bytes" => stats.gz_bytes,
+            "sha256" => stats.gz_sha
+          }
+        })
 
-      File.write!(tmp.(meta_path(c.id)), Jason.encode!(meta))
-      File.rename!(tmp.(meta_path(c.id)), meta_path(c.id))
-      prune(c.id, [jsonl, gz] ++ files_of(previous))
+      meta_path = meta_path(target(c))
+      File.write!(tmp.(meta_path), Jason.encode!(meta))
+      File.rename!(tmp.(meta_path), meta_path)
+      prune(target(c), [jsonl, gz] ++ files_of(previous))
       current(c)
     after
       File.rm(tmp.(jsonl))
@@ -300,16 +324,19 @@ defmodule GlamScribe.CollectionExports do
     }
   end
 
+  defp about(%Collection{} = c), do: %{"collection_id" => c.id, "slug" => c.slug}
+  defp about(%Institution{} = i), do: %{"institution_id" => i.id, "domain" => i.domain}
+
   defp files_of({:ok, export}), do: [export.jsonl.path, export.gz.path]
   defp files_of(:none), do: []
 
-  # drop this collection's generations other than the current and previous one
-  defp prune(id, keep) do
+  # drop this target's generations other than the current and previous one
+  defp prune(target, keep) do
     keep = MapSet.new(keep, &Path.basename/1)
 
     dir()
     |> File.ls!()
-    |> Enum.filter(&String.starts_with?(&1, "collection-#{id}-"))
+    |> Enum.filter(&String.starts_with?(&1, key(target) <> "-"))
     |> Enum.reject(&MapSet.member?(keep, &1))
     |> Enum.each(&File.rm(Path.join(dir(), &1)))
   end

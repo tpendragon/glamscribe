@@ -122,7 +122,11 @@ defmodule GlamScribe.CollectionsTest do
       assert Repo.aggregate(GlamScribe.IIIF.ItemManifest, :count) == 4
 
       # and the collection's bulk download is due now, not after the debounce
-      assert [export] = all_enqueued(worker: GlamScribe.Workers.ExportCollection)
+      # (its items' institution's download is scheduled too, debounced)
+      assert [export] =
+               all_enqueued(worker: GlamScribe.Workers.ExportCollection)
+               |> Enum.filter(&Map.has_key?(&1.args, "collection_id"))
+
       assert export.args == %{"collection_id" => c.id}
       assert DateTime.compare(export.scheduled_at, DateTime.utc_now()) != :gt
     end

@@ -33,7 +33,7 @@ defmodule GlamScribeWeb.Layouts do
 
   attr :section, :atom,
     default: nil,
-    doc: ":library, :evals, :models, :contribute or :admin; highlights the nav"
+    doc: ":library, :institutions, :evals, :models, :contribute or :admin; highlights the nav"
 
   attr :full_bleed, :boolean, default: false, doc: "skip the max-width content wrapper"
 
@@ -66,6 +66,13 @@ defmodule GlamScribeWeb.Layouts do
             icon="hero-user-group"
           >
             Contribute
+          </.nav_link>
+          <.nav_link
+            navigate={~p"/institutions"}
+            active={@section == :institutions}
+            icon="hero-building-library"
+          >
+            Institutions
           </.nav_link>
           <.nav_link navigate={~p"/evals"} active={@section == :evals} icon="hero-chart-bar">
             Evals

@@ -473,15 +473,16 @@ defmodule GlamScribeWeb.ItemLive do
     <Layouts.app flash={@flash} current_scope={@current_scope} section={:library} full_bleed>
       <:crumbs>
         <span class="truncate font-medium text-stone-800" dir="auto">{@item.label || @item.id}</span>
-        <span
+        <.link
           :if={@item.institution}
           id="item-institution"
-          class="hidden shrink-0 items-center gap-1 rounded bg-stone-100 px-1.5 py-0.5 text-xs text-stone-600 sm:inline-flex"
+          navigate={~p"/institutions/#{@item.institution.domain}"}
+          class="hidden shrink-0 items-center gap-1 rounded bg-stone-100 px-1.5 py-0.5 text-xs text-stone-600 transition hover:bg-stone-200 hover:text-stone-900 sm:inline-flex"
         >
           <.icon name="hero-building-library-mini" class="size-3.5" />
           <span class="sr-only">From</span> {@item.institution.name}
           <span :if={@item.holding} id="item-holding" class="truncate">· {@item.holding}</span>
-        </span>
+        </.link>
         <%!-- the holding library's own page for the item: readers belong there --%>
         <a
           :if={@item.homepage}
