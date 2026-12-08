@@ -66,7 +66,7 @@ defmodule GlamScribeWeb.BrowserWorkerFilesTest do
     assert worker =~ ~S|read.max_pixels = fallback|
     # a resumed worker skips leasing (as does one holding the page it
     # leased during the last read)
-    assert worker =~ ~S|let unit = resumed?.unit \|\| early?.unit;|
+    assert worker =~ ~S"let unit = resumed?.unit || early?.unit;"
     assert worker =~ ~S|const early = !resumed && ahead ? await ahead : null;|
 
     # the volunteer page (ContributeLive's hook) and the dev page both respawn

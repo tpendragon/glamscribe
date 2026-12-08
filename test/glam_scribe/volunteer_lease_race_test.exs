@@ -66,7 +66,12 @@ defmodule GlamScribe.VolunteerLeaseRaceTest do
       end
 
     # release them together
-    pids = for _ <- tasks, do: assert_receive({:ready, pid}) && pid
+    pids =
+      for _ <- tasks do
+        assert_receive {:ready, pid}
+        pid
+      end
+
     Enum.each(pids, &send(&1, :go))
 
     ids = tasks |> Task.await_many(10_000) |> Enum.map(fn {:ok, u} -> u.page_id end)
