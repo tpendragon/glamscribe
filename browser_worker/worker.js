@@ -610,9 +610,10 @@ async function run(cfg, state = {}) {
       }
     }
 
-    // a GPU computing NaN reads every page as "!": say so (the coordinator
-    // refuses the reading and offers the page to someone else)
-    if (r.nan_logits) say("This browser's graphics card gave an unusable result for this page, so it will go to " +
+    // a GPU computing NaN reads every page as "!", and one computing other
+    // garbage repeats one token from the first ("热线"): say so (the
+    // coordinator refuses the reading and offers the page to someone else)
+    if (r.nan_logits || r.stuck) say("This browser's graphics card gave an unusable result for this page, so it will go to " +
       `another volunteer. Your graphics card may not run ${MODELS[hosting].label.split(" (")[0]} correctly.`);
 
     // 4. submit the result

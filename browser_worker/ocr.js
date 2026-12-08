@@ -156,6 +156,16 @@ export function loopCut(ids, start = 0, span = 1024, maxPeriod = 128) {
   return i + p;
 }
 
+// Whether a read looped from its first token (one copy of the loop is all
+// there is): a GPU computing garbage picks the same token every step (NaN
+// logits give "!", token 0; a WebGPU adapter read a page of English print
+// as "热线", 1024 times). The coordinator refuses such a reading
+// (GlamScribe.Quality.stuck?/2).
+export function stuckFromStart(ids, start = 0, span = 1024, maxPeriod = 128) {
+  const cut = loopCut(ids, start, span, maxPeriod);
+  return cut < ids.length && cut - start <= maxPeriod;
+}
+
 // generate()'s stopping criterion: stop a looping read (checked every 64 tokens)
 function loopStop(promptLen) {
   const Stop = class extends StoppingCriteria {
@@ -414,6 +424,9 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
       prompt_tokens: promptLen,
       new_tokens: nTokens,
       ...(cut < ids.length ? { looped: true } : {}),
+      // looped from the first token: the GPU computed garbage (the
+      // coordinator refuses it)
+      ...(stuckFromStart(ids, promptLen) ? { stuck: true } : {}),
       // stopped by the token limit, not by the model: the text is cut off
       // (the coordinator has a page this dense read again in tiles)
       ...(cut === ids.length && nTokens >= maxNewTokens ? { truncated: true } : {}),
@@ -445,10 +458,12 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
       const r = await recognize(bitmap, { maxSide: pageMax, maxNewTokens: 2048 });
       return { text: r.text, regions: regions.map((x) => ({ ...x, text: null })), new_tokens: r.new_tokens,
                elapsed_ms: performance.now() - t0, whole_page: true, ...(r.nan_logits ? { nan_logits: true } : {}),
+               ...(r.stuck ? { stuck: true } : {}),
                ...(r.truncated ? { truncated: true } : {}) };
     }
     const out = [];
-    let tokens = 0, nanLogits = false, truncated = false;
+    // (stuck: every region read stuck from its first token)
+    let tokens = 0, nanLogits = false, truncated = false, stuck = true;
     for (const r of [...regions].sort((a, b) => a.order - b.order)) {
       if (!toRead.has(r)) { out.push({ ...r, text: null }); continue; }
       const [x1, y1, x2, y2] = r.bbox;
@@ -458,11 +473,13 @@ export async function loadOcr({ model, device = "webgpu", dtype = "q4f16", local
       tokens += res.new_tokens;
       nanLogits ||= !!res.nan_logits;
       truncated ||= !!res.truncated;
+      stuck &&= !!res.stuck;
       out.push({ ...r, text: res.text.trim(), ms: Math.round(res.elapsed_ms), new_tokens: res.new_tokens });
     }
     const text = out.map((r) => r.text).filter(Boolean).join("\n\n");
     return { text, regions: out, new_tokens: tokens, elapsed_ms: performance.now() - t0,
-             ...(nanLogits ? { nan_logits: true } : {}), ...(truncated ? { truncated: true } : {}) };
+             ...(nanLogits ? { nan_logits: true } : {}), ...(truncated ? { truncated: true } : {}),
+             ...(stuck ? { stuck: true } : {}) };
   }
 
   // let the model go: its sessions' GPU buffers aren't freed by garbage

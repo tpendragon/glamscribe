@@ -1,5 +1,5 @@
 // node browser_worker/bench/bench_ocr.mjs <port> <device> <dtype> <maxSide> <pages> [model]
-// env: MAX_RSS_MB=20000 (kill the browser above this), REGIONS=1 (layout, then each text region read separately; Kraken: KRAKEN_REGIONS=assign|crop) TILES=1 (a dense page in tiles, MAX_NEW tokens each) CROP_MAX=1540, BUFFER_CACHE=lazyRelease|disabled|simple|bucket, TAG, MAX_NEW, HEADED
+// env: MAX_RSS_MB=20000 (kill the browser above this), CHROME_ARGS (more browser flags), REGIONS=1 (layout, then each text region read separately; Kraken: KRAKEN_REGIONS=assign|crop) TILES=1 (a dense page in tiles, MAX_NEW tokens each) CROP_MAX=1540, BUFFER_CACHE=lazyRelease|disabled|simple|bucket, TAG, MAX_NEW, HEADED
 // Runs bench_ocr.html in Chromium (new headless, real GPU) and samples the browser's
 // total RSS with `ps` every 500 ms. Writes browser_worker/results/ocr_<tag>.json.
 import { chromium } from "playwright";
@@ -14,7 +14,10 @@ const tag = `${model.split("/")[1]}_${device}_${dtype.startsWith("{") ? "mixed" 
 const dir = fs.mkdtempSync("/tmp/pw-ocr-");
 const ctx = await chromium.launchPersistentContext(dir, {
   channel: "chromium", headless: !process.env.HEADED,
-  args: ["--enable-unsafe-webgpu", "--js-flags=--max-old-space-size=8192"],
+  // CHROME_ARGS: more flags, e.g. --use-webgpu-adapter=swiftshader (WebGPU on
+  // the CPU, as headless Chromium gives a machine with no GPU)
+  args: ["--enable-unsafe-webgpu", "--js-flags=--max-old-space-size=8192",
+         ...(process.env.CHROME_ARGS ? process.env.CHROME_ARGS.split(" ") : [])],
 });
 // Sum RSS (KB) of every process that belongs to this browser profile
 // (the browser, renderer and GPU processes all carry --user-data-dir).
@@ -51,6 +54,11 @@ const url = `http://127.0.0.1:${port}/browser_worker/bench/bench_ocr.html?` + ne
   regions: process.env.REGIONS || "", tiles: process.env.TILES || "", cropMax: process.env.CROP_MAX || 1540, bufferCache: process.env.BUFFER_CACHE || "",
   cropPixels: process.env.CROP_PIXELS || "", krakenRegions: process.env.KRAKEN_REGIONS || "", dry: process.env.DRY || "", dryAllowed: process.env.DRY_ALLOWED || "", pageMax: process.env.PAGE_MAX || "", maxPixels: process.env.MAX_PIXELS || "", prompt: process.env.PROMPT || "" });
 await page.goto(url);
+// the WebGPU adapter the page got (SwiftShader: on the CPU)
+console.log("WebGPU adapter:", await page.evaluate(async () => {
+  const a = await navigator.gpu?.requestAdapter();
+  return a ? JSON.stringify({ vendor: a.info?.vendor, architecture: a.info?.architecture, description: a.info?.description }) : "none";
+}).catch((e) => String(e)));
 let seen = 0;
 const tracer = setInterval(async () => {
   const n = await page.evaluate(() => (window.__progress || []).length).catch(() => seen);

@@ -1,7 +1,7 @@
 // node --test browser_worker/test/*.test.mjs   (ocr.js's pure helpers; no browser)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-const { dryPenalties, DRY_DEFAULTS, repeatsAtEnd, loopCut, MODELS, hasNaN, nanWatch } = await import("../ocr.js");
+const { dryPenalties, DRY_DEFAULTS, repeatsAtEnd, loopCut, stuckFromStart, MODELS, hasNaN, nanWatch } = await import("../ocr.js");
 
 const { multiplier: m, base: b } = DRY_DEFAULTS;
 
@@ -141,4 +141,19 @@ test("a new pinned revision keeps the cached files that didn't change", async ()
   assert.equal([...store.keys()].filter((u) => u.includes("/resolve/old/") && u.includes("me/model")).length, 0);
   assert.equal(store.get(url("other", "config.json")), "another revision");
   assert.equal(store.get(`${host}/someone/else/resolve/old/config.json`), "another model");
+});
+
+test("a read that looped from its first token is stuck; one that read first, or never looped, isn't", () => {
+  const prompt = [7, 7, 7];
+  // a WebGPU adapter's reading of a page of English: "热线" (token 105534) 1024 times
+  assert.ok(stuckFromStart([...prompt, ...Array(1024).fill(105534)], prompt.length));
+  // a short block from the first
+  assert.ok(stuckFromStart([...prompt, ...Array(400).fill([5, 6, 8]).flat()], prompt.length));
+  // a page read, then a loop at its end
+  const read = Array.from({ length: 500 }, (_, i) => 1000 + i);
+  assert.ok(!stuckFromStart([...prompt, ...read, ...Array(1100).fill(42)], prompt.length));
+  // no loop
+  assert.ok(!stuckFromStart([...prompt, ...Array.from({ length: 1500 }, (_, i) => i)], prompt.length));
+  // too short for the loop check
+  assert.ok(!stuckFromStart([...prompt, ...Array(500).fill(42)], prompt.length));
 });

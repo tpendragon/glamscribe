@@ -86,8 +86,10 @@ defmodule GlamScribe.Volunteer do
 
   @doc """
   How many degenerate readings (`GlamScribe.Quality.degenerate?/1`: no
-  letter or digit, like the "!" a GPU computing NaN produces) a page turns
-  away before it takes one (`degenerate_retries`, default 2). A rejected
+  letter or digit, like the "!" a GPU computing NaN produces; or
+  `GlamScribe.Quality.stuck?/2`: one token from the first, like the
+  "热线" another GPU gave for a page of English) a page turns away before
+  it takes one (`degenerate_retries`, default 2). A rejected
   reading sends the page straight back to the queue, for other volunteers
   (never its reader again); the cap keeps a page whose only marks really
   are punctuation, or an empty sheet a model reads as "...", from going
@@ -1114,7 +1116,8 @@ defmodule GlamScribe.Volunteer do
   `untrusted_replication/0`, so it is only accepted once another reading
   agrees. Returns `{:ok, contribution}` or `{:error, reason}`.
 
-  A degenerate reading (no letter or digit, `GlamScribe.Quality.degenerate?/1`)
+  A degenerate reading (no letter or digit, `GlamScribe.Quality.degenerate?/1`,
+  or stuck on one token from the first, `GlamScribe.Quality.stuck?/2`)
   of open work is stored with status `rejected` and the page offered again
   (up to `degenerate_retries/0` times a page), so `{:ok, contribution}`
   can carry a rejected contribution.
@@ -1285,7 +1288,7 @@ defmodule GlamScribe.Volunteer do
   # a degenerate reading (Quality.degenerate?/1), while the page has turned
   # away fewer than `degenerate_retries/0` readings
   defp turn_away?(page, attrs) do
-    GlamScribe.Quality.degenerate?(attrs["text"]) and
+    degenerate_reading?(attrs) and
       Repo.aggregate(
         from(c in Contribution, where: c.page_id == ^page.id and c.status == "rejected"),
         :count
@@ -1400,6 +1403,83 @@ defmodule GlamScribe.Volunteer do
   # Kept as a rejected reading (the evidence: worker, device, raw output),
   # which doesn't count toward the page's replication and keeps its reader
   # from leasing the page again; the page goes straight back to the queue.
+  # no letter or digit once cleaned, or (from the raw output, before
+  # cleaning) stuck on one token from the first. A reading cut off by its
+  # token limit wasn't cut as a loop (ocr.js says `truncated` only then),
+  # so its token count tells nothing of the kind.
+  defp degenerate_reading?(attrs) do
+    GlamScribe.Quality.degenerate?(attrs["text"]) or
+      stuck_reading?(attrs["raw_output"] || attrs["text"], attrs["provenance"])
+  end
+
+  defp stuck_reading?(raw, prov) do
+    prov = prov || %{}
+    prov["truncated"] != true and GlamScribe.Quality.stuck?(raw, prov["new_tokens"])
+  end
+
+  @doc """
+  Pages finished with a reading stuck on one token from the first
+  (`GlamScribe.Quality.stuck?/2`), accepted before `submit/4` turned such
+  readings away: the reading is rejected (its reader won't get the page
+  again) and the page offered to other volunteers. A page that has turned
+  away `degenerate_retries/0` readings already is left. Returns how many
+  pages.
+  """
+  def reoffer_stuck do
+    # only readings long enough to be stuck (their raw output isn't loaded
+    # for the rest)
+    candidates =
+      from(c in Contribution,
+        join: p in Page,
+        on: p.id == c.page_id,
+        where:
+          c.status == "accepted" and p.status == "done" and is_nil(p.gold_text) and
+            fragment(
+              "CASE WHEN (?->>'new_tokens') ~ '^[0-9]{1,9}$' THEN (?->>'new_tokens')::int ELSE 0 END >= 1024",
+              c.provenance,
+              c.provenance
+            ),
+        select: c
+      )
+      |> Repo.all()
+      |> Enum.filter(&stuck_reading?(Contribution.raw(&1), &1.provenance))
+
+    reoffered =
+      Enum.flat_map(candidates, fn c ->
+        {:ok, item_id} =
+          Repo.transaction(fn ->
+            page = Repo.one(from p in Page, where: p.id == ^c.page_id, lock: "FOR UPDATE")
+
+            rejected =
+              Repo.aggregate(
+                from(r in Contribution,
+                  where: r.page_id == ^c.page_id and r.status == "rejected"
+                ),
+                :count
+              )
+
+            if page.status == "done" and rejected < degenerate_retries() do
+              Logger.warning(
+                "volunteer #{c.worker}: stuck reading of page #{page.id} " <>
+                  "(#{inspect(String.slice(c.text, 0, 20))}) rejected; offered again"
+              )
+
+              from(r in Contribution, where: r.id == ^c.id)
+              |> Repo.update_all(set: [status: "rejected", updated_at: NaiveDateTime.utc_now()])
+
+              resettle(page)
+              page.item_id
+            end
+          end)
+
+        List.wrap(item_id)
+      end)
+
+    reoffered |> Enum.uniq() |> Enum.each(&Library.refresh_item_status/1)
+    Logger.info("#{length(reoffered)} pages with a stuck reading offered again")
+    length(reoffered)
+  end
+
   defp reject_reading(page, worker, attrs) do
     Logger.warning(
       "volunteer #{worker}: degenerate reading of page #{page.id} " <>

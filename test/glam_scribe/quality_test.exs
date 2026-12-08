@@ -18,6 +18,26 @@ defmodule GlamScribe.QualityTest do
     end
   end
 
+  describe "stuck?/2" do
+    test "a read stuck on one token from the first" do
+      # a WebGPU adapter's reading of a page of English print
+      assert Quality.stuck?("热线", 1024)
+      assert Quality.stuck?("!", 1024)
+      assert Quality.stuck?(String.duplicate("ab", 50), 2048)
+    end
+
+    test "a real reading, a short one, or one with no token count isn't" do
+      # 540 tokens for the same page, read correctly
+      refute Quality.stuck?(String.duplicate("dinian vessels find ", 130), 540)
+      # a dense page that ran on and looped near its end keeps what it read
+      refute Quality.stuck?(String.duplicate("x", 3000), 4096)
+      # under the loop check's span, a read can't have been cut as a loop
+      refute Quality.stuck?("14", 12)
+      refute Quality.stuck?("热线", nil)
+      refute Quality.stuck?(nil, 1024)
+    end
+  end
+
   describe "degenerate?/1" do
     test "a reading with characters but no letter or digit is degenerate" do
       for t <- ["!", "!!!!", " !\n", "...\n...", "* * *", "\u2014"],

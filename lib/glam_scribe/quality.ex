@@ -89,6 +89,26 @@ defmodule GlamScribe.Quality do
 
   def degenerate?(_), do: false
 
+  # the shortest read the worker's loop check stops (ocr.js repeatsAtEnd:
+  # a block repeated over the last 1024 tokens)
+  @loop_span 1024
+
+  @doc """
+  A read stuck on one token from its first: at least #{@loop_span} new tokens
+  (the browser worker's loop check stops a loop only after that many, and
+  keeps one copy of what repeated) yet fewer characters of raw output than
+  a tenth of them. A real reading runs 3 to 4 characters a token (a little
+  over 1 in Chinese). It's what a GPU computing garbage produces: the same
+  token chosen every step (a WebGPU adapter read a page of English print as
+  "热线", 1024 tokens of it, that reads correctly on another machine; NaN
+  logits give "!", which `degenerate?/1` catches too).
+  """
+  def stuck?(raw, new_tokens)
+      when is_binary(raw) and is_integer(new_tokens) and new_tokens >= @loop_span,
+      do: String.length(raw) * 10 < new_tokens
+
+  def stuck?(_, _), do: false
+
   @doc """
   Detects runaway decoding: a short unit repeated many times in a row, or
   output that compresses suspiciously well.
