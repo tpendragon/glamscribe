@@ -197,6 +197,29 @@ defmodule GlamScribeWeb.InstitutionLive do
           </div>
         </section>
 
+        <section id="institution-harvest" aria-labelledby="harvest-heading" class="space-y-3">
+          <h2 id="harvest-heading" class="text-xl font-semibold text-stone-900">
+            Keep a copy up to date
+          </h2>
+          <p class="max-w-2xl text-sm leading-relaxed text-stone-600">
+            A list of {@institution.name}'s items whose text is new or has changed, oldest first,
+            in the IIIF Change Discovery format: a nightly job reads it back from the end until
+            it reaches its last run, and fetches only those items.
+            <.link
+              navigate={~p"/data#change-discovery"}
+              class="text-amber-800 underline-offset-2 hover:underline"
+            >
+              How to harvest it
+            </.link>
+          </p>
+          <code
+            id="harvest-feed"
+            class="block w-fit max-w-full break-all rounded-lg bg-stone-100 px-3 py-2 font-mono text-xs text-stone-800"
+          >
+            {url(~p"/iiif/discovery/institutions/#{@institution.domain}/collection.json")}
+          </code>
+        </section>
+
         <section
           id="institution-embed"
           aria-labelledby="embed-heading"

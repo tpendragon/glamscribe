@@ -98,6 +98,7 @@ defmodule GlamScribeWeb.InstitutionLiveTest do
     # nothing read yet: no downloads
     refute has_element?(view, "#item-letters a[href='/items/letters/text.txt']")
     refute has_element?(view, "#items-pages")
+    assert has_element?(view, "#harvest-feed", "/iiif/discovery/institutions/example.edu/collection.json")
   end
 
   test "the references to add to its own manifests, filled in with its own canvas", %{conn: conn} do
