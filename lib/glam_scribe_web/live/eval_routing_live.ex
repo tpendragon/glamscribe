@@ -45,7 +45,10 @@ defmodule GlamScribeWeb.EvalRoutingLive do
   defp approver(socket), do: "web:" <> socket.assigns.current_scope.email
 
   defp approved_msg([]), do: "Nothing to approve."
-  defp approved_msg(ids), do: "Approved: #{Enum.join(ids, ", ")}. The router uses it from now on."
+
+  defp approved_msg(ids),
+    do:
+      "Approved: #{Enum.join(ids, ", ")}. The router uses #{if length(ids) == 1, do: "it", else: "them"} from now on."
 
   defp label(p), do: p |> GlamScribe.PipelineInfo.short() |> String.replace(" · browser", "")
 
@@ -116,10 +119,10 @@ defmodule GlamScribeWeb.EvalRoutingLive do
             data-confirm={"Approve all #{@changed} proposed changes?"}
             class="rounded-lg bg-stone-900 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-stone-700"
           >
-            Approve all {@changed} changes
+            Approve all {plural(@changed, "change")}
           </button>
           <.link navigate={~p"/models"} class="text-sm text-stone-600 hover:underline">
-            what the models are →
+            What the models are →
           </.link>
         </div>
         <p class="max-w-3xl text-sm text-stone-600">

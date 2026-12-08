@@ -8,10 +8,7 @@ defmodule GlamScribeWeb.PipelineVisibility do
 
   alias GlamScribe.Accounts.Scope
 
-  @neutral "a model that can't run in a browser yet"
-
-  @doc "The neutral wording used in place of a non-browser pipeline's name."
-  def neutral, do: @neutral
+  @neutral "another model"
 
   @doc """
   Whether `pipeline` (a name, optionally `volunteer:`-prefixed) may be
@@ -37,9 +34,26 @@ defmodule GlamScribeWeb.PipelineVisibility do
 
   @doc """
   `pipeline` for `scope`: unchanged for admins and public pipelines,
-  otherwise the neutral label ("other model"). `nil` stays `nil`.
+  otherwise the neutral label ("another model"). `nil` stays `nil`.
   """
   def label(pipeline, scope) do
-    if Scope.admin?(scope) or public?(pipeline), do: pipeline, else: "other model"
+    if Scope.admin?(scope) or public?(pipeline), do: pipeline, else: @neutral
+  end
+
+  @doc """
+  The model's name for people (`GlamScribe.PipelineInfo`'s `name`, without
+  the `volunteer:` prefix), or the neutral label where `scope` may not see
+  it. `nil` stays `nil`.
+  """
+  def name(nil, _scope), do: nil
+
+  def name(pipeline, scope) do
+    if Scope.admin?(scope) or public?(pipeline),
+      do:
+        pipeline
+        |> String.replace_prefix("volunteer:", "")
+        |> GlamScribe.PipelineInfo.get()
+        |> Map.fetch!(:name),
+      else: @neutral
   end
 end

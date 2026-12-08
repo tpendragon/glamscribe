@@ -46,6 +46,35 @@ defmodule GlamScribeWeb.UI do
   def date(nil), do: "—"
   def date(%NaiveDateTime{} = dt), do: Calendar.strftime(dt, "%Y-%m-%d %H:%M")
 
+  @doc "A count with thousands separators: `12345` → `\"12,345\"` (`nil` → `\"0\"`)."
+  def delimit(n) when is_integer(n) do
+    n
+    |> Integer.to_string()
+    |> String.reverse()
+    |> String.replace(~r/(\d{3})(?=\d)/, "\\1,")
+    |> String.reverse()
+  end
+
+  def delimit(_), do: "0"
+
+  @doc """
+  A delimited count with its noun, pluralised: `plural(1, "item")` →
+  `"1 item"`, `plural(12345, "page")` → `"12,345 pages"`.
+  """
+  def plural(n, singular, plural \\ nil)
+  def plural(1, singular, _), do: "1 " <> singular
+  def plural(n, singular, plural), do: delimit(n) <> " " <> (plural || singular <> "s")
+
+  @doc """
+  A page's or item's status in readers' and volunteers' words (the stored
+  values — queued, processing, done, error(s) — stay on admin screens).
+  """
+  def status_word("queued"), do: "Waiting"
+  def status_word("processing"), do: "Being read"
+  def status_word("done"), do: "Finished"
+  def status_word(s) when s in ~w(error errors), do: "Couldn't read"
+  def status_word(s), do: s
+
   @doc """
   Background/text style for an error-rate cell: green at 0, amber around 15%,
   red at >= 40%.
@@ -96,9 +125,31 @@ defmodule GlamScribeWeb.UI do
 
   def label_color(label), do: Map.fetch!(@group_colors, label_group(label))
 
+  @doc """
+  A layout label in readers' words ("Heading", "Page number", …), or `nil`
+  for ordinary text, which needs no label.
+  """
+  def block_label("page_number"), do: "Page number"
+  def block_label("number"), do: "Page number"
+  def block_label("footnote"), do: "Footnote"
+  def block_label("header"), do: "Running head"
+  def block_label("footer"), do: "Footer"
+
+  def block_label(label) do
+    case label_group(label) do
+      :title -> "Heading"
+      :table -> "Table"
+      :formula -> "Formula"
+      :caption -> "Caption"
+      :image -> "Picture"
+      _ -> nil
+    end
+  end
+
   # ---- components --------------------------------------------------------------
 
   attr :status, :string, required: true
+  attr :admin, :boolean, default: false, doc: "show the stored value instead of the plain word"
 
   def status_pill(assigns) do
     ~H"""
@@ -110,7 +161,7 @@ defmodule GlamScribeWeb.UI do
         "size-1.5 rounded-full bg-current",
         @status in ~w(processing queued running) && "animate-pulse"
       ]} />
-      {@status}
+      {if @admin, do: @status, else: status_word(@status)}
     </span>
     """
   end
@@ -137,7 +188,7 @@ defmodule GlamScribeWeb.UI do
           style={"width: #{@w}%"}
         />
       </div>
-      <span class="text-xs tabular-nums text-stone-500">{@done}/{@total}</span>
+      <span class="text-xs tabular-nums text-stone-500">{delimit(@done)} of {delimit(@total)}</span>
     </div>
     """
   end
@@ -196,7 +247,7 @@ defmodule GlamScribeWeb.UI do
   attr :height, :integer, required: true
   attr :regions, :list, default: []
   attr :size, :integer, default: 1600
-  attr :alt, :string, default: "page image"
+  attr :alt, :string, default: "Picture of the page"
 
   attr :highlights, :list,
     default: [],

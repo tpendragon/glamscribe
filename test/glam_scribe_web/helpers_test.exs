@@ -46,5 +46,15 @@ defmodule GlamScribeWeb.HelpersTest do
       assert PipelineVisibility.public?("volunteer:browser-old")
       refute PipelineVisibility.browser?("volunteer:chandra-page")
     end
+
+    test "names for people: the model's name, or a neutral label the public may see" do
+      assert PipelineVisibility.name(nil, nil) == nil
+
+      assert PipelineVisibility.name("volunteer:browser-lighton3-1b", nil) ==
+               "LightOnOCR-3 1B in the browser"
+
+      assert PipelineVisibility.name("volunteer:chandra-page", nil) == "another model"
+      assert PipelineVisibility.label("chandra-page", nil) == "another model"
+    end
   end
 end

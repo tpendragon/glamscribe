@@ -32,7 +32,7 @@ defmodule GlamScribeWeb.ContributeInstitutionsTest do
   test "lists institutions with waiting pages; none ticked means any", %{conn: conn, token: token} do
     view = signed_in(conn, token)
     assert has_element?(view, "#institution-choice legend", "Whose pages?")
-    assert has_element?(view, "#institution-hint", "any library")
+    assert has_element?(view, "#institution-hint", "any institution")
 
     assert has_element?(
              view,

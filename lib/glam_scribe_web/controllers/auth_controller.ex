@@ -47,7 +47,7 @@ defmodule GlamScribeWeb.AuthController do
         conn
         |> put_flash(
           :error,
-          "Thanks for stopping by! #{auth.info.email} isn't an admin here. " <>
+          "Thanks for stopping by. #{auth.info.email} isn't an admin here. " <>
             "You don't need an account to browse or to contribute from your browser."
         )
         |> redirect(to: ~p"/")

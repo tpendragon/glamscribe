@@ -50,7 +50,7 @@ defmodule GlamScribeWeb.EvalRunLive do
             <h1 class="flex items-center gap-2 text-xl font-semibold tracking-tight">
               {@run.pipeline}
               <span class="text-sm font-normal text-stone-500">({layout_label(@run)})</span>
-              <.status_pill status={@run.status} />
+              <.status_pill status={@run.status} admin />
             </h1>
             <p :if={@run.notes} class="mt-1 text-sm text-stone-600">{@run.notes}</p>
             <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-stone-500">

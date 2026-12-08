@@ -61,9 +61,9 @@ defmodule GlamScribeWeb.EvalQueueLive do
           categories: cats
         )
 
-      {:noreply, socket |> put_flash(:info, "Queued #{params["pipeline"]}") |> load()}
+      {:noreply, socket |> put_flash(:info, "Queued #{params["pipeline"]}.") |> load()}
     else
-      {:noreply, put_flash(socket, :error, "Unknown pipeline #{params["pipeline"]}")}
+      {:noreply, put_flash(socket, :error, "Unknown pipeline #{params["pipeline"]}.")}
     end
   end
 

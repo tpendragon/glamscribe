@@ -86,13 +86,13 @@ defmodule GlamScribeWeb.DiscoveryController do
           %{
             "id" => source,
             "type" => "Dataset",
-            "label" => %{"en" => ["Source manifest"]},
+            "label" => %{"en" => ["Source IIIF manifest"]},
             "format" => "application/ld+json"
           },
           %{
             "id" => url(~p"/items/#{id}/pages.jsonl"),
             "type" => "Dataset",
-            "label" => %{"en" => ["OCR records (glam_scribe.page/2)"]},
+            "label" => %{"en" => ["OCR records (JSON Lines, glam_scribe.page/2)"]},
             "format" => "application/x-ndjson",
             "profile" => GlamScribeWeb.Endpoint.url() <> "/schema/glam_scribe.page.v2.json"
           }

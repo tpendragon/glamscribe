@@ -108,8 +108,12 @@ defmodule GlamScribeWeb.LibraryLiveTest do
       {:ok, view, _html} = live(conn, ~p"/items/#{@item_id}")
       assert has_element?(view, "#page-image svg rect.region-box[data-region='1']")
       assert has_element?(view, "#block-0", "Hello")
-      assert has_element?(view, "#block-1", "repetition")
+      # quality flags are a diagnostic for admins
+      refute has_element?(view, "#block-1", "repetition")
       assert has_element?(view, "#next-page")
+
+      {:ok, view, _html} = live(log_in_admin(conn), ~p"/items/#{@item_id}")
+      assert has_element?(view, "#block-1", "repetition")
     end
 
     test "shows why the router picked the page's model, and table vs TOC", %{conn: conn} do
@@ -126,7 +130,12 @@ defmodule GlamScribeWeb.LibraryLiveTest do
         ]
       )
 
+      # routing is shown to admins only
       {:ok, view, _html} = live(conn, ~p"/items/#{@item_id}")
+      refute has_element?(view, "#page-route")
+      refute has_element?(view, "#page-table-kind")
+
+      {:ok, view, _html} = live(log_in_admin(conn), ~p"/items/#{@item_id}")
       assert has_element?(view, "#page-route", "Chinese table of contents")
       assert has_element?(view, "#page-table-kind", "table of contents")
     end
@@ -185,9 +194,14 @@ defmodule GlamScribeWeb.LibraryLiveTest do
 
       {:ok, view, _html} = live(conn, ~p"/items/#{@item_id}")
       assert has_element?(view, "#whole-page-text", "Read by a browser")
-      assert has_element?(view, "#whole-page-text", "browser-lighton3-1b")
+      # readers get the model's name; admins its pipeline id
+      assert has_element?(view, "#whole-page-text", "LightOnOCR-3 1B in the browser")
+      refute has_element?(view, "#whole-page-text", "browser-lighton3-1b")
       refute has_element?(view, "#region-blocks")
       refute has_element?(view, "#page-image svg rect.region-box")
+
+      {:ok, view, _html} = live(log_in_admin(conn), ~p"/items/#{@item_id}")
+      assert has_element?(view, "#whole-page-text", "browser-lighton3-1b")
     end
 
     test "a whole-page reading with the model's own boxes shows those, not the layout's", %{

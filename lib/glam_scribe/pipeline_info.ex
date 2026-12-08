@@ -139,12 +139,35 @@ defmodule GlamScribe.PipelineInfo do
       maker:
         "Kraken (Benjamin Kiessling et al.); PP-OCRv6 model by small-models-for-glam (our ONNX build)",
       source: "kraken 7.2 blla segmentation + small-models-for-glam/kraken-ppocrv6-medium",
-      size: "two small networks (~70 MB) plus Pyodide (~40 MB), under 1 GB memory",
+      size: "two small networks (~70 MB) plus Pyodide (~40 MB), ~110 MB download, ~3 GB memory",
       reads:
         "line by line: finds baselines, then reads each line letter for letter (abbreviations unexpanded), in a volunteer's browser (onnxruntime-web, Pyodide)",
       runs: :browser,
       runtimes: [],
       note: "Manuscripts in Latin, Hebrew, Arabic and Greek scripts; runs without a GPU."
+    },
+    # retired browser pipelines, still named by older readings (not listed in ids/0)
+    "browser-glm" => %{
+      short: "GLM-OCR · browser",
+      name: "GLM-OCR in the browser",
+      maker: "Zhipu AI (our ONNX build)",
+      source: "",
+      size: "",
+      reads: "the whole page, in a volunteer's browser (no longer used)",
+      runs: :browser,
+      runtimes: [],
+      note: "No longer used."
+    },
+    "browser-lighton1b" => %{
+      short: "LightOn 1B · browser",
+      name: "LightOnOCR 1B in the browser",
+      maker: "LightOn (our ONNX build)",
+      source: "",
+      size: "",
+      reads: "the whole page, in a volunteer's browser (no longer used)",
+      runs: :browser,
+      runtimes: [],
+      note: "No longer used."
     },
     "none" => %{
       short: "No OCR",

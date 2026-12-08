@@ -32,15 +32,15 @@ defmodule GlamScribe.Volunteer.Account do
     account
     |> cast(attrs, [:name])
     |> update_change(:name, &String.trim/1)
-    |> validate_required([:name])
-    |> validate_length(:name, min: 2, max: 40)
+    |> validate_required([:name], message: "Enter a name.")
+    |> validate_length(:name, min: 2, max: 40, message: "Use 2 to 40 characters.")
     |> validate_format(:name, ~r/^[\p{L}\p{N} ._-]+$/u,
-      message: "letters, numbers, spaces, dots, dashes and underscores only"
+      message: "Use only letters, numbers, spaces, dots, dashes and underscores."
     )
     |> validate_change(:name, fn :name, name ->
-      if reserved?(name), do: [name: "is reserved"], else: []
+      if reserved?(name), do: [name: "That name is reserved."], else: []
     end)
-    |> unique_constraint(:name, message: "is taken")
+    |> unique_constraint(:name, message: "That name is taken.")
   end
 
   @reserved ~w(admin administrator administrators root system sysadmin moderator mod

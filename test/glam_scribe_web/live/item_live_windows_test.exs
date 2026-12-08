@@ -116,7 +116,7 @@ defmodule GlamScribeWeb.ItemLiveWindowsTest do
 
       Repo.update!(Page.changeset(near, %{status: "error"}))
       Library.broadcast("big", {:page_updated, "big", near.id})
-      assert has_element?(view, "#thumb-#{near.id} span[title='error']")
+      assert has_element?(view, ~s(#thumb-#{near.id} span[title="Couldn't read"]))
       assert thumbs(view) == Enum.to_list(0..49)
     end
   end
@@ -163,7 +163,7 @@ defmodule GlamScribeWeb.ItemLiveWindowsTest do
       Library.broadcast("big", {:page_updated, "big", page.id})
       assert has_element?(view, "#ft-page-700", "Freshly read")
       # progress follows
-      assert render(view) =~ "601/1500"
+      assert render(view) =~ "601 of 1,500"
     end
   end
 

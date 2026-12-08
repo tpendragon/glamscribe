@@ -74,7 +74,7 @@ defmodule GlamScribeWeb.LibraryBrowseLiveTest do
       assert has_element?(view, "#items-a", "1 of 4 pages")
       assert has_element?(view, "#items-a", "25%")
       assert has_element?(view, "#items-a", "Latin")
-      assert has_element?(view, "#items-b", "Transcribed")
+      assert has_element?(view, "#items-b", "Finished")
       assert has_element?(view, "#items-c", "Waiting")
       assert has_element?(view, "#items-a a[href='/items/a']")
       assert has_element?(view, "#library-totals", "3")
@@ -250,7 +250,7 @@ defmodule GlamScribeWeb.LibraryBrowseLiveTest do
 
       Repo.update_all(from(p in Page, where: p.item_id == "a"), set: [status: "done"])
       Library.broadcast(item.id, {:item_updated, item.id})
-      assert has_element?(view, "#items-a", "Transcribed")
+      assert has_element?(view, "#items-a", "Finished")
 
       # becoming a hidden gold holder removes it
       Repo.update_all(from(i in Item, where: i.id == "a"), set: [status: "gold"])
@@ -286,8 +286,8 @@ defmodule GlamScribeWeb.LibraryBrowseLiveTest do
     end
 
     test "delimit/1 groups thousands and treats missing counts as zero" do
-      assert GlamScribeWeb.LibraryLive.delimit(1_234_567) == "1,234,567"
-      assert GlamScribeWeb.LibraryLive.delimit(nil) == "0"
+      assert GlamScribeWeb.UI.delimit(1_234_567) == "1,234,567"
+      assert GlamScribeWeb.UI.delimit(nil) == "0"
     end
   end
 

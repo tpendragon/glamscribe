@@ -28,7 +28,7 @@ defmodule GlamScribeWeb.ItemLive do
     {:ok,
      socket
      |> assign(:item, item)
-     |> assign(:page_title, item.label || item.id)
+     |> assign(:page_title, item.label || "Untitled")
      |> assign(:page_count, total)
      |> assign(:done, done)
      |> assign(:index, nil)
@@ -383,12 +383,12 @@ defmodule GlamScribeWeb.ItemLive do
          socket
          |> put_flash(
            :info,
-           "Offered #{socket.assigns.page_count} pages to volunteers again (#{pipeline})"
+           "Offered #{plural(socket.assigns.page_count, "page")} to volunteers again (#{pipeline})."
          )
          |> assign(:item, Library.get_item_summary!(socket.assigns.item.id))}
 
       true ->
-        {:noreply, put_flash(socket, :error, "Unknown pipeline #{pipeline}")}
+        {:noreply, put_flash(socket, :error, "Unknown pipeline #{pipeline}.")}
     end
   end
 
@@ -401,7 +401,7 @@ defmodule GlamScribeWeb.ItemLive do
         {:ok, _} ->
           {:noreply,
            socket
-           |> put_flash(:info, "Deleted “#{item.label || item.id}”.")
+           |> put_flash(:info, "Deleted “#{item.label || "Untitled"}”.")
            |> push_navigate(to: ~p"/")}
 
         {:error, :not_found} ->
@@ -460,8 +460,8 @@ defmodule GlamScribeWeb.ItemLive do
   # browsers run (the only place volunteers read)
   defp pipeline_options do
     [
-      {"Router", ["auto"]},
-      {"Browser volunteers", Enum.sort(Models.browser_pipelines())}
+      {"Automatic (router)", ["auto"]},
+      {"Browser models", Enum.sort(Models.browser_pipelines())}
     ]
   end
 
@@ -470,9 +470,15 @@ defmodule GlamScribeWeb.ItemLive do
     assigns = assign(assigns, :marks, page_marks(assigns))
 
     ~H"""
-    <Layouts.app flash={@flash} current_scope={@current_scope} section={:library} full_bleed>
+    <Layouts.app
+      flash={@flash}
+      current_scope={@current_scope}
+      section={:library}
+      full_bleed
+      footer={false}
+    >
       <:crumbs>
-        <span class="truncate font-medium text-stone-800" dir="auto">{@item.label || @item.id}</span>
+        <span class="truncate font-medium text-stone-800" dir="auto">{@item.label || "Untitled"}</span>
         <.link
           :if={@item.institution}
           id="item-institution"
@@ -483,7 +489,7 @@ defmodule GlamScribeWeb.ItemLive do
           <span class="sr-only">From</span> {@item.institution.name}
           <span :if={@item.holding} id="item-holding" class="truncate">· {@item.holding}</span>
         </.link>
-        <%!-- the holding library's own page for the item: readers belong there --%>
+        <%!-- the holding institution's own page for the item: readers belong there --%>
         <a
           :if={@item.homepage}
           id="item-homepage"
@@ -492,7 +498,7 @@ defmodule GlamScribeWeb.ItemLive do
           rel="noopener"
           class="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900 ring-1 ring-amber-200 transition hover:bg-amber-100 hover:ring-amber-300"
         >
-          View at {(@item.institution && @item.institution.name) || "the library"}
+          View at {(@item.institution && @item.institution.name) || "the holding institution"}
           <.icon name="hero-arrow-top-right-on-square-mini" class="size-3.5" />
         </a>
       </:crumbs>
@@ -516,7 +522,7 @@ defmodule GlamScribeWeb.ItemLive do
             :if={win_first(@win.pages) > 0}
             id="thumbs-load-before"
             event="thumbs-before"
-            label={"Pages 1–#{win_first(@win.pages)}"}
+            label={"Pages 1–#{delimit(win_first(@win.pages))}"}
             icon="hero-chevron-up-mini"
           />
           <div
@@ -532,7 +538,7 @@ defmodule GlamScribeWeb.ItemLive do
               patch={page_path(@item, p.canvas_index)}
               data-current={p.canvas_index == @index && "true"}
               aria-current={p.canvas_index == @index && "page"}
-              aria-label={"Page #{p.canvas_index + 1}#{p.label && " (#{p.label})"}, #{p.status}"}
+              aria-label={"Page #{p.canvas_index + 1}#{p.label && " (#{p.label})"}, #{status_word(p.status)}"}
               class={[
                 "group relative block rounded p-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500",
                 if(p.canvas_index == @index,
@@ -555,7 +561,7 @@ defmodule GlamScribeWeb.ItemLive do
                 <span class="truncate">{p.canvas_index + 1} · {p.label}</span>
                 <span
                   class={["size-1.5 shrink-0 rounded-full", thumb_dot(p.status)]}
-                  title={p.status}
+                  title={status_word(p.status)}
                 />
               </div>
             </.link>
@@ -564,7 +570,7 @@ defmodule GlamScribeWeb.ItemLive do
             :if={win_last(@win.pages) < @page_count - 1}
             id="thumbs-load-after"
             event="thumbs-after"
-            label={"Pages #{win_last(@win.pages) + 2}–#{@page_count}"}
+            label={"Pages #{delimit(win_last(@win.pages) + 2)}–#{delimit(@page_count)}"}
             icon="hero-chevron-down-mini"
           />
         </aside>
@@ -595,10 +601,10 @@ defmodule GlamScribeWeb.ItemLive do
                 inputmode="numeric"
                 min="1"
                 max={max(@page_count, 1)}
-                aria-label={"Page number, of #{@page_count}"}
+                aria-label={"Page number (of #{delimit(@page_count)})"}
                 class="h-7 w-[4.5rem] rounded border border-stone-300 bg-white px-1.5 text-center text-sm font-semibold text-stone-900 tabular-nums transition [appearance:textfield] hover:border-stone-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 [&::-webkit-inner-spin-button]:appearance-none"
               />
-              <span>/ {@page_count}</span>
+              <span>of {delimit(@page_count)}</span>
             </.form>
             <.link
               :if={@index && @index < @page_count - 1}
@@ -611,27 +617,47 @@ defmodule GlamScribeWeb.ItemLive do
             </.link>
             <span :if={@current} class="text-stone-400">{@current.label}</span>
             <span :if={@current} class="ml-auto flex items-center gap-2">
-              <.status_pill status={@current.status} />
-              <.chip :if={@current.pipeline} id="page-pipeline">
+              <.status_pill status={@current.status} admin={admin?(@current_scope)} />
+              <%!-- readers: which model read the page, by name; admins: the
+                   pipeline id and the routing and timing details --%>
+              <span
+                :if={
+                  @current.pipeline not in [nil, "none", "auto"] && @current.status == "done" &&
+                    !admin?(@current_scope)
+                }
+                id="page-pipeline"
+                class="text-xs text-stone-500"
+              >
+                Read by {PipelineVisibility.name(@current.pipeline, @current_scope)}
+              </span>
+              <.chip :if={@current.pipeline && admin?(@current_scope)} id="page-pipeline">
                 {PipelineVisibility.label(@current.pipeline, @current_scope)}
               </.chip>
               <.chip
-                :if={is_map(@current.route) and @current.route["pipeline"]}
+                :if={admin?(@current_scope) and is_map(@current.route) and @current.route["pipeline"]}
                 id="page-route"
-                title={route_title(@current.route["pipeline"], @current_scope)}
+                title={"Routed to #{GlamScribe.PipelineInfo.tooltip(@current.route["pipeline"])}"}
                 class="!font-sans"
               >
                 {GlamScribe.PageRouter.describe_reason(@current.route["reason"])}
               </.chip>
               <.chip
-                :if={is_map(@current.route) and @current.route["table_kind"] in ["table", "toc"]}
+                :if={
+                  admin?(@current_scope) and is_map(@current.route) and
+                    @current.route["table_kind"] in ["table", "toc"]
+                }
                 id="page-table-kind"
                 class="!font-sans"
               >
                 {if @current.route["table_kind"] == "toc", do: "table of contents", else: "table"}
               </.chip>
-              <.chip :if={@current.stats["elapsed_ms"]}>{secs(@current.stats["elapsed_ms"])}</.chip>
-              <.chip :if={(@current.stats["flagged"] || 0) > 0} class="!bg-red-50 !text-red-700">
+              <.chip :if={admin?(@current_scope) && @current.stats["elapsed_ms"]}>
+                {secs(@current.stats["elapsed_ms"])}
+              </.chip>
+              <.chip
+                :if={admin?(@current_scope) && (@current.stats["flagged"] || 0) > 0}
+                class="!bg-red-50 !text-red-700"
+              >
                 {@current.stats["flagged"]} flagged
               </.chip>
             </span>
@@ -649,7 +675,7 @@ defmodule GlamScribeWeb.ItemLive do
                   height={@current.height}
                   regions={in_reading_order(shown_regions(@current.regions))}
                   highlights={@marks.boxes}
-                  alt={@current.label}
+                  alt={"Page #{@index + 1} of #{@item.label || "Untitled"}"}
                 />
               </div>
             <% else %>
@@ -662,7 +688,7 @@ defmodule GlamScribeWeb.ItemLive do
         <aside class="flex h-[75vh] min-w-0 flex-col overflow-hidden border-t border-stone-200 bg-white lg:h-auto lg:border-t-0 lg:border-l">
           <div class="space-y-2 border-b border-stone-200 px-3 py-2">
             <div class="flex flex-wrap items-center gap-2">
-              <.status_pill status={@item.status} />
+              <.status_pill status={@item.status} admin={admin?(@current_scope)} />
               <.progress done={@done} total={@page_count} />
               <div class="ml-auto flex flex-wrap items-center gap-1">
                 <button
@@ -678,13 +704,6 @@ defmodule GlamScribeWeb.ItemLive do
                 >
                   <.icon name="hero-document-text" class="size-3.5" /> Full text
                 </button>
-                <a
-                  id="download-text"
-                  href={~p"/items/#{@item.id}/text.txt"}
-                  class="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-stone-600 ring-1 ring-stone-200 transition hover:bg-stone-50"
-                >
-                  <.icon name="hero-arrow-down-tray" class="size-3.5" /> .txt
-                </a>
                 <GlamScribeWeb.DataLinks.item_links item_id={@item.id} />
               </div>
             </div>
@@ -705,8 +724,8 @@ defmodule GlamScribeWeb.ItemLive do
                   field={@search_form[:q]}
                   id="item-search-input"
                   type="search"
-                  placeholder="Search this item’s text"
-                  aria-label="Search this item’s text"
+                  placeholder="Search this item's text"
+                  aria-label="Search this item's text"
                   autocomplete="off"
                   maxlength="200"
                   class="h-8 w-full rounded-md border border-stone-300 bg-white pr-2 pl-8 text-sm text-stone-900 transition placeholder:text-stone-400 hover:border-stone-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none"
@@ -768,7 +787,7 @@ defmodule GlamScribeWeb.ItemLive do
               </select>
               <button
                 type="submit"
-                data-confirm={"Re-run OCR on all #{@page_count} pages?"}
+                data-confirm={"Re-run OCR on all #{plural(@page_count, "page")}?"}
                 class="inline-flex items-center gap-1 rounded bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-700 ring-1 ring-stone-200 transition hover:bg-amber-100 hover:ring-amber-300"
               >
                 <.icon name="hero-arrow-path" class="size-3.5" /> Run
@@ -777,13 +796,13 @@ defmodule GlamScribeWeb.ItemLive do
                 type="button"
                 id="delete-item"
                 phx-click="delete_item"
-                data-confirm={"Delete “#{@item.label || @item.id}” and all #{@page_count} pages, with their readings? This can't be undone; ingest the manifest again to bring it back."}
+                data-confirm={"Delete “#{@item.label || "Untitled"}” and all #{plural(@page_count, "page")}, with their readings? This can't be undone; ingest the manifest again to bring it back."}
                 class="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium text-stone-500 ring-1 ring-stone-200 transition hover:bg-red-50 hover:text-red-700 hover:ring-red-300"
               >
                 <.icon name="hero-trash" class="size-3.5" /> Delete
               </button>
               <%!-- the source manifest: admins only, so the page doesn't hand
-                   scrapers the holding library's manifest URLs --%>
+                   scrapers the holding institution's manifest URLs --%>
               <a
                 id="source-manifest"
                 href={@item.manifest_url}
@@ -792,7 +811,7 @@ defmodule GlamScribeWeb.ItemLive do
                 class="ml-auto text-xs text-stone-400 hover:text-stone-700"
                 title="Source IIIF manifest"
               >
-                source manifest <.icon name="hero-arrow-top-right-on-square-mini" class="size-3" />
+                Source manifest <.icon name="hero-arrow-top-right-on-square-mini" class="size-3" />
               </a>
             </.form>
           </div>
@@ -809,7 +828,7 @@ defmodule GlamScribeWeb.ItemLive do
                     <.icon name="hero-clock-mini" class="size-4 shrink-0" />
                     <span class="flex-1">
                       {if @search.status == :limited,
-                        do: "That’s a lot of searches: wait a minute, then try again.",
+                        do: "That's a lot of searches: wait a minute, then try again.",
                         else: "Search is busy just now."}
                     </span>
                     <button
@@ -861,7 +880,7 @@ defmodule GlamScribeWeb.ItemLive do
                     class="my-2 flex w-full items-center justify-center gap-1 py-2 text-xs font-medium text-stone-500 transition hover:bg-stone-50 hover:text-stone-800 phx-click-loading:animate-pulse"
                   >
                     <.icon name="hero-chevron-down-mini" class="size-3.5" />
-                    More matches ({@search.total - @search.loaded})
+                    More matches ({delimit(@search.total - @search.loaded)})
                   </button>
                 </div>
               <% @mode == :full -> %>
@@ -899,8 +918,10 @@ defmodule GlamScribeWeb.ItemLive do
                       patch={page_path(@item, p.index)}
                       class="mb-1 block text-[11px] font-medium uppercase tracking-wide text-stone-400 hover:text-stone-700"
                     >
-                      {p.label || "page #{p.index + 1}"}
-                      <span :if={p.status != "done"} class="normal-case">· {p.status}</span>
+                      {p.label || "Page #{p.index + 1}"}
+                      <span :if={p.status != "done"} class="normal-case">
+                        · {status_word(p.status)}
+                      </span>
                     </.link>
                     <pre
                       phx-no-format
@@ -919,8 +940,15 @@ defmodule GlamScribeWeb.ItemLive do
               <% @current == nil -> %>
                 <div></div>
               <% @current.status == "error" -> %>
-                <div class="m-3 rounded border border-red-200 bg-red-50 p-3 font-mono text-xs text-red-800">
-                  {@current.error}
+                <div
+                  id="page-error"
+                  class="m-3 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+                >
+                  We couldn't read this page. It will be offered to volunteers again. <pre
+                    :if={admin?(@current_scope) && @current.error}
+                    id="page-error-detail"
+                    class="mt-2 whitespace-pre-wrap font-mono text-xs"
+                  >{@current.error}</pre>
                 </div>
               <% (@current.regions || []) == [] and @current.text in [nil, ""] -> %>
                 <div class="flex flex-col items-center gap-2 py-16 text-sm text-stone-400">
@@ -932,7 +960,7 @@ defmodule GlamScribeWeb.ItemLive do
                       )
                     }
                     class={["size-6", @current.status in ~w(queued processing) && "animate-spin"]}
-                  /> No text yet ({@current.status})
+                  /> {no_text(@current.status)}
                 </div>
               <% (@current.regions || []) == [] -> %>
                 <div dir="auto" class="ocr-text whitespace-pre-wrap p-4 text-[15px]" phx-no-format><.marked text={@current.text} words={@marks.words} /></div>
@@ -942,7 +970,11 @@ defmodule GlamScribeWeb.ItemLive do
                 <div id="whole-page-text">
                   <div class="flex items-center gap-1.5 border-b border-stone-100 px-3 py-2 text-xs text-stone-500">
                     <.icon name="hero-document-text" class="size-4" /> Read as a whole page by
-                    <.chip>{PipelineVisibility.label(page_model(@current), @current_scope)}</.chip>
+                    <%= if admin?(@current_scope) do %>
+                      <.chip>{PipelineVisibility.label(page_model(@current), @current_scope)}</.chip>
+                    <% else %>
+                      {PipelineVisibility.name(page_model(@current), @current_scope)}
+                    <% end %>
                   </div>
                   <div dir="auto" class="ocr-text whitespace-pre-wrap p-4 text-[15px]" phx-no-format><.marked text={@current.text} words={@marks.words} /></div>
                 </div>
@@ -969,19 +1001,32 @@ defmodule GlamScribeWeb.ItemLive do
                       >
                         {i + 1}
                       </span>
-                      <.label_chip label={r["label"] || "?"} />
-                      <.chip :if={r["model"]} title={attempts_title(r)}>
-                        {r["model"]}<span :if={r["tier"]} class="ml-1 text-stone-400">t{r["tier"]}</span>
-                      </.chip>
+                      <%= if admin?(@current_scope) do %>
+                        <.label_chip label={r["label"] || "?"} />
+                        <.chip :if={r["model"]} title={attempts_title(r)}>
+                          {r["model"]}<span :if={r["tier"]} class="ml-1 text-stone-400">t{r["tier"]}</span>
+                        </.chip>
+                      <% else %>
+                        <span
+                          :if={block_label(r["label"])}
+                          class="text-[11px] font-medium text-stone-500"
+                        >
+                          {block_label(r["label"])}
+                        </span>
+                      <% end %>
                       <span
-                        :for={f <- flags(r)}
+                        :for={f <- if(admin?(@current_scope), do: flags(r), else: [])}
                         class="rounded bg-red-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-red-700 ring-1 ring-red-200"
                       >
                         {f}
                       </span>
                     </div>
                     <%= if r["text"] in [nil, ""] do %>
-                      <div class="text-xs italic text-stone-400">no text ({r["label"]})</div>
+                      <div class="text-xs italic text-stone-400">
+                        {if label_group(r["label"]) == :image,
+                          do: "No text in this picture",
+                          else: "No text in this block"}
+                      </div>
                     <% else %>
                       <div
                         dir="auto"
@@ -1120,7 +1165,7 @@ defmodule GlamScribeWeb.ItemLive do
 
   defp search_summary(%{total: total, q: q}) do
     capped = if total >= Search.max_hits(), do: "the first ", else: ""
-    "#{capped}#{total} matches for “#{q}”"
+    "#{capped}#{delimit(total)} matches for “#{q}”"
   end
 
   # The current page's search marks: the boxes to draw on the image (not a
@@ -1207,11 +1252,9 @@ defmodule GlamScribeWeb.ItemLive do
     end)
   end
 
-  defp route_title(pipeline, scope) do
-    if PipelineVisibility.public?(pipeline) or admin?(scope),
-      do: "Routed to #{GlamScribe.PipelineInfo.tooltip(pipeline)}",
-      else: "Routed to #{PipelineVisibility.neutral()}"
-  end
+  defp no_text("queued"), do: "No text yet: waiting for a volunteer"
+  defp no_text("processing"), do: "No text yet: being read now"
+  defp no_text(_), do: "No text found on this page"
 
   defp thumb_dot("done"), do: "bg-emerald-500"
   defp thumb_dot("processing"), do: "bg-sky-500 animate-pulse"

@@ -71,5 +71,5 @@ defmodule GlamScribe.IIIF.Transcription do
     }
   end
 
-  defp label(%Item{id: id, label: label}), do: "OCR of #{label || id}"
+  defp label(%Item{id: id, label: label}), do: "OCR of #{label || id} (GlamScribe)"
 end

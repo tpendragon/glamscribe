@@ -108,7 +108,7 @@ defmodule GlamScribeWeb.ContributeLiveTest do
     {:ok, _, _} = Volunteer.register("Grace")
     {:ok, view, _} = live(conn, ~p"/contribute")
     html = view |> form("#join-form", join: %{name: "Grace"}) |> render_submit()
-    assert html =~ "is taken"
+    assert html =~ "That name is taken."
     refute has_element?(view, "#me")
   end
 
@@ -297,12 +297,12 @@ defmodule GlamScribeWeb.ContributeLiveTest do
   test "admins see which models nobody is running", %{conn: conn} do
     GlamScribe.Repo.update_all(Page, set: [route: %{"pipeline" => "browser-kraken-ppocr"}])
     {:ok, view, _} = live(conn, ~p"/contribute")
-    assert has_element?(view, "#demand-browser-kraken-ppocr", "nobody running it")
+    assert has_element?(view, "#demand-browser-kraken-ppocr", "Nobody running it")
     assert has_element?(view, "#queue-orphaned", "2")
 
     Volunteer.lease("lab", pipelines: ["browser-kraken-ppocr"], tasks: ["ocr"])
     {:ok, view, _} = live(conn, ~p"/contribute")
-    refute has_element?(view, "#demand-browser-kraken-ppocr", "nobody running it")
+    refute has_element?(view, "#demand-browser-kraken-ppocr", "Nobody running it")
   end
 
   @tag :admin
@@ -387,7 +387,7 @@ defmodule GlamScribeWeb.ContributeLiveTest do
     {:ok, view, _} = live(conn, ~p"/contribute")
     {:ok, u} = Volunteer.lease("lab", pipelines: ["ovis"])
     {:ok, c} = Volunteer.submit("lab", u.page_id, %{text: "Read it", pipeline: "ovis"})
-    assert has_element?(view, "#activity-#{c.id}", "ovis")
+    assert has_element?(view, "#activity-#{c.id}", "OvisOCR3")
 
     {:ok, _, token} = Volunteer.register("Emmy")
     render_hook(view, "restore", %{"token" => token})
@@ -444,7 +444,7 @@ defmodule GlamScribeWeb.ContributeLiveTest do
     {:ok, c} = Volunteer.submit("someone", u.page_id, %{text: "Read it", pipeline: "browser-glm"})
 
     assert has_element?(view, "#activity-#{c.id}", "someone")
-    assert has_element?(view, "#activity-#{c.id}", "GLM-OCR in a browser")
+    assert has_element?(view, "#activity-#{c.id}", "GLM-OCR in the browser")
     assert has_element?(view, "#stat-done", "1")
     assert has_element?(view, "#lb-someone")
 
@@ -513,19 +513,36 @@ defmodule GlamScribeWeb.ContributeLiveTest do
       {:ok, view, _} = live(conn, ~p"/contribute")
       [lighton1b, lighton3, lighton4b, chandra, nemotron, kraken, unknown] = cs
 
-      assert has_element?(view, "#activity-#{lighton1b.id}", "LightOn 1B in a browser")
+      assert has_element?(view, "#activity-#{lighton1b.id}", "LightOnOCR 1B in the browser")
       assert has_element?(view, "#activity-#{lighton1b.id}", "just now")
-      assert has_element?(view, "#activity-#{lighton3.id}", "LightOn 3 1B in a browser")
+      assert has_element?(view, "#activity-#{lighton3.id}", "LightOnOCR-3 1B in the browser")
       assert has_element?(view, "#activity-#{lighton3.id}", "2 min ago")
-      assert has_element?(view, "#activity-#{lighton3.id} span.bg-rose-50", "disputed")
+      assert has_element?(view, "#activity-#{lighton3.id} span.bg-rose-50", "Disputed")
       assert has_element?(view, "#activity-#{lighton3.id} img:not([src])")
-      assert has_element?(view, "#activity-#{lighton4b.id}", "LightOn 3 4B in a browser")
+      assert has_element?(view, "#activity-#{lighton4b.id}", "LightOnOCR-3 4B in the browser")
       assert has_element?(view, "#activity-#{lighton4b.id}", "2 h ago")
-      assert has_element?(view, "#activity-#{lighton4b.id} span.bg-stone-100", "2nd reader")
-      assert has_element?(view, "#activity-#{chandra.id}", "Chandra 2 in a browser")
+
+      assert has_element?(
+               view,
+               "#activity-#{lighton4b.id} span.bg-stone-100",
+               "Waiting for a second volunteer"
+             )
+
+      assert has_element?(view, "#activity-#{chandra.id}", "Chandra OCR 2 in the browser")
       assert has_element?(view, "#activity-#{chandra.id}", "3 d ago")
-      assert has_element?(view, "#activity-#{nemotron.id}", "Nemotron Parse in a browser")
-      assert has_element?(view, "#activity-#{kraken.id}", "Kraken (PP-OCRv6) in a browser")
+
+      assert has_element?(
+               view,
+               "#activity-#{nemotron.id}",
+               "NVIDIA Nemotron 3.5 Parse in the browser"
+             )
+
+      assert has_element?(
+               view,
+               "#activity-#{kraken.id}",
+               "Kraken with PP-OCRv6 medium in the browser"
+             )
+
       assert has_element?(view, "#activity-#{unknown.id}", "unknown model")
 
       assert has_element?(view, "#lb-goldie", "90%")

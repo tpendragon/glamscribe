@@ -84,7 +84,7 @@ defmodule GlamScribeWeb.InstitutionLive do
   defp enc(s), do: URI.encode(s, &URI.char_unreserved?/1)
 
   @doc false
-  def canvas_snippet(%{canvas_id: canvas, manifest_url: manifest}) do
+  def canvas_snippet(%{canvas_id: canvas, manifest_url: manifest} = example) do
     %{
       "id" => canvas,
       "type" => "Canvas",
@@ -97,7 +97,7 @@ defmodule GlamScribeWeb.InstitutionLive do
             %{
               "id" => url(~p"/iiif/transcription") <> "?manifest=#{enc(manifest)}",
               "type" => "AnnotationCollection",
-              "label" => %{"en" => ["OCR (GlamScribe)"]}
+              "label" => %{"en" => ["OCR of #{example[:label] || "this item"} (GlamScribe)"]}
             }
           ]
         }
@@ -122,8 +122,6 @@ defmodule GlamScribeWeb.InstitutionLive do
   defp percent(_, 0), do: 0
   defp percent(done, total), do: min(100, round(done * 100 / total))
 
-  defp count(n), do: n |> Integer.to_string() |> String.replace(~r/\B(?=(\d{3})+$)/, ",")
-
   @impl true
   def render(assigns) do
     ~H"""
@@ -142,15 +140,15 @@ defmodule GlamScribeWeb.InstitutionLive do
           <dl id="institution-totals" class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
             <div class="rounded-xl border border-stone-200 bg-white px-4 py-3 shadow-sm">
               <dt class="text-xs text-stone-500">Items</dt>
-              <dd class="mt-0.5 text-2xl tabular-nums text-stone-900">{count(@totals.items)}</dd>
-              <dd class="text-xs text-stone-500">{count(@totals.items_with_text)} with text</dd>
+              <dd class="mt-0.5 text-2xl tabular-nums text-stone-900">{delimit(@totals.items)}</dd>
+              <dd class="text-xs text-stone-500">{delimit(@totals.items_with_text)} with text</dd>
             </div>
             <div class="rounded-xl border border-stone-200 bg-white px-4 py-3 shadow-sm">
-              <dt class="text-xs text-stone-500">Pages read</dt>
+              <dt class="text-xs text-stone-500">Pages finished</dt>
               <dd class="mt-0.5 text-2xl tabular-nums text-stone-900">
-                {count(@totals.pages_done)}
+                {delimit(@totals.pages_done)}
               </dd>
-              <dd class="text-xs text-stone-500">of {count(@totals.pages)}</dd>
+              <dd class="text-xs text-stone-500">of {delimit(@totals.pages)}</dd>
             </div>
             <div class="col-span-2 rounded-xl border border-stone-200 bg-white px-4 py-3 shadow-sm sm:col-span-1">
               <dt class="text-xs text-stone-500">Progress</dt>
@@ -185,14 +183,15 @@ defmodule GlamScribeWeb.InstitutionLive do
               href={~p"/institutions/#{@institution.domain}/pages.jsonl.gz"}
               class="inline-flex items-center gap-2 rounded-lg bg-stone-900 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-stone-700"
             >
-              <.icon name="hero-arrow-down-tray" class="size-4" /> pages.jsonl.gz
+              <.icon name="hero-arrow-down-tray" class="size-4" /> JSON Lines, gzipped
+              <span class="font-mono text-xs text-stone-300">pages.jsonl.gz</span>
             </a>
             <a
               id="download-institution-jsonl"
               href={~p"/institutions/#{@institution.domain}/pages.jsonl"}
               class="inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium text-stone-700 ring-1 ring-stone-300 transition hover:bg-stone-50"
             >
-              pages.jsonl
+              JSON Lines <span class="font-mono text-xs text-stone-500">pages.jsonl</span>
             </a>
           </div>
         </section>
@@ -249,7 +248,7 @@ defmodule GlamScribeWeb.InstitutionLive do
                 {@example.label}
               </.link>
               (<span class="break-all font-mono text-xs">{@example.canvas_id}</span>). Choose
-              “use as example” on any item below to see it for that one.
+              “Use as example” on any item below to see it for that one.
             </p>
             <div class="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
               <div>
@@ -343,59 +342,30 @@ defmodule GlamScribeWeb.InstitutionLive do
                   navigate={~p"/items/#{item.id}"}
                   class="block truncate font-medium text-stone-900 underline-offset-2 hover:underline"
                 >
-                  {item.label}
+                  {item.label || "Untitled"}
                 </.link>
                 <p class="truncate text-xs text-stone-500" title={item.manifest_url}>
                   {item.manifest_url}
                 </p>
               </div>
-              <div class="w-28 shrink-0 text-xs tabular-nums text-stone-500">
-                {item.pages_done} / {item.page_count} pages
+              <div class="w-32 shrink-0 text-xs tabular-nums text-stone-500">
+                {delimit(item.pages_done)} of {plural(item.page_count, "page")}
               </div>
               <div
                 :if={item.pages_done > 0}
                 class="flex shrink-0 flex-wrap items-center gap-1.5 text-xs"
               >
-                <a
-                  href={~p"/items/#{item.id}/pages.jsonl"}
+                <GlamScribeWeb.DataLinks.downloads
+                  item_id={item.id}
+                  prefix={"item-#{item.id}-"}
                   class="rounded px-2 py-1 text-stone-600 ring-1 ring-stone-200 transition hover:bg-white hover:text-stone-900"
-                >
-                  .jsonl
-                </a>
-                <a
-                  href={~p"/items/#{item.id}/text.txt"}
-                  class="rounded px-2 py-1 text-stone-600 ring-1 ring-stone-200 transition hover:bg-white hover:text-stone-900"
-                >
-                  .txt
-                </a>
-                <a
-                  href={~p"/items/#{item.id}/alto.zip"}
-                  title="ALTO XML, one file per page"
-                  class="rounded px-2 py-1 text-stone-600 ring-1 ring-stone-200 transition hover:bg-white hover:text-stone-900"
-                >
-                  ALTO
-                </a>
-                <a
-                  href={~p"/items/#{item.id}/hocr.zip"}
-                  title="hOCR, one file per page"
-                  class="rounded px-2 py-1 text-stone-600 ring-1 ring-stone-200 transition hover:bg-white hover:text-stone-900"
-                >
-                  hOCR
-                </a>
-                <a
-                  href={~p"/iiif/items/#{item.id}/manifest.json"}
-                  target="_blank"
-                  rel="noopener"
-                  class="rounded px-2 py-1 text-stone-600 ring-1 ring-stone-200 transition hover:bg-white hover:text-stone-900"
-                >
-                  IIIF
-                </a>
+                />
                 <.link
                   id={"example-#{item.id}"}
                   patch={here(@institution, %{"q" => @query, "page" => @page, "example" => item.id})}
                   class="rounded px-2 py-1 text-amber-800 transition hover:bg-amber-50"
                 >
-                  use as example
+                  Use as example
                 </.link>
               </div>
             </li>
@@ -410,18 +380,18 @@ defmodule GlamScribeWeb.InstitutionLive do
               :if={@page > 1}
               id="items-prev"
               patch={here(@institution, %{"q" => @query, "page" => @page - 1})}
-              class="text-stone-700 underline-offset-2 hover:underline"
+              class="inline-flex items-center gap-1 text-stone-700 underline-offset-2 hover:underline"
             >
-              ← Previous
+              <.icon name="hero-arrow-left-mini" class="size-4" /> Previous
             </.link>
-            <span class="text-xs text-stone-500">Page {@page}</span>
+            <span class="text-xs text-stone-500">Page {delimit(@page)}</span>
             <.link
               :if={@more?}
               id="items-next"
               patch={here(@institution, %{"q" => @query, "page" => @page + 1})}
-              class="text-stone-700 underline-offset-2 hover:underline"
+              class="inline-flex items-center gap-1 text-stone-700 underline-offset-2 hover:underline"
             >
-              Next →
+              Next <.icon name="hero-arrow-right-mini" class="size-4" />
             </.link>
           </nav>
         </section>

@@ -44,7 +44,7 @@ defmodule GlamScribeWeb.SourceAnnotationsControllerTest do
                %{
                  "id" => base(item.id) <> "/transcription.json",
                  "type" => "AnnotationCollection",
-                 "label" => %{"none" => ["OCR of #{item.label}"]}
+                 "label" => %{"none" => ["OCR of #{item.label} (GlamScribe)"]}
                }
              ]
 

@@ -371,7 +371,7 @@ defmodule GlamScribe.IIIF.ForkTest do
 
     # a page but no archive's name
     m = Fork.build(src, %{item | holding: nil}, [], [], @urls)
-    assert [%{"label" => %{"en" => ["View at the holding library"]}}, _] = m["homepage"]
+    assert [%{"label" => %{"en" => ["View at the holding institution"]}}, _] = m["homepage"]
   end
 
   test "license that isn't a rights URI goes to metadata", %{item: item} do

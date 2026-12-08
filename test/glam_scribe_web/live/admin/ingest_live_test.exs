@@ -74,7 +74,7 @@ defmodule GlamScribeWeb.Admin.IngestLiveTest do
       {:ok, view, _} = live(conn, ~p"/admin")
 
       view |> form("#ingest-form", ingest: %{input: ""}) |> render_submit()
-      assert has_element?(view, "#ingest-form", "enter a manifest URL")
+      assert has_element?(view, "#ingest-form", "Enter a IIIF manifest or collection URL.")
 
       view |> form("#ingest-form", ingest: %{input: "  "}) |> render_change()
       view |> form("#ingest-form", ingest: %{input: "not a manifest"}) |> render_submit()
@@ -97,7 +97,7 @@ defmodule GlamScribeWeb.Admin.IngestLiveTest do
       |> render_submit()
 
       render_async(view, 2_000)
-      assert has_element?(view, "#flash-info", "Ingested")
+      assert has_element?(view, "#flash-info", "Added")
       assert [%Item{pipeline: "browser-nemotron"}] = Repo.all(Item)
     end
 
@@ -139,11 +139,11 @@ defmodule GlamScribeWeb.Admin.IngestLiveTest do
 
       serve.(true)
       ingest.("https://example.org/work/manifest")
-      assert has_element?(view, "#flash-error", "volume https://example.org/v2/manifest")
+      assert has_element?(view, "#flash-error", "item https://example.org/v2/manifest")
 
       serve.(false)
       ingest.("https://example.org/work/manifest")
-      assert has_element?(view, "#flash-info", "Ingested 2 volumes")
+      assert has_element?(view, "#flash-info", "Added 2 items")
       assert has_element?(view, "#flash-info", "The work — Vol. /v2/manifest")
       assert Repo.aggregate(Item, :count) == 2
 
@@ -194,7 +194,7 @@ defmodule GlamScribeWeb.Admin.IngestLiveTest do
     test "token names are validated; bad revokes are reported", %{conn: conn} do
       {:ok, view, _} = live(conn, ~p"/admin")
       view |> form("#cli-token-form", cli_token: %{name: "x"}) |> render_submit()
-      assert has_element?(view, "#cli-token-form", "should be at least 2 character")
+      assert has_element?(view, "#cli-token-form", "Use 2 to 40 characters.")
 
       render_click(view, "revoke_token", %{"id" => "999999"})
       assert has_element?(view, "#flash-error", "No such token")

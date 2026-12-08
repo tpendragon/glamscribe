@@ -111,7 +111,7 @@ defmodule GlamScribeWeb.Admin.CollectionsLive do
      socket
      |> assign(:busy, nil)
      |> assign(:preview, nil)
-     |> put_flash(:error, "Preview failed: #{Collections.error_message(reason)}")}
+     |> put_flash(:error, "Preview failed: #{Collections.error_message(reason)}.")}
   end
 
   def handle_async(:queue, {:ok, {:ok, %Collection{} = c}}, socket) do
@@ -120,7 +120,7 @@ defmodule GlamScribeWeb.Admin.CollectionsLive do
      |> assign(:busy, nil)
      |> assign(:preview, nil)
      |> assign(:form, blank_form())
-     |> put_flash(:info, "Queued “#{c.title}” (#{c.item_count} items) for OCR")
+     |> put_flash(:info, "Queued “#{c.title}” (#{plural(c.item_count || 0, "item")}) for OCR.")
      |> upsert(c)}
   end
 
@@ -128,14 +128,14 @@ defmodule GlamScribeWeb.Admin.CollectionsLive do
     {:noreply,
      socket
      |> assign(:busy, nil)
-     |> put_flash(:error, "Queueing failed: #{Collections.error_message(reason)}")}
+     |> put_flash(:error, "Queueing failed: #{Collections.error_message(reason)}.")}
   end
 
   def handle_async(_name, {:exit, reason}, socket) do
     {:noreply,
      socket
      |> assign(:busy, nil)
-     |> put_flash(:error, "Request crashed: #{inspect(reason) |> String.slice(0, 200)}")}
+     |> put_flash(:error, "Request crashed: #{inspect(reason) |> String.slice(0, 200)}.")}
   end
 
   @impl true
@@ -175,7 +175,13 @@ defmodule GlamScribeWeb.Admin.CollectionsLive do
             >
               digital-collections.princeton.edu
             </a>
-            — every item is ingested and its pages are offered to volunteers. Items already in the library are skipped.
+            : every item is added and its pages are offered to volunteers. Items already in the
+            library are skipped. For a IIIF collection from any other site, use <.link
+              navigate={~p"/request"}
+              class="underline decoration-stone-300 underline-offset-2 hover:text-stone-800"
+            >
+              the request page
+            </.link>.
           </p>
           <.form
             for={@form}
@@ -189,7 +195,7 @@ defmodule GlamScribeWeb.Admin.CollectionsLive do
                 field={@form[:input]}
                 type="text"
                 id="collection-input"
-                placeholder="https://digital-collections.princeton.edu/collections/ethiopic_manuscripts"
+                placeholder="Collection URL or slug"
                 autocomplete="off"
                 class="w-full rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm shadow-xs placeholder:text-stone-400 focus:border-stone-500 focus:outline-none focus:ring-2 focus:ring-stone-200"
               />
@@ -288,7 +294,7 @@ defmodule GlamScribeWeb.Admin.CollectionsLive do
                     <div class="font-mono text-[11px] text-stone-400">{c.slug}</div>
                     <div :if={c.error} class="mt-0.5 text-xs text-red-600">{c.error}</div>
                   </td>
-                  <td class="px-3 py-2"><.status_pill status={c.status} /></td>
+                  <td class="px-3 py-2"><.status_pill status={c.status} admin /></td>
                   <td class="px-3 py-2">
                     <div class="flex items-center gap-2">
                       <div class="h-1.5 w-32 overflow-hidden rounded-full bg-stone-200">

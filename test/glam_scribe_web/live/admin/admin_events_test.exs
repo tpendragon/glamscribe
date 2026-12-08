@@ -24,16 +24,16 @@ defmodule GlamScribeWeb.Admin.AdminEventsTest do
   describe "IngestLive ingest results" do
     test "manifest HTTP errors and other failures read plainly" do
       {:noreply, s} = IngestLive.handle_async(:ingest, {:ok, {:error, {:http, 404}}}, socket())
-      assert flash(s, :error) == "Ingest failed: manifest request returned HTTP 404"
+      assert flash(s, :error) == "Ingest failed: manifest request returned HTTP 404."
       assert s.assigns.ingesting == nil
 
       {:noreply, s} = IngestLive.handle_async(:ingest, {:ok, {:error, :weird}}, socket())
-      assert flash(s, :error) == "Ingest failed: :weird"
+      assert flash(s, :error) == "Ingest failed: :weird."
     end
 
     test "a crashed ingest is reported" do
       {:noreply, s} = IngestLive.handle_async(:ingest, {:exit, :boom}, socket())
-      assert flash(s, :error) == "Ingest crashed: :boom"
+      assert flash(s, :error) == "Ingest crashed: :boom."
     end
   end
 end

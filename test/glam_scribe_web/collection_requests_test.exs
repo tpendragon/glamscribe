@@ -73,7 +73,7 @@ defmodule GlamScribeWeb.CollectionRequestsTest do
     {:ok, view, _} = live(conn, ~p"/request/#{top.public_id}")
     assert has_element?(view, "#request-members", "Maps")
     assert has_element?(view, "#request-members", "a collection")
-    assert has_element?(view, "#request-members", "rejected")
+    assert has_element?(view, "#request-members", "turned down")
     assert has_element?(view, "#request-collection-counts", "1 turned down")
   end
 

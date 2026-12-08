@@ -60,8 +60,9 @@ defmodule GlamScribeWeb.AdminGatesTest do
       test "#{who}: non-browser pipeline names are hidden", %{conn: conn} do
         conn = unquote(prep).(conn)
         {:ok, view, _} = live(conn, ~p"/items/#{@item_id}")
-        assert has_element?(view, "#page-pipeline", "other model")
-        assert has_element?(view, "#page-route[title*='can\\'t run in a browser']")
+        assert has_element?(view, "#page-pipeline", "Read by another model")
+        # routing is an admin detail
+        refute has_element?(view, "#page-route")
         refute render(view) =~ "chandra-page"
         # no link to the source manifest (scrapers); GlamScribe's own is offered
         refute has_element?(view, "#source-manifest")
@@ -98,7 +99,7 @@ defmodule GlamScribeWeb.AdminGatesTest do
       for p <- GlamScribe.Models.browser_pipelines() do
         assert has_element?(
                  view,
-                 "#reprocess-pipeline optgroup[label='Browser volunteers'] option[value='#{p}']"
+                 "#reprocess-pipeline optgroup[label='Browser models'] option[value='#{p}']"
                )
       end
 

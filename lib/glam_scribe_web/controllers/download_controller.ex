@@ -59,7 +59,7 @@ defmodule GlamScribeWeb.DownloadController do
 
   def annotations(conn, %{"id" => id}) do
     with_item(conn, id, fn fresh ->
-      label = "OCR of #{fresh.item.label || id}"
+      label = "OCR of #{fresh.item.label || id} (GlamScribe)"
 
       settled? = ResponseCache.settled?(fresh.last_modified)
 

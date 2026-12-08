@@ -8,7 +8,8 @@ defmodule GlamScribeWeb.EvalPageLive do
   def mount(%{"key" => key}, _session, socket) do
     case Enum.find(Evals.pages(), &(&1.id == key)) do
       nil ->
-        {:ok, socket |> put_flash(:error, "No eval page #{key}") |> push_navigate(to: ~p"/evals")}
+        {:ok,
+         socket |> put_flash(:error, "No eval page #{key}.") |> push_navigate(to: ~p"/evals")}
 
       page ->
         # a volunteer gold page: its answers (transcription, outputs,

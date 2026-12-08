@@ -326,7 +326,7 @@ defmodule GlamScribe.Volunteer do
 
     %{account | token_hash: Account.hash(token)}
     |> Account.changeset(%{name: name})
-    |> Ecto.Changeset.validate_exclusion(:name, reserved, message: "is taken")
+    |> Ecto.Changeset.validate_exclusion(:name, reserved, message: "That name is taken.")
     |> Repo.insert()
     |> case do
       {:ok, account} -> {:ok, account, token}

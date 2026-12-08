@@ -36,6 +36,28 @@ defmodule GlamScribeWeb.HomeAndInstitutionsLiveTest do
       plain = doc |> LazyHTML.query("#intro-ways") |> LazyHTML.text()
       refute plain =~ ~r/IIIF|manifest|WebGPU|pipeline/i
       assert plain =~ "text"
+      # the product is named in the introduction
+      assert has_element?(view, "#intro", "GlamScribe reads those pictures")
+    end
+
+    test "every page's footer links what the top bar doesn't", %{conn: conn} do
+      {:ok, view, _} = live(conn, ~p"/institutions")
+      assert has_element?(view, "#page-shell > #site-footer")
+
+      for {id, href} <- [
+            {"request", "/request"},
+            {"institutions", "/institutions"},
+            {"data", "/data"},
+            {"evals", "/evals"},
+            {"models", "/models"}
+          ] do
+        assert has_element?(view, "#footer-#{id}[href='#{href}']")
+      end
+
+      # not under the item page's full-height viewer
+      item = item!(id: "footless", pages: 1)
+      {:ok, view, _} = live(conn, ~p"/items/#{item.id}")
+      refute has_element?(view, "#site-footer")
     end
   end
 
@@ -111,7 +133,7 @@ defmodule GlamScribeWeb.HomeAndInstitutionsLiveTest do
 
       # no institution of ours: still linked
       {:ok, view, _} = live(conn, ~p"/items/inst-none")
-      assert has_element?(view, "#item-homepage", "View at the library")
+      assert has_element?(view, "#item-homepage", "View at the holding institution")
       refute has_element?(view, "#item-holding")
     end
   end

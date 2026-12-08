@@ -7,7 +7,8 @@ defmodule GlamScribeWeb.DataHTML do
   @record_fields [
     {"schema", "string", "Always \"glam_scribe.page/2\"."},
     {"record_id", "string", "\"<item_id>/<canvas_index>\", stable for a page."},
-    {"item_id", "string", "GlamScribe item id (the Figgy UUID for Figgy manifests)."},
+    {"item_id", "string",
+     "GlamScribe item id, stable and derived from the source manifest's address (the UUID in it, if it has one; otherwise a hash of the address)."},
     {"item_label", "string | null", "The item's title."},
     {"manifest_url", "string",
      "GlamScribe's IIIF manifest for the item, with the OCR as annotations."},
@@ -47,10 +48,11 @@ defmodule GlamScribeWeb.DataHTML do
   @provenance_fields [
     {"pipeline", "string | null", "\"volunteer:<pipeline>\" when read by a volunteer."},
     {"worker_type", "string | null",
-     "browser (the volunteer page), cli (the command-line worker), coordinator (the server), or null."},
+     "browser (the volunteer page), cli (a command-line volunteer), coordinator (the server), or null."},
     {"models", "string[]", "Recognition models used."},
     {"layout_model", "string | null", "Layout detector."},
-    {"runtime, client", "string | null", "Browser runtime, or command-line worker version."},
+    {"runtime, client", "string | null",
+     "Browser runtime, or the command-line volunteer's version."},
     {"route", "object | null",
      "The page router's decision: pipeline, reason, scripts, language, rotate, layout, table_kind, material, has_text."},
     {"contributions", "integer | null", "Agreeing volunteer readings behind the result."},

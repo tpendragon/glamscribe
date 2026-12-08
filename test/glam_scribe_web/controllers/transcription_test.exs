@@ -33,7 +33,7 @@ defmodule GlamScribeWeb.TranscriptionTest do
     assert body["@context"] == "http://iiif.io/api/presentation/3/context.json"
     assert body["type"] == "AnnotationCollection"
     assert body["id"] == base(item.id) <> "/transcription.json"
-    assert body["label"] == %{"none" => ["OCR of #{item.label}"]}
+    assert body["label"] == %{"none" => ["OCR of #{item.label} (GlamScribe)"]}
     # page 0: three regions with text; page 1: read whole, one annotation
     assert body["total"] == 4
 

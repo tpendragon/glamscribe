@@ -629,7 +629,7 @@ defmodule GlamScribe.VolunteerHardeningTest do
     test "official-looking names can't be registered, in any spelling" do
       for name <- ["admin", "Administrator", "PRINCETON", "Library", "mod-erator", "s.y.s.t.e.m"] do
         assert {:error, cs} = Volunteer.register(name)
-        assert "is reserved" in errors_on(cs).name, name
+        assert "That name is reserved." in errors_on(cs).name, name
       end
 
       assert {:error, _} = Volunteer.issue_cli_token("Admin", "admin@example.com")
@@ -639,7 +639,7 @@ defmodule GlamScribe.VolunteerHardeningTest do
     test "more can be configured" do
       Application.put_env(:glam_scribe, Volunteer, reserved_names: ["Firestone"])
       assert {:error, cs} = Volunteer.register("firestone")
-      assert "is reserved" in errors_on(cs).name
+      assert "That name is reserved." in errors_on(cs).name
       assert Volunteer.Account.reserved?("Fire Stone")
     end
   end

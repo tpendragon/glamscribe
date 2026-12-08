@@ -26,7 +26,7 @@ defmodule GlamScribeWeb.InstitutionsLive do
     <Layouts.app flash={@flash} current_scope={@current_scope} section={:institutions}>
       <div class="mx-auto max-w-5xl py-4">
         <p class="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-amber-800">
-          <span class="h-px w-6 bg-amber-700/60" /> For libraries
+          <span class="h-px w-6 bg-amber-700/60" /> For libraries, archives and museums
         </p>
         <h1 class="font-text text-3xl tracking-tight text-stone-900">Institutions</h1>
         <p class="mt-3 max-w-2xl text-base leading-relaxed text-stone-700">
@@ -52,7 +52,7 @@ defmodule GlamScribeWeb.InstitutionsLive do
               </span>
               <span class="block text-xs text-stone-500">{row.institution.domain}</span>
               <span class="mt-3 block text-xs tabular-nums text-stone-600">
-                {row.items} items · {row.pages_done} pages read
+                {plural(row.items, "item")} · {plural(row.pages_done, "page")} finished
               </span>
             </.link>
           </li>

@@ -42,11 +42,17 @@ defmodule GlamScribeWeb.ItemLiveBadRowsTest do
       ]
     )
 
-    {:ok, view, _} = live(conn, ~p"/items/vandal")
+    # the attempts are a diagnostic, shown to admins
+    {:ok, view, _} = live(log_in_admin(conn), ~p"/items/vandal")
     assert has_element?(view, "#block-1", "Readable")
     assert has_element?(view, "#block-1 [title*='t1 glm: ok 12ms']")
     assert has_element?(view, "#block-1 [title*='t2 x: rejected']")
     assert has_element?(view, "#block-2", "Model kept out")
     refute render(view) =~ "flagged"
+
+    {:ok, view, _} = live(conn, ~p"/items/vandal")
+    assert has_element?(view, "#block-1", "Readable")
+    refute has_element?(view, "#block-1 [title*='t1 glm']")
+    assert has_element?(view, "#page-pipeline", "Read by GLM-OCR in the browser")
   end
 end

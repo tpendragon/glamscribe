@@ -56,7 +56,7 @@ defmodule GlamScribeWeb.InstitutionLiveTest do
     {:ok, view, _} = live(conn, ~p"/institutions")
 
     assert has_element?(view, "#institution-#{inst.id}", "Example Library")
-    assert has_element?(view, "#institution-#{inst.id}", "3 items · 3 pages read")
+    assert has_element?(view, "#institution-#{inst.id}", "3 items · 3 pages finished")
     refute render(view) =~ "Waiting"
     assert has_element?(view, "#main-nav a[href='/institutions']")
 
@@ -94,7 +94,10 @@ defmodule GlamScribeWeb.InstitutionLiveTest do
            )
 
     assert has_element?(view, "#item-book a[href='/items/book/pages.jsonl']")
-    assert has_element?(view, "#item-book a[href='/iiif/items/book/manifest.json']")
+    assert has_element?(view, "#item-book a[href$='/iiif/items/book/manifest.json']")
+    # the same downloads, named by format, as on the item page
+    assert has_element?(view, "#item-book-download-text", "Text (.txt)")
+    assert has_element?(view, "#item-book-download-alto", "ALTO XML")
     assert has_element?(view, "#item-book a[href='/items/book/alto.zip']")
     assert has_element?(view, "#item-book a[href='/items/book/hocr.zip']")
     # nothing read yet: no downloads

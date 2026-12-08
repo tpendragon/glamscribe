@@ -17,7 +17,7 @@ defmodule GlamScribeWeb.LibraryLive do
 
   @status_tabs [
     {nil, "All", :all},
-    {"done", "Transcribed", :done},
+    {"done", "Finished", :done},
     {"in_progress", "In progress", :in_progress},
     {"waiting", "Waiting", :waiting}
   ]
@@ -164,7 +164,7 @@ defmodule GlamScribeWeb.LibraryLive do
         do: [{selected, selected}],
         else: []
 
-    [{"All libraries", ""} | known ++ extra]
+    [{"All institutions", ""} | known ++ extra]
   end
 
   # ---- introduction (the home page) ------------------------------------------------
@@ -190,11 +190,12 @@ defmodule GlamScribeWeb.LibraryLive do
           </h1>
           <div class="mt-4 space-y-3 text-base leading-relaxed text-stone-700 sm:text-lg">
             <p>
-              Libraries have put pictures of millions of old books, letters and manuscripts online.
+              Libraries, archives and museums have put pictures of millions of old books,
+              newspapers, letters and manuscripts online.
               But a picture of a page can't be searched, copied, translated or read aloud.
             </p>
             <p>
-              This project reads those pictures and turns them into text, one page at a time,
+              GlamScribe reads those pictures and turns them into text, one page at a time,
               with the help of volunteers. It is for anyone who wants to read, study or share
               these collections: students, teachers, researchers, family historians and the
               simply curious.
@@ -209,7 +210,7 @@ defmodule GlamScribeWeb.LibraryLive do
         >
           <li id="intro-help">
             <.way icon="hero-cpu-chip" title="Lend your computer for a while">
-              Open the volunteer page and press Start. While that page stays open, your web
+              Open the volunteer page, pick a name and press Start reading. While that page stays open, your web
               browser reads pages using your computer's spare power. There is nothing to install,
               and you can stop at any time.
               <:action navigate={~p"/contribute"} id="intro-contribute-link">
@@ -218,11 +219,12 @@ defmodule GlamScribeWeb.LibraryLive do
             </.way>
           </li>
           <li id="intro-request">
-            <.way icon="hero-building-library" title="Ask for a collection">
-              Know of digitized books at a library, archive or museum? Send us the link. Once we have
-              checked the library, its pages join the queue for volunteers to read.
+            <.way icon="hero-building-library" title="Ask for an item or collection">
+              Know of digitized books at a library, archive or museum? Send us the link. If it's
+              from an institution we haven't worked with before, we check it first; then its pages
+              join the queue for volunteers.
               <:action navigate={~p"/request"} id="intro-request-link">
-                Request pages from a library
+                Request an item or collection
               </:action>
             </.way>
           </li>
@@ -246,12 +248,14 @@ defmodule GlamScribeWeb.LibraryLive do
             <p>
               We work from IIIF manifests: the standard description of a digitized item that most
               library image servers publish. The text recognition (OCR) runs in volunteers'
-              browsers with WebGPU, or on command-line workers, and pages are checked against
-              each other and against pages with known text.
+              browsers with WebGPU, or from volunteers' terminals in a headless browser.
+              Volunteers are checked on hidden pages whose text we already know, and where a page
+              is read twice the two readings are compared.
             </p>
             <p>
               Anyone may ask us to queue a manifest from a library, archive or museum website.
-              We fetch nothing from a new institution until an admin has approved its domain. Results are published as JSON Lines records and as IIIF annotations on a
+              We fetch nothing from a new institution until we have checked it. Results are
+              published as JSON Lines records and as IIIF annotations on a
               copy of each manifest; see <.link
                 href={~p"/data"}
                 class="text-amber-900 underline underline-offset-2"
@@ -320,8 +324,8 @@ defmodule GlamScribeWeb.LibraryLive do
               Browse the library
             </h2>
             <p class="mt-2 text-sm leading-relaxed text-stone-600">
-              Old books, letters and manuscripts from university libraries. Open any of them to
-              read the text next to the pictures of the pages.
+              Books, newspapers, letters and manuscripts from libraries, archives and museums.
+              Open any of them to read the text next to the pictures of its pages.
             </p>
           </div>
           <div class="flex w-full flex-col items-start gap-3 sm:w-auto sm:items-end">
@@ -436,7 +440,7 @@ defmodule GlamScribeWeb.LibraryLive do
                 for="library-institution"
                 class="text-[11px] font-medium uppercase tracking-wide text-stone-500"
               >
-                Library
+                Institution
               </label>
               <.input
                 field={@form[:institution]}
@@ -467,7 +471,7 @@ defmodule GlamScribeWeb.LibraryLive do
           <div class="flex flex-wrap items-center justify-between gap-3">
             <nav
               id="status-tabs"
-              aria-label="Filter by transcription status"
+              aria-label="Filter by status"
               class="-mx-1 flex flex-wrap gap-1"
             >
               <.link
@@ -527,7 +531,7 @@ defmodule GlamScribeWeb.LibraryLive do
           class="transition-opacity duration-200 phx-change-loading:opacity-50 phx-click-loading:opacity-50"
         >
           <p :if={@counts} id="results-summary" class="sr-only" aria-live="polite">
-            {delimit(matching(@counts, @filters))} items
+            {plural(matching(@counts, @filters), "item")}
           </p>
           <div
             :if={@result_count == 0 and not @filtered?}
@@ -667,12 +671,12 @@ defmodule GlamScribeWeb.LibraryLive do
         <span class="font-text text-lg text-stone-900 tabular-nums">
           {delimit(@counts.pages_done)}
         </span>
-        of {delimit(@counts.pages)} pages transcribed
+        of {delimit(@counts.pages)} pages finished
       </p>
       <div
         class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-stone-200"
         role="progressbar"
-        aria-label="Pages transcribed"
+        aria-label="Pages finished"
         aria-valuemin="0"
         aria-valuemax={@counts.pages}
         aria-valuenow={@counts.pages_done}
@@ -730,7 +734,7 @@ defmodule GlamScribeWeb.LibraryLive do
         <div
           class="absolute inset-x-0 bottom-0 h-1 bg-stone-300/60"
           role="progressbar"
-          aria-label="Pages transcribed"
+          aria-label="Pages finished"
           aria-valuemin="0"
           aria-valuemax={@entry.page_count}
           aria-valuenow={@entry.pages_done}
@@ -791,7 +795,7 @@ defmodule GlamScribeWeb.LibraryLive do
     ]}>
       <%= case @entry.ocr_state do %>
         <% "done" -> %>
-          <.icon name="hero-check-mini" class="size-3" /> Transcribed
+          <.icon name="hero-check-mini" class="size-3" /> Finished
         <% "in_progress" -> %>
           <span class="size-1.5 animate-pulse rounded-full bg-amber-500" />
           {pct_label(@pct)}
@@ -832,15 +836,4 @@ defmodule GlamScribeWeb.LibraryLive do
   end
 
   defp thumb_size(_, _), do: {@thumb_w, @thumb_h}
-
-  @doc false
-  def delimit(n) when is_integer(n) do
-    n
-    |> Integer.to_string()
-    |> String.reverse()
-    |> String.replace(~r/(\d{3})(?=\d)/, "\\1,")
-    |> String.reverse()
-  end
-
-  def delimit(_), do: "0"
 end

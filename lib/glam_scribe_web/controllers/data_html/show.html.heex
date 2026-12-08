@@ -1,9 +1,9 @@
 <Layouts.app flash={@flash}>
-  <:crumbs><span class="font-medium text-stone-800">Data &amp; downloads</span></:crumbs>
+  <:crumbs><span class="font-medium text-stone-800">Data and downloads</span></:crumbs>
   <article id="data-docs" class="mx-auto max-w-4xl space-y-10 pb-16 text-stone-700">
     <header class="space-y-3">
       <p class="text-xs font-semibold uppercase tracking-widest text-amber-700">Open data</p>
-      <h1 class="text-3xl font-semibold tracking-tight text-stone-900">Data &amp; downloads</h1>
+      <h1 class="text-3xl font-semibold tracking-tight text-stone-900">Data and downloads</h1>
       <p class="max-w-2xl leading-relaxed">
         Every finished page is published with its text, region boxes and provenance.
         Downloads are public: no account, no key, and readable from any website
@@ -194,7 +194,7 @@ target: &lt;canvas&gt;#xywh=x,y,w,h</pre>
     </section>
 
     <section id="iiif" class="space-y-3">
-      <h2 class="text-xl font-semibold text-stone-900">IIIF manifest &amp; annotations</h2>
+      <h2 class="text-xl font-semibold text-stone-900">IIIF manifest and annotations</h2>
       <p>
         Each item has a IIIF Presentation 3 manifest forked from its source (Presentation 2
         sources are converted): the same canvases and images, the source's label, metadata and
@@ -366,7 +366,7 @@ curl -s -G <%= url(~p"/api/v1/lookup") %> \
     <section id="source-annotations" class="space-y-3">
       <h2 class="text-xl font-semibold text-stone-900">Referencing our OCR from your manifest</h2>
       <p>
-        A library can point its own manifest's canvases at our OCR before we have read anything,
+        An institution can point its own manifest's canvases at our OCR before we have read anything,
         using only its own canvas ids. A canvas we have read gets its annotations, targeting
         that canvas; any other canvas gets an empty <code>AnnotationPage</code>. The answer is always a <code>200</code>, never an error, because some viewers drop all of a canvas's annotations
         when one page fails to load. A whole manifest's OCR is at <code>/iiif/transcription?manifest=…</code>, an
@@ -377,8 +377,8 @@ curl -s -G <%= url(~p"/api/v1/lookup") %> \
       <p id="source-annotations-requests">
         Add <code>&amp;manifest=…</code>
         (the canvas's manifest) to each reference, and when a reader opens a canvas we haven't
-        read, in a viewer on your website, we ask for that manifest to be read. A library we work with goes
-        straight into the queue; anyone else's waits until we've approved the library. Only
+        read, in a viewer on your website, we ask for that manifest to be read. A manifest from an institution we work with goes
+        straight into the queue; anyone else's waits until we've approved the institution. Only
         browsers' requests from another website count (their <code>Origin</code>
         and <code>Sec-Fetch-Mode</code>
         headers), so a crawler following your manifests' references
@@ -398,7 +398,7 @@ curl -s -G <%= url(~p"/api/v1/lookup") %> \
     "partOf": [{
       "id": "<%= url(~p"/iiif/transcription") %>?manifest=https%3A%2F%2Fexample.org%2Fiiif%2Fbook%2Fmanifest",
       "type": "AnnotationCollection",
-      "label": {"en": ["OCR (GlamScribe)"]}
+      "label": {"en": ["OCR of A Book (GlamScribe)"]}
     }]
   }]
 }]</pre>
@@ -466,7 +466,7 @@ curl -s -G <%= url(~p"/api/v1/lookup") %> \
         are your source manifest's address, to match your own records, and the second
         <code>seeAlso</code>
         is the item's JSON Lines records. An item whose text was all withdrawn (for example,
-        a vandal's readings undone) stays listed, as an <code>Update</code>, with no finished
+        a suspended volunteer's results withdrawn) stays listed, as an <code>Update</code>, with no finished
         pages; an item we delete is no longer listed. Start a little before your last run's
         latest <code>endTime</code>: an item may appear twice in one walk when it changes while
         you read, which is harmless.
@@ -498,8 +498,8 @@ done</pre>
           navigate={~p"/request"}
           class="underline decoration-stone-300 underline-offset-2 hover:decoration-stone-500"
         >the request page</.link>, or as JSON with the same checks and limits (no token needed).
-        A request for a library we haven't approved yet waits, and nothing is fetched from it,
-        until we approve that library. A <code>422</code>
+        A request for an institution we haven't approved yet waits, and nothing is fetched from
+        it, until we approve that institution. A <code>422</code>
         names the problem with each field; a <code>429</code>
         says how many seconds to wait (also in <code>Retry-After</code>).
         Collaborators with a command-line token from us can send it as
@@ -514,9 +514,22 @@ done</pre>
 # ask: 201 {"id", "status": "pending" | "queued" | "failed" | "rejected", "institution", "item", "status_url", ...}
 curl -s -X POST <%= url(~p"/api/v1/manifest_requests") %> \
   -H 'content-type: application/json' \
-  -d '{"url": "https://collections.library.yale.edu/manifests/2002826", "note": "optional, for us"}'
+  -d '{"url": "https://library.example.edu/iiif/item/manifest.json", "note": "optional, for us"}'
 # check on it later: "queued" once the item exists ("item": {"id", "label", "url"})
 curl -s <%= url(~p"/api/v1/manifest_requests/REQUEST_ID") %></pre>
+    </section>
+
+    <section id="errors" class="space-y-3">
+      <h2 class="text-xl font-semibold text-stone-900">Errors</h2>
+      <p>
+        A JSON error answer is an object with an <code>error</code>
+        code in snake case (<code>not_found</code>, <code>invalid_manifest</code>, <code>rate_limited</code>, …). Some add more: a
+        <code>message</code>
+        in words, <code>details</code>
+        for each field, or <code>retry_after</code>
+        in seconds (also in the <code>Retry-After</code>
+        header).
+      </p>
     </section>
 
     <section id="license" class="space-y-3">

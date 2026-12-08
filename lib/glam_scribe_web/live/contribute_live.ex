@@ -143,7 +143,12 @@ defmodule GlamScribeWeb.ContributeLive do
 
       :error ->
         {:noreply,
-         socket |> put_flash(:error, "That token isn't valid.") |> push_event("forget_token", %{})}
+         socket
+         |> put_flash(
+           :error,
+           "That token isn't valid. Join with a new name, or paste another token."
+         )
+         |> push_event("forget_token", %{})}
     end
   end
 
@@ -275,26 +280,27 @@ defmodule GlamScribeWeb.ContributeLive do
         <div class="relative mx-auto grid grid-cols-[minmax(0,1fr)] max-w-7xl gap-8 px-4 py-12 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:items-end">
           <div>
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">
-              Collections from university libraries
+              Collections from libraries, archives and museums
             </p>
             <h1 class="mt-3 font-serif text-4xl leading-tight tracking-tight md:text-5xl">
-              Help read the collections.
+              Help read the collections
             </h1>
             <p class="mt-4 max-w-xl text-stone-300">
-              Lend your computer's graphics card for a while. Pages from digitized books,
-              manuscripts and ephemera are transcribed right here in your browser, checked
-              against pages whose text we know, and published as an open dataset anyone can use.
+              Lend your computer for a while. Your browser reads pages from digitized books,
+              newspapers, manuscripts and ephemera, and the text is published as open data
+              anyone can use. Now and then it's given a page whose text we already know, so we
+              can check how well it reads.
             </p>
           </div>
           <div>
             <dl id="totals" class="grid grid-cols-3 gap-3">
-              <.stat id="stat-done" value={@summary.pages_done} label="pages transcribed" />
-              <.stat id="stat-open" value={@summary.pages_open} label="waiting for readers" />
+              <.stat id="stat-done" value={@summary.pages_done} label="pages finished" />
+              <.stat id="stat-open" value={@summary.pages_open} label="waiting for volunteers" />
               <.stat id="stat-volunteers" value={@summary.volunteers} label="volunteers" />
             </dl>
             <p id="queue" class="mt-3 text-xs text-stone-400">
-              <span id="queue-route">{@summary.demand.to_route}</span>
-              still to sort · <span id="queue-orphaned">{orphaned(@summary.demand)}</span>
+              <span id="queue-route">{delimit(@summary.demand.to_route)}</span>
+              still to sort · <span id="queue-orphaned">{delimit(orphaned(@summary.demand))}</span>
               waiting for a model nobody is running
             </p>
           </div>
@@ -318,8 +324,13 @@ defmodule GlamScribeWeb.ContributeLive do
                 <span>
                   Reading as <strong id="me">{@me}</strong>
                 </span>
-                <button id="forget" phx-click="forget" class="text-stone-400 hover:text-stone-700">
-                  sign out
+                <button
+                  id="forget"
+                  phx-click="forget"
+                  data-confirm={"Sign out? This browser will forget #{@me}, and you can't join again with that name: only the token, if you saved it, can bring it back."}
+                  class="text-stone-400 transition hover:text-stone-700"
+                >
+                  Sign out
                 </button>
               </div>
 
@@ -350,8 +361,8 @@ defmodule GlamScribeWeb.ContributeLive do
                 id="no-webgpu"
                 class="mt-4 rounded-lg bg-stone-100 p-3 text-sm text-stone-600"
               >
-                This browser doesn't offer WebGPU, which in-browser reading needs. Try a recent
-                Chrome or Edge.
+                This browser doesn't offer WebGPU, which reading pages here needs. Try a browser
+                with WebGPU turned on, such as a recent Chrome or Edge.
               </p>
 
               <div
@@ -360,9 +371,9 @@ defmodule GlamScribeWeb.ContributeLive do
                 class="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200"
               >
                 <p>
-                  Reading pages takes models of a few hundred megabytes, more memory than a phone
-                  gives a browser tab, so the tab would crash and reload. Please volunteer from a
-                  laptop or desktop with Chrome or Edge.
+                  Reading pages takes models of several hundred megabytes to a few gigabytes, more
+                  memory than a phone gives a browser tab, so the tab would crash and reload.
+                  Please volunteer from a laptop or desktop with a WebGPU browser.
                 </p>
                 <button
                   type="button"
@@ -379,7 +390,7 @@ defmodule GlamScribeWeb.ContributeLive do
                 id="no-browser-worker"
                 class="mt-4 rounded-lg bg-stone-100 p-3 text-sm text-stone-600"
               >
-                The in-browser worker isn't served by this deployment.
+                Reading in the browser isn't available on this site right now.
               </p>
 
               <form
@@ -394,7 +405,8 @@ defmodule GlamScribeWeb.ContributeLive do
                     Models you're willing to run
                   </legend>
                   <p class="text-xs text-stone-500">
-                    Your browser always helps sort pages (a 10 MB model). It downloads a
+                    Your browser always helps sort pages: a 10 MB model looks at each page and
+                    sends it to the model that reads that kind of page best. It downloads a
                     reading model only while pages are waiting for one of these.
                   </p>
                   <label
@@ -415,14 +427,14 @@ defmodule GlamScribeWeb.ContributeLive do
                       id="hosting"
                       class="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800"
                     >
-                      hosting now
+                      Running now
                     </span>
                   </label>
                 </fieldset>
                 <fieldset id="institution-choice">
                   <legend class="text-sm font-medium text-stone-800">Whose pages?</legend>
                   <p id="institution-hint" class="text-xs text-stone-500">
-                    Leave every box empty to read pages from any library, in the order they
+                    Leave every box empty to read pages from any institution, in the order they
                     arrived. Tick some to read only their pages.
                   </p>
                   <label
@@ -441,7 +453,7 @@ defmodule GlamScribeWeb.ContributeLive do
                     />
                     {inst.name}
                     <span class="text-xs tabular-nums text-stone-500">
-                      {inst.waiting} {if inst.waiting == 1, do: "page", else: "pages"} waiting
+                      {plural(inst.waiting, "page")} waiting
                     </span>
                   </label>
                   <p
@@ -487,10 +499,12 @@ defmodule GlamScribeWeb.ContributeLive do
               <div id="session" class="mt-5 border-t border-stone-100 pt-4">
                 <p id="status" class="min-h-5 text-sm text-stone-500">{@status}</p>
                 <p class="mt-1 text-sm">
-                  <span id="session-pages" class="font-semibold tabular-nums">{@session.pages}</span>
-                  pages read and
+                  <span id="session-pages" class="font-semibold tabular-nums">
+                    {delimit(@session.pages)}
+                  </span>
+                  {if @session.pages == 1, do: "page", else: "pages"} read and
                   <span id="session-sorted" class="font-semibold tabular-nums">
-                    {@session.sorted}
+                    {delimit(@session.sorted)}
                   </span>
                   sorted in this session
                 </p>
@@ -498,7 +512,7 @@ defmodule GlamScribeWeb.ContributeLive do
                   <img
                     src={@session.last.image_url}
                     class="h-40 w-28 shrink-0 rounded border border-stone-200 object-cover"
-                    alt="last page"
+                    alt="The last page this browser read"
                   />
                   <pre class="max-h-40 flex-1 overflow-auto whitespace-pre-wrap rounded bg-stone-50 p-2 font-serif text-xs leading-relaxed text-stone-700">{@session.last.text}</pre>
                 </div>
@@ -506,7 +520,7 @@ defmodule GlamScribeWeb.ContributeLive do
             <% @registration == :open -> %>
               <p class="mt-2 text-sm text-stone-600">
                 Pick a name for the leaderboard. You'll get a token that this browser
-                remembers; no email or password.
+                remembers; no email or password. Then press Start reading.
               </p>
               <.form
                 for={@join_form}
@@ -568,13 +582,14 @@ defmodule GlamScribeWeb.ContributeLive do
                   </.link>
                   <span class="text-stone-500">of</span>
                   <.link navigate={~p"/items/#{e.item_id}"} class="hover:underline">
-                    {e.label || e.item_id}
+                    {e.label || "Untitled"}
                   </.link>
                 </p>
                 <p class="text-xs text-stone-400">
-                  {e.chars} characters · {model_name(
-                    PipelineVisibility.label(e.pipeline, @current_scope)
-                  )} · {ago(e.at)}
+                  {plural(e.chars, "character")} · {PipelineVisibility.name(
+                    e.pipeline,
+                    @current_scope
+                  ) || "an unknown model"} · {ago(e.at)}
                 </p>
               </div>
               <.status_badge status={e.status} />
@@ -586,11 +601,11 @@ defmodule GlamScribeWeb.ContributeLive do
       <section class="mx-auto max-w-7xl px-4 pb-6">
         <div class="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
           <h2 class="flex items-center gap-2 text-lg font-semibold">
-            <.icon name="hero-queue-list" class="size-5 text-amber-600" /> Waiting for readers
+            <.icon name="hero-queue-list" class="size-5 text-amber-600" /> Waiting for volunteers
           </h2>
           <p class="mt-1 text-xs text-stone-500">
-            The page picker sends each page to the browser model our evaluations show reads
-            that kind of page best.
+            Sorting looks at each page and sends it to the model our tests show reads that kind
+            of page best.
           </p>
           <div class="relative overflow-x-auto mt-3">
             <table id="demand" class="w-full text-sm">
@@ -598,16 +613,16 @@ defmodule GlamScribeWeb.ContributeLive do
                 <tr>
                   <th class="py-1 font-medium">Model</th>
                   <th class="py-1 text-right font-medium">Pages waiting</th>
-                  <th class="py-1 text-right font-medium">Readers online</th>
+                  <th class="py-1 text-right font-medium">Volunteers online</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-stone-100">
                 <tr id="demand-route">
                   <td class="py-1.5">
-                    Page picker <span class="text-stone-400">(any browser)</span>
+                    Sorting pages <span class="text-stone-400">(any browser)</span>
                   </td>
-                  <td class="py-1.5 text-right tabular-nums">{@summary.demand.to_route}</td>
-                  <td class="py-1.5 text-right tabular-nums">{@summary.demand.sorters}</td>
+                  <td class="py-1.5 text-right tabular-nums">{delimit(@summary.demand.to_route)}</td>
+                  <td class="py-1.5 text-right tabular-nums">{delimit(@summary.demand.sorters)}</td>
                 </tr>
               </tbody>
               <tbody
@@ -636,18 +651,18 @@ defmodule GlamScribeWeb.ContributeLive do
                         :for={r <- row.reasons}
                         class="rounded bg-stone-100 px-1.5 py-0.5 text-[11px] text-stone-600"
                       >
-                        {GlamScribe.PageRouter.describe_reason(r.reason)} · {r.pages}
+                        {GlamScribe.PageRouter.describe_reason(r.reason)} · {delimit(r.pages)}
                       </span>
                     </div>
                   </td>
-                  <td class="py-1.5 text-right align-top tabular-nums">{row.waiting}</td>
+                  <td class="py-1.5 text-right align-top tabular-nums">{delimit(row.waiting)}</td>
                   <td class="py-1.5 text-right align-top tabular-nums">
                     <%= if row.hosts == 0 do %>
                       <span class="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700">
-                        nobody running it
+                        Nobody running it
                       </span>
                     <% else %>
-                      {row.hosts}
+                      {delimit(row.hosts)}
                     <% end %>
                   </td>
                 </tr>
@@ -677,13 +692,13 @@ defmodule GlamScribeWeb.ContributeLive do
               <tbody class="divide-y divide-stone-100">
                 <tr :for={row <- @summary.leaderboard} id={"lb-#{row.worker}"}>
                   <td class="py-1.5">{row.worker}</td>
-                  <td class="py-1.5 text-right tabular-nums">{row.pages}</td>
+                  <td class="py-1.5 text-right tabular-nums">{delimit(row.pages)}</td>
                   <td class="py-1.5 text-right tabular-nums">
                     <.accuracy cer={row.mean_cer} n={row.gold_pages} />
                   </td>
                 </tr>
                 <tr :if={@summary.leaderboard == []}>
-                  <td colspan="3" class="py-4 text-center text-stone-400">Nobody yet.</td>
+                  <td colspan="3" class="py-4 text-center text-stone-400">No volunteers yet.</td>
                 </tr>
               </tbody>
             </table>
@@ -695,21 +710,22 @@ defmodule GlamScribeWeb.ContributeLive do
             <.icon name="hero-circle-stack" class="size-5 text-amber-600" /> The dataset
           </h2>
           <p class="mt-1 text-sm text-stone-600">
-            Every finished page is published with its text, region boxes and full provenance
-            (which model, which volunteer, how long it took) as JSON Lines. Being read now,
+            Every finished page is published as open data: its text, where each block sits on
+            the page, and how it was read (which model, how long it took). Being read now,
             nearest finished first:
           </p>
           <ul id="open-items" class="mt-3 space-y-3">
             <li :for={i <- @summary.open_items} id={"open-#{i.id}"} class="text-sm">
               <div class="flex items-baseline justify-between gap-2">
                 <.link navigate={~p"/items/#{i.id}"} class="truncate font-medium hover:underline">
-                  {i.label || i.id}
+                  {i.label || "Untitled"}
                 </.link>
                 <a
                   href={~p"/items/#{i.id}/pages.jsonl"}
+                  title="pages.jsonl"
                   class="shrink-0 text-xs text-amber-700 hover:underline"
                 >
-                  pages.jsonl
+                  JSON Lines
                 </a>
               </div>
               <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-stone-100">
@@ -719,10 +735,12 @@ defmodule GlamScribeWeb.ContributeLive do
                 >
                 </div>
               </div>
-              <p class="mt-0.5 text-xs text-stone-400">{i.done} done · {i.open} to go</p>
+              <p class="mt-0.5 text-xs text-stone-400">
+                {delimit(i.done)} finished · {delimit(i.open)} to go
+              </p>
             </li>
             <li :if={@summary.open_items == []} class="text-sm text-stone-400">
-              No items are open to volunteers right now.
+              No items are waiting for volunteers right now.
             </li>
           </ul>
           <p
@@ -730,8 +748,8 @@ defmodule GlamScribeWeb.ContributeLive do
             id="open-items-more"
             class="mt-3 text-xs text-stone-500"
           >
-            and {@summary.open_items_count - length(@summary.open_items)} more being read ·
-            <.link navigate={~p"/"} class="text-amber-700 hover:underline">browse the library</.link>
+            and {delimit(@summary.open_items_count - length(@summary.open_items))} more being read ·
+            <.link navigate={~p"/"} class="text-amber-700 hover:underline">Browse the library</.link>
           </p>
           <.link
             navigate={~p"/data"}
@@ -849,7 +867,7 @@ defmodule GlamScribeWeb.ContributeLive do
             // the worker script didn't load (the site mid-deploy, say): try
             // again shortly rather than stopping the volunteer's run
             this.worker.onerror = (e) => {
-              this.send("worker", { type: "log", msg: `the worker didn't start (${e.message || "it failed to load"}); trying again in 30 s` })
+              this.send("worker", { type: "log", msg: `Reading didn't start (${e.message || "the script failed to load"}); trying again in 30 seconds` })
               this.stop()
               this.retrySpawn = setTimeout(() => this.spawn(cfg), 30_000)
             }
@@ -945,7 +963,7 @@ defmodule GlamScribeWeb.ContributeLive do
       <div class="space-y-2 border-t border-stone-200 px-3 py-3">
         <p class="text-xs text-stone-500">
           The same models in a headless Chromium, with no tab to keep open. Paste this into a
-          terminal on a Mac or Linux machine. It uses the models and libraries ticked above,
+          terminal on a Mac or Linux machine. It uses the models and institutions ticked above,
           and keeps everything (Chromium, the models, Node.js if you don't have it) in
           ~/glamscribe-volunteer; run the same line again to start later.
         </p>
@@ -1015,7 +1033,7 @@ defmodule GlamScribeWeb.ContributeLive do
     ~H"""
     <div id={@id} class="rounded-lg bg-white/5 p-3 ring-1 ring-white/10">
       <dt class="text-[11px] leading-tight text-stone-400">{@label}</dt>
-      <dd class="mt-1 font-serif text-3xl tabular-nums text-amber-200">{@value}</dd>
+      <dd class="mt-1 font-serif text-3xl tabular-nums text-amber-200">{delimit(@value)}</dd>
     </div>
     """
   end
@@ -1032,7 +1050,7 @@ defmodule GlamScribeWeb.ContributeLive do
         _ -> "bg-stone-100 text-stone-600"
       end
     ]}>
-      {if @status == "submitted", do: "awaiting a 2nd reader", else: @status}
+      {status_badge_text(@status)}
     </span>
     """
   end
@@ -1043,7 +1061,7 @@ defmodule GlamScribeWeb.ContributeLive do
   defp accuracy(assigns) do
     ~H"""
     <%= if @cer do %>
-      <span title={"#{@n} test pages"}>{round(max(0.0, 1 - @cer) * 100)}%</span>
+      <span title={plural(@n, "checked page")}>{round(max(0.0, 1 - @cer) * 100)}%</span>
     <% else %>
       <span class="text-stone-300">—</span>
     <% end %>
@@ -1062,16 +1080,10 @@ defmodule GlamScribeWeb.ContributeLive do
   # waiting work for browser models ("none" pages need no reader)
   defp demand_group(%{pipelines: rows}, :browser), do: Enum.filter(rows, & &1[:browser])
 
-  defp model_name("browser-glm"), do: "GLM-OCR in a browser"
-  defp model_name("browser-lighton1b"), do: "LightOn 1B in a browser"
-  defp model_name("browser-lighton3-1b"), do: "LightOn 3 1B in a browser"
-  defp model_name("browser-lighton3-4b"), do: "LightOn 3 4B in a browser"
-  defp model_name("browser-chandra2"), do: "Chandra 2 in a browser"
-  defp model_name("browser-nemotron"), do: "Nemotron Parse in a browser"
-  defp model_name("browser-kraken-ppocr"), do: "Kraken (PP-OCRv6) in a browser"
-  defp model_name("other model"), do: "another model"
-  defp model_name(nil), do: "unknown model"
-  defp model_name(p), do: p
+  # (the feed lists submitted, accepted and disputed readings)
+  defp status_badge_text("accepted"), do: "Accepted"
+  defp status_badge_text("disputed"), do: "Disputed: will be read again"
+  defp status_badge_text(_submitted), do: "Waiting for a second volunteer"
 
   # institution domains from the client: strings, short, at most 32 (the
   # coordinator ignores ones it doesn't know)

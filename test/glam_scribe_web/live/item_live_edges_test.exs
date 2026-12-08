@@ -59,10 +59,18 @@ defmodule GlamScribeWeb.ItemLiveEdgesTest do
       set: [status: "processing", width: nil, height: nil]
     )
 
+    # readers get a plain message; admins the error itself and the flag count
     {:ok, view, _} = live(conn, ~p"/items/odd")
-    assert has_element?(view, "#item-viewer", "model exploded")
+    assert has_element?(view, "#page-error", "We couldn't read this page")
+    refute has_element?(view, "#page-error-detail")
+    refute has_element?(view, "#item-viewer", "2 flagged")
+
+    {:ok, view, _} = live(log_in_admin(conn), ~p"/items/odd")
+    assert has_element?(view, "#page-error-detail", "model exploded")
     assert has_element?(view, "#item-viewer", "2 flagged")
     assert has_element?(view, "#thumb-#{page("odd", 1).id} span.bg-sky-500")
+    render_patch(view, ~p"/items/odd?page=2")
+    assert has_element?(view, "#text-panel", "No text yet: being read now")
     assert has_element?(view, "#thumb-#{page("odd", 1).id} img[width='100'][height='150']")
   end
 end

@@ -3,6 +3,6 @@ defmodule GlamScribeWeb.DataController do
   use GlamScribeWeb, :controller
 
   def show(conn, _params) do
-    render(conn, :show, page_title: "Data & downloads")
+    render(conn, :show, page_title: "Data and downloads")
   end
 end

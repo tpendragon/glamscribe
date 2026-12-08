@@ -32,7 +32,7 @@ defmodule GlamScribeWeb.Admin.VolunteerLive do
   defp mount_account(nil, socket) do
     {:ok,
      socket
-     |> put_flash(:error, "No such volunteer")
+     |> put_flash(:error, "No such volunteer.")
      |> push_navigate(to: ~p"/admin")}
   end
 

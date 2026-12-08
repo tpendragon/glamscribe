@@ -753,9 +753,9 @@ defmodule GlamScribe.VolunteerTest do
 
       {:ok, _, _} = Volunteer.register("bob")
       assert {:error, cs} = Volunteer.register("bob")
-      assert "is taken" in errors_on(cs).name
+      assert "That name is taken." in errors_on(cs).name
       assert {:error, cs} = Volunteer.register("alice")
-      assert "is taken" in errors_on(cs).name
+      assert "That name is taken." in errors_on(cs).name
       assert {:error, _} = Volunteer.register("x")
       assert {:error, _} = Volunteer.register("<script>")
 
@@ -955,7 +955,7 @@ defmodule GlamScribe.VolunteerTest do
     test "names are shared with self-registered accounts" do
       {:ok, _, _} = Volunteer.register("taken")
       assert {:error, cs} = Volunteer.issue_cli_token("taken", "admin@example.com")
-      assert "is taken" in errors_on(cs).name
+      assert "That name is taken." in errors_on(cs).name
     end
 
     test "revoking deletes only admin-issued accounts" do

@@ -73,18 +73,18 @@ defmodule GlamScribeWeb.EvalsLive do
                 navigate={~p"/evals/queue"}
                 class="ml-3 text-sm font-normal text-stone-600 hover:underline"
               >
-                queue &amp; progress →
+                Queue and progress →
               </.link>
               <.link
                 navigate={~p"/evals/routing"}
                 id="routing-review-link"
                 class="ml-3 text-sm font-normal text-stone-600 hover:underline"
               >
-                routing review →
+                Routing review →
               </.link>
             </h1>
             <span class="text-xs text-stone-500">
-              CER (lower is better) of the latest run per pipeline & layout mode · sec/page beneath ·
+              CER (lower is better) of the latest run per pipeline and layout mode · sec/page beneath ·
               the top rows show where the router sends each kind of page today
             </span>
           </div>
@@ -217,7 +217,7 @@ defmodule GlamScribeWeb.EvalsLive do
                   </td>
                   <td class="whitespace-nowrap px-3 py-1.5 text-xs tabular-nums text-stone-500">
                     {date(run.inserted_at)}
-                    <.status_pill :if={run.status != "done"} status={run.status} />
+                    <.status_pill :if={run.status != "done"} status={run.status} admin />
                   </td>
                   <td class="px-3 py-1.5 text-right text-xs tabular-nums">
                     {run.summary["overall"]["pages"]}

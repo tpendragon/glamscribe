@@ -166,7 +166,7 @@ defmodule GlamScribe.IIIF.Fork do
       %{
         "id" => url,
         "type" => "Text",
-        "label" => %{"en" => ["View at #{item.holding || "the holding library"}"]},
+        "label" => %{"en" => ["View at #{item.holding || "the holding institution"}"]},
         "format" => "text/html"
       }
     ]

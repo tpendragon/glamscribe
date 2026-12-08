@@ -35,8 +35,9 @@ defmodule GlamScribeWeb.ModelsLive do
         <div>
           <h1 class="text-lg font-semibold tracking-tight">Models</h1>
           <p class="mt-1 max-w-3xl text-sm text-stone-600">
-            The models the page router can send a page to. Routes, the evals matrix and the
-            routing review use the short names; this is what's behind them.
+            The models the page router can send a page to (on the Contribute page this step is
+            called sorting). Routes, the evals matrix and the routing review use the short names;
+            this is what's behind them.
           </p>
         </div>
         <div class="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">

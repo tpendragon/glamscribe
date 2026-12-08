@@ -78,13 +78,16 @@ defmodule GlamScribeWeb.Admin.IngestLive do
        assign(
          socket,
          :form,
-         to_form(params, as: :ingest, errors: [input: {"enter a manifest URL or Figgy id", []}])
+         to_form(params,
+           as: :ingest,
+           errors: [input: {"Enter a IIIF manifest or collection URL.", []}]
+         )
        )}
     else
       pipeline = if params["pipeline"] in [nil, "", "auto"], do: nil, else: params["pipeline"]
 
       if pipeline && pipeline not in Models.browser_pipelines() do
-        {:noreply, put_flash(socket, :error, "Unknown pipeline #{pipeline}")}
+        {:noreply, put_flash(socket, :error, "Unknown pipeline #{pipeline}.")}
       else
         {:noreply,
          socket
@@ -193,32 +196,32 @@ defmodule GlamScribeWeb.Admin.IngestLive do
     {:noreply,
      socket
      |> assign(:ingesting, nil)
-     |> put_flash(:error, "Ingest failed: #{format_error(reason)}")}
+     |> put_flash(:error, "Ingest failed: #{format_error(reason)}.")}
   end
 
   def handle_async(:ingest, {:exit, reason}, socket) do
     {:noreply,
      socket
      |> assign(:ingesting, nil)
-     |> put_flash(:error, "Ingest crashed: #{inspect(reason) |> String.slice(0, 200)}")}
+     |> put_flash(:error, "Ingest crashed: #{inspect(reason) |> String.slice(0, 200)}.")}
   end
 
   defp ingested_message([item]),
     do:
-      "Ingested “#{item.label || item.id}” — #{item.page_count} pages offered to volunteers (see Contribute)"
+      "Added “#{item.label || "Untitled"}”: #{plural(item.page_count, "page")} waiting for volunteers."
 
   defp ingested_message(items) do
     pages = items |> Enum.map(& &1.page_count) |> Enum.sum()
 
-    "Ingested #{length(items)} volumes (#{Enum.map_join(items, "; ", &(&1.label || &1.id))}) — " <>
-      "#{pages} pages offered to volunteers (see Contribute)"
+    "Added #{plural(length(items), "item")} (#{Enum.map_join(items, "; ", &(&1.label || "Untitled"))}): " <>
+      "#{plural(pages, "page")} waiting for volunteers."
   end
 
   defp format_error(msg) when is_binary(msg), do: msg
   defp format_error(:not_a_manifest), do: "that isn't a IIIF manifest"
 
   defp format_error({:volume, url, reason}),
-    do: "volume #{url}: #{format_error(reason)}"
+    do: "item #{url}: #{format_error(reason)}"
 
   defp format_error({:http, status}), do: "manifest request returned HTTP #{status}"
   defp format_error(other), do: inspect(other) |> String.slice(0, 200)
@@ -273,7 +276,7 @@ defmodule GlamScribeWeb.Admin.IngestLive do
                 <.input
                   field={@form[:input]}
                   type="text"
-                  placeholder="IIIF manifest URL, digital-collections URL, or Figgy UUID"
+                  placeholder="IIIF manifest or collection URL"
                   autocomplete="off"
                   class="w-full rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm shadow-xs placeholder:text-stone-400 focus:border-stone-500 focus:outline-none focus:ring-2 focus:ring-stone-200"
                 />
@@ -348,7 +351,7 @@ defmodule GlamScribeWeb.Admin.IngestLive do
               <div class="w-72">
                 <.input
                   field={@token_form[:name]}
-                  placeholder="Worker name (shown on the leaderboard)"
+                  placeholder="Volunteer name (shown on the leaderboard)"
                 />
               </div>
               <button

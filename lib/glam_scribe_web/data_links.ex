@@ -11,30 +11,85 @@ defmodule GlamScribeWeb.DataLinks do
   @clover "https://clover.iiif.library.northwestern.edu/"
 
   attr :item_id, :string, required: true
+  attr :prefix, :string, default: "", doc: "prepended to each link's DOM id"
+  attr :class, :string, default: nil
 
-  @doc "Download / IIIF links for an item page (the `.txt` link sits beside them)."
-  def item_links(assigns) do
+  @doc """
+  An item's downloads, named by format, in the same order wherever an item's
+  downloads appear (the item page, an institution's item list): Text (.txt),
+  JSON Lines, ALTO XML, hOCR and the IIIF manifest.
+  """
+  def downloads(assigns) do
     assigns = assign(assigns, :manifest, manifest(assigns.item_id))
 
     ~H"""
     <a
-      id="download-jsonl"
-      href={~p"/items/#{@item_id}/pages.jsonl"}
-      title="OCR records, one JSON object per page (glam_scribe.page/2)"
-      class="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-stone-600 ring-1 ring-stone-200 transition hover:bg-stone-50"
+      id={@prefix <> "download-text"}
+      href={~p"/items/#{@item_id}/text.txt"}
+      title="The text of every finished page, in reading order"
+      class={@class}
     >
-      <.icon name="hero-arrow-down-tray" class="size-3.5" /> .jsonl
+      Text (.txt)
     </a>
     <a
-      id="iiif-manifest"
+      id={@prefix <> "download-jsonl"}
+      href={~p"/items/#{@item_id}/pages.jsonl"}
+      title="One JSON object per page: text, blocks and how it was read (pages.jsonl)"
+      class={@class}
+    >
+      JSON Lines
+    </a>
+    <a
+      id={@prefix <> "download-alto"}
+      href={~p"/items/#{@item_id}/alto.zip"}
+      title="ALTO XML, one file per page (alto.zip)"
+      class={@class}
+    >
+      ALTO XML
+    </a>
+    <a
+      id={@prefix <> "download-hocr"}
+      href={~p"/items/#{@item_id}/hocr.zip"}
+      title="hOCR, one file per page (hocr.zip)"
+      class={@class}
+    >
+      hOCR
+    </a>
+    <a
+      id={@prefix <> "iiif-manifest"}
       href={@manifest}
       target="_blank"
       rel="noopener"
-      title="IIIF manifest with the OCR as annotations"
-      class="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-stone-600 ring-1 ring-stone-200 transition hover:bg-stone-50"
+      title="IIIF manifest with the text as annotations"
+      class={@class}
     >
-      IIIF
+      IIIF manifest
     </a>
+    """
+  end
+
+  attr :item_id, :string, required: true
+
+  @doc "The item page's downloads menu, the Clover link and the /data help link."
+  def item_links(assigns) do
+    assigns = assign(assigns, :manifest, manifest(assigns.item_id))
+
+    ~H"""
+    <details id="downloads-menu" class="group relative">
+      <summary class="inline-flex cursor-pointer list-none items-center gap-1 rounded px-2 py-1 text-xs font-medium text-stone-600 ring-1 ring-stone-200 transition hover:bg-stone-50 [&::-webkit-details-marker]:hidden">
+        <.icon name="hero-arrow-down-tray" class="size-3.5" /> Download
+        <.icon
+          name="hero-chevron-down-mini"
+          class="size-3.5 transition-transform group-open:rotate-180"
+        />
+      </summary>
+      <div class="absolute right-0 z-20 mt-1 flex w-44 flex-col rounded-md bg-white py-1 shadow-lg ring-1 ring-stone-200">
+        <.downloads
+          item_id={@item_id}
+          class="px-3 py-1.5 text-xs text-stone-700 transition hover:bg-amber-50 hover:text-stone-900"
+        />
+      </div>
+    </details>
     <a
       id="open-in-clover"
       href={clover_url(@manifest)}
@@ -49,6 +104,7 @@ defmodule GlamScribeWeb.DataLinks do
       id="data-docs-link"
       navigate={~p"/data"}
       title="Formats and downloads"
+      aria-label="About the formats and downloads"
       class="text-stone-400 transition hover:text-stone-700"
     >
       <.icon name="hero-question-mark-circle" class="size-4" />

@@ -27,7 +27,7 @@ defmodule GlamScribeWeb.RequestLive do
 
   defp apply_action(%{assigns: %{live_action: :new}} = socket, _params) do
     socket
-    |> assign(:page_title, "Request a collection")
+    |> assign(:page_title, "Request an item or collection")
     |> assign(:form, to_form(ManifestRequests.change(), as: :request))
   end
 
@@ -62,7 +62,7 @@ defmodule GlamScribeWeb.RequestLive do
          put_flash(
            socket,
            :error,
-           "You've sent a lot of requests recently. Please try again in about #{div(secs + 59, 60)} min."
+           "You've sent a lot of requests recently. Please try again in about #{plural(div(secs + 59, 60), "minute")}."
          )}
 
       {:error, %Ecto.Changeset{} = cs} ->
@@ -77,10 +77,10 @@ defmodule GlamScribeWeb.RequestLive do
       <div class="mx-auto grid grid-cols-[minmax(0,1fr)] max-w-5xl gap-10 py-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <section aria-labelledby="request-heading">
           <p class="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-amber-800">
-            <span class="h-px w-6 bg-amber-700/60" /> Ask for a collection
+            <span class="h-px w-6 bg-amber-700/60" /> Request
           </p>
           <h1 id="request-heading" class="font-text text-3xl tracking-tight text-stone-900">
-            Request pages from a library
+            Request an item or collection
           </h1>
           <p class="mt-3 text-base leading-relaxed text-stone-700">
             Many libraries, archives and museums show old books and papers online as pictures. Send us the
@@ -98,8 +98,8 @@ defmodule GlamScribeWeb.RequestLive do
             <.input
               field={@form[:url]}
               type="url"
-              label="Link to the item"
-              hint="Copy the address of the item's IIIF manifest from the library's website, or of a IIIF collection to ask for all of its items. It must start with https://."
+              label="Link to the item or collection"
+              hint="Copy the address of the item's IIIF manifest from the institution's website, or of a IIIF collection to ask for all of its items. It must start with https://."
               placeholder="https://library.example.edu/iiif/item/manifest"
               autocomplete="off"
               required
@@ -147,7 +147,8 @@ defmodule GlamScribeWeb.RequestLive do
                   1
                 </span>
                 <span>
-                  If we already work with that library, the item joins the queue within a few minutes.
+                  If we already work with that institution, the item joins the queue within a few
+                  minutes.
                 </span>
               </li>
               <li class="flex gap-3">
@@ -155,7 +156,7 @@ defmodule GlamScribeWeb.RequestLive do
                   2
                 </span>
                 <span>
-                  If it's a library we haven't worked with yet, a person checks it first. We don't
+                  If it's an institution we haven't worked with yet, a person checks it first. We don't
                   visit the link until then.
                 </span>
               </li>
@@ -175,7 +176,8 @@ defmodule GlamScribeWeb.RequestLive do
               What is a IIIF manifest?
             </summary>
             <p class="mt-2 leading-relaxed">
-              IIIF (say "triple-eye-eff") is a standard many libraries use to share images. A
+              IIIF (say "triple-eye-eff") is a standard many libraries, archives and museums use
+              to share images. A
               manifest is a small file that lists the pictures of an item's pages. Look for a IIIF
               logo or a "manifest" link near the item's viewer or download options.
             </p>
@@ -226,7 +228,7 @@ defmodule GlamScribeWeb.RequestLive do
             navigate={~p"/items/#{@request.item_id}"}
             class="mt-3 inline-flex items-center gap-1 font-medium text-stone-900 underline underline-offset-4"
           >
-            Open “{@request.item.label || @request.item_id}” in the library
+            Open “{@request.item.label || "Untitled"}” in the library
             <.icon name="hero-arrow-right-mini" class="size-4" />
           </.link>
         </div>
@@ -234,7 +236,7 @@ defmodule GlamScribeWeb.RequestLive do
         <dl class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-3 text-sm sm:grid-cols-[9rem_minmax(0,1fr)]">
           <dt class="font-medium text-stone-600">Link</dt>
           <dd id="request-url" class="break-all text-stone-900">{@request.url}</dd>
-          <dt class="font-medium text-stone-600">Library</dt>
+          <dt class="font-medium text-stone-600">Institution</dt>
           <dd id="request-institution" class="text-stone-900">
             {@request.institution.name}
             <span class="text-stone-600">({@request.institution.domain})</span>
@@ -293,7 +295,7 @@ defmodule GlamScribeWeb.RequestLive do
             navigate={~p"/request"}
             class="font-medium text-amber-900 underline underline-offset-4"
           >
-            Request another item
+            Request another
           </.link>
           <.link navigate={~p"/"} class="font-medium text-amber-900 underline underline-offset-4">
             Go to the library
@@ -329,8 +331,8 @@ defmodule GlamScribeWeb.RequestLive do
     do:
       "We tried to read the link, but it didn't work. Check that it leads to a IIIF manifest and send it again."
 
-  defp status_text(%{institution: %{status: "approved"}}),
-    do: "We work with this library already. The item should appear in a few minutes."
+  defp status_text(%{institution: %{status: "approved"} = inst}),
+    do: "We already work with #{inst.name}. It should appear in the library in a few minutes."
 
   defp status_text(%{institution: inst}),
     do:
@@ -345,8 +347,9 @@ defmodule GlamScribeWeb.RequestLive do
 
   defp member_status("queued"), do: "in the library"
   defp member_status("collection"), do: "a collection"
-  defp member_status("pending"), do: "waiting"
-  defp member_status(other), do: other
+  defp member_status("failed"), do: "couldn't read"
+  defp member_status("rejected"), do: "turned down"
+  defp member_status(_pending), do: "waiting"
 
   # "4 items · 2 in the library · 1 waiting · 1 we couldn't read"
   defp collection_counts(counts) do
@@ -354,11 +357,11 @@ defmodule GlamScribeWeb.RequestLive do
     queued = Map.get(counts, "queued", 0) + Map.get(counts, "collection", 0)
 
     [
-      "#{total} #{if total == 1, do: "item", else: "items"}",
-      "#{queued} in the library",
-      counts["pending"] && "#{counts["pending"]} waiting",
-      counts["failed"] && "#{counts["failed"]} we couldn't read",
-      counts["rejected"] && "#{counts["rejected"]} turned down"
+      plural(total, "item"),
+      "#{delimit(queued)} in the library",
+      counts["pending"] && "#{delimit(counts["pending"])} waiting",
+      counts["failed"] && "#{delimit(counts["failed"])} we couldn't read",
+      counts["rejected"] && "#{delimit(counts["rejected"])} turned down"
     ]
     |> Enum.reject(&is_nil/1)
     |> Enum.join(" · ")
