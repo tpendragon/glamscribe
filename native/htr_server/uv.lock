@@ -395,7 +395,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.115" },
-    { name = "kraken", specifier = "==7.2" },
+    { name = "kraken", specifier = "==7.3" },
     { name = "pillow", specifier = ">=11" },
     { name = "uvicorn", specifier = ">=0.30" },
 ]
@@ -506,7 +506,7 @@ wheels = [
 
 [[package]]
 name = "kraken"
-version = "7.2"
+version = "7.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
@@ -536,9 +536,9 @@ dependencies = [
     { name = "torchmetrics" },
     { name = "torchvision" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7e/d5/5536c72c7b4587626b9e863c5f8cad0b38ba4bafa5eb2f64ab54dab74ef3/kraken-7.2.tar.gz", hash = "sha256:8ce6273ef7b245f8ae50960adde2d687f682f12dc55f67479357db04326ff1ae", size = 4944029, upload-time = "2026-11-20T10:44:12.723Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/fd/aa/f237e2f402f1eda9bd6f5cd96670f9206b8bb9fbb366b9fdf1b03b8bc575/kraken-7.3.tar.gz", hash = "sha256:7782c9842c17f1fc1e83e8cb086ade56cfbae173186959d8fbef8c3e9e41cea0", size = 4953180, upload-time = "2026-12-04T11:36:47.939Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/dd/50/04b1cb3fc4944bb8f3859c0a6f7d517455be2fa0b2da02eb6ee7a3766c28/kraken-7.2-py3-none-any.whl", hash = "sha256:0b9ce473e7f88a47a7682e0c554f66f59840c7c326732316edba5c85f990d22b", size = 5021075, upload-time = "2026-11-20T10:44:10.026Z" },
+    { url = "https://files.pythonhosted.org/packages/61/44/63c4105f5d5c4f30e7a4195b6400037f45cb2c9f50ff9bbd877e1c58b061/kraken-7.3-py3-none-any.whl", hash = "sha256:04fe13624e225f94ffe61a943de5c9c814f5a298f00a088d53143b7df0548f94", size = 5029906, upload-time = "2026-12-04T11:36:45.448Z" },
 ]
 
 [[package]]
