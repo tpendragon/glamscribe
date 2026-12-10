@@ -934,7 +934,7 @@ defmodule GlamScribe.Volunteer do
   workers only run models. Invalid input is `{:error, :invalid_classification}`.
   """
   def submit_route_raw(worker, page_id, raw, opts \\ []) do
-    with {:ok, c} <- GlamScribe.RawClassification.classify(raw) do
+    with {:ok, c} <- GlamScribe.RawClassification.classify(no_nul(raw)) do
       submit_route(worker, page_id, Map.put(c, "input", "raw"), opts)
     end
   end
@@ -965,6 +965,7 @@ defmodule GlamScribe.Volunteer do
   `{:error, reason}`.
   """
   def submit_route(worker, page_id, classification, opts \\ []) do
+    classification = no_nul(classification)
     now = Keyword.get(opts, :now, DateTime.utc_now())
     untrusted? = Keyword.get(opts, :browser_only, false)
 
@@ -1128,6 +1129,7 @@ defmodule GlamScribe.Volunteer do
   so no row lock or connection is held while they run.
   """
   def submit(worker, page_id, attrs, opts \\ []) do
+    attrs = no_nul(attrs)
     now = Keyword.get(opts, :now, DateTime.utc_now())
     untrusted? = Keyword.get(opts, :browser_only, false)
     scores = precompute_scores(page_id, worker, attrs, untrusted?, now)
@@ -1186,6 +1188,18 @@ defmodule GlamScribe.Volunteer do
         :ok
     end)
   end
+
+  # NUL characters dropped from a worker's strings, keys and values: JSON
+  # allows "\u0000" (a model may emit one), PostgreSQL's text and jsonb
+  # don't, and a submission with one raised instead of being stored (the
+  # worker sent the page again, and again)
+  defp no_nul(s) when is_binary(s), do: String.replace(s, <<0>>, "")
+  defp no_nul(l) when is_list(l), do: Enum.map(l, &no_nul/1)
+
+  defp no_nul(m) when is_map(m) and not is_struct(m),
+    do: Map.new(m, fn {k, v} -> {no_nul(k), no_nul(v)} end)
+
+  defp no_nul(x), do: x
 
   # The comparisons submit/4 will make, computed outside its transaction:
   # `%{{ref, hyp} => cer}`. Whatever is missing by then (another reading

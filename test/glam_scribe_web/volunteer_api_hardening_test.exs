@@ -318,6 +318,56 @@ defmodule GlamScribeWeb.VolunteerApiHardeningTest do
     end
   end
 
+  describe "NUL characters (JSON allows \\u0000; PostgreSQL text and jsonb don't)" do
+    # as a browser sends it: a JSON body
+    defp post_raw_json(token, path, body),
+      do:
+        token
+        |> authed()
+        |> put_req_header("content-type", "application/json")
+        |> post(path, Jason.encode!(body))
+
+    test "are dropped from a reading, its regions and provenance, which is stored", %{
+      token: token
+    } do
+      unit = lease(token) |> json_response(200)
+
+      resp =
+        post_raw_json(token, ~p"/api/v1/leases/#{unit["page_id"]}", %{
+          "text" => "motto : Our\u0000 Second",
+          "pipeline" => @browser,
+          "regions" => [%{"bbox" => [0, 0, 10, 10], "label" => "text", "text" => "Our\u0000"}],
+          "provenance" => %{"device" => "web\u0000gpu"}
+        })
+
+      assert %{"id" => id} = json_response(resp, 201)
+      c = Repo.get!(GlamScribe.Volunteer.Contribution, id)
+      assert c.text == "motto : Our Second"
+      assert c.provenance["device"] == "webgpu"
+      assert [%{"text" => "Our"} | _] = c.regions
+    end
+
+    test "are dropped from a route classification", %{token: token} do
+      Repo.update_all(Page, set: [route: nil])
+      unit = lease(token, %{"pipelines" => [], "tasks" => ["route"]}) |> json_response(200)
+
+      resp =
+        post_raw_json(token, ~p"/api/v1/leases/#{unit["page_id"]}", %{
+          "task" => "route",
+          "classification" => %{
+            "scripts" => ["latin\u0000"],
+            "material" => "printed\u0000",
+            "layout" => "simple",
+            "has_text" => true,
+            "rotate" => 0
+          }
+        })
+
+      assert json_response(resp, 201)["pipeline"]
+      assert Repo.get!(Page, unit["page_id"]).route["material"] == "printed"
+    end
+  end
+
   describe "route submissions" do
     test "an untrusted 'none' over HTTP is a proposal", %{token: token} do
       Repo.update_all(Page, set: [route: nil])
