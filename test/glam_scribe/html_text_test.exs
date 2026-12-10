@@ -74,6 +74,44 @@ defmodule GlamScribe.HtmlTextTest do
     assert rows == ["A | B |", "1 | 2 |"]
   end
 
+  test "a row stays on one line when the HTML has a <td> a line, or a break in a cell" do
+    # (a ledger page Chandra read with every cell on a line of its own)
+    html = """
+    <table>
+      <thead>
+        <tr>
+          <th>Dec 25</th>
+          <th>New St</th>
+        </tr>
+      </thead>
+      <tr>
+        <td>Jan 7</td>
+        <td>Time &amp; Tide</td>
+        <td>Jan 11 paid 0.50<br>extra paid 5.50
+    by to salary</td>
+        <td></td>
+      </tr>
+    </table>
+    """
+
+    rows = to_text(html) |> String.split("\n", trim: true)
+
+    assert rows == [
+             "Dec 25 | New St |",
+             "Jan 7 | Time & Tide | Jan 11 paid 0.50 extra paid 5.50 by to salary |  |"
+           ]
+
+    assert GlamScribe.Tables.extract_rows(to_text(html)) == [
+             ["Dec 25", "New St"],
+             ["Jan 7", "Time & Tide", "Jan 11 paid 0.50 extra paid 5.50 by to salary", ""]
+           ]
+  end
+
+  test "line breaks outside tables are kept" do
+    assert to_text("<p>Dear Sir,<br>\nyours</p><table><tr><td>a</td></tr></table>") ==
+             "Dear Sir,\n\nyours\n\na |"
+  end
+
   test "unknown tags are stripped and trailing spaces trimmed" do
     assert to_text("<span>a</span> <em>b</em>   \n<p>c</p>") == "a b\nc"
   end

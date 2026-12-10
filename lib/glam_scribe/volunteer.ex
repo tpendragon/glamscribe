@@ -1480,6 +1480,73 @@ defmodule GlamScribe.Volunteer do
     length(reoffered)
   end
 
+  @doc """
+  Readings stored before a cleanup fix, prepared again from their raw
+  output (`prepare/2`: the text and the model's blocks): Chandra's HTML
+  tables, whose cells came out a line each when the HTML had a `<td>` a
+  line (`GlamScribe.HtmlText.rows_on_one_line/1`). Only readings whose
+  text changes are updated, and the page with them when it shows that
+  reading. Returns how many readings.
+  """
+  def reclean_tables do
+    from(c in Contribution,
+      where:
+        like(c.pipeline, "browser-chandra%") and not is_nil(c.raw_gz) and
+          c.status in ["accepted", "submitted", "disputed"] and like(c.text, "%|%"),
+      order_by: c.id,
+      select: c.id
+    )
+    |> Repo.all()
+    |> Enum.chunk_every(200)
+    |> Enum.map(fn ids ->
+      from(c in Contribution, where: c.id in ^ids, preload: :page)
+      |> Repo.all()
+      |> Enum.count(&reclean/1)
+    end)
+    |> Enum.sum()
+    |> tap(&Logger.info("#{&1} readings cleaned again from their raw output"))
+  end
+
+  defp reclean(%Contribution{page: page} = c) do
+    layout = Enum.reject(c.regions || [], &(&1["source"] == "model"))
+
+    attrs =
+      prepare(
+        %{"text" => Contribution.raw(c), "pipeline" => c.pipeline, "regions" => layout},
+        page
+      )
+
+    if attrs["text"] == c.text do
+      false
+    else
+      Repo.transaction(fn ->
+        Repo.update_all(where(Contribution, id: ^c.id),
+          set: [
+            text: attrs["text"],
+            regions: attrs["regions"],
+            updated_at: NaiveDateTime.utc_now()
+          ]
+        )
+
+        # the page shows this reading
+        Repo.update_all(
+          from(p in Page,
+            where:
+              p.id == ^page.id and p.status == "done" and p.text == ^c.text and
+                fragment("?->>'worker'", p.stats) == ^c.worker
+          ),
+          set: [
+            text: attrs["text"],
+            regions: attrs["regions"],
+            updated_at: NaiveDateTime.utc_now()
+          ]
+        )
+      end)
+
+      true
+    end
+  end
+
   defp reject_reading(page, worker, attrs) do
     Logger.warning(
       "volunteer #{worker}: degenerate reading of page #{page.id} " <>
