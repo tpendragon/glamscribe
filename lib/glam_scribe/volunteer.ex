@@ -405,31 +405,20 @@ defmodule GlamScribe.Volunteer do
 
     # items volunteers can still work on, nearest finished first: a short
     # list however many items have ever been read
+    per_item = GlamScribe.Institutions.open_pages_per_item()
+
     open_items =
-      from(p in Page,
-        join: i in assoc(p, :item),
-        where:
-          p.item_id in subquery(
-            from w in Page, where: w.status in @workable, distinct: true, select: w.item_id
-          ),
-        group_by: [i.id, i.label],
-        select: %{
-          id: i.id,
-          label: i.label,
-          open: sum(fragment("CASE WHEN ? IN ('offered','leased') THEN 1 ELSE 0 END", p.status)),
-          done: sum(fragment("CASE WHEN ? = 'done' THEN 1 ELSE 0 END", p.status))
-        }
-      )
-      |> Repo.all()
+      per_item
+      |> Enum.map(&%{id: &1.item_id, label: &1.label, open: &1.open, done: &1.done})
       |> Enum.sort_by(&{-&1.done / max(&1.done + &1.open, 1), &1.label || &1.id})
 
     %{
       pages_done:
         Repo.one(from p in Page, where: like(p.pipeline, "volunteer:%"), select: count()),
-      pages_open: Repo.one(from p in Page, where: p.status in @workable, select: count()),
+      pages_open: per_item |> Enum.map(& &1.open) |> Enum.sum(),
       demand: cached_demand(nil),
       # for the volunteer's "whose pages" choice
-      institutions: GlamScribe.Institutions.with_waiting_pages(),
+      institutions: GlamScribe.Institutions.with_waiting_pages(per_item),
       volunteers: length(leaderboard),
       leaderboard: leaderboard,
       recent: recent,
