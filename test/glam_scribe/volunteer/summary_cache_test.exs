@@ -68,7 +68,7 @@ defmodule GlamScribe.Volunteer.SummaryCacheTest do
     assert :ets.lookup(@table, {:lock, key}) == []
   end
 
-  test "tests run with caching off (config); production caches for 3 s" do
+  test "tests run with caching off (config); production caches for 10 s" do
     assert SummaryCache.interval_ms() == 0
   end
 end

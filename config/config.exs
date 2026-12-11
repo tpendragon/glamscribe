@@ -33,7 +33,9 @@ config :glam_scribe, GlamScribeWeb.Plugs.RateLimit,
   per_token_per_minute: 240
 
 # the contribute page's totals and leaderboard: computed at most this often
-config :glam_scribe, GlamScribe.Volunteer.SummaryCache, interval_ms: 3000
+config :glam_scribe, GlamScribe.Volunteer.SummaryCache,
+  interval_ms: 10_000,
+  demand_interval_ms: 10_000
 
 # Volunteer leases and sign-ups: live leases a worker may hold, leases it
 # may be granted per hour (browser-only tokens / trusted ones), and new

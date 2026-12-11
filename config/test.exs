@@ -64,7 +64,9 @@ config :glam_scribe, GlamScribeWeb.Plugs.RateLimit,
   per_ip_per_minute: 1_000_000,
   per_token_per_minute: 1_000_000
 
-config :glam_scribe, GlamScribe.Volunteer.SummaryCache, interval_ms: 0
+config :glam_scribe, GlamScribe.Volunteer.SummaryCache,
+  interval_ms: 0,
+  demand_interval_ms: 0
 
 config :glam_scribe, GlamScribe.Volunteer,
   leases_per_hour: [browser: 1_000_000, trusted: 1_000_000],

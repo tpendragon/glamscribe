@@ -427,7 +427,7 @@ defmodule GlamScribe.Volunteer do
       pages_done:
         Repo.one(from p in Page, where: like(p.pipeline, "volunteer:%"), select: count()),
       pages_open: Repo.one(from p in Page, where: p.status in @workable, select: count()),
-      demand: demand(),
+      demand: cached_demand(nil),
       # for the volunteer's "whose pages" choice
       institutions: GlamScribe.Institutions.with_waiting_pages(),
       volunteers: length(leaderboard),
@@ -864,9 +864,28 @@ defmodule GlamScribe.Volunteer do
   With `institutions: domains` (a volunteer's preference, as in `lease/2`)
   the page counts only cover those institutions' items.
   """
-  def demand(now \\ DateTime.utc_now(), opts \\ []) do
-    institutions = GlamScribe.Institutions.preference_ids(opts[:institutions])
+  def demand(now \\ DateTime.utc_now(), opts \\ []),
+    do: demand_for(now, GlamScribe.Institutions.preference_ids(opts[:institutions]))
 
+  @doc """
+  `demand/2` for the workers' poll (`GET /api/v1/demand`), which every
+  worker sends: computed at most once per
+  `GlamScribe.Volunteer.SummaryCache.demand_interval_ms/0` per preference,
+  as the counts read most of the open pages. Keyed by the approved
+  institutions the preference names, so made-up domains can't grow the
+  cache.
+  """
+  def cached_demand(domains) do
+    ids = GlamScribe.Institutions.preference_ids(domains)
+
+    GlamScribe.Volunteer.SummaryCache.get(
+      key: {:demand, ids && Enum.sort(ids)},
+      interval_ms: GlamScribe.Volunteer.SummaryCache.demand_interval_ms(),
+      compute: fn -> demand_for(DateTime.utc_now(), ids) end
+    )
+  end
+
+  defp demand_for(now, institutions) do
     to_route =
       Repo.one(
         from(p in Page, where: p.status in @workable and unrouted(p.route), select: count())

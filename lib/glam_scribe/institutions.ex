@@ -391,16 +391,24 @@ defmodule GlamScribe.Institutions do
   (`%{domain, name, waiting}`), most waiting first.
   """
   def with_waiting_pages do
-    Repo.all(
+    # counted per item from the (item_id, status) index first: joining
+    # every open page to its item read the whole pages table
+    waiting =
       from p in Page,
+        where: p.status in ["offered", "leased"],
+        group_by: p.item_id,
+        select: %{item_id: p.item_id, n: count()}
+
+    Repo.all(
+      from w in subquery(waiting),
         join: i in Item,
-        on: i.id == p.item_id,
+        on: i.id == w.item_id,
         join: inst in Institution,
         on: inst.id == i.institution_id,
-        where: p.status in ["offered", "leased"] and inst.status == "approved",
+        where: inst.status == "approved",
         group_by: [inst.domain, inst.name],
-        order_by: [desc: count(p.id), asc: inst.name],
-        select: %{domain: inst.domain, name: inst.name, waiting: count(p.id)}
+        order_by: [desc: sum(w.n), asc: inst.name],
+        select: %{domain: inst.domain, name: inst.name, waiting: type(sum(w.n), :integer)}
     )
   end
 

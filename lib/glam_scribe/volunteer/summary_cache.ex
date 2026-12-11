@@ -11,7 +11,9 @@ defmodule GlamScribe.Volunteer.SummaryCache do
   lock left by a caller that died is taken over after 30 s.
 
   Config (`config :glam_scribe, GlamScribe.Volunteer.SummaryCache`):
-  `:interval_ms` (default 3000; 0 disables caching).
+  `:interval_ms` (default 10000; 0 disables caching), and
+  `:demand_interval_ms` (default 10000) for the workers' demand poll
+  (`GlamScribe.Volunteer.cached_demand/1`), cached here too.
   """
   use GenServer
 
@@ -22,7 +24,13 @@ defmodule GlamScribe.Volunteer.SummaryCache do
 
   @doc "How long a computed summary is served (ms); 0 means never cached."
   def interval_ms,
-    do: Application.get_env(:glam_scribe, __MODULE__, []) |> Keyword.get(:interval_ms, 3000)
+    do: Application.get_env(:glam_scribe, __MODULE__, []) |> Keyword.get(:interval_ms, 10_000)
+
+  @doc "How long a computed demand (`Volunteer.cached_demand/1`) is served (ms); 0: never."
+  def demand_interval_ms,
+    do:
+      Application.get_env(:glam_scribe, __MODULE__, [])
+      |> Keyword.get(:demand_interval_ms, 10_000)
 
   @doc """
   The summary, at most `interval_ms` old. Options (tests): `:interval_ms`,

@@ -114,7 +114,7 @@ defmodule GlamScribeWeb.Api.WorkController do
   def demand(conn, params) do
     case demand_institutions(params["institutions"]) do
       {:ok, institutions} ->
-        demand = Volunteer.demand(DateTime.utc_now(), institutions: institutions)
+        demand = Volunteer.cached_demand(institutions)
 
         if conn.assigns.worker_cli?,
           do: json(conn, demand),

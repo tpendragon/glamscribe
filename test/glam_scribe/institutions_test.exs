@@ -209,12 +209,16 @@ defmodule GlamScribe.InstitutionsTest do
         set: [status: "offered"]
       )
 
+      # summed over the institution's items
+      second = item!(id: "w-second", pages: 1) |> set_institution(princeton)
+      Repo.update_all(from(p in Page, where: p.item_id == ^second.id), set: [status: "leased"])
+
       pending = Institutions.ensure_requested("pend.edu")
       other = item!(id: "w-other", pages: 1) |> set_institution(pending)
       Repo.update_all(from(p in Page, where: p.item_id == ^other.id), set: [status: "offered"])
 
       assert Institutions.with_waiting_pages() == [
-               %{domain: "princeton.edu", name: "Princeton University", waiting: 2}
+               %{domain: "princeton.edu", name: "Princeton University", waiting: 3}
              ]
     end
 
