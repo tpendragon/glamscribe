@@ -387,29 +387,50 @@ defmodule GlamScribe.Institutions do
   end
 
   @doc """
-  Approved institutions with pages waiting for volunteers
-  (`%{domain, name, waiting}`), most waiting first.
+  Every item with pages waiting for volunteers (`offered` or `leased`):
+  `%{item_id, label, institution_id, open, done}`, `done` its finished
+  pages. Counted per item from the (item_id, status) index, once, for
+  everything the contribute page shows about open work (joining every open
+  page to its item read the whole pages table).
   """
-  def with_waiting_pages do
-    # counted per item from the (item_id, status) index first: joining
-    # every open page to its item read the whole pages table
-    waiting =
+  def open_pages_per_item do
+    open =
       from p in Page,
         where: p.status in ["offered", "leased"],
         group_by: p.item_id,
         select: %{item_id: p.item_id, n: count()}
 
     Repo.all(
-      from w in subquery(waiting),
+      from o in subquery(open),
         join: i in Item,
-        on: i.id == w.item_id,
-        join: inst in Institution,
-        on: inst.id == i.institution_id,
-        where: inst.status == "approved",
-        group_by: [inst.domain, inst.name],
-        order_by: [desc: sum(w.n), asc: inst.name],
-        select: %{domain: inst.domain, name: inst.name, waiting: type(sum(w.n), :integer)}
+        on: i.id == o.item_id,
+        select: %{
+          item_id: i.id,
+          label: i.label,
+          institution_id: i.institution_id,
+          open: o.n,
+          done: i.pages_done
+        }
     )
+  end
+
+  @doc """
+  Approved institutions with pages waiting for volunteers
+  (`%{domain, name, waiting}`), most waiting first, from
+  `open_pages_per_item/0` (or rows like its).
+  """
+  def with_waiting_pages(per_item \\ open_pages_per_item()) do
+    waiting =
+      per_item
+      |> Enum.reject(&is_nil(&1.institution_id))
+      |> Enum.group_by(& &1.institution_id, & &1.open)
+
+    ids = Map.keys(waiting)
+
+    from(i in Institution, where: i.id in ^ids and i.status == "approved")
+    |> Repo.all()
+    |> Enum.map(&%{domain: &1.domain, name: &1.name, waiting: Enum.sum(waiting[&1.id])})
+    |> Enum.sort_by(&{-&1.waiting, &1.name})
   end
 
   @max_preferences 32

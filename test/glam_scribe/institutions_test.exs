@@ -222,6 +222,37 @@ defmodule GlamScribe.InstitutionsTest do
              ]
     end
 
+    test "open_pages_per_item/0: open and finished pages of each item with work left" do
+      princeton = Institutions.get_by_domain("princeton.edu")
+      item = item!(id: "o-item", pages: 4) |> set_institution(princeton)
+      Repo.update_all(from(p in Page, where: p.item_id == ^item.id), set: [status: "offered"])
+
+      Repo.update_all(from(p in Page, where: p.item_id == ^item.id and p.canvas_index == 0),
+        set: [status: "leased"]
+      )
+
+      Repo.update_all(from(p in Page, where: p.item_id == ^item.id and p.canvas_index == 1),
+        set: [status: "done"]
+      )
+
+      # no institution, still listed; an item with nothing open isn't
+      loose = item!(id: "o-loose", pages: 1)
+      Repo.update_all(from(p in Page, where: p.item_id == ^loose.id), set: [status: "offered"])
+      finished = item!(id: "o-finished", pages: 1)
+      Repo.update_all(from(p in Page, where: p.item_id == ^finished.id), set: [status: "done"])
+
+      assert Institutions.open_pages_per_item() |> Enum.sort_by(& &1.item_id) == [
+               %{
+                 item_id: "o-item",
+                 label: item.label,
+                 institution_id: princeton.id,
+                 open: 3,
+                 done: 1
+               },
+               %{item_id: "o-loose", label: loose.label, institution_id: nil, open: 1, done: 0}
+             ]
+    end
+
     test "preference_ids/1: nil for no preference; only approved domains" do
       princeton = Institutions.get_by_domain("princeton.edu")
       Institutions.ensure_requested("pend.edu")
