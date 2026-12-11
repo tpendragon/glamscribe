@@ -26,7 +26,7 @@ ARG DEBIAN_VERSION=trixie-20261123-slim
 ARG RUST_VERSION=1.100.1
 # Only used to install the browser worker's npm packages.
 # renovate: datasource=node-version depName=node
-ARG NODE_VERSION=26.14.0
+ARG NODE_VERSION=26.15.0
 
 ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-debian-${DEBIAN_VERSION}"
 ARG RUNNER_IMAGE="debian:${DEBIAN_VERSION}"
