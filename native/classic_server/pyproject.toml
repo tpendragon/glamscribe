@@ -9,7 +9,7 @@ dependencies = [
     "pillow>=11",
     "numpy>=1.26",
     # RapidOCR: PP-OCRv4/v5/v6 models on ONNX Runtime (lightweight; the recommended container route)
-    "rapidocr==3.10.0",
+    "rapidocr==3.10.1",
     "onnxruntime>=1.20",
     # Apple Vision baseline (macOS only)
     "ocrmac>=1.0; sys_platform == 'darwin'",
