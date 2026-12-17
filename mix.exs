@@ -88,8 +88,8 @@ defmodule GlamScribe.MixProject do
       {:ortex, "~> 0.1.10"},
       {:stb_image, "~> 1.0.1"},
       {:oban_web, "~> 2.13.4"},
-      {:ueberauth, "~> 0.10.8"},
-      {:ueberauth_google, "~> 0.12.1"},
+      {:ueberauth, "~> 0.11.0"},
+      {:ueberauth_google, "~> 0.13.0"},
       {:igniter, "~> 0.9.0", only: [:dev]}
     ]
   end
