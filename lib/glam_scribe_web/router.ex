@@ -58,6 +58,9 @@ defmodule GlamScribeWeb.Router do
       # an institution's data: downloads, feeds, and how to show it on its own site
       live "/institutions", InstitutionsLive, :index
       live "/institutions/:domain", InstitutionLive, :show
+      live "/highlights", HighlightsLive, :index
+      live "/highlights/:domain", HighlightsLive, :institution
+      live "/highlights/:domain/:slug", HighlightsLive, :show
       live "/evals", EvalsLive, :index
       live "/models", ModelsLive, :index
       live "/evals/queue", EvalQueueLive, :index

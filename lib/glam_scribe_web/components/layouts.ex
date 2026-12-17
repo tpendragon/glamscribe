@@ -33,7 +33,8 @@ defmodule GlamScribeWeb.Layouts do
 
   attr :section, :atom,
     default: nil,
-    doc: ":library, :institutions, :evals, :models, :contribute or :admin; highlights the nav"
+    doc:
+      ":library, :highlights, :institutions, :evals, :models, :contribute or :admin; highlights the nav"
 
   attr :full_bleed, :boolean, default: false, doc: "skip the max-width content wrapper"
 
@@ -73,6 +74,15 @@ defmodule GlamScribeWeb.Layouts do
               icon="hero-user-group"
             >
               Contribute
+            </.nav_link>
+            <.nav_link
+              id="nav-highlights"
+              navigate={~p"/highlights"}
+              active={@section == :highlights}
+              icon="hero-sparkles"
+              title="Pages worth a look, from each library"
+            >
+              Highlights
             </.nav_link>
             <.nav_link
               navigate={~p"/institutions"}
@@ -179,6 +189,9 @@ defmodule GlamScribeWeb.Layouts do
         <nav aria-label="More" class="flex flex-wrap gap-x-5 gap-y-2 text-stone-600">
           <.footer_link id="footer-request" navigate={~p"/request"}>
             Request a collection
+          </.footer_link>
+          <.footer_link id="footer-highlights" navigate={~p"/highlights"}>
+            Highlights
           </.footer_link>
           <.footer_link id="footer-institutions" navigate={~p"/institutions"}>
             Institutions
