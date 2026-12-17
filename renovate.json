@@ -11,8 +11,14 @@
   "automerge": true,
   "platformAutomerge": false,
   "platformCommit": "disabled",
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "description": "CVE fixes for direct deps skip the release-age wait (Renovate's default), as Hex lifts its cooldown for a locked release with an advisory; they raise the mix.exs floor so a lock refresh can't undo them",
+    "automerge": true,
+    "rangeStrategy": "bump"
+  },
   "lockFileMaintenance": {
-    "description": "Refreshed locks carry no release date, so a minimum release age would hold the PR pending forever (renovate/stability-days); mix.exs's hex cooldown still applies to what it picks",
+    "description": "Refreshed locks carry no release date, so a minimum release age would hold the PR pending forever (renovate/stability-days). Renovate deletes mix.lock and resolves afresh, under Hex's cooldown, so the mix.exs floors (rangeStrategy bump) keep it from going back below a fix that's younger than 4 days",
     "enabled": true,
     "automerge": true,
     "minimumReleaseAge": null,
@@ -27,6 +33,13 @@
         "major"
       ],
       "automerge": false
+    },
+    {
+      "description": "Each Hex update raises its mix.exs requirement to the version installed (~> x.y.z): lock maintenance resolves without mix.lock, and the floor stops it from going back to an older (possibly vulnerable) release",
+      "matchManagers": [
+        "mix"
+      ],
+      "rangeStrategy": "bump"
     },
     {
       "description": "No Python minor bumps for the dev servers: their ML wheels (torch, onnxruntime, paddlepaddle) lag new Pythons, so the lock files can't resolve (checked for 3.15, 2026-12-07). Bump by hand when they catch up.",
