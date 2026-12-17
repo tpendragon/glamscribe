@@ -13,7 +13,9 @@ set -eu
 
 DIR="${GLAMSCRIBE_DIR:-$HOME/glamscribe-volunteer}"
 SERVER="https://glamscribe.com"
-# the Playwright the volunteer script is tested with (browser_worker/package.json)
+# the Playwright the volunteer script is tested with (browser_worker/package.json;
+# Renovate updates both together)
+# renovate: datasource=npm depName=playwright
 PLAYWRIGHT="1.65.2"
 # Node's current LTS line, from nodejs.org
 NODE_DIST="${GLAMSCRIBE_NODE_DIST:-https://nodejs.org/dist/latest-v24.x}"

@@ -12,8 +12,10 @@
   "platformAutomerge": false,
   "platformCommit": "disabled",
   "lockFileMaintenance": {
+    "description": "Refreshed locks carry no release date, so a minimum release age would hold the PR pending forever (renovate/stability-days); mix.exs's hex cooldown still applies to what it picks",
     "enabled": true,
     "automerge": true,
+    "minimumReleaseAge": null,
     "schedule": [
       "* 0-5 * * 1"
     ]
@@ -25,16 +27,6 @@
         "major"
       ],
       "automerge": false
-    },
-    {
-      "description": "ueberauth_google (every release from 0.10.2) requires ueberauth ~> 0.10.0: a newer ueberauth can't resolve and holds up the whole group. Lift this when ueberauth_google allows it.",
-      "matchManagers": [
-        "mix"
-      ],
-      "matchPackageNames": [
-        "ueberauth"
-      ],
-      "allowedVersions": "<0.11.0"
     },
     {
       "description": "No Python minor bumps for the dev servers: their ML wheels (torch, onnxruntime, paddlepaddle) lag new Pythons, so the lock files can't resolve (checked for 3.15, 2026-12-07). Bump by hand when they catch up.",
@@ -135,6 +127,16 @@
       ],
       "matchStrings": [
         "#\\s*renovate: datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(\\s+packageName=(?<packageName>\\S+))?\\s*\\n\\s*\\w+:\\s*\"?(?<currentValue>[^\\s\"]+)\"?"
+      ]
+    },
+    {
+      "customType": "regex",
+      "description": "The Playwright the volunteer shell script installs (browser_worker/cli.sh), kept in step with browser_worker/package.json",
+      "managerFilePatterns": [
+        "/^browser_worker/cli\\.sh$/"
+      ],
+      "matchStrings": [
+        "#\\s*renovate: datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)\\s*\\n\\w+=\"(?<currentValue>[^\"]+)\""
       ]
     }
   ]

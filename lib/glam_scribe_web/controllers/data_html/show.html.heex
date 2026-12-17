@@ -64,8 +64,7 @@
               <td class="px-3 py-2">
                 <a href="#hocr" class="text-amber-700 hover:underline">hOCR 1.2</a>
                 (region boxes only), one file
-                per page with text (<code>0001.html</code>
-                is canvas 0); likewise
+                per page with text (<code>0001.html</code> is canvas 0); likewise
               </td>
             </tr>
             <tr>
@@ -81,8 +80,7 @@
                 (<code>curl -L</code>); it supports byte ranges for resuming. Answers
                 <code>202</code>
                 with <code>Retry-After</code>
-                while a first export is prepared, and <code>429</code>
-                past two
+                while a first export is prepared, and <code>429</code> past two
                 downloads at a time per client that we send ourselves.
               </td>
             </tr>
@@ -167,8 +165,7 @@ curl -L -C - -O <%= url(~p"/collections/SLUG/pages.jsonl.gz") %></pre>
       </h2>
       <p>
         One JSON object per finished page. Every key is always present; unknown values are
-        <code>null</code>
-        (or an empty list). New keys may be added within version 2; renaming or
+        <code>null</code> (or an empty list). New keys may be added within version 2; renaming or
         removing one makes a version 3.
       </p>
       <.field_table id="record-fields" rows={record_fields()} />
@@ -214,8 +211,7 @@ target: &lt;canvas&gt;#xywh=x,y,w,h</pre>
         <code>metadata</code>
         as “Contributing institution” (its name and web domain). In the JSON Lines records,
         <code>manifest_url</code>
-        is this manifest and <code>canvas_id</code>
-        its canvas.
+        is this manifest and <code>canvas_id</code> its canvas.
       </p>
     </section>
 
@@ -236,16 +232,14 @@ target: &lt;canvas&gt;#xywh=x,y,w,h</pre>
             href="#coordinates"
             class="text-amber-700 hover:underline"
           >Coordinates</a>); the <code>Page</code>'s <code>WIDTH</code>
-          and <code>HEIGHT</code>
-          are the image's.
+          and <code>HEIGHT</code> are the image's.
         </li>
         <li>
           One <code>TextBlock</code>
           per region with text, in reading order, at the region's box; a page read whole is one
           block covering the page. Each line of text is a <code>TextLine</code>, each word a
           <code>String</code>
-          with its <code>CONTENT</code>, and <code>SP</code>
-          between words.
+          with its <code>CONTENT</code>, and <code>SP</code> between words.
         </li>
         <li>
           <strong>Line and word positions are estimated.</strong>
@@ -507,8 +501,7 @@ done</pre>
         names the problem with each field; a <code>429</code>
         says how many seconds to wait (also in <code>Retry-After</code>).
         Collaborators with a command-line token from us can send it as
-        <code>Authorization: Bearer …</code>
-        for a much higher limit.
+        <code>Authorization: Bearer …</code> for a much higher limit.
       </p>
       <pre
         id="request-api-example"
@@ -531,8 +524,7 @@ curl -s <%= url(~p"/api/v1/manifest_requests/REQUEST_ID") %></pre>
         <code>message</code>
         in words, <code>details</code>
         for each field, or <code>retry_after</code>
-        in seconds (also in the <code>Retry-After</code>
-        header).
+        in seconds (also in the <code>Retry-After</code> header).
       </p>
     </section>
 

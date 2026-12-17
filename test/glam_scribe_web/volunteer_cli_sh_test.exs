@@ -7,6 +7,12 @@ defmodule GlamScribeWeb.VolunteerCliShTest do
   use ExUnit.Case, async: true
 
   @script Path.expand("../../browser_worker/cli.sh", __DIR__)
+  @external_resource @script
+  [playwright] =
+    Regex.run(~r/^PLAYWRIGHT="([^"]+)"/m, File.read!(@script), capture: :all_but_first)
+
+  # the version cli.sh pins (Renovate keeps it at browser_worker/package.json's)
+  @playwright playwright
 
   @moduletag :tmp_dir
 
@@ -132,7 +138,7 @@ defmodule GlamScribeWeb.VolunteerCliShTest do
 
     # the script from the server it reads for, a pinned Playwright, Chromium in the folder
     assert log =~ "curl -fsSLo glamscribe-volunteer.mjs http://localhost:4000/volunteer/cli.mjs"
-    assert log =~ "npm install --silent --no-audit --no-fund playwright@1.65.2"
+    assert log =~ "npm install --silent --no-audit --no-fund playwright@#{@playwright}"
     assert log =~ "npx playwright install --no-shell chromium browsers=#{home}/browsers"
     assert File.read!(Path.join(home, "package.json")) =~ "private"
 
@@ -183,7 +189,6 @@ defmodule GlamScribeWeb.VolunteerCliShTest do
     pkg =
       Path.expand("../../browser_worker/package.json", __DIR__) |> File.read!() |> Jason.decode!()
 
-    [pinned] = Regex.run(~r/^PLAYWRIGHT="([^"]+)"/m, File.read!(@script), capture: :all_but_first)
-    assert pinned == pkg["dependencies"]["playwright"]
+    assert @playwright == pkg["dependencies"]["playwright"]
   end
 end
