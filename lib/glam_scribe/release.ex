@@ -1,13 +1,26 @@
 defmodule GlamScribe.Release do
   @moduledoc """
-  Tasks run from a release, where Mix isn't available:
+  Tasks run from a release, where Mix isn't available. The image has no shell
+  or release scripts: its entrypoint takes the boot arguments, so a task is
 
-      bin/glam_scribe eval "GlamScribe.Release.migrate()"
-      bin/glam_scribe eval "GlamScribe.Release.import_gold()"
-      bin/glam_scribe eval "GlamScribe.Release.load_evals()"
-      bin/glam_scribe eval "GlamScribe.Release.rollback(GlamScribe.Repo, 20261129054958)"
+      docker run ... glamscribe -boot /app/releases/current/start_clean \\
+        -extra --eval "GlamScribe.Release.setup()"
+
+  with `migrate()`, `import_gold()`, `load_evals()` or
+  `rollback(GlamScribe.Repo, 20261129054958)` in place of `setup()`.
   """
   @app :glam_scribe
+
+  @doc """
+  What each deploy runs before the new release serves (fly.toml's
+  `release_command`): `migrate/0`, then `import_gold/0` and `load_evals/0`.
+  """
+  def setup do
+    :ok = migrate()
+    _ = import_gold()
+    _ = load_evals()
+    :ok
+  end
 
   @doc "Runs every pending migration of every repo."
   def migrate do
@@ -23,7 +36,7 @@ defmodule GlamScribe.Release do
   @doc """
   Creates or refreshes the hidden gold pages volunteers are tested on
   (`GlamScribe.Volunteer.import_gold/0`, from the eval set shipped in the
-  release); idempotent, so `bin/migrate` runs it on every deploy. Returns
+  release); idempotent, so `setup/0` runs it on every deploy. Returns
   how many gold pages there are.
   """
   def import_gold do
@@ -43,7 +56,7 @@ defmodule GlamScribe.Release do
   @doc """
   Loads the published eval results shipped in the release
   (`GlamScribe.Evals.Published.load/0`: changed files replace their runs,
-  unpublished ones go); `bin/migrate` runs it on every deploy.
+  unpublished ones go); `setup/0` runs it on every deploy.
   """
   def load_evals do
     load_app()

@@ -21,8 +21,10 @@ kill_timeout = "30s"
   dockerfile = "Dockerfile"
 
 [deploy]
-  # runs in a temporary machine with the new image before it goes live
-  release_command = "/app/bin/migrate"
+  # runs in a temporary machine with the new image before it goes live:
+  # migrations, gold pages and published evals (GlamScribe.Release.setup/0).
+  # The image has no shell; these are boot arguments to its erlexec entrypoint.
+  release_command = "-boot /app/releases/current/start_clean -extra --eval GlamScribe.Release.setup()"
 
 [env]
   # the site's address; www and glamscribe.fly.dev are allowed origins too
@@ -31,8 +33,11 @@ kill_timeout = "30s"
   PORT = "8080"
   # Fly Postgres is reached over the private IPv6 network
   ECTO_IPV6 = "true"
-  # Machines cluster on their own (rel/env.sh.eex names each node; DNSCluster
-  # joins them through glamscribe.internal), so `fly scale count N` works:
+  # Erlang distribution over the private IPv6 network without epmd (the image
+  # has no shell to start it): every node listens on port 4370.
+  ERL_AFLAGS = "-proto_dist inet6_tcp -start_epmd false -erl_epmd_port 4370"
+  # Machines cluster on their own (GlamScribe.Distribution names each node;
+  # DNSCluster joins them through glamscribe.internal), so `fly scale count N` works:
   # PubSub reaches every LiveView, and collection downloads are replayed to
   # the machine holding the file (GlamScribe.CollectionExports). Each machine
   # opens POOL_SIZE (default 10) database connections plus Oban's.

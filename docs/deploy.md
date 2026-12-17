@@ -28,11 +28,19 @@ CI builds the image on every pull request and pushes it to
 | `OCR_VOLUNTEER_REGISTRATION` | no | anyone may register at `/contribute`; `closed` turns that off |
 | `OCR_VOLUNTEER_GOLD_RATE` | no | share of leases that are hidden gold pages (default `0.1`); they catch bad readers |
 
-Migrations run with `/app/bin/migrate`, which also imports the hidden gold
-pages volunteers are tested on and the published eval results
-(`evals/published/`, see docs/EVALS.md; both idempotent); the server starts with
-`/app/bin/server` (the image's default command). `GET /health` answers 200
-when the database does.
+The image is distroless: no shell, no package manager, no release scripts.
+Its entrypoint is the release's `erlexec`, and what follows the image name
+are boot arguments. With none it serves the site. Deploy tasks run on a
+clean boot with `--eval`:
+
+```sh
+glamscribe -boot /app/releases/current/start_clean -extra --eval "GlamScribe.Release.setup()"
+```
+
+`GlamScribe.Release.setup/0` runs the migrations, then imports the hidden
+gold pages volunteers are tested on and the published eval results
+(`evals/published/`, see docs/EVALS.md; both idempotent). `GET /health`
+answers 200 when the database does.
 
 ## fly.io
 
@@ -63,13 +71,23 @@ LiveView accepts sockets from the domain, its `www.` name and
 client's redirect URI is `https://<PHX_HOST>/auth/google/callback`. If you
 pick another app name or domain, change `app` and `PHX_HOST` in `fly.toml`.
 
-Several machines (`fly scale count 2`) work together: `rel/env.sh.eex`
-names each one an Erlang node and DNSCluster joins them, so live updates
+Several machines (`fly scale count 2`) work together:
+`GlamScribe.Distribution` makes each one an Erlang node (without epmd, on
+port 4370: `ERL_AFLAGS` in `fly.toml`) and DNSCluster joins them, so live updates
 reach every visitor; bulk downloads live in a bucket every machine reads;
 manifest fetches stay at one a second per host across all of them
 (`GlamScribe.HostThrottle`, in Postgres). Per-machine limits (API rate
 limits, concurrent downloads) apply per machine, so their totals scale with
 the count. Size the database for `count x (POOL_SIZE + 2)` connections.
+
+For an IEx console on a running machine (there's no shell to open), attach
+a hidden node with the arguments the app wrote at boot:
+
+```sh
+fly ssh console --pty -C "/app/erts/bin/erlexec -noshell +fnu -user elixir \
+  -boot /app/releases/current/start_clean -boot_var RELEASE_LIB /app/lib \
+  -args_file /tmp/remsh.args"
+```
 
 The IIIF image cache lives in `/tmp` by default and is rebuilt on demand. To
 keep it across deploys, create a volume (`fly volumes create ocr_cache
@@ -97,7 +115,7 @@ docker run --rm \
   -e DATABASE_URL=ecto://postgres:postgres@db.example:5432/glam_scribe \
   -e SECRET_KEY_BASE=... -e PHX_HOST=ocr.example.org \
   -e GOOGLE_CLIENT_ID=... -e GOOGLE_CLIENT_SECRET=... -e ADMIN_EMAILS=... \
-  glamscribe /app/bin/migrate
+  glamscribe -boot /app/releases/current/start_clean -extra --eval "GlamScribe.Release.setup()"
 docker run -d -p 8080:8080 --env-file glamscribe.env glamscribe
 ```
 

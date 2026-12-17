@@ -42,12 +42,34 @@ defmodule GlamScribe.DockerfileTest do
     assert @dockerfile =~ "\nARG OTP_VERSION=#{tools["erlang"]}\n"
   end
 
-  test "both images take Debian's security updates, not just the base tag's" do
-    # Grype flags packages fixed after the base image was cut (issue #1)
+  test "the build stage takes Debian's security updates, not just the base tag's" do
+    # Grype flags packages fixed after the base image was cut (issue #1); the
+    # libraries copied into the release image come from this stage
     runs = Regex.scan(~r/^RUN apt-get update -y && apt-get upgrade -y/m, @dockerfile)
-    assert length(runs) == 2
-    # every stage that installs packages upgrades first
-    assert length(Regex.scan(~r/apt-get install -y/, @dockerfile)) == length(runs)
+    assert length(runs) == 1
+    assert length(Regex.scan(~r/apt-get install -y/, @dockerfile)) == 1
+  end
+
+  test "the release image is distroless, pinned by digest, and runs nothing at build time" do
+    assert @dockerfile =~
+             ~r"^FROM gcr\.io/distroless/cc-debian13:nonroot@sha256:[0-9a-f]{64} AS runner$"m
+
+    [_, final] = String.split(@dockerfile, "\nFROM runner\n")
+    refute final =~ ~r/^RUN /m
+    refute final =~ "/bin/sh"
+
+    assert final =~
+             ~s|ENTRYPOINT ["/app/erts/bin/erlexec", "-noshell", "+fnu", "-s", "elixir", "start_cli",|
+
+    assert final =~
+             ~s|CMD ["-mode", "embedded", "-boot", "/app/releases/current/start", "-extra", "--no-halt"]|
+
+    assert final =~ "PHX_SERVER=true"
+  end
+
+  test "the release ships no baked-in cookie and no shell scripts" do
+    assert @dockerfile =~ "rm -r releases/COOKIE bin"
+    refute File.exists?(Path.join(@root, "rel"))
   end
 
   test "no page-model weights in the image: volunteers fetch them from the Hub" do

@@ -14,7 +14,7 @@ import Config
 #
 #     PHX_SERVER=true bin/glam_scribe start
 #
-# Alternatively, you can use `mix phx.gen.release` to generate a `bin/server`
+# The Docker image sets PHX_SERVER=true itself (it has no `bin/server`)
 # script that automatically sets the env var above.
 if System.get_env("PHX_SERVER") do
   config :glam_scribe, GlamScribeWeb.Endpoint, server: true
@@ -96,7 +96,11 @@ if config_env() == :prod do
 
   host = System.get_env("PHX_HOST") || "example.com"
 
-  config :glam_scribe, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
+  # on Fly the app's other machines (GlamScribe.Distribution names the nodes)
+  config :glam_scribe,
+         :dns_cluster_query,
+         System.get_env("DNS_CLUSTER_QUERY") ||
+           if(app = System.get_env("FLY_APP_NAME"), do: "#{app}.internal")
 
   # LiveView sockets are accepted from the site's host, its www. name and,
   # on Fly, the app's own <app>.fly.dev address
@@ -259,7 +263,7 @@ end
 
 # Node roles. Only a node that asks for it runs Oban queues, so ad-hoc
 # `mix run` / `mix ocr.*` commands never pick up (and then orphan) jobs.
-#   OCR_ROLE unset — a node serving the site (`mix phx.server`, bin/server)
+#   OCR_ROLE unset — a node serving the site (`mix phx.server`, the image)
 #                    runs the light queues (GlamScribe.Application.web_queues:
 #                    :collections admin ingests, :requests approved public
 #                    manifest requests, :exports collection downloads); any

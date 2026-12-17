@@ -119,6 +119,18 @@
         "minor"
       ],
       "minimumReleaseAge": "4 hours"
+    },
+    {
+      "description": "Distroless publishes no release dates, so a minimum release age would hold its digest updates forever; they're Debian security rebuilds of the tag, and go in the grouped PR",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "gcr.io/distroless/cc-debian13"
+      ],
+      "minimumReleaseAgeBehaviour": "timestamp-optional",
+      "groupName": "all non-major dependencies",
+      "groupSlug": "all-minor-patch"
     }
   ],
   "customManagers": [

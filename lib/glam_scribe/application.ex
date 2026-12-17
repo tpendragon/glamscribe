@@ -7,6 +7,9 @@ defmodule GlamScribe.Application do
 
   @impl true
   def start(_type, _args) do
+    # on Fly, this machine's Erlang node (the image has no start script)
+    GlamScribe.Distribution.start()
+
     # where bulk downloads are kept; refuses to start on a partial bucket config
     GlamScribe.ExportStore.setup!()
 
@@ -47,7 +50,7 @@ defmodule GlamScribe.Application do
   # Oban's config with the node role's queue list (`:oban_queues`, set in
   # config/runtime.exs), which replaces config.exs's list instead of being
   # merged into it. `:web` means @web_queues on a node that serves HTTP
-  # (`mix phx.server`, a release's bin/server) and none otherwise, so ad-hoc
+  # (`mix phx.server`, the release with PHX_SERVER=true) and none otherwise, so ad-hoc
   # `mix run` / `mix ocr.*` commands never pick up (and then orphan) jobs.
   def oban_config(serving? \\ Phoenix.Endpoint.server?(:glam_scribe, GlamScribeWeb.Endpoint)) do
     config = Application.fetch_env!(:glam_scribe, Oban)

@@ -8,8 +8,11 @@
 # production, and because the Ortex NIF links glibc.
 #
 #   - https://hub.docker.com/r/hexpm/elixir/tags - for the build image
-#   - https://hub.docker.com/_/debian?tab=tags - for the release image
-#   - https://pkgs.org/ - resource for finding needed packages
+#   - https://github.com/GoogleContainerTools/distroless - for the release
+#     image: glibc, libstdc++, OpenSSL and CA certificates, no shell and no
+#     package manager, so far less for a scanner to find. The libraries the
+#     release links beyond those are copied from the build image along with
+#     their dpkg records, so scanners still see them.
 #
 # Elixir/OTP match .tool-versions.
 #
@@ -29,8 +32,11 @@ ARG RUST_VERSION=1.100.1
 ARG NODE_VERSION=26.15.0
 
 ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-debian-${DEBIAN_VERSION}"
-ARG RUNNER_IMAGE="debian:${DEBIAN_VERSION}"
 ARG NODE_IMAGE="node:${NODE_VERSION}-trixie-slim"
+
+# The release image. Its tag moves with Debian security updates; Renovate
+# updates the digest.
+FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd AS runner
 
 # ---------------------------------------------------------------------------
 # base: toolchain + compiled prod dependencies
@@ -122,43 +128,74 @@ RUN mix assets.setup && mix assets.deploy
 # Changes to config/runtime.exs don't require recompiling the code
 COPY config/runtime.exs config/
 
-COPY rel rel
 RUN mix release
 
+# The runner has no shell to run bin/glam_scribe, so its entrypoint calls
+# erlexec as that script would: fixed paths to the ERTS and the release
+# version, and no baked-in cookie (GlamScribe.Distribution derives one).
+RUN cd /app/_build/${MIX_ENV}/rel/glam_scribe && \
+    ln -s erts-* erts && \
+    ln -s "$(cut -d' ' -f2 releases/start_erl.data)" releases/current && \
+    rm -r releases/COOKIE bin
+
+# Shared libraries the release (ERTS, crypto, NIFs) links that the runner
+# lacks, as whole Debian packages with their dpkg status, so Grype and the
+# like see their versions. Fails the build if a library can't be found.
+COPY --from=runner /usr/lib /runner-usr-lib
+RUN set -e; \
+    libdir="$(uname -m)-linux-gnu"; \
+    statusdir=/runtime-libs/var/lib/dpkg/status.d; \
+    mkdir -p "$statusdir"; \
+    cd /app/_build/${MIX_ENV}/rel/glam_scribe; \
+    find . -type f \( -name '*.so*' -o -path './erts-*/bin/*' \) \
+      -exec ldd {} \; 2>/dev/null > /tmp/ldd.txt || true; \
+    if grep 'not found' /tmp/ldd.txt; then exit 1; fi; \
+    awk '/=> \//{print $3}' /tmp/ldd.txt | sort -u | while read -r lib; do \
+      [ -e "/runner-usr-lib/$libdir/$(basename "$lib")" ] && continue; \
+      pkg="$(dpkg -S "$(readlink -f "$lib")" | cut -d: -f1)"; \
+      [ -e "$statusdir/$pkg" ] && continue; \
+      echo "copying $pkg for $lib"; \
+      dpkg -L "$pkg" | while read -r f; do \
+        if [ -f "$f" ] || [ -L "$f" ]; then cp -a --parents "$f" /runtime-libs/; fi; \
+      done; \
+      dpkg-query -s "$pkg" > "$statusdir/$pkg"; \
+      cp "$(dpkg-query --control-path "$pkg" md5sums)" "$statusdir/$pkg.md5sums"; \
+    done
+
 # ---------------------------------------------------------------------------
-# start a new build stage so that the final image will only contain
-# the compiled release and other runtime necessities
-FROM ${RUNNER_IMAGE}
+# the final image: the release and the libraries it needs on distroless
+FROM runner
 
-RUN apt-get update -y && apt-get upgrade -y && \
-  apt-get install -y libstdc++6 libgcc-s1 openssl libncurses6 locales ca-certificates \
-  && apt-get clean && rm -f /var/lib/apt/lists/*_*
+COPY --from=builder /runtime-libs/ /
 
-# Set the locale
-RUN sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen && locale-gen
+WORKDIR /app
 
-ENV LANG=en_US.UTF-8
-ENV LANGUAGE=en_US:en
-ENV LC_ALL=en_US.UTF-8
+COPY --from=builder --chown=nonroot:nonroot /app/_build/prod/rel/glam_scribe ./
 
-WORKDIR "/app"
-RUN chown nobody /app
-
-# set runner ENV
-ENV MIX_ENV="prod"
-# The HTTP port (fly.toml's internal_port); override with -e PORT=...
-ENV PORT=8080
-
-# Only copy the final release from the build stage
-COPY --from=builder --chown=nobody:root /app/_build/${MIX_ENV}/rel/glam_scribe ./
-
-USER nobody
+# What bin/glam_scribe would set. The HTTP port is fly.toml's internal_port;
+# override with -e PORT=...
+ENV LANG=C.UTF-8 \
+    MIX_ENV=prod \
+    PHX_SERVER=true \
+    PORT=8080 \
+    ROOTDIR=/app \
+    BINDIR=/app/erts/bin \
+    EMU=beam \
+    PROGNAME=erl \
+    RELEASE_ROOT=/app \
+    RELEASE_NAME=glam_scribe \
+    RELEASE_MODE=embedded \
+    RELEASE_TMP=/tmp \
+    RELEASE_SYS_CONFIG=/app/releases/current/sys
 
 EXPOSE 8080
 
-# If using an environment that doesn't automatically reap zombie processes, it is
-# advised to add an init process such as tini via `apt-get install`
-# above and adding an entrypoint. See https://github.com/krallin/tini for details
-# ENTRYPOINT ["/tini", "--"]
+# Boot arguments follow the entrypoint: the default serves the site; a task
+# replaces them (docs/deploy.md), e.g. fly.toml's release_command:
+#   -boot /app/releases/current/start_clean -extra --eval "GlamScribe.Release.setup()"
+ENTRYPOINT ["/app/erts/bin/erlexec", "-noshell", "+fnu", "-s", "elixir", "start_cli", \
+            "-config", "/app/releases/current/sys", \
+            "-boot_var", "RELEASE_LIB", "/app/lib", \
+            "-args_file", "/app/releases/current/vm.args"]
 
-CMD ["/app/bin/server"]
+CMD ["-mode", "embedded", "-boot", "/app/releases/current/start", "-extra", "--no-halt"]

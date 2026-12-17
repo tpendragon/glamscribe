@@ -1,7 +1,7 @@
 defmodule GlamScribe.Cluster do
   @moduledoc """
   This machine among the app's machines. On Fly each machine is an Erlang
-  node named in `rel/env.sh.eex`, joined to the others by `DNSCluster`
+  node named by `GlamScribe.Distribution`, joined to the others by `DNSCluster`
   (`DNS_CLUSTER_QUERY`), so PubSub reaches every LiveView.
   """
 

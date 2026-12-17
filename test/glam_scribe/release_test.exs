@@ -27,11 +27,19 @@ defmodule GlamScribe.ReleaseTest do
     assert count.() == n
   end
 
-  test "bin/migrate imports the gold pages and the published evals after migrating" do
-    script = File.read!(Path.expand("../../rel/overlays/bin/migrate", __DIR__))
+  test "setup migrates, then imports the gold pages and the published evals" do
+    assert Release.setup() == :ok
 
-    assert script =~
-             ~s|GlamScribe.Release.migrate(); GlamScribe.Release.import_gold(); GlamScribe.Release.load_evals()|
+    assert GlamScribe.Repo.exists?(
+             Ecto.Query.where(GlamScribe.Library.Page, [p], not is_nil(p.gold_text))
+           )
+  end
+
+  test "each Fly deploy runs setup before the new release serves" do
+    fly = File.read!(Path.expand("../../fly.toml", __DIR__))
+
+    assert fly =~
+             ~s|release_command = "-boot /app/releases/current/start_clean -extra --eval GlamScribe.Release.setup()"|
   end
 
   test "rollback to a version past every migration reverts nothing" do
