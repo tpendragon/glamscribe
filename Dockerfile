@@ -21,7 +21,7 @@ ARG ELIXIR_VERSION=1.20.5
 # renovate: datasource=github-tags depName=erlang packageName=erlang/otp
 ARG OTP_VERSION=29.2
 # renovate: datasource=docker depName=debian packageName=debian
-ARG DEBIAN_VERSION=trixie-20261123-slim
+ARG DEBIAN_VERSION=trixie-20261218-slim
 # Ortex (a dependency: command-line volunteers run the page models with it)
 # compiles a Rust NIF, and its `ort` crate downloads ONNX Runtime.
 # Matches devbox.json.
