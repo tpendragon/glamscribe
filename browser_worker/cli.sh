@@ -16,7 +16,7 @@ SERVER="https://glamscribe.com"
 # the Playwright the volunteer script is tested with (browser_worker/package.json;
 # Renovate updates both together)
 # renovate: datasource=npm depName=playwright
-PLAYWRIGHT="1.66.0"
+PLAYWRIGHT="1.66.1"
 # Node's current LTS line, from nodejs.org
 NODE_DIST="${GLAMSCRIBE_NODE_DIST:-https://nodejs.org/dist/latest-v24.x}"
 
