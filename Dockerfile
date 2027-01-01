@@ -26,7 +26,7 @@ ARG DEBIAN_VERSION=trixie-20261218-slim
 # compiles a Rust NIF, and its `ort` crate downloads ONNX Runtime.
 # Matches devbox.json.
 # renovate: datasource=github-tags depName=rust packageName=rust-lang/rust
-ARG RUST_VERSION=1.100.1
+ARG RUST_VERSION=1.101.0
 # Only used to install the browser worker's npm packages.
 # renovate: datasource=node-version depName=node
 ARG NODE_VERSION=26.15.1
