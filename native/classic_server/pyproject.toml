@@ -6,7 +6,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi>=0.115",
     "uvicorn>=0.30",
-    "pillow>=11",
+    "pillow>=13.1.0",
     "numpy>=1.26",
     # RapidOCR: PP-OCRv4/v5/v6 models on ONNX Runtime (lightweight; the recommended container route)
     "rapidocr==3.10.1",
